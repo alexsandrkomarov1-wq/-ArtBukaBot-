@@ -1,52 +1,70 @@
-# Contributing to KOMAROVA_CORE
+# Участие в KOMAROVA_CORE
 
-Thank you for helping build privacy-first, portable family-preservation software.
+KOMAROVA_CORE — личный некоммерческий семейный проект. Его программное обеспечение и техническая разработка открыты для участия сообщества; семейный архив и все личные материалы остаются приватными.
 
-## Start here
+## Две границы проекта
 
-- Read [the project brief](docs/project-brief-and-support-case.md).
-- Read [the requirements register](docs/requirements-register.md).
-- Read [the portable platform and community roadmap](docs/portable-platform-and-community-roadmap.md).
-- Check open issues before starting work.
+### Открытая часть: программное обеспечение
 
-## High-value contribution areas
+Сообщество может изучать и улучшать исходный код, архитектуру, тесты, документацию, интерфейсы, инструменты запуска, синхронизацию и технические интеграции. Приветствуются добровольные исправления, тестирование, переводы, экспертные проверки и бесплатная инфраструктурная помощь.
 
-- Windows/Linux portable launcher and dependency bootstrap.
-- Android app lifecycle, offline operation and responsive browser support.
-- Local/online synchronization, conflict resolution and recovery.
-- SQLite/SQLCipher integrity, migrations and backup/restore.
-- Lightweight offline assistant and accessible speech interfaces.
-- Security review, privacy engineering and dependency/license review.
-- Documentation, accessibility, browser/device testing and translation.
-- Donated infrastructure with transparent cost, location, limits and exit terms.
+Проект не является коммерческой платформой и не предполагает продажу семейных данных, рекламы на основе личной информации или монетизации частного архива. Бесплатная/пожертвованная инфраструктура может использоваться для технических нужд при прозрачных условиях и согласии владельца.
 
-## Development rules
+Исходный код публично доступен. До публикации отдельного LICENSE юридические условия повторного использования и распространения кода остаются незафиксированными; не приписывайте репозиторию лицензию, которой в нём нет.
 
-1. Work on a focused issue or discuss a substantial proposal first.
-2. The active development branch is `core-backend-foundation`; do not target `main` for backend work unless the maintainer explicitly changes this policy.
-3. Never commit family data, personal identifiers beyond approved synthetic fixtures, absolute machine paths, credentials, OAuth tokens or private logs.
-4. Use synthetic, public-domain or explicitly consented test data.
-5. Preserve immutable originals, stable IDs, audit history and provider independence.
-6. Add tests and document how to reproduce them.
-7. Label features honestly as Planned, Designed, Implemented, Verified or Operational.
-8. Include backup and rollback considerations for migrations, deployment and dependency changes.
-9. Do not introduce paid services or recurring costs without explicit maintainer approval.
-10. Do not perform destructive actions on production data.
+### Закрытая часть: личные данные
 
-## Pull request checklist
+Никогда не запрашивайте и не загружайте в публичный репозиторий, Issues, Pull Requests или открытые чаты:
 
-- [ ] The change addresses a linked issue or explains its purpose.
-- [ ] No secrets or private family material are included.
-- [ ] Tests pass, or known test limitations are documented.
-- [ ] Compatibility and resource impact are described.
-- [ ] Data migration, backup and rollback are addressed where relevant.
-- [ ] Documentation and registry/change-ledger updates are included.
-- [ ] Claims about deployment or operational status are supported by evidence.
+- семейные фотографии, видео, аудио и голосовые записи;
+- частные разговоры, переписку, электронную почту и сообщения;
+- документы, контакты, реальные персональные данные и семейные сведения;
+- GPS-координаты, частные маршруты и идентификаторы устройств;
+- базы данных архива, приватные метаданные и журналы;
+- пароли, OAuth-токены, API-ключи, cookies и иные секреты.
 
-## Infrastructure offers
+Участие в разработке не предоставляет доступа к семейному архиву. Реальные семейные материалы не нужны для публичной разработки и не должны использоваться как тестовые данные без отдельного явного разрешения владельца.
 
-Please include provider/service, physical region, CPU/RAM/storage, bandwidth, backup policy, GPU availability, duration, all fees (including renewal/setup), data-processing terms and an export/termination path. The project cannot accept hidden recurring charges or place private family data on an unreviewed host.
+## Приоритетные направления
 
-## Privacy and security
+- переносимый launcher для Windows/Linux и подготовка runtime;
+- Android-приложение, офлайн-режим и ограничения фоновой работы;
+- адаптивный интерфейс и совместимость браузеров;
+- локальная/сетевая синхронизация, разрешение конфликтов и восстановление;
+- SQLite/SQLCipher, миграции, целостность и backup/restore;
+- лёгкий локальный помощник и интерфейс ArtBura;
+- безопасность, приватность, модель угроз и аудит зависимостей;
+- документация, доступность, переводы и тестирование устройств;
+- добровольно предоставленная инфраструктура без скрытых платежей.
 
-Do not report vulnerabilities in public issues if they expose exploitable details or private data. Contact the maintainer privately through the repository owner's published GitHub contact channel. Never attach real family files, credentials or database dumps to an issue or pull request.
+## Правила разработки
+
+1. Начинайте с существующей задачи или предложите новую через Issue.
+2. Рабочая ветка: `core-backend-foundation`. Не направляйте backend-изменения в `main`, если владелец отдельно не изменил это правило.
+3. Не добавляйте личные данные, секреты, абсолютные пути конкретного компьютера или приватные логи.
+4. Используйте синтетические, общедоступные или явно разрешённые тестовые данные.
+5. Сохраняйте неизменяемость оригиналов, стабильные ID, историю действий, приватность и переносимость.
+6. Добавляйте воспроизводимые тесты и инструкции.
+7. Указывайте фактический статус: Planned, Designed, Implemented, Verified или Operational.
+8. Для изменений схемы, хранения и зависимостей описывайте резервирование и откат.
+9. Не добавляйте платные сервисы, подписки или регулярные расходы без явного согласия владельца.
+10. Не выполняйте разрушительные операции с реальными данными.
+
+## Проверка Pull Request
+
+- [ ] Изменение связано с задачей или объясняет цель.
+- [ ] В изменении нет личных семейных материалов и секретов.
+- [ ] Используются безопасные тестовые данные.
+- [ ] Тесты выполнены или ограничения явно описаны.
+- [ ] Описаны совместимость и влияние на ресурсы.
+- [ ] Для изменений данных предусмотрены backup и rollback.
+- [ ] Документация и реестры обновлены.
+- [ ] Заявления о развёртывании подтверждены проверяемыми результатами.
+
+## Инфраструктурная помощь
+
+Предложения должны включать провайдера, физический регион, ресурсы, ограничения, резервное копирование, срок, условия завершения и полный перечень платежей. Предпочтительна помощь без оплаты и без автоматического перехода на платный тариф. Личные материалы нельзя размещать на непроверенном хостинге.
+
+## Уязвимости
+
+Не публикуйте в открытых Issues детали, позволяющие использовать уязвимость или раскрыть личные данные. Передавайте такие сведения владельцу приватным способом через опубликованный контакт владельца репозитория. Никогда не прикладывайте реальные семейные файлы, credentials или дампы базы.
