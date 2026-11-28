@@ -13,9 +13,18 @@ $source = Join-Path $scriptDir 'KOMAROVA_CORE_LAUNCHER.ps1'
 if (-not (Test-Path $source)) { throw "Не найден файл запускателя: $source" }
 $launcherDir = Join-Path (Split-Path -Parent $root) 'KOMAROVA_CORE_LAUNCHER'
 New-Item -ItemType Directory -Path $launcherDir -Force | Out-Null
-Copy-Item -LiteralPath $source -Destination (Join-Path $launcherDir 'KOMAROVA_CORE_LAUNCHER.ps1') -Force
+$targetLauncher = Join-Path $launcherDir 'KOMAROVA_CORE_LAUNCHER.ps1'
+if (Test-Path $targetLauncher) {
+  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+  Copy-Item -LiteralPath $targetLauncher -Destination "$targetLauncher.backup-$stamp"
+}
+Copy-Item -LiteralPath $source -Destination $targetLauncher
 $desktop = [Environment]::GetFolderPath('Desktop')
 $shortcutPath = Join-Path $desktop 'KOMAROVA_CORE.lnk'
+if (Test-Path $shortcutPath) {
+  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+  Copy-Item -LiteralPath $shortcutPath -Destination "$shortcutPath.backup-$stamp"
+}
 $wsh = New-Object -ComObject WScript.Shell
 $shortcut = $wsh.CreateShortcut($shortcutPath)
 $shortcut.TargetPath = 'powershell.exe'
