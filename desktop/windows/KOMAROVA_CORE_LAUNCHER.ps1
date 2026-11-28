@@ -21,6 +21,15 @@ function Test-Http([string]$Url) {
 function Start-CoreServer([string]$Root, [int]$Port, [string]$ScriptName, [string]$Title) {
   $url = "http://127.0.0.1:$Port/"
   if (Test-Http $url) { Write-Host "$Title уже отвечает: $url" -ForegroundColor Green; return }
+  # Never start a duplicate if an unknown process already owns the port.
+  $listener = $null
+  try { $listener = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 } catch {}
+  if ($listener) {
+    $owner = Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue
+    $ownerName = if ($owner) { $owner.ProcessName } else { 'unknown process' }
+    Write-Warning "$Title: порт $Port занят PID $($listener.OwningProcess) ($ownerName), но HTTP не отвечает. Дубликат не запускаю; процесс не останавливаю."
+    return
+  }
   $scriptPath = Join-Path $Root $ScriptName
   if (-not (Test-Path $scriptPath)) { throw "Не найден файл сервера: $scriptPath" }
   if (-not (Get-Command py.exe -ErrorAction SilentlyContinue)) { throw 'Не найден Python Launcher py.exe.' }
