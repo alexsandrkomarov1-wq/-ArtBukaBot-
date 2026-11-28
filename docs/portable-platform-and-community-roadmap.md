@@ -1,217 +1,193 @@
-# KOMAROVA_CORE — portable platform, offline operation and community roadmap
+# KOMAROVA_CORE — концепция, переносимая архитектура и дорожная карта сообщества
 
-**Status:** approved architectural direction; implementation is staged and must be evidenced by tests.
-**Working branch:** `core-backend-foundation`
-**Public repository:** https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-
-**Public showcase:** https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/
+**Статус:** утверждённое направление; реализация выполняется поэтапно и подтверждается тестами.  
+**Тип проекта:** личный некоммерческий семейный проект.  
+**Рабочая ветка:** `core-backend-foundation`.
 
-## 1. Product and operating model
+## 1. Главная концепция: открытое ПО, приватный семейный архив
 
-KOMAROVA_CORE is one portable family-preservation platform with two independently runnable application surfaces:
+KOMAROVA_CORE — личная система долговременного хранения, организации и восстановления семейной памяти. Она объединяет фотографии, видео, документы, аудио, переписку, семейные события, людей, места и историю поколений.
 
-- **LOCAL** — local-first application, local database and files, available without internet.
-- **ONLINE** — network application and remote services, available when the network and remote service are reachable.
-- **CORE** — shared identifiers, schemas, policies, registries, synchronization protocol and maintenance contracts.
+Это не коммерческий продукт и не публичная база семейных данных. Цель проекта — дать владельцу переносимые инструменты для сохранения и использования собственного семейного архива.
 
-LOCAL and ONLINE are developed in parallel inside one repository and one logical product. They are not separate products and must not drift into incompatible data models. Neither service may be a single point of failure for the other.
+В проекте существуют две принципиально разные области:
 
-GitHub Pages is only the public showcase/documentation surface. It is not the private archive API, private database, or storage for family originals.
+### A. Публичная область — программное обеспечение
 
-## 2. Launcher is separate from the project
+Публично доступны для изучения и участия сообщества:
+- исходный код и техническая архитектура;
+- универсальные схемы данных и API-контракты;
+- документация, тесты и инструкции;
+- launcher, адаптеры, инструменты обслуживания и синхронизации;
+- интерфейсные компоненты и демонстрации на безопасных данных;
+- задачи, предложения и обсуждение технического развития.
 
-A small **KOMAROVA_CORE_LAUNCHER** distribution is maintained separately from the project data and application runtime. A desktop shortcut may point to this launcher; no source files, generated documents, logs, databases or working configuration are to be written to the desktop.
+Любой желающий может помогать разработке, тестировать, предлагать улучшения, переводить документацию и создавать совместимые инструменты. Публичная разработка не означает предоставление доступа к частным данным.
 
-The launcher must:
+Исходный код публично размещён. Формальная лицензия должна быть отдельно опубликована в LICENSE. До её публикации не следует заявлять, что юридические условия повторного использования уже окончательно установлены.
 
-1. Locate the project root relative to itself, including after the folder is moved.
-2. Detect operating system, CPU architecture, available memory/storage, browser availability and supported runtime features.
-3. Check required runtimes and dependencies.
-4. Create or repair a project-scoped runtime/virtual environment when dependencies are absent.
-5. Start LOCAL without requiring internet.
-6. Start/check ONLINE when network access is available, without blocking LOCAL when it is not.
-7. Avoid duplicate server processes and report the health of each component separately.
-8. Open both project surfaces in separate browser windows/tabs using the system default browser or another installed compatible browser.
-9. Keep logs, caches, downloaded installers, generated documents and runtime files in declared project/runtime directories.
-10. Provide a clear stop/recovery action and preserve diagnostic reports.
+### B. Приватная область — семейные материалы и сведения
 
-The portable root may contain a runtime bootstrapper and platform-specific launch scripts. A single native executable cannot run unchanged on Windows, Linux and Android; each OS needs its own small launcher while sharing configuration, manifests and application contracts.
+К приватной области относятся:
+- фотографии, видео, аудио, голосовые записи и сканы;
+- личные разговоры, электронная почта, переписка и сообщения;
+- документы, контакты, реальные имена и персональные сведения;
+- семейные события, отношения, воспоминания и история;
+- GPS-координаты, маршруты, сведения об устройствах и учётных записях;
+- оригиналы, производные материалы, частные метаданные, резервные копии и журналы.
 
-### Runtime placement
+Эти данные не публикуются в GitHub, на публичном сайте, в открытых Issues/PR, демонстрациях, тестовых наборах или отчётах. Они хранятся в закрытой инфраструктуре и доступны владельцу и только тем лицам, которым владелец явно предоставил права.
 
-The preferred design is a relocatable project directory plus an optional machine-local runtime/cache directory. On Windows, a project-managed virtual environment can be created on C: when needed. It must not be confused with a virtual machine.
+Ни разработчики, ни тестировщики, ни добровольцы, ни инфраструктурные помощники не получают доступ к семейным материалам автоматически. Для разработки используются синтетические, публично доступные или отдельно разрешённые данные.
 
-A VHD/VHDX or encrypted container is an optional storage layer, not a prerequisite for startup. VHDX is Windows-specific; Linux and Android require compatible storage mechanisms. The authoritative archive must remain recoverable if a virtual image cannot be mounted. No automatic formatting, partitioning, disk mounting with elevated privileges, or destructive disk operation is permitted without explicit user approval.
+### C. Некоммерческий характер
 
-## 3. Offline-first behavior
+Проект создаётся для личного семейного использования и общественно доступного развития программных инструментов. Он не ориентирован на продажу подписок, рекламу, брокерскую передачу данных, платное раскрытие семейного архива или получение прибыли от личных материалов.
 
-With no internet:
+Допускаются добровольная помощь, пожертвованное оборудование, бесплатные вычислительные ресурсы и инфраструктурное спонсорство при прозрачных условиях и согласии владельца. Такая помощь не даёт спонсору прав на семейные данные и не превращает архив в коммерческий сервис. Любые потенциальные расходы должны быть заранее раскрыты и одобрены владельцем.
 
-- LOCAL starts and serves the local interface.
-- Local database and locally available media remain accessible.
-- The lightweight local ArtBura assistant can perform its bounded local functions.
-- Diagnostics, integrity checks, local search and maintenance logs remain available.
-- Outbound synchronization operations are queued with stable operation IDs.
+## 2. Два самостоятельных режима работы: LOCAL и ONLINE
 
-When connectivity returns:
+Система включает два независимо запускаемых контура:
 
-- The system checks ONLINE reachability and enabled storage providers.
-- Queued operations resume idempotently.
-- Hashes, versions and conflict records are checked.
-- Conflicts that could affect identity, relationships, originals, permissions or archive history are held for human review.
+- **LOCAL** — локальное приложение, локальная база и файлы, доступные без интернета.
+- **ONLINE** — сетевое приложение и удалённые службы, доступные при наличии соединения.
+- **CORE** — общие идентификаторы, схемы, политики, реестры, протокол синхронизации и обслуживание.
 
-A network outage must never be reported as local data loss. A remote upload is not successful until the remote object is read back and verified.
+LOCAL и ONLINE развиваются параллельно, используют совместимые контракты и не должны становиться единой точкой отказа друг для друга. Отсутствие сети не должно блокировать локальный архив.
 
-## 4. Synchronization and shared registries
+GitHub Pages используется только для публичной витрины и документации. Это не приватный API, не база данных и не хранилище семейных оригиналов.
 
-CORE defines the authoritative identifiers and data contracts shared by LOCAL and ONLINE. Synchronization must include:
+## 3. Переносимый launcher и runtime
 
-- stable operation IDs and idempotent writes;
-- entity IDs and schema/version compatibility;
-- SHA-256 and exact byte-size verification for binary objects;
-- explicit conflict records and a review workflow;
-- retry/backoff and a durable offline queue;
-- tombstones and audited deletion semantics;
-- per-replica health and last successful verification;
-- export/import and restore across providers.
+Отдельный пакет **KOMAROVA_CORE_LAUNCHER** обнаруживает перемещённую корневую папку проекта без жёсткой привязки к абсолютным путям. На рабочем столе размещается только ярлык на launcher.
 
-Original files are immutable. Enhanced/restored media are separate derivative materials linked to the source MATERIAL-ID. Synchronization must never silently overwrite an original or silently resolve an ambiguous family-record conflict.
+Launcher должен:
+1. Определять ОС, архитектуру, доступную память и место на диске.
+2. Находить совместимый браузер и открывать LOCAL и ONLINE в отдельных окнах/вкладках.
+3. Проверять наличие необходимых runtime и библиотек.
+4. При необходимости подготавливать управляемое виртуальное окружение и зависимости.
+5. Запускать LOCAL без интернета.
+6. Проверять ONLINE при доступной сети, не блокируя LOCAL при сбое.
+7. Предотвращать дублирование процессов и показывать отдельное состояние каждого компонента.
+8. Сохранять журналы, кэши, временные файлы и отчёты только в объявленных каталогах проекта/runtime.
+9. Предоставлять безопасную остановку, диагностику и восстановление.
 
-## 5. Registry and change ledger
+Общий код и конфигурации могут быть переносимыми, но нативный launcher должен собираться отдельно для Windows, Linux и Android. Один неизменный исполняемый файл не может корректно заменить платформенные средства всех ОС.
 
-The platform maintains append-oriented records for:
+Установка системного ПО, драйверов, изменение firewall, системных настроек и действия с повышенными правами требуют согласия пользователя.
 
-- **COMMAND_REGISTRY** — approved maintenance commands/actions, inputs, scope and outcome;
-- **CHANGE_LEDGER** — change ID, date, component, reason, previous/new version, affected paths, tests, backup reference and rollback procedure;
-- **COMPONENT_REGISTRY** — component identity, version, platform support and lifecycle status;
-- **DEPENDENCY_REGISTRY** — package, pinned version, source, license, checksum and installation status;
-- **SERVER_REGISTRY** — LOCAL/ONLINE endpoint, health, deployment and last check;
-- **STORAGE_REGISTRY** — provider/replica status, verification and revocation state;
-- **TASK_QUEUE** — pending diagnostics, repairs and proposed improvements;
-- **HEALTH_REPORTS** — dated machine-readable and human-readable diagnostics.
+## 4. Офлайн-режим и синхронизация
 
-Use explicit lifecycle labels: Planned, Designed, Implemented, Verified and Operational. Code existing in Git is not proof of deployment or operational service.
+Без интернета:
+- LOCAL запускается;
+- локальная база и доступные локальные файлы остаются доступны;
+- локальный помощник ArtBura выполняет ограниченные автономные функции;
+- диагностика, поиск и проверка целостности работают;
+- исходящие операции синхронизации ставятся в устойчивую очередь.
 
-## 6. Maintenance agent and update policy
+При восстановлении соединения:
+- проверяется доступность ONLINE и разрешённых провайдеров хранения;
+- операции возобновляются идемпотентно;
+- проверяются хеши, версии и конфликты;
+- неоднозначные конфликты семейных записей, оригиналов и прав доступа передаются владельцу на рассмотрение.
 
-The local maintenance agent is deliberately lightweight and deterministic. It is not a general-purpose autonomous administrator.
+Сбой сети не считается потерей локальных данных. Удалённая загрузка не считается успешной до обратного чтения объекта и проверки SHA-256.
 
-- **At device/application startup:** inspect project root, runtime, dependencies, local database integrity, local server, online reachability, available storage, recent failures and pending sync.
-- **Daily:** run bounded health checks and produce a report.
-- **Every 7 days:** re-check configuration, dependency versions, synchronization health, backup integrity, update availability and compatibility.
-- **Before an update:** create/verify a restorable backup, record the proposed change and check available disk space.
-- **After an update:** run automated tests and smoke checks; retain the prior known-good version until acceptance succeeds.
-- **On failure:** stop rollout, preserve logs and provide a rollback path.
+## 5. Идентификаторы и реестры
 
-Automatic low-risk checks and approved repairs may run unattended. Installing new system software, changing firewall/network settings, altering partitions, changing storage providers, modifying credentials, deleting data or applying a database migration with destructive consequences requires explicit owner approval.
+Система использует устойчивые PERSON-ID, EVENT-ID, PLACE-ID и MATERIAL-ID. Синхронизация опирается на уникальные operation ID, версионирование схем, идемпотентные операции, очередь повторов и явную обработку конфликтов.
 
-The agent may prepare a task bundle for ChatGPT. ChatGPT cannot be assumed to launch itself, maintain a live connection, or operate while offline. When an authorized connection is available, ChatGPT can act as the principal design/review assistant; ArtBura remains able to perform its local bounded duties without it.
+Реестры:
+- **COMMAND_REGISTRY** — разрешённые команды обслуживания;
+- **CHANGE_LEDGER** — причина, дата, файлы, версии до/после, тесты, резервная копия и откат;
+- **COMPONENT_REGISTRY** — компоненты, версии и поддерживаемые платформы;
+- **DEPENDENCY_REGISTRY** — зависимости, версии, лицензии и контрольные суммы;
+- **SERVER_REGISTRY** — LOCAL/ONLINE и состояние служб;
+- **STORAGE_REGISTRY** — провайдеры, реплики, проверка и отзыв доступа;
+- **TASK_QUEUE** — задачи диагностики, восстановления и предложенных улучшений;
+- **HEALTH_REPORTS** — отчёты о состоянии.
 
-## 7. ArtBura — local assistant and avatar
+Оригинал никогда не изменяется. Улучшенная версия создаётся как отдельный материал со своим MATERIAL-ID и связью с исходным. Нельзя незаметно перезаписывать оригинал или автоматически разрешать спорные семейные конфликты.
 
-**ArtBura** is the friendly cosmic-animal character and voice interface for the local assistant. It is a presentation and interaction layer, not a claim that a powerful general LLM is embedded in every device.
+## 6. Хранение и резервирование
 
-Initial local capabilities should be narrow, testable and useful:
+Локальные данные, закрытые облачные копии и резервные копии должны быть отделены от публичного репозитория. Провайдеры подключаются через независимые адаптеры; смена или отключение провайдера не должны уничтожать реестр и оригиналы.
 
-- launch/stop approved project services;
-- report LOCAL/ONLINE status;
-- run read-only health and integrity checks;
-- search local help and project documentation;
-- explain known errors using a curated troubleshooting catalogue;
-- queue approved maintenance tasks;
-- prepare a diagnostic bundle for ChatGPT when the user permits it;
-- voice input/output where supported by the platform.
+Шифрование, управление ключами, минимальные права, проверка целостности, история версий, экспорт и восстановление являются архитектурными требованиями. Секреты и токены не коммитятся в Git.
 
-The local assistant must clearly distinguish verified facts, diagnostic hypotheses and proposed actions. It must not invent successful operations. Avatar animation, speech and sound are optional presentation features and must degrade gracefully on low-power devices.
+Виртуальный диск/контейнер — необязательный дополнительный слой. VHDX специфичен для Windows; Linux и Android требуют других механизмов. Отказ или недоступность образа не должны лишать систему возможности восстановить архив. Никаких форматирований, изменения разделов или разрушительных операций без явного согласия владельца.
 
-## 8. Device, network and API integrations
+## 7. Локальный помощник и ChatGPT
 
-The architecture must be prepared for Windows, Linux, Android and responsive browser clients, with progressive enhancement for available hardware.
+Локальный агент — лёгкий детерминированный помощник, а не автономный системный администратор. Он может:
+- запускать и останавливать заранее разрешённые службы;
+- проверять состояние LOCAL/ONLINE;
+- выполнять безопасные проверки целостности;
+- искать по локальной документации;
+- объяснять известные ошибки;
+- формировать диагностические отчёты и очередь задач;
+- подготавливать пакет для ChatGPT только с разрешения пользователя.
 
-Potential integration areas include:
+ChatGPT выступает главным интеллектуальным консультантом при доступном интернете и разрешённом соединении. Нельзя предполагать, что ChatGPT автоматически запускается на устройстве или доступен офлайн. Локальный помощник продолжает ограниченную работу автономно.
 
-- local and remote APIs;
-- GPS/geolocation and place/route records;
-- Wi-Fi and mobile network connectivity state;
-- SIM/eSIM and cellular network status where public platform APIs permit;
-- phone/tablet device registration and capability detection;
-- browser, camera, microphone and media capabilities.
+## 8. ArtBura — голосовой персонаж
 
-These integrations are permission-gated. Location, SIM/device identifiers, contacts, microphone, camera and network details are sensitive. Collect only what a specific feature needs, explain the purpose, provide revocation controls and avoid publishing personal device data. Android background execution is constrained by the OS; startup checks must use supported app lifecycle and scheduled-work APIs, not promise hidden always-on behavior.
+ArtBura — доброжелательный космический фантастический персонаж и интерфейс локального помощника. Это визуальный и голосовой слой, а не обещание встроенной универсальной LLM на каждом устройстве.
 
-## 9. Responsive and accessible interface
+Предусматриваются голосовой ввод/ответ, анимация речи, эмоции, подсказки, открытие разделов, статусные сообщения и помощь в управлении разрешёнными функциями. Всё должно работать с деградацией качества на слабом оборудовании. Микрофон, динамик и другие устройства используются только с разрешения.
 
-The same application should adapt to desktop, tablet and phone layouts. It should detect supported browser APIs and graphics capabilities and offer:
+## 9. Устройства, сети и API
 
-- full visual/3D mode where supported;
-- standard responsive mode;
-- low-resource mode for older CPUs/GPUs and limited memory;
-- accessible keyboard, touch and voice controls;
-- working navigation and real data-backed pages, not decorative mock cards.
+Архитектура предусматривает Windows, Linux, Android и адаптивные браузерные клиенты. Интеграции с GPS, Wi-Fi, мобильной сетью, SIM/eSIM, камерой, микрофоном и аппаратными API возможны только если платформа действительно предоставляет соответствующий интерфейс и пользователь дал разрешение.
 
-Themes, nature/space backgrounds, images and optional music may rotate according to user settings. Sound is off or muted by default where appropriate and must have visible controls. The interface must remain usable when animation, audio or WebGL/WebGPU is unavailable.
+Собирать следует только данные, необходимые конкретной функции. Нельзя публиковать личные сведения об устройствах, местоположении, контактах и сетях. Android ограничивает фоновую работу; проект должен соблюдать штатные ограничения ОС.
 
-## 10. Portability and folder policy
+## 10. Интерфейс и производительность
 
-All generated project artifacts belong inside the declared project root or its declared runtime/cache root. Desktop contains only an optional shortcut to the external launcher. Folder names use English names with Russian explanations in documentation and, where practical, in the visible folder catalogue.
+Интерфейс адаптируется под компьютер, планшет и смартфон:
+- расширенный 3D-режим при поддержке GPU;
+- стандартный адаптивный режим;
+- облегчённый режим для старых устройств;
+- управление мышью, клавиатурой, касанием и поддерживаемым голосом;
+- реальные рабочие разделы, подключённые к данным, а не декоративные макеты.
 
-A proposed logical catalogue:
+Фоны, изображения, музыка и анимация управляются настройками пользователя. Звук должен иметь видимые элементы управления и не мешать работе. Отсутствие WebGL/WebGPU, аудио или анимации не должно ломать основные функции.
 
-- `CORE` — shared core and contracts;
-- `LOCAL` — local application and services;
-- `ONLINE` — online application and services;
-- `LAUNCHER` — platform launchers;
-- `RUNTIME` — managed runtimes and dependencies;
-- `VIRTUAL_DISK` — optional disk/container images;
-- `DATA` — registry and local data;
-- `MEDIA` — private media objects;
-- `DOCUMENTS` — project documents;
-- `REGISTRY` — command, component and change registries;
-- `CONNECTIVITY` — network/device adapters;
-- `AI_MAINTENANCE` — local agent and maintenance policies;
-- `BACKUPS` — verified backups;
-- `EXPORTS` — portable exports;
-- `DOCS` — instructions and architecture.
+## 11. Каталоги и переносимость
 
-This is a target catalogue, not authorization to move existing files blindly. Migration requires inventory, backup, path map, tests and rollback.
+Все создаваемые документы, скрипты, настройки, журналы, экспорты, кэши и резервные копии сохраняются внутри объявленных каталогов проекта или его runtime. На рабочем столе остаётся только ярлык на внешний launcher.
 
-## 11. Community participation and public safety
+Целевая структура включает CORE, LOCAL, ONLINE, LAUNCHER, RUNTIME, DATA, MEDIA, DOCUMENTS, REGISTRY, CONNECTIVITY, AI_MAINTENANCE, BACKUPS, EXPORTS и DOCS. Имена каталогов — на английском, пояснения — в документации.
 
-The project welcomes volunteer contributions, donated test infrastructure and technical review. Useful contribution areas:
+Это целевая схема, а не разрешение немедленно перемещать существующие файлы. Любая миграция требует инвентаризации, резервной копии, карты путей, тестов и плана отката.
 
-1. Windows and Linux portable launcher/bootstrapper.
-2. Android packaging, lifecycle and offline support.
-3. Browser compatibility and responsive accessibility.
-4. Synchronization, conflict handling and portable backup/restore.
-5. SQLite/SQLCipher data handling and migration tests.
-6. Low-resource local assistant, speech and ArtBura avatar.
-7. Security, privacy, threat modelling and dependency review.
-8. Maps, geolocation and device/network integrations.
-9. Documentation, translation and reproducible test plans.
-10. Donated hosting/compute with clear free-of-charge terms, region, limits, duration and export/termination policy.
+## 12. Участие сообщества
 
-### Contribution boundaries
+Сообщество может участвовать в разработке программного обеспечения, проверке безопасности, тестировании, документации, переводах, создании платформенных launcher-ов и технических интеграций.
 
-- Never submit family photos, documents, names, account data, GPS traces, tokens, passwords or private database dumps.
-- Use synthetic, public-domain or explicitly consented sample data.
-- Do not add secrets or machine-specific absolute paths.
-- Do not claim a feature is operational without reproducible acceptance evidence.
-- Propose substantial changes in an issue before implementation.
-- Keep changes focused, documented and testable.
-- Do not change the protected product invariants: immutable originals, stable IDs, privacy, verifiable backups and reversible updates.
+Участникам запрещено:
+- запрашивать или публиковать личные семейные материалы;
+- загружать настоящие данные в Issues, PR и открытые тесты;
+- добавлять секреты, токены, пароли и приватные журналы;
+- менять политику приватности или правила доступа без согласования с владельцем;
+- добавлять платные зависимости или обязательные расходы без одобрения.
 
-## 12. Delivery stages and evidence
+Добровольная помощь не даёт доступа к семейному архиву. Публичные тесты используют синтетические, открытые или отдельно разрешённые материалы.
 
-| Stage | Deliverable | Required evidence |
+## 13. План реализации и критерии приёмки
+
+| Этап | Результат | Подтверждение |
 |---|---|---|
-| 1. Baseline | Inventory, architecture map, registry formats | File/path inventory and baseline report |
-| 2. Launcher | Windows/Linux launchers and browser discovery | Clean-machine test, offline test, moved-folder test |
-| 3. Runtime | Managed dependency bootstrap | No-preinstalled-runtime test and checksum/license manifest |
-| 4. Local-first | Reliable LOCAL service | Offline smoke tests and database integrity |
-| 5. Online | Independently deployable ONLINE service | Deployment health checks and private API tests |
-| 6. Sync | Conflict-safe bidirectional sync | Offline queue, retry, duplicate and conflict tests |
-| 7. Maintenance | Startup/daily/7-day diagnostics and rollback | Scheduled-run logs and restore drill |
-| 8. ArtBura | Bounded local assistant and avatar | Offline functional tests, permission and resource tests |
-| 9. Device integration | Android/network/location adapters | Device matrix and permission/privacy tests |
-| 10. Release | Portable package and public docs | Reproducible install, upgrade, rollback and export/restore |
+| 1. Инвентаризация | Карта проекта и путей | Отчёт, baseline и резервная копия |
+| 2. Launcher | Windows/Linux launcher | Проверка чистой системы, офлайн и перемещения папки |
+| 3. Runtime | Подготовка зависимостей | Тест без предустановленного runtime, manifest и checksums |
+| 4. LOCAL | Автономная локальная служба | Offline smoke tests и проверка БД |
+| 5. ONLINE | Независимая сетевая служба | Доказанная публикация и API-тесты |
+| 6. Sync | Безопасная синхронизация | Тесты очереди, повторов и конфликтов |
+| 7. Maintenance | Диагностика и откат | Журналы запусков и проверка восстановления |
+| 8. ArtBura | Локальный помощник | Автономные функциональные и ресурсные тесты |
+| 9. Интеграции | Android и API устройств | Матрица устройств и проверка разрешений |
+| 10. Release | Переносимый пакет | Установка, обновление, откат, экспорт и восстановление |
 
-No stage is declared complete merely because its documentation exists. Each stage requires test evidence on the target platform.
+Статусы функций: Planned, Designed, Implemented, Verified, Operational. Документ или исходный код сам по себе не доказывает, что функция реализована, протестирована или работает в production.
