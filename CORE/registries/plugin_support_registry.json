@@ -1,0 +1,626 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "KOMAROVA_PLUGIN_SUPPORT_REGISTRY",
+  "updated": "2026-11-28",
+  "status_semantics": [
+    "PLANNED",
+    "RESEARCH",
+    "DESIGNED",
+    "NOT_CONNECTED",
+    "TESTING",
+    "LIVE_VERIFIED",
+    "BLOCKED"
+  ],
+  "integration_policy": {
+    "secrets_server_side_only": true,
+    "minimum_permissions": true,
+    "private_data_default_deny": true,
+    "owner_permission_notice_confirmation_required": true,
+    "public_share_links_for_private_materials": false,
+    "originals_immutable": true,
+    "verify_cloud_copy_by_readback_and_sha256": true,
+    "disconnect_must_not_delete_data": true
+  },
+  "fields_required": [
+    "id",
+    "category",
+    "provider",
+    "services",
+    "connection_methods",
+    "operations",
+    "permissions",
+    "api_limitations",
+    "export_support",
+    "status",
+    "last_tested",
+    "notes"
+  ],
+  "sources": [
+    {
+      "id": "mail.microsoft",
+      "category": "mail",
+      "provider": "Microsoft",
+      "services": [
+        "Outlook",
+        "Outlook.com",
+        "Microsoft 365",
+        "Exchange Online"
+      ],
+      "connection_methods": [
+        "Microsoft Graph OAuth 2.0",
+        "IMAP/SMTP where enabled",
+        "user-export"
+      ],
+      "operations": [
+        "list_folders",
+        "list_messages_metadata",
+        "read_authorized_messages",
+        "export_eml_or_mbox_where_available"
+      ],
+      "permissions": [
+        "least-privilege delegated mail scopes"
+      ],
+      "api_limitations": [
+        "Graph permissions and tenant policies vary",
+        "IMAP may be disabled by tenant/admin",
+        "no password scraping"
+      ],
+      "export_support": "PARTIAL_PROVIDER_DEPENDENT",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Email content is private; never copy message bodies to public logs."
+    },
+    {
+      "id": "mail.google",
+      "category": "mail",
+      "provider": "Google",
+      "services": [
+        "Gmail",
+        "Google Workspace"
+      ],
+      "connection_methods": [
+        "Gmail API OAuth 2.0",
+        "user-export"
+      ],
+      "operations": [
+        "list_labels",
+        "list_message_metadata",
+        "read_authorized_messages",
+        "export_mbox_via_user_export"
+      ],
+      "permissions": [
+        "minimum Gmail scopes; request read-only where possible"
+      ],
+      "api_limitations": [
+        "OAuth verification and scope restrictions may apply",
+        "Workspace admin policies may block access"
+      ],
+      "export_support": "YES_USER_EXPORT_AND_API_DEPENDENT",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Google Drive remains a temporary connection pending owner confirmation; Gmail connector status is independent."
+    },
+    {
+      "id": "mail.yandex",
+      "category": "mail",
+      "provider": "Yandex",
+      "services": [
+        "Яндекс Почта"
+      ],
+      "connection_methods": [
+        "IMAP/SMTP where enabled",
+        "official API if available",
+        "user-export"
+      ],
+      "operations": [
+        "list_folders",
+        "read_authorized_messages",
+        "export_eml"
+      ],
+      "permissions": [
+        "mailbox-specific authorization"
+      ],
+      "api_limitations": [
+        "protocol/API availability and limits depend on account settings"
+      ],
+      "export_support": "PARTIAL",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Do not store mailbox passwords in the registry."
+    },
+    {
+      "id": "mail.mailru",
+      "category": "mail",
+      "provider": "VK / Mail.ru",
+      "services": [
+        "Почта Mail.ru"
+      ],
+      "connection_methods": [
+        "IMAP/SMTP where enabled",
+        "user-export"
+      ],
+      "operations": [
+        "list_folders",
+        "read_authorized_messages",
+        "export_eml"
+      ],
+      "permissions": [
+        "mailbox-specific authorization"
+      ],
+      "api_limitations": [
+        "app passwords or additional account security may be required",
+        "protocol availability may change"
+      ],
+      "export_support": "PARTIAL",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "No credential collection through web forms."
+    },
+    {
+      "id": "mail.apple",
+      "category": "mail",
+      "provider": "Apple",
+      "services": [
+        "Apple Mail",
+        "iCloud Mail"
+      ],
+      "connection_methods": [
+        "IMAP where supported",
+        "local Mail export",
+        "iCloud account authorization"
+      ],
+      "operations": [
+        "import_mbox_or_eml",
+        "read_user_selected_mail_exports"
+      ],
+      "permissions": [
+        "explicit user authorization and device access"
+      ],
+      "api_limitations": [
+        "iCloud service restrictions and app-specific authentication apply"
+      ],
+      "export_support": "YES_LOCAL_EXPORT",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Apple Mail is a client; iCloud Mail is the service. Treat them separately in adapters."
+    },
+    {
+      "id": "storage.onedrive",
+      "category": "cloud_storage",
+      "provider": "Microsoft",
+      "services": [
+        "OneDrive",
+        "SharePoint document libraries"
+      ],
+      "connection_methods": [
+        "Microsoft Graph OAuth 2.0"
+      ],
+      "operations": [
+        "list",
+        "upload_new_copy",
+        "download",
+        "readback_verify",
+        "export"
+      ],
+      "permissions": [
+        "least-privilege delegated file scopes"
+      ],
+      "api_limitations": [
+        "tenant policies, quotas and throttling"
+      ],
+      "export_support": "YES",
+      "status": "DESIGNED",
+      "last_tested": null,
+      "notes": "Candidate provider; not declared primary until operational tests and owner approval."
+    },
+    {
+      "id": "storage.googledrive",
+      "category": "cloud_storage",
+      "provider": "Google",
+      "services": [
+        "Google Drive"
+      ],
+      "connection_methods": [
+        "Google Drive API OAuth 2.0"
+      ],
+      "operations": [
+        "list",
+        "upload_new_copy",
+        "download",
+        "readback_verify",
+        "export"
+      ],
+      "permissions": [
+        "minimum Drive scopes"
+      ],
+      "api_limitations": [
+        "OAuth app testing status and API quotas"
+      ],
+      "export_support": "YES",
+      "status": "NOT_CONNECTED",
+      "last_tested": null,
+      "notes": "Temporary test connection only; do not promote to permanent provider without owner confirmation."
+    },
+    {
+      "id": "storage.yandex",
+      "category": "cloud_storage",
+      "provider": "Yandex",
+      "services": [
+        "Яндекс Диск"
+      ],
+      "connection_methods": [
+        "REST API OAuth",
+        "WebDAV where supported"
+      ],
+      "operations": [
+        "list",
+        "upload_new_copy",
+        "download",
+        "readback_verify",
+        "export"
+      ],
+      "permissions": [
+        "disk access scoped to authorized account"
+      ],
+      "api_limitations": [
+        "API quotas and provider policies"
+      ],
+      "export_support": "YES",
+      "status": "DESIGNED",
+      "last_tested": null,
+      "notes": "Additional provider; no destructive synchronization."
+    },
+    {
+      "id": "storage.mega",
+      "category": "cloud_storage",
+      "provider": "MEGA",
+      "services": [
+        "MEGA"
+      ],
+      "connection_methods": [
+        "official supported SDK/API subject to current terms"
+      ],
+      "operations": [
+        "list",
+        "upload_new_copy",
+        "download",
+        "readback_verify",
+        "export"
+      ],
+      "permissions": [
+        "account authorization"
+      ],
+      "api_limitations": [
+        "verify current official API support and limits before implementation"
+      ],
+      "export_support": "TO_VERIFY",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Do not rely on undocumented endpoints."
+    },
+    {
+      "id": "storage.pcloud",
+      "category": "cloud_storage",
+      "provider": "pCloud",
+      "services": [
+        "pCloud"
+      ],
+      "connection_methods": [
+        "pCloud API OAuth"
+      ],
+      "operations": [
+        "list",
+        "upload_new_copy",
+        "download",
+        "readback_verify",
+        "export"
+      ],
+      "permissions": [
+        "account authorization"
+      ],
+      "api_limitations": [
+        "regional endpoint and API limits"
+      ],
+      "export_support": "YES_API_DEPENDENT",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Test read-back and export before use."
+    },
+    {
+      "id": "storage.dropbox",
+      "category": "cloud_storage",
+      "provider": "Dropbox",
+      "services": [
+        "Dropbox"
+      ],
+      "connection_methods": [
+        "Dropbox API OAuth"
+      ],
+      "operations": [
+        "list",
+        "upload_new_copy",
+        "download",
+        "readback_verify",
+        "export"
+      ],
+      "permissions": [
+        "least-privilege app folder scopes"
+      ],
+      "api_limitations": [
+        "app-folder scope and API rate limits"
+      ],
+      "export_support": "YES",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Separate app folder preferred."
+    },
+    {
+      "id": "storage.terabox",
+      "category": "cloud_storage",
+      "provider": "TeraBox",
+      "services": [
+        "TeraBox"
+      ],
+      "connection_methods": [
+        "official API only if documented and available"
+      ],
+      "operations": [
+        "manual_export"
+      ],
+      "permissions": [
+        "owner-controlled"
+      ],
+      "api_limitations": [
+        "official supported API not confirmed"
+      ],
+      "export_support": "TO_VERIFY",
+      "status": "BLOCKED",
+      "last_tested": null,
+      "notes": "No unofficial scraping or credential sharing."
+    },
+    {
+      "id": "social.vk",
+      "category": "social_network",
+      "provider": "VK",
+      "services": [
+        "ВКонтакте"
+      ],
+      "connection_methods": [
+        "official VK API OAuth where permitted",
+        "user data export"
+      ],
+      "operations": [
+        "import_user_export",
+        "read_authorized_profile_data"
+      ],
+      "permissions": [
+        "explicit user authorization"
+      ],
+      "api_limitations": [
+        "API methods, scopes and rate limits vary"
+      ],
+      "export_support": "PARTIAL",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Do not infer identity or relationships from model output."
+    },
+    {
+      "id": "social.facebook",
+      "category": "social_network",
+      "provider": "Meta",
+      "services": [
+        "Facebook"
+      ],
+      "connection_methods": [
+        "Meta Graph API where app review and permissions allow",
+        "Download Your Information export"
+      ],
+      "operations": [
+        "import_user_export",
+        "read_authorized_data"
+      ],
+      "permissions": [
+        "approved app permissions and explicit owner authorization"
+      ],
+      "api_limitations": [
+        "app review, data access restrictions and endpoint availability"
+      ],
+      "export_support": "YES_USER_EXPORT",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "No automated access to private content without explicit permission."
+    },
+    {
+      "id": "social.ok",
+      "category": "social_network",
+      "provider": "VK",
+      "services": [
+        "Одноклассники"
+      ],
+      "connection_methods": [
+        "official API where available",
+        "user export/manual import"
+      ],
+      "operations": [
+        "import_user_export"
+      ],
+      "permissions": [
+        "explicit user authorization"
+      ],
+      "api_limitations": [
+        "API access and supported methods must be verified"
+      ],
+      "export_support": "PARTIAL",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Manual export remains a fallback."
+    },
+    {
+      "id": "messenger.telegram",
+      "category": "messenger",
+      "provider": "Telegram",
+      "services": [
+        "Telegram"
+      ],
+      "connection_methods": [
+        "Telegram Desktop export",
+        "Bot API only for bot-visible data",
+        "authorized client API subject to terms"
+      ],
+      "operations": [
+        "import_json_html_export",
+        "import_media_export",
+        "read_bot_updates_if_authorized"
+      ],
+      "permissions": [
+        "owner-selected export or explicit client authorization"
+      ],
+      "api_limitations": [
+        "Bot API cannot read arbitrary personal chats"
+      ],
+      "export_support": "YES_DESKTOP_EXPORT",
+      "status": "DESIGNED",
+      "last_tested": null,
+      "notes": "Export files stay private; never upload real chat exports to public CI."
+    },
+    {
+      "id": "messenger.whatsapp",
+      "category": "messenger",
+      "provider": "Meta",
+      "services": [
+        "WhatsApp"
+      ],
+      "connection_methods": [
+        "user chat export",
+        "official Business Platform for eligible business use"
+      ],
+      "operations": [
+        "import_user_export"
+      ],
+      "permissions": [
+        "explicit user-selected chat export"
+      ],
+      "api_limitations": [
+        "consumer chat history is not generally available through a public personal-chat API"
+      ],
+      "export_support": "YES_USER_EXPORT",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Do not promise full personal account synchronization."
+    },
+    {
+      "id": "apple.icloud",
+      "category": "device_cloud",
+      "provider": "Apple",
+      "services": [
+        "iCloud Drive",
+        "iCloud Photos",
+        "macOS local files"
+      ],
+      "connection_methods": [
+        "user-selected export",
+        "local filesystem import",
+        "official supported APIs if available"
+      ],
+      "operations": [
+        "import_selected_files",
+        "export_archive"
+      ],
+      "permissions": [
+        "explicit device/account authorization"
+      ],
+      "api_limitations": [
+        "service APIs and platform permissions differ"
+      ],
+      "export_support": "PARTIAL_USER_EXPORT",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Mac/macOS is a platform; Apple Mail, iCloud Drive and Photos are separate source adapters."
+    },
+    {
+      "id": "media.ffmpeg",
+      "category": "media_tool",
+      "provider": "FFmpeg",
+      "services": [
+        "FFmpeg",
+        "FFprobe"
+      ],
+      "connection_methods": [
+        "local executable"
+      ],
+      "operations": [
+        "probe_copy_transcode_extract_frames"
+      ],
+      "permissions": [
+        "local file access approved by owner"
+      ],
+      "api_limitations": [
+        "codec/build availability and hardware limits"
+      ],
+      "export_support": "YES",
+      "status": "DESIGNED",
+      "last_tested": null,
+      "notes": "Never overwrite ORIGINAL; output is a new MATERIAL-ID."
+    },
+    {
+      "id": "ai.whisper",
+      "category": "ai_model",
+      "provider": "Whisper",
+      "services": [
+        "speech-to-text"
+      ],
+      "connection_methods": [
+        "local worker or approved remote endpoint"
+      ],
+      "operations": [
+        "transcribe_authorized_audio"
+      ],
+      "permissions": [
+        "per-material processing approval"
+      ],
+      "api_limitations": [
+        "hardware and model size constraints"
+      ],
+      "export_support": "YES",
+      "status": "RESEARCH",
+      "last_tested": null,
+      "notes": "Transcripts remain drafts until reviewed."
+    },
+    {
+      "id": "maps.osm",
+      "category": "maps",
+      "provider": "OpenStreetMap ecosystem",
+      "services": [
+        "OpenStreetMap",
+        "MapLibre",
+        "Leaflet",
+        "Nominatim",
+        "OSRM",
+        "GraphHopper",
+        "Valhalla",
+        "Google Earth KML/KMZ"
+      ],
+      "connection_methods": [
+        "public services within usage policies",
+        "self-hosted compatible services",
+        "file import"
+      ],
+      "operations": [
+        "render_map",
+        "geocode_with_policy",
+        "route",
+        "import_export_gpx_kml_geojson"
+      ],
+      "permissions": [
+        "location permission only when needed"
+      ],
+      "api_limitations": [
+        "attribution, rate limits and provider-specific usage policies"
+      ],
+      "export_support": "YES_GPX_KML_GEOJSON",
+      "status": "DESIGNED",
+      "last_tested": null,
+      "notes": "Private home coordinates are never published automatically."
+    }
+  ]
+}
