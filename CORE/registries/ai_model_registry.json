@@ -1,0 +1,67 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "KOMAROVA_AI_MODEL_REGISTRY",
+  "updated": "2026-11-28",
+  "status_semantics": [
+    "PLANNED",
+    "RESEARCH",
+    "DESIGNED",
+    "TESTING",
+    "LIVE_VERIFIED",
+    "BLOCKED"
+  ],
+  "routing_policy": {
+    "default_mode": "LOCAL_FIRST_WHEN_AVAILABLE",
+    "remote_models_require_owner_opt_in": true,
+    "never_send_originals_without_per_material_approval": true,
+    "strip_secrets_and_credentials": true,
+    "use_synthetic_data_for_benchmarks": true,
+    "model_output_is_unverified_draft": true,
+    "human_review_required_for_family_facts": true,
+    "model_cannot_create_identity_or_relationship_facts": true,
+    "no_direct_database_write": true,
+    "no_direct_storage_write": true
+  },
+  "models": [
+    {
+      "id": "qwen2.5-1.5b-instruct-q4f32-1-mlc",
+      "name": "Qwen2.5-1.5B-Instruct Q4",
+      "publisher": "Qwen / MLC-AI packaging",
+      "source": "https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f32_1-MLC",
+      "runtime": "MLC-LLM / WebLLM",
+      "quantization": "q4f32_1",
+      "approximate_model_size_mb": 880,
+      "roles": [
+        "local_text_assistant_candidate",
+        "metadata_draft_candidate",
+        "summarization_candidate"
+      ],
+      "status": "RESEARCH",
+      "execution_targets": [
+        "Colab_GPU_benchmark",
+        "WebGPU_supported_devices",
+        "local_MLC_runtime_if_compatible"
+      ],
+      "constraints": [
+        "Colab is a temporary research runtime, not a persistent server or archive",
+        "WebGPU availability depends on browser, GPU, drivers and runtime compatibility",
+        "Legacy Radeon HD5670 must not be assumed to support required WebGPU features",
+        "1.5B model output is not authoritative family evidence",
+        "No direct access to private archive, credentials, tokens or database",
+        "No model output may modify ORIGINAL files or registry facts without human approval"
+      ],
+      "required_tests": [
+        "load_model",
+        "short_dialogue",
+        "prompt_safety",
+        "latency",
+        "peak_memory",
+        "repeat_run",
+        "session_restart",
+        "offline_or_disconnect_behavior"
+      ],
+      "last_tested": null,
+      "notes": "Candidate only. No runtime, speed or hardware compatibility is claimed until benchmark results are recorded."
+    }
+  ]
+}
