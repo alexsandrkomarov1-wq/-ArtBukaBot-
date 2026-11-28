@@ -1,59 +1,70 @@
 # KOMAROVA_CORE
 
-**Privacy-first, open-source family archive software.**  
-KOMAROVA_CORE is being built to preserve family photographs, documents, stories, people, events and places without surrendering private family materials to a public platform.
+**Личный некоммерческий семейный проект с публично доступным программным обеспечением и полностью приватным семейным архивом.**
 
-- Public showcase: https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/
-- Source code: https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-
-- Project brief, architecture, support needs and honest delivery status: [docs/project-brief-and-support-case.md](docs/project-brief-and-support-case.md)
-- Portable/offline architecture and community roadmap: [docs/portable-platform-and-community-roadmap.md](docs/portable-platform-and-community-roadmap.md)
-- Contributor guide: [CONTRIBUTING.md](CONTRIBUTING.md)
-- Backend setup and API: [backend/README.md](backend/README.md)
-- Cloud replication operations and current limitations: [docs/cloud-replication-operations.md](docs/cloud-replication-operations.md)
+KOMAROVA_CORE создаётся для долговременного сохранения семейной истории: фотографий, видео, документов, воспоминаний, людей, событий и географии. Это личный проект, а не коммерческая платформа, не сервис продажи данных и не публичный каталог семейных материалов.
 
-## Help build KOMAROVA_CORE
+## Два независимых уровня
 
-We welcome developers, testers, security reviewers, translators and infrastructure donors. Priority areas include portable Windows/Linux launchers, Android support, offline-first operation, safe local/online synchronization, SQLite/SQLCipher, lightweight local AI and the ArtBura voice/avatar interface.
+### 1. Открытое программное обеспечение
 
-Start with [CONTRIBUTING.md](CONTRIBUTING.md), review the [community roadmap](docs/portable-platform-and-community-roadmap.md), and open an issue before starting substantial work. Please share code, tests and technical expertise, never private family records.
+- Исходный код, архитектура, техническая документация, тесты и универсальные инструменты доступны для изучения и участия сообщества.
+- Пользователи и добровольцы могут помогать разрабатывать, проверять, переводить и улучшать ПО.
+- Сообщество работает с кодом и безопасными тестовыми данными, а не с личным архивом семьи.
+- Проект не строится вокруг продажи подписок, рекламы, коммерческого использования семейных данных или монетизации личной истории.
+- Любые пожертвования или бесплатная инфраструктурная помощь могут поддерживать техническую работу, но не превращают проект в коммерческий сервис.
 
-## Core preservation rules
+Исходный код публично размещён для общего доступа. Формальная лицензия репозитория должна быть опубликована отдельным файлом LICENSE; до этого юридические условия повторного использования и распространения не следует считать окончательно установленными.
 
-1. Originals are immutable. Every enhanced/restored file is a separate derivative with its own MATERIAL-ID and a link to the original.
-2. Files are identified and verified with SHA-256 and byte size.
-3. Private family material is not part of this public repository or the public showcase.
-4. Cloud copies are not considered successful until read back and hash-verified.
-5. Backups must be restorable to a new destination without overwriting existing data.
-6. Planned or coded functionality is not described as production-ready until tested in the target deployment.
+### 2. Закрытые семейные данные
 
-## Technology
+Приватными являются, в частности:
 
-- Python / FastAPI backend and SQLAlchemy data model
-- Alembic database migrations
-- Jekyll / GitHub Pages public showcase
-- Open-source media processing components, including Pillow, OpenCV/scikit-image, FFmpeg and a Real-ESRGAN NCNN Vulkan worker path
-- Provider adapters for private cloud replication
+- фотографии, видео, аудио и семейные записи;
+- личные разговоры, переписка, электронная почта и сообщения;
+- семейные документы, контакты, персональные сведения и история;
+- координаты, маршруты, сведения об устройствах и учётных записях;
+- оригиналы материалов, метаданные, резервные копии и частные журналы.
 
-## Current status
+Эти материалы не публикуются в GitHub, на публичном сайте, в демонстрациях, открытых тестовых наборах или отчётах. Доступ предоставляется только владельцу и явно уполномоченным им лицам. Публичность программного кода не означает публичность семейного архива.
 
-The repository contains a backend foundation, registry and security code, archive/backup primitives, cloud-provider replication code, frontend modules and automated tests. The private backend and cloud workers are **not yet confirmed as deployed production services**. AI processing requires the external binaries/models and must pass sample-media tests on the target hardware before it can be called operational.
+## Основные принципы сохранения
 
-GitHub Pages is a public showcase only. It is not the private archive server and cannot run the Python backend or background workers.
+1. Оригиналы неизменяемы. Любая улучшенная или восстановленная версия является отдельным материалом со своим MATERIAL-ID и ссылкой на оригинал.
+2. Файлы проверяются по SHA-256 и точному размеру.
+3. Частные семейные материалы не входят в публичный репозиторий и публичную витрину.
+4. Облачная копия считается сохранённой только после обратного чтения и проверки хеша.
+5. Резервные копии должны восстанавливаться в новое место без перезаписи существующих данных.
+6. Доступ к архиву контролируется владельцем, ограничивается по ролям и может быть отозван.
+7. Ни один участник сообщества не получает доступ к личным материалам автоматически в силу участия в разработке.
 
-## Development branch
+## Помощь сообщества
 
-Active implementation is maintained on `core-backend-foundation`. The `main` branch is not the working branch for backend development.
+Приглашаются разработчики, тестировщики, специалисты по безопасности, Windows/Linux/Android, синхронизации, SQLite/SQLCipher, локальному ИИ, интерфейсу ArtBura, документации и переводу.
 
-## Windows command-line standard
+Начните с [CONTRIBUTING.md](CONTRIBUTING.md), изучите [архитектурную дорожную карту](docs/portable-platform-and-community-roadmap.md) и предложите отдельную задачу. Используйте синтетические, общедоступные или специально разрешённые тестовые материалы. Не загружайте реальные семейные файлы.
 
-- The supported interactive shell for Windows project instructions is **PowerShell 7.7.0 (pwsh)**, not Windows PowerShell 5.1 or Command Prompt unless a task explicitly requires another shell.
-- Before giving Windows commands, identify them as **PowerShell 7.7.0** commands. Do not mix shell syntaxes.
-- Prefer complete, copy-paste-ready commands. Use a single-line command when practical; avoid fragile multi-line here-strings and fragmented snippets when a one-line equivalent exists.
-- Do not include the PS prompt in command blocks. If a command leaves the `>>` continuation prompt, press Ctrl+C before entering the corrected complete command.
-- When version verification matters, use `$PSVersionTable.PSVersion` and confirm major version 7, minor version 7.
+## Документы проекта
 
-## Contributing and support
+- [Краткое описание проекта и технические задачи](docs/project-brief-and-support-case.md)
+- [Переносимая архитектура, офлайн-режим и дорожная карта сообщества](docs/portable-platform-and-community-roadmap.md)
+- [Правила участия](CONTRIBUTING.md)
+- [Backend setup and API](backend/README.md)
+- [Cloud replication operations and current limitations](docs/cloud-replication-operations.md)
 
-The software and generic technical documentation are public. Family photographs, documents, account data, OAuth tokens and private metadata are not public project assets. The project seeks donated infrastructure/compute to operate and test the private service; it does not claim registered nonprofit status or promise unlimited lifetime hosting.
+## Технологии и статус
 
-See the [project brief](docs/project-brief-and-support-case.md) for milestones, privacy commitments and the exact infrastructure request. See [CONTRIBUTING.md](CONTRIBUTING.md) to participate.
+В репозитории находятся Python/FastAPI backend foundation, модели и миграции данных, архивные и резервные механизмы, адаптеры облачного хранения, frontend-модули и автоматические тесты. Наличие кода не означает, что соответствующая служба уже развёрнута и работает в production.
+
+GitHub Pages является только публичной витриной и документацией. Он не является приватным сервером семейного архива и не предназначен для хранения оригиналов.
+
+## Рабочая ветка
+
+Текущая ветка разработки: `core-backend-foundation`. Ветка `main` не является рабочей веткой backend-разработки и не должна изменяться в рамках обычной работы без отдельного решения владельца.
+
+## Инструкции для Windows
+
+- Основная интерактивная оболочка: PowerShell 7.7.0 (`pwsh`).
+- Команды PowerShell, CMD и Bash не смешиваются в одном блоке.
+- Команды должны быть полными и готовыми к копированию.
+- Если PowerShell показывает приглашение продолжения `>>`, нажмите Ctrl+C и выполните исправленную полную команду.
