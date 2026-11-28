@@ -69,3 +69,15 @@ GitHub Pages является только публичной витриной �
 - Команды PowerShell, CMD и Bash не смешиваются в одном блоке.
 - Команды должны быть полными и готовыми к копированию.
 - Если PowerShell показывает приглашение продолжения `>>`, нажмите Ctrl+C и выполните исправленную полную команду.
+
+## Единое ядро и реестры
+
+- [CORE — единая архитектурная точка](CORE/README.md)
+- [Машинно-читаемый реестр источников и приложений](CORE/registries/plugin_support_registry.json)
+- [Реестр AI-моделей](CORE/registries/ai_model_registry.json)
+- [Политика AI Router](CORE/ai_router/policy.md)
+- [Проверка реестров без сети](CORE/tools/validate_registries.py)
+- [Ноутбук реестра интеграций](notebooks/KOMAROVA_CORE_Plugin_Support_Registry.ipynb)
+- [Исследовательский ноутбук Qwen](notebooks/KOMAROVA_CORE_Qwen_Research.ipynb)
+
+Структурная проверка: `python CORE/tools/validate_registries.py`. Наличие записи в реестре не означает работающую интеграцию.
