@@ -29,6 +29,14 @@ jobs:
           python-version: "3.10"
       - name: Validate folder scanner syntax
         run: python -m py_compile desktop/windows/Scan-KOMAROVA_CORE-Folders.py
+      - name: Validate component registry JSON
+        shell: pwsh
+        run: |
+          $registry = Get-Content 'desktop/windows/COMPONENT_REGISTRY.json' -Raw | ConvertFrom-Json
+          $expected = @('CORE','LOCAL','ONLINE','DATA')
+          $actual = @($registry.components | ForEach-Object { $_.id })
+          if (($actual -join ',') -ne ($expected -join ',')) { throw "Expected CORE/LOCAL/ONLINE/DATA, got $($actual -join ',')" }
+          if (-not $registry.capabilities) { throw 'Capability registry is empty.' }
       - name: Validate PowerShell launcher syntax
         shell: pwsh
         run: |
