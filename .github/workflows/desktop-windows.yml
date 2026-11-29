@@ -42,6 +42,7 @@ jobs:
         run: |
           $files = @(
             'desktop/windows/KOMAROVA_CORE_LAUNCHER.ps1',
+            'desktop/windows/KOMAROVA_CORE_DATA.ps1',
             'desktop/windows/Install-KOMAROVA_CORE_LAUNCHER.ps1',
             'desktop/windows/Sync-KOMAROVA_CORE-GitHub.ps1',
             'desktop/windows/Test-KOMAROVA_CORE-Servers.ps1'
