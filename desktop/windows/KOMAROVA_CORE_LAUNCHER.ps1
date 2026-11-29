@@ -27,7 +27,7 @@ function Start-CoreServer([string]$Root, [int]$Port, [string]$ScriptName, [strin
   if ($listener) {
     $owner = Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue
     $ownerName = if ($owner) { $owner.ProcessName } else { 'unknown process' }
-    Write-Warning "$Title: порт $Port занят PID $($listener.OwningProcess) ($ownerName), но HTTP не отвечает. Дубликат не запускаю; процесс не останавливаю."
+    Write-Warning "${Title}: порт $Port занят PID $($listener.OwningProcess) ($ownerName), но HTTP не отвечает. Дубликат не запускаю; процесс не останавливаю."
     return
   }
   $scriptPath = Join-Path $Root $ScriptName
