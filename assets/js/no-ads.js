@@ -9,7 +9,7 @@
     /(^|\\.)googletagservices\\.com$/i,
     /(^|\\.)adservice\\.google\\.com$/i,
     /(^|\\.)adnxs\\.com$/i,
-    /(^|\\.) taboola\\.com$/i,
+    /(^|\\.)taboola\\.com$/i,
     /(^|\\.)outbrain\\.com$/i,
     /(^|\\.) amazon-adsystem\\.com$/i
   ];
