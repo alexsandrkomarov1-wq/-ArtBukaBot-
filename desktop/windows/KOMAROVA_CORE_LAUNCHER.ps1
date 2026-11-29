@@ -11,6 +11,8 @@ function Find-Root {
   $d=[Windows.Forms.FolderBrowserDialog]::new();$d.Description='Выберите корневую папку KOMAROVA_CORE';if($d.ShowDialog() -eq 'OK'){return $d.SelectedPath};throw 'Корень проекта не выбран.'
 }
 $script:Root=Find-Root
+$script:DataEngine=Join-Path $script:Here 'KOMAROVA_CORE_DATA.ps1'
+if(Test-Path -LiteralPath $script:DataEngine){. $script:DataEngine}
 $reg=Join-Path $script:Here 'COMPONENT_REGISTRY.json'
 if(-not(Test-Path $reg)){$reg=Join-Path $script:Root 'CORE\COMPONENT_REGISTRY.json'}
 if(-not(Test-Path $reg)){throw 'COMPONENT_REGISTRY.json не найден.'}
@@ -45,9 +47,39 @@ function Open-Online {
  Set-State ONLINE PARTIAL ($caps.Count.ToString()+' внешних страниц открыты; авторизация/Colab runtime не подтверждены')
 }
 function Check-Data {
- $d=Join-Path $script:Root 'data';$db=@();if(Test-Path $d){$db=@(Get-ChildItem $d -File -Recurse -ErrorAction SilentlyContinue|Where-Object{$_.Extension -in @('.db','.sqlite','.sqlite3')})}
- $m=if($db.Count){'Найдено баз: '+$db.Count+'. Данные не открывались.'}elseif(Test-Path $d){'Каталог data найден, файлы БД не обнаружены.'}else{'Каталог data не найден.'}
- Set-State DATA PARTIAL $m
+ $d=Join-Path $script:Root 'BACKUPS';$pkg=@();if(Test-Path $d){$pkg=@(Get-ChildItem $d -Filter '*.kcb' -File -Recurse -ErrorAction SilentlyContinue)}
+ $db=@(Get-ChildItem $script:Root -File -Recurse -ErrorAction SilentlyContinue|Where-Object{$_.Extension -in @('.db','.sqlite','.sqlite3')})
+ $msg='БД: '+$db.Count+'. DPAPI backup packages: '+$pkg.Count+'.'
+ if(Get-Command Test-KCoreBackup -ErrorAction SilentlyContinue){Set-State DATA PARTIAL ($msg+' Доступны зашифрованная копия, SHA-256, staged restore и additive sync.')}else{Set-State DATA NOT_CONFIGURED ($msg+' Модуль DATA отсутствует.')}
+}
+function Invoke-DataBackup {
+ $out=New-KCoreBackup -Root $script:Root -BackupDirectory (Join-Path $script:Root 'BACKUPS\encrypted')
+ Set-State DATA READY ('Создана зашифрованная копия: '+$out.files+' файлов; SHA-256 '+$out.sha256.Substring(0,12))
+ [Windows.Forms.MessageBox]::Show(('Резервная копия зашифрована DPAPI.'+[Environment]::NewLine+'Файлов: '+$out.files+[Environment]::NewLine+$out.path),'KOMAROVA_CORE DATA')|Out-Null
+}
+function Invoke-DataVerify {
+ $p=Get-ChildItem (Join-Path $script:Root 'BACKUPS') -Filter '*.kcb' -File -Recurse -ErrorAction SilentlyContinue|Sort-Object LastWriteTime -Descending|Select-Object -First 1
+ if(!$p){throw 'Зашифрованные резервные копии не найдены.'}
+ $v=Test-KCoreBackup -Package $p.FullName
+ Set-State DATA READY ('Проверена копия: '+$v.files+' файлов; '+$p.Name)
+ [Windows.Forms.MessageBox]::Show(('Проверка успешна. Файлов: '+$v.files+[Environment]::NewLine+'Создана: '+$v.created_utc),'KOMAROVA_CORE DATA')|Out-Null
+}
+function Invoke-DataRestore {
+ $dlg=[Windows.Forms.OpenFileDialog]::new();$dlg.Filter='KOMAROVA_CORE backup (*.kcb)|*.kcb';$dlg.InitialDirectory=(Join-Path $script:Root 'BACKUPS')
+ if($dlg.ShowDialog() -ne 'OK'){return}
+ $dest=Join-Path $script:Root ('EXPORTS\RESTORE_STAGING\'+(Get-Date -Format 'yyyyMMdd-HHmmss'))
+ $v=Restore-KCoreBackup -Package $dlg.FileName -Destination $dest
+ Set-State DATA READY ('Восстановлено в отдельную область: '+$v.files+' файлов')
+ [Windows.Forms.MessageBox]::Show(('Восстановление проверено. Файлов: '+$v.files+[Environment]::NewLine+'Путь: '+$dest+[Environment]::NewLine+'Исходные файлы не перезаписывались.'),'KOMAROVA_CORE DATA')|Out-Null
+}
+function Invoke-DataSync {
+ $dlg=[Windows.Forms.FolderBrowserDialog]::new();$dlg.Description='Выберите локальную или синхронизируемую папку. Ничего не удаляется.'
+ if($dlg.ShowDialog() -ne 'OK'){return}
+ $p=Get-ChildItem (Join-Path $script:Root 'BACKUPS') -Filter '*.kcb' -File -Recurse -ErrorAction SilentlyContinue|Sort-Object LastWriteTime -Descending|Select-Object -First 1
+ if(!$p){throw 'Сначала создайте зашифрованную резервную копию.'}
+ $v=Sync-KCoreBackup -Package $p.FullName -Destination $dlg.SelectedPath
+ Set-State DATA READY ('Копия синхронизирована и проверена: '+$v.destination)
+ [Windows.Forms.MessageBox]::Show(('Копия скопирована; SHA-256 совпадает.'+[Environment]::NewLine+$v.destination+[Environment]::NewLine+'Режим: без удаления и перезаписи.'),'KOMAROVA_CORE DATA')|Out-Null
 }
 function Open-Cap($x) {
  if($x.type -eq 'desktop_tool'){$found=$null;foreach($p in $x.paths){if(Test-Path $p){$found=$p;break}};if($found){Start-Process $found|Out-Null}else{[Windows.Forms.MessageBox]::Show('Программа не обнаружена: '+$x.title+' . Установка необязательна.','KOMAROVA_CORE')|Out-Null}}
@@ -62,6 +94,10 @@ $mb=[Windows.Forms.Button]::new();$mb.Text='МЕНЮ ВОЗМОЖНОСТЕЙ  �
 $menu=[Windows.Forms.ContextMenuStrip]::new()
 foreach($cap in $script:Registry.capabilities){$it=[Windows.Forms.ToolStripMenuItem]::new($cap.title);$cc=$cap;$it.add_Click({Open-Cap $cc}.GetNewClosure());[void]$menu.Items.Add($it)}
 $mb.add_Click({$menu.Show($mb,[Drawing.Point]::new(0,$mb.Height))})
+$dm=[Windows.Forms.ToolStripMenuItem]::new('DATA: резервирование и восстановление')
+foreach($spec in @(@('Создать зашифрованную резервную копию','Invoke-DataBackup'),@('Проверить последнюю копию (SHA-256)','Invoke-DataVerify'),@('Восстановить в отдельную область','Invoke-DataRestore'),@('Синхронизировать копию в выбранную папку','Invoke-DataSync'))){$mi=[Windows.Forms.ToolStripMenuItem]::new($spec[0]);$fn=$spec[1];$mi.add_Click({try{& $fn}catch{[Windows.Forms.MessageBox]::Show($_.Exception.Message,'KOMAROVA_CORE DATA')|Out-Null}}.GetNewClosure());[void]$dm.DropDownItems.Add($mi)}
+[void]$menu.Items.Add([Windows.Forms.ToolStripSeparator]::new())
+[void]$menu.Items.Add($dm)
 $script:labels=@{}
 $defs=@(@{id='CORE';desc='Ядро, манифест, идентификаторы и реестры';x=32;y=220},@{id='LOCAL';desc='Локальный сервер и автономная работа';x=490;y=220},@{id='ONLINE';desc='Сайт, Colab и сетевые службы';x=32;y=365},@{id='DATA';desc='Архив, базы и резервирование';x=490;y=365})
 foreach($d in $defs){$p=[Windows.Forms.Panel]::new();$p.Location=[Drawing.Point]::new($d.x,$d.y);$p.Size=[Drawing.Size]::new(430,125);$p.BackColor=[Drawing.Color]::FromArgb(24,38,59);$p.BorderStyle='FixedSingle';$form.Controls.Add($p);$n=[Windows.Forms.Label]::new();$n.Text=$d.id;$n.Font=[Drawing.Font]::new('Segoe UI Semibold',15,[Drawing.FontStyle]::Bold);$n.ForeColor=[Drawing.Color]::FromArgb(130,210,255);$n.Location=[Drawing.Point]::new(15,10);$n.Size=[Drawing.Size]::new(380,28);$p.Controls.Add($n);$ds=[Windows.Forms.Label]::new();$ds.Text=$d.desc;$ds.Location=[Drawing.Point]::new(15,42);$ds.Size=[Drawing.Size]::new(395,25);$ds.ForeColor=[Drawing.Color]::LightSteelBlue;$p.Controls.Add($ds);$st=[Windows.Forms.Label]::new();$st.Text='NOT_CHECKED';$st.Location=[Drawing.Point]::new(15,78);$st.Size=[Drawing.Size]::new(395,34);$st.ForeColor=[Drawing.Color]::Khaki;$p.Controls.Add($st);$script:labels[$d.id]=$st}
