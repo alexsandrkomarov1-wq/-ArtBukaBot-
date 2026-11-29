@@ -12,13 +12,16 @@ if (-not ((Test-Path (Join-Path $root 'server.py')) -and (Test-Path (Join-Path $
 }
 $source = Join-Path $scriptDir 'KOMAROVA_CORE_LAUNCHER.ps1'
 $registrySource = Join-Path $scriptDir 'COMPONENT_REGISTRY.json'
+$dataEngineSource = Join-Path $scriptDir 'KOMAROVA_CORE_DATA.ps1'
 if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Не найден файл диспетчера: $source" }
 if (-not (Test-Path -LiteralPath $registrySource -PathType Leaf)) { throw "Не найден реестр компонентов: $registrySource" }
+if (-not (Test-Path -LiteralPath $dataEngineSource -PathType Leaf)) { throw "Не найден движок DATA: $dataEngineSource" }
 
 $launcherDir = Join-Path (Split-Path -Parent $root) 'KOMAROVA_CORE_LAUNCHER'
 New-Item -ItemType Directory -Path $launcherDir -Force | Out-Null
 $targetLauncher = Join-Path $launcherDir 'KOMAROVA_CORE_LAUNCHER.ps1'
 $targetRegistry = Join-Path $launcherDir 'COMPONENT_REGISTRY.json'
+$targetDataEngine = Join-Path $launcherDir 'KOMAROVA_CORE_DATA.ps1'
 $backupDir = Join-Path $launcherDir 'backups'
 New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
 
@@ -32,6 +35,11 @@ if (Test-Path -LiteralPath $targetRegistry -PathType Leaf) {
   Copy-Item -LiteralPath $targetRegistry -Destination (Join-Path $backupDir "COMPONENT_REGISTRY.json.backup-$stamp")
 }
 Copy-Item -LiteralPath $registrySource -Destination $targetRegistry -Force
+if (Test-Path -LiteralPath $targetDataEngine -PathType Leaf) {
+  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+  Copy-Item -LiteralPath $targetDataEngine -Destination (Join-Path $backupDir "KOMAROVA_CORE_DATA.ps1.backup-$stamp")
+}
+Copy-Item -LiteralPath $dataEngineSource -Destination $targetDataEngine -Force
 
 # Create a small custom Windows icon for the desktop shortcut.
 $iconPath = Join-Path $launcherDir 'KOMAROVA_CORE.ico'
