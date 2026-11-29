@@ -47,20 +47,22 @@
       {
         "slot": "GOOGLE_ACCOUNT_1",
         "browser_url": "https://mail.google.com/mail/u/0/",
-        "purpose": "KOMAROVA_CORE Colab/program account",
-        "email": "alexsandr.komarov1@gmail.com",
-        "authentication_status": "profile-dependent; not verified in TinyFish project profile"
+        "purpose": "Google account slot 1; owner must confirm its purpose in the private configuration.",
+        "email": null,
+        "authentication_status": "profile-dependent; not verified in TinyFish project profile",
+        "identity_status": "NOT_PUBLICLY_RECORDED"
       },
       {
         "slot": "GOOGLE_ACCOUNT_2",
         "browser_url": "https://mail.google.com/mail/u/1/#inbox",
-        "purpose": "separate Google account; account identity must be confirmed in browser",
+        "purpose": "Google account slot 2; owner must confirm its purpose in the private configuration.",
         "email": null,
-        "authentication_status": "not verified"
+        "authentication_status": "not verified",
+        "identity_status": "NOT_PUBLICLY_RECORDED"
       }
     ],
-    "known_developer_contact": "alexsandr.komaov@gmail.com",
-    "note": "Do not assume browser account index /u/1 is the developer contact until confirmed by the signed-in Google account selector."
+    "known_developer_contact": null,
+    "note": "Mailbox identities are private runtime configuration and must never be stored in this public manifest. Keep account slots separate; confirm each account in its own authorization flow."
   },
   "cloud_storage": {
     "canonical_folder_name": "KOMAROVA_CORE",
@@ -138,5 +140,11 @@
     "gmail_connector": "PROFILE_LOOKUP_RETURNED_EMPTY; mailbox identity and API access not verified",
     "tinyfish_google": "GOOGLE_CONNECTED; this does not prove Gmail API mailbox access",
     "account_slots": "Keep both Gmail slots separate; neither is verified by this check"
+  },
+  "registry_refs": {
+    "folder_identity_registry": "CORE/registries/folder_identity_registry.json",
+    "mail_account_registry": "CORE/registries/mail_account_registry.json",
+    "storage_target_registry": "CORE/registries/storage_target_registry.json",
+    "synchronization_protocol": "CORE/protocols/synchronization_protocol.md"
   }
 }
