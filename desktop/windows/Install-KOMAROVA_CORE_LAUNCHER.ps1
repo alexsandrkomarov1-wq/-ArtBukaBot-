@@ -11,11 +11,14 @@ if (-not ((Test-Path (Join-Path $root 'server.py')) -and (Test-Path (Join-Path $
   $root = $dialog.SelectedPath
 }
 $source = Join-Path $scriptDir 'KOMAROVA_CORE_LAUNCHER.ps1'
-if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Не найден файл запускателя: $source" }
+$registrySource = Join-Path $scriptDir 'COMPONENT_REGISTRY.json'
+if (-not (Test-Path -LiteralPath $source -PathType Leaf)) { throw "Не найден файл диспетчера: $source" }
+if (-not (Test-Path -LiteralPath $registrySource -PathType Leaf)) { throw "Не найден реестр компонентов: $registrySource" }
 
 $launcherDir = Join-Path (Split-Path -Parent $root) 'KOMAROVA_CORE_LAUNCHER'
 New-Item -ItemType Directory -Path $launcherDir -Force | Out-Null
 $targetLauncher = Join-Path $launcherDir 'KOMAROVA_CORE_LAUNCHER.ps1'
+$targetRegistry = Join-Path $launcherDir 'COMPONENT_REGISTRY.json'
 $backupDir = Join-Path $launcherDir 'backups'
 New-Item -ItemType Directory -Path $backupDir -Force | Out-Null
 
@@ -24,6 +27,11 @@ if (Test-Path -LiteralPath $targetLauncher -PathType Leaf) {
   Copy-Item -LiteralPath $targetLauncher -Destination (Join-Path $backupDir "KOMAROVA_CORE_LAUNCHER.ps1.backup-$stamp")
 }
 Copy-Item -LiteralPath $source -Destination $targetLauncher -Force
+if (Test-Path -LiteralPath $targetRegistry -PathType Leaf) {
+  $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+  Copy-Item -LiteralPath $targetRegistry -Destination (Join-Path $backupDir "COMPONENT_REGISTRY.json.backup-$stamp")
+}
+Copy-Item -LiteralPath $registrySource -Destination $targetRegistry -Force
 
 # Create a small custom Windows icon for the desktop shortcut.
 $iconPath = Join-Path $launcherDir 'KOMAROVA_CORE.ico'
@@ -81,13 +89,41 @@ $shortcut.TargetPath = $powerShell.Source
 $q = [char]34
 $shortcut.Arguments = "-NoProfile -ExecutionPolicy Bypass -File $q$targetLauncher$q"
 $shortcut.WorkingDirectory = $launcherDir
-$shortcut.Description = 'KOMAROVA_CORE | Единый центр запуска четырёх компонентов LOCAL + ONLINE'
+$shortcut.Description = 'KOMAROVA_CORE | Единый диспетчер CORE + LOCAL + ONLINE + DATA'
 $shortcut.IconLocation = "$iconPath,0"
 $shortcut.Save()
+
+# Optional desktop shortcuts for DB Browser editions. Never install software automatically.
+$registry = Get-Content -LiteralPath $targetRegistry -Raw | ConvertFrom-Json
+foreach ($cap in $registry.capabilities | Where-Object { $_.type -eq 'desktop_tool' }) {
+  $exe = $null
+  foreach ($candidate in $cap.paths) { if (Test-Path -LiteralPath $candidate -PathType Leaf) { $exe = $candidate; break } }
+  if (-not $exe) {
+    $cmdName = if ($cap.id -eq 'DB_BROWSER_SQLCIPHER') { 'sqlitebrowser-sqlcipher.exe' } else { 'sqlitebrowser.exe' }
+    $found = Get-Command $cmdName -ErrorAction SilentlyContinue
+    if ($found) { $exe = $found.Source }
+  }
+  if ($exe) {
+    $safeName = if ($cap.id -eq 'DB_BROWSER_SQLCIPHER') { 'DB Browser SQLCipher.lnk' } else { 'DB Browser SQLite.lnk' }
+    $toolShortcutPath = Join-Path $desktop $safeName
+    if (Test-Path -LiteralPath $toolShortcutPath -PathType Leaf) {
+      $stamp = Get-Date -Format 'yyyyMMdd-HHmmss'
+      Copy-Item -LiteralPath $toolShortcutPath -Destination (Join-Path $backupDir ($safeName + '.backup-' + $stamp))
+    }
+    $toolShortcut = $wsh.CreateShortcut($toolShortcutPath)
+    $toolShortcut.TargetPath = $exe
+    $toolShortcut.WorkingDirectory = Split-Path -Parent $exe
+    $toolShortcut.Description = $cap.title
+    $toolShortcut.Save()
+    Write-Host "Ярлык инструмента создан: $toolShortcutPath"
+  } else {
+    Write-Host "Не установлен, ярлык пропущен: $($cap.title)" -ForegroundColor Yellow
+  }
+}
 
 Write-Host 'УСТАНОВКА ЗАВЕРШЕНА' -ForegroundColor Green
 Write-Host "Проект: $root"
 Write-Host "Переносимый запускатель: $targetLauncher"
 Write-Host "Иконка: $iconPath"
 Write-Host "Кнопка рабочего стола: $shortcutPath" -ForegroundColor Green
-Write-Host 'Ярлык запускает четыре независимых компонента. Файлы проекта, базы, секреты и серверные процессы установщик не изменяет.' -ForegroundColor Cyan
+Write-Host 'Ярлык открывает единый диспетчер CORE / LOCAL / ONLINE / DATA. Неизвестные процессы не останавливаются. Файлы проекта, базы, секреты и оригиналы не изменяются.' -ForegroundColor Cyan
