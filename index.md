@@ -93,29 +93,98 @@ description: Цифровой семейный архив KOMAROVA_CORE. Ист�
     <div>
       <p class="eyebrow">ЛИЦА И ПОКОЛЕНИЯ</p>
       <h2 id="family-portraits-title">Семья — <em>в центре истории.</em></h2>
-      <p>Личные портреты участников семьи. Каждый выбирает фотографию сам, а на главной появляется только версия, разрешённая им для публикации.</p>
+      <p>Четыре самостоятельные карточки участников семьи. Нажмите на нужную карточку, чтобы открыть её сведения. Персональные данные добавляет владелец архива.</p>
     </div>
-    <span class="gallery-status">ПУБЛИЧНАЯ ГАЛЕРЕЯ · ПОДГОТОВЛЕНА</span>
+    <span class="gallery-status">4 ОТДЕЛЬНЫЕ КАРТОЧКИ</span>
   </div>
-  <div class="family-portrait-grid" aria-label="Места для семейных портретов">
-    <article class="family-portrait-card" data-portrait-card>
-      <div class="portrait-frame"><span class="portrait-silhouette"></span><img class="portrait-preview" alt="Предварительный просмотр портрета 1" hidden><span class="portrait-index">01</span></div>
-      <div class="portrait-meta"><span class="portrait-label">ПОРТРЕТ УЧАСТНИКА 01</span><strong>Место для фотографии</strong><span class="portrait-state" data-portrait-state aria-live="polite">ФОТО ПОКА НЕ ДОБАВЛЕНО</span><label class="portrait-select-button">Выбрать фотографию<input class="portrait-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Выбрать фотографию для портрета 1"></label><button class="portrait-clear-button" type="button" data-portrait-clear hidden>Убрать предварительный просмотр</button></div>
-    </article>
-    <article class="family-portrait-card" data-portrait-card>
-      <div class="portrait-frame portrait-frame-alt"><span class="portrait-silhouette"></span><img class="portrait-preview" alt="Предварительный просмотр портрета 2" hidden><span class="portrait-index">02</span></div>
-      <div class="portrait-meta"><span class="portrait-label">ПОРТРЕТ УЧАСТНИКА 02</span><strong>Место для фотографии</strong><span class="portrait-state" data-portrait-state aria-live="polite">ФОТО ПОКА НЕ ДОБАВЛЕНО</span><label class="portrait-select-button">Выбрать фотографию<input class="portrait-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Выбрать фотографию для портрета 2"></label><button class="portrait-clear-button" type="button" data-portrait-clear hidden>Убрать предварительный просмотр</button></div>
-    </article>
-    <article class="family-portrait-card" data-portrait-card>
-      <div class="portrait-frame portrait-frame-warm"><span class="portrait-silhouette"></span><img class="portrait-preview" alt="Предварительный просмотр портрета 3" hidden><span class="portrait-index">03</span></div>
-      <div class="portrait-meta"><span class="portrait-label">ПОРТРЕТ УЧАСТНИКА 03</span><strong>Место для фотографии</strong><span class="portrait-state" data-portrait-state aria-live="polite">ФОТО ПОКА НЕ ДОБАВЛЕНО</span><label class="portrait-select-button">Выбрать фотографию<input class="portrait-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Выбрать фотографию для портрета 3"></label><button class="portrait-clear-button" type="button" data-portrait-clear hidden>Убрать предварительный просмотр</button></div>
-    </article>
-    <article class="family-portrait-card" data-portrait-card>
-      <div class="portrait-frame portrait-frame-dark"><span class="portrait-silhouette"></span><img class="portrait-preview" alt="Предварительный просмотр портрета 4" hidden><span class="portrait-index">04</span></div>
-      <div class="portrait-meta"><span class="portrait-label">ПОРТРЕТ УЧАСТНИКА 04</span><strong>Место для фотографии</strong><span class="portrait-state" data-portrait-state aria-live="polite">ФОТО ПОКА НЕ ДОБАВЛЕНО</span><label class="portrait-select-button">Выбрать фотографию<input class="portrait-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Выбрать фотографию для портрета 4"></label><button class="portrait-clear-button" type="button" data-portrait-clear hidden>Убрать предварительный просмотр</button></div>
-    </article>
+  <style>
+    .family-person-details{display:block;min-width:0}
+    .family-person-details>summary{display:block;list-style:none;cursor:pointer}
+    .family-person-details>summary::-webkit-details-marker{display:none}
+    .family-person-details>summary:focus-visible{outline:3px solid #8ed8e8;outline-offset:5px;border-radius:14px}
+    .family-person-summary-action{display:inline-flex;align-items:center;gap:8px;margin-top:12px;color:#8ed8e8;font-size:.78rem;font-weight:700;letter-spacing:.08em}
+    .family-person-details[open] .family-person-summary-action::after{content:"−"}
+    .family-person-details:not([open]) .family-person-summary-action::after{content:"＋"}
+    .family-person-expanded{margin-top:16px;padding:18px;border:1px solid rgba(142,216,232,.28);border-radius:14px;background:rgba(9,20,30,.42);color:inherit}
+    .family-person-expanded h3{margin:0 0 12px}
+    .family-person-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:14px 0}
+    .family-person-field{padding:11px;border:1px solid rgba(142,216,232,.18);border-radius:10px}
+    .family-person-field strong,.family-person-field span{display:block}
+    .family-person-field strong{font-size:.72rem;letter-spacing:.06em;opacity:.72;margin-bottom:5px}
+    .family-person-field span{font-size:.9rem}
+    .family-person-upload{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:14px}
+  </style>
+  <div class="family-portrait-grid" aria-label="Четыре отдельные карточки членов семьи">
+    <details class="family-portrait-card family-person-details" data-portrait-card data-person-role="Мама">
+      <summary>
+        <div class="portrait-frame"><span class="portrait-silhouette"></span><img class="portrait-preview" alt="Предварительный просмотр фотографии: Мама" hidden><span class="portrait-index">01</span></div>
+        <div class="portrait-meta"><span class="portrait-label">СЕМЕЙНАЯ РОЛЬ 1</span><strong>Мама</strong><span class="portrait-state" data-portrait-state aria-live="polite">ФОТО ПОКА НЕ ДОБАВЛЕНО</span><span class="family-person-summary-action">Открыть карточку</span></div>
+      </summary>
+      <div class="family-person-expanded">
+        <h3>Карточка участника · Мама</h3>
+        <p>Персональные сведения заполняет владелец архива. Данные других участников в эту карточку не подмешиваются.</p>
+        <div class="family-person-fields">
+          <div class="family-person-field"><strong>PERSON-ID</strong><span>Назначается владельцем</span></div>
+          <div class="family-person-field"><strong>БИОГРАФИЯ</strong><span>Пока не заполнена</span></div>
+          <div class="family-person-field"><strong>РОДСТВЕННЫЕ СВЯЗИ</strong><span>Добавляются отдельно</span></div>
+          <div class="family-person-field"><strong>СОБЫТИЯ И ДОКУМЕНТЫ</strong><span>Будут связаны с этой карточкой</span></div>
+        </div>
+        <div class="family-person-upload"><label class="portrait-select-button">Выбрать фотографию<input class="portrait-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Выбрать фотографию для карточки Мама"></label><button class="portrait-clear-button" type="button" data-portrait-clear hidden>Убрать предварительный просмотр</button></div>
+      </div>
+    </details>
+    <details class="family-portrait-card family-person-details" data-portrait-card data-person-role="Папа">
+      <summary>
+        <div class="portrait-frame portrait-frame-alt"><span class="portrait-silhouette"></span><img class="portrait-preview" alt="Предварительный просмотр фотографии: Папа" hidden><span class="portrait-index">02</span></div>
+        <div class="portrait-meta"><span class="portrait-label">СЕМЕЙНАЯ РОЛЬ 2</span><strong>Папа</strong><span class="portrait-state" data-portrait-state aria-live="polite">ФОТО ПОКА НЕ ДОБАВЛЕНО</span><span class="family-person-summary-action">Открыть карточку</span></div>
+      </summary>
+      <div class="family-person-expanded">
+        <h3>Карточка участника · Папа</h3>
+        <p>Персональные сведения заполняет владелец архива. Данные других участников в эту карточку не подмешиваются.</p>
+        <div class="family-person-fields">
+          <div class="family-person-field"><strong>PERSON-ID</strong><span>Назначается владельцем</span></div>
+          <div class="family-person-field"><strong>БИОГРАФИЯ</strong><span>Пока не заполнена</span></div>
+          <div class="family-person-field"><strong>РОДСТВЕННЫЕ СВЯЗИ</strong><span>Добавляются отдельно</span></div>
+          <div class="family-person-field"><strong>СОБЫТИЯ И ДОКУМЕНТЫ</strong><span>Будут связаны с этой карточкой</span></div>
+        </div>
+        <div class="family-person-upload"><label class="portrait-select-button">Выбрать фотографию<input class="portrait-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Выбрать фотографию для карточки Папа"></label><button class="portrait-clear-button" type="button" data-portrait-clear hidden>Убрать предварительный просмотр</button></div>
+      </div>
+    </details>
+    <details class="family-portrait-card family-person-details" data-portrait-card data-person-role="Дочь">
+      <summary>
+        <div class="portrait-frame portrait-frame-warm"><span class="portrait-silhouette"></span><img class="portrait-preview" alt="Предварительный просмотр фотографии: Дочь" hidden><span class="portrait-index">03</span></div>
+        <div class="portrait-meta"><span class="portrait-label">СЕМЕЙНАЯ РОЛЬ 3</span><strong>Дочь</strong><span class="portrait-state" data-portrait-state aria-live="polite">ФОТО ПОКА НЕ ДОБАВЛЕНО</span><span class="family-person-summary-action">Открыть карточку</span></div>
+      </summary>
+      <div class="family-person-expanded">
+        <h3>Карточка участника · Дочь</h3>
+        <p>Персональные сведения заполняет владелец архива. Данные других участников в эту карточку не подмешиваются.</p>
+        <div class="family-person-fields">
+          <div class="family-person-field"><strong>PERSON-ID</strong><span>Назначается владельцем</span></div>
+          <div class="family-person-field"><strong>БИОГРАФИЯ</strong><span>Пока не заполнена</span></div>
+          <div class="family-person-field"><strong>РОДСТВЕННЫЕ СВЯЗИ</strong><span>Добавляются отдельно</span></div>
+          <div class="family-person-field"><strong>СОБЫТИЯ И ДОКУМЕНТЫ</strong><span>Будут связаны с этой карточкой</span></div>
+        </div>
+        <div class="family-person-upload"><label class="portrait-select-button">Выбрать фотографию<input class="portrait-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Выбрать фотографию для карточки Дочь"></label><button class="portrait-clear-button" type="button" data-portrait-clear hidden>Убрать предварительный просмотр</button></div>
+      </div>
+    </details>
+    <details class="family-portrait-card family-person-details" data-portrait-card data-person-role="Сын">
+      <summary>
+        <div class="portrait-frame portrait-frame-dark"><span class="portrait-silhouette"></span><img class="portrait-preview" alt="Предварительный просмотр фотографии: Сын" hidden><span class="portrait-index">04</span></div>
+        <div class="portrait-meta"><span class="portrait-label">СЕМЕЙНАЯ РОЛЬ 4</span><strong>Сын</strong><span class="portrait-state" data-portrait-state aria-live="polite">ФОТО ПОКА НЕ ДОБАВЛЕНО</span><span class="family-person-summary-action">Открыть карточку</span></div>
+      </summary>
+      <div class="family-person-expanded">
+        <h3>Карточка участника · Сын</h3>
+        <p>Персональные сведения заполняет владелец архива. Данные других участников в эту карточку не подмешиваются.</p>
+        <div class="family-person-fields">
+          <div class="family-person-field"><strong>PERSON-ID</strong><span>Назначается владельцем</span></div>
+          <div class="family-person-field"><strong>БИОГРАФИЯ</strong><span>Пока не заполнена</span></div>
+          <div class="family-person-field"><strong>РОДСТВЕННЫЕ СВЯЗИ</strong><span>Добавляются отдельно</span></div>
+          <div class="family-person-field"><strong>СОБЫТИЯ И ДОКУМЕНТЫ</strong><span>Будут связаны с этой карточкой</span></div>
+        </div>
+        <div class="family-person-upload"><label class="portrait-select-button">Выбрать фотографию<input class="portrait-upload-input" type="file" accept="image/jpeg,image/png,image/webp,image/gif" aria-label="Выбрать фотографию для карточки Сын"></label><button class="portrait-clear-button" type="button" data-portrait-clear hidden>Убрать предварительный просмотр</button></div>
+      </div>
+    </details>
   </div>
-  <p class="family-portraits-note" id="family-portraits-status" role="status" aria-live="polite">Выбор фотографии показывает её только в этом браузере. Файл не отправляется в интернет и не сохраняется в архиве. Для постоянного хранения требуется подключённый закрытый сервер.</p>
+  <p class="family-portraits-note" id="family-portraits-status" role="status" aria-live="polite">Карточки открываются независимо друг от друга. Выбранная фотография пока доступна только для локального предварительного просмотра в этом браузере и не отправляется в архив. Для постоянного хранения требуется подключённый закрытый сервер.</p>
 </section>
 
 <section class="ai-media-lab" id="ai-media-enhancer" aria-labelledby="ai-media-title">
