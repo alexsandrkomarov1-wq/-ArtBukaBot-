@@ -39,3 +39,50 @@ function Restore-KCoreBackup([string]$Package,[string]$Destination){
 function Sync-KCoreBackup([string]$Package,[string]$Destination){
  $Package=[IO.Path]::GetFullPath($Package);$Destination=[IO.Path]::GetFullPath($Destination);New-Item -ItemType Directory -Path $Destination -Force|Out-Null;$hash=(Get-FileHash $Package -Algorithm SHA256).Hash;$name=[IO.Path]::GetFileName($Package);$out=Join-Path $Destination $name;if(Test-Path $out){$out=Join-Path $Destination ([IO.Path]::GetFileNameWithoutExtension($name)+'_'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'.kcb')};Copy-Item $Package $out;if((Get-FileHash $out -Algorithm SHA256).Hash -ne $hash){Remove-Item $out -Force;throw 'Sync verification failed'};[pscustomobject]@{destination=$out;sha256=$hash;verified=$true;policy='ADD_ONLY_NO_DELETE'}
 }
+
+
+function Sync-KCoreBackupToOneDrive([string]$Root,[string]$Package){
+ if(!(Get-Command Get-KCoreOnlineToken -ErrorAction SilentlyContinue)){throw 'ONLINE OAuth module is not loaded.'}
+ if(!(Test-Path -LiteralPath $Package -PathType Leaf)){throw 'Backup package not found.'}
+ $status=Get-KCoreOnlineStatus -Root $Root
+ if($status.ONEDRIVE -notin @('TOKEN_VALID_REFRESHED','TOKEN_PRESENT_DPAPI')){throw "OneDrive authorization unavailable: $($status.ONEDRIVE). Connect OneDrive in ONLINE first."}
+ $token=Get-KCoreOnlineToken -Root $Root -Provider 'onedrive';if(!$token -or !$token.access_token){throw 'OneDrive access token missing.'}
+ $headers=@{Authorization="Bearer $($token.access_token)"};$folder=$null
+ try{$folder=Invoke-RestMethod -Headers $headers -Uri 'https://graph.microsoft.com/v1.0/me/drive/root:/KOMAROVA_CORE'}catch{$code=$_.Exception.Response.StatusCode.value__;if($code -ne 404){throw}}
+ if(!$folder){
+  $choice=[Windows.Forms.MessageBox]::Show('Папка KOMAROVA_CORE в OneDrive не найдена. Создать её для зашифрованных резервных копий?','KOMAROVA_CORE | OneDrive',[Windows.Forms.MessageBoxButtons]::YesNo,[Windows.Forms.MessageBoxIcon]::Question)
+  if($choice -ne [Windows.Forms.DialogResult]::Yes){return [pscustomobject]@{status='CANCELLED'}}
+  $body=@{name='KOMAROVA_CORE';folder=@{};'@microsoft.graph.conflictBehavior'='fail'}|ConvertTo-Json -Compress
+  $folder=Invoke-RestMethod -Method Post -Headers $headers -ContentType 'application/json' -Body $body -Uri 'https://graph.microsoft.com/v1.0/me/drive/root/children'
+ }
+ if(!$folder.id){throw 'OneDrive project folder ID was not returned.'}
+ $choice=[Windows.Forms.MessageBox]::Show(('Разрешить загрузку зашифрованной резервной копии в OneDrive?'+[Environment]::NewLine+'Папка: KOMAROVA_CORE'+[Environment]::NewLine+'Файл: '+[IO.Path]::GetFileName($Package)+[Environment]::NewLine+'Размер: '+(Get-Item $Package).Length+' байт'),'KOMAROVA_CORE | Подтверждение загрузки',[Windows.Forms.MessageBoxButtons]::YesNo,[Windows.Forms.MessageBoxIcon]::Warning)
+ if($choice -ne [Windows.Forms.DialogResult]::Yes){return [pscustomobject]@{status='CANCELLED'}}
+ $name=[IO.Path]::GetFileNameWithoutExtension($Package)+'_'+(Get-Date -Format 'yyyyMMdd-HHmmss')+'.kcb';$escaped=[Uri]::EscapeDataString($name);$size=(Get-Item $Package).Length
+ if($size -le 4000000){
+  $uri="https://graph.microsoft.com/v1.0/me/drive/items/$($folder.id):/"+$escaped+":/content"
+  $upload=Invoke-WebRequest -Method Put -Headers $headers -ContentType 'application/octet-stream' -InFile $Package -Uri $uri
+  $item=$upload.Content|ConvertFrom-Json
+ }else{
+  $uri="https://graph.microsoft.com/v1.0/me/drive/items/$($folder.id):/"+$escaped+":/createUploadSession"
+  $session=Invoke-RestMethod -Method Post -Headers $headers -ContentType 'application/json' -Body (@{item=@{'@microsoft.graph.conflictBehavior'='fail';name=$name;file=@{}}}|ConvertTo-Json -Depth 5 -Compress) -Uri $uri
+  $fs=[IO.File]::OpenRead($Package);$chunkSize=10MB;$offset=[long]0;$item=$null
+  try{
+   while($offset -lt $size){
+    $remaining=$size-$offset;$count=[int][Math]::Min($chunkSize,$remaining);$buffer=New-Object byte[] $count;$read=$fs.Read($buffer,0,$count);if($read -ne $count){throw 'Backup file read ended unexpectedly.'}
+    $end=$offset+$count-1;$range="bytes $offset-$end/$size"
+    $response=Invoke-WebRequest -Method Put -Uri $session.uploadUrl -ContentType 'application/octet-stream' -Headers @{'Content-Range'=$range} -Body $buffer
+    if($response.StatusCode -in @(200,201)){$item=$response.Content|ConvertFrom-Json}
+    $offset+=$count
+   }
+  }finally{$fs.Dispose()}
+ }
+ if(!$item.id){throw 'OneDrive did not return the uploaded file ID.'}
+ $download=Join-Path ([IO.Path]::GetTempPath()) ('KCORE-ONEDRIVE-READBACK-'+[guid]::NewGuid().ToString('N')+'.kcb')
+ try{
+  Invoke-WebRequest -Headers $headers -Uri "https://graph.microsoft.com/v1.0/me/drive/items/$($item.id)/content" -OutFile $download
+  $localHash=(Get-FileHash $Package -Algorithm SHA256).Hash;$remoteHash=(Get-FileHash $download -Algorithm SHA256).Hash
+  if($localHash -ne $remoteHash){throw 'OneDrive read-back SHA-256 mismatch. Remote object is retained for investigation; local source is unchanged.'}
+  [pscustomobject]@{status='SYNCED_VERIFIED';provider='Microsoft OneDrive';folder='KOMAROVA_CORE';file=$item.name;item_id=$item.id;sha256=$localHash;verified=$true}
+ }finally{if(Test-Path $download){Remove-Item $download -Force}}
+}
