@@ -43,3 +43,16 @@
 - `VERIFIED`: проверено функциональным тестом.
 
 Нельзя считать компонент работающим только потому, что его файл присутствует в репозитории или Colab открыл notebook.
+
+## Единый идентификатор проекта и облачные учётные записи
+
+- Stable Project UID: `KCORE-7F3A6B2E-2026-0001`
+- Машиночитаемый паспорт: `CORE/PROJECT_MANIFEST.json`
+- Любой компонент, notebook, launcher, отчёт или облачная интеграция должен ссылаться на этот Project UID и Project ID `KOMAROVA_CORE`.
+- Legacy repository slug `-ArtBukaBot-` не является отдельным проектом и не меняет каноническое имя.
+- TinyFish profile `KOMAROVA_CORE OCI Cloud Console` (ID `prof_c13b886a680449d8`) зарегистрирован в манифесте, но авторизация в нём пока не подтверждена.
+- Google Mail account slot 1: `https://mail.google.com/mail/u/0/`, известный Colab/program account `alexsandr.komarov1@gmail.com`.
+- Google Mail account slot 2: `https://mail.google.com/mail/u/1/#inbox`. Это отдельная учётная запись; её адрес нужно определить по фактической сессии Google. Не приравнивать её автоматически к контактному адресу разработчика.
+- Контакт разработчика `alexsandr.komaov@gmail.com` хранится отдельно от подтверждённой идентичности второго Gmail account.
+- Gmail account slots не объединяются: разные OAuth credentials, scopes, mailbox identities и доступы.
+- Gmail, Google Drive и Colab — разные продукты Google; доступ к одному не означает доступ к остальным.
