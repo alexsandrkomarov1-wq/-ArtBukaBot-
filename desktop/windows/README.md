@@ -31,3 +31,37 @@ The installer creates the separate launcher folder beside the project root. If a
 ## Local validation still required
 
 The files are committed to the GitHub working branch, but the installer must be run on the user's Windows computer before the launcher can be called installed. Test both URLs and both server processes after installation.
+
+## Safe folder identity scan
+
+From PowerShell 7, after the files have been downloaded into the local project:
+
+```powershell
+py -3.10 .\desktop\windows\Scan-KOMAROVA_CORE-Folders.py --root "C:\Users\KomarovA\KOMAROVA_CORE" --report "C:\Users\KomarovA\KOMAROVA_CORE\logs\folder-scan.json"
+```
+
+This is report-only. Review name-only matches manually. Only after reviewing the report, create missing passports for exact-path matches:
+
+```powershell
+py -3.10 .\desktop\windows\Scan-KOMAROVA_CORE-Folders.py --root "C:\Users\KomarovA\KOMAROVA_CORE" --write-passports --report "C:\Users\KomarovA\KOMAROVA_CORE\logs\folder-scan-passports.json"
+```
+
+No folder is moved or renamed. A passport is created exclusively and never replaces an existing one.
+
+## GitHub-to-local staged code synchronization
+
+Default mode downloads the public working branch into a temporary staging folder, compares SHA-256 hashes, and writes a JSON report. It does not change project files:
+
+```powershell
+.\desktop\windows\Sync-KOMAROVA_CORE-GitHub.ps1 -ProjectRoot "C:\Users\KomarovA\KOMAROVA_CORE"
+```
+
+To copy only new files after reviewing the report, explicitly add `-ApplyNewFiles`. To replace differing files, explicitly add `-ApplyReplacements`; existing files are backed up under `backups\code-sync\` first. The script never deletes local files. Private databases, secrets, original media, documents and runtime folders are excluded. This is code synchronization, not cloud archive synchronization.
+
+## Read-only server and database-path diagnostic
+
+```powershell
+.\desktop\windows\Test-KOMAROVA_CORE-Servers.ps1
+```
+
+It reports listener PIDs, process command lines, HTTP responses from both ports, and database-related source lines. It does not stop processes or open/modify database contents.
