@@ -4,12 +4,12 @@ $ErrorActionPreference='Stop'
 function Get-KCoreOnlineConfig([string]$Root){$p=Join-Path $Root 'CONFIG\online-auth.private.json';if(Test-Path $p){return (Get-Content $p -Raw|ConvertFrom-Json)};return [pscustomobject]@{microsoft_client_id=''}}
 function Save-KCoreOnlineConfig([string]$Root,$Config){$p=Join-Path $Root 'CONFIG\online-auth.private.json';New-Item -ItemType Directory -Path (Split-Path $p -Parent) -Force|Out-Null;$Config|ConvertTo-Json -Depth 5|Set-Content $p -Encoding utf8}
 function Save-KCoreOnlineToken([string]$Root,[string]$Provider,$Token){
- Add-Type -AssemblyName System.Security;$dir=Join-Path $Root 'CONFIG\auth-cache';New-Item -ItemType Directory -Path $dir -Force|Out-Null
+ Add-Type -AssemblyName System.Security.Cryptography.ProtectedData;$dir=Join-Path $Root 'CONFIG\auth-cache';New-Item -ItemType Directory -Path $dir -Force|Out-Null
  $raw=[Text.Encoding]::UTF8.GetBytes(($Token|ConvertTo-Json -Compress -Depth 8));$entropy=[Text.Encoding]::UTF8.GetBytes("KOMAROVA_CORE|$Provider|OAUTH_TOKEN|v1")
  $enc=[Security.Cryptography.ProtectedData]::Protect($raw,$entropy,[Security.Cryptography.DataProtectionScope]::CurrentUser);[IO.File]::WriteAllBytes((Join-Path $dir "$Provider.token.dpapi"),$enc);[Array]::Clear($raw,0,$raw.Length);[Array]::Clear($enc,0,$enc.Length)
 }
 function Get-KCoreOnlineToken([string]$Root,[string]$Provider){
- Add-Type -AssemblyName System.Security;$p=Join-Path $Root "CONFIG\auth-cache\$Provider.token.dpapi";if(!(Test-Path $p)){return $null}
+ Add-Type -AssemblyName System.Security.Cryptography.ProtectedData;$p=Join-Path $Root "CONFIG\auth-cache\$Provider.token.dpapi";if(!(Test-Path $p)){return $null}
  $enc=[IO.File]::ReadAllBytes($p);$entropy=[Text.Encoding]::UTF8.GetBytes("KOMAROVA_CORE|$Provider|OAUTH_TOKEN|v1")
  try{$raw=[Security.Cryptography.ProtectedData]::Unprotect($enc,$entropy,[Security.Cryptography.DataProtectionScope]::CurrentUser);$obj=[Text.Encoding]::UTF8.GetString($raw)|ConvertFrom-Json;[Array]::Clear($raw,0,$raw.Length);return $obj}finally{[Array]::Clear($enc,0,$enc.Length)}
 }
