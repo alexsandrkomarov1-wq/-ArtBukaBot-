@@ -1,0 +1,87 @@
+{
+  "schema_version": "1.0.0",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "components": [
+    {
+      "id": "CORE",
+      "title": "CORE",
+      "description": "Ядро и реестры"
+    },
+    {
+      "id": "LOCAL",
+      "title": "LOCAL",
+      "description": "Локальный сервер",
+      "entrypoint": "server.py",
+      "port": 8080
+    },
+    {
+      "id": "ONLINE",
+      "title": "ONLINE",
+      "description": "Сайт и сетевые службы"
+    },
+    {
+      "id": "DATA",
+      "title": "DATA",
+      "description": "Архив и базы"
+    }
+  ],
+  "capabilities": [
+    {
+      "id": "QWEN_RESEARCH",
+      "title": "Qwen Research (Colab)",
+      "component": "ONLINE",
+      "type": "notebook",
+      "url": "https://colab.research.google.com/github/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/notebooks/KOMAROVA_CORE_Qwen_Research.ipynb",
+      "status": "MANUAL_RUNTIME"
+    },
+    {
+      "id": "PLUGIN_SUPPORT_REGISTRY",
+      "title": "Plugin Support Registry (Colab)",
+      "component": "CORE",
+      "type": "notebook",
+      "url": "https://colab.research.google.com/github/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/notebooks/KOMAROVA_CORE_Plugin_Support_Registry.ipynb",
+      "status": "MANUAL_RUNTIME"
+    },
+    {
+      "id": "TINYFISH_PROFILE",
+      "title": "TinyFish profile",
+      "component": "ONLINE",
+      "type": "external_profile",
+      "url": "https://agent.tinyfish.ai/profiles/prof_c13b886a680449d8/setup",
+      "status": "AUTH_REQUIRED"
+    },
+    {
+      "id": "PUBLIC_SITE",
+      "title": "KOMAROVA_CORE public site",
+      "component": "ONLINE",
+      "type": "website",
+      "url": "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/",
+      "status": "PUBLIC_SHOWCASE_ONLY"
+    },
+    {
+      "id": "DB_BROWSER_SQLITE",
+      "title": "DB Browser for SQLite",
+      "component": "DATA",
+      "type": "desktop_tool",
+      "paths": [
+        "C:\\Program Files\\DB Browser for SQLite\\DB Browser for SQLite.exe",
+        "C:\\Program Files (x86)\\DB Browser for SQLite\\DB Browser for SQLite.exe"
+      ]
+    },
+    {
+      "id": "DB_BROWSER_SQLCIPHER",
+      "title": "DB Browser for SQLCipher",
+      "component": "DATA",
+      "type": "desktop_tool",
+      "paths": [
+        "C:\\Program Files\\DB Browser for SQLite\\DB Browser for SQLite (SQLCipher).exe",
+        "C:\\Program Files\\DB Browser for SQLite\\DB Browser for SQLCipher.exe"
+      ]
+    }
+  ],
+  "safety": {
+    "never_stop_unknown_processes": true,
+    "private_archive_default_deny": true,
+    "originals_immutable": true
+  }
+}
