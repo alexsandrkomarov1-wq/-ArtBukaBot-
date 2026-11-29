@@ -33,7 +33,7 @@
     "tinyfish_profile": {
       "profile_name": "KOMAROVA_CORE OCI Cloud Console",
       "profile_id": "prof_c13b886a680449d8",
-      "status": "AUTHENTICATION_NOT_CONFIRMED"
+      "status": "GOOGLE_CONNECTED_P_CLOUD_NOT_CONNECTED"
     }
   },
   "google_accounts": {
@@ -62,12 +62,25 @@
     "providers": [
       "Microsoft OneDrive",
       "Google Drive",
-      "Yandex Disk"
+      "Yandex Disk",
+      "pCloud"
     ],
     "google_drive_status": "TEMPORARY_PENDING_OWNER_CONFIRMATION",
     "no_duplicate_project_roots": true,
     "originals_immutable": true,
-    "disconnect_must_not_delete_data": true
+    "disconnect_must_not_delete_data": true,
+    "pcloud": {
+      "service": "pCloud Drive",
+      "login_url": "https://my.pcloud.com/",
+      "api_documentation": "https://docs.pcloud.com/",
+      "connection_method": "OAuth 2.0",
+      "authentication_status": "NOT_CONNECTED_IN_TINYFISH_BROWSER_PROFILE",
+      "browser_check": "2026-11-29: login/sign-up page displayed; no authenticated dashboard",
+      "api_region_policy": "Use the API hostname returned by pCloud OAuth (api.pcloud.com for US or eapi.pcloud.com for Europe); do not guess the region.",
+      "project_folder": "KOMAROVA_CORE",
+      "folder_status": "NOT_CHECKED_OR_CREATED",
+      "data_policy": "No token or app secret in Git; no public links; no overwrite of originals; create/use folder only after account authorization and checking whether it already exists."
+    }
   },
   "synchronization": {
     "github_is_source_of_code": true,
