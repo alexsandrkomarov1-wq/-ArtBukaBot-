@@ -154,3 +154,7 @@ Write-Host "Переносимый запускатель: $targetLauncher"
 Write-Host "Иконка: $iconPath"
 Write-Host "Кнопка рабочего стола: $shortcutPath" -ForegroundColor Green
 Write-Host 'Ярлык открывает единый диспетчер CORE / LOCAL / ONLINE / DATA. Неизвестные процессы не останавливаются. Файлы проекта, базы, секреты и оригиналы не изменяются.' -ForegroundColor Cyan
+
+# Open the dispatcher immediately after installation so the user sees the control window.
+$launcherArgs = '-NoProfile -ExecutionPolicy Bypass -File "' + $targetLauncher + '"'
+Start-Process -FilePath $powerShell.Source -ArgumentList $launcherArgs -WorkingDirectory $launcherDir | Out-Null
