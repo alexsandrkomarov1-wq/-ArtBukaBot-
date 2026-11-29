@@ -69,15 +69,82 @@ def validate_models(data: dict) -> list[str]:
     return errors
 
 
+def validate_folder_registry(data: dict) -> list[str]:
+    errors: list[str] = []
+    ids: set[str] = set()
+    for index, item in enumerate(data.get("folders", [])):
+        label = f"folders[{index}]"
+        folder_id = item.get("folder_id")
+        if not folder_id or folder_id in ids:
+            errors.append(f"{label}: missing or duplicate folder_id {folder_id!r}")
+        ids.add(folder_id)
+        if not item.get("path") or not item.get("purpose"):
+            errors.append(f"{label}: path and purpose are required")
+        if item.get("parent_folder_id") != data.get("project_uid"):
+            errors.append(f"{label}: unexpected parent_folder_id")
+    return errors
+
+
+def validate_mail_registry(data: dict) -> list[str]:
+    errors: list[str] = []
+    ids: set[str] = set()
+    for index, item in enumerate(data.get("account_slots", [])):
+        label = f"account_slots[{index}]"
+        account_id = item.get("id")
+        if not account_id or account_id in ids:
+            errors.append(f"{label}: missing or duplicate id {account_id!r}")
+        ids.add(account_id)
+        if item.get("address") is not None:
+            errors.append(f"{label}: public registry must not contain mailbox addresses")
+        if item.get("credential_location") != "LOCAL_SECRET_STORE_ONLY":
+            errors.append(f"{label}: credentials must remain in local secret storage")
+    return errors
+
+
+def validate_storage_registry(data: dict) -> list[str]:
+    errors: list[str] = []
+    ids: set[str] = set()
+    for index, item in enumerate(data.get("targets", [])):
+        label = f"targets[{index}]"
+        target_id = item.get("storage_target_id")
+        if not target_id or target_id in ids:
+            errors.append(f"{label}: missing or duplicate storage_target_id {target_id!r}")
+        ids.add(target_id)
+        if item.get("remote_folder_name") != "KOMAROVA_CORE":
+            errors.append(f"{label}: unexpected remote folder name")
+        if item.get("remote_folder_id") is not None and item.get("auth_status") != "LIVE_VERIFIED":
+            errors.append(f"{label}: remote folder ID cannot be set before verified authorization")
+    return errors
+
+
 def main() -> int:
     sources = load_json(REGISTRY_DIR / "plugin_support_registry.json")
     models = load_json(REGISTRY_DIR / "ai_model_registry.json")
-    errors = validate_sources(sources) + validate_models(models)
+    folders = load_json(REGISTRY_DIR / "folder_identity_registry.json")
+    mail = load_json(REGISTRY_DIR / "mail_account_registry.json")
+    storage = load_json(REGISTRY_DIR / "storage_target_registry.json")
+    manifest = load_json(ROOT / "CORE" / "PROJECT_MANIFEST.json")
+    errors = (
+        validate_sources(sources)
+        + validate_models(models)
+        + validate_folder_registry(folders)
+        + validate_mail_registry(mail)
+        + validate_storage_registry(storage)
+    )
+    if folders.get("project_uid") != manifest.get("project_uid"):
+        errors.append("folder registry project_uid does not match project manifest")
+    if mail.get("project_uid") != manifest.get("project_uid"):
+        errors.append("mail registry project_uid does not match project manifest")
+    if storage.get("project_uid") != manifest.get("project_uid"):
+        errors.append("storage registry project_uid does not match project manifest")
 
     source_count = len(sources.get("sources", []))
     model_count = len(models.get("models", []))
     print(f"Source registry: {source_count} entries")
     print(f"AI model registry: {model_count} entries")
+    print(f"Folder registry: {len(folders.get('folders', []))} entries")
+    print(f"Mail account slots: {len(mail.get('account_slots', []))}")
+    print(f"Storage targets: {len(storage.get('targets', []))}")
 
     if errors:
         print("VALIDATION: FAILED")
@@ -86,7 +153,7 @@ def main() -> int:
         return 1
 
     print("VALIDATION: PASSED")
-    print("Note: structural validation only; no provider, OAuth, API, model or storage connection was tested.")
+    print("Note: structural validation only; no provider, OAuth, API, model, mailbox or storage connection was tested.")
     return 0
 
 
