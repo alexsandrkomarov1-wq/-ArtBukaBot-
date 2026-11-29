@@ -306,7 +306,7 @@
         "pCloud"
       ],
       "connection_methods": [
-        "pCloud API OAuth"
+        "pCloud API OAuth 2.0 authorization-code flow"
       ],
       "operations": [
         "list",
@@ -316,15 +316,19 @@
         "export"
       ],
       "permissions": [
-        "account authorization"
+        "explicit account authorization",
+        "least privilege; private archive access requires owner permission, notice and separate confirmation"
       ],
       "api_limitations": [
-        "regional endpoint and API limits"
+        "OAuth response supplies locationid and hostname; use the returned regional API host (api.pcloud.com for US or eapi.pcloud.com for Europe)",
+        "pCloud account session is not connected in the current TinyFish browser profile as of 2026-11-29",
+        "OAuth client ID/secret and access tokens must remain outside GitHub",
+        "folder creation and file operations must wait until authorization and existing-folder check"
       ],
       "export_support": "YES_API_DEPENDENT",
       "status": "RESEARCH",
       "last_tested": null,
-      "notes": "Test read-back and export before use."
+      "notes": "Browser check on 2026-11-29 showed the pCloud login/sign-up page, not an authenticated dashboard. Keep status RESEARCH; do not claim a live connection. Target folder KOMAROVA_CORE only after explicit authorization and checking for an existing folder. No public links, no destructive sync, originals immutable."
     },
     {
       "id": "storage.dropbox",
