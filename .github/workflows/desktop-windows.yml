@@ -23,12 +23,20 @@ jobs:
       - name: Install dependencies
         working-directory: desktop
         run: npm install
+      - name: Setup Python for folder scanner syntax check
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Validate folder scanner syntax
+        run: python -m py_compile desktop/windows/Scan-KOMAROVA_CORE-Folders.py
       - name: Validate PowerShell launcher syntax
         shell: pwsh
         run: |
           $files = @(
             'desktop/windows/KOMAROVA_CORE_LAUNCHER.ps1',
-            'desktop/windows/Install-KOMAROVA_CORE_LAUNCHER.ps1'
+            'desktop/windows/Install-KOMAROVA_CORE_LAUNCHER.ps1',
+            'desktop/windows/Sync-KOMAROVA_CORE-GitHub.ps1',
+            'desktop/windows/Test-KOMAROVA_CORE-Servers.ps1'
           )
           foreach ($file in $files) {
             $parseTokens = $null
