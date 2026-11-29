@@ -31,17 +31,55 @@ function Check-Core {
  try{foreach($f in $files){Get-Content (Join-Path $script:Root $f) -Raw|ConvertFrom-Json|Out-Null};Set-State CORE PASSED 'Манифест и основные реестры проверены'}catch{Set-State CORE FAILED $_.Exception.Message}
 }
 function Start-Local {
- $u='http://127.0.0.1:8080/'
- if(Http-Ok $u){Set-State LOCAL READY 'HTTP отвечает';Open-Link $u;return}
- $l=$null;try{$l=Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue|Select-Object -First 1}catch{}
- if($l){$p=Get-CimInstance Win32_Process -Filter "ProcessId=$($l.OwningProcess)" -ErrorAction SilentlyContinue;$nm=if($p){$p.Name}else{'unknown'};Set-State LOCAL BLOCKED "Порт занят PID $($l.OwningProcess) ($nm). Не останавливаю процесс.";return}
- if(-not(Test-Path (Join-Path $script:Root 'server.py'))){Set-State LOCAL FAILED 'server.py отсутствует';return}
- $py=Get-Command py.exe -ErrorAction SilentlyContinue;$pw=Get-Command pwsh.exe -ErrorAction SilentlyContinue
+ $py=Get-Command py.exe -ErrorAction SilentlyContinue
+ $pw=Get-Command pwsh.exe -ErrorAction SilentlyContinue
  if(-not $py -or -not $pw){Set-State LOCAL NOT_CONFIGURED 'Требуются py.exe и pwsh.exe';return}
- $cmd="Set-Location -LiteralPath '$($script:Root)'; py -3.10 server.py"
- Start-Process $pw.Source -ArgumentList @('-NoExit','-Command',$cmd) -WorkingDirectory $script:Root|Out-Null
- for($i=0;$i -lt 20;$i++){Start-Sleep 1;if(Http-Ok $u){Set-State LOCAL READY 'Сервер запущен, HTTP отвечает';Open-Link $u;return}}
- Set-State LOCAL PARTIAL 'Окно сервера открыто, HTTP не подтверждён'
+ $ready=@()
+ $issues=@()
+ $services=@(
+  @{port=8080;file='server.py';url='http://127.0.0.1:8080/';title='LOCAL API 8080'},
+  @{port=8081;file='server.py.new';url='http://127.0.0.1:8081/';title='LOCAL API 8081'}
+ )
+ foreach($svc in $services){
+  if(-not(Test-Path (Join-Path $script:Root $svc.file))){
+   $issues+=($svc.title+': файл '+$svc.file+' отсутствует')
+   continue
+  }
+  if(Http-Ok $svc.url){
+   $ready+=$svc.title
+   Open-Link $svc.url
+   continue
+  }
+  $listener=$null
+  try{$listener=Get-NetTCPConnection -LocalPort $svc.port -State Listen -ErrorAction SilentlyContinue|Select-Object -First 1}catch{}
+  if($listener){
+   $proc=Get-CimInstance Win32_Process -Filter "ProcessId=$($listener.OwningProcess)" -ErrorAction SilentlyContinue
+   $procName=if($proc){$proc.Name}else{'unknown'}
+   $issues+=($svc.title+': порт занят PID '+$listener.OwningProcess+' ('+$procName+'); процесс не остановлен')
+   continue
+  }
+  $scriptFile=$svc.file
+  $cmd="Set-Location -LiteralPath '$($script:Root)'; py -3.10 '$scriptFile'"
+  Start-Process $pw.Source -ArgumentList @('-NoExit','-Command',$cmd) -WorkingDirectory $script:Root|Out-Null
+  $confirmed=$false
+  for($i=0;$i -lt 25;$i++){
+   Start-Sleep 1
+   if(Http-Ok $svc.url){$confirmed=$true;break}
+  }
+  if($confirmed){
+   $ready+=$svc.title
+   Open-Link $svc.url
+  }else{
+   $issues+=($svc.title+': окно запущено, HTTP-ответ не подтверждён')
+  }
+ }
+ if($ready.Count -eq 2){
+  Set-State LOCAL READY 'Оба сервера отвечают: 8080 и 8081; открыты две вкладки'
+ }elseif($ready.Count -gt 0){
+  Set-State LOCAL PARTIAL (($ready -join ', ')+'. '+($issues -join '; '))
+ }else{
+  Set-State LOCAL BLOCKED ($issues -join '; ')
+ }
 }
 function Open-Online {
  $caps=@($script:Registry.capabilities|Where-Object{$_.component -eq 'ONLINE' -and $_.url})
