@@ -28,6 +28,7 @@ description: Интерактивная облегчённая 3D-карта С�
 <section id="spb-app">
 <p class="eyebrow">KOMAROVA_CORE · ЖИВАЯ 3D-КАРТА</p>
 <h1>Санкт-Петербург · город на Неве</h1>
+<p><a href="/world-3d/panoramas/" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#1769aa;color:#fff;font-weight:700;text-decoration:none">Открыть реальные панорамы города и музеев ↗</a></p>
 <p>Поворачивайте карту, приближайте улицы и выбирайте достопримечательности. Это лёгкая авторская 3D-схема исторического центра, а не точная навигационная карта.</p>
 <div id="spb-map">
 <canvas id="spb-canvas" aria-label="Трёхмерная схема центра Санкт-Петербурга"></canvas>
