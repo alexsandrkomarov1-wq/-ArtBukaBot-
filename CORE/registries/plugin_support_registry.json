@@ -98,7 +98,7 @@
       "export_support": "YES_USER_EXPORT_AND_API_DEPENDENT",
       "status": "RESEARCH",
       "last_tested": null,
-      "notes": "Google Drive remains a temporary connection pending owner confirmation; Gmail connector status is independent."
+      "notes": "Gmail connector profile lookup returned an empty response on 2026-11-29, so mailbox identity/API access is not verified. TinyFish Google sign-in is a separate connection and does not prove Gmail API access. Keep account slots separate; do not read mail without explicit authorization."
     },
     {
       "id": "mail.yandex",
@@ -278,7 +278,7 @@
         "MEGA"
       ],
       "connection_methods": [
-        "official supported SDK/API subject to current terms"
+        "official MEGA developer API/MCP authorization; validate supported OAuth/auth mechanism before implementation"
       ],
       "operations": [
         "list",
@@ -291,12 +291,14 @@
         "account authorization"
       ],
       "api_limitations": [
-        "verify current official API support and limits before implementation"
+        "TinyFish browser check showed a login prompt on 2026-11-29",
+        "The supplied MEGA URL was not opened beyond checking login state; file/folder contents were not inspected",
+        "Validate official API operations, permissions, quotas, and export behavior before adapter implementation"
       ],
       "export_support": "TO_VERIFY",
       "status": "RESEARCH",
       "last_tested": null,
-      "notes": "Do not rely on undocumented endpoints."
+      "notes": "2026-11-29 browser check: not authenticated in TinyFish profile. Official developer resources are available at https://mega.dev/developers. Do not treat browser login state as the user's local browser state."
     },
     {
       "id": "storage.pcloud",
@@ -338,7 +340,8 @@
         "Dropbox"
       ],
       "connection_methods": [
-        "Dropbox API OAuth"
+        "ChatGPT Dropbox connector (account identity check)",
+        "Dropbox API OAuth 2.0 for project-native integration"
       ],
       "operations": [
         "list",
@@ -351,12 +354,14 @@
         "least-privilege app folder scopes"
       ],
       "api_limitations": [
-        "app-folder scope and API rate limits"
+        "ChatGPT connector authentication does not create project-native OAuth credentials or prove the KOMAROVA_CORE adapter works",
+        "Project folder listing/upload/readback not tested",
+        "OAuth scopes must be least-privilege"
       ],
       "export_support": "YES",
       "status": "RESEARCH",
       "last_tested": null,
-      "notes": "Separate app folder preferred."
+      "notes": "2026-11-29: connected Dropbox connector returned an authenticated account identity. This verifies the ChatGPT Dropbox connector only; the KOMAROVA_CORE native OAuth adapter and folder/file operations remain untested. No user files were inspected."
     },
     {
       "id": "storage.terabox",
@@ -366,21 +371,28 @@
         "TeraBox"
       ],
       "connection_methods": [
-        "official API only if documented and available"
+        "TeraBox Open Platform OAuth authorization-code flow (requires application registration and issued credentials)"
       ],
       "operations": [
-        "manual_export"
+        "list",
+        "upload_new_copy",
+        "download",
+        "readback_verify",
+        "export"
       ],
       "permissions": [
-        "owner-controlled"
+        "owner-approved OAuth grant",
+        "minimum required file scopes"
       ],
       "api_limitations": [
-        "official supported API not confirmed"
+        "Application registration/approval and client_id, client_secret, private_secret are required",
+        "OAuth tokeninfo returns regional api_domain and upload_domain; do not hardcode a region",
+        "Browser check showed guest state on 2026-11-29"
       ],
       "export_support": "TO_VERIFY",
-      "status": "BLOCKED",
+      "status": "RESEARCH",
       "last_tested": null,
-      "notes": "No unofficial scraping or credential sharing."
+      "notes": "Official Open Platform integration documentation exists. Requires application registration and issued credentials; no unofficial scraping. TinyFish browser check showed guest/login state. No account files inspected; adapter remains RESEARCH."
     },
     {
       "id": "social.vk",
