@@ -36,7 +36,7 @@ description: Интерактивная облегчённая 3D-карта С�
  <div class="spb-tools">
   <button id="spb-home" type="button">Общий вид</button>
   <button id="spb-rotate" type="button" aria-pressed="true">Вращение: вкл.</button>
-  <button id="spb-quality" type="button">Графика: 2 ГБ</button>
+  <button id="spb-quality" type="button">Графика: сбалансированная</button>
  </div>
 </div>
 <div class="spb-info" aria-live="polite"><small id="spb-category">ГОРОДСКАЯ ДОСТОПРИМЕЧАТЕЛЬНОСТЬ</small><h2 id="spb-name">Дворцовая площадь</h2><p id="spb-description">Сердце парадного Петербурга. Отсюда открывается вид на Зимний дворец и Александровскую колонну.</p></div>
@@ -72,7 +72,7 @@ const places=[
  {name:'Мариинский театр',cat:'ТЕАТР И МУЗЫКА',desc:'Знаменитая сцена оперы и балета на Театральной площади.',pos:[-5.5,8.0]},
  {name:'Аничков мост',cat:'НЕВСКИЙ ПРОСПЕКТ',desc:'Знаменитый мост через Фонтанку, известный скульптурными группами коней.',pos:[5.1,1.3]}
 ];
-let THREE,renderer,scene,camera,city,markers=[],selected=0,rot=-.32,autoRotate=true,drag=false,lastX=0,lastY=0,zoom=1,quality=1;
+let THREE,renderer,scene,camera,city,markers=[],pickTargets=[],selected=0,rot=-.32,autoRotate=true,drag=false,pointerMoved=false,lastX=0,lastY=0,zoom=1,quality=1,raycaster,pointer;
 const setStatus=t=>status.textContent=t;
 function material(color,extra={}){return new THREE.MeshLambertMaterial({color,...extra})}
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
@@ -91,7 +91,7 @@ function landmark(i){const [x,z]=places[i].pos,g=new THREE.Group();g.position.se
  if(i===7){box(g,0,.25,0,3,.5,2,material(0xd8c7a6));for(let k=-1;k<=1;k++){cylinder(g,k*.9,1.5,0,.05,.05,2,material(0x68805a),7);sphere(g,k*.9,2.5,0,.7,material(0x527653),8)}}
  if(i===8){box(g,0,.8,0,3.5,1.6,2,material(0xc5a77e));box(g,0,1.7,0,3.7,.18,2.1,white);for(let k=-1;k<=1;k++)box(g,k*.8,.75,1.04,.28,1.1,.12,dark)}
  if(i===9){box(g,0,.2,0,3,.25,1.2,material(0xaaa79a));for(let k=-1;k<=1;k+=2){const horse=sphere(g,k*.8,.8,0,.35,material(0x665d4f),8);horse.scale.set(1.4,.7,.7)}}
- const halo=new THREE.Mesh(new THREE.TorusGeometry(1.15,.055,5,28),material(0xe3bd69));halo.rotation.x=Math.PI/2;halo.position.y=.2;g.add(halo);markers[i]={group:g,halo};return g;
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(1.15,.055,5,28),material(0xe3bd69));halo.rotation.x=Math.PI/2;halo.position.y=.2;g.add(halo);markers[i]={group:g,halo};const hit=new THREE.Mesh(new THREE.SphereGeometry(2.1,10,8),new THREE.MeshBasicMaterial({transparent:true,opacity:0,depthWrite:false,colorWrite:false}));hit.position.set(0,1.8,0);hit.userData.placeIndex=i;g.add(hit);pickTargets.push(hit);return g;
 }
 function makeCity(){
  city=new THREE.Group();scene.add(city);
@@ -120,7 +120,7 @@ let target=null;
 document.querySelectorAll('[data-place]').forEach(b=>b.addEventListener('click',()=>selectPlace(Number(b.dataset.place))));
 document.getElementById('spb-home').addEventListener('click',()=>{zoom=1;target.set(0,0,0);camera.position.set(20,22,27);camera.lookAt(0,0,0)});
 document.getElementById('spb-rotate').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent=autoRotate?'Вращение: вкл.':'Вращение: выкл.';e.currentTarget.setAttribute('aria-pressed',String(autoRotate))});
-document.getElementById('spb-quality').addEventListener('click',e=>{quality=(quality+1)%3;e.currentTarget.textContent=['Графика: высокая','Графика: 2 ГБ','Графика: совместимость'][quality];if(renderer){renderer.setPixelRatio([1,.7,.5][quality]);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}});
+document.getElementById('spb-quality').addEventListener('click',e=>{quality=(quality+1)%3;e.currentTarget.textContent=['Графика: высокая','Графика: сбалансированная','Графика: совместимость'][quality];if(renderer){renderer.setPixelRatio([1,.7,.5][quality]);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}});
 try{
  if(!window.WebGLRenderingContext)throw new Error('WebGL unavailable');
  THREE=await import('https://cdn.jsdelivr.net/npm/three@0.124.0/build/three.module.js');
@@ -128,14 +128,15 @@ try{
  renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',precision:'mediump'});
  renderer.setPixelRatio(.7);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c5d0);scene.fog=new THREE.Fog(0xa9c5d0,38,85);
- camera=new THREE.PerspectiveCamera(42,canvas.clientWidth/canvas.clientHeight,.1,130);camera.position.set(20,22,27);camera.lookAt(0,0,0);target=new THREE.Vector3(0,0,0);
+ camera=new THREE.PerspectiveCamera(42,canvas.clientWidth/canvas.clientHeight,.1,130);camera.position.set(20,22,27);camera.lookAt(0,0,0);target=new THREE.Vector3(0,0,0);raycaster=new THREE.Raycaster();pointer=new THREE.Vector2();
  scene.add(new THREE.HemisphereLight(0xf4f5e8,0x59616a,1.65));const sun=new THREE.DirectionalLight(0xffedcf,1.2);sun.position.set(-15,28,12);scene.add(sun);
  makeCity();
  let last=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(autoRotate&&!drag)city.rotation.y+=dt*.035;city.rotation.y+=(rot-city.rotation.y)*.035;for(let i=0;i<markers.length;i++){if(markers[i])markers[i].halo.material.color.setHex(i===selected?0xffd36d:0x8e9b91);if(markers[i])markers[i].halo.scale.setScalar(i===selected?1.22:0.72)}const desired=new THREE.Vector3(target.x+20*zoom,22*zoom,target.z+27*zoom);camera.position.lerp(desired,.035);camera.lookAt(target);renderer.render(scene,camera)}requestAnimationFrame(frame);
  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};window.addEventListener('resize',resize,{passive:true});
- canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!drag)return;rot+=(e.clientX-lastX)*.006;target.z+=(e.clientY-lastY)*.025;lastX=e.clientX;lastY=e.clientY});
+ canvas.addEventListener('pointerdown',e=>{drag=true;pointerMoved=false;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>4)pointerMoved=true;rot+=dx*.006;target.z+=dy*.025;lastX=e.clientX;lastY=e.clientY});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>drag=false));
+ canvas.addEventListener('click',e=>{if(pointerMoved){pointerMoved=false;return;}const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;pointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);city.updateMatrixWorld(true);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(pickTargets,false)[0];if(hit)selectPlace(hit.object.userData.placeIndex);});
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.8,zoom+e.deltaY*.001));},{passive:false});
  canvas.addEventListener('dblclick',()=>{zoom=1;target.set(0,0,0)});
  selectPlace(0);setStatus('3D-карта · центр Санкт-Петербурга · WebGL');
