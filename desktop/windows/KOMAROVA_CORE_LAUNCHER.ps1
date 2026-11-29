@@ -92,6 +92,12 @@ function Invoke-DataSync {
  Set-State DATA READY ('Копия синхронизирована и проверена: '+$v.destination)
  [Windows.Forms.MessageBox]::Show(('Копия скопирована; SHA-256 совпадает.'+[Environment]::NewLine+$v.destination+[Environment]::NewLine+'Режим: без удаления и перезаписи.'),'KOMAROVA_CORE DATA')|Out-Null
 }
+function Invoke-DataSyncOneDrive {
+ $p=Get-ChildItem (Join-Path $script:Root 'BACKUPS') -Filter '*.kcb' -File -Recurse -ErrorAction SilentlyContinue|Sort-Object LastWriteTime -Descending|Select-Object -First 1
+ if(!$p){throw 'Сначала создайте зашифрованную резервную копию.'}
+ $v=Sync-KCoreBackupToOneDrive -Root $script:Root -Package $p.FullName
+ if($v.status -eq 'SYNCED_VERIFIED'){Set-State DATA READY ('OneDrive: загрузка и SHA-256 подтверждены; '+$v.file);[Windows.Forms.MessageBox]::Show(('OneDrive: копия загружена и проверена.'+[Environment]::NewLine+'Папка: '+$v.folder+[Environment]::NewLine+'Файл: '+$v.file+[Environment]::NewLine+'SHA-256: '+$v.sha256),'KOMAROVA_CORE DATA')|Out-Null}else{Set-State DATA PARTIAL 'Загрузка в OneDrive отменена'}
+}
 function Open-Cap($x) {
  if($x.type -eq 'desktop_tool'){$found=$null;foreach($p in $x.paths){if(Test-Path $p){$found=$p;break}};if($found){Start-Process $found|Out-Null}else{[Windows.Forms.MessageBox]::Show('Программа не обнаружена: '+$x.title+' . Установка необязательна.','KOMAROVA_CORE')|Out-Null}}
  elseif($x.url){Open-Link $x.url}
@@ -106,7 +112,7 @@ $menu=[Windows.Forms.ContextMenuStrip]::new()
 foreach($cap in $script:Registry.capabilities){$it=[Windows.Forms.ToolStripMenuItem]::new($cap.title);$cc=$cap;$it.add_Click({Open-Cap $cc}.GetNewClosure());[void]$menu.Items.Add($it)}
 $mb.add_Click({$menu.Show($mb,[Drawing.Point]::new(0,$mb.Height))})
 $dm=[Windows.Forms.ToolStripMenuItem]::new('DATA: резервирование и восстановление')
-foreach($spec in @(@('Создать зашифрованную резервную копию','Invoke-DataBackup'),@('Проверить последнюю копию (SHA-256)','Invoke-DataVerify'),@('Восстановить в отдельную область','Invoke-DataRestore'),@('Синхронизировать копию в выбранную папку','Invoke-DataSync'))){$mi=[Windows.Forms.ToolStripMenuItem]::new($spec[0]);$fn=$spec[1];$mi.add_Click({try{& $fn}catch{[Windows.Forms.MessageBox]::Show($_.Exception.Message,'KOMAROVA_CORE DATA')|Out-Null}}.GetNewClosure());[void]$dm.DropDownItems.Add($mi)}
+foreach($spec in @(@('Создать зашифрованную резервную копию','Invoke-DataBackup'),@('Проверить последнюю копию (SHA-256)','Invoke-DataVerify'),@('Восстановить в отдельную область','Invoke-DataRestore'),@('Синхронизировать копию в выбранную папку','Invoke-DataSync'),@('Синхронизировать зашифрованную копию в OneDrive','Invoke-DataSyncOneDrive'))){$mi=[Windows.Forms.ToolStripMenuItem]::new($spec[0]);$fn=$spec[1];$mi.add_Click({try{& $fn}catch{[Windows.Forms.MessageBox]::Show($_.Exception.Message,'KOMAROVA_CORE DATA')|Out-Null}}.GetNewClosure());[void]$dm.DropDownItems.Add($mi)}
 [void]$menu.Items.Add([Windows.Forms.ToolStripSeparator]::new())
 [void]$menu.Items.Add($dm)
 $om=[Windows.Forms.ToolStripMenuItem]::new('ONLINE: управление подключениями')
