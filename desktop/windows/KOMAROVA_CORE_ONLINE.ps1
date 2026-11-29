@@ -38,9 +38,23 @@ function Connect-KCoreOneDrive([string]$Root,[string]$ClientId){
  [pscustomobject]@{status='CONNECTED';account=$me.userPrincipalName;display_name=$me.displayName;drive_root=$drive.name;drive_root_id=$drive.id;scope=$scope}
 }
 function Get-KCoreOnlineStatus([string]$Root){
- $cfg=Get-KCoreOnlineConfig $Root;$token=Get-KCoreOnlineToken -Root $Root -Provider 'onedrive'
+ $cfg=Get-KCoreOnlineConfig $Root;$token=Get-KCoreOnlineToken -Root $Root -Provider 'onedrive';$ms='NOT_CONFIGURED_CLIENT_ID_REQUIRED'
+ if($token){
+  $ms='TOKEN_PRESENT_DPAPI'
+  if($token.refresh_token -and $cfg.microsoft_client_id){
+   try{
+    $expires=[DateTime]::Parse([string]$token.expires_at_utc).ToUniversalTime()
+    if($expires -lt [DateTime]::UtcNow.AddMinutes(5)){
+     $fresh=Invoke-RestMethod -Method Post -Uri 'https://login.microsoftonline.com/common/oauth2/v2.0/token' -Body @{grant_type='refresh_token';client_id=$cfg.microsoft_client_id;refresh_token=$token.refresh_token;scope='offline_access User.Read Files.ReadWrite'}
+     $fresh|Add-Member -NotePropertyName expires_at_utc -NotePropertyValue ([DateTime]::UtcNow.AddSeconds([int]$fresh.expires_in).ToString('o')) -Force
+     Save-KCoreOnlineToken -Root $Root -Provider 'onedrive' -Token $fresh;$token=$fresh
+    }
+    $ms='TOKEN_VALID_REFRESHED'
+   }catch{$ms='TOKEN_REFRESH_FAILED_REAUTHORIZE'}
+  }elseif(!$token.refresh_token){$ms='TOKEN_PRESENT_NO_REFRESH_TOKEN'}
+ }elseif($cfg.microsoft_client_id){$ms='CLIENT_CONFIGURED_AUTH_REQUIRED'}
  [pscustomobject]@{
-  ONEDRIVE=$(if($token){'TOKEN_PRESENT_DPAPI'}elseif($cfg.microsoft_client_id){'CLIENT_CONFIGURED_AUTH_REQUIRED'}else{'NOT_CONFIGURED_CLIENT_ID_REQUIRED'})
+  ONEDRIVE=$ms
   GOOGLE_DRIVE=$(if(Test-Path (Join-Path $Root 'google_drive_token.json')){'LOCAL_TOKEN_EXISTS_NOT_VERIFIED'}else{'TEMPORARY_PENDING_OWNER_CONFIRMATION'})
   YANDEX_DISK='NOT_CONFIGURED_OAUTH_APP_REQUIRED'
   TINYFISH='BROWSER_PROFILE_MANUAL_AUTH_CHECK_REQUIRED'
