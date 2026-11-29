@@ -13,6 +13,8 @@ function Find-Root {
 $script:Root=Find-Root
 $script:DataEngine=Join-Path $script:Here 'KOMAROVA_CORE_DATA.ps1'
 if(Test-Path -LiteralPath $script:DataEngine){. $script:DataEngine}
+$script:OnlineEngine=Join-Path $script:Here 'KOMAROVA_CORE_ONLINE.ps1'
+if(Test-Path -LiteralPath $script:OnlineEngine){. $script:OnlineEngine}
 $reg=Join-Path $script:Here 'COMPONENT_REGISTRY.json'
 if(-not(Test-Path $reg)){$reg=Join-Path $script:Root 'CORE\COMPONENT_REGISTRY.json'}
 if(-not(Test-Path $reg)){throw 'COMPONENT_REGISTRY.json не найден.'}
@@ -44,7 +46,16 @@ function Start-Local {
 function Open-Online {
  $caps=@($script:Registry.capabilities|Where-Object{$_.component -eq 'ONLINE' -and $_.url})
  foreach($x in $caps){Open-Link $x.url}
- Set-State ONLINE PARTIAL ($caps.Count.ToString()+' внешних страниц открыты; авторизация/Colab runtime не подтверждены')
+ $status=Get-KCoreOnlineStatus -Root $script:Root
+ Set-State ONLINE PARTIAL ('OneDrive: '+$status.ONEDRIVE+'; Google Drive: '+$status.GOOGLE_DRIVE+'; Yandex: '+$status.YANDEX_DISK+'; TinyFish/Colab требуют отдельной проверки.')
+}
+function Connect-OnlineOneDrive {
+ $cfg=Get-KCoreOnlineConfig -Root $script:Root
+ $client=$cfg.microsoft_client_id
+ if([string]::IsNullOrWhiteSpace($client)){Add-Type -AssemblyName Microsoft.VisualBasic;$client=[Microsoft.VisualBasic.Interaction]::InputBox('Введите Client ID публичного приложения Microsoft Entra. Секрет приложения не требуется.','KOMAROVA_CORE | OneDrive OAuth')}
+ if([string]::IsNullOrWhiteSpace($client)){return}
+ $result=Connect-KCoreOneDrive -Root $script:Root -ClientId $client
+ if($result.status -eq 'CONNECTED'){Set-State ONLINE READY ('OneDrive OAuth подтверждён: '+$result.account+'; корень: '+$result.drive_root);[Windows.Forms.MessageBox]::Show(('OneDrive подключён.'+[Environment]::NewLine+'Аккаунт: '+$result.account+[Environment]::NewLine+'Корень: '+$result.drive_root+[Environment]::NewLine+'Токен хранится в DPAPI.'),'KOMAROVA_CORE ONLINE')|Out-Null}else{Set-State ONLINE PARTIAL 'Авторизация отменена пользователем'}
 }
 function Check-Data {
  $d=Join-Path $script:Root 'BACKUPS';$pkg=@();if(Test-Path $d){$pkg=@(Get-ChildItem $d -Filter '*.kcb' -File -Recurse -ErrorAction SilentlyContinue)}
@@ -98,6 +109,10 @@ $dm=[Windows.Forms.ToolStripMenuItem]::new('DATA: резервирование �
 foreach($spec in @(@('Создать зашифрованную резервную копию','Invoke-DataBackup'),@('Проверить последнюю копию (SHA-256)','Invoke-DataVerify'),@('Восстановить в отдельную область','Invoke-DataRestore'),@('Синхронизировать копию в выбранную папку','Invoke-DataSync'))){$mi=[Windows.Forms.ToolStripMenuItem]::new($spec[0]);$fn=$spec[1];$mi.add_Click({try{& $fn}catch{[Windows.Forms.MessageBox]::Show($_.Exception.Message,'KOMAROVA_CORE DATA')|Out-Null}}.GetNewClosure());[void]$dm.DropDownItems.Add($mi)}
 [void]$menu.Items.Add([Windows.Forms.ToolStripSeparator]::new())
 [void]$menu.Items.Add($dm)
+$om=[Windows.Forms.ToolStripMenuItem]::new('ONLINE: управление подключениями')
+$oi=[Windows.Forms.ToolStripMenuItem]::new('Подключить OneDrive через OAuth device flow');$oi.add_Click({try{Connect-OnlineOneDrive}catch{Set-State ONLINE FAILED $_.Exception.Message;[Windows.Forms.MessageBox]::Show($_.Exception.Message,'KOMAROVA_CORE ONLINE')|Out-Null}});[void]$om.DropDownItems.Add($oi)
+$os=[Windows.Forms.ToolStripMenuItem]::new('Показать статусы подключений');$os.add_Click({$v=Get-KCoreOnlineStatus -Root $script:Root;$lines=@($v.PSObject.Properties|ForEach-Object{$_.Name+': '+$_.Value});[Windows.Forms.MessageBox]::Show(($lines -join [Environment]::NewLine),'KOMAROVA_CORE ONLINE')|Out-Null});[void]$om.DropDownItems.Add($os)
+[void]$menu.Items.Add($om)
 $script:labels=@{}
 $defs=@(@{id='CORE';desc='Ядро, манифест, идентификаторы и реестры';x=32;y=220},@{id='LOCAL';desc='Локальный сервер и автономная работа';x=490;y=220},@{id='ONLINE';desc='Сайт, Colab и сетевые службы';x=32;y=365},@{id='DATA';desc='Архив, базы и резервирование';x=490;y=365})
 foreach($d in $defs){$p=[Windows.Forms.Panel]::new();$p.Location=[Drawing.Point]::new($d.x,$d.y);$p.Size=[Drawing.Size]::new(430,125);$p.BackColor=[Drawing.Color]::FromArgb(24,38,59);$p.BorderStyle='FixedSingle';$form.Controls.Add($p);$n=[Windows.Forms.Label]::new();$n.Text=$d.id;$n.Font=[Drawing.Font]::new('Segoe UI Semibold',15,[Drawing.FontStyle]::Bold);$n.ForeColor=[Drawing.Color]::FromArgb(130,210,255);$n.Location=[Drawing.Point]::new(15,10);$n.Size=[Drawing.Size]::new(380,28);$p.Controls.Add($n);$ds=[Windows.Forms.Label]::new();$ds.Text=$d.desc;$ds.Location=[Drawing.Point]::new(15,42);$ds.Size=[Drawing.Size]::new(395,25);$ds.ForeColor=[Drawing.Color]::LightSteelBlue;$p.Controls.Add($ds);$st=[Windows.Forms.Label]::new();$st.Text='NOT_CHECKED';$st.Location=[Drawing.Point]::new(15,78);$st.Size=[Drawing.Size]::new(395,34);$st.ForeColor=[Drawing.Color]::Khaki;$p.Controls.Add($st);$script:labels[$d.id]=$st}
