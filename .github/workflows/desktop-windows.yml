@@ -44,6 +44,7 @@ jobs:
             'desktop/windows/KOMAROVA_CORE_LAUNCHER.ps1',
             'desktop/windows/KOMAROVA_CORE_DATA.ps1',
             'desktop/windows/KOMAROVA_CORE_ONLINE.ps1',
+            'desktop/windows/Test-KOMAROVA_CORE-DATA.ps1',
             'desktop/windows/Install-KOMAROVA_CORE_LAUNCHER.ps1',
             'desktop/windows/Sync-KOMAROVA_CORE-GitHub.ps1',
             'desktop/windows/Test-KOMAROVA_CORE-Servers.ps1'
@@ -57,6 +58,9 @@ jobs:
               exit 1
             }
           }
+      - name: Run DATA backup, SHA-256, restore and sync self-test
+        shell: pwsh
+        run: ./desktop/windows/Test-KOMAROVA_CORE-DATA.ps1
       - name: Check JavaScript syntax
         working-directory: desktop
         run: node --check main.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check preload.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check renderer.js
