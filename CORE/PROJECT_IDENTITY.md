@@ -51,9 +51,9 @@
 - Любой компонент, notebook, launcher, отчёт или облачная интеграция должен ссылаться на этот Project UID и Project ID `KOMAROVA_CORE`.
 - Legacy repository slug `-ArtBukaBot-` не является отдельным проектом и не меняет каноническое имя.
 - Google подключён к используемому профилю TinyFish. Доступ к отдельным сайтам проверяется независимо; pCloud в этом профиле не авторизован (29.11.2026 показана страница входа).
-- Google Mail account slot 1: `https://mail.google.com/mail/u/0/`, известный Colab/program account `alexsandr.komarov1@gmail.com`.
+- Google Mail account slot 1: `https://mail.google.com/mail/u/0/`; фактический адрес хранится только в приватной конфигурации.
 - Google Mail account slot 2: `https://mail.google.com/mail/u/1/#inbox`. Это отдельная учётная запись; её адрес нужно определить по фактической сессии Google. Не приравнивать её автоматически к контактному адресу разработчика.
-- Контакт разработчика `alexsandr.komaov@gmail.com` хранится отдельно от подтверждённой идентичности второго Gmail account.
+- Контактный адрес хранится только в приватной конфигурации и не публикуется в репозитории.
 - Gmail account slots не объединяются: разные OAuth credentials, scopes, mailbox identities и доступы.
 - Gmail, Google Drive и Colab — разные продукты Google; доступ к одному не означает доступ к остальным.
 
