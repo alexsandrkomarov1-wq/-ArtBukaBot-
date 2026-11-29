@@ -33,7 +33,12 @@
     "tinyfish_profile": {
       "profile_name": "KOMAROVA_CORE OCI Cloud Console",
       "profile_id": "prof_c13b886a680449d8",
-      "status": "GOOGLE_CONNECTED_P_CLOUD_NOT_CONNECTED"
+      "status": "GOOGLE_CONNECTED",
+      "site_checks": {
+        "pcloud": "SIGN_IN_REQUIRED_IN_TINYFISH_PROFILE",
+        "terabox": "SIGN_IN_REQUIRED_IN_TINYFISH_PROFILE",
+        "mega": "SIGN_IN_REQUIRED_IN_TINYFISH_PROFILE"
+      }
     }
   },
   "google_accounts": {
@@ -63,7 +68,10 @@
       "Microsoft OneDrive",
       "Google Drive",
       "Yandex Disk",
-      "pCloud"
+      "pCloud",
+      "Dropbox",
+      "MEGA",
+      "TeraBox"
     ],
     "google_drive_status": "TEMPORARY_PENDING_OWNER_CONFIRMATION",
     "no_duplicate_project_roots": true,
@@ -80,6 +88,38 @@
       "project_folder": "KOMAROVA_CORE",
       "folder_status": "NOT_CHECKED_OR_CREATED",
       "data_policy": "No token or app secret in Git; no public links; no overwrite of originals; create/use folder only after account authorization and checking whether it already exists."
+    },
+    "dropbox": {
+      "service": "Dropbox",
+      "connection_observation": "CHATGPT_DROPBOX_CONNECTOR_AUTHENTICATED",
+      "account_identity_verified": true,
+      "project_native_oauth": "NOT_CONFIGURED_OR_TESTED",
+      "folder_status": "NOT_CHECKED",
+      "policy": "No folder reads or writes until project OAuth is configured and owner authorizes; no public links; originals immutable."
+    },
+    "mega": {
+      "service": "MEGA",
+      "login_url": "https://mega.nz/",
+      "developer_resources": "https://mega.dev/developers",
+      "connection_method": "official MEGA API/MCP authorization; exact supported auth scopes to be validated",
+      "authentication_status": "SIGN_IN_REQUIRED_IN_TINYFISH_BROWSER_PROFILE",
+      "browser_check": "2026-11-29: login prompt displayed; no authenticated file manager",
+      "provided_link_check": "No folder/file contents opened or inspected",
+      "project_folder": "KOMAROVA_CORE",
+      "folder_status": "NOT_CHECKED",
+      "policy": "Do not open user content until separately authorized; no public sharing; no destructive sync; originals immutable."
+    },
+    "terabox": {
+      "service": "TeraBox",
+      "login_url": "https://www.terabox.com/ai/index/russian",
+      "official_integration_docs": "https://www.terabox.com/integrations/docs/russian",
+      "connection_method": "official TeraBox Open Platform OAuth; application registration required",
+      "authentication_status": "SIGN_IN_REQUIRED_IN_TINYFISH_BROWSER_PROFILE",
+      "browser_check": "2026-11-29: guest landing page displayed; no account identity",
+      "api_prerequisites": "TeraBox application approval and client_id, client_secret, private_secret; obtain regional api_domain from tokeninfo response",
+      "project_folder": "KOMAROVA_CORE",
+      "folder_status": "NOT_CHECKED",
+      "policy": "Do not use unofficial scraping or collect credentials; secrets stay outside GitHub; no uploads until owner authorizes."
     }
   },
   "synchronization": {
@@ -93,5 +133,10 @@
     "no_destructive_moves_or_overwrites_without_inventory_backup_and_owner_approval": true,
     "no_private_gmail_reading_without_explicit_scope_approval": true,
     "default_deny_for_private_archive_access": true
+  },
+  "mail_services": {
+    "gmail_connector": "PROFILE_LOOKUP_RETURNED_EMPTY; mailbox identity and API access not verified",
+    "tinyfish_google": "GOOGLE_CONNECTED; this does not prove Gmail API mailbox access",
+    "account_slots": "Keep both Gmail slots separate; neither is verified by this check"
   }
 }
