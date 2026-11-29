@@ -1,7 +1,18 @@
 # Install the KOMAROVA_CORE one-click desktop launcher.
+param(
+  [string]$ProjectRoot
+)
+
 $ErrorActionPreference = 'Stop'
 $scriptDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$root = [System.IO.Path]::GetFullPath((Join-Path $scriptDir '..\..'))
+if ([string]::IsNullOrWhiteSpace($ProjectRoot)) {
+  $root = [System.IO.Path]::GetFullPath((Join-Path $scriptDir '..\..'))
+} else {
+  $root = [System.IO.Path]::GetFullPath($ProjectRoot)
+  if (-not (Test-Path -LiteralPath $root -PathType Container)) {
+    throw "Папка проекта не найдена: $root"
+  }
+}
 
 if (-not ((Test-Path (Join-Path $root 'server.py')) -and (Test-Path (Join-Path $root 'server.py.new')))) {
   Add-Type -AssemblyName System.Windows.Forms
