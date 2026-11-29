@@ -2,7 +2,7 @@
 Set-StrictMode -Version Latest
 $ErrorActionPreference='Stop'
 function New-KCoreBackup([string]$Root,[string]$BackupDirectory){
- Add-Type -AssemblyName System.IO.Compression.FileSystem;Add-Type -AssemblyName System.Security
+ Add-Type -AssemblyName System.IO.Compression.FileSystem;Add-Type -AssemblyName System.Security.Cryptography.ProtectedData
  $Root=[IO.Path]::GetFullPath($Root);$BackupDirectory=[IO.Path]::GetFullPath($BackupDirectory)
  if(!(Test-Path (Join-Path $Root 'CORE\PROJECT_MANIFEST.json'))){throw 'CORE manifest missing'}
  New-Item -ItemType Directory -Path $BackupDirectory -Force|Out-Null
@@ -22,14 +22,14 @@ function New-KCoreBackup([string]$Root,[string]$BackupDirectory){
  }finally{if($a){$a.Dispose()};if(Test-Path $zip){Remove-Item $zip -Force}}
 }
 function Test-KCoreBackup([string]$Package){
- Add-Type -AssemblyName System.IO.Compression.FileSystem;Add-Type -AssemblyName System.Security
+ Add-Type -AssemblyName System.IO.Compression.FileSystem;Add-Type -AssemblyName System.Security.Cryptography.ProtectedData
  $enc=[IO.File]::ReadAllBytes((Resolve-Path $Package));$entropy=[Text.Encoding]::UTF8.GetBytes('KOMAROVA_CORE|KCORE-7F3A6B2E-2026-0001|BACKUP|v1')
  try{$raw=[Security.Cryptography.ProtectedData]::Unprotect($enc,$entropy,[Security.Cryptography.DataProtectionScope]::CurrentUser)}finally{[Array]::Clear($enc,0,$enc.Length)}
  $zip=Join-Path ([IO.Path]::GetTempPath()) ('KCORE-VERIFY-'+[guid]::NewGuid().ToString('N')+'.zip')
  try{[IO.File]::WriteAllBytes($zip,$raw);[Array]::Clear($raw,0,$raw.Length);$a=[IO.Compression.ZipFile]::OpenRead($zip);try{$me=$a.GetEntry('KCORE_BACKUP_MANIFEST.json');if(!$me){throw 'Manifest missing'};$r=[IO.StreamReader]::new($me.Open());try{$m=$r.ReadToEnd()|ConvertFrom-Json}finally{$r.Dispose()};if($m.project_uid -ne 'KCORE-7F3A6B2E-2026-0001'){throw 'Project UID mismatch'};$n=0;foreach($f in $m.files){$e=$a.GetEntry([string]$f.path);if(!$e-or $e.Length -ne [long]$f.length){throw "Missing or wrong-sized entry: $($f.path)"};$stream=$e.Open();try{$sha=[Security.Cryptography.SHA256]::Create();try{$actual=([BitConverter]::ToString($sha.ComputeHash($stream))).Replace('-','')}finally{$sha.Dispose()}}finally{$stream.Dispose()};if($actual -ne [string]$f.sha256){throw "SHA256 mismatch inside package: $($f.path)"};$n++};[pscustomobject]@{verified=$true;files=$n;created_utc=$m.created_utc}}finally{$a.Dispose()}}finally{if(Test-Path $zip){Remove-Item $zip -Force}}
 }
 function Restore-KCoreBackup([string]$Package,[string]$Destination){
- Add-Type -AssemblyName System.IO.Compression.FileSystem;Add-Type -AssemblyName System.Security
+ Add-Type -AssemblyName System.IO.Compression.FileSystem;Add-Type -AssemblyName System.Security.Cryptography.ProtectedData
  $Destination=[IO.Path]::GetFullPath($Destination);if(Test-Path $Destination){throw 'Restore destination exists; overwrite is forbidden'}
  $enc=[IO.File]::ReadAllBytes((Resolve-Path $Package));$entropy=[Text.Encoding]::UTF8.GetBytes('KOMAROVA_CORE|KCORE-7F3A6B2E-2026-0001|BACKUP|v1')
  try{$raw=[Security.Cryptography.ProtectedData]::Unprotect($enc,$entropy,[Security.Cryptography.DataProtectionScope]::CurrentUser)}finally{[Array]::Clear($enc,0,$enc.Length)}
