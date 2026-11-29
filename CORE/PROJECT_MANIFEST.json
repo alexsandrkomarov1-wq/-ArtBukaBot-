@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0.0",
+  "project_name": "KOMAROVA_CORE",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "status": "ACTIVE_DEVELOPMENT",
+  "canonical_root_windows": "C:\\Users\\KomarovA\\KOMAROVA_CORE",
+  "source_control": {
+    "provider": "GitHub",
+    "owner": "alexsandrkomarov1-wq",
+    "repository": "-ArtBukaBot-",
+    "canonical_branch": "core-backend-foundation",
+    "forbidden_branch_for_project_writes": "main",
+    "repository_name_is_legacy_alias": true
+  },
+  "components": {
+    "core": "KOMAROVA_CORE",
+    "local_server": {
+      "name": "KOMAROVA_CORE_LOCAL",
+      "port": 8080,
+      "entrypoint": "server.py"
+    },
+    "test_server": {
+      "name": "KOMAROVA_CORE_TEST",
+      "port": 8081,
+      "entrypoint": "server.py.new"
+    },
+    "launcher": {
+      "name": "KOMAROVA_CORE_LAUNCHER",
+      "location": "sibling directory outside project root"
+    },
+    "qwen_notebook": "notebooks/KOMAROVA_CORE_Qwen_Research.ipynb",
+    "plugin_registry_notebook": "notebooks/KOMAROVA_CORE_Plugin_Support_Registry.ipynb",
+    "tinyfish_profile": {
+      "profile_name": "KOMAROVA_CORE OCI Cloud Console",
+      "profile_id": "prof_c13b886a680449d8",
+      "status": "AUTHENTICATION_NOT_CONFIRMED"
+    }
+  },
+  "google_accounts": {
+    "policy": "Separate account slots; never merge mailboxes, tokens, Drive permissions, or account data.",
+    "account_slots": [
+      {
+        "slot": "GOOGLE_ACCOUNT_1",
+        "browser_url": "https://mail.google.com/mail/u/0/",
+        "purpose": "KOMAROVA_CORE Colab/program account",
+        "email": "alexsandr.komarov1@gmail.com",
+        "authentication_status": "profile-dependent; not verified in TinyFish project profile"
+      },
+      {
+        "slot": "GOOGLE_ACCOUNT_2",
+        "browser_url": "https://mail.google.com/mail/u/1/#inbox",
+        "purpose": "separate Google account; account identity must be confirmed in browser",
+        "email": null,
+        "authentication_status": "not verified"
+      }
+    ],
+    "known_developer_contact": "alexsandr.komaov@gmail.com",
+    "note": "Do not assume browser account index /u/1 is the developer contact until confirmed by the signed-in Google account selector."
+  },
+  "cloud_storage": {
+    "canonical_folder_name": "KOMAROVA_CORE",
+    "providers": [
+      "Microsoft OneDrive",
+      "Google Drive",
+      "Yandex Disk"
+    ],
+    "google_drive_status": "TEMPORARY_PENDING_OWNER_CONFIRMATION",
+    "no_duplicate_project_roots": true,
+    "originals_immutable": true,
+    "disconnect_must_not_delete_data": true
+  },
+  "synchronization": {
+    "github_is_source_of_code": true,
+    "colab_notebooks_are_project_components": true,
+    "local_copy_requires_explicit_pull_or_sync": true,
+    "private_family_data_must_not_be_committed": true,
+    "secrets_and_oauth_tokens_must_not_be_committed": true
+  },
+  "safety": {
+    "no_destructive_moves_or_overwrites_without_inventory_backup_and_owner_approval": true,
+    "no_private_gmail_reading_without_explicit_scope_approval": true,
+    "default_deny_for_private_archive_access": true
+  }
+}
