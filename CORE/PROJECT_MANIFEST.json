@@ -146,5 +146,32 @@
     "mail_account_registry": "CORE/registries/mail_account_registry.json",
     "storage_target_registry": "CORE/registries/storage_target_registry.json",
     "synchronization_protocol": "CORE/protocols/synchronization_protocol.md"
+  },
+  "workspace_contract": {
+    "canonical_root_windows": "C:\\Users\\KomarovA\\KOMAROVA_CORE",
+    "project_uid": "KCORE-7F3A6B2E-2026-0001",
+    "identity_document": "CORE/PROJECT_IDENTITY.md",
+    "workspace_and_launch_spec": "CORE/WORKSPACE_AND_LAUNCH_CHAIN.md",
+    "folder_registry": "CORE/registries/folder_identity_registry.json",
+    "artifact_routing": {
+      "project_documents": "DOCUMENTS",
+      "reports": "EXPORTS/REPORTS",
+      "colab_exports": "EXPORTS/COLAB",
+      "backups": "BACKUPS",
+      "logs": "LOGS",
+      "temporary_files": "RUNTIME/TEMP",
+      "connectivity_state": "CONNECTIVITY"
+    },
+    "launcher_directory_windows": "C:\\Users\\KomarovA\\KOMAROVA_CORE_LAUNCHER",
+    "rules": {
+      "one_canonical_project_root": true,
+      "launcher_must_not_store_project_documents": true,
+      "every_artifact_must_carry_project_uid": true,
+      "preserve_existing_files_and_originals": true,
+      "inventory_before_local_folder_migration": true,
+      "no_secrets_or_private_family_data_in_git": true
+    },
+    "local_presence_of_target_folders": "NOT_VERIFIED",
+    "launcher_local_sync_status": "NOT_VERIFIED"
   }
 }
