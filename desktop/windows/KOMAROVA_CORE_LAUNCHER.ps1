@@ -1,198 +1,73 @@
-# KOMAROVA_CORE unified four-component launcher
-# Project UID: KCORE-7F3A6B2E-2026-0001
-$ErrorActionPreference = 'Continue'
-$LauncherDir = Split-Path -Parent $MyInvocation.MyCommand.Path
-$ProjectUid = 'KCORE-7F3A6B2E-2026-0001'
-$script:Statuses = [System.Collections.Generic.List[string]]::new()
-
-function Add-Status([string]$Name, [string]$State, [string]$Details) {
-  $line = '{0,-34} {1,-18} {2}' -f $Name, $State, $Details
-  $script:Statuses.Add($line)
-  $color = if ($State -eq 'READY' -or $State -eq 'PASSED') { 'Green' } elseif ($State -eq 'PARTIAL') { 'Yellow' } else { 'Red' }
-  Write-Host $line -ForegroundColor $color
+# KOMAROVA_CORE unified dispatcher CORE / LOCAL / ONLINE / DATA
+# PowerShell 7.7+, Windows 10+
+$ErrorActionPreference='Stop'
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+[Windows.Forms.Application]::EnableVisualStyles()
+$script:Here=Split-Path -Parent $MyInvocation.MyCommand.Path
+function Find-Root {
+  $list=@((Join-Path $script:Here '..\KOMAROVA_CORE'),(Join-Path $script:Here '..'),(Join-Path $script:Here '..\..\KOMAROVA_CORE'),'C:\Users\KomarovA\KOMAROVA_CORE')
+  foreach($v in $list){try{$p=[IO.Path]::GetFullPath($v);if((Test-Path (Join-Path $p 'CORE\PROJECT_MANIFEST.json')) -and (Test-Path (Join-Path $p 'server.py'))){return $p}}catch{}}
+  $d=[Windows.Forms.FolderBrowserDialog]::new();$d.Description='Выберите корневую папку KOMAROVA_CORE';if($d.ShowDialog() -eq 'OK'){return $d.SelectedPath};throw 'Корень проекта не выбран.'
 }
-
-function Find-CoreRoot {
-  $candidates = @(
-    (Join-Path $LauncherDir '..\KOMAROVA_CORE'),
-    (Join-Path $LauncherDir '..'),
-    (Join-Path $LauncherDir '..\..\KOMAROVA_CORE')
-  )
-  foreach ($candidate in $candidates) {
-    try {
-      $full = [System.IO.Path]::GetFullPath($candidate)
-      if ((Test-Path (Join-Path $full 'server.py')) -and (Test-Path (Join-Path $full 'server.py.new'))) { return $full }
-    } catch {}
-  }
-  Add-Type -AssemblyName System.Windows.Forms
-  $dialog = New-Object System.Windows.Forms.FolderBrowserDialog
-  $dialog.Description = 'Выберите корневую папку KOMAROVA_CORE'
-  if ($dialog.ShowDialog() -eq [System.Windows.Forms.DialogResult]::OK) {
-    $full = $dialog.SelectedPath
-    if ((Test-Path (Join-Path $full 'server.py')) -and (Test-Path (Join-Path $full 'server.py.new'))) { return $full }
-  }
-  throw 'Корень KOMAROVA_CORE не найден: требуются server.py и server.py.new.'
+$script:Root=Find-Root
+$reg=Join-Path $script:Here 'COMPONENT_REGISTRY.json'
+if(-not(Test-Path $reg)){$reg=Join-Path $script:Root 'CORE\COMPONENT_REGISTRY.json'}
+if(-not(Test-Path $reg)){throw 'COMPONENT_REGISTRY.json не найден.'}
+$script:Registry=Get-Content $reg -Raw|ConvertFrom-Json
+$script:Browser=$null
+foreach($n in @('msedge.exe','chrome.exe','firefox.exe')){$c=Get-Command $n -ErrorAction SilentlyContinue;if($c){$script:Browser=$c.Source;break}}
+function Open-Link($u){if($script:Browser){Start-Process $script:Browser -ArgumentList @('--new-window',$u)|Out-Null}else{Start-Process $u|Out-Null}}
+function Http-Ok($u){try{$r=Invoke-WebRequest $u -TimeoutSec 3 -UseBasicParsing;return $r.StatusCode -ge 200 -and $r.StatusCode -lt 400}catch{return $false}}
+function Set-State($id,$state,$msg){$script:labels[$id].Text=$state+' | '+$msg;$script:labels[$id].ForeColor=if($state -in @('READY','PASSED')){[Drawing.Color]::LightGreen}elseif($state -in @('PARTIAL','NOT_CONFIGURED','NOT_CHECKED','BLOCKED')){[Drawing.Color]::Khaki}else{[Drawing.Color]::Salmon};[Windows.Forms.Application]::DoEvents()}
+function Check-Core {
+ $files=@('CORE\PROJECT_MANIFEST.json','CORE\registries\plugin_support_registry.json','CORE\registries\ai_model_registry.json','CORE\registries\storage_target_registry.json')
+ $missing=@($files|Where-Object{-not(Test-Path (Join-Path $script:Root $_))})
+ if($missing.Count){Set-State CORE PARTIAL ('Не найдены: '+($missing -join ', '));return}
+ try{foreach($f in $files){Get-Content (Join-Path $script:Root $f) -Raw|ConvertFrom-Json|Out-Null};Set-State CORE PASSED 'Манифест и основные реестры проверены'}catch{Set-State CORE FAILED $_.Exception.Message}
 }
-
-function Test-Http([string]$Url) {
-  try {
-    $response = Invoke-WebRequest -Uri $Url -TimeoutSec 3 -UseBasicParsing
-    return ($response.StatusCode -ge 200 -and $response.StatusCode -lt 400)
-  } catch {
-    try {
-      if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -ge 200 -and [int]$_.Exception.Response.StatusCode -lt 400) { return $true }
-    } catch {}
-    return $false
-  }
+function Start-Local {
+ $u='http://127.0.0.1:8080/'
+ if(Http-Ok $u){Set-State LOCAL READY 'HTTP отвечает';Open-Link $u;return}
+ $l=$null;try{$l=Get-NetTCPConnection -LocalPort 8080 -State Listen -ErrorAction SilentlyContinue|Select-Object -First 1}catch{}
+ if($l){$p=Get-CimInstance Win32_Process -Filter "ProcessId=$($l.OwningProcess)" -ErrorAction SilentlyContinue;$nm=if($p){$p.Name}else{'unknown'};Set-State LOCAL BLOCKED "Порт занят PID $($l.OwningProcess) ($nm). Не останавливаю процесс.";return}
+ if(-not(Test-Path (Join-Path $script:Root 'server.py'))){Set-State LOCAL FAILED 'server.py отсутствует';return}
+ $py=Get-Command py.exe -ErrorAction SilentlyContinue;$pw=Get-Command pwsh.exe -ErrorAction SilentlyContinue
+ if(-not $py -or -not $pw){Set-State LOCAL NOT_CONFIGURED 'Требуются py.exe и pwsh.exe';return}
+ $cmd="Set-Location -LiteralPath '$($script:Root)'; py -3.10 server.py"
+ Start-Process $pw.Source -ArgumentList @('-NoExit','-Command',$cmd) -WorkingDirectory $script:Root|Out-Null
+ for($i=0;$i -lt 20;$i++){Start-Sleep 1;if(Http-Ok $u){Set-State LOCAL READY 'Сервер запущен, HTTP отвечает';Open-Link $u;return}}
+ Set-State LOCAL PARTIAL 'Окно сервера открыто, HTTP не подтверждён'
 }
-
-function Find-Browser {
-  $paths = @(
-    "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe",
-    "$env:ProgramFiles(x86)\Microsoft\Edge\Application\msedge.exe",
-    "$env:LOCALAPPDATA\Microsoft\Edge\Application\msedge.exe",
-    "$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
-    "$env:ProgramFiles(x86)\Google\Chrome\Application\chrome.exe",
-    "$env:LOCALAPPDATA\Google\Chrome\Application\chrome.exe",
-    "$env:ProgramFiles\Mozilla Firefox\firefox.exe",
-    "$env:ProgramFiles(x86)\Mozilla Firefox\firefox.exe"
-  )
-  foreach ($path in $paths) { if ($path -and (Test-Path $path)) { return $path } }
-  foreach ($name in @('msedge.exe','chrome.exe','firefox.exe')) {
-    $command = Get-Command $name -ErrorAction SilentlyContinue
-    if ($command) { return $command.Source }
-  }
-  return $null
+function Open-Online {
+ $caps=@($script:Registry.capabilities|Where-Object{$_.component -eq 'ONLINE' -and $_.url})
+ foreach($x in $caps){Open-Link $x.url}
+ Set-State ONLINE PARTIAL ($caps.Count.ToString()+' внешних страниц открыты; авторизация/Colab runtime не подтверждены')
 }
-
-function Open-ComponentWindow([string]$Name, [string]$Url) {
-  try {
-    if ($script:Browser) {
-      Start-Process -FilePath $script:Browser -ArgumentList @('--new-window', $Url) | Out-Null
-    } else {
-      Start-Process -FilePath $Url | Out-Null
-    }
-    Add-Status $Name 'PARTIAL' 'Окно браузера запрошено; работа удалённой среды не подтверждена.'
-  } catch {
-    Add-Status $Name 'FAILED' $_.Exception.Message
-  }
+function Check-Data {
+ $d=Join-Path $script:Root 'data';$db=@();if(Test-Path $d){$db=@(Get-ChildItem $d -File -Recurse -ErrorAction SilentlyContinue|Where-Object{$_.Extension -in @('.db','.sqlite','.sqlite3')})}
+ $m=if($db.Count){'Найдено баз: '+$db.Count+'. Данные не открывались.'}elseif(Test-Path $d){'Каталог data найден, файлы БД не обнаружены.'}else{'Каталог data не найден.'}
+ Set-State DATA PARTIAL $m
 }
-
-function Start-LocalComponent([string]$Root, [int]$Port, [string]$ScriptName, [string]$Name) {
-  $url = "http://127.0.0.1:$Port/"
-  try {
-    if (Test-Http $url) {
-      Add-Status $Name 'READY' "HTTP отвечает: $url"
-      Open-ComponentWindow "$Name / интерфейс" $url
-      return
-    }
-
-    $listener = $null
-    try { $listener = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue | Select-Object -First 1 } catch {}
-    if ($listener) {
-      $owner = Get-Process -Id $listener.OwningProcess -ErrorAction SilentlyContinue
-      $ownerName = if ($owner) { $owner.ProcessName } else { 'unknown process' }
-      Add-Status $Name 'FAILED' "Порт занят PID $($listener.OwningProcess) ($ownerName), HTTP не отвечает. Процесс не остановлен."
-      return
-    }
-
-    $scriptPath = Join-Path $Root $ScriptName
-    if (-not (Test-Path -LiteralPath $scriptPath -PathType Leaf)) {
-      Add-Status $Name 'FAILED' "Файл сервера не найден: $scriptPath"
-      return
-    }
-    $pythonLauncher = Get-Command py.exe -ErrorAction SilentlyContinue
-    if (-not $pythonLauncher) {
-      Add-Status $Name 'FAILED' 'Не найден Python Launcher py.exe.'
-      return
-    }
-
-    $hostCommand = Get-Command pwsh.exe -ErrorAction SilentlyContinue
-    if (-not $hostCommand) { $hostCommand = Get-Command powershell.exe -ErrorAction SilentlyContinue }
-    if (-not $hostCommand) {
-      Add-Status $Name 'FAILED' 'Не найден PowerShell для отдельного окна сервера.'
-      return
-    }
-
-    $command = "Set-Location -LiteralPath '$Root'; py -3.10 '$scriptPath'"
-    Start-Process -FilePath $hostCommand.Source -ArgumentList @('-NoExit','-Command',$command) -WorkingDirectory $Root | Out-Null
-
-    for ($i = 0; $i -lt 25; $i++) {
-      Start-Sleep -Seconds 1
-      if (Test-Http $url) {
-        Add-Status $Name 'READY' "Запущен и отвечает: $url"
-        Open-ComponentWindow "$Name / интерфейс" $url
-        return
-      }
-    }
-    Add-Status $Name 'PARTIAL' 'Процесс запрошен, но HTTP-ответ за 25 секунд не подтверждён. Окно сервера оставлено открытым.'
-  } catch {
-    Add-Status $Name 'FAILED' $_.Exception.Message
-  }
+function Open-Cap($x) {
+ if($x.type -eq 'desktop_tool'){$found=$null;foreach($p in $x.paths){if(Test-Path $p){$found=$p;break}};if($found){Start-Process $found|Out-Null}else{[Windows.Forms.MessageBox]::Show('Программа не обнаружена: '+$x.title+' . Установка необязательна.','KOMAROVA_CORE')|Out-Null}}
+ elseif($x.url){Open-Link $x.url}
 }
-
-function Start-PluginRegistryComponent([string]$Root) {
-  $validator = Join-Path $Root 'CORE\tools\validate_registries.py'
-  $pythonLauncher = Get-Command py.exe -ErrorAction SilentlyContinue
-  if (-not (Test-Path -LiteralPath $validator -PathType Leaf)) {
-    Add-Status 'Plugin Support Registry' 'FAILED' 'Не найден CORE\tools\validate_registries.py.'
-  } elseif (-not $pythonLauncher) {
-    Add-Status 'Plugin Support Registry' 'PARTIAL' 'Локальная проверка пропущена: py.exe не найден.'
-  } else {
-    try {
-      & $pythonLauncher.Source -3.10 $validator
-      if ($LASTEXITCODE -eq 0) {
-        Add-Status 'Plugin Support Registry' 'PASSED' 'Локальная структурная проверка реестров пройдена.'
-      } else {
-        Add-Status 'Plugin Support Registry' 'FAILED' "Проверка реестров завершилась с кодом $LASTEXITCODE."
-      }
-    } catch {
-      Add-Status 'Plugin Support Registry' 'FAILED' $_.Exception.Message
-    }
-  }
-
-  Open-ComponentWindow 'Plugin Registry / Colab notebook' $script:PluginNotebookUrl
-}
-
-try {
-  Write-Host ''
-  Write-Host 'KOMAROVA_CORE | ЕДИНЫЙ ЦЕНТР ЗАПУСКА' -ForegroundColor Cyan
-  Write-Host "Project UID: $ProjectUid" -ForegroundColor DarkCyan
-  Write-Host 'Запуск четырёх независимых компонентов. Неизвестные процессы не останавливаются.' -ForegroundColor Gray
-  Write-Host ''
-
-  $Root = Find-CoreRoot
-  Write-Host "Корень проекта: $Root" -ForegroundColor Cyan
-  $script:Browser = Find-Browser
-  if ($script:Browser) { Write-Host "Браузер: $script:Browser" -ForegroundColor Gray }
-  else { Write-Host 'Используется браузер Windows по умолчанию.' -ForegroundColor Yellow }
-
-  $repo = 'alexsandrkomarov1-wq/-ArtBukaBot-'
-  $branch = 'core-backend-foundation'
-  $script:QwenNotebookUrl = "https://colab.research.google.com/github/$repo/blob/$branch/notebooks/KOMAROVA_CORE_Qwen_Research.ipynb"
-  $script:PluginNotebookUrl = "https://colab.research.google.com/github/$repo/blob/$branch/notebooks/KOMAROVA_CORE_Plugin_Support_Registry.ipynb"
-
-  # Component 1: existing LOCAL server.py on 8080.
-  Start-LocalComponent -Root $Root -Port 8080 -ScriptName 'server.py' -Name 'KOMAROVA_CORE_LOCAL'
-
-  # Component 2: TEST server.py.new on 8081.
-  Start-LocalComponent -Root $Root -Port 8081 -ScriptName 'server.py.new' -Name 'KOMAROVA_CORE_TEST'
-
-  # Component 3: Colab Qwen notebook. Opening a notebook does not claim inference is running.
-  Open-ComponentWindow 'KOMAROVA_CORE_Qwen_Research' $script:QwenNotebookUrl
-
-  # Component 4: local registry validation plus the corresponding Colab notebook.
-  Start-PluginRegistryComponent -Root $Root
-
-  Write-Host ''
-  Write-Host 'ИТОГ ЧЕТЫРЁХ КОМПОНЕНТОВ' -ForegroundColor Cyan
-  foreach ($status in $script:Statuses) { Write-Host $status }
-  Write-Host ''
-  Write-Host 'READY/PASSED = проверка пройдена; PARTIAL = запуск запрошен, но полная готовность не подтверждена; FAILED = компонент не запущен.' -ForegroundColor Gray
-  Write-Host 'Colab считается работающим только после ручного запуска notebook и успешного выполнения его ячеек.' -ForegroundColor Gray
-} catch {
-  Add-Status 'LAUNCHER' 'FAILED' $_.Exception.Message
-}
-
-Write-Host ''
-Read-Host 'Нажмите Enter, чтобы закрыть окно отчёта. Окна серверов останутся открытыми'
+$form=[Windows.Forms.Form]::new();$form.Text='KOMAROVA_CORE | Единый диспетчер';$form.Size=[Drawing.Size]::new(960,690);$form.MinimumSize=[Drawing.Size]::new(900,620);$form.StartPosition='CenterScreen';$form.BackColor=[Drawing.Color]::FromArgb(12,20,36);$form.ForeColor=[Drawing.Color]::White;$form.Font=[Drawing.Font]::new('Segoe UI',10)
+$h=[Windows.Forms.Label]::new();$h.Text='KOMAROVA_CORE';$h.Font=[Drawing.Font]::new('Segoe UI Semibold',23,[Drawing.FontStyle]::Bold);$h.ForeColor=[Drawing.Color]::FromArgb(130,210,255);$h.Location=[Drawing.Point]::new(28,18);$h.Size=[Drawing.Size]::new(600,44);$form.Controls.Add($h)
+$s=[Windows.Forms.Label]::new();$s.Text='ЕДИНЫЙ ДИСПЕТЧЕР  |  CORE  •  LOCAL  •  ONLINE  •  DATA';$s.Location=[Drawing.Point]::new(32,68);$s.Size=[Drawing.Size]::new(800,28);$s.ForeColor=[Drawing.Color]::LightSteelBlue;$form.Controls.Add($s)
+$r=[Windows.Forms.Label]::new();$r.Text='Проект: '+$script:Root;$r.Location=[Drawing.Point]::new(32,98);$r.Size=[Drawing.Size]::new(870,24);$r.ForeColor=[Drawing.Color]::Silver;$form.Controls.Add($r)
+$all=[Windows.Forms.Button]::new();$all.Text='ЗАПУСТИТЬ ВСЁ';$all.Location=[Drawing.Point]::new(32,135);$all.Size=[Drawing.Size]::new(245,58);$all.BackColor=[Drawing.Color]::FromArgb(20,115,160);$all.ForeColor=[Drawing.Color]::White;$all.FlatStyle='Flat';$all.Font=[Drawing.Font]::new('Segoe UI Semibold',15,[Drawing.FontStyle]::Bold);$form.Controls.Add($all)
+$mb=[Windows.Forms.Button]::new();$mb.Text='МЕНЮ ВОЗМОЖНОСТЕЙ  ▼';$mb.Location=[Drawing.Point]::new(295,145);$mb.Size=[Drawing.Size]::new(270,40);$mb.BackColor=[Drawing.Color]::FromArgb(32,48,70);$mb.ForeColor=[Drawing.Color]::White;$form.Controls.Add($mb)
+$menu=[Windows.Forms.ContextMenuStrip]::new()
+foreach($cap in $script:Registry.capabilities){$it=[Windows.Forms.ToolStripMenuItem]::new($cap.title);$cc=$cap;$it.add_Click({Open-Cap $cc}.GetNewClosure());[void]$menu.Items.Add($it)}
+$mb.add_Click({$menu.Show($mb,[Drawing.Point]::new(0,$mb.Height))})
+$script:labels=@{}
+$defs=@(@{id='CORE';desc='Ядро, манифест, идентификаторы и реестры';x=32;y=220},@{id='LOCAL';desc='Локальный сервер и автономная работа';x=490;y=220},@{id='ONLINE';desc='Сайт, Colab и сетевые службы';x=32;y=365},@{id='DATA';desc='Архив, базы и резервирование';x=490;y=365})
+foreach($d in $defs){$p=[Windows.Forms.Panel]::new();$p.Location=[Drawing.Point]::new($d.x,$d.y);$p.Size=[Drawing.Size]::new(430,125);$p.BackColor=[Drawing.Color]::FromArgb(24,38,59);$p.BorderStyle='FixedSingle';$form.Controls.Add($p);$n=[Windows.Forms.Label]::new();$n.Text=$d.id;$n.Font=[Drawing.Font]::new('Segoe UI Semibold',15,[Drawing.FontStyle]::Bold);$n.ForeColor=[Drawing.Color]::FromArgb(130,210,255);$n.Location=[Drawing.Point]::new(15,10);$n.Size=[Drawing.Size]::new(380,28);$p.Controls.Add($n);$ds=[Windows.Forms.Label]::new();$ds.Text=$d.desc;$ds.Location=[Drawing.Point]::new(15,42);$ds.Size=[Drawing.Size]::new(395,25);$ds.ForeColor=[Drawing.Color]::LightSteelBlue;$p.Controls.Add($ds);$st=[Windows.Forms.Label]::new();$st.Text='NOT_CHECKED';$st.Location=[Drawing.Point]::new(15,78);$st.Size=[Drawing.Size]::new(395,34);$st.ForeColor=[Drawing.Color]::Khaki;$p.Controls.Add($st);$script:labels[$d.id]=$st}
+$buttons=@(@{id='CORE';t='Проверить CORE';x=32},@{id='LOCAL';t='Запустить LOCAL';x=250},@{id='ONLINE';t='Открыть ONLINE';x=468},@{id='DATA';t='Проверить DATA';x=686})
+foreach($b in $buttons){$z=[Windows.Forms.Button]::new();$z.Text=$b.t;$z.Location=[Drawing.Point]::new($b.x,515);$z.Size=[Drawing.Size]::new(205,38);$form.Controls.Add($z);switch($b.id){CORE{$z.add_Click({Check-Core})}LOCAL{$z.add_Click({Start-Local})}ONLINE{$z.add_Click({Open-Online})}DATA{$z.add_Click({Check-Data})}}}
+$f=[Windows.Forms.Label]::new();$f.Text='Неизвестные процессы не останавливаются. Личные данные не публикуются. Неподключённые службы отмечаются отдельно.';$f.Location=[Drawing.Point]::new(32,570);$f.Size=[Drawing.Size]::new(880,45);$f.ForeColor=[Drawing.Color]::Silver;$form.Controls.Add($f)
+$all.add_Click({$all.Enabled=$false;try{Check-Core}catch{Set-State CORE FAILED $_.Exception.Message};try{Start-Local}catch{Set-State LOCAL FAILED $_.Exception.Message};try{Open-Online}catch{Set-State ONLINE FAILED $_.Exception.Message};try{Check-Data}catch{Set-State DATA FAILED $_.Exception.Message};$all.Enabled=$true})
+$form.add_Shown({foreach($id in @('CORE','LOCAL','ONLINE','DATA')){Set-State $id NOT_CHECKED 'Ожидает проверки'}})
+[void]$form.ShowDialog()
