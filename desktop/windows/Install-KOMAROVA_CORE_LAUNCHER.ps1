@@ -95,7 +95,7 @@ $shortcut.Save()
 
 # Optional desktop shortcuts for DB Browser editions. Never install software automatically.
 $registry = Get-Content -LiteralPath $targetRegistry -Raw | ConvertFrom-Json
-foreach ($cap in $registry.capabilities | Where-Object { $_.type -eq 'desktop_tool' }) {
+foreach ($cap in @($registry.capabilities | Where-Object { $_.type -eq 'desktop_tool' })) {
   $exe = $null
   foreach ($candidate in $cap.paths) { if (Test-Path -LiteralPath $candidate -PathType Leaf) { $exe = $candidate; break } }
   if (-not $exe) {
