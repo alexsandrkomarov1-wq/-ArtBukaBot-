@@ -29,7 +29,7 @@ description: Интерактивная облегчённая 3D-карта С�
 <p class="eyebrow">KOMAROVA_CORE · ЖИВАЯ 3D-КАРТА</p>
 <h1>Санкт-Петербург · город на Неве</h1>
 <p><a href="{{ '/world-3d/panoramas/' | relative_url }}" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#1769aa;color:#fff;font-weight:700;text-decoration:none">Открыть реальные панорамы города и музеев ↗</a></p>
-<p>Поворачивайте карту, приближайте улицы и выбирайте достопримечательности. Это лёгкая авторская 3D-схема исторического центра, а не точная навигационная карта.</p>
+<p>Поворачивайте карту, приближайте улицы и выбирайте места. Каталог достопримечательностей загружается с серверного API KOMAROVA_CORE; при недоступности сервера используется резервный список. Это авторская 3D-схема, а не точная навигационная карта. Публичные места не означают, что семья их посещала.</p>
 <div id="spb-map">
 <canvas id="spb-canvas" aria-label="Трёхмерная схема центра Санкт-Петербурга"></canvas>
 <div class="spb-top">
@@ -73,6 +73,36 @@ const places=[
  {name:'Мариинский театр',cat:'ТЕАТР И МУЗЫКА',desc:'Знаменитая сцена оперы и балета на Театральной площади.',pos:[-5.5,8.0]},
  {name:'Аничков мост',cat:'НЕВСКИЙ ПРОСПЕКТ',desc:'Знаменитый мост через Фонтанку, известный скульптурными группами коней.',pos:[5.1,1.3]}
 ];
+const WORLD3D_API="https://bcotusztvddzbnwefnrq.supabase.co/functions/v1/world-3d-api";
+let apiConnected=false;
+try {
+ const controller=new AbortController();
+ const timer=setTimeout(()=>controller.abort(),7000);
+ let response;
+ try {
+  response=await fetch(WORLD3D_API,{method:"GET",headers:{Accept:"application/json"},signal:controller.signal,cache:"no-store"});
+ } finally { clearTimeout(timer); }
+ if(!response.ok) throw new Error("API HTTP "+response.status);
+ const payload=await response.json();
+ if(payload.ok!==true||!Array.isArray(payload.places)||payload.places.length===0) throw new Error("Некорректный ответ каталога API");
+ places.splice(0,places.length,...payload.places.map(p=>({
+  id:String(p.id),name:String(p.name),cat:String(p.category||"ДОСТОПРИМЕЧАТЕЛЬНОСТЬ"),
+  desc:String(p.description||""),pos:Array.isArray(p.position)?p.position:[0,0]
+ })));
+ const placeList=document.querySelector(".spb-places");
+ if(placeList){
+  placeList.replaceChildren();
+  places.forEach((p,i)=>{
+   const button=document.createElement("button");
+   button.type="button";button.dataset.place=String(i);button.dataset.placeId=p.id;
+   button.setAttribute("aria-pressed",String(i===0));
+   const title=document.createElement("b");title.textContent=p.name;
+   const details=document.createElement("small");details.textContent=p.id+" · "+p.cat;
+   button.append(title,details);placeList.append(button);
+  });
+ }
+ apiConnected=true;
+}catch(error){console.warn("KOMAROVA_CORE world-3d API unavailable; using local fallback catalog:",error);}
 let THREE,renderer,scene,camera,city,markers=[],pickTargets=[],selected=0,rot=-.32,autoRotate=true,drag=false,pointerMoved=false,lastX=0,lastY=0,zoom=1,quality=1,raycaster,pointer;
 const setStatus=t=>status.textContent=t;
 function material(color,extra={}){return new THREE.MeshLambertMaterial({color,...extra})}
@@ -140,6 +170,6 @@ try{
  canvas.addEventListener('click',e=>{if(pointerMoved){pointerMoved=false;return;}const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;pointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);city.updateMatrixWorld(true);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(pickTargets,false)[0];if(hit)selectPlace(hit.object.userData.placeIndex);});
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.8,zoom+e.deltaY*.001));},{passive:false});
  canvas.addEventListener('dblclick',()=>{zoom=1;target.set(0,0,0)});
- selectPlace(0);setStatus('3D-карта · центр Санкт-Петербурга · WebGL');
+ selectPlace(0);setStatus(apiConnected?'СЕРВЕР ПОДКЛЮЧЁН · API · WebGL':'СЕРВЕР НЕДОСТУПЕН · РЕЗЕРВНЫЙ КАТАЛОГ · WebGL');
 }catch(err){console.warn('3D city map fallback:',err);canvas.style.display='none';const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;background:linear-gradient(160deg,#a8c4ce 0 42%,#6399aa 42% 52%,#d1c9b8 52%);display:grid;place-items:center;color:#172c3b;text-align:center;padding:24px';f.innerHTML='<div><strong style="font-size:1.5rem">Санкт-Петербург</strong><p>WebGL недоступен в этом браузере.<br>Список достопримечательностей ниже остаётся доступен.</p></div>';document.getElementById('spb-map').prepend(f);setStatus('Режим совместимости · без 3D')}
 </script>
