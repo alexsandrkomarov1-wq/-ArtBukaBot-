@@ -57,14 +57,14 @@ const presets=[
 {name:'Голубое озеро',sky:0x8dbbd7,fog:0x8dbbd7,ground:0x426b54,water:0x287da7,sun:0xf8f2d5},
 {name:'Сумеречные горы',sky:0x283b65,fog:0x283b65,ground:0x263e43,water:0x254f72,sun:0xd9c4ff},
 {name:'Весенний сад',sky:0xa8d8c0,fog:0xa8d8c0,ground:0x4f8154,water:0x4d9b91,sun:0xffe8b6}];
-let sceneIndex=0,paused=false,timer=null,renderer,scene,camera,world,quality=2,dragging=false,lastX=0,lastY=0,targetRot=0,zoom=1,THREE;
+let sceneIndex=0,paused=false,timer=null,renderer,scene,camera,world,quality=1,dragging=false,lastX=0,lastY=0,targetRot=0,zoom=1,THREE;
 const setStatus=s=>statusEl.textContent=s;
 function applyPreset(){const p=presets[sceneIndex];nameEl.textContent=p.name;if(!scene)return;scene.background=new THREE.Color(p.sky);scene.fog.color.setHex(p.fog);world.getObjectByName('ground').material.color.setHex(p.ground);world.getObjectByName('water').material.color.setHex(p.water);world.getObjectByName('sun').material.color.setHex(p.sun)}
 function nextScene(){sceneIndex=(sceneIndex+1)%presets.length;applyPreset()}
 function schedule(){clearInterval(timer);if(!paused)timer=setInterval(nextScene,30000)}
 document.getElementById('kc-next').addEventListener('click',()=>{nextScene();schedule()});
 document.getElementById('kc-pause').addEventListener('click',e=>{paused=!paused;e.currentTarget.textContent=paused?'Продолжить смену':'Пауза смены';schedule()});
-function setQuality(q){quality=q;if(renderer){renderer.setPixelRatio(q===0?1.25:q===1?1:.7);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}document.getElementById('kc-quality').textContent=['Графика: 2 ГБ+','Графика: 1 ГБ','Графика: минимум'][q]}
+function setQuality(q){quality=q;if(renderer){renderer.setPixelRatio(q===0?1.25:q===1?1:.65);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}document.getElementById('kc-quality').textContent=['Графика: высокая','Графика: 2 ГБ · оптимальная','Графика: совместимость'][q]}
 document.getElementById('kc-quality').addEventListener('click',()=>setQuality((quality+1)%3));
 function fallback(){
  setStatus('Совместимый пейзаж · WebGL недоступен');
@@ -95,7 +95,7 @@ try{
  const ring=new THREE.Mesh(new THREE.TorusGeometry(2.05,.2,8,24),new THREE.MeshLambertMaterial({color:0xd5c08b,emissive:0x286b58}));portal.add(ring);
  const inner=new THREE.Mesh(new THREE.CircleGeometry(1.82,24),new THREE.MeshBasicMaterial({color:0x6ad3bd,transparent:true,opacity:.22,side:THREE.DoubleSide}));portal.add(inner);
  const base=new THREE.Mesh(new THREE.CylinderGeometry(2.6,2.9,.45,16),new THREE.MeshLambertMaterial({color:0x9c9b77}));base.position.y=-1.1;portal.add(base);
- applyPreset();schedule();setQuality(2);
+ applyPreset();schedule();setQuality(1);
  const clock=new THREE.Clock();let lastFrame=0;
  function animate(ms){requestAnimationFrame(animate);if(ms-lastFrame<33)return;lastFrame=ms;const t=clock.getElapsedTime();world.rotation.y+=(targetRot-world.rotation.y)*.035;portal.rotation.y=Math.sin(t*.35)*.12;ring.rotation.z=Math.sin(t*.7)*.025;sun.position.y=15+Math.sin(t*.12)*.6;renderer.render(scene,camera)}
  requestAnimationFrame(animate);
@@ -104,6 +104,6 @@ try{
  canvas.addEventListener('pointermove',e=>{if(!dragging)return;targetRot+=(e.clientX-lastX)*.006;camera.position.y=Math.max(4,Math.min(16,camera.position.y-(e.clientY-lastY)*.025));lastX=e.clientX;lastY=e.clientY});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>dragging=false));
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.75,Math.min(1.5,zoom+e.deltaY*.001));camera.position.set(13*zoom,camera.position.y,19*zoom);camera.lookAt(0,0,0)},{passive:false});
- camera.lookAt(0,0,0);setStatus('WebGL 1/2 · экономная 3D-сцена · до 30 FPS');
+ camera.lookAt(0,0,0);setStatus('WebGL 1/2 · профиль 2 ГБ · до 30 FPS');
 }catch(err){console.warn('KOMAROVA_CORE 3D fallback:',err);fallback()}
 </script>
