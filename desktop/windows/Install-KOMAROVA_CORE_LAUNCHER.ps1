@@ -29,24 +29,25 @@ Copy-Item -LiteralPath $source -Destination $targetLauncher -Force
 $iconPath = Join-Path $launcherDir 'KOMAROVA_CORE.ico'
 try {
   Add-Type -AssemblyName System.Drawing
-  $bitmap = New-Object System.Drawing.Bitmap(64,64)
+  $bitmap = [System.Drawing.Bitmap]::new(64,64)
   $graphics = [System.Drawing.Graphics]::FromImage($bitmap)
   $graphics.SmoothingMode = [System.Drawing.Drawing2D.SmoothingMode]::AntiAlias
-  $rect = New-Object System.Drawing.Rectangle(0,0,64,64)
-  $background = New-Object System.Drawing.Drawing2D.LinearGradientBrush(
+  $rect = [System.Drawing.Rectangle]::new(0,0,64,64)
+  $background = [System.Drawing.Drawing2D.LinearGradientBrush]::new(
     $rect,
     [System.Drawing.Color]::FromArgb(12,28,54),
     [System.Drawing.Color]::FromArgb(24,105,145),
     [single]45
   )
   $graphics.FillRectangle($background,$rect)
-  $ringPen = New-Object System.Drawing.Pen([System.Drawing.Color]::FromArgb(120,190,235),2.5)
+  $ringPen = [System.Drawing.Pen]::new([System.Drawing.Color]::FromArgb(120,190,235),2.5)
   $graphics.DrawEllipse($ringPen,7,7,50,50)
-  $font = New-Object System.Drawing.Font('Segoe UI',29,[System.Drawing.FontStyle]::Bold,[System.Drawing.GraphicsUnit]::Pixel)
-  $format = New-Object System.Drawing.StringFormat
+  $font = [System.Drawing.Font]::new('Segoe UI',29,[System.Drawing.FontStyle]::Bold,[System.Drawing.GraphicsUnit]::Pixel)
+  $format = [System.Drawing.StringFormat]::new()
   $format.Alignment = [System.Drawing.StringAlignment]::Center
   $format.LineAlignment = [System.Drawing.StringAlignment]::Center
-  $graphics.DrawString('K',$font,[System.Drawing.Brushes]::White,(New-Object System.Drawing.RectangleF(0,1,64,62)),$format)
+  $textRect = [System.Drawing.RectangleF]::new(0,1,64,62)
+  $graphics.DrawString('K',$font,[System.Drawing.Brushes]::White,$textRect,$format)
   $nativeIcon = [System.Drawing.Icon]::FromHandle($bitmap.GetHicon())
   $stream = [System.IO.File]::Open($iconPath,[System.IO.FileMode]::Create)
   $nativeIcon.Save($stream)
