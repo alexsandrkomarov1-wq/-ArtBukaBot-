@@ -1,133 +1,143 @@
 ---
 layout: default
-title: Виртуальные музеи KOMAROVA_CORE
+title: Санкт-Петербург в 3D · KOMAROVA_CORE
 permalink: /world-3d/
-description: Интерактивный облегчённый 3D-мир с тремя знаменитыми музеями.
+description: Интерактивная облегчённая 3D-карта Санкт-Петербурга с главными достопримечательностями.
 ---
 <style>
-#kc-world{position:relative;height:min(76vh,760px);min-height:500px;border-radius:22px;overflow:hidden;background:#101b2c;color:#f5f2e9;isolation:isolate}
-#kc-canvas{display:block;width:100%;height:100%;outline:0}
-.kc-hud{position:absolute;z-index:3;inset:14px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
-.kc-brand,.kc-controls{background:#071421c9;border:1px solid #d5e5e544;backdrop-filter:blur(10px);border-radius:14px;padding:11px 13px}
-.kc-brand b{display:block;font-size:.72rem;letter-spacing:.14em;color:#d9bd83}.kc-brand span{display:block;font-size:1.15rem;font-weight:700;margin-top:4px}
-.kc-controls{display:flex;flex-wrap:wrap;gap:7px;pointer-events:auto}
-#kc-world button{border:1px solid #d8c28c88;background:#273c50;color:#fff;border-radius:999px;padding:8px 11px;font:inherit;font-size:.8rem;cursor:pointer}
-#kc-world button:hover,#kc-world button[aria-pressed=true]{background:#806a43}
-.kc-hint,.kc-status{position:absolute;z-index:3;bottom:12px;background:#071421d9;border:1px solid #d5e5e533;border-radius:12px;padding:9px 12px;font-size:.76rem}
-.kc-hint{left:12px;max-width:65%}.kc-status{right:12px}
-.kc-museum-selector{display:flex;flex-wrap:wrap;gap:9px;margin:14px 0}
-.kc-museum-selector button{flex:1 1 190px;text-align:left;border:1px solid var(--border-color,#ccc);border-radius:13px;padding:12px;background:var(--card-bg,rgba(120,130,140,.08));color:inherit;cursor:pointer}
-.kc-museum-selector button[aria-pressed=true]{outline:2px solid #b99b62;background:rgba(185,155,98,.13)}
-.kc-museum-selector strong{display:block}.kc-museum-selector small{display:block;opacity:.76;margin-top:4px}
-.kc-museum-links{display:flex;flex-wrap:wrap;gap:12px;margin:12px 0 24px}
-.kc-museum-links a{display:inline-block;border:1px solid var(--border-color,#aaa);border-radius:999px;padding:9px 13px;text-decoration:none}
-#kc-fallback{position:absolute;inset:0;display:none;overflow:hidden;background:linear-gradient(180deg,#9bb4c6,#e1d7bc 58%,#50453b)}
-#kc-fallback[data-scene="0"]{background:linear-gradient(180deg,#8da9bb,#e7d8b8 55%,#7a694f)}
-#kc-fallback[data-scene="1"]{background:linear-gradient(180deg,#9aa9ad,#e0d8c9 55%,#726a5c)}
-#kc-fallback[data-scene="2"]{background:linear-gradient(180deg,#8c9bb2,#e3d5c3 55%,#65584e)}
-.kc-fb-building{position:absolute;left:15%;right:15%;bottom:16%;height:43%;background:#c9b99a;border:7px solid #8e785b;box-shadow:0 12px 40px #17202a66}
-.kc-fb-building:before{content:"";position:absolute;left:38%;right:38%;top:-35%;height:35%;background:#d6c6a5;clip-path:polygon(0 100%,50% 0,100% 100%)}
-.kc-fb-building:after{content:"";position:absolute;inset:20% 8%;background:repeating-linear-gradient(90deg,#4c5961 0 7%,transparent 7% 15%)}
-.kc-fb-title{position:absolute;left:5%;bottom:5%;font-size:clamp(22px,4vw,42px);font-weight:800;text-shadow:0 3px 12px #111}
-@media(max-width:650px){#kc-world{height:68vh;min-height:490px}.kc-hud{display:block}.kc-controls{margin-top:8px}.kc-hint{max-width:calc(100% - 24px);bottom:54px}.kc-status{bottom:10px;right:10px}}
+#spb-app{color:var(--text-color);--spb-gold:#d7b878}
+#spb-map{position:relative;height:min(72vh,720px);min-height:440px;overflow:hidden;border-radius:22px;background:#a8c4ce;isolation:isolate;border:1px solid #718c98}
+#spb-canvas{display:block;width:100%;height:100%;outline:0;touch-action:none}
+.spb-top{position:absolute;z-index:3;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
+.spb-brand,.spb-tools,.spb-info{background:#101f2ddd;color:#f6f1e7;border:1px solid #e5d5b455;backdrop-filter:blur(9px);border-radius:14px;padding:11px 13px}
+.spb-brand b{display:block;color:var(--spb-gold);font-size:.7rem;letter-spacing:.13em}.spb-brand strong{display:block;font-size:1.08rem;margin-top:4px}
+.spb-tools{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
+#spb-app button{border:1px solid #d7bd82aa;background:#263d50;color:#fff;border-radius:999px;padding:8px 11px;font:inherit;font-size:.78rem;cursor:pointer}
+#spb-app button:hover,#spb-app button[aria-pressed=true]{background:#806a43}
+.spb-info{position:absolute;z-index:3;left:14px;bottom:14px;max-width:min(440px,calc(100% - 28px));pointer-events:none}
+.spb-info small{color:#dfc58e;letter-spacing:.1em}.spb-info h2{font-size:1.12rem;margin:5px 0}.spb-info p{font-size:.83rem;margin:0;line-height:1.45}
+.spb-status{position:absolute;z-index:3;right:14px;bottom:14px;background:#101f2ddd;color:#fff;border-radius:12px;padding:9px 11px;font-size:.75rem}
+.spb-places{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:16px 0}
+.spb-places button{text-align:left!important;border:1px solid var(--border-color,#aaa)!important;border-radius:13px!important;padding:12px!important;background:var(--card-bg,rgba(120,130,140,.08))!important;color:inherit!important}
+.spb-places button[aria-pressed=true]{outline:2px solid #b99b62;background:rgba(185,155,98,.13)!important}
+.spb-places b{display:block}.spb-places small{display:block;opacity:.72;margin-top:4px}
+.spb-note{font-size:.86rem;opacity:.8}
+@media(max-width:650px){#spb-map{height:68vh;min-height:460px}.spb-top{display:block}.spb-tools{margin-top:8px}.spb-brand{display:inline-block}.spb-info{bottom:52px}.spb-status{bottom:10px}}
 </style>
 
-<section aria-labelledby="kc-world-title">
-<p class="eyebrow">KOMAROVA_CORE · ВИРТУАЛЬНЫЕ ПРОСТРАНСТВА</p>
-<h1 id="kc-world-title">Три музея мира в 3D</h1>
-<p>Выбирайте музей, осматривайте архитектурную сцену мышью или касанием. Это облегчённые авторские 3D-модели зданий, а не копии музейных панорам.</p>
-<div class="kc-museum-selector" aria-label="Выбор музея">
-<button type="button" data-museum="0" aria-pressed="true"><strong>Лувр · Париж</strong><small>Дворец, стеклянная пирамида, внутренний двор</small></button>
-<button type="button" data-museum="1" aria-pressed="false"><strong>Британский музей · Лондон</strong><small>Неоклассический фасад, колоннада, Большой двор</small></button>
-<button type="button" data-museum="2" aria-pressed="false"><strong>Музеи Ватикана · Рим</strong><small>Купол, колоннады и музейный двор</small></button>
+<section id="spb-app">
+<p class="eyebrow">KOMAROVA_CORE · ЖИВАЯ 3D-КАРТА</p>
+<h1>Санкт-Петербург · город на Неве</h1>
+<p>Поворачивайте карту, приближайте улицы и выбирайте достопримечательности. Это лёгкая авторская 3D-схема исторического центра, а не точная навигационная карта.</p>
+<div id="spb-map">
+<canvas id="spb-canvas" aria-label="Трёхмерная схема центра Санкт-Петербурга"></canvas>
+<div class="spb-top">
+ <div class="spb-brand"><b>KOMAROVA_CORE / CITY EXPLORER</b><strong>Санкт-Петербург</strong></div>
+ <div class="spb-tools">
+  <button id="spb-home" type="button">Общий вид</button>
+  <button id="spb-rotate" type="button" aria-pressed="true">Вращение: вкл.</button>
+  <button id="spb-quality" type="button">Графика: 2 ГБ</button>
+ </div>
 </div>
-<div id="kc-world">
-<canvas id="kc-canvas" aria-label="Интерактивная трёхмерная архитектурная модель выбранного музея"></canvas>
-<div id="kc-fallback" data-scene="0" role="img" aria-label="Облегчённая иллюстрация выбранного музея"><div class="kc-fb-building"></div><div class="kc-fb-title" id="kc-fb-title">Лувр · Париж</div></div>
-<div class="kc-hud">
-<div class="kc-brand"><b>KOMAROVA_CORE / MUSEUM WORLDS</b><span id="kc-scene-name">Лувр · Париж</span></div>
-<div class="kc-controls">
-<button id="kc-prev" type="button">← Назад</button>
-<button id="kc-next" type="button">Следующий музей →</button>
-<button id="kc-auto" type="button" aria-pressed="true">Автосмена: 30 сек</button>
-<button id="kc-quality" type="button">Графика: 2 ГБ</button>
+<div class="spb-info" aria-live="polite"><small id="spb-category">ГОРОДСКАЯ ДОСТОПРИМЕЧАТЕЛЬНОСТЬ</small><h2 id="spb-name">Дворцовая площадь</h2><p id="spb-description">Сердце парадного Петербурга. Отсюда открывается вид на Зимний дворец и Александровскую колонну.</p></div>
+<div class="spb-status" id="spb-status" role="status">Загрузка 3D-карты…</div>
 </div>
+<h2>Выберите место на карте</h2>
+<div class="spb-places" aria-label="Достопримечательности Санкт-Петербурга">
+ <button type="button" data-place="0" aria-pressed="true"><b>🏛 Дворцовая площадь</b><small>Зимний дворец · Александровская колонна</small></button>
+ <button type="button" data-place="1" aria-pressed="false"><b>🎨 Эрмитаж</b><small>Главный музейный комплекс</small></button>
+ <button type="button" data-place="2" aria-pressed="false"><b>⛪ Исаакиевский собор</b><small>Золотой купол и колоннада</small></button>
+ <button type="button" data-place="3" aria-pressed="false"><b>🩸 Спас на Крови</b><small>Мозаики и разноцветные купола</small></button>
+ <button type="button" data-place="4" aria-pressed="false"><b>🏰 Петропавловская крепость</b><small>Заячий остров и соборный шпиль</small></button>
+ <button type="button" data-place="5" aria-pressed="false"><b>🌉 Стрелка Васильевского острова</b><small>Ростральные колонны и Биржа</small></button>
+ <button type="button" data-place="6" aria-pressed="false"><b>🚢 Адмиралтейство</b><small>Шпиль и историческая верфь</small></button>
+ <button type="button" data-place="7" aria-pressed="false"><b>🌳 Летний сад</b><small>Аллеи и Летний дворец</small></button>
+ <button type="button" data-place="8" aria-pressed="false"><b>🎭 Мариинский театр</b><small>Театральная площадь</small></button>
+ <button type="button" data-place="9" aria-pressed="false"><b>🌉 Аничков мост</b><small>Невский проспект и кони Клодта</small></button>
 </div>
-<div class="kc-hint">Перетаскивайте для поворота · колесо мыши для масштаба · на телефоне используйте касание. Автосмена музея каждые 30 секунд.</div>
-<div class="kc-status" id="kc-status" role="status">Загрузка 3D…</div>
-</div>
-<h2>Настоящие виртуальные экскурсии</h2>
-<p>Для просмотра музейных залов и экспонатов используйте официальные цифровые экскурсии учреждений:</p>
-<div class="kc-museum-links">
-<a href="https://www.louvre.fr/en/online-tours" target="_blank" rel="noopener noreferrer">Лувр: виртуальные посещения ↗</a>
-<a href="https://www.britishmuseum.org/collection/galleries" target="_blank" rel="noopener noreferrer">Британский музей: галереи ↗</a>
-<a href="https://www.museivaticani.va/content/museivaticani/en/collezioni/musei/tour-virtuali-elenco.html" target="_blank" rel="noopener noreferrer">Музеи Ватикана: виртуальные туры ↗</a>
-</div>
-<p><strong>Режимы:</strong> профиль 2 ГБ включён по умолчанию; совместимый режим уменьшает детализацию. Если WebGL не поддерживается, показывается статичная облегчённая сцена, а не пустое окно.</p>
+<p class="spb-note">Управление: перетаскивание мышью или пальцем — поворот; колесо или жест масштабирования — приближение. Кнопка «Общий вид» возвращает карту к центру. Вращение можно остановить. Для слабых видеокарт предусмотрен облегчённый режим.</p>
 </section>
 
 <script type="module">
-const canvas=document.getElementById('kc-canvas'),statusEl=document.getElementById('kc-status'),nameEl=document.getElementById('kc-scene-name'),fallback=document.getElementById('kc-fallback');
-const museums=[
-{name:'Лувр · Париж',sky:0x9bb7c8,stone:0xc9b58e,trim:0x806344,roof:0x52636c},
-{name:'Британский музей · Лондон',sky:0x9aaeb8,stone:0xb8b3a5,trim:0x686b68,roof:0x626a6b},
-{name:'Музеи Ватикана · Рим',sky:0xa6b6c4,stone:0xd2c3a8,trim:0x927c61,roof:0x887b6c}
+const canvas=document.getElementById('spb-canvas'),status=document.getElementById('spb-status');
+const places=[
+ {name:'Дворцовая площадь',cat:'ПАРАДНЫЙ ЦЕНТР',desc:'Сердце парадного Петербурга. Просторная площадь, Зимний дворец и Александровская колонна.',pos:[-1.2,0.2]},
+ {name:'Эрмитаж',cat:'МУЗЕЙ И ИСТОРИЯ',desc:'Один из крупнейших художественных музеев мира. Главный комплекс расположен в зданиях Зимнего дворца на берегу Невы.',pos:[-2.7,-1.7]},
+ {name:'Исаакиевский собор',cat:'АРХИТЕКТУРА',desc:'Монументальный собор с золочёным куполом и колоннадой. Один из главных силуэтов города.',pos:[-1.4,4.0]},
+ {name:'Спас на Крови',cat:'ХРАМ И МОЗАИКИ',desc:'Храм с яркими луковичными куполами и богатым мозаичным убранством на канале Грибоедова.',pos:[1.7,-2.0]},
+ {name:'Петропавловская крепость',cat:'ИСТОКИ ГОРОДА',desc:'Историческое ядро Петербурга на Заячьем острове. Узнаваемый шпиль собора виден издалека.',pos:[2.0,-7.0]},
+ {name:'Стрелка Васильевского острова',cat:'НЕВСКИЕ ПРОСТОРЫ',desc:'Архитектурный ансамбль у разделения Большой и Малой Невы, Ростральные колонны и здание Биржи.',pos:[-7.3,-2.7]},
+ {name:'Адмиралтейство',cat:'МОРСКАЯ ИСТОРИЯ',desc:'Историческое здание Адмиралтейства со знаменитым золотым корабликом на шпиле.',pos:[-4.0,2.1]},
+ {name:'Летний сад',cat:'САДЫ И ПАРКИ',desc:'Старейший сад Петербурга с прямыми аллеями, скульптурами и фонтанами.',pos:[2.0,-3.9]},
+ {name:'Мариинский театр',cat:'ТЕАТР И МУЗЫКА',desc:'Знаменитая сцена оперы и балета на Театральной площади.',pos:[-5.5,8.0]},
+ {name:'Аничков мост',cat:'НЕВСКИЙ ПРОСПЕКТ',desc:'Знаменитый мост через Фонтанку, известный скульптурными группами коней.',pos:[5.1,1.3]}
 ];
-let index=0,THREE,renderer,scene,camera,building,quality=1,auto=true,timer=null,drag=false,lastX=0,lastY=0,rot=0,zoom=1,failed=false;
-const status=s=>statusEl.textContent=s;
-function clearGroup(g){if(!g)return;while(g.children.length){const o=g.children.pop();if(o.geometry)o.geometry.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}}}
-function mat(color,roughness){return new THREE.MeshLambertMaterial({color:color,roughness:roughness||1})}
-function addBox(g,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);g.add(o);return o}
-function addColumn(g,x,y,z,r,h,m){const o=new THREE.Mesh(new THREE.CylinderGeometry(r*.88,r,h,8),m);o.position.set(x,y,z);g.add(o);return o}
-function buildMuseum(n){
- clearGroup(building);const p=museums[n],stone=mat(p.stone),trim=mat(p.trim),roof=mat(p.roof),dark=mat(0x39464b),glass=new THREE.MeshLambertMaterial({color:0x80b9c3,transparent:true,opacity:.48});
- addBox(building,0,1.1,0,13,2.2,7,stone);
- addBox(building,0,2.35,0,13.4,.28,7.4,trim);
- addBox(building,0,2.8,-3.65,14,.7,.5,roof);
- addBox(building,0,2.8,3.65,14,.7,.5,roof);
- for(let i=0;i<9;i++){const x=-5.4+i*1.35;addColumn(building,x,1.5,3.65,.24,2.5,trim)}
- if(n===0){
-   addBox(building,-4.8,1.4,-4.2,3.5,2.8,.5,stone);addBox(building,4.8,1.4,-4.2,3.5,2.8,.5,stone);
-   const pyramid=new THREE.Mesh(new THREE.ConeGeometry(2.5,3.4,4),glass);pyramid.position.set(0,3.6,0);pyramid.rotation.y=Math.PI/4;building.add(pyramid);
-   const base=addBox(building,0,1.15,0,5.5,.25,5.5,trim);base.material=trim;
- }else if(n===1){
-   addBox(building,0,3.4,3.9,14,.55,.55,trim);
-   const ped=new THREE.Mesh(new THREE.ConeGeometry(4.5,1.9,4),stone);ped.position.set(0,4.55,3.55);ped.rotation.y=Math.PI/4;building.add(ped);
-   for(let i=0;i<8;i++){const x=-5.4+i*1.55;addBox(building,x,1.1,3.93,.62,1.2,.12,dark)}
-   addBox(building,0,.15,0,7,.2,4,trim);
- }else{
-   const dome=new THREE.Mesh(new THREE.SphereGeometry(2.3,12,8,0,Math.PI*2,0,Math.PI/2),stone);dome.position.set(0,3.1,-.4);building.add(dome);
-   const lantern=new THREE.Mesh(new THREE.CylinderGeometry(.42,.55,.75,8),trim);lantern.position.set(0,5.2,-.4);building.add(lantern);
-   for(let side of [-1,1]){for(let i=0;i<5;i++){const x=side*(4.4+i*.72);addColumn(building,x,.95,4.15,.18,1.8,trim)}}
-   const chapel=addBox(building,0,1.25,-4.2,5,2.5,.5,stone);chapel.material=stone;
- }
- // Courtyard paving and approach.
- const floor=addBox(building,0,-.12,0,25,.22,20,mat(0x827d70));floor.receiveShadow=false;
- for(let side of [-1,1]){for(let i=0;i<5;i++){const tree=new THREE.Group();tree.position.set(side*(8.1+(i%2)*.7),0,-6+i*3);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.16,.22,1.3,6),mat(0x65503a));trunk.position.y=.65;tree.add(trunk);const crown=new THREE.Mesh(new THREE.SphereGeometry(.85,7,5),mat(0x46664d));crown.position.y=1.65;tree.add(crown);building.add(tree)}}
+let THREE,renderer,scene,camera,city,markers=[],selected=0,rot=-.32,autoRotate=true,drag=false,lastX=0,lastY=0,zoom=1,quality=1;
+const setStatus=t=>status.textContent=t;
+function material(color,extra={}){return new THREE.MeshLambertMaterial({color,...extra})}
+function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
+function cylinder(parent,x,y,z,r1,r2,h,m,segments=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),m);o.position.set(x,y,z);parent.add(o);return o}
+function sphere(parent,x,y,z,r,m,segments=12){const o=new THREE.Mesh(new THREE.SphereGeometry(r,segments,8),m);o.position.set(x,y,z);parent.add(o);return o}
+function road(parent,x,z,w,d,angle=0){const o=box(parent,x,.09,z,w,.035,d,material(0xc9c3b4));o.rotation.y=angle;return o}
+function landmark(i){const [x,z]=places[i].pos,g=new THREE.Group();g.position.set(x,0,z);city.add(g);const stone=material(0xd8c6a5),white=material(0xe6dfcd),roof=material(0x405e65),gold=material(0xd7ad48),red=material(0x9d493d),dark=material(0x59666a);
+ if(i===0||i===1){box(g,0,.65,0,2.8,1.3,1.6,material(0xe4cfa8));box(g,0,1.35,0,3,.18,1.8,white);for(let k=-1;k<=1;k++){box(g,k*.7,.55,.84,.22,.85,.1,dark)}}
+ if(i===0){cylinder(g,0,2.4,0,.13,.13,1.9,gold,10);sphere(g,0,3.45,0,.18,gold)}
+ if(i===1){box(g,0,1.05,0,3.8,2.1,1.7,stone);for(let k=-2;k<=2;k++)box(g,k*.65,.8,.88,.18,1.15,.12,white)}
+ if(i===2){box(g,0,.9,0,2.5,1.8,2.2,white);cylinder(g,0,2.2,0,.95,.8,.75,gold,20);sphere(g,0,2.85,0,.8,gold,16);cylinder(g,0,3.7,0,.12,.08,1.2,gold,10)}
+ if(i===3){box(g,0,.75,0,2.5,1.5,2,white);for(let k=-1;k<=1;k++){const dome=sphere(g,k*.7,2,0,.48,red,10);dome.scale.y=1.35;cylinder(g,k*.7,2.75,0,.06,.02,.65,gold,8)}}
+ if(i===4){box(g,0,.5,0,3.7,1,2.8,material(0xd8bd83));box(g,0,1.1,0,2.5,.3,1.7,white);cylinder(g,0,2.7,0,.09,.04,3,gold,8);const sp=cylinder(g,0,4.25,0,.02,0,1.2,gold,8);sp.rotation.z=.08}
+ if(i===5){box(g,0,.7,0,3,1.4,2.2,white);for(let k=-1;k<=1;k+=2){cylinder(g,k*1.35,1.45,0,.25,.19,1.5,red,12);sphere(g,k*1.35,2.25,0,.22,gold)}}
+ if(i===6){box(g,0,.8,0,3.4,1.6,1.4,stone);box(g,0,1.7,0,3.6,.18,1.6,white);cylinder(g,0,2.7,0,.08,.04,2,gold,8);sphere(g,0,3.75,0,.13,gold)}
+ if(i===7){box(g,0,.25,0,3,.5,2,material(0xd8c7a6));for(let k=-1;k<=1;k++){cylinder(g,k*.9,1.5,0,.05,.05,2,material(0x68805a),7);sphere(g,k*.9,2.5,0,.7,material(0x527653),8)}}
+ if(i===8){box(g,0,.8,0,3.5,1.6,2,material(0xc5a77e));box(g,0,1.7,0,3.7,.18,2.1,white);for(let k=-1;k<=1;k++)box(g,k*.8,.75,1.04,.28,1.1,.12,dark)}
+ if(i===9){box(g,0,.2,0,3,.25,1.2,material(0xaaa79a));for(let k=-1;k<=1;k+=2){const horse=sphere(g,k*.8,.8,0,.35,material(0x665d4f),8);horse.scale.set(1.4,.7,.7)}}
+ const halo=new THREE.Mesh(new THREE.TorusGeometry(1.15,.055,5,28),material(0xe3bd69));halo.rotation.x=Math.PI/2;halo.position.y=.2;g.add(halo);markers[i]={group:g,halo};return g;
 }
-function select(n){index=(n+3)%3;nameEl.textContent=museums[index].name;document.getElementById('kc-fb-title').textContent=museums[index].name;fallback.dataset.scene=String(index);document.querySelectorAll('[data-museum]').forEach((b,i)=>b.setAttribute('aria-pressed',String(i===index)));if(THREE)buildMuseum(index);if(auto)schedule()}
-function schedule(){clearInterval(timer);if(auto)timer=setInterval(()=>select(index+1),30000)}
-document.querySelectorAll('[data-museum]').forEach(b=>b.addEventListener('click',()=>select(Number(b.dataset.museum))));
-document.getElementById('kc-next').addEventListener('click',()=>select(index+1));
-document.getElementById('kc-prev').addEventListener('click',()=>select(index-1));
-document.getElementById('kc-auto').addEventListener('click',e=>{auto=!auto;e.currentTarget.setAttribute('aria-pressed',String(auto));e.currentTarget.textContent=auto?'Автосмена: 30 сек':'Автосмена: выкл.';schedule()});
-document.getElementById('kc-quality').addEventListener('click',e=>{quality=(quality+1)%3;e.currentTarget.textContent=['Графика: высокая','Графика: 2 ГБ','Графика: совместимость'][quality];if(renderer){renderer.setPixelRatio(quality===0?1.15:quality===1?.85:.6);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}});
-function showFallback(){failed=true;canvas.style.display='none';fallback.style.display='block';status('Совместимый режим · WebGL недоступен');}
+function makeCity(){
+ city=new THREE.Group();scene.add(city);
+ const land=material(0xcac5b2),water=material(0x6399aa),park=material(0x829a76),block=material(0xd8d0bd),street=material(0xaaa99c);
+ box(city,0,-.35,0,36,.55,30,land);
+ // Neva and its branches form the recognizable water framework of the centre.
+ box(city,-1,-.02,-4.8,42,.12,4.2,water);box(city,-12,-.01,-1.6,13,.12,3.4,water);box(city,10,-.01,-1.5,15,.12,3.2,water);
+ box(city,-9,-.005,3.2,3,.1,17,water);box(city,8,-.005,5.4,2.2,.1,13,water);
+ // Islands and embankments.
+ for(const [x,z,w,d] of [[-8,-2,8,7],[1,1,16,12],[9,-7,8,7],[0,9,20,7]])box(city,x,.015,z,w,.12,d,land);
+ // Street grid and blocks.
+ for(let z=-12;z<=12;z+=3.2)road(city,0,z,34,.16);
+ for(let x=-16;x<=16;x+=3.5)road(city,x,3, .16,24);
+ for(let x=-14;x<=14;x+=3.6){for(let z=-12;z<=12;z+=3.2){if(Math.abs(x)<4&&Math.abs(z)<5)continue;const b=box(city,x,.28,z,2.1,.55,1.7,block);b.position.y=.29;}}
+ // Parks.
+ for(const [x,z,w,d] of [[2,-4,4,4],[-12,6,3,4],[12,7,3,3]]){box(city,x,.12,z,w,.12,d,park);for(let k=0;k<6;k++){const tx=x+(Math.random()-.5)*w*.8,tz=z+(Math.random()-.5)*d*.8;cylinder(city,tx,.6,tz,.07,.07,1,material(0x70553c),6);sphere(city,tx,1.35,tz,.55,material(0x4c7558),7)}}
+ // Bridges over the Neva.
+ for(const x of [-12,-4,4,12]){box(city,x,.17,-4.8,1.2,.22,4.8,material(0x777e7a));for(let s of [-1,1])cylinder(city,x+s*.42,.55,-4.8,.045,.045,.8,goldMat,6)}
+ // Main city landmarks.
+ for(let i=0;i<places.length;i++)landmark(i);
+}
+const goldMatPlaceholder=0xd0b06a;
+let goldMat;
+function selectPlace(i){selected=(i+places.length)%places.length;const p=places[selected];document.getElementById('spb-name').textContent=p.name;document.getElementById('spb-category').textContent=p.cat;document.getElementById('spb-description').textContent=p.desc;document.querySelectorAll('[data-place]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===selected)));if(markers[selected]){const [x,z]=p.pos;target.set(x,0,z)}}
+let target=null;
+document.querySelectorAll('[data-place]').forEach(b=>b.addEventListener('click',()=>selectPlace(Number(b.dataset.place))));
+document.getElementById('spb-home').addEventListener('click',()=>{zoom=1;target.set(0,0,0);camera.position.set(20,22,27);camera.lookAt(0,0,0)});
+document.getElementById('spb-rotate').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent=autoRotate?'Вращение: вкл.':'Вращение: выкл.';e.currentTarget.setAttribute('aria-pressed',String(autoRotate))});
+document.getElementById('spb-quality').addEventListener('click',e=>{quality=(quality+1)%3;e.currentTarget.textContent=['Графика: высокая','Графика: 2 ГБ','Графика: совместимость'][quality];if(renderer){renderer.setPixelRatio([1,.7,.5][quality]);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}});
 try{
  if(!window.WebGLRenderingContext)throw new Error('WebGL unavailable');
  THREE=await import('https://cdn.jsdelivr.net/npm/three@0.124.0/build/three.module.js');
- renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:false,powerPreference:'low-power',precision:'mediump'});
- renderer.setPixelRatio(.85);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
- scene=new THREE.Scene();scene.background=new THREE.Color(museums[0].sky);scene.fog=new THREE.Fog(museums[0].sky,28,65);
- camera=new THREE.PerspectiveCamera(48,canvas.clientWidth/canvas.clientHeight,.1,100);camera.position.set(17,11,22);camera.lookAt(0,1,0);
- scene.add(new THREE.HemisphereLight(0xeaf3ff,0x554b3b,1.6));const sun=new THREE.DirectionalLight(0xffedcf,1.25);sun.position.set(-12,20,10);scene.add(sun);
- building=new THREE.Group();scene.add(building);buildMuseum(0);schedule();
- function frame(){if(failed)return;requestAnimationFrame(frame);building.rotation.y+=(rot-building.rotation.y)*.04;renderer.render(scene,camera)}requestAnimationFrame(frame);
- const resize=()=>{if(!renderer)return;const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};window.addEventListener('resize',resize,{passive:true});
+ goldMat=material(0xc8a45c);
+ renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',precision:'mediump'});
+ renderer.setPixelRatio(.7);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+ scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c5d0);scene.fog=new THREE.Fog(0xa9c5d0,38,85);
+ camera=new THREE.PerspectiveCamera(42,canvas.clientWidth/canvas.clientHeight,.1,130);camera.position.set(20,22,27);camera.lookAt(0,0,0);target=new THREE.Vector3(0,0,0);
+ scene.add(new THREE.HemisphereLight(0xf4f5e8,0x59616a,1.65));const sun=new THREE.DirectionalLight(0xffedcf,1.2);sun.position.set(-15,28,12);scene.add(sun);
+ makeCity();
+ let last=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(autoRotate&&!drag)city.rotation.y+=dt*.035;city.rotation.y+=(rot-city.rotation.y)*.035;for(let i=0;i<markers.length;i++){if(markers[i])markers[i].halo.material.color.setHex(i===selected?0xffd36d:0x8e9b91);if(markers[i])markers[i].halo.scale.setScalar(i===selected?1.22:0.72)}const desired=new THREE.Vector3(target.x+20*zoom,22*zoom,target.z+27*zoom);camera.position.lerp(desired,.035);camera.lookAt(target);renderer.render(scene,camera)}requestAnimationFrame(frame);
+ const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};window.addEventListener('resize',resize,{passive:true});
  canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
- canvas.addEventListener('pointermove',e=>{if(!drag)return;rot+=(e.clientX-lastX)*.008;camera.position.y=Math.max(5,Math.min(18,camera.position.y-(e.clientY-lastY)*.025));lastX=e.clientX;lastY=e.clientY});
+ canvas.addEventListener('pointermove',e=>{if(!drag)return;rot+=(e.clientX-lastX)*.006;target.z+=(e.clientY-lastY)*.025;lastX=e.clientX;lastY=e.clientY});
  ['pointerup','pointercancel','lostpointercapture'].forEach(ev=>canvas.addEventListener(ev,()=>drag=false));
- canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(1.5,zoom+e.deltaY*.001));camera.position.set(17*zoom,camera.position.y,22*zoom);camera.lookAt(0,1,0)},{passive:false});
- status('WebGL · облегчённая 3D-сцена · профиль 2 ГБ');
-}catch(err){console.warn('Museum world fallback:',err);showFallback()}
+ canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.8,zoom+e.deltaY*.001));},{passive:false});
+ canvas.addEventListener('dblclick',()=>{zoom=1;target.set(0,0,0)});
+ selectPlace(0);setStatus('3D-карта · центр Санкт-Петербурга · WebGL');
+}catch(err){console.warn('3D city map fallback:',err);canvas.style.display='none';const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;background:linear-gradient(160deg,#a8c4ce 0 42%,#6399aa 42% 52%,#d1c9b8 52%);display:grid;place-items:center;color:#172c3b;text-align:center;padding:24px';f.innerHTML='<div><strong style="font-size:1.5rem">Санкт-Петербург</strong><p>WebGL недоступен в этом браузере.<br>Список достопримечательностей ниже остаётся доступен.</p></div>';document.getElementById('spb-map').prepend(f);setStatus('Режим совместимости · без 3D')}
 </script>
