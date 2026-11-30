@@ -189,6 +189,7 @@ function showMedia(i){
  if(source){
   document.getElementById('spb-media-intro').textContent=source.note+' Источник: '+source.credit+'.';
   if(source.kind==='360'){
+   addMediaLink('Открыть официальный сайт 360Cities ↗','https://www.360cities.net/');
    const fallback=document.createElement('div');fallback.className='spb-media-fallback';
    const heading=document.createElement('strong');heading.textContent='Интерактивная сферическая панорама 360°';
    const note=document.createElement('p');note.textContent='Панорама открывается на сайте автора/площадки, где доступны вращение и увеличение. Встраивание без выданного 360Cities embed-кода не выполняется.';
