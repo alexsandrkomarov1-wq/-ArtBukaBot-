@@ -14,6 +14,24 @@
   document.getElementById("landscape-prev").addEventListener("click",()=>show(current-1));
   document.getElementById("landscape-next").addEventListener("click",()=>show(current+1));
   auto.addEventListener("change",schedule);interval.addEventListener("change",schedule);
+  // Touch navigation for phones and tablets. Ignore vertical page scrolling.
+  let touchStartX=0,touchStartY=0;
+  stage.addEventListener("touchstart",event=>{
+   if(!event.changedTouches||!event.changedTouches.length)return;
+   touchStartX=event.changedTouches[0].clientX;
+   touchStartY=event.changedTouches[0].clientY;
+  },{passive:true});
+  stage.addEventListener("touchend",event=>{
+   if(!event.changedTouches||!event.changedTouches.length)return;
+   const dx=event.changedTouches[0].clientX-touchStartX;
+   const dy=event.changedTouches[0].clientY-touchStartY;
+   if(Math.abs(dx)>55&&Math.abs(dx)>Math.abs(dy)*1.35)show(current+(dx<0?1:-1));
+  },{passive:true});
+  // Stop background rotation while the page is hidden or reduced motion is requested.
+  const motion=window.matchMedia&&window.matchMedia("(prefers-reduced-motion: reduce)");
+  document.addEventListener("visibilitychange",()=>{if(document.hidden)clearInterval(timer);else schedule();});
+  if(motion&&motion.matches){auto.checked=false;clearInterval(timer);}
+  if(navigator.connection&&navigator.connection.saveData){auto.checked=false;clearInterval(timer);}
   const saved=Number(localStorage.getItem("family-landscape-index"));if(Number.isInteger(saved)&&saved>=0&&saved<scenes.length)show(saved);
   const observer=new MutationObserver(()=>localStorage.setItem("family-landscape-index",String(current)));
   observer.observe(stage,{attributes:true,attributeFilter:["style"]});
