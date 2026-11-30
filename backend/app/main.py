@@ -17,6 +17,7 @@ from sqlalchemy.orm import Session
 
 from .database import build_engine, build_session_factory, session_dependency, verify_migrations_current
 from .cloud_archive_api import build_archive_router
+from .google_drive_oauth import build_google_drive_router
 from .registry_api import build_registry_router
 from .models import AuditEvent, AuthSession, ExternalIdentity, LoginAttempt, Person, RelationshipRecord, SystemState, User, utc_now
 from .neon_auth import verify_neon_token
@@ -132,12 +133,13 @@ def create_app(
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins,
-        allow_credentials=False,
+        allow_credentials=True,
         allow_methods=["GET", "POST", "PATCH", "DELETE", "OPTIONS"],
         allow_headers=["Authorization", "Content-Type", "X-Core-Bootstrap-Token"],
         max_age=600,
     )
     app.include_router(build_archive_router(get_db, require_roles, configured_media_root))
+    app.include_router(build_google_drive_router(get_db, require_current_user))
     app.include_router(build_registry_router(get_db, require_roles))
 
     def acquire_security_lock(db: Session) -> None:
