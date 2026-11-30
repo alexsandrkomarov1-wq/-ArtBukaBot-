@@ -110,14 +110,17 @@ description: Закрытый семейный архив фотографий, 
     <span class="media-status">Только текущий сеанс</span>
   </div>
   <div class="media-toolbar">
-    <label class="media-open-button" for="media-file-input">＋ Открыть файлы на устройстве</label>
+    <label class="media-open-button" for="media-file-input">＋ Выбрать файлы</label>
     <input id="media-file-input" class="media-file-input" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.rtf,.doc,.docx,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp" multiple>
+    <label class="media-button media-folder-picker" for="media-folder-input">▰ Открыть папку</label>
+    <input id="media-folder-input" class="media-file-input" type="file" webkitdirectory directory multiple accept="image/*,video/*,audio/*,.pdf,.txt,.rtf,.doc,.docx,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp">
     <div class="media-toolbar-actions">
       <button type="button" id="media-slideshow" class="media-button" disabled>▶ Слайдшоу</button>
       <button type="button" id="media-fullscreen" class="media-button" disabled>⛶ На весь экран</button>
     </div>
   </div>
-  <p id="media-status" class="media-status" role="status" aria-live="polite">Выберите файлы для локального просмотра. Этот режим не загружает их в архив.</p>
+  <nav id="media-folder-tree" class="media-folder-tree" aria-label="Папки выбранного устройства" hidden></nav>
+  <p id="media-status" class="media-status" role="status" aria-live="polite">Выберите отдельные файлы или папку. Локальный просмотр не загружает материалы в облако.</p>
   <div class="media-viewer media-cinema-viewer" id="media-viewer">
     <div class="media-empty" id="media-empty">
       <span class="media-empty-symbol" aria-hidden="true">▧</span>
