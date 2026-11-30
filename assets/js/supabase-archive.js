@@ -388,7 +388,7 @@
       }
       $("cloud-upload-title").value = file.name;
       $("cloud-upload-form").scrollIntoView({ behavior: "smooth", block: "center" });
-      $("cloud-upload-submit").focus({ preventScroll: true });
+      $("cloud-upload-submit").focus();
       setStatus("Материал с камеры выбран: " + file.name + ". Проверьте подпись и нажмите «Сохранить оригинал в архив». Автоматической отправки нет.");
       input.value = "";
     });
