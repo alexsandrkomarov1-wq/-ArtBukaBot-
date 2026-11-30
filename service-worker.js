@@ -21,7 +21,8 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin) return;
   if (!url.pathname.startsWith(BASE + "/")) return;
   // Never cache uploads, archive/API data, authentication, or personal media.
-  if (/\\/(api|auth|storage|archive|upload|media-private)(\\/|$)/i.test(url.pathname)) return;
+  const privateSegments = ["/api/", "/auth/", "/storage/", "/archive/", "/upload/", "/media-private/"];
+  if (privateSegments.some(segment => url.pathname.toLowerCase().includes(segment))) return;
   if (request.mode === "navigate") {
     event.respondWith(fetch(request).then(response => {
       if (response.ok) {
