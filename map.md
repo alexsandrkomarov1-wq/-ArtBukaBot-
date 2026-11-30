@@ -31,5 +31,5 @@ permalink: /map/
   <p>Переходы ведут к официальным коллекциям и страницам посещения. Ссылки на 3D открывают поиск моделей по музею; наличие конкретного экспоната в 3D зависит от опубликованных материалов.</p>
 </section>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="">
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
 <script src="{{ '/assets/js/world-map.js' | relative_url }}" defer></script>
