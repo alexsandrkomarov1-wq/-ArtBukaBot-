@@ -47,6 +47,8 @@ jobs:
           node --check assets/js/events-registry.js
           node --check assets/js/family-portraits.js
           node --check assets/js/media-library.js
+          node --check assets/js/media-vault.js
+          node --check assets/js/music-workspace.js
           node --check assets/js/site-guide.js
           node --check assets/js/places-gallery.js
           node --check assets/js/family-board-map.js
