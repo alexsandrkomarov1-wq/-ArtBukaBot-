@@ -12,7 +12,7 @@
 {% endif %}
 {% feed_meta %}
 <link rel="stylesheet" href="{{ '/assets/css/assistant-menu.css' | relative_url }}?v=20261127-menu-1">
-<link rel="stylesheet" href="{{ '/assets/css/roaming-assistant.css' | relative_url }}?v=1">
+<link rel="stylesheet" href="{{ '/assets/css/roaming-assistant.css' | relative_url }}?v=20261130-roaming-animal-2">
 </head>
 <body>
 <header class="site-header">
@@ -106,19 +106,21 @@ document.addEventListener("DOMContentLoaded",function(){
     <div class="kc-menu-empty" data-kc-menu-empty hidden>По этому запросу разделы не найдены.</div>
   </aside>
 </div>
-\n<div class="kc-robo" data-kc-robo>
+<div class="kc-robo" data-kc-robo>
   <section class="kc-robo-panel" data-robo-panel hidden role="dialog" aria-label="Помощник KOMAROVA_CORE">
-    <div class="kc-robo-head"><strong>🤖 Робот KOMAROVA_CORE</strong><button class="kc-robo-close" type="button" data-robo-close aria-label="Закрыть">×</button></div>
-    <p class="kc-robo-message">Я могу выполнить несколько простых действий прямо на сайте. Пока без доступа к личным файлам и внешним сервисам.</p>
+    <div class="kc-robo-head"><strong>🦊 Зверёк-помощник KOMAROVA_CORE</strong><button class="kc-robo-close" type="button" data-robo-close aria-label="Закрыть">×</button></div>
+    <p class="kc-robo-message">Я бегаю по странице, помогаю переходить по разделам и искать информацию в интернете. Поиск откроется в новой вкладке.</p>
     <div class="kc-robo-actions">
       <button type="button" data-robo-command="открой архив">Открыть архив</button><button type="button" data-robo-command="открой события">События</button>
       <button type="button" data-robo-command="открой карту">Карта семьи</button><button type="button" data-robo-command="покажи статус">Состояние проекта</button>
       <button type="button" data-robo-command="помощь">Центр помощи</button><button type="button" data-robo-command="наверх">Наверх страницы</button>
     </div>
-    <div class="kc-robo-input"><input data-robo-input type="text" maxlength="120" placeholder="Напишите короткую команду" aria-label="Команда роботу"><button type="button" data-robo-send>Выполнить</button></div>
-    <p class="kc-robo-status" data-robo-status role="status" aria-live="polite">Готов к простым поручениям.</p>
+    <div class="kc-robo-input"><input data-robo-input type="text" maxlength="180" placeholder="Команда или поисковый запрос" aria-label="Команда или поисковый запрос"><button type="button" data-robo-send>Выполнить</button></div>
+    <p class="kc-robo-search-label">Искать в интернете через:</p>
+    <div class="kc-robo-search"><button type="button" data-robo-search-provider="google">Google</button><button type="button" data-robo-search-provider="yandex">Яндекс</button><button type="button" data-robo-search-provider="chrome">Chrome / браузер</button></div>
+    <p class="kc-robo-status" data-robo-status role="status" aria-live="polite">Готов к поиску и простым поручениям.</p>
   </section>
-  <button class="kc-robo-launch" type="button" data-robo-toggle aria-expanded="false" aria-label="Открыть робота-помощника"><span class="kc-robo-avatar" aria-hidden="true">🤖</span><span>Помощник</span></button>
+  <button class="kc-robo-launch" type="button" data-robo-toggle aria-expanded="false" aria-label="Открыть робота-помощника"><span class="kc-robo-avatar" aria-hidden="true">🦊</span></button>
 </div>
 <footer class="site-footer"><div class="wrapper footer-inner">
 <span>KOMAROVA_CORE</span><span>Публичная версия · {{ site.time | date: '%Y' }}</span><a href="https://github.com/alexsandrkomarov1-wq" target="_blank" rel="noopener noreferrer">GitHub-профиль ↗</a><a href="mailto:alexsandr.komarov@outlook.com">alexsandr.komarov@outlook.com</a>
@@ -140,7 +142,7 @@ document.addEventListener("DOMContentLoaded",function(){
 <script src="{{ '/assets/js/places-gallery.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" defer></script>
 <script src="{{ '/assets/js/family-portraits.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" defer></script>
 <script src="{{ '/assets/js/assistant-menu.js' | relative_url }}?v=20261127-menu-1" defer></script>
-<script src="{{ '/assets/js/roaming-assistant.js' | relative_url }}?v=1" defer></script>
+<script src="{{ '/assets/js/roaming-assistant.js' | relative_url }}?v=20261130-roaming-animal-2" defer></script>
 <script src="{{ '/assets/js/no-ads.js' | relative_url }}?v=20261129-no-ads-1" defer></script>
 </body>
 </html>
