@@ -23,5 +23,6 @@ description: Интерактивное пространство для иссл
     <a class="kc-entry-card" href="{{ '/account/' | relative_url }}"><span>08</span><strong>Личный кабинет</strong><i aria-hidden="true">↗</i></a>
   </nav>
   <div class="kc-entry-bottom"><span>EXPLORE</span><span class="kc-entry-line"></span><span>01 — 08</span></div>
-  <a class="kc-entry-install-link" href="{{ '/install/' | relative_url }}"><span aria-hidden="true">⬇</span> Установить приложение «Артём Булаков» на телефон или компьютер</a>
+  <a class="kc-entry-install-link" href="{{ '/install/' | relative_url }}"><span aria-hidden="true">⬇</span> Установить приложение «Ира Комарова» на телефон или компьютер</a>
+  <a class="kc-entry-install-link" href="{{ '/zh-cn/' | relative_url }}"><span aria-hidden="true">中</span> 中文 · 在中国使用</a>
 </section>
