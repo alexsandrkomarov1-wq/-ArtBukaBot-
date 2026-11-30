@@ -251,3 +251,37 @@ html[data-motion="reduced"] { scroll-behavior: auto; }
     background: initial;
   }
 }
+
+
+/* Compact accessible slide-out navigation. No framework or heavy dependencies. */
+.menu-toggle {
+  margin-left: auto; width: 44px; height: 44px; padding: 11px;
+  display: flex; flex-direction: column; justify-content: center; gap: 5px;
+  border: 1px solid var(--line); border-radius: 8px; background: var(--card);
+  color: var(--ink); cursor: pointer;
+}
+.menu-toggle span { display:block; width:19px; height:2px; border-radius:2px; background:currentColor; }
+.menu-scrim {
+  position:fixed; inset:0; z-index:90; background:rgba(13,25,34,.38);
+  opacity:0; transition:opacity .2s ease;
+}
+.menu-scrim.is-visible { opacity:1; }
+.site-drawer {
+  position:fixed; z-index:91; inset:0 auto 0 0; width:min(330px,86vw);
+  padding:24px; display:flex; flex-direction:column; background:var(--card);
+  border-right:1px solid var(--line); box-shadow:12px 0 34px rgba(20,35,45,.12);
+  transform:translateX(-105%); transition:transform .22s ease;
+  visibility:hidden; overscroll-behavior:contain;
+}
+.site-drawer.is-open { transform:translateX(0); visibility:visible; }
+.drawer-heading { display:flex; justify-content:space-between; align-items:center; padding-bottom:22px; border-bottom:1px solid var(--line); color:var(--accent); font-size:11px; font-weight:800; letter-spacing:.16em; }
+.drawer-close { width:42px; height:42px; border:1px solid var(--line); border-radius:8px; background:transparent; color:var(--ink); font-size:25px; cursor:pointer; }
+.drawer-nav { display:grid; gap:8px; padding-top:18px; }
+.drawer-nav a { min-height:54px; display:flex; align-items:center; gap:14px; padding:0 12px; border-radius:8px; color:var(--ink); text-decoration:none; font-size:15px; font-weight:650; }
+.drawer-nav a:hover, .drawer-nav a:focus-visible { background:#f0e9df; outline:none; }
+.drawer-nav a span { color:var(--accent); font-size:10px; letter-spacing:.08em; }
+.drawer-footnote { margin-top:auto; padding-top:18px; border-top:1px solid var(--line); color:var(--muted); font-size:12px; line-height:1.6; }
+body.menu-open { overflow:hidden; }
+@media (prefers-reduced-motion: reduce) {
+  .site-drawer, .menu-scrim { transition:none; }
+}
