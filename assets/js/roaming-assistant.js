@@ -15,6 +15,31 @@
     const open = () => {panel.hidden=false;launch.setAttribute("aria-expanded","true");input.focus();};
     const shut = () => {panel.hidden=true;launch.setAttribute("aria-expanded","false");launch.focus();};
     const say = message => {status.textContent=message;};
+    let walkX = 0;
+    let walkDirection = 1;
+    let lastFrame = 0;
+    let walkFrame = 0;
+    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const walk = timestamp => {
+      if (!lastFrame) lastFrame = timestamp;
+      const elapsed = Math.min((timestamp - lastFrame) / 1000, 0.05);
+      lastFrame = timestamp;
+      const paused = !panel.hidden || document.hidden || reducedMotion.matches || launch.matches(":hover") || launch.matches(":focus-visible");
+      if (!paused) {
+        const maxX = Math.max(0, window.innerWidth - root.getBoundingClientRect().width - 28);
+        walkX += walkDirection * 58 * elapsed;
+        if (walkX >= maxX) { walkX = maxX; walkDirection = -1; }
+        if (walkX <= 0) { walkX = 0; walkDirection = 1; }
+        root.style.transform = "translate3d(" + walkX.toFixed(1) + "px,0,0)";
+      }
+      walkFrame = window.requestAnimationFrame(walk);
+    };
+    window.addEventListener("resize", () => {
+      const maxX = Math.max(0, window.innerWidth - root.getBoundingClientRect().width - 28);
+      walkX = Math.min(walkX, maxX);
+    }, {passive:true});
+    reducedMotion.addEventListener?.("change", () => { if (reducedMotion.matches) root.style.transform = "none"; });
+    walkFrame = window.requestAnimationFrame(walk);
     const run = raw => {
       const command=String(raw||"").trim().toLocaleLowerCase("ru");
       if(!command){say("Напишите короткое поручение.");return;}
