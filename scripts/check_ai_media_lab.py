@@ -4,7 +4,8 @@ from pathlib import Path
 import re
 
 root = Path(__file__).resolve().parents[1]
-home = (root / "index.md").read_text(encoding="utf-8")
+home = (root / "ai-media-lab.md").read_text(encoding="utf-8")
+landing = (root / "index.md").read_text(encoding="utf-8")
 media = (root / "media.md").read_text(encoding="utf-8")
 ai_js = (root / "assets/js/ai-media-enhancer.js").read_text(encoding="utf-8")
 archive_js = (root / "assets/js/supabase-archive.js").read_text(encoding="utf-8")
@@ -23,7 +24,8 @@ def require(condition: bool, message: str) -> None:
     if not condition:
         raise SystemExit("AI media lab contract failed: " + message)
 
-require('id="ai-media-enhancer"' in home and 'data-ai-media-lab' in home, "AI media workspace is missing")
+require('id="ai-media-enhancer"' in home and 'data-ai-media-lab' in home, "AI media workspace is missing from its dedicated page")
+require("ai-media-lab" in landing, "AI media lab portal is missing from the landing page")
 require("ezenhancer.ai" not in home.lower(), "AI MEDIA must not redirect users to an external enhancer")
 require("ai-media-internal-engine" in home and "ВНУТРЕННИЙ AI-КОНВЕЙЕР KOMAROVA_CORE" in home, "internal AI processing notice is missing")
 require("data-ai-connect-form" not in home and "data-ai-api-url" not in home, "AI editor must not expose backend URL or login fields")
