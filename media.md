@@ -205,6 +205,5 @@ description: Закрытый семейный архив фотографий, 
   </ul>
 </section>
 <script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
-<link rel="stylesheet" href="{{ '/assets/css/tour-audio-hub.css' | relative_url }}?v=20261130-tour-audio-1">
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261126-archive-navigation-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
