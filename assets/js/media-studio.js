@@ -40,7 +40,7 @@
     enhance.disabled=true;status.textContent="Готовим улучшенную копию…";
     try{
       const width=currentImage.naturalWidth,height=currentImage.naturalHeight;
-      if(width*height>24000000)throw new Error("Слишком большое изображение для обработки в браузере. Максимум 24 мегапикселя.");
+      if(width*height>12000000)throw new Error("Для стабильной работы на телефонах и старых компьютерах выберите фото до 12 мегапикселей. Оригинал не изменён.");
       const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
       const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(currentImage,0,0);
       const frame=ctx.getImageData(0,0,width,height),data=frame.data;
