@@ -102,3 +102,56 @@ This roadmap describes the required integration contract. It does not claim that
 7. Android Assistant App Actions and desktop/web voice entry.
 
 No paid services, new production infrastructure, OAuth scopes, production schema changes or data migrations are authorized by this roadmap. Each requires explicit approval.
+
+
+## Existing Windows desktop client and synchronization decision
+
+The repository already contains a Windows Electron MVP under `desktop/` (Electron 35, x64 NSIS packaging). It currently:
+- lets the user explicitly select a source folder and a destination archive folder;
+- scans supported files in selected folders with file-count and size bounds;
+- copies originals into a local content-addressed archive and verifies the copy checksum;
+- skips symbolic links and duplicate content;
+- does **not** provide cloud sync, family membership, a full media player/editor, AI search or a Windows background sync service.
+
+Do not replace this MVP with a new framework before measuring its cold start, idle RAM, CPU and import load on the target older Windows PC. Preserve its existing local-only behaviour and add the shared service layer incrementally.
+
+### Windows integration target
+
+1. Keep the current Electron UI as the first Windows shell.
+2. Add a small main-process sync service, isolated from the renderer by the existing context-isolated preload IPC boundary.
+3. Let the user explicitly choose one or more source folders. Never watch the entire drive or automatically ingest every USB/network folder.
+4. Persist a bounded operation queue and file metadata locally. Do not mirror a live SQLite database file between PCs.
+5. Scan incrementally; skip symlinks, inaccessible folders, temporary files and unchanged file metadata. Verify file identity server-side after upload.
+6. Transfer large files in resumable chunks with operation IDs and idempotency keys. Do not load complete media files into renderer memory.
+7. Display separate LOCAL and ONLINE states, per-file progress, pause/resume, retry and conflicts. A failed cloud connection must not block local browsing or playback.
+8. Open local video using the built-in HTML5 player where the codec is supported; if a format is unsupported, request a server-created compatible derivative only when the server worker is available. Do not transcode on the old PC as a fallback.
+9. Keep Windows and web clients on the same versioned API contract and material identifiers.
+
+### Android integration target
+
+- Create a native Kotlin app using CameraX for capture and Android Storage Access Framework for user-selected media.
+- Reuse the same authentication, archive metadata, operation IDs and resumable upload contract as Windows.
+- Use WorkManager for bounded background transfer, with explicit pause on thermal/battery/network constraints.
+- Do not use the browser capture input as a substitute for the native camera app.
+
+### AI service integration target
+
+- The current backend contains photo/video restoration primitives and a synchronous enhancement endpoint. This is not yet a durable asynchronous queue and is not exposed as a complete web AI workflow.
+- Move long-running restore/export/indexing to durable jobs with progress, cancel, retry and bounded worker concurrency.
+- Photo semantic indexing: server-side image embeddings and captions; video indexing: sampled scenes, timestamps and optional speech transcripts.
+- Search must apply family ACLs before returning results. Do not expose vectors, captions or previews belonging to another family.
+- Use a separate server GPU/worker pool. If it is unavailable, retain the job in a queued state. Never run AI or transcoding on Android or an older Windows PC.
+- No third-party paid AI provider or production GPU host may be enabled without explicit owner approval.
+
+### Cross-client acceptance
+
+A single synthetic test family must be able to:
+- import a photo and a long video from a selected Windows folder;
+- view the video with browser/desktop range playback and seek without loading the entire file;
+- capture a photo/video on Android and see it in the same authorized family catalogue after sync;
+- pause the Windows client, disconnect the network, restart it, reconnect and resume without duplicates;
+- run an AI derivative job on the server and receive a separate derivative MATERIAL-ID;
+- search for a scene description and receive only authorized family results;
+- revoke one test user's membership and verify that access stops on the next authorized request.
+
+Until these tests pass, Windows desktop sync, Android native capture, shared family access and AI search must remain labelled as not yet verified.
