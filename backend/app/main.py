@@ -130,6 +130,8 @@ def create_app(
         ).split(",")
         if origin.strip()
     ]
+    if "*" in cors_origins:
+        raise RuntimeError("CORE_CORS_ORIGINS must list exact origins when credentialed CORS is enabled")
     app.add_middleware(
         CORSMiddleware,
         allow_origins=cors_origins,
