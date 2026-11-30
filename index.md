@@ -15,7 +15,7 @@ description: Интерактивное пространство для иссл
     <a class="kc-entry-card kc-entry-card-wide" href="{{ '/world-3d/' | relative_url }}"><span>01</span><strong>Санкт-Петербург · 3D</strong><i aria-hidden="true">↗</i></a>
     <a class="kc-entry-card" href="{{ '/media/' | relative_url }}"><span>02</span><strong>Медиатека</strong><i aria-hidden="true">↗</i></a>
     <a class="kc-entry-card" href="{{ '/ai-media-lab/' | relative_url }}"><span>09</span><strong>AI Media Lab</strong><i aria-hidden="true">↗</i></a>
-    <a class="kc-entry-card" href="{{ '/family-board/' | relative_url }}"><span>03</span><strong>Карта</strong><i aria-hidden="true">↗</i></a>
+    <a class="kc-entry-card" href="{{ '/family-board/#fb-map-panel' | relative_url }}"><span>03</span><strong>Карта</strong><i aria-hidden="true">↗</i></a>
     <a class="kc-entry-card" href="{{ '/events/' | relative_url }}"><span>04</span><strong>События</strong><i aria-hidden="true">↗</i></a>
     <a class="kc-entry-card" href="{{ '/generations/' | relative_url }}"><span>05</span><strong>Поколения</strong><i aria-hidden="true">↗</i></a>
     <a class="kc-entry-card" href="{{ '/cloud-network/' | relative_url }}"><span>06</span><strong>Хранилища</strong><i aria-hidden="true">↗</i></a>
