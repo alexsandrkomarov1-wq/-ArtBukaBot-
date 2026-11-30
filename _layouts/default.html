@@ -17,6 +17,9 @@
 {% feed_meta %}
 <link rel="stylesheet" href="{{ '/assets/css/assistant-menu.css' | relative_url }}?v=20261127-menu-1">
 <link rel="stylesheet" href="{{ '/assets/css/roaming-assistant.css' | relative_url }}?v=20261130-roaming-animal-2">
+{% if page.url == '/install/' %}
+<link rel="stylesheet" href="{{ '/assets/css/pwa-install.css' | relative_url }}">
+{% endif %}
 </head>
 <body>
 <header class="site-header">
@@ -39,9 +42,6 @@
 <button class="kc-atmosphere-toggle" type="button" data-atmosphere-toggle aria-pressed="false">Атмосфера</button>
 </div>
 </header>
-{% if page.url == '/install/' %}
-<link rel="stylesheet" href="{{ '/assets/css/pwa-install.css' | relative_url }}">
-{% endif %}
 <main class="wrapper page-content">{{ content }}</main>
 <div class="kc-menu-root">
   <button class="kc-menu-toggle" type="button" data-kc-menu-toggle aria-expanded="false" aria-controls="kc-assistant-menu"><span class="kc-menu-glyph" aria-hidden="true">☰</span><span>МЕНЮ</span></button>
