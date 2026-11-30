@@ -55,6 +55,8 @@ KOMAROVA_CORE создаётся для долговременного сохр�
 
 - [Краткое описание проекта и технические задачи](docs/project-brief-and-support-case.md)
 - [Переносимая архитектура, офлайн-режим и дорожная карта сообщества](docs/portable-platform-and-community-roadmap.md)
+- [Кроссплатформенная архитектура реальных приложений Windows / Android / Linux](docs/cross-platform-client-architecture.md)
+- [Машиночитаемый манифест клиентских платформ](CORE/registries/platform_client_manifest.json)
 - [Главный паспорт серверной архитектуры и подключения](docs/server-architecture.md)
 - [Правила участия](CONTRIBUTING.md)
 - [Backend setup and API](backend/README.md)
