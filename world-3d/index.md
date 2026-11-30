@@ -29,7 +29,7 @@ description: Интерактивная облегчённая 3D-карта С�
 <p class="eyebrow">KOMAROVA_CORE · ЖИВАЯ 3D-КАРТА</p>
 <h1>Санкт-Петербург · город на Неве</h1>
 <p><a href="{{ '/world-3d/panoramas/' | relative_url }}" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#1769aa;color:#fff;font-weight:700;text-decoration:none">Открыть реальные панорамы города и музеев ↗</a></p>
-<p>Поворачивайте карту, приближайте улицы и выбирайте места. Каталог достопримечательностей загружается с серверного API KOMAROVA_CORE; при недоступности сервера используется резервный список. Это авторская 3D-схема, а не точная навигационная карта. Публичные места не означают, что семья их посещала.</p>
+<p>Поворачивайте карту, приближайте улицы и выбирайте места. Каталог загружается с API KOMAROVA_CORE только после явной настройки адреса для целевого проекта. Пока адрес не настроен, используется встроенный локальный список из десяти мест. Это авторская 3D-схема, а не точная навигационная карта. Публичные места не означают, что семья их посещала.</p>
 <div id="spb-map">
 <canvas id="spb-canvas" aria-label="Трёхмерная схема центра Санкт-Петербурга"></canvas>
 <div class="spb-top">
@@ -171,6 +171,6 @@ try{
  canvas.addEventListener('click',e=>{if(pointerMoved){pointerMoved=false;return;}const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;pointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);city.updateMatrixWorld(true);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(pickTargets,false)[0];if(hit)selectPlace(hit.object.userData.placeIndex);});
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.8,zoom+e.deltaY*.001));},{passive:false});
  canvas.addEventListener('dblclick',()=>{zoom=1;target.set(0,0,0)});
- selectPlace(0);setStatus(apiConnected?'СЕРВЕР ПОДКЛЮЧЁН · API · WebGL':'СЕРВЕР НЕДОСТУПЕН · РЕЗЕРВНЫЙ КАТАЛОГ · WebGL');
+ selectPlace(0);setStatus(apiConnected?'СЕРВЕР ПОДКЛЮЧЁН · API · WebGL':(WORLD3D_API?'API НЕДОСТУПЕН · ЛОКАЛЬНЫЙ КАТАЛОГ · WebGL':'API НЕ НАСТРОЕН · ЛОКАЛЬНЫЙ КАТАЛОГ · WebGL'));
 }catch(err){console.warn('3D city map fallback:',err);canvas.style.display='none';const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;background:linear-gradient(160deg,#a8c4ce 0 42%,#6399aa 42% 52%,#d1c9b8 52%);display:grid;place-items:center;color:#172c3b;text-align:center;padding:24px';f.innerHTML='<div><strong style="font-size:1.5rem">Санкт-Петербург</strong><p>WebGL недоступен в этом браузере.<br>Список достопримечательностей ниже остаётся доступен.</p></div>';document.getElementById('spb-map').prepend(f);setStatus('Режим совместимости · без 3D')}
 </script>
