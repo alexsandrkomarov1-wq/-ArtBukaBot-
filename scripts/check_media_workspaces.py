@@ -21,7 +21,7 @@ assert 'id="media-vault-save"' in media_page and 'id="media-vault-list"' in medi
 assert "media-vault.js" in media_page and "media-library.js" in media_page
 assert media_page.index("media-vault.js") < media_page.index("media-library.js"), "Vault must capture FileList before the session viewer clears the input"
 assert "indexedDB.open" in vault_js and "createObjectStore" in vault_js
-assert "локальные копии" in vault_js
+assert "Сохранено локальных копий" in vault_js
 assert "SUPABASE НЕ ПРОВЕРЕН" in cloud_page
 assert registry["project_cloud_verification"]["uploads_allowed"] is False
 assert registry["project_cloud_verification"]["bucket_and_table_verified"] is False
