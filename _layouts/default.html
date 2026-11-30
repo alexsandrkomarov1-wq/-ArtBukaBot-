@@ -7,18 +7,28 @@
 {% seo %}
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
 <script src="{{ '/assets/js/device-profile.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/site-menu.js' | relative_url }}" defer></script>
 {% feed_meta %}
 </head>
 <body>
 <header class="site-header">
   <div class="wrapper header-inner">
     <a class="brand" href="{{ '/' | relative_url }}">НАША <span>СЕМЬЯ</span></a>
-    <nav class="site-nav" aria-label="Главная навигация">
-      <a href="{{ '/' | relative_url }}">ГЛАВНАЯ</a>
-      <a href="{{ '/map/' | relative_url }}">КАРТА МИРА</a>
-    </nav>
+    <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-drawer" aria-label="Открыть меню">
+      <span></span><span></span><span></span>
+    </button>
   </div>
 </header>
+<div class="menu-scrim" data-menu-close hidden></div>
+<aside class="site-drawer" id="site-drawer" aria-label="Боковое меню" aria-hidden="true" inert>
+  <div class="drawer-heading"><span>РАЗДЕЛЫ</span><button class="drawer-close" type="button" aria-label="Закрыть меню">×</button></div>
+  <nav class="drawer-nav" aria-label="Разделы сайта">
+    <a href="{{ '/' | relative_url }}"><span>01</span> Главная</a>
+    <a href="{{ '/map/' | relative_url }}"><span>02</span> Карта искусства</a>
+    <a href="{{ '/' | relative_url }}#media-studio"><span>03</span> Медиастудия</a>
+  </nav>
+  <p class="drawer-footnote">Только действующие разделы. Новые появятся после готовности.</p>
+</aside>
 <main class="wrapper page-content">{{ content }}</main>
 <footer class="site-footer"><div class="wrapper footer-inner">Семейная история</div></footer>
 </body>
