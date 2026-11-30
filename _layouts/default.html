@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="{{ site.lang | default: 'ru' }}" data-baseurl="{{ site.baseurl }}">
+<html lang="{{ page.lang | default: site.lang | default: 'ru' }}" data-baseurl="{{ site.baseurl }}">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -35,6 +35,7 @@
 <a href="{{ '/status/' | relative_url }}">Состояние проекта</a>
 <a href="{{ '/ai-control/' | relative_url }}">Центр управления ИИ</a>
 <a href="{{ '/install/' | relative_url }}">Установить приложение</a>
+<a href="{{ '/zh-cn/' | relative_url }}" lang="zh-CN">中文</a>
 <a class="nav-account" href="{{ '/account/' | relative_url }}">Личный кабинет <span aria-hidden="true">↗</span></a>
 </nav>
 <button class="kc-atmosphere-toggle" type="button" data-atmosphere-toggle aria-pressed="false">Атмосфера</button>
