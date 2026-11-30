@@ -23,6 +23,18 @@
 <header class="site-header">
 <div class="wrapper header-inner">
 <a class="brand" href="{{ '/' | relative_url }}" aria-label="На главную">KOMAROVA<span>_CORE</span></a>
+{% if page.lang == 'zh-CN' %}
+<nav aria-label="主导航">
+<a href="{{ '/zh-cn/' | relative_url }}">首页</a>
+<a href="{{ '/media/' | relative_url }}">照片与视频</a>
+<a href="{{ '/generations/' | relative_url }}">家族世代</a>
+<a href="{{ '/family-board/' | relative_url }}">家庭地图</a>
+<a href="{{ '/events/' | relative_url }}">家庭事件</a>
+<a href="{{ '/about/' | relative_url }}">关于项目</a>
+<a href="{{ '/install/' | relative_url }}">安装应用</a>
+<a href="{{ '/' | relative_url }}" lang="ru">Русский</a>
+</nav>
+{% else %}
 <nav aria-label="Основная навигация">
 <a href="{{ '/' | relative_url }}">Главная</a>
 <a href="{{ '/world-3d/' | relative_url }}?v=3ef1ee1e">Санкт-Петербург · 3D-карта</a>
@@ -38,6 +50,7 @@
 <a href="{{ '/zh-cn/' | relative_url }}" lang="zh-CN">中文</a>
 <a class="nav-account" href="{{ '/account/' | relative_url }}">Личный кабинет <span aria-hidden="true">↗</span></a>
 </nav>
+{% endif %}
 <button class="kc-atmosphere-toggle" type="button" data-atmosphere-toggle aria-pressed="false">Атмосфера</button>
 </div>
 </header>
