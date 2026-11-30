@@ -56,13 +56,14 @@
     ctx.drawImage(image,-sw/2,-sh/2,sw,sh);
     const originalName=$("media-current-name")?.textContent||"photo";
     const safeBase=originalName.replace(/\.[^.]+$/,"").replace(/[\\/:*?"<>|]/g,"_");
-    const type=image.currentSrc.startsWith("blob:")?"image/jpeg":"image/jpeg";
+    const requestedType=image.currentSrc.toLowerCase().includes(".png")?"image/png":"image/webp";
     canvas.toBlob(blob=>{
       if(!blob){alert("Не удалось сохранить копию. Оригинал не изменён.");return;}
+      const extension=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg";
       const url=URL.createObjectURL(blob),link=document.createElement("a");
-      link.href=url;link.download=safeBase+"-edited.jpg";document.body.append(link);link.click();link.remove();
+      link.href=url;link.download=safeBase+"-edited."+extension;document.body.append(link);link.click();link.remove();
       setTimeout(()=>URL.revokeObjectURL(url),30000);
-    },type,0.9);
+    },requestedType,0.9);
   });
   const updateRangeLabel=()=>{
     const duration=Number.isFinite(video.duration)?video.duration:0;
