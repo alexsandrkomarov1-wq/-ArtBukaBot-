@@ -19,12 +19,12 @@ function Sync-CityExplorerDocument {
   $relative='world-3d\index.md'
   $target=Join-Path $script:Root $relative
   $targetDir=Split-Path -Parent $target
-  if(Test-Path -LiteralPath $target -PathType Container){throw 'Путь локального документа занят папкой, обновление отменено.'}
-  if(-not(Test-Path -LiteralPath $targetDir -PathType Container)){
-    New-Item -ItemType Directory -Path $targetDir -Force|Out-Null
-  }
   $temp=$target+'.download.tmp'
   try{
+    if(Test-Path -LiteralPath $target -PathType Container){throw 'Путь локального документа занят папкой, обновление отменено.'}
+    if(-not(Test-Path -LiteralPath $targetDir -PathType Container)){
+      New-Item -ItemType Directory -Path $targetDir -Force|Out-Null
+    }
     $uri='https://raw.githubusercontent.com/alexsandrkomarov1-wq/-ArtBukaBot-/core-backend-foundation/world-3d/index.md'
     Invoke-WebRequest -Uri $uri -OutFile $temp -TimeoutSec 12 -ErrorAction Stop
     $download=Get-Item -LiteralPath $temp -ErrorAction Stop
