@@ -4,6 +4,7 @@
 > **Supabase Project Ref (указан владельцем):** `rwxpuskxjwkzvgymfvdf`  
 > **Рабочая ветка:** `core-backend-foundation`  
 > **Главный технический паспорт сервера:** [docs/server-architecture.md](server-architecture.md)
+> **Архитектура реальных клиентов Windows / Android / Linux:** [docs/cross-platform-client-architecture.md](cross-platform-client-architecture.md)
 > **Состав команды и роли Supabase:** [docs/supabase-organization-access.md](supabase-organization-access.md)
 
 **Статус:** утверждённое направление; реализация выполняется поэтапно и подтверждается тестами.  
