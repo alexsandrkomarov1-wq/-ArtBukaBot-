@@ -290,7 +290,8 @@
       const point=results[0];
       fallbackCenter={lat:Number(point.lat),lon:Number(point.lon)};
       if(map)map.setView([fallbackCenter.lat,fallbackCenter.lon],13);
-      else renderMapFallback("Центр поиска: " + point.display_name + ". Нажмите «Найти места рядом», чтобы загрузить точки из OpenStreetMap.");
+      if(map3d)map3d.jumpTo({center:[fallbackCenter.lon,fallbackCenter.lat],zoom:13});
+      else if(!map) renderMapFallback("Центр поиска: " + point.display_name + ". Нажмите «Найти места рядом», чтобы загрузить точки из OpenStreetMap.");
       setMapStatus("Центр карты: "+point.display_name+". Нажмите ↻, чтобы найти достопримечательности в выбранном радиусе.");
     }catch(error){setMapStatus(error.message||"Не удалось найти город.");}
   };
@@ -315,7 +316,8 @@
       selectedPlace=null;
       renderMarkers();
       if(map)map.fitBounds(L.latLngBounds(unique.map(p=>[p.lat,p.lon])).pad(.15));
-      else {
+      if(map3d)map3d.fitBounds(unique.map(p=>[p.lon,p.lat]),{padding:40,maxZoom:15});
+      if(!map) {
         const first=unique[0];
         fallbackCenter={lat:first.lat,lon:first.lon};
         renderMapFallback("Загружено мест: " + unique.length + ". Выберите место в списке справа, чтобы открыть карточку и поставить личную отметку.");
