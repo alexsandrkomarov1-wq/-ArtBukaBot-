@@ -83,4 +83,5 @@ description: Семейные истории, фотографии и важны
   <div class="studio-ai-note"><strong>ИИ-помощник</strong><span>Следующий этап: интеллектуальное восстановление старых снимков, повышение детализации, коррекция света и улучшение видео. Для этого потребуется защищённая серверная обработка.</span></div>
 </section>
 <p class="quiet-note">Только семейные материалы, которыми можно делиться.</p>
+<script src="{{ '/assets/js/landscape-music.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/media-studio.js' | relative_url }}" defer></script>
