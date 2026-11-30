@@ -22,6 +22,16 @@ description: Интерактивная облегчённая 3D-карта С�
 .spb-places button[aria-pressed=true]{outline:2px solid #b99b62;background:rgba(185,155,98,.13)!important}
 .spb-places b{display:block}.spb-places small{display:block;opacity:.72;margin-top:4px}
 .spb-note{font-size:.86rem;opacity:.8}
+#spb-view-switch{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
+#spb-panorama-view{position:absolute;inset:0;z-index:2;background:#101f2d;color:#f6f1e7;display:none}
+#spb-panorama-view iframe{display:block;width:100%;height:100%;border:0;background:#101f2d}
+#spb-panorama-message{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:24px;background:radial-gradient(ellipse at center,#29475a,#101f2d 72%)}
+#spb-panorama-message p{max-width:560px;line-height:1.55;margin:0}
+#spb-panorama-message a{display:inline-block;padding:10px 16px;border-radius:999px;background:#806a43;color:#fff;text-decoration:none}
+#spb-map.spb-panorama-active #spb-canvas,#spb-map.spb-panorama-active .spb-info,#spb-map.spb-panorama-active #spb-status{display:none}
+#spb-map.spb-panorama-active #spb-panorama-view{display:block}
+#spb-map.spb-panorama-active .spb-top{z-index:5}
+#spb-map.spb-panorama-active .spb-brand{display:none}
 @media(max-width:650px){#spb-map{height:68vh;min-height:460px}.spb-top{display:block}.spb-tools{margin-top:8px}.spb-brand{display:inline-block}.spb-info{bottom:52px}.spb-status{bottom:10px}}
 
 #spb-media{margin:18px 0 24px;padding:18px;border:1px solid var(--border-color,#9aa);border-radius:18px;background:var(--card-bg,rgba(120,130,140,.07))}
@@ -51,9 +61,20 @@ description: Интерактивная облегчённая 3D-карта С�
 <p>Поворачивайте карту, приближайте улицы и выбирайте места. Каталог загружается с API KOMAROVA_CORE только после явной настройки адреса для целевого проекта. Пока адрес не настроен, используется встроенный локальный список из десяти мест. Это авторская 3D-схема, а не точная навигационная карта. Публичные места не означают, что семья их посещала.</p>
 <div id="spb-map">
 <canvas id="spb-canvas" aria-label="Трёхмерная схема центра Санкт-Петербурга"></canvas>
+<div id="spb-panorama-view" aria-label="Просмотр панорамы 360 градусов">
+ <div id="spb-panorama-message">
+  <strong id="spb-panorama-heading">Панорама 360°</strong>
+  <p id="spb-panorama-text">Для показа панорамы внутри CITY EXPLORER нужен официальный embed-код 360Cities. Обычная ссылка на страницу не является кодом встроенного просмотрщика.</p>
+  <a id="spb-panorama-open" href="https://www.360cities.net/en/image/palace_square" target="_blank" rel="noopener noreferrer">Открыть панораму на 360Cities ↗</a>
+ </div>
+</div>
 <div class="spb-top">
  <div class="spb-brand"><b>KOMAROVA_CORE / CITY EXPLORER</b><strong>Санкт-Петербург</strong></div>
  <div class="spb-tools">
+  <div id="spb-view-switch" aria-label="Режим просмотра">
+   <button id="spb-view-map" type="button" aria-pressed="true">3D-карта</button>
+   <button id="spb-view-panorama" type="button" aria-pressed="false">Панорама 360°</button>
+  </div>
   <button id="spb-home" type="button">Общий вид</button>
   <button id="spb-rotate" type="button" aria-pressed="true">Вращение: вкл.</button>
   <button id="spb-quality" type="button">Графика: сбалансированная</button>
@@ -292,6 +313,46 @@ photoLive.addEventListener('change',()=>{
  if(photoLive.checked){clearTimeout(liveSearchTimer);liveSearchTimer=setTimeout(()=>searchPhotos(selected,true),150);}
 });
 
+let panoramaEmbedFrame=null;
+function setViewMode(mode){
+ const map=document.getElementById('spb-map'),isPanorama=mode==='panorama';
+ map.classList.toggle('spb-panorama-active',isPanorama);
+ document.getElementById('spb-view-map').setAttribute('aria-pressed',String(!isPanorama));
+ document.getElementById('spb-view-panorama').setAttribute('aria-pressed',String(isPanorama));
+ if(!isPanorama)return;
+ const source=mediaSources[selected],heading=document.getElementById('spb-panorama-heading'),message=document.getElementById('spb-panorama-text'),open=document.getElementById('spb-panorama-open'),view=document.getElementById('spb-panorama-view');
+ if(source?.kind==='360'){
+  heading.textContent=source.title;
+  open.href=source.url;open.textContent='Открыть панораму на 360Cities ↗';
+  if(source.embedUrl){
+   if(!panoramaEmbedFrame||panoramaEmbedFrame.dataset.src!==source.embedUrl){
+    view.replaceChildren();panoramaEmbedFrame=document.createElement('iframe');
+    panoramaEmbedFrame.title=source.title;panoramaEmbedFrame.src=source.embedUrl;
+    panoramaEmbedFrame.allow='fullscreen; gyroscope; accelerometer';panoramaEmbedFrame.allowFullscreen=true;
+    panoramaEmbedFrame.referrerPolicy='strict-origin-when-cross-origin';panoramaEmbedFrame.dataset.src=source.embedUrl;
+    view.append(panoramaEmbedFrame);
+   }
+  }else{
+   view.replaceChildren();
+   const panel=document.createElement('div');panel.id='spb-panorama-message';
+   const title=document.createElement('strong');title.id='spb-panorama-heading';title.textContent=source.title;
+   const note=document.createElement('p');note.textContent='360Cities пока не передал разрешённый embed-код для этой панорамы. Поэтому здесь не подменяется вращаемый просмотрщик обычной веб-страницей. Добавьте официальный embed URL в поле embedUrl источника, и панорама откроется прямо в этом окне.';
+   const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Открыть панораму на 360Cities ↗';
+   panel.append(title,note,link);view.append(panel);panoramaEmbedFrame=null;
+  }
+ }else{
+  heading.textContent='Для выбранного места нет панорамы 360°';
+  message.textContent='Выберите Дворцовую площадь или другое место с подтверждённым источником панорамы.';
+  open.href='https://www.360cities.net/';open.textContent='Перейти на 360Cities ↗';
+  view.replaceChildren();const panel=document.createElement('div');panel.id='spb-panorama-message';
+  const title=document.createElement('strong');title.textContent=heading.textContent;
+  const note=document.createElement('p');note.textContent=message.textContent;
+  const link=document.createElement('a');link.href=open.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=open.textContent;
+  panel.append(title,note,link);view.append(panel);panoramaEmbedFrame=null;
+ }
+}
+document.getElementById('spb-view-map').addEventListener('click',()=>setViewMode('map'));
+document.getElementById('spb-view-panorama').addEventListener('click',()=>setViewMode('panorama'));
 function selectPlace(i){selected=(i+places.length)%places.length;const p=places[selected];document.getElementById('spb-name').textContent=p.name;document.getElementById('spb-category').textContent=p.cat;document.getElementById('spb-description').textContent=p.desc;document.querySelectorAll('[data-place]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===selected)));if(markers[selected]){const [x,z]=p.pos;target.set(x,0,z)}showMedia(selected)}
 let target=null;
 document.querySelectorAll('[data-place]').forEach(b=>b.addEventListener('click',()=>selectPlace(Number(b.dataset.place))));
