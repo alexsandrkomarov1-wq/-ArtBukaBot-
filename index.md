@@ -3,6 +3,33 @@ layout: default
 title: Главная
 description: Семейные истории, фотографии и важные события.
 ---
+<section class="landscape-stage" id="landscape-stage" aria-label="Сменяющиеся пейзажи">
+  <div class="landscape-shade"></div>
+  <div class="landscape-content">
+    <p class="eyebrow">НАСТРОЕНИЕ ДНЯ</p>
+    <h1>Место для <span>семейных историй.</span></h1>
+    <p>Пейзажи меняются сами. Воспоминания остаются.</p>
+    <div class="landscape-controls">
+      <button type="button" id="landscape-prev" aria-label="Предыдущий пейзаж">‹</button>
+      <span id="landscape-name" aria-live="polite">Горное озеро</span>
+      <button type="button" id="landscape-next" aria-label="Следующий пейзаж">›</button>
+      <label class="wallpaper-auto"><input type="checkbox" id="landscape-auto" checked> Автосмена</label>
+      <select id="landscape-interval" aria-label="Интервал смены пейзажа">
+        <option value="60000">1 мин</option><option value="300000" selected>5 мин</option><option value="900000">15 мин</option>
+      </select>
+    </div>
+  </div>
+</section>
+<section class="ambient-player" aria-label="Музыкальный плеер">
+  <div class="player-title"><span class="player-note" aria-hidden="true">♫</span><div><strong>Тихий вечер</strong><small>Оригинальная фоновая мелодия</small></div></div>
+  <div class="player-controls">
+    <button type="button" id="music-play" aria-pressed="false">▶ Слушать</button>
+    <label for="music-volume">Громкость</label><input id="music-volume" type="range" min="0" max="100" value="24">
+    <span id="music-state" role="status">Музыка выключена</span>
+  </div>
+  <p class="player-caption">Мягкая мелодия создаётся прямо в браузере. Никаких сторонних аудиосервисов и тяжёлых загрузок.</p>
+</section>
+
 <section class="hero">
   <p class="eyebrow">СЕМЕЙНЫЙ АРХИВ</p>
   <h1>Наша семья.<br><span>Наша история.</span></h1>
