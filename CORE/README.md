@@ -1,5 +1,11 @@
 # KOMAROVA_CORE — единое ядро
 
+> **Единый постоянный идентификатор проекта (UID):** `KCORE-7F3A6B2E-2026-0001`  
+> **Supabase Project Ref:** `rwxpuskxjwkzvgymfvdf`  
+> **Supabase Dashboard:** https://supabase.com/dashboard/project/rwxpuskxjwkzvgymfvdf
+
+UID является постоянным идентификатором всего проекта. Не генерировать, не менять и не подменять его Supabase Project Ref.
+
 Единая точка архитектурных контрактов для LOCAL и ONLINE. Это каталог исходного кода и публичных универсальных схем, а не место хранения семейных материалов или секретов.
 
 ## Структура
