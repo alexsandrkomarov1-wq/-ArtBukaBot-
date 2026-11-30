@@ -234,7 +234,8 @@
       });
       if (!signed.signedURL) throw new Error("Supabase не вернул временную ссылку для просмотра.");
       if (previewUrl && previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
-      previewUrl = new URL(signed.signedURL, projectUrl).href;
+      const signedPath = signed.signedURL;
+      previewUrl = signedPath.startsWith("http") ? signedPath : signedPath.startsWith("/storage/v1/") ? projectUrl + signedPath : projectUrl + "/storage/v1" + (signedPath.startsWith("/") ? signedPath : "/" + signedPath);
       $("cloud-preview").hidden = false;
       $("cloud-preview-name").textContent = item.title || item.original_filename;
       const video = item.item_type === "video";
