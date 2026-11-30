@@ -1,6 +1,7 @@
 "use strict";
-const CACHE_NAME = "ira-komarova-icons-v1";
+const CACHE_NAME = "ira-komarova-icons-v2";
 const ICONS = [
+  "/-ArtBukaBot-/assets/icons/ira-komarova-180.png",
   "/-ArtBukaBot-/assets/icons/ira-komarova-192.png",
   "/-ArtBukaBot-/assets/icons/ira-komarova-512.png",
   "/-ArtBukaBot-/assets/icons/ira-komarova.svg"
