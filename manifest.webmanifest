@@ -1,8 +1,8 @@
 {
   "id": "/-ArtBukaBot-/",
-  "name": "Артём Булаков · KOMAROVA_CORE",
-  "short_name": "Артём Булаков",
-  "description": "Семейный архив и цифровое пространство Артёма Булакова",
+  "name": "Ира Комарова · KOMAROVA_CORE",
+  "short_name": "Ира Комарова",
+  "description": "Семейное цифровое пространство Иры Комаровой",
   "lang": "ru",
   "start_url": "/-ArtBukaBot-/?source=installed-app",
   "scope": "/-ArtBukaBot-/",
@@ -10,23 +10,27 @@
   "orientation": "any",
   "background_color": "#0d1824",
   "theme_color": "#10283a",
-  "categories": ["utilities", "photo", "productivity"],
+  "categories": [
+    "utilities",
+    "photo",
+    "productivity"
+  ],
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/-ArtBukaBot-/assets/icons/artem-bulakov-192.png",
+      "src": "/-ArtBukaBot-/assets/icons/ira-komarova-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/-ArtBukaBot-/assets/icons/artem-bulakov-512.png",
+      "src": "/-ArtBukaBot-/assets/icons/ira-komarova-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/-ArtBukaBot-/assets/icons/artem-bulakov.svg",
+      "src": "/-ArtBukaBot-/assets/icons/ira-komarova.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"

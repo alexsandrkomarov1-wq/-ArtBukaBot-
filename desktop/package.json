@@ -1,7 +1,7 @@
 {
   "name": "komarova-core-desktop",
   "version": "0.1.0",
-  "description": "Настольное приложение семейного архива Артёма Булакова",
+  "description": "Настольное приложение семейного архива Иры Комаровой",
   "main": "main.cjs",
   "private": true,
   "scripts": {
@@ -37,7 +37,7 @@
           ]
         }
       ],
-      "artifactName": "Artem-Bulakov-KOMAROVA_CORE-Setup.${ext}",
+      "artifactName": "Ira-Komorova-KOMAROVA_CORE-Setup.${ext}",
       "icon": "build/icon.ico"
     },
     "nsis": {
@@ -46,10 +46,10 @@
       "allowToChangeInstallationDirectory": true,
       "createDesktopShortcut": "always",
       "createStartMenuShortcut": true,
-      "shortcutName": "Артём Булаков · KOMAROVA_CORE",
+      "shortcutName": "Ира Комарова · KOMAROVA_CORE",
       "installerIcon": "build/icon.ico",
       "uninstallerIcon": "build/icon.ico"
     }
   },
-  "productName": "Артём Булаков · KOMAROVA_CORE"
+  "productName": "Ира Комарова · KOMAROVA_CORE"
 }

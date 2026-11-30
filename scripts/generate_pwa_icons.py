@@ -19,7 +19,7 @@ def render(size: int) -> Image.Image:
     draw.ellipse((size*.255,size*.255,size*.745,size*.745),fill=(21,47,64),
         outline=(90,196,184),width=max(2,size//96))
     font = ImageFont.truetype(FONT, int(size*.25))
-    label = "АБ"
+    label = "IK"
     box = draw.textbbox((0,0),label,font=font)
     draw.text((center-(box[2]-box[0])/2,center-(box[3]-box[1])/2-box[1]-size*.01),
         label,font=font,fill=(245,224,177))
@@ -30,6 +30,6 @@ def render(size: int) -> Image.Image:
     return image
 
 for size in (192,512):
-    target=OUT / f"artem-bulakov-{size}.png"
+    target=OUT / f"ira-komarova-{size}.png"
     render(size).save(target,format="PNG",optimize=True)
     print(f"Generated {target}: {size}x{size}")
