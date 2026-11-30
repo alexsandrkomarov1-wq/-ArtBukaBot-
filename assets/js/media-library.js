@@ -249,7 +249,7 @@
       button.setAttribute("aria-pressed", String(active));
     });
     ui.status.textContent = files.length
-      ? "Выбрано файлов: " + files.length + ". Папки и файлы доступны только в этом сеансе; ничего не отправлено на сервер."
+      ? "Выбрано файлов: " + files.length + ". Папки и файлы доступны только в этом сеансе; они не загружены на сервер."
       : "Поддерживаемые фото, видео, аудио или документы не найдены.";
     ui.slideshow.disabled = !files.some((item) => item.kind === "image");
     ui.fullscreen.disabled = !files.length;
