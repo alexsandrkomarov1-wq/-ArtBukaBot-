@@ -180,7 +180,7 @@ const mediaSources={
  6:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/nl/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Общий панорамный вид Адмиралтейства и центральной акватории Невы.'}
 };
 const mediaFrame=document.getElementById('spb-media-frame'),mediaLinks=document.getElementById('spb-media-links'),photoGrid=document.getElementById('spb-photo-grid'),photoStatus=document.getElementById('spb-photo-status');
-let photoRequest=0;
+
 function addMediaLink(label,url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;mediaLinks.append(a)}
 const photoCache=new Map();
 function renderPhotos(items){
