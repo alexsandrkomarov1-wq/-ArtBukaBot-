@@ -411,8 +411,10 @@
   $("cloud-logout").addEventListener("click", logout);
   $("cloud-preview-close").addEventListener("click", () => {
     $("cloud-preview-video").pause();
+    $("cloud-preview-video").removeAttribute("src");
+    $("cloud-preview-video").load();
+    $("cloud-preview-image").removeAttribute("src");
     $("cloud-preview").hidden = true;
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = "";
   });
   document.querySelectorAll("[data-cloud-filter]").forEach(button => {
