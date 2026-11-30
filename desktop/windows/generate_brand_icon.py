@@ -24,7 +24,7 @@ def draw(size: int) -> Image.Image:
     if not font_path.exists():
         font_path = Path("C:/Windows/Fonts/seguisb.ttf")
     font = ImageFont.truetype(str(font_path), int(size*.25))
-    text = "АБ"
+    text = "ИК"
     box = d.textbbox((0, 0), text, font=font)
     d.text((c-(box[2]-box[0])/2, c-(box[3]-box[1])/2-box[1]-size*.01),
            text, font=font, fill=(245, 224, 177))
