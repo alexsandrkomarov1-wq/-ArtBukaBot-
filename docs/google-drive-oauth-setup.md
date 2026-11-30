@@ -33,7 +33,8 @@ Also configure the existing production variables: `DATABASE_URL`, `CORE_JWT_SECR
 
 ## Authorization and data handling
 
-- OAuth uses `access_type=offline` and a one-time, 10-minute state value bound to the signed-in KOMAROVA_CORE user.
+- OAuth uses `access_type=offline` and a one-time, 10-minute state value bound to the signed-in KOMAROVA_CORE user and the initiating browser session. The API stores only the state digest in a short-lived `HttpOnly`, `Secure` (for HTTPS), `SameSite=Lax` cookie and requires the same digest on callback. Missing or mismatched browser cookies are rejected before the state is consumed.
+- The frontend must call the `/connect` endpoint with `credentials: "include"` so the browser accepts the state cookie. `CORE_CORS_ORIGINS` must contain only the exact trusted frontend origins; credentialed CORS must never use wildcard origins. The Google callback is a top-level HTTPS GET so the `SameSite=Lax` cookie accompanies the redirect.
 - The initial scope is only `https://www.googleapis.com/auth/drive.metadata.readonly`.
 - The callback reads Google account identity and Drive quota, then discards the short-lived access token.
 - The long-lived refresh token is encrypted with AES-256-GCM before it is stored in Neon. The encryption key is separate from the database.
