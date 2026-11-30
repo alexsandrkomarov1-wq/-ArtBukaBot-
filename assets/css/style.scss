@@ -224,3 +224,30 @@ a, button, input, label { -webkit-tap-highlight-color: transparent; }
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
+
+
+/* Adaptive performance profiles: keep the core usable on modest hardware. */
+html[data-performance="economy"] .info-card,
+html[data-performance="economy"] .media-studio,
+html[data-performance="economy"] .map-note {
+  box-shadow: none;
+}
+html[data-performance="economy"] .studio-image,
+html[data-performance="economy"] .studio-video-card video {
+  max-height: 280px;
+}
+html[data-performance="economy"] .world-map {
+  contain: layout paint;
+}
+html[data-performance="economy"] *,
+html[data-performance="economy"] *::before,
+html[data-performance="economy"] *::after {
+  scroll-behavior: auto;
+}
+html[data-motion="reduced"] { scroll-behavior: auto; }
+@media (hover: none) {
+  .site-nav a:hover, .museum-links a:hover, .studio-upload:hover {
+    color: inherit;
+    background: initial;
+  }
+}
