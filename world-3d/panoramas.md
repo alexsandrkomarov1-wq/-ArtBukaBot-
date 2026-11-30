@@ -20,6 +20,19 @@ description: Подключённые внешние панорамы и вир�
 <h1>Санкт-Петербург: реальные панорамы и виртуальные экскурсии</h1>
 <p class="lead">Здесь открываются панорамы, опубликованные музеями и картографическими сервисами. Изображения загружаются с исходных сайтов по запросу браузера: файлы панорам не копируются в KOMAROVA_CORE и не занимают место на диске C.</p>
 
+<section class="kc-pano-resources" aria-labelledby="kc-pano-resources-title">
+<h2 id="kc-pano-resources-title">Справочники и главные внешние ресурсы</h2>
+<p class="lead">Два языковых раздела Википедии для справочной информации и три внешних ресурса для знакомства с Петербургом: музейная 3D-панорама и две городские карты.</p>
+<div class="grid">
+ <article class="item"><h3>Википедия · русский язык</h3><p>Статья о Санкт-Петербурге и связанные материалы на русском языке.</p><a href="https://ru.wikipedia.org/wiki/Санкт-Петербург" target="_blank" rel="noopener noreferrer">Открыть статью ↗</a></article>
+ <article class="item"><h3>Wikipedia · English</h3><p>Англоязычная статья о Saint Petersburg для сравнения справочной информации.</p><a href="https://en.wikipedia.org/wiki/Saint_Petersburg" target="_blank" rel="noopener noreferrer">Open article ↗</a></article>
+ <article class="item"><h3>Эрмитаж · 3D-музей</h3><p>Официальная виртуальная 3D-панорама музейных залов. Просмотр загружается с сайта Эрмитажа.</p><a href="https://pano.hermitagemuseum.org/3d/html/pwoa/main/" target="_blank" rel="noopener noreferrer">Открыть 3D-музей ↗</a></article>
+ <article class="item"><h3>Яндекс Карты · Санкт-Петербург</h3><p>Городская карта, поиск мест и маршрутов, панорамы улиц и доступные 3D-режимы.</p><a href="https://yandex.ru/maps/?ll=30.3158%2C59.9398&z=12" target="_blank" rel="noopener noreferrer">Открыть карту ↗</a></article>
+ <article class="item"><h3>2ГИС · Санкт-Петербург</h3><p>Подробная карта города, организации, пешеходные и транспортные маршруты; для поддерживаемых зданий доступны 3D-модели. Приложение позволяет заранее загрузить карту для офлайн-использования.</p><a href="https://2gis.ru/spb?m=30.3158%2C59.9398%2F12.5" target="_blank" rel="noopener noreferrer">Открыть карту 2ГИС ↗</a></article>
+</div>
+<p class="note">Внешние сайты открываются отдельно. KOMAROVA_CORE не передаёт им содержимое семейного архива. При открытии карт и панорам сам внешний сервис может получать стандартные технические данные браузера и IP-адрес.</p>
+</section>
+
 <h2>Карта города</h2>
 <div class="toolbar">
  <button type="button" data-view="map" aria-pressed="true">Карта Яндекса</button>
