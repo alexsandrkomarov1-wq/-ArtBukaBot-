@@ -73,9 +73,10 @@ const places=[
  {name:'Мариинский театр',cat:'ТЕАТР И МУЗЫКА',desc:'Знаменитая сцена оперы и балета на Театральной площади.',pos:[-5.5,8.0]},
  {name:'Аничков мост',cat:'НЕВСКИЙ ПРОСПЕКТ',desc:'Знаменитый мост через Фонтанку, известный скульптурными группами коней.',pos:[5.1,1.3]}
 ];
-const WORLD3D_API="https://bcotusztvddzbnwefnrq.supabase.co/functions/v1/world-3d-api";
+const WORLD3D_API=window.KOMAROVA_CORE_CONFIG?.world3dApi||null;
 let apiConnected=false;
 try {
+ if(!WORLD3D_API) throw new Error("KOMAROVA_CORE world-3d API endpoint is not configured for the target project");
  const controller=new AbortController();
  const timer=setTimeout(()=>controller.abort(),7000);
  let response;
