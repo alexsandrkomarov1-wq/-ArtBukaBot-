@@ -31,6 +31,9 @@ for token in (
     assert token in client or token in page, f"Missing Supabase client contract: {token}"
 
 assert "service_role" in page.lower()
+assert "Наличие таблицы archive_items и приватного бакета" in page
+assert "Приватный бакет и каталог созданы" not in page
+assert "archiveReady" in client and "Загрузка отключена" in client
 assert "localStorage" not in client and "sessionStorage" not in client
 assert "public = false" in schema
 assert "enable row level security" in schema.lower()
