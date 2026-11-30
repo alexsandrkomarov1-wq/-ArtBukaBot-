@@ -1,0 +1,21 @@
+{
+  "id": "/-ArtBukaBot-/",
+  "name": "KOMAROVA_CORE — Семейный архив",
+  "short_name": "KOMAROVA",
+  "description": "Семейные истории, фотографии и памятные события.",
+  "lang": "ru",
+  "start_url": "/-ArtBukaBot-/",
+  "scope": "/-ArtBukaBot-/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f7f6f2",
+  "theme_color": "#172b3a",
+  "icons": [
+    {
+      "src": "/-ArtBukaBot-/assets/icons/family-app.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
