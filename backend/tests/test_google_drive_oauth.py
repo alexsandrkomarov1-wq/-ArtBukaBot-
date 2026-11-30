@@ -28,7 +28,7 @@ def make_client(tmp_path, monkeypatch):
         jwt_secret="test-only-signing-secret-with-at-least-32-bytes",
         bootstrap_token="test-bootstrap-secret",
     )
-    client = TestClient(app)
+    client = TestClient(app, base_url="https://testserver")
     bootstrap = client.post(
         "/api/v1/auth/bootstrap",
         headers={"X-Core-Bootstrap-Token": "test-bootstrap-secret"},
@@ -86,6 +86,25 @@ def test_google_drive_callback_rejects_replayed_or_unknown_state(tmp_path, monke
         params={"code": "unused", "state": "invalid-state"},
     )
     assert response.status_code == 400
+
+
+
+def test_google_drive_callback_requires_the_initiating_browser_cookie(tmp_path, monkeypatch):
+    client, token = make_client(tmp_path, monkeypatch)
+    connect = client.get("/api/v1/integrations/google-drive/connect", headers=auth(token))
+    state = parse_qs(urlparse(connect.json()["authorization_url"]).query)["state"][0]
+    set_cookie = connect.headers["set-cookie"].lower()
+    assert "httponly" in set_cookie
+    assert "secure" in set_cookie
+    assert "samesite=lax" in set_cookie
+    client.cookies.clear()
+
+    callback = client.get(
+        "/api/v1/integrations/google-drive/callback",
+        params={"code": "attacker-controlled-code", "state": state},
+    )
+    assert callback.status_code == 400
+    assert callback.json()["detail"] == "OAuth state does not match the initiating browser session"
 
 
 def test_google_drive_status_is_private_and_starts_disconnected(tmp_path, monkeypatch):
