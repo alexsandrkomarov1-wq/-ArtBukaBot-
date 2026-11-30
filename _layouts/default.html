@@ -12,11 +12,13 @@
 <header class="site-header">
   <div class="wrapper header-inner">
     <a class="brand" href="{{ '/' | relative_url }}">НАША <span>СЕМЬЯ</span></a>
+    <nav class="site-nav" aria-label="Главная навигация">
+      <a href="{{ '/' | relative_url }}">ГЛАВНАЯ</a>
+      <a href="{{ '/map/' | relative_url }}">КАРТА МИРА</a>
+    </nav>
   </div>
 </header>
 <main class="wrapper page-content">{{ content }}</main>
-<footer class="site-footer">
-  <div class="wrapper footer-inner">Семейная история</div>
-</footer>
+<footer class="site-footer"><div class="wrapper footer-inner">Семейная история</div></footer>
 </body>
 </html>
