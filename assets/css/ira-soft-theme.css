@@ -112,3 +112,59 @@ button,input,select,textarea{accent-color:#a8799a}
  body:before,body:after{animation:none!important}
  .kc-entry-card,.kc-menu-drawer{transition:none!important}
 }
+
+/* Ira personal desktop: shared wallpaper beneath every workspace, with low-cost CSS scenes. */
+body{background:#f8f4fa;color:var(--ira-ink)}
+body:before{inset:0;opacity:1;animation:none;background:
+ radial-gradient(ellipse at 12% 14%,rgba(255,255,255,.62),transparent 34%),
+ radial-gradient(ellipse at 86% 22%,rgba(244,215,226,.5),transparent 36%),
+ linear-gradient(145deg,#dce9df 0%,#f3e8ed 48%,#e8e1ef 100%)}
+body:after{opacity:.16;animation:none;background-image:radial-gradient(1px 1px at 12% 18%,#927d9d 98%,transparent),radial-gradient(1px 1px at 67% 12%,#927d9d 98%,transparent),radial-gradient(1px 1px at 38% 72%,#927d9d 98%,transparent);background-size:420px 360px}
+body[data-wallpaper="sea"]:before{background:radial-gradient(ellipse at 75% 18%,rgba(255,255,255,.68),transparent 34%),linear-gradient(165deg,#c8e3e7 0%,#e7f0ed 48%,#c9dfe2 100%)}
+body[data-wallpaper="lavender"]:before{background:radial-gradient(ellipse at 18% 16%,rgba(255,255,255,.65),transparent 34%),linear-gradient(145deg,#e3d8ed 0%,#f3e5ee 48%,#d9d9ed 100%)}
+body[data-wallpaper="mountains"]:before{background:radial-gradient(ellipse at 78% 12%,rgba(255,255,255,.7),transparent 30%),linear-gradient(160deg,#d9e8e5 0%,#e9eee5 52%,#c8d8d5 100%)}
+body[data-wallpaper="city"]:before{background:radial-gradient(ellipse at 70% 16%,rgba(255,255,255,.7),transparent 30%),linear-gradient(145deg,#f0dfd4 0%,#eee5e0 48%,#d9dce8 100%)}
+.ira-desktop{position:relative;max-width:1120px;margin:0 auto;padding:clamp(34px,6vw,76px) 0 42px}
+.ira-desktop-welcome{max-width:680px;margin-bottom:26px}
+.ira-kicker{margin:0 0 10px;color:#987b9b;font-size:10px;font-weight:800;letter-spacing:.2em}
+.ira-desktop h1{margin:0;color:#594b69;font-size:clamp(44px,7vw,72px);font-weight:600;letter-spacing:-.06em;line-height:1}
+.ira-desktop-subtitle{max-width:590px;margin:15px 0 0;color:#70677c;font-size:15px;line-height:1.7}
+.ira-wallpaper-status{margin:13px 0 0;color:#927f96;font-size:12px}
+.ira-desktop-tools{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 28px}
+.ira-tool{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:42px;padding:10px 15px;border:1px solid rgba(151,126,171,.28);border-radius:999px;background:rgba(255,253,255,.72);color:#685775;text-decoration:none;font:600 12px/1.2 inherit;cursor:pointer;backdrop-filter:blur(12px)}
+.ira-tool-primary{background:rgba(255,250,254,.95);border-color:rgba(185,133,165,.48);color:#815e7b}
+.ira-tool:hover,.ira-tool:focus-visible{border-color:#b985a5;background:#fff;outline:2px solid rgba(185,133,165,.22);outline-offset:2px}
+.ira-desktop-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
+.ira-space-card{position:relative;display:flex;min-height:142px;flex-direction:column;justify-content:flex-end;gap:7px;overflow:hidden;padding:20px;border:1px solid rgba(255,255,255,.72);border-radius:22px;background:rgba(255,253,255,.65);box-shadow:0 12px 34px rgba(104,83,125,.09);color:#594d68;text-decoration:none;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);transition:transform .18s ease,border-color .18s ease,background .18s ease}
+.ira-space-card:before{position:absolute;inset:0;content:"";pointer-events:none;opacity:.72;background:radial-gradient(ellipse at 90% 8%,rgba(255,255,255,.78),transparent 45%)}
+.ira-space-card>*{position:relative}
+a.ira-space-card:hover,a.ira-space-card:focus-visible{transform:translateY(-3px);border-color:rgba(185,133,165,.7);background:rgba(255,255,255,.86);outline:none}
+.ira-space-symbol{display:grid;width:36px;height:36px;place-items:center;border-radius:12px;background:rgba(255,255,255,.72);color:#9a7799;font-size:21px}
+.ira-space-card strong{font-size:15px;font-weight:700}
+.ira-space-card small{color:#81758d;font-size:11px;line-height:1.45}
+.ira-space-travel{background:linear-gradient(140deg,rgba(218,234,222,.88),rgba(255,253,255,.68))}
+.ira-space-studio{background:linear-gradient(140deg,rgba(245,222,230,.9),rgba(255,253,255,.68))}
+.ira-space-family{background:linear-gradient(140deg,rgba(241,226,222,.9),rgba(255,253,255,.68))}
+.ira-space-events{background:linear-gradient(140deg,rgba(231,225,242,.9),rgba(255,253,255,.68))}
+.ira-space-cloud{background:linear-gradient(140deg,rgba(218,232,238,.9),rgba(255,253,255,.68))}
+.ira-space-helper{background:linear-gradient(140deg,rgba(231,229,242,.9),rgba(255,253,255,.68))}
+.ira-space-books{background:linear-gradient(140deg,rgba(244,231,215,.88),rgba(255,253,255,.68))}
+.ira-space-art{background:linear-gradient(140deg,rgba(235,225,239,.9),rgba(255,253,255,.68))}
+.ira-space-movement{background:linear-gradient(140deg,rgba(221,237,228,.9),rgba(255,253,255,.68))}
+.ira-space-journalism{background:linear-gradient(140deg,rgba(237,230,220,.9),rgba(255,253,255,.68))}
+.ira-space-card.is-planned{border-style:dashed;box-shadow:none;background-color:rgba(255,253,255,.42)}
+.ira-home-note{display:flex;align-items:center;justify-content:space-between;gap:22px;margin-top:24px;padding:22px 24px;border:1px solid rgba(255,255,255,.78);border-radius:22px;background:rgba(255,250,254,.65);box-shadow:0 10px 30px rgba(104,83,125,.07);backdrop-filter:blur(16px)}
+.ira-home-note h2{margin:0;color:#66536d;font-size:23px}
+.ira-home-note p:not(.ira-kicker){max-width:430px;margin:7px 0 0;color:#82768a;font-size:12px;line-height:1.55}
+.ira-letter{flex:0 0 auto;max-width:340px}
+.ira-letter summary{padding:11px 15px;border:1px solid rgba(185,133,165,.42);border-radius:999px;background:rgba(255,255,255,.78);color:#815e7b;font-size:12px;font-weight:700;cursor:pointer;list-style:none}
+.ira-letter summary::-webkit-details-marker{display:none}
+.ira-letter summary:after{content:"＋";margin-left:10px}
+.ira-letter[open] summary:after{content:"−"}
+.ira-letter-copy{margin-top:12px;padding:18px;border:1px solid rgba(185,133,165,.24);border-radius:16px;background:rgba(255,255,255,.9);color:#695d70;font-size:13px;line-height:1.7}
+.ira-letter-copy h3{margin:0 0 10px;color:#765d7b}
+.ira-letter-copy p{margin:8px 0}
+.ira-desktop-footnote{margin:18px 0 0;color:#918397;font-size:11px;line-height:1.6}
+@media(max-width:760px){.ira-desktop-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.ira-space-card{min-height:126px;padding:15px;border-radius:17px}.ira-space-card strong{font-size:13px}.ira-home-note{align-items:flex-start;flex-direction:column}.ira-letter{max-width:none;width:100%}}
+@media(max-width:420px){.ira-desktop{padding-top:30px}.ira-desktop-grid{gap:8px}.ira-space-card{min-height:118px;padding:12px}.ira-space-card small{font-size:10px}.ira-desktop-tools{gap:7px}.ira-tool{min-height:39px;padding:9px 12px;font-size:11px}}
+@media(prefers-reduced-motion:reduce){.ira-space-card{transition:none}}
