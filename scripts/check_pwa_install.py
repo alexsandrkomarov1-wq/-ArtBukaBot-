@@ -6,7 +6,7 @@ import sys
 site = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 manifest_path = site / "manifest.webmanifest"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-assert manifest.get("name") == "Ира Комарова · KOMAROVA_CORE"
+assert manifest.get("name") == "Ира Комарова · Семейный мир"
 assert manifest.get("short_name") == "Ира Комарова"
 assert manifest.get("display") == "standalone"
 assert manifest.get("scope") == "/-ArtBukaBot-/"
