@@ -23,6 +23,20 @@ description: Интерактивная облегчённая 3D-карта С�
 .spb-places b{display:block}.spb-places small{display:block;opacity:.72;margin-top:4px}
 .spb-note{font-size:.86rem;opacity:.8}
 @media(max-width:650px){#spb-map{height:68vh;min-height:460px}.spb-top{display:block}.spb-tools{margin-top:8px}.spb-brand{display:inline-block}.spb-info{bottom:52px}.spb-status{bottom:10px}}
+
+#spb-media{margin:18px 0 24px;padding:18px;border:1px solid var(--border-color,#9aa);border-radius:18px;background:var(--card-bg,rgba(120,130,140,.07))}
+#spb-media h2{margin:0 0 6px}#spb-media-intro{margin:0 0 12px;opacity:.78;font-size:.9rem}
+.spb-media-frame{position:relative;width:100%;aspect-ratio:16/9;min-height:260px;background:#172b3b;border-radius:14px;overflow:hidden}
+.spb-media-frame iframe{width:100%;height:100%;border:0;background:#172b3b}
+.spb-media-fallback{padding:18px;color:#fff}.spb-media-links{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 16px}
+.spb-media-links a,.spb-photo-card a{display:inline-block;padding:8px 12px;border-radius:10px;background:#1769aa;color:#fff;text-decoration:none;font-size:.86rem}
+#spb-photo-status{font-size:.85rem;opacity:.75;margin:10px 0}
+#spb-photo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.spb-photo-card{min-width:0;border:1px solid var(--border-color,#aaa);border-radius:12px;overflow:hidden;background:var(--card-bg,rgba(120,130,140,.08))}
+.spb-photo-card img{display:block;width:100%;height:150px;object-fit:cover;background:#d6d6d6}
+.spb-photo-card div{padding:9px;font-size:.78rem;line-height:1.4;overflow-wrap:anywhere}
+.spb-photo-card small{display:block;opacity:.75;margin:5px 0}
+.spb-media-credit{font-size:.78rem;opacity:.75;margin-top:12px}
 </style>
 
 <section id="spb-app">
@@ -56,6 +70,16 @@ description: Интерактивная облегчённая 3D-карта С�
  <button type="button" data-place="8" aria-pressed="false"><b>🎭 Мариинский театр</b><small>Театральная площадь</small></button>
  <button type="button" data-place="9" aria-pressed="false"><b>🌉 Аничков мост</b><small>Невский проспект и кони Клодта</small></button>
 </div>
+
+<section id="spb-media" aria-live="polite" aria-label="Реальные панорамы и фотографии выбранного места">
+ <h2 id="spb-media-title">Реальная панорама и фотографии</h2>
+ <p id="spb-media-intro">Выберите достопримечательность на карте или в списке. Здесь появятся материалы внешних источников, отдельно от авторской 3D-схемы.</p>
+ <div class="spb-media-frame" id="spb-media-frame"><div class="spb-media-fallback">Загрузка панорамы…</div></div>
+ <div class="spb-media-links" id="spb-media-links"></div>
+ <h3>Фотографии места</h3><p id="spb-photo-status" role="status">Подготовка поиска фотографий…</p>
+ <div id="spb-photo-grid"></div>
+ <p class="spb-media-credit">Изображения загружаются с внешних сайтов. Авторство и лицензия показываются по данным источника. Файлы не копируются в KOMAROVA_CORE и не добавляются в семейный архив.</p>
+</section>
 <p class="spb-note">Управление: перетаскивание мышью или пальцем — поворот; колесо или жест масштабирования — приближение. Кнопка «Общий вид» возвращает карту к центру. Вращение можно остановить. Для слабых видеокарт предусмотрен облегчённый режим.</p>
 </section>
 
@@ -147,7 +171,42 @@ function makeCity(){
 }
 const goldMatPlaceholder=0xd0b06a;
 let goldMat;
-function selectPlace(i){selected=(i+places.length)%places.length;const p=places[selected];document.getElementById('spb-name').textContent=p.name;document.getElementById('spb-category').textContent=p.cat;document.getElementById('spb-description').textContent=p.desc;document.querySelectorAll('[data-place]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===selected)));if(markers[selected]){const [x,z]=p.pos;target.set(x,0,z)}}
+
+const mediaSources={
+ 0:{kind:'360',title:'Дворцовая площадь · сферическая панорама',url:'https://www.360cities.net/en/image/palace_square',credit:'Сергей Журов · 360Cities',note:'Сферическая панорама Дворцовой площади и Зимнего дворца.'},
+ 1:{kind:'site',title:'Государственный Эрмитаж · виртуальные панорамы',url:'https://www.hermitagemuseum.org/panorama?l=&lng=en',credit:'Государственный Эрмитаж',note:'Официальные виртуальные туры по залам и зданиям музея.'},
+ 4:{kind:'site',title:'Петропавловская крепость · 3D-панорамы',url:'https://spbmuseum.ru/themuseum/museum_complex/peterpaul_fortress/panorams/',credit:'Государственный музей истории Санкт-Петербурга',note:'Официальный музейный раздел панорам крепости.'},
+ 5:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/nl/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Сферический обзор с высоты Петропавловской крепости: Нева, Адмиралтейство, Исаакиевский собор и мосты.'},
+ 6:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/nl/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Общий панорамный вид Адмиралтейства и центральной акватории Невы.'}
+};
+const mediaFrame=document.getElementById('spb-media-frame'),mediaLinks=document.getElementById('spb-media-links'),photoGrid=document.getElementById('spb-photo-grid'),photoStatus=document.getElementById('spb-photo-status');
+let photoRequest=0;
+function addMediaLink(label,url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;mediaLinks.append(a)}
+function showMedia(i){
+ const p=places[i]||places[0],source=mediaSources[i];
+ document.getElementById('spb-media-title').textContent='Реальная панорама / фото · '+p.name;
+ mediaLinks.replaceChildren();mediaFrame.replaceChildren();
+ if(source){
+  document.getElementById('spb-media-intro').textContent=source.note+' Источник: '+source.credit+'.';
+  const frame=document.createElement('iframe');frame.title=source.title;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; gyroscope; accelerometer';frame.allowFullscreen=true;frame.src=source.url;
+  const fallback=document.createElement('div');fallback.className='spb-media-fallback';fallback.textContent='Если источник запрещает встраивание, откройте панораму отдельно по кнопке ниже.';
+  mediaFrame.append(frame,fallback);addMediaLink(source.kind==='360'?'Открыть панораму 360° ↗':'Открыть виртуальный тур ↗',source.url);
+ }else{
+  document.getElementById('spb-media-intro').textContent='Для этого места показываем найденные фотографии с указанием автора и лицензии. Панорама 360° будет отмечена отдельно, когда найдётся подтверждённый источник.';
+  const fallback=document.createElement('div');fallback.className='spb-media-fallback';fallback.textContent='Для выбранного места пока нет проверенной встроенной панорамы. Ниже загружаются фотографии.';mediaFrame.append(fallback);
+ }
+ const request=++photoRequest;photoGrid.replaceChildren();photoStatus.textContent='Ищем фотографии: '+p.name+'…';
+ const search=encodeURIComponent('"'+p.name+'" Saint Petersburg');
+ const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+search+'&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*';
+ fetch(api,{headers:{Accept:'application/json'}}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(data=>{
+  if(request!==photoRequest)return;const pages=Object.values(data.query?.pages||{});let count=0;
+  for(const page of pages){const info=page.imageinfo?.[0];if(!info)continue;const meta=info.extmetadata||{},card=document.createElement('article');card.className='spb-photo-card';const img=document.createElement('img');img.loading='lazy';img.src=info.thumburl||info.url;img.alt=page.title.replace(/^File:/,'');const body=document.createElement('div');const title=document.createElement('strong');title.textContent=page.title.replace(/^File:/,'');const author=document.createElement('small');author.textContent='Автор: '+(meta.Artist?.value?.replace(/<[^>]*>/g,'')||'не указан в метаданных');const license=document.createElement('small');license.textContent='Лицензия: '+(meta.LicenseShortName?.value||meta.UsageTerms?.value||'проверьте страницу файла');const link=document.createElement('a');link.href=info.descriptionurl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Источник и условия ↗';body.append(title,author,license,link);card.append(img,body);photoGrid.append(card);count++;
+  }
+  photoStatus.textContent=count?'Найдено фотографий: '+count+'. Откройте источник, чтобы проверить лицензию и условия использования.': 'В Wikimedia Commons не найдено подходящих фотографий. Используйте ссылку на внешний источник.';
+  if(!count)addMediaLink('Открыть поиск фотографий ↗','https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+search);
+ }).catch(error=>{if(request!==photoRequest)return;photoStatus.textContent='Не удалось загрузить фотографии автоматически: '+error.message+'. Откройте поиск во внешнем источнике.';addMediaLink('Искать фотографии ↗','https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+search)});
+}
+function selectPlace(i){selected=(i+places.length)%places.length;const p=places[selected];document.getElementById('spb-name').textContent=p.name;document.getElementById('spb-category').textContent=p.cat;document.getElementById('spb-description').textContent=p.desc;document.querySelectorAll('[data-place]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===selected)));if(markers[selected]){const [x,z]=p.pos;target.set(x,0,z)}showMedia(selected)}
 let target=null;
 document.querySelectorAll('[data-place]').forEach(b=>b.addEventListener('click',()=>selectPlace(Number(b.dataset.place))));
 document.getElementById('spb-home').addEventListener('click',()=>{zoom=1;target.set(0,0,0);camera.position.set(20,22,27);camera.lookAt(0,0,0)});
