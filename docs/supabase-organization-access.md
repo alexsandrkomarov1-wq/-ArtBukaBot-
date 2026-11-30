@@ -9,10 +9,10 @@
 
 The Supabase Dashboard team page was supplied by the project owner on 2026-11-30 and shows exactly two members:
 
-| Email | Organization role | Dashboard label |
-|---|---|---|
-| `alexsandr.komaov@gmail.com` | Owner | «Ты» |
-| `alexsandr.komarov1@gmail.com` | Developer | — |
+| Email | Organization role | Dashboard label | Action shown |
+|---|---|---|---|
+| `alexsandr.komaov@gmail.com` | Owner | «Ты» | «Покинуть команду» |
+| `alexsandr.komarov1@gmail.com` | Developer | — | `Manage access` |
 
 The email spellings above are intentional and must not be normalized or silently corrected. In particular, `komaov` is not `komarov`.
 
@@ -22,6 +22,8 @@ The email spellings above are intentional and must not be normalized or silently
 - `alexsandr.komarov1@gmail.com` is an organization Developer member.
 - The Developer role is not equivalent to organization ownership. Effective permissions remain subject to Supabase role and project-level access controls.
 - The dashboard shows two organization members. This does not by itself prove that both users have identical permissions on every project.
+
+The owner-provided team view labels the page «Команда», shows the «Пригласить участников» action, the MFA column, and a total of two members. The row action labels above are recorded as displayed UI text only; they are not treated as a complete permission specification.
 
 ## MFA status
 
