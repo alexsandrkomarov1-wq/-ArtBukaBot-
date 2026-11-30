@@ -30,6 +30,12 @@ description: Личное пространство Иры для путешес�
     <a class="ira-space-card ira-space-events" href="{{ '/events/' | relative_url }}">
       <span class="ira-space-symbol" aria-hidden="true">✧</span><strong>Мой календарь</strong><small>События и важные даты</small>
     </a>
+    <a class="ira-space-card ira-space-generations" href="{{ '/generations/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">⌂</span><strong>Поколения</strong><small>Семейная история и родословная</small>
+    </a>
+    <a class="ira-space-card ira-space-account" href="{{ '/account/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">◎</span><strong>Личный кабинет</strong><small>Профиль и настройки доступа</small>
+    </a>
     <a class="ira-space-card ira-space-cloud" href="{{ '/cloud-network/' | relative_url }}">
       <span class="ira-space-symbol" aria-hidden="true">☁</span><strong>Облачное пространство</strong><small>Хранение и копии материалов</small>
     </a>
