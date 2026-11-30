@@ -111,7 +111,8 @@ The repository already contains a Windows Electron MVP under `desktop/` (Electro
 - scans supported files in selected folders with file-count and size bounds;
 - copies originals into a local content-addressed archive and verifies the copy checksum;
 - skips symbolic links and duplicate content;
-- does **not** provide cloud sync, family membership, a full media player/editor, AI search or a Windows background sync service.
+- provides an explicit file-row action that opens supported local media in the Windows default application (not an embedded in-app video editor/player);
+- does **not** provide cloud sync, family membership, a full in-app media player/editor, AI search or a Windows background sync service.
 
 Do not replace this MVP with a new framework before measuring its cold start, idle RAM, CPU and import load on the target older Windows PC. Preserve its existing local-only behaviour and add the shared service layer incrementally.
 
