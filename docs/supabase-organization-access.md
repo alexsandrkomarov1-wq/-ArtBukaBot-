@@ -40,3 +40,14 @@ The supplied dashboard text includes an MFA column heading but does not include 
 - Evidence: owner-provided text copied from the Supabase Dashboard page «Команда» on 2026-11-30.
 - The connected Supabase API integration did not expose an organization-member/MFA listing endpoint during this check. Membership and role values above are recorded from the supplied dashboard evidence, not independently re-fetched through the API.
 - The organization contains multiple Supabase projects. Membership in the organization must not be confused with confirmation that the separate UID-named project `rwxpuskxjwkzvgymfvdf` is accessible to every member.
+
+
+## Separate UID-named Supabase project and GitHub integration
+
+The project owner identifies `rwxpuskxjwkzvgymfvdf` as the separate Supabase project whose display name was set to the canonical UID `KCORE-7F3A6B2E-2026-0001`.
+
+- Project dashboard: https://supabase.com/dashboard/project/rwxpuskxjwkzvgymfvdf
+- Its organization association is **not independently verified** by the currently connected Supabase API; a project read returned a permission error. Do not infer its organization from this membership record.
+- Do not confuse this project ref with the organization ID `xbiccfghplgmzmrlrljk`, or with the other projects previously visible through the connector.
+- The owner supplied a GitHub authorization callback for this project's GitHub integration on 2026-11-30. The callback's `code` and `state` values are intentionally excluded from repository documentation.
+- OAuth callback receipt is not proof that the repository connection was enabled. See [Supabase GitHub integration record](supabase-github-integration.md) for the safe verification checklist.
