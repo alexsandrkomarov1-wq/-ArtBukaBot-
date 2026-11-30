@@ -178,7 +178,7 @@ a.ira-space-card:hover,a.ira-space-card:focus-visible{transform:translateY(-3px)
 .media-vault-controls,.music-filters,.music-import-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:16px 0}
 .media-vault-controls label,.music-filters label,.music-import-controls label{display:grid;gap:6px;color:#6e6278;font-size:12px;font-weight:650}
 .media-vault-controls input,.music-filters input,.music-filters select,.music-import-controls input{width:100%;min-height:44px;padding:10px 12px;border:1px solid var(--ira-line);border-radius:10px;background:#fff;color:#51465f;font:inherit}
-.media-vault-controls button,.music-import-controls button,.music-player-controls button{min-height:44px;padding:10px 16px;border:1px solid #a8799a;border-radius:999px;background:#a8799a;color:#fff;font:700 12px inherit;cursor:pointer}
+.media-vault-controls button,.music-import-controls button,.music-player-controls button{min-height:44px;padding:10px 16px;border:1px solid #a8799a;border-radius:999px;background:#a8799a;color:#fff;font-family:inherit;font-size:12px;font-weight:700;cursor:pointer}
 .media-vault-controls button:disabled,.music-import-controls button:disabled{opacity:.45;cursor:not-allowed}
 .media-vault-status,.music-status,.music-privacy-note{color:#82768a;font-size:12px;line-height:1.6}
 .media-vault-actions{display:flex;flex-wrap:wrap;gap:7px}
