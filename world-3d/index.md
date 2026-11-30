@@ -187,11 +187,11 @@ const goldMatPlaceholder=0xd0b06a;
 let goldMat;
 
 const mediaSources={
- 0:{kind:'360',title:'Дворцовая площадь · сферическая панорама',url:'https://www.360cities.net/en/image/palace_square',credit:'Сергей Журов · 360Cities',note:'Сферическая панорама Дворцовой площади и Зимнего дворца.'},
+ 0:{kind:'360',title:'Дворцовая площадь · сферическая панорама',url:'https://www.360cities.net/en/image/palace-square-saint-petersburg',credit:'Сергей Журов · 360Cities',note:'Сферическая панорама Дворцовой площади и Зимнего дворца.'},
  1:{kind:'site',title:'Государственный Эрмитаж · виртуальные панорамы',url:'https://www.hermitagemuseum.org/panorama?l=&lng=en',credit:'Государственный Эрмитаж',note:'Официальные виртуальные туры по залам и зданиям музея.'},
  4:{kind:'site',title:'Петропавловская крепость · 3D-панорамы',url:'https://spbmuseum.ru/themuseum/museum_complex/peterpaul_fortress/panorams/',credit:'Государственный музей истории Санкт-Петербурга',note:'Официальный музейный раздел панорам крепости.'},
- 5:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/nl/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Сферический обзор с высоты Петропавловской крепости: Нева, Адмиралтейство, Исаакиевский собор и мосты.'},
- 6:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/nl/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Общий панорамный вид Адмиралтейства и центральной акватории Невы.'}
+ 5:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/ru/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Сферический обзор с высоты Петропавловской крепости: Нева, Адмиралтейство, Исаакиевский собор и мосты.'},
+ 6:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/ru/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Общий панорамный вид Адмиралтейства и центральной акватории Невы.'}
 };
 const mediaFrame=document.getElementById('spb-media-frame'),mediaLinks=document.getElementById('spb-media-links'),photoGrid=document.getElementById('spb-photo-grid'),photoStatus=document.getElementById('spb-photo-status');
 const photoKeywords=document.getElementById('spb-photo-keywords'),photoLocation=document.getElementById('spb-photo-location'),photoParticipant=document.getElementById('spb-photo-participant'),photoLicensed=document.getElementById('spb-photo-licensed'),photoLive=document.getElementById('spb-photo-live');
