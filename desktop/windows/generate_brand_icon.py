@@ -34,5 +34,6 @@ def draw(size: int) -> Image.Image:
     return image
 
 draw(256).save(OUT / "icon.ico", format="ICO", sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
+draw(256).save(ASSETS / "app-icon.ico", format="ICO", sizes=[(16,16),(24,24),(32,32),(48,48),(64,64),(128,128),(256,256)])
 draw(512).save(OUT / "icon.png", format="PNG", optimize=True)
-print(f"Generated branded Windows icons in {OUT}")
+print(f"Generated branded Windows icons in {OUT} and {ASSETS}")
