@@ -73,10 +73,10 @@ description: Интерактивная облегчённая 3D-карта С�
 
 <section id="spb-media" aria-live="polite" aria-label="Реальные панорамы и фотографии выбранного места">
  <h2 id="spb-media-title">Реальная панорама и фотографии</h2>
- <p id="spb-media-intro">Выберите достопримечательность на карте или в списке. Здесь появятся материалы внешних источников, отдельно от авторской 3D-схемы.</p>
- <div class="spb-media-frame" id="spb-media-frame"><div class="spb-media-fallback">Загрузка панорамы…</div></div>
+ <p id="spb-media-intro">Выберите место. Фото загружаются один раз для каждого объекта и затем берутся из кэша. Внешние панорамы открываются только по вашему нажатию.</p>
+ <div class="spb-media-frame" id="spb-media-frame"><div class="spb-media-fallback">Выберите место. Внешние сайты не запускаются автоматически.</div></div>
  <div class="spb-media-links" id="spb-media-links"></div>
- <h3>Фотографии места</h3><p id="spb-photo-status" role="status">Подготовка поиска фотографий…</p>
+ <h3>Фотографии места</h3><p id="spb-photo-status" role="status">Фотографии загружаются только по запросу выбранного объекта. Повторный выбор использует кэш.</p>
  <div id="spb-photo-grid"></div>
  <p class="spb-media-credit">Изображения загружаются с внешних сайтов. Авторство и лицензия показываются по данным источника. Файлы не копируются в KOMAROVA_CORE и не добавляются в семейный архив.</p>
 </section>
@@ -182,36 +182,70 @@ const mediaSources={
 const mediaFrame=document.getElementById('spb-media-frame'),mediaLinks=document.getElementById('spb-media-links'),photoGrid=document.getElementById('spb-photo-grid'),photoStatus=document.getElementById('spb-photo-status');
 let photoRequest=0;
 function addMediaLink(label,url){const a=document.createElement('a');a.href=url;a.target='_blank';a.rel='noopener noreferrer';a.textContent=label;mediaLinks.append(a)}
+const photoCache=new Map();
+function renderPhotos(items){
+ photoGrid.replaceChildren();let count=0;
+ for(const item of items){
+  const {title,url,thumb,description,author,license}=item;
+  const card=document.createElement('article');card.className='spb-photo-card';
+  const img=document.createElement('img');img.loading='lazy';img.src=thumb||url;img.alt=title;
+  const body=document.createElement('div'),heading=document.createElement('strong');
+  heading.textContent=title;
+  const by=document.createElement('small');by.textContent='Автор: '+(author||'не указан в метаданных');
+  const terms=document.createElement('small');terms.textContent='Лицензия: '+(license||'проверьте страницу файла');
+  const link=document.createElement('a');link.href=description;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Источник и условия ↗';
+  const zoomLink=document.createElement('a');zoomLink.className='spb-photo-zoom';zoomLink.href=url;zoomLink.target='_blank';zoomLink.rel='noopener noreferrer';zoomLink.title='Открыть фотографию в полном размере';zoomLink.append(img);
+  body.append(heading,by,terms,link);card.append(zoomLink,body);photoGrid.append(card);count++;
+ }
+ return count;
+}
 function showMedia(i){
  const p=places[i]||places[0],source=mediaSources[i];
  document.getElementById('spb-media-title').textContent='Реальная панорама / фото · '+p.name;
  mediaLinks.replaceChildren();mediaFrame.replaceChildren();
  if(source){
   document.getElementById('spb-media-intro').textContent=source.note+' Источник: '+source.credit+'.';
-  if(source.kind==='360'){
-   const fallback=document.createElement('div');fallback.className='spb-media-fallback';
-   const heading=document.createElement('strong');heading.textContent='Интерактивная сферическая панорама 360°';
-   const note=document.createElement('p');note.textContent='Панорама открывается на сайте автора/площадки, где доступны вращение и увеличение. Встраивание без выданного 360Cities embed-кода не выполняется.';
-   fallback.append(heading,note);mediaFrame.append(fallback);addMediaLink('Открыть панораму 360° ↗',source.url);
-  }else{
-   const frame=document.createElement('iframe');frame.title=source.title;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; gyroscope; accelerometer';frame.allowFullscreen=true;frame.src=source.url;
-   const fallback=document.createElement('div');fallback.className='spb-media-fallback';fallback.textContent='Если музейный сайт запрещает встраивание, откройте официальный тур отдельно по кнопке ниже.';
-   mediaFrame.append(frame,fallback);addMediaLink('Открыть официальный виртуальный тур ↗',source.url);
-  }
+  const fallback=document.createElement('div');fallback.className='spb-media-fallback';
+  const heading=document.createElement('strong');heading.textContent=source.kind==='360'?'Панорама 360° доступна на сайте автора':'Официальный виртуальный тур музея';
+  const note=document.createElement('p');note.textContent=source.kind==='360'?'Внешний просмотр запускается только по вашему нажатию. Автоматических проверок и фоновых обращений к 360Cities нет.':'Чтобы не запускать сторонний сайт автоматически, виртуальный тур открывается только по вашему нажатию. 3D-карта остаётся на месте.';
+  fallback.append(heading,note);mediaFrame.append(fallback);
+  addMediaLink(source.kind==='360'?'Открыть панораму 360° ↗':'Открыть официальный виртуальный тур ↗',source.url);
  }else{
-  document.getElementById('spb-media-intro').textContent='Для этого места показываем найденные фотографии с указанием автора и лицензии. Панорама 360° будет отмечена отдельно, когда найдётся подтверждённый источник.';
-  const fallback=document.createElement('div');fallback.className='spb-media-fallback';fallback.textContent='Для выбранного места пока нет проверенной встроенной панорамы. Ниже загружаются фотографии.';mediaFrame.append(fallback);
+  document.getElementById('spb-media-intro').textContent='Фотографии выбранного места из Wikimedia Commons. Авторство и лицензия указаны под каждым изображением.';
+  const fallback=document.createElement('div');fallback.className='spb-media-fallback';fallback.textContent='Фотографии показываются ниже. 3D-карта остаётся видимой выше.';
+  mediaFrame.append(fallback);
  }
- const request=++photoRequest;photoGrid.replaceChildren();photoStatus.textContent='Ищем фотографии: '+p.name+'…';
+ const cached=photoCache.get(i);
+ if(cached){
+  const count=renderPhotos(cached);
+  photoStatus.textContent=count?'Фотографии загружены из локального кэша этой страницы.':'Фотографии не найдены в предыдущем поиске.';
+  if(!count)addMediaLink('Открыть поиск фотографий ↗','https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+encodeURIComponent('"'+p.name+' Saint Petersburg'));
+  return;
+ }
+ photoGrid.replaceChildren();
+ photoStatus.textContent='Загружаем фотографии для этого места впервые. Повторный выбор использует кэш и не делает новый запрос.';
  const search=encodeURIComponent('"'+p.name+'" Saint Petersburg');
  const api='https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrsearch='+search+'&gsrnamespace=6&gsrlimit=8&prop=imageinfo&iiprop=url|extmetadata&iiurlwidth=900&format=json&origin=*';
- fetch(api,{headers:{Accept:'application/json'}}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(data=>{
-  if(request!==photoRequest)return;const pages=Object.values(data.query?.pages||{});let count=0;
-  for(const page of pages){const info=page.imageinfo?.[0];if(!info)continue;const meta=info.extmetadata||{},card=document.createElement('article');card.className='spb-photo-card';const img=document.createElement('img');img.loading='lazy';img.src=info.thumburl||info.url;img.alt=page.title.replace(/^File:/,'');const body=document.createElement('div');const title=document.createElement('strong');title.textContent=page.title.replace(/^File:/,'');const author=document.createElement('small');author.textContent='Автор: '+(meta.Artist?.value?.replace(/<[^>]*>/g,'')||'не указан в метаданных');const license=document.createElement('small');license.textContent='Лицензия: '+(meta.LicenseShortName?.value||meta.UsageTerms?.value||'проверьте страницу файла');const link=document.createElement('a');link.href=info.descriptionurl;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Источник и условия ↗';body.append(title,author,license,link);const zoomLink=document.createElement('a');zoomLink.className='spb-photo-zoom';zoomLink.href=info.url;zoomLink.target='_blank';zoomLink.rel='noopener noreferrer';zoomLink.title='Открыть фотографию в полном размере';zoomLink.append(img);card.append(zoomLink,body);photoGrid.append(card);count++;
+ fetch(api,{headers:{Accept:'application/json'},cache:'force-cache'}).then(r=>{if(!r.ok)throw new Error('HTTP '+r.status);return r.json()}).then(data=>{
+  const pages=Object.values(data.query?.pages||{}),items=[];
+  for(const page of pages){
+   const info=page.imageinfo?.[0];if(!info)continue;
+   const meta=info.extmetadata||{};
+   items.push({
+    title:page.title.replace(/^File:/,''),
+    url:info.url,thumb:info.thumburl||info.url,description:info.descriptionurl,
+    author:meta.Artist?.value?.replace(/<[^>]*>/g,'')||'не указан в метаданных',
+    license:meta.LicenseShortName?.value||meta.UsageTerms?.value||'проверьте страницу файла'
+   });
   }
-  photoStatus.textContent=count?'Найдено фотографий: '+count+'. Откройте источник, чтобы проверить лицензию и условия использования.': 'В Wikimedia Commons не найдено подходящих фотографий. Используйте ссылку на внешний источник.';
+  photoCache.set(i,items);
+  const count=renderPhotos(items);
+  photoStatus.textContent=count?'Найдено фотографий: '+count+'. Повторный выбор этого места не обращается к API. Проверьте лицензию на странице каждого файла.':'В Wikimedia Commons не найдено подходящих фотографий.';
   if(!count)addMediaLink('Открыть поиск фотографий ↗','https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+search);
- }).catch(error=>{if(request!==photoRequest)return;photoStatus.textContent='Не удалось загрузить фотографии автоматически: '+error.message+'. Откройте поиск во внешнем источнике.';addMediaLink('Искать фотографии ↗','https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+search)});
+ }).catch(error=>{
+  photoStatus.textContent='Фотографии не удалось получить. Автоматических повторов не будет.';
+  addMediaLink('Искать фотографии вручную ↗','https://commons.wikimedia.org/wiki/Special:MediaSearch?type=image&search='+search);
+ });
 }
 function selectPlace(i){selected=(i+places.length)%places.length;const p=places[selected];document.getElementById('spb-name').textContent=p.name;document.getElementById('spb-category').textContent=p.cat;document.getElementById('spb-description').textContent=p.desc;document.querySelectorAll('[data-place]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===selected)));if(markers[selected]){const [x,z]=p.pos;target.set(x,0,z)}showMedia(selected)}
 let target=null;
