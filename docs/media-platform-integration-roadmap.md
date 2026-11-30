@@ -155,3 +155,8 @@ A single synthetic test family must be able to:
 - revoke one test user's membership and verify that access stops on the next authorized request.
 
 Until these tests pass, Windows desktop sync, Android native capture, shared family access and AI search must remain labelled as not yet verified.
+
+
+### Web media delivery note
+
+The current Supabase web preview now requests a short-lived signed object URL (60-minute expiry) and assigns it directly to the native browser media element. This avoids creating a full-file JavaScript Blob for video preview and allows the browser to request metadata and byte ranges as needed. This is a client-side delivery improvement only; actual `Range`/seek behaviour, URL expiry refresh during long playback, authorization and large-file limits still require an authenticated integration test against the configured bucket. No private bucket policy or production storage setting was changed.
