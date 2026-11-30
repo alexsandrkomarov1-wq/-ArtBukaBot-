@@ -69,6 +69,7 @@ jobs:
         run: |
           python3 scripts/check_media_viewer.py
           python3 scripts/check_supabase_archive.py
+          python3 scripts/check_media_workspaces.py
       - name: Check generated pages and local links
         run: python3 scripts/check_pages_links.py ./_site
       - name: Upload Pages artifact
