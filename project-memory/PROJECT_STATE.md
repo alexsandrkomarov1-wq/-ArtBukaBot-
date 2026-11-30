@@ -82,10 +82,10 @@
 ## Рабочий снимок — 2026-11-30 · PR #53
 
 - Рабочая ветка: `feature/ira-personal-world-desktop`; базовая ветка PR: `core-backend-foundation`. `main` не изменять.
-- PR #53 «Create Ira's personal world desktop and wallpaper themes» остаётся открытым, не слитым. Текущий HEAD: `425cf3ea987fd4c3725c58f918ed731c9be8b5be`.
+- PR #53 «Create Ira's personal world desktop and wallpaper themes» остаётся открытым, не слитым. Текущий HEAD: `4cded402277595855d0cfb1698c418bd435197ea`.
 - В `index.md` создан персональный экран «Мой мир» с переходами к путешествиям/3D-карте, медиатеке, семейному кругу, событиям, поколениям, облачному пространству, AI Control, AI Media Lab и личному кабинету. Добавлены пять лёгких CSS-обоев и переключатель фона.
 - Исправлен контракт теста `check_ai_world.py`: он проверяет актуальный `ira-desktop`, а не прежнюю разметку `kc-entry`. Восстановлены ссылки на поколения, аккаунт и AI Media Lab.
 - Исправлено сообщение медиатеки: API Supabase отвечает, но наличие таблицы `archive_items` и приватного Storage bucket `komarova_core_private` не подтверждено. Загрузка заблокирована до успешной проверки обоих ресурсов. Это согласуется с read-only инвентаризацией 2026-11-28: в существующих проектах не было таблиц и Storage buckets.
 - Не создавались и не изменялись Supabase-проекты, таблицы, buckets, пользователи, OAuth, секреты или production-файлы. Платные сервисы не запускались.
-- Проверки для HEAD `425cf3ea987fd4c3725c58f918ed731c9be8b5be`: GitHub Pages build success (run `46485919636`); backend tests success, 118 passed (run `46485919578`); KOMAROVA_CORE agent self-test success (run `46485919551`).
+- Проверки для HEAD `425cf3ea987fd4c3725c58f918ed731c9be8b5be`: GitHub Pages build success (run `46486373052`); backend tests success (run `46486372714`, 118 passed); KOMAROVA_CORE agent self-test success (run `46486372533`).
 - Публикация не выполнена, PR не слит. Следующие самостоятельные этапы: визуальные папки путешествий с реальными фото/геометками; отдельная электронная библиотека и читатель; аудио/видео-проигрыватели и экспорт; подключение существующего AI worker; безопасная система передачи файлов. Не выдавать эти этапы за уже реализованные.
