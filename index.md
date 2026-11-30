@@ -54,7 +54,7 @@ description: Семейные истории, фотографии и важны
   </article>
 </section>
 
-<section class="media-studio" aria-labelledby="media-studio-title">
+<section id="media-studio" class="media-studio" aria-labelledby="media-studio-title">
   <div class="studio-heading">
     <div>
       <p class="eyebrow">СЕМЕЙНАЯ МЕДИАСТУДИЯ</p>
