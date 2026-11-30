@@ -363,7 +363,40 @@
   // Проверяем существующий проект автоматически; форму подключения не показываем.
   connectProject();
   $("cloud-login-form").addEventListener("submit", login);
+  function bindCameraCapture(buttonId, inputId, expectedType) {
+    const button = $(buttonId);
+    const input = $(inputId);
+    if (!button || !input) return;
+    button.addEventListener("click", () => input.click());
+    input.addEventListener("change", () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      if (!file.type.startsWith(expectedType)) {
+        setStatus("Камера вернула неподдерживаемый тип файла. Выберите " + (expectedType === "image/" ? "фото" : "видео") + ".", true);
+        input.value = "";
+        return;
+      }
+      const uploadInput = $("cloud-upload-file");
+      try {
+        const transfer = new DataTransfer();
+        transfer.items.add(file);
+        uploadInput.files = transfer.files;
+      } catch (_) {
+        setStatus("Браузер не поддержал передачу файла из камеры. Используйте обычную кнопку выбора файла.", true);
+        input.value = "";
+        return;
+      }
+      $("cloud-upload-title").value = file.name;
+      $("cloud-upload-form").scrollIntoView({ behavior: "smooth", block: "center" });
+      $("cloud-upload-submit").focus({ preventScroll: true });
+      setStatus("Материал с камеры выбран: " + file.name + ". Проверьте подпись и нажмите «Сохранить оригинал в архив». Автоматической отправки нет.");
+      input.value = "";
+    });
+  }
+
   $("cloud-upload-form").addEventListener("submit", uploadFile);
+  bindCameraCapture("cloud-camera-photo", "cloud-camera-photo-input", "image/");
+  bindCameraCapture("cloud-camera-video", "cloud-camera-video-input", "video/");
   $("cloud-logout").addEventListener("click", logout);
   $("cloud-preview-close").addEventListener("click", () => {
     $("cloud-preview-video").pause();
