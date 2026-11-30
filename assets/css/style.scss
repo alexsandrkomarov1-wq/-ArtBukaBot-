@@ -172,3 +172,55 @@ body {
 .studio-ai-note{display:flex;gap:12px;margin-top:18px;padding-top:16px;border-top:1px solid #405461;color:#c5cdd1;font-size:11px;line-height:1.6}
 .studio-ai-note strong{flex:0 0 auto;color:#e0b486}
 @media(max-width:650px){.studio-heading{display:block}.studio-mark{display:inline-block;margin-top:14px}.studio-controls{grid-template-columns:1fr}.studio-preview{grid-template-columns:1fr}.studio-empty{min-height:160px}.studio-ai-note{display:block}.studio-ai-note strong{display:block;margin-bottom:4px}}
+
+/* Device compatibility: Android phones and older desktop PCs */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { min-width: 320px; overflow-x: hidden; }
+button, input, select, textarea { font: inherit; }
+a, button, input, label { -webkit-tap-highlight-color: transparent; }
+.site-header, .site-footer { padding-left: env(safe-area-inset-left); padding-right: env(safe-area-inset-right); }
+.site-nav { flex-wrap: wrap; }
+.site-nav a, .map-filter, .studio-actions button, .studio-download {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#museum-search { min-height: 46px; }
+.world-map, .museum-panel, .media-studio, .info-card { min-width: 0; }
+.world-map { contain: layout paint; }
+.studio-image, .studio-video-card video { height: auto; }
+.studio-upload { min-height: 116px; }
+.studio-adjust input { min-height: 32px; touch-action: pan-y; }
+@media (max-width: 700px) {
+  .wrapper { padding-left: max(16px, env(safe-area-inset-left)); padding-right: max(16px, env(safe-area-inset-right)); }
+  .header-inner { flex-wrap: wrap; gap: 8px 14px; padding-top: 10px; padding-bottom: 10px; }
+  .site-nav { width: 100%; margin-left: 0; justify-content: flex-start; gap: 8px 18px; }
+  .site-nav a { font-size: 11px; }
+  .hero h1 { font-size: clamp(36px, 10vw, 52px); overflow-wrap: anywhere; }
+  .map-intro h1 { font-size: clamp(34px, 9vw, 48px); }
+  .world-map-layout { grid-template-columns: minmax(0, 1fr); }
+  .world-map { height: min(58vh, 390px); min-height: 280px; }
+  .museum-panel { max-height: none; padding: 14px; }
+  .map-tools { width: 100%; }
+  #museum-search { width: 100%; min-width: 0; }
+  .map-filters { max-width: 100%; }
+  .map-filter { padding: 8px 12px; }
+  .media-studio { margin-top: 36px; border-radius: 12px; }
+  .studio-controls { grid-template-columns: minmax(0, 1fr); }
+  .studio-preview { grid-template-columns: minmax(0, 1fr); }
+  .studio-media-card { min-width: 0; }
+  .studio-ai-note { line-height: 1.7; }
+}
+@media (max-width: 380px) {
+  .wrapper { padding-left: 14px; padding-right: 14px; }
+  .brand { font-size: 13px; }
+  .site-nav { gap: 4px 12px; }
+  .site-nav a { font-size: 10px; letter-spacing: .04em; }
+  .studio-actions { align-items: stretch; }
+  .studio-actions button, .studio-download { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}
