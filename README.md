@@ -52,6 +52,8 @@ KOMAROVA_CORE создаётся для долговременного сохр�
 - [Правила участия](CONTRIBUTING.md)
 - [Backend setup and API](backend/README.md)
 - [Cloud replication operations and current limitations](docs/cloud-replication-operations.md)
+- [Supabase organization membership and access](docs/supabase-organization-access.md)
+- [Supabase ↔ GitHub integration record](docs/supabase-github-integration.md)
 
 ## Технологии и статус
 
