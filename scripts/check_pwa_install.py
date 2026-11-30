@@ -6,7 +6,7 @@ import sys
 site = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 manifest_path = site / "manifest.webmanifest"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-assert manifest.get("name") == "Ира Комарова · KOMAROVA_CORE"
+assert manifest.get("name") == "Ира Комарова · Семейный мир"
 assert manifest.get("short_name") == "Ира Комарова"
 assert manifest.get("display") == "standalone"
 assert manifest.get("scope") == "/-ArtBukaBot-/"
@@ -21,6 +21,11 @@ for size in ("192x192", "512x512"):
     assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Not a PNG: {icon_path}"
     width, height = struct.unpack(">II", data[16:24])
     assert (width, height) == tuple(map(int, size.split("x"))), f"Wrong dimensions for {icon_path}: {width}x{height}"
+apple_icon = site / "assets" / "icons" / "ira-komarova-180.png"
+assert apple_icon.is_file(), f"Missing iOS touch icon: {apple_icon}"
+apple_data = apple_icon.read_bytes()
+assert apple_data[:8] == bytes.fromhex("89504e470d0a1a0a"), f"Not a PNG: {apple_icon}"
+assert struct.unpack(">II", apple_data[16:24]) == (180, 180), "Wrong iOS touch icon dimensions"
 assert (site / "service-worker.js").is_file()
 assert (site / "install" / "index.html").is_file()
 assert (site / "zh-cn" / "index.html").is_file()
@@ -28,4 +33,9 @@ assert (site / "assets" / "icons" / "ira-komarova.svg").is_file()
 layout = Path("_layouts/default.html").read_text(encoding="utf-8")
 assert "manifest.webmanifest" in layout and "pwa-install.js" in layout
 assert "zh-CN" in layout and "ira-komarova.svg" in layout
-print("PWA install contract passed: branded manifest, 192/512 PNG icons, service worker and install page.")
+assert "apple-mobile-web-app-capable" in layout
+assert "apple-mobile-web-app-title" in layout
+assert "viewport-fit=cover" in layout
+assert "ira-komarova-180.png" in layout
+assert "ira-soft-theme.css" in layout
+print("PWA install contract passed: branded manifest, 180px iOS touch icon, 192/512 PNG icons, iOS metadata, service worker and install page.")

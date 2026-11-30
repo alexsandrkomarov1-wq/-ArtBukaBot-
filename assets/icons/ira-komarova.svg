@@ -1,10 +1,16 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
-<defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#10283a"/><stop offset="1" stop-color="#0b1724"/></linearGradient><linearGradient id="gold" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#f0d9a1"/><stop offset="1" stop-color="#b88d4b"/></linearGradient></defs>
-<rect width="512" height="512" rx="112" fill="url(#bg)"/><rect x="22" y="22" width="468" height="468" rx="96" fill="none" stroke="#c9a867" stroke-width="8"/>
-<circle cx="256" cy="256" r="190" fill="none" stroke="#367f85" stroke-width="7"/><circle cx="256" cy="256" r="158" fill="none" stroke="#c9a867" stroke-width="5"/>
-<path d="M92 332A190 190 0 0 1 420 150" fill="none" stroke="#5ac4b8" stroke-width="13" stroke-linecap="round"/><path d="M130 112A158 158 0 0 1 394 362" fill="none" stroke="#c9a867" stroke-width="10" stroke-linecap="round"/>
-<circle cx="92" cy="332" r="13" fill="#5ac4b8"/><circle cx="420" cy="150" r="13" fill="#5ac4b8"/><circle cx="394" cy="362" r="11" fill="#c9a867"/>
-<circle cx="256" cy="256" r="125" fill="#152f40" stroke="#5ac4b8" stroke-width="7"/>
-<text x="256" y="290" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="116" font-weight="700" fill="url(#gold)">ИК</text>
-<circle cx="256" cy="371" r="8" fill="#5ac4b8"/>
+<defs>
+ <linearGradient id="sky" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#fff9fc"/><stop offset="1" stop-color="#e9e4f7"/></linearGradient>
+ <linearGradient id="halo" x1="0" y1="0" x2="1" y2="1"><stop stop-color="#c9b5d8"/><stop offset="1" stop-color="#d8b8b2"/></linearGradient>
+</defs>
+<rect width="512" height="512" rx="112" fill="url(#sky)"/>
+<circle cx="256" cy="256" r="200" fill="none" stroke="#dfcddd" stroke-width="7"/>
+<circle cx="256" cy="256" r="164" fill="none" stroke="#c7b9df" stroke-width="5"/>
+<path d="M92 332A190 190 0 0 1 420 150" fill="none" stroke="#bd9dbb" stroke-width="11" stroke-linecap="round"/>
+<path d="M130 112A158 158 0 0 1 394 362" fill="none" stroke="#d0b38d" stroke-width="9" stroke-linecap="round"/>
+<circle cx="256" cy="256" r="126" fill="#fffdfd" stroke="url(#halo)" stroke-width="8"/>
+<text x="256" y="291" text-anchor="middle" font-family="DejaVu Sans,Arial,sans-serif" font-size="116" font-weight="700" fill="#78628c">ИК</text>
+<path d="M389 96l8 21 21 8-21 8-8 21-8-21-21-8 21-8z" fill="#d0b38d"/>
+<path d="M116 344l6 16 16 6-16 6-6 16-6-16-16-6 16-6z" fill="#b79bc8"/>
+<circle cx="370" cy="382" r="7" fill="#bd9dbb"/>
 </svg>
