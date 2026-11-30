@@ -392,3 +392,25 @@ body.menu-open { overflow:hidden; }
   .player-controls label { font-size: 11px; }
   .media-studio { padding: 13px; }
 }
+
+
+/* Consistent finger-sized controls across Android, touch laptops and desktop. */
+button, [role="button"], select, input[type="checkbox"], input[type="radio"] {
+  touch-action: manipulation;
+}
+button, select {
+  min-height: 44px;
+}
+input[type="checkbox"], input[type="radio"] {
+  width: 20px;
+  height: 20px;
+  accent-color: var(--accent);
+}
+.landscape-stage { touch-action: pan-y; }
+.landscape-controls button, .player-controls button {
+  min-width: 44px;
+  min-height: 44px;
+}
+.studio-actions button, .studio-download, .map-filter, .drawer-close, .menu-toggle {
+  min-height: 44px;
+}
