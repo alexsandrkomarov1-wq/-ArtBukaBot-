@@ -1,15 +1,15 @@
 {
   "id": "/-ArtBukaBot-/",
-  "name": "Ира Комарова · KOMAROVA_CORE",
+  "name": "Ира Комарова · Семейный мир",
   "short_name": "Ира Комарова",
-  "description": "Семейное цифровое пространство Иры Комаровой",
+  "description": "Нежное семейное пространство для фотографий, историй и воспоминаний Иры Комаровой",
   "lang": "ru",
   "start_url": "/-ArtBukaBot-/?source=installed-app",
   "scope": "/-ArtBukaBot-/",
   "display": "standalone",
   "orientation": "any",
-  "background_color": "#0d1824",
-  "theme_color": "#10283a",
+  "background_color": "#faf6fb",
+  "theme_color": "#eee7f5",
   "categories": [
     "utilities",
     "photo",
@@ -33,7 +33,7 @@
       "src": "/-ArtBukaBot-/assets/icons/ira-komarova.svg",
       "sizes": "any",
       "type": "image/svg+xml",
-      "purpose": "any maskable"
+      "purpose": "any"
     }
   ]
 }
