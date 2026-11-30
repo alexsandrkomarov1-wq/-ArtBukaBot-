@@ -37,3 +37,9 @@ token.json
 credentials.json
 *.pem
 *.p12
+
+# Generated branded launcher binaries (recreated by CI from reviewed source)
+assets/icons/artem-bulakov-192.png
+assets/icons/artem-bulakov-512.png
+desktop/build/
+desktop/assets/app-icon.ico

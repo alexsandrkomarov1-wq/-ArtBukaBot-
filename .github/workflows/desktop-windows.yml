@@ -5,6 +5,11 @@ on:
     paths:
       - "desktop/**"
       - ".github/workflows/desktop-windows.yml"
+  pull_request:
+    branches: [core-backend-foundation]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-windows.yml"
   workflow_dispatch:
 permissions:
   contents: read
@@ -27,6 +32,10 @@ jobs:
         uses: actions/setup-python@v5
         with:
           python-version: "3.10"
+      - name: Install Pillow for branded Windows icon
+        run: python -m pip install Pillow
+      - name: Validate branded icon generator
+        run: python -m py_compile desktop/windows/generate_brand_icon.py
       - name: Validate folder scanner syntax
         run: python -m py_compile desktop/windows/Scan-KOMAROVA_CORE-Folders.py
       - name: Validate component registry JSON
@@ -64,7 +73,7 @@ jobs:
       - name: Check JavaScript syntax
         working-directory: desktop
         run: node --check main.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check preload.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check renderer.js
-      - name: Build Windows installer
+      - name: Build Windows installer with branded desktop and Start Menu shortcuts
         working-directory: desktop
         run: npm run dist:win
       - name: Upload installer

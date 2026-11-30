@@ -21,11 +21,21 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v6
+      - name: Set up Python for branded PWA icons
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Render Android and browser launcher icons
+        run: |
+          python -m pip install Pillow
+          python scripts/generate_pwa_icons.py
       - name: Build Jekyll site
         uses: actions/jekyll-build-pages@v1
         with:
           source: ./
           destination: ./_site
+      - name: Validate installable PWA identity
+        run: python3 scripts/check_pwa_install.py ./_site
       - name: Check JavaScript syntax
         run: |
           node --check assets/js/site-3d.js
@@ -45,9 +55,10 @@ jobs:
           node --check assets/js/media-studio.js
           node --check assets/js/cloud-archive.js
           node --check assets/js/supabase-archive.js
+          node --check assets/js/pwa-install.js
           node --check neon/functions/aistatus/index.mjs
-      - name: Compile AI media worker and API syntax
-        run: python3 -m py_compile backend/app/ai_media_worker.py backend/app/cloud_archive_api.py
+      - name: Compile AI media worker, API and app install scripts
+        run: python3 -m py_compile backend/app/ai_media_worker.py backend/app/cloud_archive_api.py scripts/generate_pwa_icons.py scripts/check_pwa_install.py desktop/windows/generate_brand_icon.py
       - name: Check AI media lab integration
         run: python3 scripts/check_ai_media_lab.py
       - name: Check AI world portal contract

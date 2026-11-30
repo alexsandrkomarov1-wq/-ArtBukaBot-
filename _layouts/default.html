@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#172b3a">
+<meta name="theme-color" content="#10283a">
+<link rel="manifest" href="{{ '/manifest.webmanifest' | relative_url }}">
+<link rel="icon" type="image/svg+xml" href="{{ '/assets/icons/artem-bulakov.svg' | relative_url }}">
+<link rel="apple-touch-icon" href="{{ '/assets/icons/artem-bulakov-192.png' | relative_url }}">
 {% seo %}
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v=20261128-year-folders-player-1">
 <link rel="stylesheet" href="{{ '/assets/css/experience-shell.css' | relative_url }}?v=20261130-shell-1">
@@ -14,6 +17,7 @@
 {% feed_meta %}
 <link rel="stylesheet" href="{{ '/assets/css/assistant-menu.css' | relative_url }}?v=20261127-menu-1">
 <link rel="stylesheet" href="{{ '/assets/css/roaming-assistant.css' | relative_url }}?v=20261130-roaming-animal-2">
+<link rel="stylesheet" href="{{ '/assets/css/pwa-install.css' | relative_url }}">
 </head>
 <body>
 <header class="site-header">
@@ -30,6 +34,7 @@
 <a href="{{ '/cloud-network/' | relative_url }}">Облачная сеть</a>
 <a href="{{ '/status/' | relative_url }}">Состояние проекта</a>
 <a href="{{ '/ai-control/' | relative_url }}">Центр управления ИИ</a>
+<a href="{{ '/install/' | relative_url }}">Установить приложение</a>
 <a class="nav-account" href="{{ '/account/' | relative_url }}">Личный кабинет <span aria-hidden="true">↗</span></a>
 </nav>
 <button class="kc-atmosphere-toggle" type="button" data-atmosphere-toggle aria-pressed="false">Атмосфера</button>
@@ -106,5 +111,6 @@
 <script src="{{ '/assets/js/assistant-menu.js' | relative_url }}?v=20261127-menu-1" defer></script>
 <script src="{{ '/assets/js/roaming-assistant.js' | relative_url }}?v=20261130-roaming-animal-2" defer></script>
 <script src="{{ '/assets/js/no-ads.js' | relative_url }}?v=20261129-no-ads-1" defer></script>
+<script src="{{ '/assets/js/pwa-install.js' | relative_url }}?v=20261130-pwa-1" defer></script>
 </body>
 </html>
