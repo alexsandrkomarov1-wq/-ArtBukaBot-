@@ -69,7 +69,7 @@ description: Семейные истории, фотографии и важны
     <div class="studio-adjust">
       <label for="video-enhance-level">Уровень коррекции видео <output id="video-enhance-value">35%</output></label>
       <input id="video-enhance-level" type="range" min="0" max="100" value="35">
-      <small>Это предварительный просмотр. Экспорт обработанного видео появится после подключения серверной обработки.</small>
+      <small>Настройка интерфейса. Обработка и экспорт будут выполняться на сервере после подключения очереди задач.</small>
     </div>
   </div>
   <div class="studio-preview" id="studio-preview" aria-live="polite">
@@ -78,9 +78,9 @@ description: Семейные истории, фотографии и важны
   <div class="studio-actions">
     <button type="button" id="enhance-photo" disabled>Улучшить фотографию</button>
     <a id="download-enhanced" class="studio-download" hidden>Сохранить улучшенную копию</a>
-    <p id="studio-status" role="status">Обработка выполняется в этом браузере. Файл никуда не отправляется.</p>
+    <p id="studio-status" role="status">Предпросмотр остаётся на устройстве. Тяжёлая обработка будет выполняться только на сервере.</p>
   </div>
-  <div class="studio-ai-note"><strong>ИИ-помощник</strong><span>Следующий этап: интеллектуальное восстановление старых снимков, повышение детализации, коррекция света и улучшение видео. Для этого потребуется защищённая серверная обработка.</span></div>
+  <div class="studio-ai-note"><strong>ИИ-помощник</strong><span>AI-реставрация, повышение детализации и улучшение видео выполняются только на серверных GPU. Если сервер недоступен, задача должна ожидать в очереди. Локальная тяжёлая обработка отключена.</span></div>
 </section>
 <p class="quiet-note">Только семейные материалы, которыми можно делиться.</p>
 <script src="{{ '/assets/js/landscape-music.js' | relative_url }}" defer></script>
