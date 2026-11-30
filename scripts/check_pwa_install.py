@@ -14,7 +14,8 @@ assert manifest.get("start_url", "").startswith(manifest["scope"])
 icons = {item["sizes"]: item for item in manifest["icons"] if item.get("type") == "image/png"}
 for size in ("192x192", "512x512"):
     assert size in icons, f"Missing required PWA icon {size}"
-    icon_path = site / icons[size]["src"].lstrip("/")
+    icon_url_path = icons[size]["src"].replace("/-ArtBukaBot-/", "", 1).lstrip("/")
+    icon_path = site / icon_url_path
     assert icon_path.is_file(), f"Missing generated icon: {icon_path}"
     data = icon_path.read_bytes()
     assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Not a PNG: {icon_path}"
