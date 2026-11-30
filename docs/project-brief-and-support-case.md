@@ -8,6 +8,10 @@
 **Исходный код:** https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-  
 **Публичная витрина:** https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/
 
+**Главный паспорт серверной архитектуры:** [docs/server-architecture.md](server-architecture.md)  
+**Концепция переносимой платформы:** [docs/portable-platform-and-community-roadmap.md](portable-platform-and-community-roadmap.md)  
+**Состав и роли Supabase Organization:** [docs/supabase-organization-access.md](supabase-organization-access.md)
+
 ## 1. Что такое KOMAROVA_CORE
 
 KOMAROVA_CORE — личная система для сохранения семейной истории и материалов на длительный срок. Она предназначена для фотографий, видео, документов, аудио, переписки, семейных событий, людей, мест и истории поколений.
