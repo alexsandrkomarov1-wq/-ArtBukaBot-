@@ -23,6 +23,9 @@ for size in ("192x192", "512x512"):
     assert (width, height) == tuple(map(int, size.split("x"))), f"Wrong dimensions for {icon_path}: {width}x{height}"
 assert (site / "service-worker.js").is_file()
 assert (site / "install" / "index.html").is_file()
+assert (site / "zh-cn" / "index.html").is_file()
+assert (site / "assets" / "icons" / "ira-komarova.svg").is_file()
 layout = Path("_layouts/default.html").read_text(encoding="utf-8")
 assert "manifest.webmanifest" in layout and "pwa-install.js" in layout
+assert "zh-CN" in layout and "ira-komarova.svg" in layout
 print("PWA install contract passed: branded manifest, 192/512 PNG icons, service worker and install page.")
