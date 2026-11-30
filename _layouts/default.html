@@ -10,17 +10,13 @@
 </head>
 <body>
 <header class="site-header">
-<div class="wrapper header-inner">
-<a class="brand" href="{{ '/' | relative_url }}">KOMAROVA<span>_CORE</span></a>
-<nav aria-label="Основная навигация">
-<a href="{{ '/' | relative_url }}">Главная</a>
-<a href="{{ '/about/' | relative_url }}">О проекте</a>
-</nav>
-</div>
+  <div class="wrapper header-inner">
+    <a class="brand" href="{{ '/' | relative_url }}">НАША <span>СЕМЬЯ</span></a>
+  </div>
 </header>
 <main class="wrapper page-content">{{ content }}</main>
-<footer class="site-footer"><div class="wrapper footer-inner">
-<span>KOMAROVA_CORE</span><span>Публичная версия · {{ site.time | date: '%Y' }}</span>
-</div></footer>
+<footer class="site-footer">
+  <div class="wrapper footer-inner">Семейная история</div>
+</footer>
 </body>
 </html>
