@@ -7,7 +7,7 @@ description: Закрытый семейный архив фотографий, 
 <section class="media-heading">
   <p class="eyebrow">KOMAROVA_CORE · ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p>
   <h1>Архив <em>памяти.</em></h1>
-  <p class="media-lead">Единый семейный архив для фотографий, видео, аудио и документов. Материалы распределяются по семейным папкам и годам. Оригиналы должны храниться отдельно и никогда не перезаписываться.</p>
+  <p class="media-lead">Единая рабочая область для семейных фото, видео, аудио и документов. Сейчас доступны личный каталог учётной записи и локальный просмотр файлов; общий доступ четырёх участников и синхронизация с Windows-клиентом ещё требуют интеграции. Оригиналы не должны перезаписываться.</p>
   <nav class="media-entry-actions" aria-label="Навигация по архиву">
     <a class="media-button" href="#archive-upload">Загрузить материалы</a>
     <a class="media-button" href="#archive-catalog">Каталог архива</a>
@@ -17,13 +17,19 @@ description: Закрытый семейный архив фотографий, 
     <a class="media-button" href="{{ '/family-board/' | relative_url }}">География</a>
   </nav>
 </section>
+<section class="media-overview-grid" aria-label="Быстрые действия архива">
+  <a href="#archive-upload"><span>01 · ДОБАВИТЬ</span><strong>Снять или загрузить</strong><small>Камера телефона и выбор файлов</small></a>
+  <a href="#archive-catalog"><span>02 · НАЙТИ</span><strong>Открыть каталог</strong><small>Материалы авторизованной учётной записи</small></a>
+  <a href="#local-media-workspace"><span>03 · ПРОСМОТР</span><strong>Фото и видео</strong><small>Папки устройства, плеер и список файлов</small></a>
+  <a href="#media-platform-status"><span>04 · СИСТЕМА</span><strong>Интеграции</strong><small>Состояние Android, Windows и AI</small></a>
+</section>
 
 <section class="cloud-archive" id="archive-storage" aria-labelledby="archive-storage-title">
   <div class="media-library-heading">
     <div><p class="eyebrow">ФИЗИЧЕСКОЕ ХРАНЕНИЕ</p><h2 id="archive-storage-title">Семейный архив</h2></div>
     <span id="cloud-connection-state" class="media-status">Supabase настроен · вход не проверен</span>
   </div>
-  <p>Папки архива: <strong>Семья → Фамилия → Поколение → Участник → Год</strong>. Внутри года лежат фотографии, видео и документы. У каждого файла свой MATERIAL-ID. Оригиналы остаются неизменными.</p>
+  <p>Целевая структура: <strong>Семья → Поколение → Участник → Год → Фото / Видео / Документы</strong>. Сейчас веб-каталог Supabase фильтрует записи по текущему user_id; общая семейная папка ещё не включена. У файлов используется MATERIAL-ID.</p>
   <div class="storage-location-card">
     <strong>Состояние архива</strong>
     <span id="cloud-storage-location">Существующий проект KOMAROVA_CORE</span>
@@ -206,6 +212,20 @@ description: Закрытый семейный архив фотографий, 
   <p class="tour-audio-privacy"><strong>Ограничение интеграции:</strong> обычную страницу экскурсии нельзя автоматически превратить в аудиопоток. Встроенный плеер принимает только прямые ссылки на аудиофайлы. Если сервис защищает контент или требует своё приложение, экскурсия откроется на сайте/в приложении провайдера. Полная GPS-автоподача и офлайн-пакеты KOMAROVA_CORE потребуют отдельного маршрутизатора и серверного/мобильного модуля.</p>
 </section>
 
+<section id="media-platform-status" class="media-platform-status" aria-labelledby="media-platform-status-title">
+  <p class="eyebrow">ИНТЕГРАЦИЯ · БЕЗ ДЕКОРАТИВНЫХ КНОПОК</p>
+  <h2 id="media-platform-status-title">Состояние платформы</h2>
+  <div class="media-platform-status-grid">
+    <article><span class="media-state media-state-partial">ЧАСТИЧНО</span><h3>Веб-камера телефона</h3><p>Ветка мобильной интеграции добавляет системный camera picker. Проверка на физическом Android и HTTPS обязательна.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Нативный Android</h3><p>Отдельное приложение CameraX с синхронизацией в фоне ещё не создано.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Windows Sync</h3><p>Отдельный клиент Windows, выбор папок и возобновляемая двусторонняя синхронизация ещё не реализованы.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Нужны семейная группа, четыре участника и серверные проверки доступа. Сейчас каталог личный.</p></article>
+    <article><span class="media-state media-state-partial">ОСНОВА ЕСТЬ</span><h3>AI-обработка</h3><p>В backend есть отдельные серверные примитивы восстановления фото и видео. Очередь заданий и связь с этой страницей не завершены.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск и голос</h3><p>Семантический поиск по фото/видео и Google Assistant App Actions ещё не подключены.</p></article>
+  </div>
+  <p class="media-platform-status-note">Ни один пункт со статусом «не подключено» не маскируется кнопкой, которая ничего не делает.</p>
+</section>
+
 <section class="media-limitations">
   <h2>Правила хранения и защиты</h2>
   <ul>
@@ -216,8 +236,8 @@ description: Закрытый семейный архив фотографий, 
     <li>Добавлен запуск камеры телефона из закрытой формы архива через браузерный capture input. Это веб-съёмка через системный интерфейс камеры, а не установленное нативное Android-приложение; фактическая доступность зависит от браузера и устройства.</li>
     <li>Общий доступ четырёх членов семьи пока не подтверждён: текущий веб-каталог фильтрует записи по user_id и не реализует семейную membership/ACL.</li>
     <li>Полноценный видеомонтаж с серверным экспортом, отдельное нативное приложение-камера, AI-поиск фото/видео и Google Assistant App Actions остаются следующими интеграционными этапами. Требования описаны в docs/media-platform-integration-roadmap.md.</li>
-    <li>SHA-256 рассчитывается в браузере перед отправкой. Это контрольная сумма, а не антивирусная проверка.</li>
-    <li>Автоматическое ClamAV-сканирование, AI-worker, совместные семейные права и полноценный резервный экспорт пока не подключены.</li>
+    <li>Текущий Supabase-загрузчик рассчитывает SHA-256 в браузере и перечитывает загруженный объект. Это нужно заменить серверной потоковой проверкой до массового использования на слабых телефонах.</li>
+    <li>Backend содержит ClamAV/AI-worker основы, но автоматическая очередь, безопасный API-контракт и подключение к веб-интерфейсу ещё не завершены. Семейные права и Windows sync также не подключены.</li>
     <li>На бесплатном тарифе Supabase ограничение одного файла — 50 MiB. Файлы больше этого размера интерфейс отклоняет до отправки.</li>
   </ul>
 </section>
