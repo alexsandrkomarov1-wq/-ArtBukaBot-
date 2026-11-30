@@ -10,7 +10,7 @@ from urllib.parse import urlencode
 
 import httpx
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Request, Response
 from sqlalchemy import select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
@@ -117,6 +117,7 @@ def build_google_drive_router(get_db, require_current_user) -> APIRouter:
 
     @router.get("/connect")
     def begin_connect(
+        response: Response,
         db: Session = Depends(get_db),
         user: User = Depends(require_current_user),
     ):
@@ -131,6 +132,17 @@ def build_google_drive_router(get_db, require_current_user) -> APIRouter:
             expires_at=utc_now() + timedelta(minutes=10),
         ))
         db.commit()
+        # Bind the callback to the browser that initiated this flow. Store only
+        # the state digest in an HttpOnly cookie; the raw state remains in OAuth.
+        response.set_cookie(
+            key="core_google_oauth_state",
+            value=hashlib.sha256(state.encode("utf-8")).hexdigest(),
+            max_age=600,
+            httponly=True,
+            secure=redirect_uri.startswith("https://"),
+            samesite="lax",
+            path="/api/v1/integrations/google-drive/callback",
+        )
         params = {
             "client_id": client_id,
             "redirect_uri": redirect_uri,
@@ -150,6 +162,8 @@ def build_google_drive_router(get_db, require_current_user) -> APIRouter:
 
     @router.get("/callback")
     def complete_connect(
+        request: Request,
+        response: Response,
         code: str | None = Query(default=None),
         state: str | None = Query(default=None),
         error: str | None = Query(default=None),
@@ -158,6 +172,16 @@ def build_google_drive_router(get_db, require_current_user) -> APIRouter:
         if not state:
             raise HTTPException(status_code=400, detail="OAuth state is missing")
         state_hash = hashlib.sha256(state.encode("utf-8")).hexdigest()
+        browser_state_hash = request.cookies.get("core_google_oauth_state", "")
+        if not browser_state_hash or not secrets.compare_digest(browser_state_hash, state_hash):
+            raise HTTPException(status_code=400, detail="OAuth state does not match the initiating browser session")
+        response.delete_cookie(
+            key="core_google_oauth_state",
+            path="/api/v1/integrations/google-drive/callback",
+            secure=request.url.scheme == "https",
+            httponly=True,
+            samesite="lax",
+        )
         pending = db.scalar(select(GoogleOAuthState).where(
             GoogleOAuthState.state_hash == state_hash
         ))
