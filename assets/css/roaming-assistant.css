@@ -1,7 +1,7 @@
 /* Lightweight, accessible KOMAROVA_CORE helper. */
 .kc-robo{position:fixed;z-index:1180;right:clamp(14px,3vw,34px);bottom:18px;display:grid;justify-items:end;gap:8px;pointer-events:none;font-family:inherit}
 .kc-robo *{box-sizing:border-box}.kc-robo-launch,.kc-robo-panel{pointer-events:auto}
-.kc-robo-launch{display:flex;align-items:center;gap:9px;min-height:54px;padding:7px 14px 7px 8px;border:1px solid rgba(120,205,225,.55);border-radius:999px;background:rgba(13,31,46,.96);color:#effaff;box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:pointer;font:600 .85rem/1.2 inherit}
+.kc-robo-launch{animation:kc-robo-walk 32s ease-in-out infinite alternate;display:flex;align-items:center;gap:9px;min-height:54px;padding:7px 14px 7px 8px;border:1px solid rgba(120,205,225,.55);border-radius:999px;background:rgba(13,31,46,.96);color:#effaff;box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:pointer;font:600 .85rem/1.2 inherit}
 .kc-robo-avatar{display:grid;place-items:center;width:39px;height:39px;border-radius:50%;background:linear-gradient(145deg,#b9f1f5,#4a9eb5);color:#102b3b;font-size:1.55rem}
 .kc-robo-launch:hover .kc-robo-avatar{animation:kc-robo-bob .45s ease-in-out infinite alternate}
 .kc-robo-panel{width:min(330px,calc(100vw - 28px));padding:16px;border:1px solid rgba(120,190,213,.38);border-radius:18px;background:linear-gradient(155deg,#142c40,#0c1928);color:#edf7fc;box-shadow:0 16px 48px rgba(0,0,0,.34)}
@@ -14,6 +14,6 @@
 .kc-robo-input{display:flex;gap:7px;margin-top:10px}.kc-robo-input input{min-width:0;flex:1;padding:10px;border:1px solid rgba(133,194,214,.3);border-radius:10px;background:#071522;color:#fff;font:inherit}
 .kc-robo-input button{padding:9px 12px;border:0;border-radius:10px;background:#75c5d8;color:#082132;font-weight:700;cursor:pointer}
 .kc-robo-status{min-height:1.35em;margin:10px 0 0;color:#9fd5df;font-size:.75rem;line-height:1.4}
-@keyframes kc-robo-bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
-@media(max-width:640px){.kc-robo{right:10px;bottom:10px}.kc-robo-launch{min-height:50px}.kc-robo-panel{width:min(310px,calc(100vw - 20px))}}
-@media(prefers-reduced-motion:reduce){.kc-robo-launch:hover .kc-robo-avatar{animation:none}}
+@keyframes kc-robo-walk{from{transform:translateX(0)}to{transform:translateX(calc(-1 * (100vw - 190px)))}}\n.kc-robo-launch:hover,.kc-robo-launch:focus-visible{animation-play-state:paused}\n@keyframes kc-robo-bob{from{transform:translateY(0)}to{transform:translateY(-4px)}}
+@media(max-width:640px){.kc-robo{right:10px;bottom:10px}.kc-robo-launch{animation-name:kc-robo-walk-mobile}.kc-robo-launch{min-height:50px}.kc-robo-panel{width:min(310px,calc(100vw - 20px))}}
+@keyframes kc-robo-walk-mobile{from{transform:translateX(0)}to{transform:translateX(calc(-1 * (100vw - 160px)))}}\n@media(prefers-reduced-motion:reduce){.kc-robo-launch,.kc-robo-launch:hover .kc-robo-avatar{animation:none}}
