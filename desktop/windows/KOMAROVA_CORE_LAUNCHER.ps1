@@ -18,9 +18,10 @@ $script:CityExplorerSyncStatus='NOT_CHECKED'
 function Sync-CityExplorerDocument {
   $relative='world-3d\index.md'
   $target=Join-Path $script:Root $relative
-  if(-not(Test-Path -LiteralPath $target -PathType Leaf)){
-    $script:CityExplorerSyncStatus='LOCAL_DOCUMENT_NOT_FOUND'
-    return
+  $targetDir=Split-Path -Parent $target
+  if(Test-Path -LiteralPath $target -PathType Container){throw 'Путь локального документа занят папкой, обновление отменено.'}
+  if(-not(Test-Path -LiteralPath $targetDir -PathType Container)){
+    New-Item -ItemType Directory -Path $targetDir -Force|Out-Null
   }
   $temp=$target+'.download.tmp'
   try{
@@ -33,14 +34,16 @@ function Sync-CityExplorerDocument {
       if(-not $content.Contains($required)){throw "Проверка документа не пройдена: $required"}
     }
     $newHash=(Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash
-    $oldHash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
-    if($newHash -eq $oldHash){
-      $script:CityExplorerSyncStatus='ALREADY_CURRENT'
-      return
+    if(Test-Path -LiteralPath $target -PathType Leaf){
+      $oldHash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
+      if($newHash -eq $oldHash){
+        $script:CityExplorerSyncStatus='ALREADY_CURRENT'
+        return
+      }
+      $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
+      $backup=$target+'.backup-'+$stamp
+      Copy-Item -LiteralPath $target -Destination $backup -ErrorAction Stop
     }
-    $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
-    $backup=$target+'.backup-'+$stamp
-    Copy-Item -LiteralPath $target -Destination $backup -ErrorAction Stop
     Move-Item -LiteralPath $temp -Destination $target -Force -ErrorAction Stop
     $script:CityExplorerSyncStatus='SYNCED_LOCAL'
   }catch{
