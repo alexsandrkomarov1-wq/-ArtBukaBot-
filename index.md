@@ -1,15 +1,15 @@
 ---
 layout: default
-title: KOMAROVA_CORE
-description: Интерактивное пространство для исследования.
+title: Ира Комарова · KOMAROVA_CORE
+description: Семейное цифровое пространство Иры Комаровой для фотографий, историй и воспоминаний.
 ---
 <section class="kc-entry" aria-labelledby="kc-entry-title">
   <div class="kc-entry-orbit kc-entry-orbit-a" aria-hidden="true"></div>
   <div class="kc-entry-orbit kc-entry-orbit-b" aria-hidden="true"></div>
   <div class="kc-entry-copy">
-    <p class="kc-entry-overline">KOMAROVA_CORE</p>
-    <h1 id="kc-entry-title">Мир начинается<br><em>с движения.</em></h1>
-    <p class="kc-entry-hint">Выберите направление</p>
+    <p class="kc-entry-overline">СЕМЕЙНОЕ ПРОСТРАНСТВО ИРЫ</p>
+    <h1 id="kc-entry-title">Твой мир.<br><em>Твои истории.</em></h1>
+    <p class="kc-entry-hint">Выбери, что хочется открыть</p>
   </div>
   <nav class="kc-entry-portals" aria-label="Разделы">
     <a class="kc-entry-card kc-entry-card-wide" href="{{ '/world-3d/' | relative_url }}"><span>01</span><strong>Санкт-Петербург · 3D</strong><i aria-hidden="true">↗</i></a>
