@@ -56,7 +56,7 @@
     ctx.drawImage(image,-sw/2,-sh/2,sw,sh);
     const originalName=$("media-current-name")?.textContent||"photo";
     const safeBase=originalName.replace(/\.[^.]+$/,"").replace(/[\\/:*?"<>|]/g,"_");
-    const requestedType=image.currentSrc.toLowerCase().includes(".png")?"image/png":"image/webp";
+    const requestedType=(($("media-current-name")?.textContent||"").toLowerCase().endsWith(".png"))?"image/png":"image/webp";
     canvas.toBlob(blob=>{
       if(!blob){alert("Не удалось сохранить копию. Оригинал не изменён.");return;}
       const extension=blob.type==="image/png"?"png":blob.type==="image/webp"?"webp":"jpg";
