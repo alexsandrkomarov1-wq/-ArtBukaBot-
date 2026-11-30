@@ -142,6 +142,56 @@ description: Закрытый семейный архив фотографий, 
   <div id="media-list" class="media-list" aria-live="polite"><p class="media-list-empty">Здесь появятся выбранные файлы.</p></div>
 </section>
 
+<section class="tour-audio-hub" id="tour-audio-guides" data-tour-audio-hub aria-labelledby="tour-audio-title">
+  <p class="eyebrow">KOMAROVA_CORE · ПУТЕШЕСТВИЯ И ОТКРЫТИЯ</p>
+  <h2 id="tour-audio-title">Аудиогиды и экскурсии</h2>
+  <p class="tour-audio-intro">Открывайте города, природные маршруты, музеи и малоизвестные места с голосовыми рассказами местных гидов. Здесь собраны внешние каталоги экскурсий и отдельный лёгкий плеер для прямых HTTPS-ссылок на аудиофайлы.</p>
+  <div class="tour-source-grid" aria-label="Внешние каталоги аудиоэкскурсий">
+    <article class="tour-source-card">
+      <h3>izi.TRAVEL</h3>
+      <p>Аудиогиды по городам, музеям и достопримечательностям; есть GPS-точки, QR-коды и загрузка отдельных туров в приложении.</p>
+      <span class="tour-source-meta">Приложение бесплатно; отдельные экскурсии могут быть платными.</span>
+      <a href="https://izi.travel/en" target="_blank" rel="noopener noreferrer">Открыть izi.TRAVEL ↗</a>
+    </article>
+    <article class="tour-source-card">
+      <h3>SmartGuide</h3>
+      <p>Самостоятельные экскурсии по городам и туристическим местам, аудиоистории и веб-доступ к опубликованным гидам.</p>
+      <span class="tour-source-meta">Доступность бесплатного и платного контента зависит от конкретного гида.</span>
+      <a href="https://www.smartguide.app/" target="_blank" rel="noopener noreferrer">Открыть SmartGuide ↗</a>
+    </article>
+    <article class="tour-source-card">
+      <h3>VoiceMap</h3>
+      <p>Пешеходные, велосипедные, автомобильные и музейные маршруты с GPS-воспроизведением и офлайн-загрузкой в приложении.</p>
+      <span class="tour-source-meta">Многие туры платные; веб-прослушивание доступно не для всех сценариев.</span>
+      <a href="https://voicemap.me/" target="_blank" rel="noopener noreferrer">Открыть VoiceMap ↗</a>
+    </article>
+  </div>
+  <div class="tour-audio-player">
+    <div>
+      <h3>Встроенный аудиоплеер</h3>
+      <p>Добавьте прямую HTTPS-ссылку на MP3, M4A, OGG или другой формат, поддерживаемый браузером. Можно собрать временный список аудио для прогулки.</p>
+    </div>
+    <form class="tour-audio-form" data-tour-audio-form>
+      <label>Название экскурсии или остановки
+        <input type="text" maxlength="160" data-tour-audio-title placeholder="Например, история старого города">
+      </label>
+      <label>Прямая HTTPS-ссылка на аудио
+        <input type="url" inputmode="url" required data-tour-audio-url placeholder="https://example.org/guide/stop-01.mp3">
+      </label>
+      <button type="submit">Добавить в список</button>
+    </form>
+    <audio class="tour-audio-element" data-tour-audio-element controls preload="none"></audio>
+    <div class="media-library-heading">
+      <h3>Список воспроизведения</h3>
+      <button type="button" class="tour-audio-clear" data-tour-audio-clear>Очистить список</button>
+    </div>
+    <div class="media-list" data-tour-audio-queue aria-live="polite"></div>
+    <p class="tour-audio-status" data-tour-audio-status role="status" aria-live="polite">Плеер готов. Воспроизведение запускается вручную.</p>
+  </div>
+  <p class="tour-audio-privacy">Конфиденциальность: плеер не запрашивает геолокацию, не отслеживает движение и не отправляет личные архивы сторонним сервисам. Список воспроизведения хранится только в памяти текущей страницы и очищается при её закрытии. Ссылки на каталоги открываются на сайтах их владельцев.</p>
+  <p class="tour-audio-privacy"><strong>Ограничение интеграции:</strong> обычную страницу экскурсии нельзя автоматически превратить в аудиопоток. Встроенный плеер принимает только прямые ссылки на аудиофайлы. Если сервис защищает контент или требует своё приложение, экскурсия откроется на сайте/в приложении провайдера. Полная GPS-автоподача и офлайн-пакеты KOMAROVA_CORE потребуют отдельного маршрутизатора и серверного/мобильного модуля.</p>
+</section>
+
 <section class="media-limitations">
   <h2>Правила хранения и защиты</h2>
   <ul>
@@ -155,4 +205,6 @@ description: Закрытый семейный архив фотографий, 
   </ul>
 </section>
 <script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
+<link rel="stylesheet" href="{{ '/assets/css/tour-audio-hub.css' | relative_url }}?v=20261130-tour-audio-1">
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261126-archive-navigation-1" defer></script>
+<script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
