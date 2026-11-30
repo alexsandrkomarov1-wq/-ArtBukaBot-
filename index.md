@@ -1,28 +1,79 @@
 ---
 layout: default
-title: Ира Комарова · KOMAROVA_CORE
-description: Семейное цифровое пространство Иры Комаровой для фотографий, историй и воспоминаний.
+title: Мой мир · Ира Комарова
+description: Личное пространство Иры для путешествий, творчества, фотографий, книг, движения и близких.
 ---
-<section class="kc-entry" aria-labelledby="kc-entry-title">
-  <div class="kc-entry-orbit kc-entry-orbit-a" aria-hidden="true"></div>
-  <div class="kc-entry-orbit kc-entry-orbit-b" aria-hidden="true"></div>
-  <div class="kc-entry-copy">
-    <p class="kc-entry-overline">СЕМЕЙНОЕ ПРОСТРАНСТВО ИРЫ</p>
-    <h1 id="kc-entry-title">Твой мир.<br><em>Твои истории.</em></h1>
-    <p class="kc-entry-hint">Выбери, что хочется открыть</p>
+<section class="ira-desktop" aria-labelledby="ira-desktop-title">
+  <div class="ira-desktop-welcome">
+    <p class="ira-kicker">ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО</p>
+    <h1 id="ira-desktop-title">Мой мир</h1>
+    <p class="ira-desktop-subtitle">Ира, здесь твоё место. Исследуй, создавай, сохраняй важное и возвращайся к тому, что вдохновляет.</p>
+    <p class="ira-wallpaper-status" data-wallpaper-status role="status" aria-live="polite">Атмосфера: Цветущий сад</p>
   </div>
-  <nav class="kc-entry-portals" aria-label="Разделы">
-    <a class="kc-entry-card kc-entry-card-wide" href="{{ '/world-3d/' | relative_url }}"><span>01</span><strong>Санкт-Петербург · 3D</strong><i aria-hidden="true">↗</i></a>
-    <a class="kc-entry-card" href="{{ '/media/' | relative_url }}"><span>02</span><strong>Медиатека</strong><i aria-hidden="true">↗</i></a>
-    <a class="kc-entry-card" href="{{ '/ai-media-lab/' | relative_url }}"><span>09</span><strong>AI Media Lab</strong><i aria-hidden="true">↗</i></a>
-    <a class="kc-entry-card" href="{{ '/family-board/#fb-map-panel' | relative_url }}"><span>03</span><strong>Карта</strong><i aria-hidden="true">↗</i></a>
-    <a class="kc-entry-card" href="{{ '/events/' | relative_url }}"><span>04</span><strong>События</strong><i aria-hidden="true">↗</i></a>
-    <a class="kc-entry-card" href="{{ '/generations/' | relative_url }}"><span>05</span><strong>Поколения</strong><i aria-hidden="true">↗</i></a>
-    <a class="kc-entry-card" href="{{ '/cloud-network/' | relative_url }}"><span>06</span><strong>Хранилища</strong><i aria-hidden="true">↗</i></a>
-    <a class="kc-entry-card" href="{{ '/ai-control/' | relative_url }}"><span>07</span><strong>Помощник</strong><i aria-hidden="true">↗</i></a>
-    <a class="kc-entry-card" href="{{ '/account/' | relative_url }}"><span>08</span><strong>Личный кабинет</strong><i aria-hidden="true">↗</i></a>
+
+  <nav class="ira-desktop-tools" aria-label="Быстрые действия">
+    <a class="ira-tool ira-tool-primary" href="{{ '/media/#archive-upload' | relative_url }}"><span aria-hidden="true">＋</span> Добавить воспоминание</a>
+    <a class="ira-tool" href="{{ '/media/' | relative_url }}">Открыть медиатеку</a>
+    <button class="ira-tool" type="button" data-wallpaper-next>Сменить фон</button>
   </nav>
-  <div class="kc-entry-bottom"><span>EXPLORE</span><span class="kc-entry-line"></span><span>01 — 08</span></div>
-  <a class="kc-entry-install-link" href="{{ '/install/' | relative_url }}"><span aria-hidden="true">⬇</span> Установить приложение «Ира Комарова» на телефон или компьютер</a>
-  <a class="kc-entry-install-link" href="{{ '/zh-cn/' | relative_url }}"><span aria-hidden="true">中</span> 中文 · 在中国使用</a>
+
+  <div class="ira-desktop-grid" aria-label="Пространства моего мира">
+    <a class="ira-space-card ira-space-travel" href="{{ '/world-3d/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">⌖</span><strong>Путешествия и города</strong><small>Карты, прогулки и открытия</small>
+    </a>
+    <a class="ira-space-card ira-space-studio" href="{{ '/media/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">✿</span><strong>Фотостудия и видео</strong><small>Снимки, альбомы и ролики</small>
+    </a>
+    <a class="ira-space-card ira-space-family" href="{{ '/family-board/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">♡</span><strong>Семейный круг</strong><small>Близкие и общие воспоминания</small>
+    </a>
+    <a class="ira-space-card ira-space-events" href="{{ '/events/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">✧</span><strong>Мой календарь</strong><small>События и важные даты</small>
+    </a>
+    <a class="ira-space-card ira-space-generations" href="{{ '/generations/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">⌂</span><strong>Поколения</strong><small>Семейная история и родословная</small>
+    </a>
+    <a class="ira-space-card ira-space-account" href="{{ '/account/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">◎</span><strong>Личный кабинет</strong><small>Профиль и настройки доступа</small>
+    </a>
+    <a class="ira-space-card ira-space-cloud" href="{{ '/cloud-network/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">☁</span><strong>Облачное пространство</strong><small>Хранение и копии материалов</small>
+    </a>
+    <a class="ira-space-card ira-space-helper" href="{{ '/ai-control/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">✳</span><strong>Творческий помощник</strong><small>Инструменты и состояние AI</small>
+    </a>
+    <a class="ira-space-card ira-space-ai-media" href="{{ '/ai-media-lab/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">✧</span><strong>AI-фотолаборатория</strong><small>Просмотр и улучшение фото и видео</small>
+    </a>
+    <div class="ira-space-card ira-space-books is-planned" aria-label="Книги и заметки, раздел в разработке">
+      <span class="ira-space-symbol" aria-hidden="true">▤</span><strong>Книги и заметки</strong><small>Личные тексты · в разработке</small>
+    </div>
+    <div class="ira-space-card ira-space-art is-planned" aria-label="Музеи и искусство, раздел в разработке">
+      <span class="ira-space-symbol" aria-hidden="true">❀</span><strong>Музеи и искусство</strong><small>Выставки и впечатления · в разработке</small>
+    </div>
+    <div class="ira-space-card ira-space-movement is-planned" aria-label="Йога и фитнес, раздел в разработке">
+      <span class="ira-space-symbol" aria-hidden="true">☼</span><strong>Моё движение</strong><small>Йога, фитнес и забота о себе · в разработке</small>
+    </div>
+    <div class="ira-space-card ira-space-journalism is-planned" aria-label="Журналистика и истории, раздел в разработке">
+      <span class="ira-space-symbol" aria-hidden="true">✎</span><strong>Журналистика и истории</strong><small>Идеи, интервью и репортажи · в разработке</small>
+    </div>
+  </div>
+
+  <section class="ira-home-note" aria-labelledby="ira-home-note-title">
+    <div><p class="ira-kicker">МЕСТО, ГДЕ ТЕБЯ ЛЮБЯТ И ЖДУТ</p><h2 id="ira-home-note-title">Тепло дома</h2><p>Семейные воспоминания и письмо, которое можно перечитать в любой момент.</p></div>
+    <details class="ira-letter">
+      <summary>Прочитать письмо от папы</summary>
+      <div class="ira-letter-copy">
+        <h3>Для моей Иры</h3>
+        <p>Иришка, это пространство создано специально для тебя.</p>
+        <p>Для твоих прогулок по городам, открытий, фотографий, книг, заметок и маленьких историй, которые однажды станут большими воспоминаниями.</p>
+        <p>Пусть здесь собирается всё, что тебе дорого: места, люди, впечатления, твои мысли и твои творческие работы.</p>
+        <p>Не бойся мечтать, исследовать, писать, снимать и рассказывать миру то, что видишь именно ты.</p>
+        <p>Где бы ты ни была, помни: у тебя всегда есть дом, где тебя любят, ждут и поддерживают.</p>
+        <p>С любовью, папа.</p>
+      </div>
+    </details>
+  </section>
+
+  <p class="ira-desktop-footnote">Фон можно менять в любой момент. Выбранная атмосфера сохраняется на этом устройстве. Новые разделы будут появляться постепенно, не перегружая телефон.</p>
 </section>

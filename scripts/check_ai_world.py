@@ -32,7 +32,9 @@ required_pages = [
 for page in required_pages:
     assert (ROOT / page).is_file(), f"Missing project page: {page}"
 
-assert 'class="kc-entry"' in HOME
+assert 'class="ira-desktop"' in HOME
+assert 'id="ira-desktop-title"' in HOME
+assert "data-wallpaper-next" in HOME
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert 'id="spb-map"' in WORLD and 'id="spb-view-panorama"' in WORLD
 assert 'id="ai-media-enhancer"' in AI_MEDIA and 'data-ai-media-lab' in AI_MEDIA

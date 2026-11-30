@@ -20,6 +20,7 @@
   let items = [];
   let filter = "all";
   let previewUrl = "";
+  let archiveReady = false;
 
   const setStatus = (message, error = false) => {
     status.textContent = message;
@@ -100,10 +101,19 @@
       auth.hidden = true;
       panel.hidden = false;
       $("cloud-user-label").textContent = (currentUser.email || email) + " · защищённая сессия";
-      connection.textContent = "Учётная запись подтверждена · проверяем приватный каталог и хранилище.";
+      connection.textContent = "Учётная запись подтверждена · проверяем наличие архива.";
       passwordInput.value = "";
-      await loadArchive();
-      await checkBucket();
+      archiveReady = false;
+      $("cloud-upload-submit").disabled = true;
+      try {
+        await checkBucket();
+        await loadArchive();
+        archiveReady = true;
+        $("cloud-upload-submit").disabled = false;
+      } catch (archiveError) {
+        connection.textContent = "Вход подтверждён, но архив не настроен: " + archiveError.message;
+        setStatus("Личная учётная запись доступна, однако приватный бакет и/или таблица архива не подтверждены. Загрузка отключена до настройки владельцем.", true);
+      }
     } catch (error) {
       accessToken = "";
       currentUser = null;
@@ -276,6 +286,10 @@
     const fileInput = $("cloud-upload-file");
     const file = fileInput.files?.[0];
     if (!file || !currentUser) return;
+    if (!archiveReady) {
+      setStatus("Загрузка отключена: приватное хранилище и реестр архива ещё не подтверждены.", true);
+      return;
+    }
     if (file.size > MAX_UPLOAD_BYTES) {
       setStatus("Файл превышает лимит бесплатного Supabase: 50 MiB на один файл. Выберите файл меньшего размера.", true);
       return;
@@ -357,6 +371,8 @@
   function logout() {
     accessToken = "";
     currentUser = null;
+    archiveReady = false;
+    $("cloud-upload-submit").disabled = true;
     items = [];
     panel.hidden = true;
     auth.hidden = false;

@@ -38,4 +38,18 @@ assert "apple-mobile-web-app-title" in layout
 assert "viewport-fit=cover" in layout
 assert "ira-komarova-180.png" in layout
 assert "ira-soft-theme.css" in layout
-print("PWA install contract passed: branded manifest, 180px iOS touch icon, 192/512 PNG icons, iOS metadata, service worker and install page.")
+
+home = site / "index.html"
+assert home.is_file(), f"Missing personal world home page: {home}"
+home_html = home.read_text(encoding="utf-8")
+for phrase in ("Мой мир", "Путешествия и города", "Фотостудия и видео", "Семейный круг", "Тепло дома", "Прочитать письмо от папы", "Моё движение"):
+    assert phrase in home_html, f"Missing personal world home content: {phrase}"
+assert "Сменить фон" in home_html
+desktop_js = Path("assets/js/experience-shell.js").read_text(encoding="utf-8")
+for theme in ("garden", "sea", "lavender", "mountains", "city", "ira-desktop-wallpaper-v1"):
+    assert theme in desktop_js, f"Missing wallpaper theme or preference key: {theme}"
+soft_css = Path("assets/css/ira-soft-theme.css").read_text(encoding="utf-8")
+for selector in ('body[data-wallpaper="sea"]', 'body[data-wallpaper="lavender"]', 'body[data-wallpaper="mountains"]', 'body[data-wallpaper="city"]', ".ira-desktop-grid", ".ira-home-note"):
+    assert selector in soft_css, f"Missing desktop styling: {selector}"
+
+print("PWA install and personal desktop contract passed: branded manifest, iOS metadata, lightweight home workspace, five persistent CSS wallpaper themes and service worker.\n\nPWA install contract passed: branded manifest, 180px iOS touch icon, 192/512 PNG icons, iOS metadata, service worker and install page.")
