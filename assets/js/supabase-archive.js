@@ -211,54 +211,62 @@
     });
   }
 
-  async function getFile(item) {
-    const response = await fetch(api("/storage/v1/object/" + bucket + "/" + item.storage_path), {
-      headers: headers(),
-      cache: "no-store"
+  async function getSignedUrl(item) {
+    const encodedPath = String(item.storage_path || "").split("/").map(encodeURIComponent).join("/");
+    if (!encodedPath) throw new Error("У материала отсутствует путь в приватном хранилище.");
+    const result = await request("/storage/v1/object/sign/" + bucket + "/" + encodedPath, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ expiresIn: 3600 })
     });
-    if (!response.ok) {
-      const message = await response.text().catch(() => "");
-      throw new Error("Файл не получен из Supabase Storage: HTTP " + response.status + (message ? " · " + message.slice(0, 180) : ""));
-    }
-    return response.blob();
+    const signed = result.signedURL || result.signedUrl || result.signed_url;
+    if (typeof signed !== "string" || !signed) throw new Error("Supabase не вернул временную ссылку на материал.");
+    if (/^https:\/\//i.test(signed)) return signed;
+    if (signed.startsWith("/object/")) return projectUrl + "/storage/v1" + signed;
+    return projectUrl + signed;
   }
 
   async function preview(item) {
     try {
-      const blob = await getFile(item);
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = URL.createObjectURL(blob);
+      const url = await getSignedUrl(item);
+      previewUrl = url;
       $("cloud-preview").hidden = false;
       $("cloud-preview-name").textContent = item.title || item.original_filename;
       const video = item.item_type === "video";
       $("cloud-preview-image").hidden = video;
       $("cloud-preview-video").hidden = !video;
+      $("cloud-preview-video").pause();
+      $("cloud-preview-image").removeAttribute("src");
+      $("cloud-preview-video").removeAttribute("src");
       if (video) {
-        $("cloud-preview-video").src = previewUrl;
-        $("cloud-preview-video").load();
+        const player = $("cloud-preview-video");
+        player.preload = "metadata";
+        player.src = url;
+        player.load();
       } else {
-        $("cloud-preview-image").src = previewUrl;
+        $("cloud-preview-image").src = url;
         $("cloud-preview-image").alt = item.original_filename;
       }
-      setStatus("Оригинал открыт из закрытого Supabase Storage. Файл не изменялся.");
+      setStatus("Открыта временная авторизованная ссылка. Видео загружается по запросу браузера, без предварительного чтения всего файла в память. Ссылка действует до 60 минут.");
     } catch (error) {
       setStatus(error.message, true);
     }
   }
 
   async function downloadItem(item) {
+    const popup = window.open("about:blank", "_blank");
+    if (!popup) {
+      setStatus("Браузер заблокировал новое окно. Разрешите открытие вкладки для скачивания и повторите действие.", true);
+      return;
+    }
+    popup.opener = null;
     try {
-      const blob = await getFile(item);
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement("a");
-      link.href = url;
-      link.download = item.original_filename;
-      document.body.append(link);
-      link.click();
-      link.remove();
-      setTimeout(() => URL.revokeObjectURL(url), 30000);
-      setStatus("Скачивание оригинала начато.");
+      popup.document.title = "Открываем материал KOMAROVA_CORE…";
+      const url = await getSignedUrl(item);
+      popup.location.replace(url);
+      setStatus("Открыта защищённая временная ссылка на оригинал. Сохранение зависит от настроек браузера.");
     } catch (error) {
+      popup.close();
       setStatus(error.message, true);
     }
   }
@@ -353,8 +361,11 @@
     panel.hidden = true;
     auth.hidden = false;
     $("cloud-password").value = "";
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
     previewUrl = "";
+    $("cloud-preview-video").pause();
+    $("cloud-preview-video").removeAttribute("src");
+    $("cloud-preview-video").load();
+    $("cloud-preview-image").removeAttribute("src");
     $("cloud-preview").hidden = true;
     $("cloud-archive-list").replaceChildren();
     connection.textContent = "Сессия завершена. Данные доступа очищены из памяти страницы.";
@@ -416,7 +427,9 @@
     });
   });
   window.addEventListener("pagehide", () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    previewUrl = "";
+    $("cloud-preview-video").pause();
+    $("cloud-preview-video").removeAttribute("src");
     accessToken = "";
   });
 })();
