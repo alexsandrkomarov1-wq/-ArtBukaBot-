@@ -126,7 +126,7 @@ description: Закрытый семейный архив фотографий, 
     </div>
   </div>
   <nav id="media-folder-tree" class="media-folder-tree" aria-label="Папки выбранного устройства" hidden></nav>
-  <p id="media-status" class="media-status" role="status" aria-live="polite">Выберите отдельные файлы или папку. Локальный просмотр не загружает материалы в облако.</p>
+  <p id="media-status" class="media-status" role="status" aria-live="polite">Выберите отдельные файлы или папку. Этот режим не загружает их в архив. Папки и файлы остаются только в текущем сеансе.</p>
   <div class="media-viewer media-cinema-viewer" id="media-viewer">
     <div class="media-empty" id="media-empty">
       <span class="media-empty-symbol" aria-hidden="true">▧</span>
