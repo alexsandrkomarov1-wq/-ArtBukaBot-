@@ -397,7 +397,7 @@
     });
   });
   window.addEventListener("pagehide", () => {
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (previewUrl && previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
     accessToken = "";
   });
 })();
