@@ -11,6 +11,45 @@ function Find-Root {
   $d=[Windows.Forms.FolderBrowserDialog]::new();$d.Description='Выберите корневую папку KOMAROVA_CORE';if($d.ShowDialog() -eq 'OK'){return $d.SelectedPath};throw 'Корень проекта не выбран.'
 }
 $script:Root=Find-Root
+
+# Safely synchronize only the public CITY EXPLORER document.
+# Offline startup remains available; private data and server files are never touched.
+$script:CityExplorerSyncStatus='NOT_CHECKED'
+function Sync-CityExplorerDocument {
+  $relative='world-3d\index.md'
+  $target=Join-Path $script:Root $relative
+  if(-not(Test-Path -LiteralPath $target -PathType Leaf)){
+    $script:CityExplorerSyncStatus='LOCAL_DOCUMENT_NOT_FOUND'
+    return
+  }
+  $temp=$target+'.download.tmp'
+  try{
+    $uri='https://raw.githubusercontent.com/alexsandrkomarov1-wq/-ArtBukaBot-/core-backend-foundation/world-3d/index.md'
+    Invoke-WebRequest -Uri $uri -OutFile $temp -TimeoutSec 12 -ErrorAction Stop
+    $download=Get-Item -LiteralPath $temp -ErrorAction Stop
+    if($download.Length -lt 10000){throw 'Полученный документ слишком мал; обновление отменено.'}
+    $content=[IO.File]::ReadAllText($temp,[Text.Encoding]::UTF8)
+    foreach($required in @('id="spb-view-map"','id="spb-view-panorama"','id="spb-panorama-view"','function setViewMode')){
+      if(-not $content.Contains($required)){throw "Проверка документа не пройдена: $required"}
+    }
+    $newHash=(Get-FileHash -LiteralPath $temp -Algorithm SHA256).Hash
+    $oldHash=(Get-FileHash -LiteralPath $target -Algorithm SHA256).Hash
+    if($newHash -eq $oldHash){
+      $script:CityExplorerSyncStatus='ALREADY_CURRENT'
+      return
+    }
+    $stamp=Get-Date -Format 'yyyyMMdd-HHmmss'
+    $backup=$target+'.backup-'+$stamp
+    Copy-Item -LiteralPath $target -Destination $backup -ErrorAction Stop
+    Move-Item -LiteralPath $temp -Destination $target -Force -ErrorAction Stop
+    $script:CityExplorerSyncStatus='SYNCED_LOCAL'
+  }catch{
+    $script:CityExplorerSyncStatus='OFFLINE_OR_SYNC_ERROR: '+$_.Exception.Message
+  }finally{
+    if(Test-Path -LiteralPath $temp){Remove-Item -LiteralPath $temp -Force -ErrorAction SilentlyContinue}
+  }
+}
+Sync-CityExplorerDocument
 $script:DataEngine=Join-Path $script:Here 'KOMAROVA_CORE_DATA.ps1'
 if(Test-Path -LiteralPath $script:DataEngine){. $script:DataEngine}
 $script:OnlineEngine=Join-Path $script:Here 'KOMAROVA_CORE_ONLINE.ps1'
@@ -74,9 +113,9 @@ function Start-Local {
   }
  }
  if($ready.Count -eq 2){
-  Set-State LOCAL READY 'Оба сервера отвечают: 8080 и 8081; открыты две вкладки'
+  Set-State LOCAL READY ('Оба сервера отвечают: 8080 и 8081; открыты две вкладки. CITY EXPLORER: '+$script:CityExplorerSyncStatus)
  }elseif($ready.Count -gt 0){
-  Set-State LOCAL PARTIAL (($ready -join ', ')+'. '+($issues -join '; '))
+  Set-State LOCAL PARTIAL (($ready -join ', ')+'. CITY EXPLORER: '+$script:CityExplorerSyncStatus+'. '+($issues -join '; '))
  }else{
   Set-State LOCAL BLOCKED ($issues -join '; ')
  }
