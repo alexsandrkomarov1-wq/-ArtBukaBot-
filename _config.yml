@@ -9,7 +9,7 @@ plugins:
   - jekyll-feed
   - jekyll-seo-tag
 header_pages:
-  - about.md
+  - map.md
 minima:
   skin: classic
 exclude:
