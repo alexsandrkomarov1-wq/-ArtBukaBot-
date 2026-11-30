@@ -52,6 +52,17 @@ description: Закрытый семейный архив фотографий, 
       <span id="cloud-user-label"></span>
       <button type="button" id="cloud-logout" class="media-button">Выйти</button>
     </div>
+    <div class="media-library-heading">
+      <div><p class="eyebrow">КАМЕРА ТЕЛЕФОНА</p><h3>Снять материал прямо сейчас</h3></div>
+      <span class="media-status">Фото / видео</span>
+    </div>
+    <div class="media-toolbar-actions" aria-label="Съёмка с телефона">
+      <button type="button" id="cloud-camera-photo" class="media-open-button">Сделать фото</button>
+      <button type="button" id="cloud-camera-video" class="media-button">Записать видео</button>
+    </div>
+    <input id="cloud-camera-photo-input" type="file" accept="image/*" capture="environment" hidden>
+    <input id="cloud-camera-video-input" type="file" accept="video/*" capture="environment" hidden>
+    <p class="archive-entity-link-note">На Android откроется системный выбор камеры, если браузер и устройство поддерживают атрибут capture. Съёмка запускается только после нажатия кнопки. После съёмки проверьте название и отдельно подтвердите сохранение оригинала в архив.</p>
     <form id="cloud-upload-form" class="cloud-upload-form">
       <label>Фото, видео, аудио или документ
         <input id="cloud-upload-file" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.rtf,.doc,.docx,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp" required>
