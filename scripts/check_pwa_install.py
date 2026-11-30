@@ -24,7 +24,7 @@ for size in ("192x192", "512x512"):
 apple_icon = site / "assets" / "icons" / "ira-komarova-180.png"
 assert apple_icon.is_file(), f"Missing iOS touch icon: {apple_icon}"
 apple_data = apple_icon.read_bytes()
-assert apple_data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"Not a PNG: {apple_icon}"
+assert apple_data[:8] == bytes.fromhex("89504e470d0a1a0a"), f"Not a PNG: {apple_icon}"
 assert struct.unpack(">II", apple_data[16:24]) == (180, 180), "Wrong iOS touch icon dimensions"
 assert (site / "service-worker.js").is_file()
 assert (site / "install" / "index.html").is_file()
