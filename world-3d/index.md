@@ -188,9 +188,16 @@ function showMedia(i){
  mediaLinks.replaceChildren();mediaFrame.replaceChildren();
  if(source){
   document.getElementById('spb-media-intro').textContent=source.note+' Источник: '+source.credit+'.';
-  const frame=document.createElement('iframe');frame.title=source.title;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; gyroscope; accelerometer';frame.allowFullscreen=true;frame.src=source.url;
-  const fallback=document.createElement('div');fallback.className='spb-media-fallback';fallback.textContent='Если источник запрещает встраивание, откройте панораму отдельно по кнопке ниже.';
-  mediaFrame.append(frame,fallback);addMediaLink(source.kind==='360'?'Открыть панораму 360° ↗':'Открыть виртуальный тур ↗',source.url);
+  if(source.kind==='360'){
+   const fallback=document.createElement('div');fallback.className='spb-media-fallback';
+   const heading=document.createElement('strong');heading.textContent='Интерактивная сферическая панорама 360°';
+   const note=document.createElement('p');note.textContent='Панорама открывается на сайте автора/площадки, где доступны вращение и увеличение. Встраивание без выданного 360Cities embed-кода не выполняется.';
+   fallback.append(heading,note);mediaFrame.append(fallback);addMediaLink('Открыть панораму 360° ↗',source.url);
+  }else{
+   const frame=document.createElement('iframe');frame.title=source.title;frame.loading='lazy';frame.referrerPolicy='strict-origin-when-cross-origin';frame.allow='fullscreen; gyroscope; accelerometer';frame.allowFullscreen=true;frame.src=source.url;
+   const fallback=document.createElement('div');fallback.className='spb-media-fallback';fallback.textContent='Если музейный сайт запрещает встраивание, откройте официальный тур отдельно по кнопке ниже.';
+   mediaFrame.append(frame,fallback);addMediaLink('Открыть официальный виртуальный тур ↗',source.url);
+  }
  }else{
   document.getElementById('spb-media-intro').textContent='Для этого места показываем найденные фотографии с указанием автора и лицензии. Панорама 360° будет отмечена отдельно, когда найдётся подтверждённый источник.';
   const fallback=document.createElement('div');fallback.className='spb-media-fallback';fallback.textContent='Для выбранного места пока нет проверенной встроенной панорамы. Ниже загружаются фотографии.';mediaFrame.append(fallback);
