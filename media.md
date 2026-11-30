@@ -123,6 +123,34 @@ description: Закрытый семейный архив фотографий, 
         <a id="media-download" class="media-download" href="#" download>Скачать файл</a>
       </div>
     </div>
+    <section class="media-edit-tools" id="media-edit-tools" hidden aria-label="Лёгкий редактор фото и видео">
+      <div class="media-edit-heading"><div><p class="eyebrow">ЛЁГКАЯ МЕДИА-МАСТЕРСКАЯ</p><h3>Редактирование копии</h3></div><span>Оригинал остаётся без изменений</span></div>
+      <div id="media-photo-tools" class="media-edit-panel" hidden>
+        <label>Яркость <output id="media-brightness-value">100%</output><input id="media-brightness" type="range" min="50" max="150" value="100"></label>
+        <label>Контраст <output id="media-contrast-value">100%</output><input id="media-contrast" type="range" min="50" max="150" value="100"></label>
+        <label>Насыщенность <output id="media-saturation-value">100%</output><input id="media-saturation" type="range" min="0" max="200" value="100"></label>
+        <div class="media-edit-actions">
+          <button type="button" class="media-button" id="media-rotate-left">↶ Повернуть</button>
+          <button type="button" class="media-button" id="media-flip-horizontal">↔ Отразить</button>
+          <button type="button" class="media-button" id="media-photo-reset">Сбросить</button>
+          <button type="button" class="media-open-button" id="media-photo-export">Сохранить копию</button>
+        </div>
+        <p class="media-edit-note">Экспорт ограничивает длинную сторону копии 2048 пикселями, чтобы не перегружать память устройства.</p>
+      </div>
+      <div id="media-video-tools" class="media-edit-panel" hidden>
+        <label>Яркость видео <output id="media-video-brightness-value">100%</output><input id="media-video-brightness" type="range" min="50" max="150" value="100"></label>
+        <label>Контраст видео <output id="media-video-contrast-value">100%</output><input id="media-video-contrast" type="range" min="50" max="150" value="100"></label>
+        <div class="media-edit-actions">
+          <button type="button" class="media-button" id="media-video-mark-in">Отметить начало</button>
+          <button type="button" class="media-button" id="media-video-mark-out">Отметить конец</button>
+          <button type="button" class="media-button" id="media-video-play-range">▶ Просмотреть фрагмент</button>
+          <button type="button" class="media-button" id="media-video-reset">Сбросить</button>
+        </div>
+        <p class="media-edit-note" id="media-video-range-status">Фрагмент: весь ролик. Просмотр фрагмента не перекодирует исходное видео.</p>
+        <button type="button" class="media-button" id="media-video-save-recipe">Сохранить план монтажа</button>
+        <p class="media-edit-note">Экспорт обрезанного видео потребует серверного FFmpeg-worker. Браузер не будет выполнять тяжёлое перекодирование на телефоне или слабом ПК.</p>
+      </div>
+    </section>
     <div class="media-controls">
       <button type="button" id="media-prev" class="media-button" disabled>← Назад</button>
       <span id="media-counter">0 / 0</span>
@@ -206,4 +234,5 @@ description: Закрытый семейный архив фотографий, 
 </section>
 <script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261126-archive-navigation-1" defer></script>
+<script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261130-media-studio-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
