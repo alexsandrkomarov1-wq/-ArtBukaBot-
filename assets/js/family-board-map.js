@@ -90,6 +90,7 @@
   renderPosts();
 
   let map = null, markerLayer = null, selectedPlace = null;
+  let map3d = null, map3dLoading = false, mapMode = "2d";
   let fallbackCenter = { lat: 59.9343, lon: 30.3351 };
   const currentPerson = () => $("[data-fb-person]").value;
   const statusOf = place => state.placeStates[currentPerson() + "|" + place.id] || "new";
@@ -178,6 +179,107 @@
     renderMarkers();
     map.on("moveend",renderPlaceList);
   };
+
+  const loadMapLibre = () => new Promise((resolve, reject) => {
+    if (window.maplibregl) { resolve(window.maplibregl); return; }
+    if (window.__kcMapLibreLoading) { window.__kcMapLibreLoading.then(resolve, reject); return; }
+    window.__kcMapLibreLoading = new Promise((loaded, failed) => {
+      const css = document.createElement("link");
+      css.rel = "stylesheet";
+      css.href = "https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.css";
+      document.head.append(css);
+      const script = document.createElement("script");
+      script.src = "https://unpkg.com/maplibre-gl@5.6.1/dist/maplibre-gl.js";
+      script.async = true;
+      script.onload = () => window.maplibregl ? loaded(window.maplibregl) : failed(new Error("MapLibre GL не инициализировался"));
+      script.onerror = () => failed(new Error("Не удалось загрузить библиотеку 3D-карты"));
+      document.head.append(script);
+    });
+    window.__kcMapLibreLoading.then(resolve, reject);
+  });
+  const setMapMode = async mode => {
+    const nextMode = mode === "3d" ? "3d" : "2d";
+    mapMode = nextMode;
+    const map2d = $("#fb-map"), map3dHost = $("#fb-map-3d");
+    $("[data-fb-map-mode]").forEach(button => {
+      const active = button.dataset.fbMapMode === nextMode;
+      button.classList.toggle("is-active", active);
+      button.setAttribute("aria-pressed", String(active));
+    });
+    if (nextMode === "2d") {
+      map3dHost.hidden = true;
+      map2d.hidden = false;
+      if (map) setTimeout(() => map.invalidateSize(), 50);
+      return;
+    }
+    map2d.hidden = true;
+    map3dHost.hidden = false;
+    if (map3d) { setTimeout(() => map3d.resize(), 50); return; }
+    if (map3dLoading) return;
+    map3dLoading = true;
+    setMapStatus("Загружаем 3D-карту по запросу. Лёгкая 2D-карта остаётся доступной.");
+    try {
+      const maplibregl = await loadMapLibre();
+      const center = mapCenter();
+      map3d = new maplibregl.Map({
+        container: map3dHost,
+        style: "https://tiles.openfreemap.org/styles/liberty",
+        center: [center.lon, center.lat],
+        zoom: 14,
+        pitch: 55,
+        bearing: -18,
+        maxPitch: 65,
+        antialias: false,
+        attributionControl: true,
+        cooperativeGestures: true
+      });
+      map3d.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), "top-right");
+      map3d.on("load", () => {
+        try {
+          const style = map3d.getStyle();
+          if (style.sources && style.sources.openmaptiles && !map3d.getLayer("kc-family-buildings-3d")) {
+            map3d.addLayer({
+              id: "kc-family-buildings-3d",
+              type: "fill-extrusion",
+              source: "openmaptiles",
+              "source-layer": "building",
+              minzoom: 14,
+              filter: ["has", "render_height"],
+              paint: {
+                "fill-extrusion-color": "#b9c5b6",
+                "fill-extrusion-height": ["coalesce", ["to-number", ["get", "render_height"]], 6],
+                "fill-extrusion-base": ["coalesce", ["to-number", ["get", "render_min_height"]], 0],
+                "fill-extrusion-opacity": 0.86
+              }
+            });
+            setMapStatus("3D-карта загружена. Объёмные здания появляются при увеличении масштаба.");
+          } else {
+            setMapStatus("3D-карта загружена. Векторный стиль не предоставил слой зданий для объёмного отображения.");
+          }
+        } catch (error) {
+          setMapStatus("3D-карта открыта, но слой объёмных зданий недоступен: " + (error.message || "ошибка стиля"));
+        }
+      });
+      map3d.on("error", event => {
+        if (event && event.error) setMapStatus("Ошибка 3D-карты: " + (event.error.message || "внешний источник недоступен") + ". Можно вернуться в 2D.");
+      });
+    } catch (error) {
+      map3dLoading = false;
+      map3dHost.hidden = true;
+      map2d.hidden = false;
+      mapMode = "2d";
+      $("[data-fb-map-mode]").forEach(button => {
+        const active = button.dataset.fbMapMode === "2d";
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+      setMapStatus((error.message || "3D-карта недоступна") + ". Продолжаем в лёгком 2D-режиме.");
+    } finally {
+      map3dLoading = false;
+    }
+  };
+  $("[data-fb-map-mode]").forEach(button => button.addEventListener("click", () => setMapMode(button.dataset.fbMapMode)));
+
   const searchCity = async city => {
     setMapStatus("Ищем координаты города…");
     try{
@@ -232,6 +334,7 @@
     if(button.dataset.fbTab==="map"&&map)setTimeout(()=>map.invalidateSize(),80);
   }));
   initMap();
+  setMapMode("2d");
   if(window.location.hash==="#fb-map-panel"){
     const mapTab=$("[data-fb-tab='map']");
     if(mapTab)mapTab.click();
