@@ -2,6 +2,9 @@
 
 **Дата статуса:** 28 ноября 2026  
 **Тип:** личный семейный проект; публично доступное программное обеспечение; приватные семейные данные.  
+**Единый постоянный идентификатор проекта (UID):** `KCORE-7F3A6B2E-2026-0001`  
+**Supabase Project Ref:** `rwxpuskxjwkzvgymfvdf`  
+**Панель Supabase:** https://supabase.com/dashboard/project/rwxpuskxjwkzvgymfvdf  
 **Исходный код:** https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-  
 **Публичная витрина:** https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/
 
