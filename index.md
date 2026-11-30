@@ -24,6 +24,9 @@ description: Личное пространство Иры для путешес�
     <a class="ira-space-card ira-space-studio" href="{{ '/media/' | relative_url }}">
       <span class="ira-space-symbol" aria-hidden="true">✿</span><strong>Фотостудия и видео</strong><small>Снимки, альбомы и ролики</small>
     </a>
+    <a class="ira-space-card ira-space-music" href="{{ '/music/' | relative_url }}">
+      <span class="ira-space-symbol" aria-hidden="true">♫</span><strong>Музыкальная комната</strong><small>Личная библиотека и подборки</small>
+    </a>
     <a class="ira-space-card ira-space-family" href="{{ '/family-board/' | relative_url }}">
       <span class="ira-space-symbol" aria-hidden="true">♡</span><strong>Семейный круг</strong><small>Близкие и общие воспоминания</small>
     </a>
