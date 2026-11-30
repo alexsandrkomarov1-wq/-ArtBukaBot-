@@ -12,7 +12,8 @@ permalink: /cloud-network/
   <p class="cn-eyebrow">KOMAROVA_CORE / PRIVATE ARCHIVE INFRASTRUCTURE</p>
   <h1 id="cloud-title">Единая <em>облачная сеть</em></h1>
   <p class="cn-lead">Единая точка входа для загрузки, просмотра и скачивания семейных материалов. Файлы принимаются через архив KOMAROVA_CORE; дополнительные облака подключаются сервером только после авторизации и успешной проверки.</p>
-  <div class="cn-state"><span class="cn-dot"></span> SUPABASE СХЕМА И ПРИВАТНЫЙ БАКЕТ СОЗДАНЫ · ПЕРВАЯ ЗАГРУЗКА ОЖИДАЕТ ВХОДА</div>
+  <div class="cn-state"><span class="cn-dot"></span> SUPABASE НЕ ПРОВЕРЕН · ЗАГРУЗКА ОСТАЁТСЯ ЗАКРЫТОЙ ДО ПРОВЕРКИ</div>
+  <div class="cn-note"><strong>Проверка 30.11.2026:</strong> доступ к Supabase через подключённый read-only инструмент отклонён. В документах проекта обнаружены два разных Project Ref: bcotusztvddzbnwefnrq в архивном клиенте и rwxpuskxjwkzvgymfvdf в README. Наличие бакета komarova_core_private, таблицы archive_items и совпадение целевого проекта не подтверждены. Не загружайте личные файлы до сверки владельцем.</div>
   <div class="cn-grid" aria-label="Состав облачной системы">
     <article class="cn-card"><a class="cn-card-link" href="/-ArtBukaBot-/account/" aria-label="Открыть единый каталог семейного архива"><span class="cn-tag">01 / REGISTRY</span><strong>Единый каталог ↗</strong><p>PERSON-ID, EVENT-ID, PLACE-ID и MATERIAL-ID связывают файлы с семейной историей. Оригиналы и производные версии учитываются отдельно.</p><span class="cn-open">Открыть каталог</span></a></article>
     <article class="cn-card"><a class="cn-card-link" href="#cn-providers" aria-label="Перейти к списку облачных хранилищ"><span class="cn-tag">02 / STORAGE</span><strong>Несколько хранилищ ↗</strong><p>Провайдеры подключаются отдельными серверными адаптерами. Сбой одного облака не должен останавливать остальные.</p><span class="cn-open">Показать провайдеров</span></a></article>

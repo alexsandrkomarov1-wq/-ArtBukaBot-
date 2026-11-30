@@ -47,6 +47,8 @@ jobs:
           node --check assets/js/events-registry.js
           node --check assets/js/family-portraits.js
           node --check assets/js/media-library.js
+          node --check assets/js/media-vault.js
+          node --check assets/js/music-workspace.js
           node --check assets/js/site-guide.js
           node --check assets/js/places-gallery.js
           node --check assets/js/family-board-map.js
@@ -67,6 +69,7 @@ jobs:
         run: |
           python3 scripts/check_media_viewer.py
           python3 scripts/check_supabase_archive.py
+          python3 scripts/check_media_workspaces.py
       - name: Check generated pages and local links
         run: python3 scripts/check_pages_links.py ./_site
       - name: Upload Pages artifact

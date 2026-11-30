@@ -76,7 +76,7 @@
       connection.textContent = "Проверяем существующий проект KOMAROVA_CORE…";
       await request("/auth/v1/settings");
       connection.textContent = "Supabase KOMAROVA_CORE отвечает · войдите, чтобы проверить личный архив.";
-      $("supabase-project-state").textContent = "Подключение к Supabase подтверждено. Приватный бакет и каталог созданы; доступ к ним проверяется после входа."
+      $("supabase-project-state").textContent = "API Supabase отвечает. Наличие приватного бакета и таблицы archive_items ещё не подтверждено; они проверяются только после входа в личную учётную запись."
     } catch (error) {
       connection.textContent = "Supabase сейчас недоступен: " + error.message;
       $("supabase-project-state").textContent = "Проверка не пройдена. Файлы не загружались.";

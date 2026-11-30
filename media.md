@@ -10,6 +10,7 @@ description: Закрытый семейный архив фотографий, 
   <p class="media-lead">Единая рабочая область для семейных фото, видео, аудио и документов. Сейчас доступен локальный просмотр файлов. Личный облачный каталог и загрузка станут доступны после проверки и настройки приватного Supabase Storage и таблицы archive_items; общий доступ четырёх участников и синхронизация с Windows-клиентом также требуют интеграции. Оригиналы не должны перезаписываться.</p>
   <nav class="media-entry-actions" aria-label="Навигация по архиву">
     <a class="media-button" href="#archive-upload">Загрузить материалы</a>
+    <a class="media-button" href="{{ '/music/' | relative_url }}">Музыкальная комната</a>
     <a class="media-button" href="#archive-catalog">Каталог архива</a>
     <a class="media-button" href="#archive-storage">Места хранения</a>
     <a class="media-button" href="{{ '/generations/' | relative_url }}">Поколения</a>
@@ -162,6 +163,25 @@ description: Закрытый семейный архив фотографий, 
   <div id="media-list" class="media-list" aria-live="polite"><p class="media-list-empty">Здесь появятся выбранные файлы.</p></div>
 </section>
 
+<section class="media-local-vault" id="media-local-vault" aria-labelledby="media-vault-title">
+  <div class="media-vault-heading">
+    <div><p class="eyebrow">ЛИЧНАЯ БИБЛИОТЕКА · ЭТО УСТРОЙСТВО</p><h2 id="media-vault-title">Сохранённые альбомы</h2></div>
+    <span class="media-status">Локально · IndexedDB</span>
+  </div>
+  <p>Выбери фото или видео в медиатеке выше, задай название альбома и сохрани копии в браузере. Это не облачная резервная копия и не синхронизация с другими устройствами.</p>
+  <div class="media-vault-controls">
+    <label>Название альбома
+      <input id="media-vault-album" type="text" maxlength="100" placeholder="Например, Лето 2026">
+    </label>
+    <button id="media-vault-save" type="button" disabled>Сохранить выбранные файлы</button>
+    <label>Поиск по альбомам и файлам
+      <input id="media-vault-search" type="search" placeholder="Название или альбом">
+    </label>
+  </div>
+  <p id="media-vault-status" class="media-vault-status" role="status" aria-live="polite">Сначала выбери файлы в блоке «Быстрый просмотр с устройства».</p>
+  <div id="media-vault-list" class="media-list" aria-live="polite"><p class="media-list-empty">Локальная библиотека пока пуста.</p></div>
+</section>
+
 <section class="tour-audio-hub" id="tour-audio-guides" data-tour-audio-hub aria-labelledby="tour-audio-title">
   <p class="eyebrow">KOMAROVA_CORE · ПУТЕШЕСТВИЯ И ОТКРЫТИЯ</p>
   <h2 id="tour-audio-title">Аудиогиды и экскурсии</h2>
@@ -233,7 +253,7 @@ description: Закрытый семейный архив фотографий, 
 <section class="media-limitations">
   <h2>Правила хранения и защиты</h2>
   <ul>
-    <li>Приватный бакет komarova_core_private и таблица archive_items созданы в существующем Supabase KOMAROVA_CORE. Реальная загрузка ещё не подтверждена: в Auth пока нет учётной записи владельца.</li>
+    <li>Код содержит интеграцию с приватным бакетом komarova_core_private и таблицей archive_items, однако текущее состояние внешнего Supabase-проекта не удалось независимо проверить. Загрузка разрешается только после успешной авторизации, проверки доступа к бакету и чтения каталога. Доступ разработчика к Supabase для read-only проверки сейчас не предоставлен.</li>
     <li>Секретный service_role key никогда не добавляется в браузерный код и не показывается участникам.</li>
     <li>После настройки доступ к личным папкам будет ограничен учётной записью участника и политиками доступа.</li>
     <li>Оригинал загружается без преобразования. AI-результат в будущем будет отдельным объектом с новым MATERIAL-ID и ссылкой на оригинал.</li>
@@ -246,5 +266,6 @@ description: Закрытый семейный архив фотографий, 
   </ul>
 </section>
 <script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
+<script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261130-media-vault-1" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261126-archive-navigation-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
