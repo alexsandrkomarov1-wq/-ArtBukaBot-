@@ -3,7 +3,7 @@ const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypt
 const {pipeline}=require("node:stream/promises");
 const EXT=new Set([".jpg",".jpeg",".png",".gif",".webp",".tif",".tiff",".heic",".heif",".mp4",".mov",".m4v",".avi",".mkv",".3gp",".mp3",".wav",".m4a",".aac",".ogg",".pdf",".doc",".docx",".odt",".txt",".rtf"]);
 const MAX_FILES=20000,MAX_BYTES=20*1024*1024*1024;let win;
-function createWindow(){win=new BrowserWindow({width:1440,height:940,minWidth:1040,minHeight:700,backgroundColor:"#10151c",title:"Артём Булаков · KOMAROVA_CORE",icon:path.join(__dirname,"build","icon.ico"),webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"))}
+function createWindow(){win=new BrowserWindow({width:1440,height:940,minWidth:1040,minHeight:700,backgroundColor:"#10151c",title:"Артём Булаков · KOMAROVA_CORE",icon:path.join(__dirname,"assets","app-icon.ico"),webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"))}
 const err=e=>e&&e.message?e.message:"Не удалось выполнить операцию";
 ipcMain.handle("folder:choose",async()=>{const r=await dialog.showOpenDialog(win,{properties:["openDirectory"]});return r.canceled?null:r.filePaths[0]});
 ipcMain.handle("archive:choose",async()=>{const r=await dialog.showOpenDialog(win,{properties:["openDirectory","createDirectory"]});return r.canceled?null:r.filePaths[0]});
