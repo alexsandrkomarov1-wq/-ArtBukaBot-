@@ -225,22 +225,31 @@
 
   async function preview(item) {
     try {
-      const blob = await getFile(item);
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
-      previewUrl = URL.createObjectURL(blob);
+      // Use a short-lived signed URL so the browser can stream video ranges instead
+      // of buffering the complete media object into a JavaScript Blob.
+      const signed = await request("/storage/v1/object/sign/" + bucket + "/" + item.storage_path, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ expiresIn: 300 })
+      });
+      if (!signed.signedURL) throw new Error("Supabase не вернул временную ссылку для просмотра.");
+      if (previewUrl && previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
+      previewUrl = new URL(signed.signedURL, projectUrl).href;
       $("cloud-preview").hidden = false;
       $("cloud-preview-name").textContent = item.title || item.original_filename;
       const video = item.item_type === "video";
       $("cloud-preview-image").hidden = video;
       $("cloud-preview-video").hidden = !video;
       if (video) {
+        $("cloud-preview-video").preload = "metadata";
+        $("cloud-preview-video").playsInline = true;
         $("cloud-preview-video").src = previewUrl;
         $("cloud-preview-video").load();
       } else {
         $("cloud-preview-image").src = previewUrl;
         $("cloud-preview-image").alt = item.original_filename;
       }
-      setStatus("Оригинал открыт из закрытого Supabase Storage. Файл не изменялся.");
+      setStatus("Оригинал воспроизводится напрямую из приватного Storage по временной ссылке. Полный файл не загружается в память страницы.");
     } catch (error) {
       setStatus(error.message, true);
     }
@@ -353,7 +362,10 @@
     panel.hidden = true;
     auth.hidden = false;
     $("cloud-password").value = "";
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (previewUrl && previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
+    $("cloud-preview-video").pause();
+    $("cloud-preview-video").removeAttribute("src");
+    $("cloud-preview-image").removeAttribute("src");
     previewUrl = "";
     $("cloud-preview").hidden = true;
     $("cloud-archive-list").replaceChildren();
@@ -368,7 +380,9 @@
   $("cloud-preview-close").addEventListener("click", () => {
     $("cloud-preview-video").pause();
     $("cloud-preview").hidden = true;
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
+    if (previewUrl && previewUrl.startsWith("blob:")) URL.revokeObjectURL(previewUrl);
+    $("cloud-preview-video").removeAttribute("src");
+    $("cloud-preview-image").removeAttribute("src");
     previewUrl = "";
   });
   document.querySelectorAll("[data-cloud-filter]").forEach(button => {
