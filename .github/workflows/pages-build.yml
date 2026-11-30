@@ -6,7 +6,6 @@ on:
       - core-backend-foundation
   pull_request:
     branches:
-      - main
       - core-backend-foundation
 
 permissions:
