@@ -1,0 +1,48 @@
+{
+  "schema_version": 1,
+  "purpose": "Read-only inventory and staged consolidation of KOMAROVA_CORE media sources",
+  "canonical_record": "docs/media-data-unification.md",
+  "sources": [
+    {
+      "source_id": "supabase-komarova-core",
+      "type": "supabase",
+      "project_ref": "bcotusztvddzbnwefnrq",
+      "status": "configured_not_live_verified",
+      "destructive_migration_allowed": false
+    },
+    {
+      "source_id": "supabase-project-2",
+      "type": "supabase",
+      "project_ref": null,
+      "status": "needs_identification",
+      "destructive_migration_allowed": false
+    },
+    {
+      "source_id": "supabase-project-3",
+      "type": "supabase",
+      "project_ref": null,
+      "status": "needs_identification",
+      "destructive_migration_allowed": false
+    },
+    {
+      "source_id": "local-device-folders",
+      "type": "local_filesystem",
+      "platforms": ["windows", "android", "linux"],
+      "status": "user_selected_folders_only",
+      "destructive_migration_allowed": false
+    },
+    {
+      "source_id": "private-api-archive",
+      "type": "fastapi",
+      "status": "deployment_and_storage_root_unverified",
+      "destructive_migration_allowed": false
+    }
+  ],
+  "migration_policy": {
+    "copy_originals_only": true,
+    "preserve_source_objects": true,
+    "require_server_side_checksum": true,
+    "require_backup_and_restore_test": true,
+    "require_explicit_approval": true
+  }
+}
