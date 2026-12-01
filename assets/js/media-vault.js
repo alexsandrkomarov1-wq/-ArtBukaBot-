@@ -50,6 +50,14 @@
   }
   fileInput.addEventListener("change", capture);
   if (folderInput) folderInput.addEventListener("change", capture);
+  window.addEventListener("komarova:add-to-vault", (event) => {
+    const file = event.detail && event.detail.file;
+    if (!(file instanceof File)) return;
+    const duplicate = pending.some(item => item.name === file.name && item.size === file.size && item.lastModified === file.lastModified);
+    if (!duplicate) pending.push(file);
+    saveButton.disabled = pending.length === 0;
+    ui.status.textContent = "В локальную подборку добавлено файлов: " + pending.length + ". Нажмите «Сохранить выбранные файлы», чтобы записать копии в IndexedDB этого браузера.";
+  });
 
   async function load() {
     saved = await run("readonly", (store) => store.getAll());
