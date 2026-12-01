@@ -27,22 +27,6 @@
       ["Нью-Дели","Индия","New Delhi"],["Катманду","Непал","Kathmandu"],["Дакка","Бангладеш","Dhaka"],
       ["Астана","Казахстан","Astana"],["Ташкент","Узбекистан","Tashkent"],["Улан-Батор","Монголия","Ulaanbaatar"]
     ]},
-    {name:"Ближний Восток", cities:[
-      ["Анкара","Турция","Ankara"],["Эр-Рияд","Саудовская Аравия","Riyadh"],["Доха","Катар","Doha"],
-      ["Абу-Даби","ОАЭ","Abu Dhabi"],["Маскат","Оман","Muscat"],["Амман","Иордания","Amman"]
-    ]},
-    {name:"Северная и Западная Африка", cities:[
-      ["Каир","Египет","Cairo"],["Рабат","Марокко","Rabat"],["Тунис","Тунис","Tunis"],
-      ["Дакар","Сенегал","Dakar"],["Аккра","Гана","Accra"],["Абуджа","Нигерия","Abuja"]
-    ]},
-    {name:"Восточная Африка и Океания", cities:[
-      ["Найроби","Кения","Nairobi"],["Аддис-Абеба","Эфиопия","Addis Ababa"],["Кигали","Руанда","Kigali"],
-      ["Мапуту","Мозамбик","Maputo"],["Канберра","Австралия","Canberra"],["Веллингтон","Новая Зеландия","Wellington"]
-    ]},
-    {name:"Америка", cities:[
-      ["Вашингтон","США","Washington, D.C."],["Оттава","Канада","Ottawa"],["Мехико","Мексика","Mexico City"],
-      ["Бразилиа","Бразилия","Brasilia"],["Буэнос-Айрес","Аргентина","Buenos Aires"],["Лима","Перу","Lima"]
-    ]}
   ];
   const flat = sheets.flatMap((sheet, sheetIndex) => sheet.cities.map((city, cityIndex) => ({city,sheetIndex,cityIndex})));
   const originalSrc = image.getAttribute("src");
@@ -71,7 +55,7 @@
     if (activeController) activeController.abort();
     const item = flat[index];
     const [city,country,page] = item.city;
-    status.textContent = "Лист " + (item.sheetIndex + 1) + " из 8 · " + city + ", " + country + " · Загружаю панораму…";
+    status.textContent = "Лист " + (item.sheetIndex + 1) + " из 4 · " + city + ", " + country + " · Загружаю панораму…";
     updateControls();
     save();
     const controller = new AbortController();
@@ -90,7 +74,7 @@
       if (!src || token !== requestToken) throw new Error("thumbnail unavailable");
       image.onload = () => {
         if (token !== requestToken) return;
-        status.textContent = "Лист " + (item.sheetIndex + 1) + " из 8 · " + city + ", " + country;
+        status.textContent = "Лист " + (item.sheetIndex + 1) + " из 4 · " + city + ", " + country;
       };
       image.onerror = () => {
         if (token !== requestToken) return;
@@ -107,7 +91,7 @@
       if (token === requestToken) {
         image.src = originalSrc;
         image.alt = originalAlt;
-        status.textContent = "Лист " + (item.sheetIndex + 1) + " из 8 · " + city + ", " + country + " · временно показана домашняя заставка";
+        status.textContent = "Лист " + (item.sheetIndex + 1) + " из 4 · " + city + ", " + country + " · временно показана домашняя заставка";
       }
     } finally {
       window.clearTimeout(timeout);
