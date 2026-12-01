@@ -20,24 +20,24 @@ description: Лаборатория просмотра и восстановле
       <div><span class="ai-media-kicker">РАБОЧАЯ ОБЛАСТЬ · AI SUPER-RESOLUTION</span><h3>Работа с вашим материалом</h3></div>
       <span class="ai-media-mode" data-ai-mode>ОЖИДАЕТ ФАЙЛ</span>
     </div>
-    <div class="ai-media-engine-status" role="status" aria-live="polite"><strong>АВТОМАТИЧЕСКОЕ AI-УЛУЧШЕНИЕ · СЕРВЕРНОЕ СОХРАНЕНИЕ</strong><span>После подключения защищённой сессии оригинал загружается в приватный архив, проходит ClamAV, затем сервер создаёт отдельную производную копию. Ползунок меняет параметры именно сохраняемого файла.</span><small>Серверная среда пока не подключена к сайту. Без неё сохранённая AI-копия не создаётся.</small></div>
+    <div class="ai-media-engine-status" role="status" aria-live="polite"><strong>ТОЛЬКО ПО ЯВНОМУ СОГЛАСИЮ · СЕРВЕРНАЯ ОБРАБОТКА</strong><span>Выбор файла открывает только предпросмотр. Загрузка оригинала и AI-обработка начинаются исключительно после отдельного согласия и нажатия кнопки запуска. Оригинал остаётся неизменным, сервер создаёт отдельную производную копию.</span><small>Если приватный backend или серверный AI-worker недоступен, обработка не переключается на устройство.</small></div>
 
     <input class="ai-media-file-input" data-ai-file-input type="file" accept="image/*,video/*">
     <div class="ai-media-controls" aria-label="Этапы работы с материалом">
       <button class="ai-media-button ai-media-button-primary" type="button" data-ai-upload>
         <span class="ai-media-step">01 <span aria-hidden="true">/</span> PHOTO UPLOAD</span>
         <strong class="ai-media-action-title">Загрузить фотографию</strong>
-        <small class="ai-media-action-note">Выберите фото для просмотра и доступной обработки · до 100 МБ</small>
+        <small class="ai-media-action-note">Выберите фото только для предпросмотра · до 100 МБ</small>
       </button>
       <button class="ai-media-button" type="button" data-ai-upload-video>
         <span class="ai-media-step">01 <span aria-hidden="true">/</span> VIDEO UPLOAD</span>
         <strong class="ai-media-action-title">Загрузить видео</strong>
-        <small class="ai-media-action-note">Видео появится в плеере слева. AI-конвейер видео пока не подключён · до 100 МБ</small>
+        <small class="ai-media-action-note">Видео появится в предпросмотре. Выбор не загружает файл на сервер · до 100 МБ</small>
       </button>
       <div class="ai-media-button ai-media-stage" data-ai-view role="status" aria-live="polite">
         <span class="ai-media-step">02 <span aria-hidden="true">/</span> VIEW</span>
-        <strong class="ai-media-action-title">Автоматическое улучшение</strong>
-        <small class="ai-media-action-note">Автоматический запуск после выбора фотографии или видео</small>
+        <strong class="ai-media-action-title">Предпросмотр без обработки</strong>
+        <small class="ai-media-action-note">Выбор файла не запускает загрузку или AI</small>
       </div>
       <button class="ai-media-button" type="button" data-ai-export disabled>
         <span class="ai-media-step">03 <span aria-hidden="true">/</span> EXPORT</span>
@@ -46,11 +46,16 @@ description: Лаборатория просмотра и восстановле
       </button>
     </div>
     <div class="ai-media-file-info" data-ai-file-info role="status" aria-live="polite">Файл ещё не выбран. Выберите фотографию или видео для локального просмотра.</div>
+    <div class="ai-media-consent" aria-label="Согласие на серверную AI-обработку">
+      <label><input type="checkbox" data-ai-consent> Я согласен отправить выбранный оригинал в приватный серверный архив для AI-обработки. Выбор файла сам по себе не даёт согласия.</label>
+      <button type="button" class="ai-media-button ai-media-button-primary" data-ai-process disabled>Сохранить оригинал и запустить серверную AI-обработку</button>
+      <small>Без отметки согласия и отдельного нажатия файл не загружается, а AI не запускается.</small>
+    </div>
     <p class="ai-media-storage-note">Оригинал и обработанная копия должны храниться в приватном архиве с отдельными MATERIAL-ID. Локальная память браузера используется только для временного предпросмотра и не заменяет архив.</p>
     <div class="ai-media-adjustments" data-ai-adjustments aria-label="Настройки фотографии">
       <label class="ai-media-range-control" for="ai-quality-range"><span><strong>Сила улучшения</strong><output data-ai-quality-value>65%</output></span>
         <input id="ai-quality-range" data-ai-quality type="range" min="0" max="100" step="5" value="65">
-        <small>Меняет силу обработки в экспортируемом файле. После изменения ползунка сервер повторно создаёт отдельную копию; оригинал не перезаписывается.</small>
+        <small>Меняет параметры будущей копии. Изменение ползунка не запускает обработку автоматически: после согласия нужно отдельно нажать кнопку запуска.</small>
       </label>
       <button type="button" class="ai-media-button ai-video-editor-open" data-ai-open-video-editor disabled>Открыть отдельный редактор видео</button>
       <dialog class="ai-video-editor-dialog" data-ai-video-editor aria-labelledby="ai-video-editor-title"><div class="ai-media-video-settings" data-ai-video-settings aria-label="Монтаж видео" hidden>
@@ -77,7 +82,7 @@ description: Лаборатория просмотра и восстановле
         </div>
         <label class="ai-media-audio-option"><input type="checkbox" data-ai-audio-enhance checked> Уменьшить шум и выровнять громкость звука при экспорте</label>
         <small>Обрезка и кадрирование применяются к новому MP4. При установленной модели RNNoise применяется нейросетевое шумоподавление; без неё используется фильтр FFmpeg afftdn. Это не восстановление утраченной речи.</small>
-        <button type="button" class="ai-media-button" data-ai-reprocess disabled>Применить монтаж и создать новую копию</button>
+        <button type="button" class="ai-media-button" data-ai-reprocess disabled>Применить монтаж и запросить новую серверную копию</button>
         <button type="button" class="ai-media-button" data-ai-close-video-editor>Закрыть редактор</button>
       </div></dialog>
       <label class="ai-media-range-control" for="ai-zoom-range"><span><strong>Масштаб просмотра</strong><output data-ai-zoom-value>100%</output></span>
@@ -86,6 +91,11 @@ description: Лаборатория просмотра и восстановле
       </label>
     </div>
     <style>
+      .ai-media-consent{display:grid;gap:10px;margin:14px 0;padding:16px;border:1px solid rgba(125,170,190,.28);border-radius:14px;background:rgba(12,28,43,.72);color:#eaf3f7}
+      .ai-media-consent label{display:flex;align-items:flex-start;gap:10px;font-size:.88rem;line-height:1.5}
+      .ai-media-consent input{margin-top:3px;accent-color:#76c7d5;flex:0 0 auto}
+      .ai-media-consent small{color:#a9becb;font-size:.78rem;line-height:1.45}
+      .ai-media-consent button:disabled{opacity:.55;cursor:not-allowed}
       .ai-media-adjustments{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin:16px 0;padding:18px;border:1px solid rgba(125,170,190,.28);border-radius:14px;background:rgba(12,28,43,.72);color:#eaf3f7}
       .ai-media-range-control{display:grid;gap:9px;min-width:0}
       .ai-media-range-control>span{display:flex;justify-content:space-between;gap:10px;align-items:center}
@@ -116,12 +126,12 @@ description: Лаборатория просмотра и восстановле
       <figure><figcaption>РЕЗУЛЬТАТ · ОТДЕЛЬНАЯ КОПИЯ</figcaption><div class="ai-media-live-frame">
         <img data-ai-result-preview alt="Предпросмотр отдельной копии" hidden>
         <video data-ai-result-video controls playsinline hidden></video>
-        <span data-ai-result-empty>Копия появится после автоматической обработки. Оригинал останется без изменений.</span>
+        <span data-ai-result-empty>Копия появится только после отдельного согласия и запуска серверной обработки.</span>
       </div>
       <small class="ai-media-copy-note">Результат создаётся как отдельный файл. Исходник не изменяется.</small>
       </figure>
     </div>
-    <p class="ai-media-live-status" data-ai-status role="status" aria-live="polite">Выберите фотографию. После автоматической проверки внутренний AI-движок создаст улучшенную копию.</p>
+    <p class="ai-media-live-status" data-ai-status role="status" aria-live="polite">Выбор файла включает только предпросмотр. Серверная загрузка и AI начнутся после отдельного согласия и нажатия кнопки.</p>
     <div class="ai-media-atmosphere" data-media-atmosphere>
       <div class="ai-media-nature-scene" data-nature-scene="forest" aria-hidden="true">
         <span class="nature-sun"></span><span class="nature-mountains"></span><span class="nature-hills"></span>
