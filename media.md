@@ -307,7 +307,7 @@ description: Закрытый семейный архив фотографий, 
 </section>
 <script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
-<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261201-media-actions-2" defer></script>
+<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-playback-speed-1" defer></script>
 <script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
 <script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
