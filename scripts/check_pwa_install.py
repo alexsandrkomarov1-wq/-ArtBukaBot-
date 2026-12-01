@@ -44,7 +44,8 @@ assert home.is_file(), f"Missing personal world home page: {home}"
 home_html = home.read_text(encoding="utf-8")
 for phrase in ("Мой мир", "Путешествия и города", "Фотостудия и видео", "Семейный круг", "Тепло дома", "Прочитать письмо от папы", "Моё движение"):
     assert phrase in home_html, f"Missing personal world home content: {phrase}"
-assert "Сменить фон" in home_html
+assert "Атмосфера" in home_html
+assert "Сменить фон" in desktop_js
 desktop_js = Path("assets/js/experience-shell.js").read_text(encoding="utf-8")
 for theme in ("garden", "sea", "lavender", "mountains", "city", "ira-desktop-wallpaper-v1"):
     assert theme in desktop_js, f"Missing wallpaper theme or preference key: {theme}"
