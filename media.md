@@ -8,6 +8,10 @@ description: Закрытый семейный архив фотографий, 
   <p class="eyebrow">KOMAROVA_CORE · ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p>
   <h1>Архив <em>памяти.</em></h1>
   <p class="media-lead">Единая рабочая область для семейных фото, видео, аудио и документов. Сейчас доступен локальный просмотр файлов. Личный облачный каталог и загрузка станут доступны после проверки и настройки приватного Supabase Storage и таблицы archive_items; общий доступ четырёх участников и синхронизация с Windows-клиентом также требуют интеграции. Оригиналы не должны перезаписываться.</p>
+  <div class="pwa-install-actions" aria-label="Установка KOMAROVA_CORE MEDIA">
+    <button type="button" class="pwa-install-button" data-pwa-install>Установить KOMAROVA_CORE MEDIA</button>
+    <p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки в этом браузере…</p>
+  </div>
   <nav class="media-entry-actions" aria-label="Навигация по архиву">
     <a class="media-button" href="#archive-upload">Загрузить материалы</a>
     <a class="media-button" href="{{ '/music/' | relative_url }}">Музыкальная комната</a>
