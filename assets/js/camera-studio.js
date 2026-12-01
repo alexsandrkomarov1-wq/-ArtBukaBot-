@@ -7,6 +7,7 @@
   const switchButton = $("camera-switch");
   const fpsSelect = $("camera-frame-rate");
   const motionButton = $("camera-motion");
+  const weightlessButton = $("camera-weightless");
   const photoButton = $("camera-photo");
   const recordButton = $("camera-record");
   const stopButton = $("camera-stop");
@@ -27,6 +28,7 @@
     switchButton.disabled = !active;
     fpsSelect.disabled = !active;
     motionButton.disabled = !active;
+    weightlessButton.disabled = !active;
     photoButton.disabled = !active;
     recordButton.disabled = !active || !window.MediaRecorder;
     stopButton.disabled = !active;
@@ -100,6 +102,8 @@
   stopButton.addEventListener("click", () => {
     if (recorder && recorder.state === "recording") recorder.stop();
     stopTracks();
+    stage.classList.remove("is-weightless");
+    weightlessButton.setAttribute("aria-pressed", "false");
     setActive(false);
     say("Камера выключена. Индикатор камеры погаснет после остановки потока.");
   });
@@ -150,6 +154,13 @@
     } catch (error) {
       say("Браузер не смог начать запись: " + error.message);
     }
+  });
+
+  weightlessButton.addEventListener("click", () => {
+    const enabled = !stage.classList.contains("is-weightless");
+    stage.classList.toggle("is-weightless", enabled);
+    weightlessButton.setAttribute("aria-pressed", String(enabled));
+    say(enabled ? "Эффект невесомости включён: лёгкое CSS-плавание предпросмотра. Это визуальный эффект интерфейса, не изменение записываемого видео." : "Эффект невесомости выключен.");
   });
 
   const handleOrientation = (event) => {
