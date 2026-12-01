@@ -165,3 +165,18 @@ body:has(.ira-desktop) .ira-desktop{
   .ira-space-card{transition:none!important}
   .ira-wallpaper-stage::before{filter:none}
 }
+
+/* Capital wallpaper collection: one remote image at a time, with lightweight controls. */
+.ira-capital-sheet-label{display:flex;align-items:center;gap:8px}
+.ira-capital-sheet{max-width:170px;min-width:0;border:0;border-radius:8px;padding:5px 7px;background:rgba(255,255,255,.78);color:inherit;font:inherit}
+.ira-tool[aria-pressed="false"][data-capital-auto]{opacity:.72}
+.ira-wallpaper-status{min-height:1.4em}
+@media(max-width:560px){
+  .ira-desktop-tools{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ira-capital-sheet-label{grid-column:1/-1;justify-content:center}
+  .ira-capital-sheet{max-width:210px}
+}
+@media(max-width:360px){
+  .ira-desktop-tools{grid-template-columns:minmax(0,1fr)}
+  .ira-capital-sheet-label{grid-column:auto}
+}
