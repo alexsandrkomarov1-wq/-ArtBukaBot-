@@ -25,7 +25,10 @@
     next: byId("media-next"),
     slideshow: byId("media-slideshow"),
     fullscreen: byId("media-fullscreen"),
-    viewer: byId("media-viewer")
+    viewer: byId("media-viewer"),
+    share: byId("media-share"),
+    addToVault: byId("media-add-to-vault"),
+    filmstrip: byId("media-filmstrip")
   };
 
   let files = [];
@@ -171,6 +174,39 @@
     }
   };
 
+  const renderFilmstrip = () => {
+    if (!ui.filmstrip) return;
+    ui.filmstrip.replaceChildren();
+    const photoIndexes = visible.map((item, index) => item.kind === "image" ? index : -1).filter(index => index >= 0);
+    if (!photoIndexes.length) {
+      ui.filmstrip.hidden = true;
+      return;
+    }
+    let center = photoIndexes.indexOf(current);
+    if (center < 0) {
+      center = photoIndexes.reduce((best, value, index) =>
+        Math.abs(value - current) < Math.abs(photoIndexes[best] - current) ? index : best, 0);
+    }
+    const selected = photoIndexes.length <= 3
+      ? photoIndexes
+      : [-1, 0, 1].map(offset => photoIndexes[(center + offset + photoIndexes.length) % photoIndexes.length]);
+    selected.forEach(index => {
+      const item = visible[index];
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "media-filmstrip-item" + (index === current ? " is-current" : "");
+      button.setAttribute("aria-label", "Открыть фотографию " + item.file.name);
+      const image = document.createElement("img");
+      image.src = item.url;
+      image.alt = item.file.name;
+      image.loading = "lazy";
+      button.append(image);
+      button.addEventListener("click", () => show(index));
+      ui.filmstrip.append(button);
+    });
+    ui.filmstrip.hidden = false;
+  };
+
   const renderCurrent = () => {
     const item = visible[current];
     if (!item) return;
@@ -213,6 +249,9 @@
     ui.meta.textContent = ({ image: "Фото", video: "Видео", audio: "Аудио", document: "Документ" }[item.kind]) + " · " + formatSize(item.file.size) + " · " + item.folderPath + " · " + (item.file.type || "тип не определён");
     ui.download.href = item.url;
     ui.download.download = item.file.name;
+    if (ui.share) ui.share.disabled = false;
+    if (ui.addToVault) ui.addToVault.disabled = false;
+    renderFilmstrip();
     ui.counter.textContent = (current + 1) + " / " + visible.length;
     ui.previous.disabled = visible.length < 2;
     ui.next.disabled = visible.length < 2;
@@ -281,6 +320,26 @@
 
   ui.previous.addEventListener("click", () => move(-1));
   ui.next.addEventListener("click", () => move(1));
+  if (ui.share) ui.share.addEventListener("click", async () => {
+    const item = visible[current];
+    if (!item) return;
+    try {
+      if (navigator.share && navigator.canShare && navigator.canShare({ files: [item.file] })) {
+        await navigator.share({ files: [item.file], title: item.file.name });
+        ui.status.textContent = "Открыто системное меню «Поделиться». Выберите мессенджер или почту.";
+      } else {
+        ui.status.textContent = "Передача файла из этого браузера не поддерживается. Нажмите «Скачать файл», затем откройте Галерею/Файлы и используйте системную кнопку «Поделиться».";
+      }
+    } catch (error) {
+      if (error && error.name !== "AbortError") ui.status.textContent = "Не удалось открыть меню отправки: " + error.message;
+    }
+  });
+  if (ui.addToVault) ui.addToVault.addEventListener("click", () => {
+    const item = visible[current];
+    if (!item) return;
+    window.dispatchEvent(new CustomEvent("komarova:add-to-vault", { detail: { file: item.file } }));
+    ui.status.textContent = "Материал добавлен в локальную подборку. Чтобы сохранить копию в браузере, нажмите «Сохранить выбранные файлы» в блоке «Сохранённые альбомы».";
+  });
   ui.slideshow.addEventListener("click", () => {
     if (slideshowTimer !== null) {
       stopSlideshow();
