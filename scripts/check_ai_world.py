@@ -31,7 +31,9 @@ for page in required_pages:
 
 assert 'class="ira-desktop"' in HOME
 assert 'id="ira-desktop-title"' in HOME
-assert "data-wallpaper-next" in HOME
+assert "data-capital-next" in HOME
+assert "data-capital-prev" in HOME
+assert "data-capital-auto" in HOME
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert 'id="spb-map"' in WORLD and 'id="spb-view-panorama"' in WORLD
 assert 'data-guide-toggle' in LAYOUT and 'data-guide-panel' in LAYOUT
