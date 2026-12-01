@@ -52,4 +52,31 @@ soft_css = Path("assets/css/ira-soft-theme.css").read_text(encoding="utf-8")
 for selector in ('body[data-wallpaper="sea"]', 'body[data-wallpaper="lavender"]', 'body[data-wallpaper="mountains"]', 'body[data-wallpaper="city"]', ".ira-desktop-grid", ".ira-home-note"):
     assert selector in soft_css, f"Missing desktop styling: {selector}"
 
+
+media_manifest_path = site / "media.webmanifest"
+media_manifest = json.loads(media_manifest_path.read_text(encoding="utf-8"))
+assert media_manifest.get("name") == "KOMAROVA_CORE MEDIA"
+assert media_manifest.get("short_name") == "CORE MEDIA"
+assert media_manifest.get("display") == "standalone"
+assert media_manifest.get("scope") == "/-ArtBukaBot-/"
+assert media_manifest.get("start_url") == "/-ArtBukaBot-/media/?source=pwa-install#media-platform-status"
+media_icons = {item["sizes"]: item for item in media_manifest["icons"] if item.get("type") == "image/png"}
+for size in ("192x192", "512x512"):
+    assert size in media_icons, f"Missing Media PWA icon {size}"
+    icon_url_path = media_icons[size]["src"].replace("/-ArtBukaBot-/", "", 1).lstrip("/")
+    icon_path = site / icon_url_path
+    assert icon_path.is_file(), f"Missing Media PWA icon: {icon_path}"
+    data = icon_path.read_bytes()
+    assert data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"Not a PNG: {icon_path}"
+    width, height = struct.unpack(">II", data[16:24])
+    assert (width, height) == tuple(map(int, size.split("x"))), f"Wrong dimensions for {icon_path}"
+media_page = site / "media" / "index.html"
+assert media_page.is_file(), f"Missing Media page: {media_page}"
+media_html = media_page.read_text(encoding="utf-8")
+assert "data-pwa-install" in media_html and "data-pwa-status" in media_html
+assert "media.webmanifest" in media_html
+assert (site / "assets" / "icons" / "komarova-core-media.svg").is_file()
+assert (site / "assets" / "icons" / "komarova-core-media-180.png").is_file()
+assert "komarova-core-media-512.png" in Path("service-worker.js").read_text(encoding="utf-8")
+
 print("PWA install and personal desktop contract passed: branded manifest, iOS metadata, lightweight home workspace, five persistent CSS wallpaper themes and service worker.\n\nPWA install contract passed: branded manifest, 180px iOS touch icon, 192/512 PNG icons, iOS metadata, service worker and install page.")
