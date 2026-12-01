@@ -4,6 +4,11 @@ title: Мой мир · Ира Комарова
 description: Личное пространство Иры для путешествий, творчества, фотографий, книг, движения и близких.
 ---
 <section class="ira-desktop" aria-labelledby="ira-desktop-title">
+  <div class="ira-home-portrait" aria-label="Фотография Иры">
+    <img src="{{ '/assets/images/ira-home-portrait.webp' | relative_url }}" alt="Картина с девушкой у окна с видом на Флоренцию, сфотографированная Ирой" width="420" height="560" fetchpriority="high" decoding="async">
+    <span>Ира · всегда рядом</span>
+  </div>
+
   <div class="ira-desktop-welcome">
     <p class="ira-kicker">ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО</p>
     <h1 id="ira-desktop-title">Мой мир</h1>
