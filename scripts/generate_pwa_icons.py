@@ -57,3 +57,32 @@ for size in (180, 192, 512):
     target = OUT / f"ira-komarova-{size}.png"
     render(size).save(target, format="PNG", optimize=True)
     print(f"Generated {target}: {size}x{size}")
+
+# Dedicated KOMAROVA_CORE MEDIA launcher identity.
+def render_media(size: int) -> Image.Image:
+    image = Image.new("RGB", (size, size), (16, 40, 58))
+    draw = ImageDraw.Draw(image)
+    draw.rounded_rectangle((size*.08, size*.08, size*.92, size*.92),
+                           radius=size*.22, fill=(20, 52, 70),
+                           outline=(198, 155, 88), width=max(2, size//70))
+    draw.ellipse((size*.20, size*.20, size*.80, size*.80),
+                 outline=(71, 121, 138), width=max(2, size//55))
+    draw.rounded_rectangle((size*.25, size*.34, size*.75, size*.68),
+                           radius=size*.055, fill=(233, 227, 213),
+                           outline=(198, 155, 88), width=max(2, size//65))
+    draw.rectangle((size*.39, size*.29, size*.61, size*.37), fill=(233, 227, 213))
+    draw.ellipse((size*.385, size*.365, size*.615, size*.595),
+                 fill=(198, 155, 88), outline=(16, 40, 58), width=max(2, size//45))
+    draw.ellipse((size*.445, size*.425, size*.555, size*.535), fill=(23, 56, 75))
+    star_x, star_y, radius = size*.76, size*.22, size*.045
+    draw.polygon([(star_x, star_y-radius), (star_x+radius*.25, star_y-radius*.25),
+                  (star_x+radius, star_y), (star_x+radius*.25, star_y+radius*.25),
+                  (star_x, star_y+radius), (star_x-radius*.25, star_y+radius*.25),
+                  (star_x-radius, star_y), (star_x-radius*.25, star_y-radius*.25)],
+                 fill=(244, 217, 158))
+    return image
+
+for size in (180, 192, 512):
+    target = OUT / f"komarova-core-media-{size}.png"
+    render_media(size).save(target, format="PNG", optimize=True)
+    print(f"Generated {target}: {size}x{size}")
