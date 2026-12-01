@@ -68,6 +68,7 @@ permalink: /family-board/
   <div class="fb-map-controls">
     <form class="fb-city-search" data-fb-city-search>
       <label for="fb-city">Город или район</label>
+      <p class="fb-map-footnote">Города каталога: Санкт-Петербург и Кронштадт. Чтобы перейти к Кронштадту, введите его название и нажмите «Найти город».</p>
       <div class="fb-inline-controls"><input id="fb-city" name="city" value="Санкт-Петербург" placeholder="Введите город" required><button class="fb-button" type="submit">Найти город</button></div>
     </form>
     <label for="fb-person">Смотреть отметки участника
