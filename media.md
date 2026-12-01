@@ -136,6 +136,7 @@ description: Закрытый семейный архив фотографий, 
     <button type="button" class="media-button" id="camera-switch" disabled>Переключить камеру</button>
     <label class="camera-setting">Частота кадров<select id="camera-frame-rate" disabled><option value="auto">Автоматически</option><option value="24">24 кадра/с</option><option value="30">30 кадров/с</option><option value="60">60 кадров/с</option></select></label>
     <button type="button" class="media-button" id="camera-motion" disabled>Включить управление поворотом</button>
+    <button type="button" class="media-button" id="camera-weightless" disabled aria-pressed="false">Эффект невесомости</button>
     <button type="button" class="media-button" id="camera-photo" disabled>Сделать фото</button>
     <button type="button" class="media-open-button" id="camera-record" disabled>Начать запись</button>
     <button type="button" class="media-button" id="camera-stop" disabled>Выключить камеру</button>
