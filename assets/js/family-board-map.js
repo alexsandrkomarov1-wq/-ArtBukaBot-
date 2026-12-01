@@ -15,7 +15,10 @@
     { id:"PLACE-DEMO-002", osmType:"node", osmId:0, name:"Петропавловская крепость", category:"Историческое место", lat:59.9500, lon:30.3165, city:"Санкт-Петербург", demo:true },
     { id:"PLACE-DEMO-003", osmType:"node", osmId:0, name:"Русский музей", category:"Музей", lat:59.9387, lon:30.3322, city:"Санкт-Петербург", demo:true },
     { id:"PLACE-DEMO-004", osmType:"node", osmId:0, name:"Летний сад", category:"Парк", lat:59.9443, lon:30.3360, city:"Санкт-Петербург", demo:true },
-    { id:"PLACE-DEMO-005", osmType:"node", osmId:0, name:"Исаакиевский собор", category:"Архитектура", lat:59.9341, lon:30.3061, city:"Санкт-Петербург", demo:true }
+    { id:"PLACE-DEMO-005", osmType:"node", osmId:0, name:"Исаакиевский собор", category:"Архитектура", lat:59.9341, lon:30.3061, city:"Санкт-Петербург", demo:true },
+    { id:"PLACE-DEMO-006", osmType:"node", osmId:0, name:"Морской Никольский собор", category:"Архитектура и история флота", lat:59.9917, lon:29.7775, city:"Кронштадт", demo:true },
+    { id:"PLACE-DEMO-007", osmType:"node", osmId:0, name:"Петровский парк", category:"Парк и набережная", lat:59.9912, lon:29.7750, city:"Кронштадт", demo:true },
+    { id:"PLACE-DEMO-008", osmType:"node", osmId:0, name:"Музейно-исторический парк «Остров фортов»", category:"Музей и парк", lat:59.9865, lon:29.7036, city:"Кронштадт", demo:true }
   ];
   let state = { posts: [], placeStates: {}, places: seedPlaces.slice(), activePlace: null };
   try {
