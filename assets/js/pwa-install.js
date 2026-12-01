@@ -11,6 +11,7 @@
   const say = message => { if (installStatus) installStatus.textContent = message; };
   const refresh = () => {
     if (!installButton) return;
+    installButton.hidden = false;
     if (isStandalone()) {
       installButton.hidden = true;
       say("Приложение уже установлено на этом устройстве.");
@@ -46,7 +47,7 @@
         return;
       }
       installButton.disabled = true;
-      installPrompt.prompt();
+      await installPrompt.prompt();
       const choice = await installPrompt.userChoice;
       installPrompt = null;
       say(choice && choice.outcome === "accepted"
