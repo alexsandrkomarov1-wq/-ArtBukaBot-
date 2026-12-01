@@ -13,6 +13,7 @@
     stage: byId("media-stage"),
     image: byId("media-image"),
     video: byId("media-video"),
+    videoSpeedControls: byId("media-video-speed-controls"),
     audio: byId("media-audio"),
     document: byId("media-document"),
     documentOpen: byId("media-document-open"),
@@ -77,6 +78,29 @@
       : "Браузер не смог прочитать или декодировать видео.";
     ui.status.textContent = reason + " Оригинальный файл не изменён.";
   });
+
+  const setVideoSpeed = (speed) => {
+    if (!ui.video || !Number.isFinite(speed)) return;
+    ui.video.playbackRate = speed;
+    if (ui.videoSpeedControls) {
+      ui.videoSpeedControls.querySelectorAll("[data-video-speed]").forEach((button) => {
+        const active = Number(button.dataset.videoSpeed) === speed;
+        button.classList.toggle("is-active", active);
+        button.setAttribute("aria-pressed", String(active));
+      });
+    }
+    ui.status.textContent = speed < 1
+      ? "Замедленное воспроизведение: " + speed.toLocaleString("ru-RU") + "×. Исходный файл не изменён."
+      : speed > 1
+        ? "Ускоренное воспроизведение: " + speed.toLocaleString("ru-RU") + "×. Исходный файл не изменён."
+        : "Обычная скорость воспроизведения. Исходный файл не изменён.";
+  };
+
+  if (ui.videoSpeedControls) {
+    ui.videoSpeedControls.querySelectorAll("[data-video-speed]").forEach((button) => {
+      button.addEventListener("click", () => setVideoSpeed(Number(button.dataset.videoSpeed)));
+    });
+  }
 
   const stopSlideshow = () => {
     if (slideshowTimer !== null) window.clearInterval(slideshowTimer);
@@ -217,6 +241,8 @@
     ui.stage.hidden = false;
     ui.image.hidden = item.kind !== "image";
     ui.video.hidden = item.kind !== "video";
+    if (ui.videoSpeedControls) ui.videoSpeedControls.hidden = item.kind !== "video";
+    if (item.kind === "video") setVideoSpeed(1);
     ui.audio.hidden = item.kind !== "audio";
     ui.document.hidden = item.kind !== "document";
     ui.video.pause();
