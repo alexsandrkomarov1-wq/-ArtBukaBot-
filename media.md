@@ -17,6 +17,10 @@ description: Закрытый семейный архив фотографий, 
     <a class="media-button" href="{{ '/events/' | relative_url }}">События</a>
     <a class="media-button" href="{{ '/family-board/' | relative_url }}">География</a>
   </nav>
+  <div class="pwa-install-actions" aria-label="Установка приложения">
+    <button class="pwa-install-button" type="button" data-pwa-install>Установить KOMAROVA_CORE MEDIA</button>
+    <p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки на этом устройстве…</p>
+  </div>
 </section>
 <section class="media-overview-grid" aria-label="Быстрые действия архива">
   <a href="#archive-upload"><span>01 · ДОБАВИТЬ</span><strong>Снять или загрузить</strong><small>Камера телефона и выбор файлов</small></a>
