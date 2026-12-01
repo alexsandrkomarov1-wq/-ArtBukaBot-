@@ -9,7 +9,7 @@ layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
 required_ids = [
     "media-file-input", "media-image", "media-video", "media-prev",
     "media-next", "media-slideshow", "media-fullscreen", "media-download",
-    "media-list", "media-status",
+    "media-list", "media-status", "media-session-search", "media-assistant-voice", "media-assistant-status",
 ]
 for element_id in required_ids:
     assert f'id="{element_id}"' in page, f"Missing media UI element: {element_id}"
@@ -34,6 +34,10 @@ assert 'id="media-share"' in page and 'id="media-add-to-vault"' in page
 assert 'id="media-filmstrip"' in page
 assert "navigator.share" in script and "komarova:add-to-vault" in script
 assert "renderFilmstrip" in script
+assistant_script = (root / "assets/js/media-assistant.js").read_text(encoding="utf-8")
+assert "SpeechRecognition" in assistant_script and "media-session-search" in assistant_script
+assert "media-assistant.js" in page and "Поиск в выбранных фото" in page
+assert "searchTerm" in script and "toLocaleLowerCase" in script
 voice_script = (root / "assets/js/media-voice-input.js").read_text(encoding="utf-8")
 assert "SpeechRecognition" in voice_script and 'data-voice-target' in page
 assert "media-voice-input.js" in page
