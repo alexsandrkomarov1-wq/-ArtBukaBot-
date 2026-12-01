@@ -6,33 +6,22 @@
 {% if page.url == '/media/' %}
 <meta name="theme-color" content="#10283a">
 <meta name="apple-mobile-web-app-title" content="CORE MEDIA">
-{% else %}
-<meta name="theme-color" content="#eee7f5">
-
-{% endif %}
-<meta name="apple-mobile-web-app-capable" content="yes">
-{% if page.url == '/media/' %}<meta name="apple-mobile-web-app-title" content="CORE MEDIA">{% else %}<meta name="apple-mobile-web-app-title" content="Ира Комарова">{% endif %}
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="mobile-web-app-capable" content="yes">
-<meta name="format-detection" content="telephone=no">
-{% if page.url == '/media/' %}<link rel="manifest" href="{{ '/media-manifest.webmanifest' | relative_url }}">{% else %}{% if page.url == '/media/' %}
 <link rel="manifest" href="{{ '/media.webmanifest' | relative_url }}">
-{% else %}
-<link rel="manifest" href="{{ '/manifest.webmanifest' | relative_url }}">
-{% endif %}{% endif %}
-{% if page.url == '/media/' %}
 <link rel="icon" type="image/svg+xml" href="{{ '/assets/icons/komarova-core-media.svg' | relative_url }}">
-{% else %}
-<link rel="icon" type="image/svg+xml" href="{{ '/assets/icons/ira-komarova.svg' | relative_url }}">
-{% endif %}
-{% if page.url == '/media/' %}
 <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/icons/komarova-core-media-180.png' | relative_url }}">
 <link rel="apple-touch-icon" sizes="192x192" href="{{ '/assets/icons/komarova-core-media-192.png' | relative_url }}">
 {% else %}
+<meta name="theme-color" content="#eee7f5">
+<meta name="apple-mobile-web-app-title" content="Ира Комарова">
+<link rel="manifest" href="{{ '/manifest.webmanifest' | relative_url }}">
+<link rel="icon" type="image/svg+xml" href="{{ '/assets/icons/ira-komarova.svg' | relative_url }}">
 <link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/icons/ira-komarova-180.png' | relative_url }}">
-
-{% endif %}
 <link rel="apple-touch-icon" sizes="192x192" href="{{ '/assets/icons/ira-komarova-192.png' | relative_url }}">
+{% endif %}
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
 {% seo %}
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v=20261128-year-folders-player-1">
 <link rel="stylesheet" href="{{ '/assets/css/experience-shell.css' | relative_url }}?v=20261130-shell-1">
