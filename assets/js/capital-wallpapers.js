@@ -88,19 +88,21 @@
       const data = await response.json();
       const src = data.thumbnail && data.thumbnail.source;
       if (!src || token !== requestToken) throw new Error("thumbnail unavailable");
-      const probe = new Image();
-      probe.decoding = "async";
-      probe.referrerPolicy = "no-referrer";
-      probe.onload = () => {
+      image.onload = () => {
         if (token !== requestToken) return;
-        image.src = src;
-        image.alt = "";
         status.textContent = "Лист " + (item.sheetIndex + 1) + " из 8 · " + city + ", " + country;
       };
-      probe.onerror = () => {
-        if (token === requestToken) status.textContent = city + ": фотография временно недоступна. Можно перейти к следующей столице.";
+      image.onerror = () => {
+        if (token !== requestToken) return;
+        image.onerror = null;
+        image.src = originalSrc;
+        image.alt = originalAlt;
+        status.textContent = city + ": фотография временно недоступна. Показана домашняя заставка.";
       };
-      probe.src = src;
+      image.referrerPolicy = "no-referrer";
+      image.decoding = "async";
+      image.src = src;
+      image.alt = "";
     } catch (_) {
       if (token === requestToken) {
         image.src = originalSrc;
