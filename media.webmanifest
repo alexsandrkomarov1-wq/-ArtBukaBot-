@@ -4,7 +4,7 @@
   "short_name": "CORE MEDIA",
   "description": "Медиатека семейного архива KOMAROVA_CORE",
   "lang": "ru",
-  "start_url": "/-ArtBukaBot-/media/?source=pwa-install#media-platform-status",
+  "start_url": "/-ArtBukaBot-/media/?source=pwa-install#local-media-workspace",
   "scope": "/-ArtBukaBot-/",
   "display": "standalone",
   "orientation": "any",
