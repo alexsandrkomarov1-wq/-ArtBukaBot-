@@ -161,6 +161,15 @@ description: Закрытый семейный архив фотографий, 
     <div class="media-stage media-cinema-stage" id="media-stage" hidden>
       <img id="media-image" alt="" hidden>
       <video id="media-video" controls playsinline preload="metadata" hidden></video>
+      <div id="media-video-speed-controls" class="media-video-speed-controls" role="group" aria-label="Скорость воспроизведения видео" hidden>
+        <span>Скорость видео</span>
+        <button type="button" class="media-button" data-video-speed="0.5" aria-pressed="false">0,5×</button>
+        <button type="button" class="media-button" data-video-speed="0.75" aria-pressed="false">0,75×</button>
+        <button type="button" class="media-button is-active" data-video-speed="1" aria-pressed="true">1×</button>
+        <button type="button" class="media-button" data-video-speed="1.25" aria-pressed="false">1,25×</button>
+        <button type="button" class="media-button" data-video-speed="1.5" aria-pressed="false">1,5×</button>
+        <button type="button" class="media-button" data-video-speed="2" aria-pressed="false">2×</button>
+      </div>
       <audio id="media-audio" controls preload="metadata" hidden></audio>
       <div id="media-document" class="media-document-preview" hidden><p>Предпросмотр документа</p><a id="media-document-open" target="_blank" rel="noopener noreferrer">Открыть документ в новой вкладке</a></div>
       <div class="media-caption">
