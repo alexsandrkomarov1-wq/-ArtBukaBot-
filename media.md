@@ -11,6 +11,16 @@ description: Закрытый семейный архив фотографий, 
   <div class="pwa-install-actions" aria-label="Установка KOMAROVA_CORE MEDIA">
     <button type="button" class="pwa-install-button" data-pwa-install>Установить KOMAROVA_CORE MEDIA</button>
     <p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки в этом браузере…</p>
+    <div class="pwa-install-help" data-pwa-help hidden>
+      <strong>Установка на Android (Samsung)</strong>
+      <ol>
+        <li>Открой эту страницу именно в Chrome, не во встроенном окне мессенджера.</li>
+        <li>Нажми меню Chrome ⋮ в правом верхнем углу.</li>
+        <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
+        <li>Подтверди добавление. Значок CORE MEDIA появится среди приложений или на главном экране.</li>
+      </ol>
+      <p>Если такого пункта нет, обнови страницу и проверь, что адрес начинается с HTTPS. Это веб-приложение PWA, не APK.</p>
+    </div>
   </div>
   <nav class="media-entry-actions" aria-label="Навигация по архиву">
     <a class="media-button" href="#archive-upload">Загрузить материалы</a>
@@ -37,8 +47,8 @@ description: Закрытый семейный архив фотографий, 
   <p>Целевая структура: <strong>Семья → Поколение → Участник → Год → Фото / Видео / Документы</strong>. После настройки реестра веб-каталог должен фильтровать записи по текущему user_id; общая семейная папка ещё не включена. Для файлов предусмотрены отдельные MATERIAL-ID.</p>
   <div class="storage-location-card">
     <strong>Состояние архива</strong>
-    <span id="cloud-storage-location">Существующий проект KOMAROVA_CORE</span>
-    <small id="supabase-project-state" role="status" aria-live="polite">API отвечает. Наличие таблицы archive_items и приватного бакета komarova_core_private не подтверждено. Загрузка недоступна до проверки и настройки владельцем.</small>
+    <span id="cloud-storage-location">Сейчас: память браузера на этом устройстве (IndexedDB)</span>
+    <small id="supabase-project-state" role="status" aria-live="polite">Выбранные файлы в просмотрщике остаются только в текущем сеансе. Сохранённые альбомы находятся в хранилище сайта внутри браузера этого устройства, а не в обычной папке Windows/Android и не в Google Drive. Облачный архив проверяется отдельно после входа.</small>
   </div>
 </section>
 <section class="cloud-archive" id="archive-upload" aria-labelledby="archive-upload-title">
@@ -84,6 +94,8 @@ description: Закрытый семейный архив фотографий, 
       <label>Описание
         <textarea id="cloud-upload-description" rows="2" maxlength="2000" placeholder="Кто, что и при каких обстоятельствах изображено"></textarea>
       </label>
+      <button type="button" class="media-button media-voice-button" data-voice-target="cloud-upload-description" data-voice-status="archive-voice-status">🎙 Надиктовать описание</button>
+      <p id="archive-voice-status" class="media-status" role="status" aria-live="polite">Голосовой ввод работает в браузерах с поддержкой распознавания речи и после разрешения микрофона.</p>
       <label>Дата съёмки / создания
         <input id="cloud-captured-at" type="date">
       </label>
@@ -147,6 +159,12 @@ description: Закрытый семейный архив фотографий, 
         <div><strong id="media-current-name"></strong><span id="media-current-meta"></span></div>
         <a id="media-download" class="media-download" href="#" download>Скачать файл</a>
       </div>
+      <div class="media-photo-actions" aria-label="Действия с выбранным материалом">
+        <button type="button" id="media-share" class="media-photo-action" disabled>Поделиться</button>
+        <a id="media-edit" class="media-photo-action" href="{{ '/ai-media-lab/' | relative_url }}">Изменить / AI</a>
+        <button type="button" id="media-add-to-vault" class="media-photo-action" disabled>＋ В подборку</button>
+      </div>
+      <div id="media-filmstrip" class="media-filmstrip" aria-label="Миниатюры фотографий рядом с выбранной" hidden></div>
     </div>
     <div class="media-controls">
       <button type="button" id="media-prev" class="media-button" disabled>← Назад</button>
@@ -181,7 +199,10 @@ description: Закрытый семейный архив фотографий, 
     <label>Поиск по альбомам и файлам
       <input id="media-vault-search" type="search" placeholder="Название или альбом">
     </label>
+    <button type="button" class="media-button media-voice-button" data-voice-target="media-vault-search" data-voice-status="vault-voice-status">🎙 Голосовой поиск</button>
+    <p id="vault-voice-status" class="media-status" role="status" aria-live="polite">Скажите название файла или альбома.</p>
   </div>
+  <p class="media-storage-explainer"><strong>Где лежат файлы:</strong> «Сохранённые альбомы» находятся в IndexedDB браузера Chrome на этом телефоне/компьютере. Это отдельное хранилище сайта, не папка «Галерея», не Google Drive и не облачная копия. Чтобы передать фотографию в мессенджер, используйте «Поделиться» в просмотрщике или скачайте файл.</p>
   <p id="media-vault-status" class="media-vault-status" role="status" aria-live="polite">Сначала выбери файлы в блоке «Быстрый просмотр с устройства».</p>
   <div id="media-vault-list" class="media-list" aria-live="polite"><p class="media-list-empty">Локальная библиотека пока пуста.</p></div>
 </section>
@@ -270,6 +291,7 @@ description: Закрытый семейный архив фотографий, 
   </ul>
 </section>
 <script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
-<script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261130-media-vault-1" defer></script>
-<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261126-archive-navigation-1" defer></script>
+<script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
+<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261201-media-actions-2" defer></script>
+<script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
