@@ -67,7 +67,7 @@ for size in ("192x192", "512x512"):
     icon_path = site / icon_url_path
     assert icon_path.is_file(), f"Missing Media PWA icon: {icon_path}"
     data = icon_path.read_bytes()
-    assert data[:8] == b"\\x89PNG\\r\\n\\x1a\\n", f"Not a PNG: {icon_path}"
+    assert data[:8] == b"\x89PNG\r\n\x1a\n", f"Not a PNG: {icon_path}"
     width, height = struct.unpack(">II", data[16:24])
     assert (width, height) == tuple(map(int, size.split("x"))), f"Wrong dimensions for {icon_path}"
 media_page = site / "media" / "index.html"
