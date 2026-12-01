@@ -59,7 +59,7 @@ assert media_manifest.get("name") == "KOMAROVA_CORE MEDIA"
 assert media_manifest.get("short_name") == "CORE MEDIA"
 assert media_manifest.get("display") == "standalone"
 assert media_manifest.get("scope") == "/-ArtBukaBot-/"
-assert media_manifest.get("start_url") == "/-ArtBukaBot-/media/?source=pwa-install#media-platform-status"
+assert media_manifest.get("start_url") == "/-ArtBukaBot-/media/?source=pwa-install#local-media-workspace"
 media_icons = {item["sizes"]: item for item in media_manifest["icons"] if item.get("type") == "image/png"}
 for size in ("192x192", "512x512"):
     assert size in media_icons, f"Missing Media PWA icon {size}"
