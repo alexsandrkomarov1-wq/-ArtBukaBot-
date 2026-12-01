@@ -45,8 +45,8 @@ home_html = home.read_text(encoding="utf-8")
 for phrase in ("Мой мир", "Путешествия и города", "Фотостудия и видео", "Семейный круг", "Тепло дома", "Прочитать письмо от папы", "Моё движение"):
     assert phrase in home_html, f"Missing personal world home content: {phrase}"
 assert "Атмосфера" in home_html
-assert "Сменить фон" in desktop_js
 desktop_js = Path("assets/js/experience-shell.js").read_text(encoding="utf-8")
+assert "Сменить фон" in desktop_js
 for theme in ("garden", "sea", "lavender", "mountains", "city", "ira-desktop-wallpaper-v1"):
     assert theme in desktop_js, f"Missing wallpaper theme or preference key: {theme}"
 soft_css = Path("assets/css/ira-soft-theme.css").read_text(encoding="utf-8")
