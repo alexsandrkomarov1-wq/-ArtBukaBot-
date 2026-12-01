@@ -5,7 +5,7 @@
   if (!root) return;
 
   const MAX_BYTES = 100 * 1024 * 1024;
-    const input = root.querySelector("[data-ai-file-input]");
+  const input = root.querySelector("[data-ai-file-input]");
   const upload = root.querySelector("[data-ai-upload]");
   const videoUpload = root.querySelector("[data-ai-upload-video]");
   const viewStage = root.querySelector("[data-ai-view]");
@@ -135,7 +135,6 @@
       const restoredVideo = original.type.startsWith("video/");
       if (videoSettings) videoSettings.hidden = !restoredVideo;
       if (openVideoEditor) openVideoEditor.disabled = !restoredVideo;
-      if (reprocessButton) reprocessButton.disabled = !restoredVideo;
       archiveOriginal = saved.archiveOriginal || null;
       archiveResult = saved.archiveResult || null;
       sourceUrl = URL.createObjectURL(original);
@@ -248,7 +247,7 @@
 
   function updateProcessButton() {
     if (processButton) processButton.disabled = !sourceFile || !consent || !consent.checked || processing;
-    if (reprocessButton) reprocessButton.disabled = !sourceFile || !sourceFile.type.startsWith("video/") || processing;
+    if (reprocessButton) reprocessButton.disabled = !sourceFile || !sourceFile.type.startsWith("video/") || !consent || !consent.checked || processing;
   }
 
   function clearResult() {
@@ -304,7 +303,6 @@
     const isVideo = file.type.startsWith("video/");
     if (videoSettings) videoSettings.hidden = !isVideo;
     if (openVideoEditor) openVideoEditor.disabled = !isVideo;
-    if (reprocessButton) reprocessButton.disabled = !isVideo;
     sourceUrl = URL.createObjectURL(file);
     clearResult();
     preview.hidden = false;
