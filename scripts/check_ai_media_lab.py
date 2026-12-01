@@ -58,6 +58,7 @@ require("source.stat().st_size > MAX_INPUT_BYTES" in worker and "scan_or_fail(so
 require("Real-ESRGAN NCNN Vulkan x{scale}" in worker, "Real-ESRGAN engine contract is missing")
 require("sessionStorage" not in archive_js and "localStorage" not in archive_js, "Supabase credentials and tokens must remain in page memory")
 require("/auth/v1/token?grant_type=password" in archive_js and "/storage/v1/object/" in archive_js, "Supabase Auth and private Storage routes are missing")
+require("parsed.origin !== expectedOrigin" in archive_js and 'parsed.pathname.startsWith("/storage/v1/object/sign/")' in archive_js, "signed archive URLs must stay on the configured HTTPS Storage origin")
 require("archive_items" in archive_js and "sha256" in archive_js and "M-" in archive_js, "archive registry, checksum and MATERIAL-ID are missing")
 require("service_role" in media.lower(), "page must warn against exposing the service role key")
 require("cloud-username" in media and "type=\"email\"" in media, "private archive account login must remain separate from the AI editor")
