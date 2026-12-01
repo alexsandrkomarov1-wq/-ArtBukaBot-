@@ -5,7 +5,6 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HOME = (ROOT / "index.md").read_text(encoding="utf-8")
 WORLD = (ROOT / "world-3d/index.md").read_text(encoding="utf-8")
-AI_MEDIA = (ROOT / "ai-media-lab.md").read_text(encoding="utf-8")
 LAYOUT = (ROOT / "_layouts/default.html").read_text(encoding="utf-8")
 SCENE = (ROOT / "assets/js/site-3d.js").read_text(encoding="utf-8")
 NAV = (ROOT / "assets/js/ai-world-navigation.js").read_text(encoding="utf-8")
@@ -19,7 +18,6 @@ required_portals = {
     "/cloud-network/": "Хранилища",
     "/ai-control/": "Помощник",
     "/account/": "Личный кабинет",
-    "/ai-media-lab/": "AI Media Lab",
 }
 for route, label in required_portals.items():
     assert route in HOME, f"Missing landing portal route: {label} ({route})"
@@ -27,7 +25,6 @@ for route, label in required_portals.items():
 required_pages = [
     "generations.md", "events.md", "family-board.md",
     "media.md", "account.md", "status.md", "world-3d/index.md",
-    "ai-media-lab.md",
 ]
 for page in required_pages:
     assert (ROOT / page).is_file(), f"Missing project page: {page}"
@@ -37,13 +34,12 @@ assert 'id="ira-desktop-title"' in HOME
 assert "data-wallpaper-next" in HOME
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert 'id="spb-map"' in WORLD and 'id="spb-view-panorama"' in WORLD
-assert 'id="ai-media-enhancer"' in AI_MEDIA and 'data-ai-media-lab' in AI_MEDIA
 assert 'data-guide-toggle' in LAYOUT and 'data-guide-panel' in LAYOUT
 assert "data-world-open-guide" in NAV
 assert "TorusGeometry(0.48" in SCENE and "portalTargets" in SCENE
 assert "intersectObjects(portalTargets" in SCENE
 assert "WebGLRenderer" in SCENE
 assert "3D-графика недоступна" in SCENE
-assert "/ai-media-lab/" in HOME and "/world-3d/" in HOME
+assert "/ai-media-lab/" not in HOME and "/world-3d/" in HOME
 
 print(f"Landing and 3D world contract passed: {len(required_portals)} landing portals and {len(required_pages)} dedicated pages.")
