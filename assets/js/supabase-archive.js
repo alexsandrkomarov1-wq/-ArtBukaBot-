@@ -231,9 +231,21 @@
     });
     const signed = result.signedURL || result.signedUrl || result.signed_url;
     if (typeof signed !== "string" || !signed) throw new Error("Supabase не вернул временную ссылку на материал.");
-    if (/^https:\/\//i.test(signed)) return signed;
-    if (signed.startsWith("/object/")) return projectUrl + "/storage/v1" + signed;
-    return projectUrl + signed;
+    const candidate = /^https:\/\//i.test(signed)
+      ? signed
+      : (signed.startsWith("/object/") ? projectUrl + "/storage/v1" + signed : projectUrl + signed);
+    let parsed;
+    try {
+      parsed = new URL(candidate, projectUrl);
+    } catch (_) {
+      throw new Error("Supabase вернул некорректную временную ссылку.");
+    }
+    const expectedOrigin = new URL(projectUrl).origin;
+    if (parsed.protocol !== "https:" || parsed.origin !== expectedOrigin ||
+        !parsed.pathname.startsWith("/storage/v1/object/sign/")) {
+      throw new Error("Supabase вернул ссылку за пределами приватного Storage. Открытие заблокировано.");
+    }
+    return parsed.href;
   }
 
   async function preview(item) {
