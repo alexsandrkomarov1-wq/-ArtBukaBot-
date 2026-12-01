@@ -143,6 +143,14 @@ description: Закрытый семейный архив фотографий, 
     </div>
   </div>
   <nav id="media-folder-tree" class="media-folder-tree" aria-label="Папки выбранного устройства" hidden></nav>
+  <div class="media-assistant-bar" aria-label="Поиск и голосовое управление медиаплеером">
+    <label for="media-session-search">Поиск в выбранных фото, видео и папках</label>
+    <div class="media-assistant-controls">
+      <input id="media-session-search" type="search" placeholder="Например: семейный праздник, 2024, отпуск" autocomplete="off">
+      <button type="button" id="media-assistant-voice" class="media-voice-button">🎙 Голосовая команда</button>
+    </div>
+    <p id="media-assistant-status" class="media-status" role="status" aria-live="polite">Голосовые команды управляют выбранными файлами: «найди отпуск», «покажи видео», «следующее», «пауза», «на весь экран». Для поиска сначала выбери файлы или папку.</p>
+  </div>
   <p id="media-status" class="media-status" role="status" aria-live="polite">Выберите отдельные файлы или папку. Этот режим не загружает их в архив. Папки и файлы остаются только в текущем сеансе.</p>
   <div class="media-viewer media-cinema-viewer" id="media-viewer">
     <div class="media-empty" id="media-empty">
@@ -293,5 +301,6 @@ description: Закрытый семейный архив фотографий, 
 <script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261201-media-actions-2" defer></script>
+<script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
 <script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
