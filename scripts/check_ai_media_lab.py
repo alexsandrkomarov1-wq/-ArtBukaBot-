@@ -45,7 +45,7 @@ selection_handler = re.search(r'input\.addEventListener\("change",\s*\(\)\s*=>\s
 require(selection_handler is not None and "processSelected" not in selection_handler.group(1), "selecting a file must only show a preview")
 quality_handler = re.search(r'qualityControl\.addEventListener\("change",\s*\(\)\s*=>\s*\{(.*?)\n    \}\);', ai_js, re.S)
 require(quality_handler is not None and "processSelected" not in quality_handler.group(1), "changing settings must not start AI automatically")
-require("ClamAV не запускалась" in ai_js and "фиктивный ролик не создаётся" in ai_js and "AI-ДВИЖОК НЕ УСТАНОВЛЕН" in ai_js, "disconnected worker must be reported honestly")
+require("ClamAV и AI не запускались" in ai_js and "локальная обработка не выполняется" in ai_js and "AI-ДВИЖОК НЕ УСТАНОВЛЕН" in ai_js, "disconnected worker must be reported honestly")
 for route in ('@router.post("/items/{archive_item_id}/scan")', '@router.post("/items/{archive_item_id}/enhance")', '@router.get("/items/{archive_item_id}/content")'):
     require(route in api, "backend route missing: " + route)
 require('Depends(require_roles("owner", "moderator"))' in api, "scan/enhancement privilege checks are missing")
