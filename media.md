@@ -127,6 +127,24 @@ description: Закрытый семейный архив фотографий, 
   </div>
 </section>
 
+<section class="cloud-archive camera-studio" id="mobile-camera-studio" aria-labelledby="camera-studio-title">
+  <div class="media-library-heading"><div><p class="eyebrow">КАМЕРА · ДВИЖЕНИЕ · КАДР</p><h2 id="camera-studio-title">Мобильная камера и 360°-обзор</h2></div><span class="media-status">Экспериментальный режим</span></div>
+  <p>Открой камеру, переключай фронтальную и основную камеры, выбирай доступную частоту кадров и записывай видео. Датчики телефона управляют виртуальным обзором.</p>
+  <div class="camera-studio-stage"><video id="camera-studio-preview" autoplay muted playsinline aria-label="Предпросмотр камеры"></video><div class="camera-orientation-overlay" id="camera-orientation-overlay" aria-hidden="true">Наклон: 0° · Поворот: 0°</div></div>
+  <div class="camera-studio-controls" role="group" aria-label="Управление камерой">
+    <button type="button" class="media-open-button" id="camera-start">Включить камеру</button>
+    <button type="button" class="media-button" id="camera-switch" disabled>Переключить камеру</button>
+    <label class="camera-setting">Частота кадров<select id="camera-frame-rate" disabled><option value="auto">Автоматически</option><option value="24">24 кадра/с</option><option value="30">30 кадров/с</option><option value="60">60 кадров/с</option></select></label>
+    <button type="button" class="media-button" id="camera-motion" disabled>Включить управление поворотом</button>
+    <button type="button" class="media-button" id="camera-photo" disabled>Сделать фото</button>
+    <button type="button" class="media-open-button" id="camera-record" disabled>Начать запись</button>
+    <button type="button" class="media-button" id="camera-stop" disabled>Выключить камеру</button>
+  </div>
+  <p id="camera-studio-status" class="media-status" role="status" aria-live="polite">Камера выключена. Для запуска требуется разрешение браузера и HTTPS.</p>
+  <p class="archive-entity-link-note">Частота кадров зависит от камеры и браузера. Фактическое значение показывается после запуска. Поворот телефона управляет виртуальным обзором, но не склеивает панораму 360° автоматически.</p>
+  <a id="camera-recording-download" class="media-button" hidden download="komarova-camera-recording.webm">Скачать запись</a><canvas id="camera-photo-canvas" hidden></canvas>
+</section>
+
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">
   <div class="media-library-heading">
     <div><p class="eyebrow">БЕЗ ЗАГРУЗКИ В ОБЛАКО</p><h2>Быстрый просмотр с устройства</h2></div>
@@ -305,6 +323,7 @@ description: Закрытый семейный архив фотографий, 
     <li>На бесплатном тарифе Supabase ограничение одного файла — 50 MiB. Файлы больше этого размера интерфейс отклоняет до отправки.</li>
   </ul>
 </section>
+<script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-1" defer></script>
 <script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-playback-speed-1" defer></script>
