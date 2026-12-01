@@ -110,3 +110,35 @@
   .media-assistant-controls { flex-direction: column; }
   .media-assistant-controls input, .media-assistant-controls button { width: 100%; }
 }
+
+.media-video-speed-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 163, 184, .35);
+  border-radius: 12px;
+  background: rgba(15, 35, 52, .055);
+}
+.media-video-speed-controls[hidden] { display: none; }
+.media-video-speed-controls > span {
+  margin-right: 4px;
+  font-weight: 650;
+}
+.media-video-speed-controls button {
+  min-width: 54px;
+  min-height: 42px;
+  padding: 8px 12px;
+}
+.media-video-speed-controls button.is-active {
+  border-color: #315f83;
+  background: #315f83;
+  color: #fff;
+}
+@media (max-width: 600px) {
+  .media-video-speed-controls { gap: 6px; }
+  .media-video-speed-controls > span { flex-basis: 100%; }
+  .media-video-speed-controls button { flex: 1 1 26%; }
+}
