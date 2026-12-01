@@ -3,6 +3,7 @@
   let installPrompt = null;
   const installButton = document.querySelector("[data-pwa-install]");
   const installStatus = document.querySelector("[data-pwa-status]");
+  const installHelp = document.querySelector("[data-pwa-help]");
   const isStandalone = () => window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
   const isIOS = () => /iPhone|iPad|iPod/.test(window.navigator.userAgent) ||
     (window.navigator.platform === "MacIntel" && window.navigator.maxTouchPoints > 1);
@@ -26,8 +27,8 @@
       say("Приложение готово к установке.");
     } else {
       installButton.hidden = false;
-      installButton.disabled = true;
-      say("Откройте меню браузера и выберите «Установить приложение» или «Добавить на главный экран».");
+      installButton.disabled = false;
+      say("Автоматическое окно установки не появилось. Нажмите кнопку для пошаговой инструкции установки через меню браузера.");
     }
   };
   window.addEventListener("beforeinstallprompt", event => {
@@ -43,7 +44,11 @@
   if (installButton) {
     installButton.addEventListener("click", async () => {
       if (!installPrompt) {
-        refresh();
+        if (installHelp) {
+          installHelp.hidden = !installHelp.hidden;
+          if (!installHelp.hidden) installHelp.scrollIntoView({ behavior: "smooth", block: "nearest" });
+        }
+        say("Инструкция открыта. На Android используйте Chrome → меню ⋮ → «Установить приложение» или «Добавить на главный экран».");
         return;
       }
       installButton.disabled = true;
