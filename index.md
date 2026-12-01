@@ -53,18 +53,14 @@ description: Личное пространство Иры для путешес�
     <a class="ira-space-card ira-space-ai-media" href="{{ '/ai-media-lab/' | relative_url }}">
       <span class="ira-space-symbol" aria-hidden="true">✧</span><strong>AI-фотолаборатория</strong><small>Просмотр и улучшение фото и видео</small>
     </a>
-    <div class="ira-space-card ira-space-books is-planned" aria-label="Книги и заметки, раздел в разработке">
-      <span class="ira-space-symbol" aria-hidden="true">▤</span><strong>Книги и заметки</strong><small>Личные тексты · в разработке</small>
-    </div>
+    <a class="ira-space-card ira-space-books" href="{{ '/books/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">▤</span><strong>Книги и заметки</strong><small>Библиотека, личные тексты и аудиочиталка</small></a>
     <div class="ira-space-card ira-space-art is-planned" aria-label="Музеи и искусство, раздел в разработке">
       <span class="ira-space-symbol" aria-hidden="true">❀</span><strong>Музеи и искусство</strong><small>Выставки и впечатления · в разработке</small>
     </div>
     <div class="ira-space-card ira-space-movement is-planned" aria-label="Йога и фитнес, раздел в разработке">
       <span class="ira-space-symbol" aria-hidden="true">☼</span><strong>Моё движение</strong><small>Йога, фитнес и забота о себе · в разработке</small>
     </div>
-    <div class="ira-space-card ira-space-journalism is-planned" aria-label="Журналистика и истории, раздел в разработке">
-      <span class="ira-space-symbol" aria-hidden="true">✎</span><strong>Журналистика и истории</strong><small>Идеи, интервью и репортажи · в разработке</small>
-    </div>
+    <a class="ira-space-card ira-space-journalism" href="{{ '/journalism/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">✎</span><strong>Журналистика и истории</strong><small>Идеи, интервью, репортажи и редактор</small></a>
   </div>
 
   <section class="ira-home-note" aria-labelledby="ira-home-note-title">

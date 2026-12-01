@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{% if page.url == '/books/' or page.url == '/journalism/' %}
+<link rel="stylesheet" href="{{ '/assets/css/writing-workspaces.css' | relative_url }}?v=20261201-writing-1">
+{% endif %}
 {% if page.url == '/media/' %}
 <meta name="theme-color" content="#10283a">
 <meta name="apple-mobile-web-app-title" content="CORE MEDIA">
@@ -83,7 +86,8 @@
     <div class="kc-menu-section">НАВИГАЦИЯ И ПАМЯТЬ</div>
     <nav class="kc-menu-list" aria-label="Разделы семейного архива">
       <a class="kc-menu-item" data-kc-menu-item data-search="история хронология журнал действий изменения" href="{{ '/status/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">⌁</span><span class="kc-menu-copy"><strong>История</strong><small>Состояние и зафиксированные изменения проекта</small></span><span class="kc-menu-state">ЧАСТИЧНО</span></a>
-      <a class="kc-menu-item" data-kc-menu-item data-search="заметки личные записи" href="#" aria-disabled="true" tabindex="-1"><span class="kc-menu-icon" aria-hidden="true">✎</span><span class="kc-menu-copy"><strong>Заметки</strong><small>Общее защищённое хранилище заметок ещё не подключено</small></span><span class="kc-menu-state">В РАБОТЕ</span></a>
+      <a class="kc-menu-item" data-kc-menu-item data-search="книги библиотека заметки электронная книга аудиочиталка" href="{{ '/books/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">▤</span><span class="kc-menu-copy"><strong>Книги и заметки</strong><small>Личная библиотека и аудиочиталка</small></span><span class="kc-menu-state">ЛОКАЛЬНО</span></a>
+      <a class="kc-menu-item" data-kc-menu-item data-search="журналистика истории интервью репортаж редактор текста" href="{{ '/journalism/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">✎</span><span class="kc-menu-copy"><strong>Журналистика и истории</strong><small>Черновики, интервью и репортажи</small></span><span class="kc-menu-state">ЛОКАЛЬНО</span></a>
       <a class="kc-menu-item" data-kc-menu-item data-search="общение чат координатор модели сообщения" href="{{ '/ai-control/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">◉</span><span class="kc-menu-copy"><strong>Общение и управление ИИ</strong><small>Иерархия, поручения и фактическое состояние соединений</small></span><span class="kc-menu-state">ПАНЕЛЬ</span></a>
       <a class="kc-menu-item" data-kc-menu-item data-search="события календарь дни рождения годовщины" href="{{ '/events/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">▦</span><span class="kc-menu-copy"><strong>События и календарь</strong><small>Семейный реестр событий; сервер пока не подключён</small></span><span class="kc-menu-state">ИНТЕРФЕЙС</span></a>
       <a class="kc-menu-item" data-kc-menu-item data-search="воспоминания фотографии видео архив материалы" href="{{ '/media/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">◈</span><span class="kc-menu-copy"><strong>Воспоминания и архив</strong><small>Каталог фото, видео, аудио и документов</small></span><span class="kc-menu-state">АРХИВ</span></a>
