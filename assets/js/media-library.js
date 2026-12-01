@@ -28,13 +28,15 @@
     viewer: byId("media-viewer"),
     share: byId("media-share"),
     addToVault: byId("media-add-to-vault"),
-    filmstrip: byId("media-filmstrip")
+    filmstrip: byId("media-filmstrip"),
+    search: byId("media-session-search")
   };
 
   let files = [];
   let visible = [];
   let current = -1;
   let filter = "all";
+  let searchTerm = "";
   let activeFolder = "all";
   let slideshowTimer = null;
 
@@ -127,7 +129,7 @@
     if (!visible.length) {
       const empty = document.createElement("p");
       empty.className = "media-list-empty";
-      empty.textContent = files.length ? "В этой папке нет файлов выбранного типа." : "Здесь появятся выбранные файлы.";
+      empty.textContent = searchTerm ? "По запросу ничего не найдено." : files.length ? "В этой папке нет файлов выбранного типа." : "Здесь появятся выбранные файлы.";
       ui.list.append(empty);
       return;
     }
@@ -157,7 +159,8 @@
     const selected = current >= 0 ? visible[current] : null;
     visible = files.filter((item) =>
       (filter === "all" || item.kind === filter) &&
-      (activeFolder === "all" || item.folderPath === activeFolder)
+      (activeFolder === "all" || item.folderPath === activeFolder) &&
+      (!searchTerm || (item.file.name + " " + item.folderPath).toLocaleLowerCase("ru").includes(searchTerm))
     );
     current = selected ? visible.indexOf(selected) : (visible.length ? 0 : -1);
     renderFolderTree();
@@ -281,8 +284,17 @@
     }).filter(Boolean);
     files = accepted;
     filter = "all";
+    searchTerm = "";
+    if (ui.search) ui.search.value = "";
     activeFolder = "all";
-    document.querySelectorAll("[data-filter]").forEach((button) => {
+    if (ui.search) {
+    ui.search.addEventListener("input", () => {
+      searchTerm = ui.search.value.trim().toLocaleLowerCase("ru");
+      applyFilter();
+    });
+  }
+
+  document.querySelectorAll("[data-filter]").forEach((button) => {
       const active = button.dataset.filter === "all";
       button.classList.toggle("is-active", active);
       button.setAttribute("aria-pressed", String(active));
