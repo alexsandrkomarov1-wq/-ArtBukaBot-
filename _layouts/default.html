@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{% if page.url == '/museums/' or page.url == '/movement/' %}
+<link rel="stylesheet" href="{{ '/assets/css/creative-workspaces.css' | relative_url }}?v=20261201-creative-1">
+{% endif %}
 {% if page.url == '/books/' or page.url == '/journalism/' %}
 <link rel="stylesheet" href="{{ '/assets/css/writing-workspaces.css' | relative_url }}?v=20261201-writing-1">
 {% endif %}
