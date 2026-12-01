@@ -113,3 +113,40 @@ The existing media page contains browser speech input and a basic player command
 - Yandex TV apps / YaOS entry point: https://yandex.ru/dev/dialogs/
 
 Marusya platform registration and webhook details must be revalidated against current VK developer documentation before implementation. Third-party integration tutorials are not treated as authoritative platform guarantees.
+
+
+## Code audit: current browser player and voice handler
+
+Reviewed against `media.md`, `assets/js/media-assistant.js`, `assets/js/media-voice-input.js` and `assets/js/media-library.js` on `core-backend-foundation`.
+
+### What works today
+
+- The media page loads a browser-local file/folder picker and creates object URLs for selected files. The selection is session-scoped; this is not a family-cloud catalogue or TV playback service.
+- The player supports images, HTML5 video/audio and document opening where the browser supports the format.
+- Previous/next, filters, slideshow, fullscreen and keyboard left/right navigation exist.
+- Voice is push-to-talk. A user presses the microphone button; the browser SpeechRecognition/WebKit SpeechRecognition API is used if present, with Russian locale `ru-RU`. The app does not implement a wake word or an always-listening loop.
+- The command handler recognizes a small fixed set: filter by media type, next/previous, pause, play, fullscreen, slideshow, search and open-first-search-result.
+- A separate voice-input helper dictates text into selected form fields. It is not the same as the media command assistant.
+
+### Gaps confirmed in code
+
+1. **Not TV-ready yet:** there is no dedicated TV route, focus manager, directional-navigation model, overscan layout or tested remote-control key map. A few focus-visible styles and left/right keyboard shortcuts are not a complete remote-first UI.
+2. **Limited voice vocabulary:** commands are Russian-only and limited to exact regular-expression patterns. There is no multilingual intent model, context/session state, follow-up clarification or robust speech error recovery.
+3. **Ambiguous open command:** `открой <phrase>` opens the first visible result rather than asking the user to choose when several items match. The TV version should show a result strip and require selection unless the match is unique and confidence is high.
+4. **Command semantics:** `стоп` currently pauses the active player; it does not reset playback to the beginning. Seek and volume commands are not implemented. The assistant should not report an action as complete unless the player confirms it.
+5. **No assistant platform connection:** no Alice Dialogs skill, Yandex Smart Home adapter, Marusya/VK webhook, account linking or server-side voice command gateway exists.
+6. **Speech privacy is not specified:** browser SpeechRecognition behaviour depends on browser implementation. Do not promise that recognition is local or that audio never leaves the device. Before production, disclose the actual recognition provider/data path and offer typed search as fallback.
+7. **No real-TV verification:** browser API support, microphone permission UX, codec support, playback range seeking and remote navigation have not been tested on a selected physical TV.
+
+### Recommended implementation order
+
+- **P0 — stabilize the base:** keep the existing media contract checks green; add tests for command parsing, no-match, multi-match, disabled controls and playback errors.
+- **P1 — TV shell:** add a separate `/tv/` route with large 10-foot layout, predictable D-pad focus order, visible focus ring, back/home behavior, overscan-safe spacing and no autoplay. Exercise it with keyboard automation first.
+- **P2 — playback contract:** move from browser-selected object URLs to authenticated, range-capable playback URLs for authorized catalogue items; test long-video seeking, token refresh and network interruption.
+- **P3 — command gateway:** define a versioned allow-list such as `SEARCH`, `LIST_RESULTS`, `PLAY_ITEM`, `PAUSE`, `RESUME`, `STOP`, `SEEK`, `SET_VOLUME`. Validate authorization server-side and return structured success/error/ambiguity responses.
+- **P4 — assistant adapters:** build Alice and Marusya separately against synthetic media first. Add account linking and scoped permissions only after the provider's current official contract and publication requirements are verified.
+- **P5 — device qualification:** select a TV platform only when the family identifies an actual device. Measure startup, idle memory, decoder stability, Wi-Fi recovery and microphone behavior on that device.
+
+### Current CI note
+
+The stale archive-contract assertion was corrected in PR #57. Its `build`, `test` and `powershell-self-test` checks passed. PR #57 has not yet been merged, so PR #56 and the home-photo PR still show the old failing assertion in their earlier runs and must be retested after the fix is integrated.
