@@ -110,3 +110,48 @@
   .media-assistant-controls { flex-direction: column; }
   .media-assistant-controls input, .media-assistant-controls button { width: 100%; }
 }
+
+.media-video-speed-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin: 12px 0;
+  padding: 10px 12px;
+  border: 1px solid rgba(148, 163, 184, .35);
+  border-radius: 12px;
+  background: rgba(15, 35, 52, .055);
+}
+.media-video-speed-controls[hidden] { display: none; }
+.media-video-speed-controls > span {
+  margin-right: 4px;
+  font-weight: 650;
+}
+.media-video-speed-controls button {
+  min-width: 54px;
+  min-height: 42px;
+  padding: 8px 12px;
+}
+.media-video-speed-controls button.is-active {
+  border-color: #315f83;
+  background: #315f83;
+  color: #fff;
+}
+@media (max-width: 600px) {
+  .media-video-speed-controls { gap: 6px; }
+  .media-video-speed-controls > span { flex-basis: 100%; }
+  .media-video-speed-controls button { flex: 1 1 26%; }
+}
+
+.camera-studio-stage{position:relative;width:100%;max-width:760px;margin:14px auto;overflow:hidden;border-radius:18px;background:#101820;aspect-ratio:16/9;perspective:900px}
+.camera-studio-stage video{display:block;width:100%;height:100%;object-fit:contain;transform:perspective(900px) rotateX(var(--camera-tilt,0deg)) rotateY(var(--camera-pan,0deg));transition:transform 90ms linear}
+.camera-orientation-overlay{position:absolute;left:10px;bottom:10px;padding:6px 9px;border-radius:8px;color:#fff;background:rgba(0,0,0,.58);font-size:.78rem;pointer-events:none}
+.camera-studio-controls{display:flex;flex-wrap:wrap;align-items:center;gap:9px;margin:12px 0}
+.camera-setting{display:inline-flex;flex-direction:column;gap:5px;min-width:145px;font-size:.88rem;font-weight:650}
+.camera-setting select{min-height:42px;padding:7px 10px;border:1px solid rgba(148,163,184,.55);border-radius:10px;background:var(--surface,#fff);color:inherit;font:inherit}
+.camera-studio-controls button:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:600px){.camera-studio-controls>button{flex:1 1 44%}.camera-setting{flex:1 1 100%}}
+
+.camera-studio-stage.is-weightless{animation:camera-weightless-drift 7s ease-in-out infinite}
+@keyframes camera-weightless-drift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-9px,0)}}
+@media(prefers-reduced-motion:reduce){.camera-studio-stage.is-weightless{animation:none}}

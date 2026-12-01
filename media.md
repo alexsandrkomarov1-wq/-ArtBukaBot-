@@ -127,6 +127,25 @@ description: Закрытый семейный архив фотографий, 
   </div>
 </section>
 
+<section class="cloud-archive camera-studio" id="mobile-camera-studio" aria-labelledby="camera-studio-title">
+  <div class="media-library-heading"><div><p class="eyebrow">КАМЕРА · ДВИЖЕНИЕ · КАДР</p><h2 id="camera-studio-title">Мобильная камера и 360°-обзор</h2></div><span class="media-status">Экспериментальный режим</span></div>
+  <p>Открой камеру, переключай фронтальную и основную камеры, выбирай доступную частоту кадров и записывай видео. Датчики телефона управляют виртуальным обзором.</p>
+  <div class="camera-studio-stage"><video id="camera-studio-preview" autoplay muted playsinline aria-label="Предпросмотр камеры"></video><div class="camera-orientation-overlay" id="camera-orientation-overlay" aria-hidden="true">Наклон: 0° · Поворот: 0°</div></div>
+  <div class="camera-studio-controls" role="group" aria-label="Управление камерой">
+    <button type="button" class="media-open-button" id="camera-start">Включить камеру</button>
+    <button type="button" class="media-button" id="camera-switch" disabled>Переключить камеру</button>
+    <label class="camera-setting">Частота кадров<select id="camera-frame-rate" disabled><option value="auto">Автоматически</option><option value="24">24 кадра/с</option><option value="30">30 кадров/с</option><option value="60">60 кадров/с</option></select></label>
+    <button type="button" class="media-button" id="camera-motion" disabled>Включить управление поворотом</button>
+    <button type="button" class="media-button" id="camera-weightless" disabled aria-pressed="false">Эффект невесомости</button>
+    <button type="button" class="media-button" id="camera-photo" disabled>Сделать фото</button>
+    <button type="button" class="media-open-button" id="camera-record" disabled>Начать запись</button>
+    <button type="button" class="media-button" id="camera-stop" disabled>Выключить камеру</button>
+  </div>
+  <p id="camera-studio-status" class="media-status" role="status" aria-live="polite">Камера выключена. Для запуска требуется разрешение браузера и HTTPS.</p>
+  <p class="archive-entity-link-note">Частота кадров зависит от камеры и браузера. Фактическое значение показывается после запуска. Поворот телефона управляет виртуальным обзором, но не склеивает панораму 360° автоматически.</p>
+  <a id="camera-recording-download" class="media-button" hidden download="komarova-camera-recording.webm">Скачать запись</a><canvas id="camera-photo-canvas" hidden></canvas>
+</section>
+
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">
   <div class="media-library-heading">
     <div><p class="eyebrow">БЕЗ ЗАГРУЗКИ В ОБЛАКО</p><h2>Быстрый просмотр с устройства</h2></div>
@@ -161,6 +180,15 @@ description: Закрытый семейный архив фотографий, 
     <div class="media-stage media-cinema-stage" id="media-stage" hidden>
       <img id="media-image" alt="" hidden>
       <video id="media-video" controls playsinline preload="metadata" hidden></video>
+      <div id="media-video-speed-controls" class="media-video-speed-controls" role="group" aria-label="Скорость воспроизведения видео" hidden>
+        <span>Скорость видео</span>
+        <button type="button" class="media-button" data-video-speed="0.5" aria-pressed="false">0,5×</button>
+        <button type="button" class="media-button" data-video-speed="0.75" aria-pressed="false">0,75×</button>
+        <button type="button" class="media-button is-active" data-video-speed="1" aria-pressed="true">1×</button>
+        <button type="button" class="media-button" data-video-speed="1.25" aria-pressed="false">1,25×</button>
+        <button type="button" class="media-button" data-video-speed="1.5" aria-pressed="false">1,5×</button>
+        <button type="button" class="media-button" data-video-speed="2" aria-pressed="false">2×</button>
+      </div>
       <audio id="media-audio" controls preload="metadata" hidden></audio>
       <div id="media-document" class="media-document-preview" hidden><p>Предпросмотр документа</p><a id="media-document-open" target="_blank" rel="noopener noreferrer">Открыть документ в новой вкладке</a></div>
       <div class="media-caption">
@@ -169,7 +197,6 @@ description: Закрытый семейный архив фотографий, 
       </div>
       <div class="media-photo-actions" aria-label="Действия с выбранным материалом">
         <button type="button" id="media-share" class="media-photo-action" disabled>Поделиться</button>
-        <a id="media-edit" class="media-photo-action" href="{{ '/ai-media-lab/' | relative_url }}">Изменить / AI</a>
         <button type="button" id="media-add-to-vault" class="media-photo-action" disabled>＋ В подборку</button>
       </div>
       <div id="media-filmstrip" class="media-filmstrip" aria-label="Миниатюры фотографий рядом с выбранной" hidden></div>
@@ -275,7 +302,6 @@ description: Закрытый семейный архив фотографий, 
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Нужны семейная группа, четыре участника и серверные проверки доступа. Сейчас каталог личный.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Полноценный экспорт видео</h3><p>Серверная очередь FFmpeg/GPU, прогресс, отмена и повтор экспорта ещё не подключены.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Отдельный видеоредактор</h3><p>Полноценная монтажная шкала и неразрушающий экспорт производной версии ещё не реализованы.</p></article>
-    <article><span class="media-state media-state-partial">ОСНОВА ЕСТЬ</span><h3>AI-восстановление</h3><p>В backend есть серверные примитивы восстановления фото и видео. Очередь заданий и связь с этой страницей не завершены.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск фотографий</h3><p>Поиск изображений по естественному описанию и серверная индексация ещё не подключены.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск видео</h3><p>Поиск сцен, таймкодов и речи в видеозаписях ещё не подключён.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Google Assistant</h3><p>App Actions для Android и голосовые сценарии «Окей, Google» ещё не реализованы.</p></article>
@@ -289,18 +315,19 @@ description: Закрытый семейный архив фотографий, 
     <li>Код содержит интеграцию с приватным бакетом komarova_core_private и таблицей archive_items, однако текущее состояние внешнего Supabase-проекта не удалось независимо проверить. Загрузка разрешается только после успешной авторизации, проверки доступа к бакету и чтения каталога. Доступ разработчика к Supabase для read-only проверки сейчас не предоставлен.</li>
     <li>Секретный service_role key никогда не добавляется в браузерный код и не показывается участникам.</li>
     <li>После настройки доступ к личным папкам будет ограничен учётной записью участника и политиками доступа.</li>
-    <li>Оригинал загружается без преобразования. AI-результат в будущем будет отдельным объектом с новым MATERIAL-ID и ссылкой на оригинал.</li>
+    <li>Оригиналы загружаются и хранятся без обработки. Функции AI-улучшения фотографий и AI-обработки видео удалены.</li>
     <li>Добавлен запуск камеры телефона из закрытой формы архива через браузерный capture input. Это веб-съёмка через системный интерфейс камеры, а не установленное нативное Android-приложение; фактическая доступность зависит от браузера и устройства.</li>
     <li>Общий доступ четырёх членов семьи пока не подтверждён: текущий веб-каталог фильтрует записи по user_id и не реализует семейную membership/ACL.</li>
     <li>Полноценный видеомонтаж, серверный экспорт, AI-поиск фото и видео и Google Assistant App Actions остаются следующими интеграционными этапами. Требования описаны в docs/media-platform-integration-roadmap.md.</li>
     <li>Текущий Supabase-загрузчик рассчитывает SHA-256 в браузере и перечитывает загруженный объект. Это нужно заменить серверной потоковой проверкой до массового использования на слабых телефонах.</li>
-    <li>Backend содержит ClamAV/AI-worker основы, но автоматическая очередь, безопасный API-контракт и подключение к веб-интерфейсу ещё не завершены. Семейные права и Windows sync также не подключены.</li>
+    <li>Backend сохраняет проверку загружаемых файлов через ClamAV. AI-обработка фото и видео в системе отсутствует. Семейные права и Windows sync также ещё не подключены.</li>
     <li>На бесплатном тарифе Supabase ограничение одного файла — 50 MiB. Файлы больше этого размера интерфейс отклоняет до отправки.</li>
   </ul>
 </section>
+<script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
-<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261201-media-actions-2" defer></script>
+<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-playback-speed-1" defer></script>
 <script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
 <script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>

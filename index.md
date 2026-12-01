@@ -60,9 +60,6 @@ description: Личное пространство Иры для путешес�
     <a class="ira-space-card ira-space-helper" href="{{ '/ai-control/' | relative_url }}">
       <span class="ira-space-symbol" aria-hidden="true">✳</span><strong>Творческий помощник</strong><small>Инструменты и состояние AI</small>
     </a>
-    <a class="ira-space-card ira-space-ai-media" href="{{ '/ai-media-lab/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">✧</span><strong>AI-фотолаборатория</strong><small>Просмотр и улучшение фото и видео</small>
-    </a>
     <a class="ira-space-card ira-space-books" href="{{ '/books/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">▤</span><strong>Книги и заметки</strong><small>Библиотека, личные тексты и аудиочиталка</small></a>
     <div class="ira-space-card ira-space-art is-planned" aria-label="Музеи и искусство, раздел в разработке">
       <span class="ira-space-symbol" aria-hidden="true">❀</span><strong>Музеи и искусство</strong><small>Выставки и впечатления · в разработке</small>
