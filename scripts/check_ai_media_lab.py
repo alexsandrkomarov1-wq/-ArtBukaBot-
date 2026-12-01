@@ -29,7 +29,7 @@ require("ai-media-lab" in landing, "AI media lab portal is missing from the land
 require("ezenhancer.ai" not in home.lower(), "AI MEDIA must not redirect users to an external enhancer")
 require("ai-media-internal-engine" in home and "ВНУТРЕННИЙ AI-КОНВЕЙЕР KOMAROVA_CORE" in home, "internal AI processing notice is missing")
 require("data-ai-connect-form" not in home and "data-ai-api-url" not in home, "AI editor must not expose backend URL or login fields")
-require("АВТОМАТИЧЕСКОЕ AI-УЛУЧШЕНИЕ" in home, "automatic AI enhancement instructions are missing")
+require("ТОЛЬКО ПО ЯВНОМУ СОГЛАСИЮ" in home, "explicit AI consent instructions are missing")
 require("data-ai-connect-form" not in ai_js and "accessToken" not in ai_js, "AI editor must not depend on manual browser credentials")
 require("cloud-person-id" not in media and "cloud-event-id" not in media and "cloud-place-id" not in media, "archive upload must not ask users to type entity identifiers")
 for selector in ("data-ai-upload", "data-ai-view", "data-ai-export", "data-ai-original-preview", "data-ai-result-preview"):
