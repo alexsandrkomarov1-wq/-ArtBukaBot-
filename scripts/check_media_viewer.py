@@ -30,4 +30,15 @@ assert "connectProject();" in archive_script, "Existing Supabase project must be
 assert "supabase-archive.js" in page
 assert "не загружены на сервер" in script
 assert "/media/" in layout and "Архив фото и видео" in layout
+assert 'id="media-share"' in page and 'id="media-add-to-vault"' in page
+assert 'id="media-filmstrip"' in page
+assert "navigator.share" in script and "komarova:add-to-vault" in script
+assert "renderFilmstrip" in script
+voice_script = (root / "assets/js/media-voice-input.js").read_text(encoding="utf-8")
+assert "SpeechRecognition" in voice_script and 'data-voice-target' in page
+assert "media-voice-input.js" in page
+assert "media-interactions.css" in layout
+assert "data-pwa-help" in page
+assert "installHelp" in (root / "assets/js/pwa-install.js").read_text(encoding="utf-8")
+assert "IndexedDB браузера Chrome" in page
 print("Media viewer contract checks passed.")
