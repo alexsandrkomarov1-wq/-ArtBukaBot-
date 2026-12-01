@@ -220,3 +220,12 @@ a.ira-space-card:hover,a.ira-space-card:focus-visible{transform:translateY(-3px)
 .music-privacy-note{margin-top:22px;padding:14px 16px;border-left:3px solid #b985a5;background:rgba(231,211,230,.28)}
 @media(max-width:620px){.media-vault-controls,.music-filters,.music-import-controls{grid-template-columns:1fr}.music-track-row{align-items:flex-start}.music-track-remove{padding:7px 9px}.music-heading h1{font-size:42px}.music-now-playing h2{font-size:17px}}
 @media(prefers-reduced-motion:reduce){.media-local-vault,.music-workspace{backdrop-filter:none}}
+
+
+/* A small family portrait on the home desktop, never competing with the workspace. */
+.ira-desktop{padding-right:clamp(0px,2vw,24px)}
+.ira-home-portrait{float:right;width:clamp(112px,17vw,184px);margin:0 0 20px 28px;padding:7px;border:1px solid rgba(255,255,255,.82);border-radius:20px;background:rgba(255,253,255,.72);box-shadow:0 14px 36px rgba(104,83,125,.14);backdrop-filter:blur(12px);transform:rotate(1.2deg)}
+.ira-home-portrait img{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;object-position:center 38%;border-radius:14px}
+.ira-home-portrait span{display:block;padding:9px 4px 3px;color:#806a86;font-family:Georgia,serif;font-size:12px;text-align:center}
+.ira-desktop-welcome{min-height:180px}
+@media(max-width:640px){.ira-home-portrait{float:right;width:100px;margin:0 0 12px 14px;padding:5px;border-radius:15px}.ira-home-portrait img{border-radius:11px}.ira-home-portrait span{font-size:10px;padding:7px 2px 2px}.ira-desktop-welcome{min-height:0}}
