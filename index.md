@@ -12,13 +12,23 @@ description: Личное пространство Иры для путешес�
     <p class="ira-kicker">ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО</p>
     <h1 id="ira-desktop-title">Мой мир</h1>
     <p class="ira-desktop-subtitle">Ира, здесь твоё место. Исследуй, создавай, сохраняй важное и возвращайся к тому, что вдохновляет.</p>
-    <p class="ira-wallpaper-status" data-wallpaper-status role="status" aria-live="polite">Атмосфера: Цветущий сад</p>
+    <p class="ira-wallpaper-status" data-wallpaper-status role="status" aria-live="polite">Лист 1 из 8 · Париж, Франция</p>
   </div>
 
   <nav class="ira-desktop-tools" aria-label="Быстрые действия">
     <a class="ira-tool ira-tool-primary" href="{{ '/media/#archive-upload' | relative_url }}"><span aria-hidden="true">＋</span> Добавить воспоминание</a>
     <a class="ira-tool" href="{{ '/media/' | relative_url }}">Открыть медиатеку</a>
-    <button class="ira-tool" type="button" data-wallpaper-next>Сменить фон</button>
+    <label class="ira-tool ira-capital-sheet-label">Коллекция
+      <select class="ira-capital-sheet" data-capital-sheet aria-label="Выбрать лист столиц">
+        <option value="0">Лист 1 · Европа</option><option value="1">Лист 2 · Европа</option>
+        <option value="2">Лист 3 · Восточная Азия</option><option value="3">Лист 4 · Южная Азия</option>
+        <option value="4">Лист 5 · Ближний Восток</option><option value="5">Лист 6 · Северная и Западная Африка</option>
+        <option value="6">Лист 7 · Восточная Африка и Океания</option><option value="7">Лист 8 · Америка</option>
+      </select>
+    </label>
+    <button class="ira-tool" type="button" data-capital-prev aria-label="Предыдущая столица">← Назад</button>
+    <button class="ira-tool" type="button" data-capital-next>Следующая столица →</button>
+    <button class="ira-tool" type="button" data-capital-auto aria-pressed="true">Автосмена: включена</button>
   </nav>
 
   <div class="ira-desktop-grid" aria-label="Пространства моего мира">
