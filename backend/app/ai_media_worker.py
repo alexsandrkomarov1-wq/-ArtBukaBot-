@@ -8,6 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 MAX_INPUT_BYTES = 100 * 1024 * 1024
+MAX_IMAGE_PIXELS = 30_000_000
 MAX_VIDEO_SECONDS = 180
 IMAGE_SUFFIXES = {".jpg", ".jpeg", ".png", ".webp", ".bmp", ".tif", ".tiff"}
 VIDEO_SUFFIXES = {".mp4", ".mov", ".m4v", ".mkv", ".webm", ".avi", ".3gp"}
@@ -44,6 +45,11 @@ def scan_or_fail(source: Path) -> None:
     except subprocess.CalledProcessError as exc:
         raise RuntimeError("ClamAV rejected the file or could not complete the scan") from exc
 
+def _validate_image_dimensions(width: int, height: int) -> None:
+    if width <= 0 or height <= 0 or width * height > MAX_IMAGE_PIXELS:
+        raise ValueError("Image exceeds the 30 megapixel server processing limit")
+
+
 def _enhance_image(source: Path, output: Path, scale: int, timeout: int) -> None:
     binary = shutil.which(os.getenv("CORE_REALESRGAN_BINARY", "realesrgan-ncnn-vulkan"))
     if not binary:
@@ -69,6 +75,7 @@ def restore_photo(source_path: str | Path, output_path: str | Path, *, scale: in
         prepared = Path(temp_name) / "prepared.png"
         try:
             with Image.open(source) as original:
+                _validate_image_dimensions(*original.size)
                 ImageOps.exif_transpose(original).convert("RGB").save(prepared, format="PNG")
         except (OSError, ValueError) as exc:
             raise ValueError("Pillow could not decode the source photo for AI processing") from exc

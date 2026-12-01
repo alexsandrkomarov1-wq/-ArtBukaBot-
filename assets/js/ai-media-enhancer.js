@@ -5,12 +5,13 @@
   if (!root) return;
 
   const MAX_BYTES = 100 * 1024 * 1024;
-  const MAX_PIXELS = 30000000;
-  const input = root.querySelector("[data-ai-file-input]");
+    const input = root.querySelector("[data-ai-file-input]");
   const upload = root.querySelector("[data-ai-upload]");
   const videoUpload = root.querySelector("[data-ai-upload-video]");
   const viewStage = root.querySelector("[data-ai-view]");
   const exportButton = root.querySelector("[data-ai-export]");
+  const processButton = root.querySelector("[data-ai-process]");
+  const consent = root.querySelector("[data-ai-consent]");
   const reset = root.querySelector("[data-ai-reset]");
   const info = root.querySelector("[data-ai-file-info]");
   const status = root.querySelector("[data-ai-status]");
@@ -47,6 +48,7 @@
   let resultFile = null;
   let resultUrl = null;
   let generation = 0;
+  let processing = false;
   let archiveResult = null;
   let archiveOriginal = null;
   const STORAGE_DB = "komarova-core-ai-media";
@@ -129,6 +131,7 @@
         ? saved.original
         : new File([saved.original], saved.originalName || "saved-original", { type: saved.originalType || saved.original.type || "", lastModified: saved.originalLastModified || Date.now() });
       sourceFile = original;
+      updateProcessButton();
       const restoredVideo = original.type.startsWith("video/");
       if (videoSettings) videoSettings.hidden = !restoredVideo;
       if (openVideoEditor) openVideoEditor.disabled = !restoredVideo;
@@ -243,10 +246,9 @@
     return (bytes / (1024 * 1024)).toFixed(1) + " МБ";
   }
 
-  async function sha256(blob) {
-    if (!window.crypto || !crypto.subtle) throw new Error("Проверка SHA-256 недоступна в этом браузере.");
-    const digest = await crypto.subtle.digest("SHA-256", await blob.arrayBuffer());
-    return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+  function updateProcessButton() {
+    if (processButton) processButton.disabled = !sourceFile || !consent || !consent.checked || processing;
+    if (reprocessButton) reprocessButton.disabled = !sourceFile || !sourceFile.type.startsWith("video/") || processing;
   }
 
   function clearResult() {
@@ -271,6 +273,8 @@
     sourceUrl = null;
     sourceFile = null;
     archiveOriginal = null;
+    if (consent) consent.checked = false;
+    updateProcessButton();
     if (videoSettings) videoSettings.hidden = true;
     if (videoEditor && videoEditor.open) videoEditor.close();
     if (openVideoEditor) openVideoEditor.disabled = true;
@@ -288,7 +292,7 @@
     mode.textContent = "AI-ДВИЖОК НЕ УСТАНОВЛЕН";
     setStage("Ожидается AI-движок", "Автоматическая проверка и Real-ESRGAN x4 будут запускаться внутри KOMAROVA_CORE");
     info.textContent = "Файл ещё не выбран. Выберите фотографию или видео.";
-    status.textContent = "Оригинал не изменяется. После выбора выполняются локальные проверки. Серверный AI-движок пока не установлен.";
+    status.textContent = "Файл не выбран. Серверная загрузка и AI-обработка не выполняются автоматически.";
     void deleteWorkspace().catch(() => {});
   }
 
@@ -296,6 +300,7 @@
     releaseUrl(sourceUrl);
     sourceFile = file;
     archiveOriginal = null;
+    if (consent) consent.checked = false;
     const isVideo = file.type.startsWith("video/");
     if (videoSettings) videoSettings.hidden = !isVideo;
     if (openVideoEditor) openVideoEditor.disabled = !isVideo;
@@ -310,7 +315,7 @@
       originalImage.src = sourceUrl;
       originalImage.hidden = false;
       applyZoom();
-      mode.textContent = "ЛОКАЛЬНАЯ ПРОВЕРКА ОРИГИНАЛА";
+      mode.textContent = "ЛОКАЛЬНЫЙ ПРЕДПРОСМОТР";
     } else {
       originalVideo.src = sourceUrl;
       originalVideo.hidden = false;
@@ -318,80 +323,11 @@
     }
     info.textContent = file.name + " · " + formatBytes(file.size) + " · " + (file.type || "тип не определён");
     reset.disabled = false;
-    void persistWorkspace();
+    updateProcessButton();
+    setStage("Предпросмотр готов", "Файл остаётся на устройстве. Серверная обработка ещё не запускалась");
+    status.textContent = "Доступен только локальный предпросмотр. Файл не загружен, AI не запускался. Для обработки отметьте согласие и нажмите отдельную кнопку.";
   }
 
-
-  async function validateImageDimensions(file) {
-    if (!file.type.startsWith("image/") || typeof createImageBitmap !== "function") return;
-    let bitmap;
-    try {
-      bitmap = await createImageBitmap(file);
-      if (bitmap.width * bitmap.height > MAX_PIXELS) {
-        throw new Error("Изображение превышает безопасный предел 30 мегапикселей.");
-      }
-    } catch (error) {
-      if (error instanceof Error && /30 мегапикселей/.test(error.message)) throw error;
-      // Some browsers cannot decode HEIC/HEIF locally. The private worker performs authoritative decoding.
-    } finally {
-      if (bitmap) bitmap.close();
-    }
-  }
-
-  // Lightweight browser fallback restored from the earlier implementation.
-  // Deterministic correction only; this is not neural AI restoration.
-  function makeCanvasCopy(file, token, quality) {
-    const strength = Math.max(0, Math.min(100, Number(quality) || 0)) / 100;
-    return new Promise((resolve, reject) => {
-      const image = new Image();
-      const imageUrl = URL.createObjectURL(file);
-      image.onload = () => {
-        URL.revokeObjectURL(imageUrl);
-        try {
-          if (token !== generation) return reject(new Error("Выбран другой файл."));
-          const width = image.naturalWidth, height = image.naturalHeight;
-          if (!width || !height || width * height > 12000000) {
-            throw new Error("Для локальной обработки доступно до 12 мегапикселей. Большие файлы требуют серверного AI-worker.");
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = width; canvas.height = height;
-          const context = canvas.getContext("2d", { willReadFrequently: true });
-          if (!context) throw new Error("Canvas 2D недоступен.");
-          context.drawImage(image, 0, 0);
-          const frame = context.getImageData(0, 0, width, height), pixels = frame.data;
-          for (let i = 0; i < pixels.length; i += 4) {
-            const r = pixels[i], g = pixels[i + 1], b = pixels[i + 2];
-            const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
-            for (let c = 0; c < 3; c++) {
-              const value = pixels[i + c];
-              pixels[i + c] = Math.max(0, Math.min(255, (l + (value - l) * (1 + 0.10 * strength) - 128) * (1 + 0.12 * strength) + 128));
-            }
-          }
-          context.putImageData(frame, 0, 0);
-          const source = context.getImageData(0, 0, width, height).data;
-          const sharpened = context.createImageData(width, height), target = sharpened.data;
-          target.set(source);
-          for (let y = 1; y < height - 1; y++) for (let x = 1; x < width - 1; x++) {
-            const p = (y * width + x) * 4;
-            for (let c = 0; c < 3; c++) {
-              const n = source[p - 4 + c] + source[p + 4 + c] + source[p - width * 4 + c] + source[p + width * 4 + c];
-              target[p + c] = Math.max(0, Math.min(255, source[p + c] * (1 + 0.30 * strength) - n * (0.075 * strength)));
-            }
-          }
-          context.putImageData(sharpened, 0, 0);
-          const mime = file.type === "image/png" ? "image/png" : "image/webp";
-          canvas.toBlob(blob => {
-            if (!blob) return reject(new Error("Не удалось создать файл результата."));
-            const ext = blob.type === "image/png" ? "png" : blob.type === "image/webp" ? "webp" : "jpg";
-            resolve(new File([blob], file.name.replace(/\.[^.]+$/, "") + "-enhanced." + ext,
-              { type: blob.type || mime, lastModified: Date.now() }));
-          }, mime, 0.94);
-        } catch (error) { reject(error); }
-      };
-      image.onerror = () => { URL.revokeObjectURL(imageUrl); reject(new Error("Не удалось декодировать изображение.")); };
-      image.src = imageUrl;
-    });
-  }
 
   async function privateApiRequest(path, options = {}) {
     if (!privateApi || typeof privateApi.request !== "function") {
@@ -479,43 +415,37 @@
   }
 
   async function processSelected(file, token) {
-    setStage("Проверка исходного файла", "Проверка типа, размера и контрольной суммы");
-    status.textContent = "Проверяется оригинал. Исходный файл не изменяется.";
-    const sourceHashBefore = await sha256(file);
+    if (token !== generation) return;
+    setStage("Серверная проверка оригинала", "Тип, размер, SHA-256 и ClamAV проверяются на сервере");
+    status.textContent = "По вашему запросу оригинал отправляется в приватный серверный архив. На устройстве не выполняются хеширование или декодирование полного изображения.";
     try {
-      await validateImageDimensions(file);
       const serverResult = await runPrivateWorker(file, token);
+      if (token !== generation) return;
       if (serverResult) {
-        const sourceHashAfter = await sha256(file);
-        if (sourceHashBefore !== sourceHashAfter) throw new Error("Контрольная сумма оригинала изменилась.");
         await displayResult(serverResult.file, token, serverResult.material);
         return;
       }
       if (file.type.startsWith("video/")) {
-        const sourceHashAfter = await sha256(file);
-        if (sourceHashBefore !== sourceHashAfter) throw new Error("Контрольная сумма оригинала изменилась.");
-        setStage("Серверная студия не подключена", "Видео не будет имитировать обработку в окне предпросмотра");
-        resultEmpty.textContent = "Для создания сохранённого MP4 требуется авторизация и доступный приватный backend. Оригинал не изменён.";
+        setStage("Серверная студия не подключена", "Видео не будет обрабатываться на устройстве");
+        resultEmpty.textContent = "Для создания сохранённого MP4 требуется доступный приватный backend. Оригинал не изменён.";
         resultEmpty.hidden = false;
-        status.textContent = "Приватный API/защищённая сессия не подключены. ClamAV не запускалась; фиктивный ролик не создаётся. Обрезка, AI-обработка и экспорт начнут работать после подключения серверной среды.";
+        status.textContent = "Приватный API/защищённая сессия не подключены. Файл не загружен, ClamAV и AI не запускались; локальная обработка не выполняется.";
         mode.textContent = "ОЖИДАЕТСЯ ПРИВАТНЫЙ BACKEND";
         return;
       }
       if (file.type.startsWith("image/")) {
-        setStage("Серверная студия не подключена", "Не создаём фиктивную копию предпросмотра");
-        resultEmpty.textContent = "Для сохранённой производной копии требуется авторизация и доступный приватный backend.";
+        setStage("Серверная студия не подключена", "Не создаём локальную копию и не запускаем обработку на устройстве");
+        resultEmpty.textContent = "Для сохранённой производной копии требуется доступный приватный backend.";
         resultEmpty.hidden = false;
-        status.textContent = "Приватный API/защищённая сессия не подключены. Серверная обработка не запускалась, постоянная копия и MATERIAL-ID не создавались.";
+        status.textContent = "Приватный API/защищённая сессия не подключены. Файл не загружен, серверная обработка не запускалась, постоянная копия и MATERIAL-ID не создавались.";
         mode.textContent = "ОЖИДАЕТСЯ ПРИВАТНЫЙ BACKEND";
         return;
       }
-      setStage("Ожидается установка AI-движка", "Real-ESRGAN NCNN Vulkan · суперразрешение x4");
+      setStage("Ожидается серверная среда", "Обработка доступна только через приватный backend");
       mode.textContent = "AI-ДВИЖОК НЕ УСТАНОВЛЕН";
-      resultEmpty.textContent = "Настоящее AI-улучшение видео и нейросетевая реставрация появятся после установки внутреннего AI-worker.";
+      resultEmpty.textContent = "Для обработки требуется приватный серверный AI-worker. Локальная обработка отключена.";
       resultEmpty.hidden = false;
-      const sourceHashAfter = await sha256(file);
-      if (sourceHashBefore !== sourceHashAfter) throw new Error("Контрольная сумма оригинала изменилась.");
-      status.textContent = "Оригинал сохранён без изменений. Внутренний AI-worker ещё не установлен; видеообработка не запускалась.";
+      status.textContent = "Серверный AI-worker недоступен. На устройстве обработка не запускается.";
       exportButton.disabled = true;
     } catch (error) {
       if (token !== generation) return;
@@ -524,6 +454,30 @@
       status.textContent = "Не удалось создать проверенную копию: " + (error && error.message ? error.message : "неизвестная ошибка") + ". Исходный файл не изменён.";
     }
   }
+
+  function requestProcessing() {
+    if (!sourceFile) {
+      status.textContent = "Сначала выберите файл для предпросмотра.";
+      return;
+    }
+    if (!consent || !consent.checked) {
+      status.textContent = "AI не запускался. Сначала подтвердите согласие на отправку выбранного файла в приватный серверный архив.";
+      return;
+    }
+    if (processing) return;
+    processing = true;
+    generation += 1;
+    const token = generation;
+    clearResult();
+    updateProcessButton();
+    void processSelected(sourceFile, token).finally(() => {
+      processing = false;
+      updateProcessButton();
+    });
+  }
+
+  if (processButton) processButton.addEventListener("click", requestProcessing);
+  if (consent) consent.addEventListener("change", updateProcessButton);
 
   upload.addEventListener("click", () => {
     input.accept = "image/*";
@@ -549,9 +503,7 @@
       return;
     }
     generation += 1;
-    const token = generation;
     showOriginal(file);
-    void processSelected(file, token);
   });
 
   exportButton.addEventListener("click", () => {
@@ -578,24 +530,16 @@
   if (closeVideoEditor) closeVideoEditor.addEventListener("click", () => {
     if (videoEditor && videoEditor.open) videoEditor.close();
   });
-  if (reprocessButton) reprocessButton.addEventListener("click", () => {
-    if (!sourceFile) return;
-    generation += 1;
-    const token = generation;
-    clearResult();
-    void processSelected(sourceFile, token);
-  });
+  if (reprocessButton) reprocessButton.addEventListener("click", requestProcessing);
 
   if (qualityControl) {
     if (qualityValue) qualityValue.value = qualityControl.value + "%";
     qualityControl.addEventListener("change", () => {
-      if (!sourceFile) return;
       if (qualityValue) qualityValue.value = qualityControl.value + "%";
-      generation += 1;
-      const token = generation;
+      if (!sourceFile) return;
       clearResult();
-      setStage("Повторная обработка", "Новая сила улучшения будет применена к отдельной серверной копии");
-      void processSelected(sourceFile, token);
+      setStage("Параметры обновлены", "AI не запускается автоматически. Нажмите кнопку запуска после подтверждения согласия");
+      status.textContent = "Параметры изменены. Для новой серверной копии требуется отдельное нажатие кнопки; автоматическая обработка отключена.";
     });
   }
   originalImage.addEventListener("load", applyZoom);
@@ -611,9 +555,10 @@
   }
 
   exportButton.disabled = true;
+  updateProcessButton();
   preview.hidden = true;
   mode.textContent = "AI-ДВИЖОК НЕ УСТАНОВЛЕН";
-  setStage("Ожидается серверная среда", "После подключения API ползунок будет менять параметры сохранённой копии");
+  setStage("Ожидается серверная среда", "AI запускается только после отдельного согласия и нажатия кнопки");
   void restoreWorkspace();
   window.addEventListener("pagehide", () => {
     releaseUrl(sourceUrl);

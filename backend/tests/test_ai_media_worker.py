@@ -50,3 +50,9 @@ def test_realesrgan_refuses_to_overwrite_original(tmp_path, monkeypatch):
     monkeypatch.setattr(worker, "scan_or_fail", lambda path: None)
     with pytest.raises(ValueError, match="overwrite the original"):
         worker.restore_photo(source, source, scale=4)
+
+
+def test_server_image_pixel_limit_is_checked_without_client_decoding():
+    worker._validate_image_dimensions(6000, 5000)
+    with pytest.raises(ValueError, match="30 megapixel"):
+        worker._validate_image_dimensions(6000, 5001)

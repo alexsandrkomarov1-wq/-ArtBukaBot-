@@ -36,8 +36,15 @@ for selector in ("data-ai-upload", "data-ai-view", "data-ai-export", "data-ai-or
     require(selector in home, "missing interactive AI media control: " + selector)
 for route in ('@router.post("/items/{archive_item_id}/scan")', '@router.post("/items/{archive_item_id}/enhance")', '@router.get("/items/{archive_item_id}/content")'):
     require(route in api, "backend worker route is missing: " + route)
-require("MAX_BYTES = 100 * 1024 * 1024" in ai_js and "MAX_PIXELS = 30000000" in ai_js, "local file safety limits are missing")
-require("Проверка SHA-256" in ai_js and "sourceHashBefore !== sourceHashAfter" in ai_js, "original integrity check is missing")
+require("MAX_BYTES = 100 * 1024 * 1024" in ai_js, "lightweight file-size guard is missing")
+require("crypto.subtle.digest" not in ai_js and "createImageBitmap" not in ai_js and "arrayBuffer()" not in ai_js, "client must not hash or decode full media files")
+require("MAX_IMAGE_PIXELS = 30_000_000" in worker and "_validate_image_dimensions" in worker, "server-side image pixel guard is missing")
+require("data-ai-consent" in home and "data-ai-process" in home, "explicit AI consent and launch controls are missing")
+require("if (!consent || !consent.checked)" in ai_js and 'processButton.addEventListener("click", requestProcessing)' in ai_js, "AI processing must require consent and an explicit click")
+selection_handler = re.search(r'input\.addEventListener\("change",\s*\(\)\s*=>\s*\{(.*?)\n  \}\);', ai_js, re.S)
+require(selection_handler is not None and "processSelected" not in selection_handler.group(1), "selecting a file must only show a preview")
+quality_handler = re.search(r'qualityControl\.addEventListener\("change",\s*\(\)\s*=>\s*\{(.*?)\n    \}\);', ai_js, re.S)
+require(quality_handler is not None and "processSelected" not in quality_handler.group(1), "changing settings must not start AI automatically")
 require("ClamAV не запускалась" in ai_js and "фиктивный ролик не создаётся" in ai_js and "AI-ДВИЖОК НЕ УСТАНОВЛЕН" in ai_js, "disconnected worker must be reported honestly")
 for route in ('@router.post("/items/{archive_item_id}/scan")', '@router.post("/items/{archive_item_id}/enhance")', '@router.get("/items/{archive_item_id}/content")'):
     require(route in api, "backend route missing: " + route)
