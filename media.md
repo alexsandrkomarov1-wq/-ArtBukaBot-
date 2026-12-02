@@ -4,26 +4,7 @@ title: Архив фото и видео
 permalink: /media/
 description: Закрытый семейный архив фотографий, видео, аудио и документов KOMAROVA_CORE
 ---
-<link rel="stylesheet" href="{{ '/assets/css/media-archive-gallery.css' | relative_url }}?v=20261203-gallery-1">
-<section class="media-heading archive-hero" aria-labelledby="archive-title">
-  <div class="archive-title-block"><p class="eyebrow">KOMAROVA_CORE · ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p><h1 id="archive-title">Истории, которые <em>остаются.</em></h1><p class="media-lead">Семейные портреты, путешествия, города и мгновения жизни. Откройте меню, чтобы найти нужный раздел или подключить хранилище.</p></div>
-  <button class="archive-menu-trigger" type="button" data-archive-menu-toggle aria-expanded="false" aria-controls="archive-drawer"><span aria-hidden="true">☷</span><span>Коллекции</span></button>
-  <div class="archive-menu-scrim" data-archive-menu-scrim hidden></div>
-  <aside class="archive-drawer" id="archive-drawer" data-archive-drawer aria-label="Навигация семейного архива" hidden>
-    <div class="archive-drawer-head"><div><p class="eyebrow">KOMAROVA_CORE</p><h2>Семейное пространство</h2></div><button type="button" data-archive-menu-close aria-label="Закрыть меню">×</button></div>
-    <nav class="archive-drawer-links" aria-label="Разделы архива">
-      <a href="#repository-photo-gallery" data-archive-open>Галерея · семейные фотографии</a>
-      <a href="#archive-storage" data-archive-open>Облачные диски и подключения</a>
-      <a href="#local-media-workspace" data-archive-open>Локальные диски и папки</a>
-      <a href="#media-local-vault" data-archive-open>Альбомы и личная библиотека</a>
-      <a href="#tour-audio-guides" data-archive-open>Музыка и аудиогиды</a>
-      <a href="#media-platform-status" data-archive-open>Инструменты и возможности</a>
-    </nav>
-    <div class="archive-cloud-shortcuts"><span>Облачные хранилища</span><a href="https://disk.yandex.ru/client/disk" target="_blank" rel="noopener noreferrer">Яндекс Диск ↗</a><a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Google Диск ↗</a><a href="https://onedrive.live.com/" target="_blank" rel="noopener noreferrer">OneDrive ↗</a><a href="https://www.dropbox.com/home" target="_blank" rel="noopener noreferrer">Dropbox ↗</a></div>
-    <div class="archive-drawer-tools"><strong>Поиск и голосовой помощник</strong><div data-archive-assistant-slot></div></div>
-    <div class="archive-drawer-tools"><strong>Локальные источники</strong><button type="button" data-archive-pick-files>Выбрать файлы устройства</button><button type="button" data-archive-pick-folder>Открыть папку устройства</button><div data-archive-folder-tree-slot></div></div><div class="archive-drawer-tools"><strong>Установка приложения</strong><button type="button" class="pwa-install-button" data-pwa-install>Установить KOMAROVA_CORE</button><p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки…</p><div class="pwa-install-help" data-pwa-help hidden><strong>Установка на Android</strong><ol><li>Открой страницу в Chrome.</li><li>Нажми меню Chrome ⋮.</li><li>Выбери «Установить приложение».</li></ol></div></div>
-    <p class="archive-drawer-note">Локальные файлы остаются на устройстве. Облачные ссылки открываются на сайтах владельцев хранилищ.</p>
-  </aside>
+
 </section>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/7.jpg' | relative_url }}|{{ '/assets/media/photos/8.jpg' | relative_url }}|{{ '/assets/media/photos/9.jpg' | relative_url }}|{{ '/assets/media/photos/10.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}|{{ '/assets/media/photos/12.jpg' | relative_url }}|{{ '/assets/media/photos/13.jpg' | relative_url }}|{{ '/assets/media/photos/15.jpg' | relative_url }}|{{ '/assets/media/photos/17.jpg' | relative_url }}|{{ '/assets/media/photos/18.jpg' | relative_url }}|{{ '/assets/media/photos/19.jpg' | relative_url }}|{{ '/assets/media/photos/20.jpg' | relative_url }}|{{ '/assets/media/photos/21.jpg' | relative_url }}|{{ '/assets/media/photos/22.jpg' | relative_url }}">
   <div class="archive-gallery-heading"><div><p class="eyebrow">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="repository-photo-gallery-title">Моменты нашей жизни</h2></div><span class="archive-gallery-count">20 фотографий</span></div>
@@ -248,4 +229,4 @@ description: Закрытый семейный архив фотографий, 
 <script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
 <script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
-<script src="{{ '/assets/js/media-archive-gallery.js' | relative_url }}?v=20261203-gallery-1" defer></script>
+

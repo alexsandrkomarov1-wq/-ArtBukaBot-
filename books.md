@@ -7,6 +7,7 @@ description: Личная библиотека, заметки и аудиочи
 <section class="writing-shell" data-books-app>
   <a class="writing-back" href="{{ '/' | relative_url }}">← На главную</a>
   <header class="writing-heading"><p class="ira-kicker">ЛИЧНОЕ ПРОСТРАНСТВО · БИБЛИОТЕКА</p><h1>Книги <em>и заметки.</em></h1><p>Сохраняй свои мысли, веди читательский архив и слушай тексты. Твои заметки и записи пока сохраняются только в этом браузере на этом устройстве.</p><span class="writing-local-status" data-books-status role="status">Локальная библиотека готова к открытию.</span></header>
+  <p class="kc-subsection-link"><a href="{{ '/journalism/' | relative_url }}">Писать истории, интервью и заметки ↗</a></p>
   <section class="writing-panel" aria-labelledby="open-books-title" style="margin:0 0 16px">
     <div class="writing-panel-head"><div><span class="writing-kicker">ОТКРЫТАЯ ПОЛКА</span><h2 id="open-books-title">Книги для чтения</h2></div><span>Общественное достояние</span></div>
     <p>Подборка классических произведений, доступных для бесплатного чтения на Викитеке. Это внешние тексты: они не скачиваются автоматически и не занимают память телефона.</p>

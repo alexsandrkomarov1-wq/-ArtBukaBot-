@@ -32,7 +32,7 @@ required_portals = {
 for route, label in required_portals.items():
     assert route in HOME, f"Missing birthday home portal route: {label} ({route})"
 
-assert "/walk/" in LAYOUT, "Walking guide must remain reachable from the common menu"
+assert "/walk/" in TRAVEL, "Walking guide must remain reachable inside the travel section"
 assert "/cloud-network/" in LAYOUT, "Cloud storage details must remain reachable from the compact menu"
 assert "/install/" in LAYOUT, "PWA installation guide link is missing"
 

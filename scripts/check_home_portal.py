@@ -53,14 +53,14 @@ def main() -> int:
 
     if "data-ira-world-modal" not in content:
         errors.append("birthday world directory modal is missing")
-    if parser.network_popovers != 1:
-        errors.append(f"expected one compact network popover in the common menu, found {parser.network_popovers}")
-    if "kc-menu-network-trigger" not in content:
-        errors.append("compact network connection control is missing")
     if re.search(r'class="[^"]*(?:core-network-home|server-control-home)', content):
         errors.append("oversized network panels are still present on the homepage")
-    if "/museums/" not in content:
-        errors.append("museum and art workspace link is missing")
+    if content.count("data-kc-menu-item") != 5:
+        errors.append("the main drawer must expose exactly five user-facing sections")
+    if "Для администратора" not in content:
+        errors.append("the compact administrator drawer is missing")
+    if content.count("data-birthday-track=") != 3:
+        errors.append("the birthday facade must expose exactly three original melodies")
 
     expected_slots = ["1", "2", "3", "4", "5", "6"]
     if parser.photo_slots != expected_slots:
@@ -92,7 +92,7 @@ def main() -> int:
             print(f" - {error}")
         return 1
 
-    print(f"Homepage portal check passed: {len(parser.cards)} linked world sections, a birthday modal and one compact network popover.")
+    print(f"Homepage portal check passed: {len(parser.cards)} legacy world links, five clean menu sections, administrator drawer and three birthday melodies.")
     return 0
 
 

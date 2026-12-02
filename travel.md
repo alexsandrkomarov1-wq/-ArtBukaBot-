@@ -23,7 +23,7 @@ description: Лёгкий интерактивный 3D-глобус с горо
 </style>
 <section id="kc-travel">
 <p class="eyebrow">KOMAROVA_CORE · ПУТЕШЕСТВИЯ И ГОРОДА</p>
-<h1>Мир становится ближе</h1>
+<h1>Мир становится ближе</h1><p class="kc-subsection-link"><a href="{{ '/walk/' | relative_url }}">Прогулки и аудиогид по городу ↗</a></p>
 <p>Поворачивай глобус, выбирай город и смотри, как соединяются маршруты. 3D запускается только после нажатия, чтобы не расходовать заряд и память впустую.</p>
 <div class="travel-stage">
 <canvas id="kc-travel-fallback" role="img" aria-label="Схематичный глобус с городами и маршрутами"></canvas>
