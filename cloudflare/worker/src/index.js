@@ -48,24 +48,96 @@ function allowedEmails(env) {
   return (env.ALLOWED_EMAILS || "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean);
 }
 
+let googleJwksCache = null;
+let googleJwksCacheUntil = 0;
+
+function base64UrlToBytes(value) {
+  const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
+  const padded = normalized + "=".repeat((4 - normalized.length % 4) % 4);
+  const binary = atob(padded);
+  const bytes = new Uint8Array(binary.length);
+  for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index);
+  return bytes;
+}
+
+function decodeJwtPart(value) {
+  return JSON.parse(new TextDecoder().decode(base64UrlToBytes(value)));
+}
+
+async function googleSigningKeys(forceRefresh) {
+  if (!forceRefresh && googleJwksCache && Date.now() < googleJwksCacheUntil) return googleJwksCache;
+  const response = await fetch("https://www.googleapis.com/oauth2/v3/certs");
+  if (!response.ok) throw new Error("AUTH_PROVIDER_UNAVAILABLE");
+  const payload = await response.json();
+  if (!Array.isArray(payload.keys)) throw new Error("AUTH_PROVIDER_UNAVAILABLE");
+  googleJwksCache = payload.keys;
+  const cacheControl = response.headers.get("Cache-Control") || "";
+  const maxAge = Number((cacheControl.match(/max-age=(\d+)/i) || [])[1] || 3600);
+  googleJwksCacheUntil = Date.now() + Math.max(300, Math.min(maxAge, 86400)) * 1000;
+  return googleJwksCache;
+}
+
 async function verifyGoogleIdentity(idToken, env) {
   if (!env.GOOGLE_OAUTH_CLIENT_ID || allowedEmails(env).length === 0) {
     throw new Error("AUTH_NOT_CONFIGURED");
   }
   if (!idToken || idToken.length > 12000) throw new Error("AUTH_REQUIRED");
 
-  const url = new URL("https://oauth2.googleapis.com/tokeninfo");
-  url.searchParams.set("id_token", idToken);
-  const response = await fetch(url.toString(), { method: "GET" });
-  if (!response.ok) throw new Error("AUTH_INVALID");
+  const parts = idToken.split(".");
+  if (parts.length !== 3) throw new Error("AUTH_INVALID");
 
-  const claims = await response.json();
+  let header;
+  let claims;
+  try {
+    header = decodeJwtPart(parts[0]);
+    claims = decodeJwtPart(parts[1]);
+  } catch {
+    throw new Error("AUTH_INVALID");
+  }
+  if (header.alg !== "RS256" || !header.kid) throw new Error("AUTH_INVALID");
+
+  let keys = await googleSigningKeys(false);
+  let jwk = keys.find((key) => key.kid === header.kid && key.alg === "RS256" && key.use === "sig");
+  if (!jwk) {
+    keys = await googleSigningKeys(true);
+    jwk = keys.find((key) => key.kid === header.kid && key.alg === "RS256" && key.use === "sig");
+  }
+  if (!jwk) throw new Error("AUTH_INVALID");
+
+  let verified = false;
+  try {
+    const publicKey = await crypto.subtle.importKey(
+      "jwk",
+      jwk,
+      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+      false,
+      ["verify"],
+    );
+    verified = await crypto.subtle.verify(
+      "RSASSA-PKCS1-v1_5",
+      publicKey,
+      base64UrlToBytes(parts[2]),
+      new TextEncoder().encode(parts[0] + "." + parts[1]),
+    );
+  } catch {
+    throw new Error("AUTH_INVALID");
+  }
+  if (!verified) throw new Error("AUTH_INVALID");
+
   const expiry = Number(claims.exp || 0);
+  const issuedAt = Number(claims.iat || 0);
   const email = String(claims.email || "").toLowerCase();
+  const validIssuer = claims.iss === "accounts.google.com" || claims.iss === "https://accounts.google.com";
+  const validAudience = claims.aud === env.GOOGLE_OAUTH_CLIENT_ID ||
+    (Array.isArray(claims.aud) && claims.aud.includes(env.GOOGLE_OAUTH_CLIENT_ID));
   if (
-    claims.aud !== env.GOOGLE_OAUTH_CLIENT_ID ||
-    claims.email_verified !== "true" ||
+    !validIssuer ||
+    !validAudience ||
+    (claims.azp && claims.azp !== env.GOOGLE_OAUTH_CLIENT_ID) ||
+    claims.email_verified !== true && claims.email_verified !== "true" ||
     expiry <= Math.floor(Date.now() / 1000) ||
+    issuedAt > Math.floor(Date.now() / 1000) + 60 ||
+    !claims.sub ||
     !allowedEmails(env).includes(email)
   ) {
     throw new Error("AUTH_FORBIDDEN");
@@ -94,6 +166,7 @@ function driveError(error) {
     AUTH_NOT_CONFIGURED: [503, "Авторизация Google ещё не настроена."],
     AUTH_REQUIRED: [401, "Войдите через разрешённый аккаунт Google."],
     AUTH_INVALID: [401, "Сеанс Google истёк. Войдите снова."],
+    AUTH_PROVIDER_UNAVAILABLE: [503, "Сервис проверки входа Google временно недоступен."],
     AUTH_FORBIDDEN: [403, "Этот аккаунт пока не добавлен в список семьи."],
     DRIVE_AUTH_REQUIRED: [401, "Нужно отдельно разрешить доступ к Google Диску."],
     DRIVE_AUTH_INVALID: [401, "Разрешение Google Диска истекло. Подключите его снова."],
