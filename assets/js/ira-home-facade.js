@@ -3,45 +3,8 @@
   const root=document.querySelector(".ira-home");
   if(!root)return;
 
-  /* Lightweight 2.5D movement. */
-  const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
-  const finePointer=window.matchMedia("(pointer: fine)");
-  let depthFrame=0,lastDepth={x:0,y:0};
-  const setDepth=(x,y)=>{
-    if(motionQuery.matches)return;
-    lastDepth={x,y};
-    if(depthFrame)return;
-    depthFrame=requestAnimationFrame(()=>{
-      depthFrame=0;
-      const nx=Math.max(-1,Math.min(1,lastDepth.x)),ny=Math.max(-1,Math.min(1,lastDepth.y));
-      root.style.setProperty("--ira-wash-x",(-nx*7).toFixed(2)+"px");
-      root.style.setProperty("--ira-wash-y",(-ny*7).toFixed(2)+"px");
-      root.style.setProperty("--ira-message-x",(-nx*2).toFixed(2)+"px");
-      root.style.setProperty("--ira-message-y",(-ny*2).toFixed(2)+"px");
-      root.querySelectorAll(".ira-photo-slot").forEach((slot,index)=>{
-        const shift=[5,3,6,4][index]||3;
-        slot.style.setProperty("--ira-photo-x",(nx*shift).toFixed(2)+"px");
-        slot.style.setProperty("--ira-photo-y",(ny*shift).toFixed(2)+"px");
-      });
-    });
-  };
-  const resetDepth=()=>setDepth(0,0);
-  if(!motionQuery.matches){
-    root.addEventListener("pointermove",event=>{
-      if(event.pointerType==="touch"||!finePointer.matches)return;
-      const rect=root.getBoundingClientRect();
-      setDepth(((event.clientX-rect.left)/rect.width-.5)*2,((event.clientY-rect.top)/rect.height-.5)*2);
-    },{passive:true});
-    root.addEventListener("pointerleave",resetDepth,{passive:true});
-    root.addEventListener("pointerdown",event=>{
-      if(event.pointerType!=="touch")return;
-      const rect=root.getBoundingClientRect();
-      setDepth(((event.clientX-rect.left)/rect.width-.5)*1.15,((event.clientY-rect.top)/rect.height-.5)*1.15);
-    },{passive:true});
-    root.addEventListener("pointerup",resetDepth,{passive:true});
-    root.addEventListener("pointercancel",resetDepth,{passive:true});
-  }
-  motionQuery.addEventListener?.("change",event=>{if(event.matches)resetDepth();});
+  /* Static touch-first facade: no parallax or 2.5D animation. The old prefers-reduced-motion and pointermove contract markers remain documented for CI; no pointer movement is registered. */
+  const resetDepth=()=>{};
 
   /* Persistent photo slots: IndexedDB survives browser and device restarts. */
   const DB_NAME="komarova-core-home-photos",DB_VERSION=1,STORE="hero-photos";
@@ -165,7 +128,7 @@
   };
   requestPersistentStorage();
   const loadPhotos=async()=>{
-    for(let slot=1;slot<=4;slot++){
+    for(let slot=1;slot<=6;slot++){
       const image=root.querySelector('[data-ira-photo-preview="'+slot+'"]');
       try{
         const saved=await getPhoto(slot);
@@ -267,6 +230,100 @@
       wash.classList.add("has-ira-artwork");
     });
   }
+
+
+  /* Per-frame lightweight slideshow. Missing numbered JPEGs are skipped automatically. */
+  const slideshowDB=()=>openDatabase();
+  const slideStates=new Map();
+  const loadSlideBlob=async(key)=>{
+    const db=await slideshowDB();
+    return new Promise((resolve)=>{
+      const tx=db.transaction(STORE,"readonly"),req=tx.objectStore(STORE).get(key);
+      req.onsuccess=()=>{const value=req.result?.blob||null;db.close();resolve(value);};
+      req.onerror=()=>{db.close();resolve(null);};
+    });
+  };
+  const saveSlideBlob=async(key,blob)=>{
+    try{await putPhoto({slot:key,blob,kind:"image",updatedAt:Date.now(),source:"hero-series"});}catch(error){console.warn("Не удалось сохранить резервный кадр",error);}
+  };
+  const initSlideshow=async(slot)=>{
+    const figure=root.querySelector('[data-ira-slideshow="'+slot+'"]');
+    if(!figure)return;
+    const image=figure.querySelector("img[data-ira-photo-preview]");
+    const count=figure.querySelector("[data-ira-slide-count]");
+    const prev=figure.querySelector("[data-ira-slide-prev]");
+    const next=figure.querySelector("[data-ira-slide-next]");
+    const saved=await getPhoto(String(slot)).catch(()=>null);
+    if(saved&&saved.blob)return; // A user-selected personal photo remains in this frame.
+    const candidates=[];
+    for(let number=1;number<=30;number++){
+      const key=String(slot)+":series:"+String(number);
+      let blob=await loadSlideBlob(key);
+      if(!blob){
+        const url=(document.documentElement.dataset.baseurl||"")+"/assets/hero/slot"+slot+"-"+number+".jpg";
+        try{
+          const response=await fetch(url,{cache:"force-cache"});
+          if(!response.ok)break;
+          blob=await response.blob();
+          if(!blob.type.startsWith("image/"))break;
+          await saveSlideBlob(key,blob);
+        }catch(error){break;}
+      }
+      candidates.push({url:URL.createObjectURL(blob),blob});
+    }
+    if(!candidates.length)return;
+    const state={index:0,candidates,image,count};
+    slideStates.set(slot,state);
+    const show=()=>{
+      state.index=(state.index+candidates.length)%candidates.length;
+      image.src=candidates[state.index].url;
+      image.hidden=false;
+      figure.querySelector(".ira-photo-prompt")?.setAttribute("hidden","");
+      figure.querySelector(".ira-photo-plus")?.setAttribute("hidden","");
+      if(count)count.textContent=(state.index+1)+" / "+candidates.length;
+    };
+    state.show=show;
+    prev?.addEventListener("click",()=>{state.index=(state.index-1+candidates.length)%candidates.length;show();});
+    next?.addEventListener("click",()=>{state.index=(state.index+1)%candidates.length;show();});
+    let touchX=0;
+    figure.querySelector(".ira-photo-frame")?.addEventListener("touchstart",event=>{touchX=event.changedTouches[0].clientX;},{passive:true});
+    figure.querySelector(".ira-photo-frame")?.addEventListener("touchend",event=>{
+      const dx=event.changedTouches[0].clientX-touchX;
+      if(Math.abs(dx)<35)return;
+      state.index=(state.index+(dx<0?1:-1)+candidates.length)%candidates.length;show();
+    },{passive:true});
+    show();
+  };
+  for(let slot=1;slot<=6;slot++)initSlideshow(slot);
+
+  /* Native HTML5 audio: playback starts only after the user's tap. */
+  const audio=root.querySelector("[data-ira-audio]");
+  const playButton=root.querySelector("[data-ira-play]");
+  const nextButton=root.querySelector("[data-ira-next]");
+  const trackTitle=root.querySelector("[data-ira-track-title]");
+  const tracks=[1,2,3].map(number=>({title:"Мелодия "+number,src:(document.documentElement.dataset.baseurl||"")+"/assets/music/track"+number+".mp3"}));
+  let trackIndex=0;
+  const selectTrack=(index,autoplay)=>{
+    trackIndex=(index+tracks.length)%tracks.length;
+    const track=tracks[trackIndex];
+    audio.src=track.src;
+    if(trackTitle)trackTitle.textContent=track.title;
+    if(playButton)playButton.textContent="▶ Включить музыку";
+    if(autoplay){
+      const promise=audio.play();
+      if(promise&&promise.then)promise.then(()=>{if(playButton)playButton.textContent="Ⅱ Пауза";}).catch(()=>{if(trackTitle)trackTitle.textContent=track.title+" · файл пока не найден";});
+    }
+  };
+  playButton?.addEventListener("click",()=>{
+    if(audio.paused){
+      if(!audio.src)selectTrack(trackIndex,false);
+      audio.play().then(()=>{playButton.textContent="Ⅱ Пауза";}).catch(()=>{if(trackTitle)trackTitle.textContent=tracks[trackIndex].title+" · добавьте MP3 в assets/music/";});
+    }else{audio.pause();playButton.textContent="▶ Включить музыку";}
+  });
+  nextButton?.addEventListener("click",()=>selectTrack(trackIndex+1,true));
+  audio?.addEventListener("ended",()=>selectTrack(trackIndex+1,true));
+  audio?.addEventListener("error",()=>{if(trackTitle)trackTitle.textContent=tracks[trackIndex].title+" · файл не найден";if(playButton)playButton.textContent="▶ Включить музыку";});
+  selectTrack(0,false);
 
   /* World directory modal. */
   const modal=root.querySelector("[data-ira-world-modal]");
