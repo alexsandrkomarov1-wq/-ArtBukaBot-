@@ -1,20 +1,21 @@
 "use strict";
 
-const BASE_PATH = "/-ArtBukaBot-";
+const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\\/+$/, "");
+const scoped = path => `${BASE_PATH}${path}`;
 const CACHE_NAME = "komarova-core-offline-v4";
 const CORE_PAGES = [
-  `${BASE_PATH}/`,
-  `${BASE_PATH}/offline.html`
+  scoped("/"),
+  scoped("/offline.html")
 ];
 const ICONS = [
-  "/-ArtBukaBot-/assets/icons/ira-komarova-180.png",
-  "/-ArtBukaBot-/assets/icons/ira-komarova-192.png",
-  "/-ArtBukaBot-/assets/icons/ira-komarova-512.png",
-  "/-ArtBukaBot-/assets/icons/ira-komarova.svg",
-  "/-ArtBukaBot-/assets/icons/komarova-core-media-180.png",
-  "/-ArtBukaBot-/assets/icons/komarova-core-media-192.png",
-  "/-ArtBukaBot-/assets/icons/komarova-core-media-512.png",
-  "/-ArtBukaBot-/assets/icons/komarova-core-media.svg"
+  scoped("/assets/icons/ira-komarova-180.png"),
+  scoped("/assets/icons/ira-komarova-192.png"),
+  scoped("/assets/icons/ira-komarova-512.png"),
+  scoped("/assets/icons/ira-komarova.svg"),
+  scoped("/assets/icons/komarova-core-media-180.png"),
+  scoped("/assets/icons/komarova-core-media-192.png"),
+  scoped("/assets/icons/komarova-core-media-512.png"),
+  scoped("/assets/icons/komarova-core-media.svg")
 ];
 
 self.addEventListener("install", event => {
@@ -45,7 +46,7 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin ||
-      !url.pathname.startsWith(BASE_PATH + "/")) return;
+      !(BASE_PATH ? url.pathname.startsWith(BASE_PATH + "/") : url.origin === self.location.origin)) return;
 
   // Never cache API responses, private endpoints, or user-uploaded media.
   if (/\/(api|auth|private|uploads)(\/|$)/i.test(url.pathname)) return;
@@ -61,8 +62,8 @@ self.addEventListener("fetch", event => {
       }).catch(async () => {
         const cached = await caches.match(request);
         if (cached) return cached;
-        return (await caches.match(`${BASE_PATH}/offline.html`)) ||
-          (await caches.match(`${BASE_PATH}/`));
+        return (await caches.match(scoped("/offline.html"))) ||
+          (await caches.match(scoped("/")));
       })
     );
     return;
