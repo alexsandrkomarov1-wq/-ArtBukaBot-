@@ -112,7 +112,7 @@ body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #s
 <div class="spb-status" id="spb-status" role="status">Интерактивная карта готова · выберите место</div>
 </div>
 <div class="spb-info" aria-live="polite"><small id="spb-category">ГОРОДСКАЯ ДОСТОПРИМЕЧАТЕЛЬНОСТЬ</small><h2 id="spb-name">Дворцовая площадь</h2><p id="spb-description">Сердце парадного Петербурга. Отсюда открывается вид на Зимний дворец и Александровскую колонну.</p><small id="spb-photo-credit">Локальные фотографии города</small></div><label class="spb-photo-upload" style="display:inline-flex;gap:8px;align-items:center;margin:8px 0;padding:9px 13px;border-radius:999px;background:#eee6f6;color:#40334e;cursor:pointer">＋ Загрузить фото этого места<input id="spb-photo-upload" type="file" accept="image/*" hidden></label><small id="spb-photo-upload-status" role="status">Фотография используется только в текущем браузере. Для постоянной публикации поместите файл в assets/spb/ с указанным именем.</small>
-<section id="spb-wiki-summary" aria-live="polite" aria-labelledby="spb-wiki-title"><h2 id="spb-wiki-title">О месте</h2><p id="spb-wiki-text">Краткая справка загружается из русской Википедии.</p></section>
+<section id="spb-wiki-summary" aria-live="polite" aria-labelledby="spb-wiki-title"><h2 id="spb-wiki-title">О месте</h2><p id="spb-wiki-text">Выберите достопримечательность, чтобы прочитать подробный рассказ.</p></section>
 <h2>Выберите место на карте</h2>
 <div class="spb-places" aria-label="Достопримечательности Санкт-Петербурга">
  <button type="button" data-place="0" aria-pressed="true"><b>🏛 Дворцовая площадь</b><small>Зимний дворец · Александровская колонна</small></button>
