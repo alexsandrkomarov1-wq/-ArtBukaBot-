@@ -41,7 +41,7 @@ description: Личное пространство Иры — города, ар
     </div>
     <nav class="ira-world-grid" aria-label="Все разделы мира">
       <a class="ira-world-card ira-world-architecture" href="{{ '/world-3d/' | relative_url }}"><span>⌂</span><strong>Архитектура и красивые места</strong><small>Здания, фасады, 3D-карта Петербурга и панорамы мира</small></a>
-      <a class="ira-world-card" href="{{ '/world-3d/' | relative_url }}"><span>⌖</span><strong>Путешествия и города</strong><small>Новые места, маршруты и прогулки</small></a>
+      <a class="ira-world-card" href="{{ '/travel/' | relative_url }}"><span>⌖</span><strong>Путешествия и города</strong><small>Новые места, маршруты и прогулки</small></a>
       <a class="ira-world-card" href="{{ '/books/' | relative_url }}"><span>▤</span><strong>Книги и заметки</strong><small>Личная библиотека и тексты</small></a>
       <a class="ira-world-card" href="{{ '/media/' | relative_url }}"><span>✿</span><strong>Фотостудия и видео</strong><small>Снимки, альбомы и ролики</small></a>
       <a class="ira-world-card" href="{{ '/museums/' | relative_url }}"><span>❀</span><strong>Музеи и искусство</strong><small>Коллекции, выставки и панорамы</small></a>
