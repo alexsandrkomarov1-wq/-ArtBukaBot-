@@ -22,7 +22,7 @@ permalink: /family-board/
 
 <section id="fb-board-panel" class="fb-panel" data-fb-panel="board">
   <div class="fb-section-head">
-    <div><p class="eyebrow">СЕМЕЙНАЯ ЛЕНТА</p><h2>Что происходит в семье</h2><p>Предложения, вопросы, приглашения и заметки. В реальной версии записи будут связаны с PERSON-ID, EVENT-ID и PLACE-ID.</p></div>
+    <div><p class="eyebrow">СЕМЕЙНАЯ ЛЕНТА</p><h2>Что происходит в семье</h2><p>Предложения, вопросы, приглашения и заметки. Позже каждую запись можно будет связать с человеком, событием или местом, чтобы легко находить всё, что относится к одной истории.</p></div>
     <span class="fb-counter" data-fb-post-count>0 записей</span>
   </div>
   <form class="fb-compose" data-fb-compose>
@@ -62,8 +62,8 @@ permalink: /family-board/
 
 <section id="fb-map-panel" class="fb-panel" data-fb-panel="map" hidden>
   <div class="fb-section-head">
-    <div><p class="eyebrow">СЕМЕЙНАЯ ГЕОГРАФИЯ</p><h2>Где были и куда отправимся</h2><p>Посещение учитывается отдельно для каждого человека. Одно место может быть знакомо одному участнику и оставаться новым для другого.</p></div>
-    <span class="fb-counter">PLACE-ID · демо</span>
+    <div><p class="eyebrow">СЕМЕЙНАЯ ГЕОГРАФИЯ</p><h2>Где были и куда отправимся</h2><p>Отмечайте места, где побывали, и места, куда хочется отправиться. У каждого родственника будет своя история путешествий.</p></div>
+    <span class="fb-counter">Семейные места</span>
   </div>
   <div class="fb-map-controls">
     <form class="fb-city-search" data-fb-city-search>
@@ -103,7 +103,7 @@ permalink: /family-board/
 </section>
 
 <section class="fb-next-steps">
-  <div><p class="eyebrow">СЛЕДУЮЩИЙ ЭТАП</p><h2>От демонстрации к семейной системе</h2><p>После подключения защищённого backend демо-механика будет заменена API KOMAROVA_CORE: авторизация, реальные PERSON-ID, POST-ID и PLACE-ID, права доступа, журнал изменений, резервирование и синхронизация устройств.</p></div>
+  <div><p class="eyebrow">СЛЕДУЮЩИЙ ЭТАП</p><h2>Семейная история в одном месте</h2><p>Когда семейный архив будет подключён, записи можно будет связывать с родственниками, поездками и памятными датами. Доступ и сохранность семейных материалов будут защищены.</p></div>
   <a href="{{ '/status/' | relative_url }}">Состояние реализации ↗</a>
 </section>
 
