@@ -62,9 +62,9 @@ def main() -> int:
     if "/museums/" not in content:
         errors.append("museum and art workspace link is missing")
 
-    expected_slots = ["1", "2", "3", "4"]
+    expected_slots = ["1", "2", "3", "4", "5", "6"]
     if parser.photo_slots != expected_slots:
-        errors.append(f"expected four original photo input slots in order, found {parser.photo_slots}")
+        errors.append(f"expected six photo input slots in order, found {parser.photo_slots}")
     if parser.video_slots != expected_slots:
         errors.append(f"expected one video preview per photo slot, found {parser.video_slots}")
     if parser.mute_slots != expected_slots:
@@ -74,8 +74,8 @@ def main() -> int:
     for slot in expected_slots:
         if f'id="ira-photo-{slot}"' not in content:
             errors.append(f"existing photo input id ira-photo-{slot} was changed or removed")
-    if content.count('accept="image/*,video/*,.heic,.heif,.mov,.mp4"') != 4:
-        errors.append("all four photo inputs must accept iPhone HEIC/HEIF and MOV/MP4 media")
+    if content.count('accept="image/*,video/*,.heic,.heif,.mov,.mp4"') != 6:
+        errors.append("all six photo inputs must accept iPhone HEIC/HEIF and MOV/MP4 media")
     source_root = Path(__file__).resolve().parents[1]
     facade_script = (source_root / "assets/js/ira-home-facade.js").read_text(encoding="utf-8")
     for token in ("heic2any", "IndexedDB", 'kind:"video"', "data-ira-video-mute", "requestFullscreen", "video.play()"):
