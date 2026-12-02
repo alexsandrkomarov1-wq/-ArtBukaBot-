@@ -33,5 +33,7 @@ jobs:
         run: python scripts/check_mobile_3d.py
       - name: Check media viewer contract
         run: python scripts/check_media_viewer.py
+      - name: Check Cloudflare bridge syntax and security contract
+        run: node --check cloudflare/worker/src/index.js && python scripts/check_serverless_bridge.py
       - name: Run backend tests
         run: pytest -q
