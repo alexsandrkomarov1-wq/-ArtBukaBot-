@@ -8,6 +8,11 @@
   const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,"");
   const FALLBACKS=[1,2,3,4].map(n=>base+"/assets/hero/photo"+n+".jpg");
   const status=root.querySelector("[data-ira-photo-status]");
+  // The original drawing is optional: keep the soft lavender fallback until it exists.
+  const artworkProbe=new Image();
+  artworkProbe.onload=()=>root.style.setProperty("--ira-home-artwork",'url("'+ARTWORK+'")');
+  artworkProbe.onerror=()=>root.style.removeProperty("--ira-home-artwork");
+  artworkProbe.src=ARTWORK;
   const modal=root.querySelector("[data-ira-world-modal]");
   const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer=window.matchMedia("(pointer: fine)");
