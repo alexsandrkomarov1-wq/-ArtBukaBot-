@@ -39,7 +39,9 @@ def main() -> int:
         if tag != "a" or not href:
             errors.append(f"workspace card {index} is not a working link")
 
-    if "data-ira-world-modal" not in content:\n        errors.append("birthday world directory modal is missing")\n    if parser.network_popovers != 1:
+    if "data-ira-world-modal" not in content:
+        errors.append("birthday world directory modal is missing")
+    if parser.network_popovers != 1:
         errors.append(f"expected one compact network popover in the common menu, found {parser.network_popovers}")
     if "kc-menu-network-trigger" not in content:
         errors.append("compact network connection control is missing")
