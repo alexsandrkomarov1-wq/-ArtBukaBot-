@@ -33,8 +33,8 @@ description: Закрытый семейный архив фотографий, 
   </nav>
 </section>
 <section class="media-overview-grid" aria-label="Быстрые действия архива">
-  <a href="#archive-upload"><span>01 · ДОБАВИТЬ</span><strong>Снять или загрузить</strong><small>Камера телефона и выбор файлов</small></a>
-  <a href="#archive-catalog"><span>02 · НАЙТИ</span><strong>Открыть каталог</strong><small>Материалы авторизованной учётной записи</small></a>
+  <a href="#local-media-workspace"><span>01 · ДОБАВИТЬ</span><strong>Снять или загрузить</strong><small>Камера телефона и выбор файлов</small></a>
+  <a href="#media-local-vault"><span>02 · НАЙТИ</span><strong>Открыть каталог</strong><small>Материалы авторизованной учётной записи</small></a>
   <a href="#local-media-workspace"><span>03 · ПРОСМОТР</span><strong>Фото и видео</strong><small>Папки устройства, плеер и список файлов</small></a>
   <a href="#media-platform-status"><span>04 · СИСТЕМА</span><strong>Интеграции</strong><small>Состояние Android, Windows и AI</small></a>
 </section>
