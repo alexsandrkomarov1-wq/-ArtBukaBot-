@@ -1,6 +1,7 @@
 /**
  * KOMAROVA_CORE — stateless Cloudflare Worker bridge.
  * No file persistence, background jobs, broad Drive access, or secret logging.
+ * This bridge never stores family files; Drive bytes pass through the request only.
  */
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs";
