@@ -24,6 +24,7 @@ required_portals = {
 }
 for route, label in required_portals.items():
     assert route in HOME, f"Missing landing portal route: {label} ({route})"
+assert "/cloud-network/" in LAYOUT, "Cloud storage details must remain reachable from the compact menu"
 
 required_pages = [
     "generations.md", "events.md", "family-board.md",
