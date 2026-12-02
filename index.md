@@ -21,7 +21,45 @@ description: Личное пространство Иры для путешес�
       <h2 id="server-control-home-title">Сервер KOMAROVA_CORE</h2>
       <p>Лёгкий клиент подключается к разрешённым городским и региональным серверам. Вы выбираете узел и управляете подключением.</p>
     </div>
-    <a class="server-control-home-link" href="{{ '/server-control/' | relative_url }}">Найти доступные серверы <span aria-hidden="true">→</span></a>
+    <a class="server-control-home-link" href="{{ '/server-control/' | relative_url }}">Открыть единую сеть <span aria-hidden="true">→</span></a>
+  </section>
+
+  <section class="core-network-home" aria-labelledby="core-network-home-title" data-core-network-home>
+    <div class="core-network-heading">
+      <div>
+        <p class="server-control-kicker">ЕДИНАЯ СЕТЬ KOMAROVA_CORE</p>
+        <h2 id="core-network-home-title">Одна программа · разные устройства · разные серверы</h2>
+        <p>Программа не привязана к одному оператору, облаку или стране. Она выбирает разрешённые ресурсы по региону и задаче, а семейные материалы остаются в выбранном семейном хранилище.</p>
+      </div>
+      <a href="{{ '/server-control/' | relative_url }}">Каталог серверов и подключений →</a>
+    </div>
+    <div class="core-network-flow" aria-label="Схема единого слоя KOMAROVA_CORE">
+      <article class="core-network-layer core-network-client">
+        <span class="core-network-step">01 · КЛИЕНТ</span><h3>Устройства</h3>
+        <p>Android · Windows · iPhone · браузер · Smart TV</p>
+        <small>Единый интерфейс и настройки, лёгкая локальная работа.</small>
+      </article>
+      <div class="core-network-connector" aria-hidden="true">↕</div>
+      <article class="core-network-layer core-network-hub">
+        <span class="core-network-step">02 · ЕДИНЫЙ СЛОЙ</span><h3>Управление KOMAROVA_CORE</h3>
+        <p>Каталог ресурсов · проверка условий · маршрутизация · разрешения владельца · переключение узлов</p>
+        <small>Не хранит всё на телефоне и не привязывает систему к одному поставщику.</small>
+      </article>
+      <div class="core-network-connector" aria-hidden="true">↕</div>
+      <div class="core-network-providers">
+        <article class="core-network-provider"><strong>Семейное хранилище</strong><span>Google Диск и другие разрешённые хранилища</span><small>Файлы и резервные копии</small></article>
+        <article class="core-network-provider"><strong>Связь и интернет</strong><span>Сотовые операторы и домашние провайдеры</span><small>Канал связи и облачные услуги, если доступны по договору</small></article>
+        <article class="core-network-provider"><strong>Город и регион</strong><span>Муниципальные, университетские и общественные ресурсы</span><small>Только опубликованные и разрешённые сервисы</small></article>
+        <article class="core-network-provider"><strong>Вычислительные узлы</strong><span>Бесплатные и платные облака / серверы</span><small>Обработка и выполнение задач по запросу</small></article>
+      </div>
+    </div>
+    <div class="core-network-status" aria-label="Текущее состояние интеграции">
+      <div><span class="core-status-dot is-live" aria-hidden="true"></span><strong>Сайт</strong><small>Опубликован · сборка проверена</small></div>
+      <div><span class="core-status-dot is-partial" aria-hidden="true"></span><strong>Каталог</strong><small>Интерфейс и фильтры работают · реальные узлы ещё проверяются</small></div>
+      <div><span class="core-status-dot is-pending" aria-hidden="true"></span><strong>Хранилища в приложении</strong><small>Google Диск выбран, API-интеграция ещё не подключена</small></div>
+      <div><span class="core-status-dot is-pending" aria-hidden="true"></span><strong>Серверное управление</strong><small>Пока нет подтверждённого управляющего узла</small></div>
+    </div>
+    <p class="core-network-rule">Правило стоимости: бесплатный путь остаётся доступным; платный ресурс показывается отдельно. Без карты, скрытых платежей, автоматических превышений и явного согласия владельца подключение запрещено.</p>
   </section>
 
   <nav class="ira-desktop-tools" aria-label="Быстрые действия">
