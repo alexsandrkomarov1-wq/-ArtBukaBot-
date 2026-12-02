@@ -33,6 +33,7 @@ description: Личное пространство Иры для путешес�
 
   <div class="ira-desktop-grid" aria-label="Пространства моего мира">
     <a class="ira-space-card ira-space-tv" href="{{ '/tv/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">▣</span><strong>Smart TV</strong><small>Семейный экран и голосовое управление</small></a>
+    <a class="ira-space-card ira-space-observatory" href="{{ '/observatory/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">✧</span><strong>Космическая обсерватория</strong><small>Звёздное небо и планеты</small></a>
     <a class="ira-space-card ira-space-travel" href="{{ '/world-3d/' | relative_url }}">
       <span class="ira-space-symbol" aria-hidden="true">⌖</span><strong>Путешествия и города</strong><small>Карты, прогулки и открытия</small>
     </a>
