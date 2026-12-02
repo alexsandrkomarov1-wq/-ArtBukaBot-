@@ -1,4 +1,4 @@
-/* KOMAROVA_CORE — isolated, opaque fox helper panel.
+/* KOMAROVA_CORE — isolated, opaque lavender flower guide panel.
    Loaded after shared page themes so global glass rules cannot make it transparent. */
 .kc-robo{
   z-index:1300!important;
@@ -92,7 +92,7 @@
 }
 
 /* Final hardening: shared page selectors target p/span/strong/buttons globally.
-   Keep every label and control inside the fox readable regardless of that cascade. */
+   Keep every label and control inside the flower guide readable regardless of that cascade. */
 .kc-robo-panel,
 .kc-robo-panel *,
 .kc-robo-panel *::before,
@@ -131,3 +131,7 @@
   color:#756b80!important;
   opacity:1!important;
 }
+
+/* Keep the flower launcher crisp above all page themes. */
+.kc-robo-launch .kc-robo-avatar{background:radial-gradient(circle at 50% 42%,#fffaff 0%,#eee5f8 58%,#d9cbea 100%)!important}
+.kc-robo-launch .kc-robo-flower{filter:drop-shadow(0 2px 5px rgba(103,78,143,.20))}
