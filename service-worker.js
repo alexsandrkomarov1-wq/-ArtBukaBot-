@@ -3,10 +3,16 @@
 const scopeParts = new URL(self.registration.scope).pathname.split("/").filter(Boolean);
 const BASE_PATH = scopeParts.length ? "/" + scopeParts.join("/") : "";
 const scoped = path => `${BASE_PATH}${path}`;
-const CACHE_NAME = "komarova-core-offline-v4";
+const CACHE_NAME = "komarova-core-offline-v5";
 const CORE_PAGES = [
   scoped("/"),
-  scoped("/offline.html")
+  scoped("/offline.html"),
+  scoped("/tasks/")
+];
+const CORE_ASSETS = [
+  scoped("/assets/js/writing-store.js"),
+  scoped("/assets/js/tasks-workspace.js"),
+  scoped("/assets/css/tasks-workspace.css")
 ];
 const ICONS = [
   scoped("/assets/icons/ira-komarova-180.png"),
@@ -22,7 +28,7 @@ const ICONS = [
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
-      .then(cache => cache.addAll([...CORE_PAGES, ...ICONS]))
+      .then(cache => cache.addAll([...CORE_PAGES, ...CORE_ASSETS, ...ICONS]))
       .then(() => self.skipWaiting())
   );
 });
