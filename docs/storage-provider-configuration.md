@@ -214,3 +214,41 @@ Supabase is being prepared as the private media-storage target for the web archi
 - Do not migrate the authoritative people/events/places registry or disable Neon Auth merely because a Supabase project exists. A database/auth migration requires a separately tested identity mapping, complete export, checksum comparison, restore test, and explicit approval.
 - Supabase is considered connected only after project health, Auth login, private bucket verification, upload, authenticated read-back, SHA-256 comparison, and backup/restore checks pass.
 
+## 13. Mainland China pilot — Beijing
+
+**Decision date:** 2 December 2026  
+**Primary user location:** Beijing, Chinese mainland  
+**Pilot candidate:** Tencent Cloud Object Storage (COS), region `ap-beijing`  
+**Status:** selected for technical evaluation only; no account, bucket, payment, domain, or credentials are provisioned.
+
+The Beijing location is a firm project requirement. The archive must be tested from an actual mainland China network before production approval.
+
+Tencent COS is the first pilot candidate because its official documentation lists Beijing as region `ap-beijing` and documents compatibility with AWS S3 APIs. The existing backend already uses boto3 and a provider-neutral S3 client, so the pilot should require configuration and compatibility tests rather than a rewrite. COS does not guarantee complete S3 compatibility; multipart upload, object metadata, content type, read-back, delete, and presigned URL behavior must be tested against a real bucket.
+
+Pilot configuration, held only in the backend secret environment:
+
+- `CORE_STORAGE_BACKEND=s3-compatible`
+- `CORE_S3_ENDPOINT_URL=https://cos.ap-beijing.myqcloud.com`
+- `CORE_S3_REGION=ap-beijing`
+- `CORE_S3_BUCKET=<private bucket name including the Tencent APPID suffix>`
+- `CORE_S3_ACCESS_KEY_ID=<Tencent SecretId>`
+- `CORE_S3_SECRET_ACCESS_KEY=<Tencent SecretKey>`
+
+The bucket must be private. Permanent Tencent keys must never be placed in the APK, browser code, GitHub repository, or chat. The backend will retain credentials and issue only short-lived, narrowly scoped access where direct client transfer is later required.
+
+A custom domain/CDN is not part of the first pilot. Mainland content delivery through a custom domain/CDN requires ICP filing. Begin with authenticated API access and test the COS default endpoint from Beijing. If browser inline preview or CDN is needed, design and complete the domain/ICP step before enabling it.
+
+Alibaba Cloud OSS remains a documented alternative, not the first pilot. Its current documentation says new OSS users operating on mainland-region buckets must use a custom CNAME domain for data API operations; the mapped domain must have ICP filing. Alibaba Cloud's international account cannot submit ICP filing, and the China-site filing flow requires a China-site account and identity verification. This adds prerequisites before a useful upload test.
+
+### Beijing pilot acceptance checklist
+
+1. Confirm the account owner can register, complete identity verification, activate COS, and create a private Beijing bucket without committing to a paid plan unexpectedly.
+2. Confirm the exact pricing, free allowances if any, payment method requirements, retention, and egress charges before uploading family data.
+3. Configure backend-only credentials and run a synthetic health check: write, read back, compare exact byte size and SHA-256, then delete.
+4. From a mainland China network, test upload, list, authenticated download, image preview behavior, and repeatability after token refresh.
+5. Upload one explicitly approved test copy of Ira's Georgia photo only after the synthetic test succeeds. Preserve the source and do not make the bucket public.
+6. Download the object from a second family location, compare SHA-256, and perform a restore/export test.
+7. Test access from the other family members' actual networks. Do not assume a successful Beijing test proves availability in every country.
+8. Keep the storage provider status `PILOT` until every test is evidenced. Never display "family archive connected" before then.
+
+No cross-border replica is enabled by default. Any additional location or transfer of personal data must be reviewed separately for family consent, data minimization, and applicable China data-protection requirements.
