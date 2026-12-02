@@ -110,9 +110,24 @@
       "allowed_operations": [],
       "private_archive_access": "DENY_UNTIL_OWNER_PERMISSION_NOTICE_AND_CONFIRMATION",
       "last_verified": null
+    },
+    {
+      "storage_target_id": "KCORE-STORAGE-TENCENT-COS-BEIJING-0001",
+      "provider": "Tencent Cloud COS",
+      "status": "PILOT_CANDIDATE_NOT_CONNECTED",
+      "account_ref": null,
+      "remote_folder_id": null,
+      "remote_folder_name": "KOMAROVA_CORE",
+      "region": "ap-beijing",
+      "endpoint": "https://cos.ap-beijing.myqcloud.com",
+      "auth_status": "NOT_CONFIGURED",
+      "last_successful_operation": null,
+      "allowed_operations": [],
+      "private_archive_access": "DENY_UNTIL_PRIVATE_BUCKET_AND_SERVER_SIDE_CREDENTIALS_VERIFIED",
+      "last_verified": null
     }
   ],
-  "note": "This is a binding registry schema, not evidence that any provider is connected or that a remote folder exists. Google Drive remains temporary. No account-specific folder IDs are invented.",
+  "note": "This is a binding registry schema, not evidence that any provider is connected or that a remote folder exists. Google Drive remains temporary. No account-specific folder IDs are invented. Tencent COS Beijing is a technical pilot candidate only; no account, bucket, or credentials have been verified.",
   "project_cloud_verification": {
     "checked_at": "2026-11-30",
     "status": "ACCESS_NOT_VERIFIED",
