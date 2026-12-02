@@ -17,30 +17,83 @@ description: Личное пространство Иры — города, ар
       <button class="ira-home-open" type="button" data-ira-world-open>Все разделы мира <span aria-hidden="true">↗</span></button>
     </div>
 
-    <div class="ira-home-photos" aria-label="Четыре семейные фотографии">
-      <figure class="ira-photo-slot ira-photo-main">
-        <label class="ira-photo-frame" for="ira-photo-1"><input id="ira-photo-1" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="1"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Главный кадр: Ира на прогулке" data-ira-photo-preview="1" data-fallback="{{ '/assets/hero/photo1.jpg' | relative_url }}" hidden><video class="ira-photo-video" data-ira-video-preview="1" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video></label>
-        <div class="ira-photo-media-controls" data-ira-media-controls="1" hidden><button type="button" data-ira-video-mute="1" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="1" aria-label="Развернуть видео на весь экран">⛶</button></div>
-        <figcaption>Ира · главный кадр</figcaption>
+    <div class="ira-home-photos" aria-label="Шесть листаемых фотоокон">
+
+      <figure class="ira-photo-slot" data-ira-slideshow="1">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-1" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="1" aria-label="Добавить кадр: Ира · вдохновение и прогулки">
+          <img alt="Ира · вдохновение и прогулки" data-ira-photo-preview="1" data-fallback="{{ '/assets/hero/slot1-1.jpg' | relative_url }}" src="{{ '/assets/hero/slot1-1.jpg' | relative_url }}">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-1">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="1" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="1" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="1">1</span><button type="button" data-ira-slide-next="1" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Ира · вдохновение и прогулки</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="1" hidden><button type="button" data-ira-video-mute="1" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="1" aria-label="Развернуть видео">⛶</button></div>
       </figure>
-      <figure class="ira-photo-slot">
-        <label class="ira-photo-frame" for="ira-photo-2"><input id="ira-photo-2" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="2"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Кадр-настроение" data-ira-photo-preview="2" data-fallback="{{ '/assets/hero/photo2.jpg' | relative_url }}" hidden><video class="ira-photo-video" data-ira-video-preview="2" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video></label>
-        <div class="ira-photo-media-controls" data-ira-media-controls="2" hidden><button type="button" data-ira-video-mute="2" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="2" aria-label="Развернуть видео на весь экран">⛶</button></div>
-        <figcaption>Кадр-настроение</figcaption>
+      <figure class="ira-photo-slot" data-ira-slideshow="2">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-2" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="2" aria-label="Добавить кадр: Архитектура и красивые города">
+          <img alt="Архитектура и красивые города" data-ira-photo-preview="2" data-fallback="{{ '/assets/hero/slot2-1.jpg' | relative_url }}" src="{{ '/assets/hero/slot2-1.jpg' | relative_url }}">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-2">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="2" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="2" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="2">1</span><button type="button" data-ira-slide-next="2" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Архитектура и красивые города</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="2" hidden><button type="button" data-ira-video-mute="2" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="2" aria-label="Развернуть видео">⛶</button></div>
       </figure>
-      <figure class="ira-photo-slot">
-        <label class="ira-photo-frame" for="ira-photo-3"><input id="ira-photo-3" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="3"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Папа рядом" data-ira-photo-preview="3" data-fallback="{{ '/assets/hero/photo3.jpg' | relative_url }}" hidden><video class="ira-photo-video" data-ira-video-preview="3" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video></label>
-        <div class="ira-photo-media-controls" data-ira-media-controls="3" hidden><button type="button" data-ira-video-mute="3" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="3" aria-label="Развернуть видео на весь экран">⛶</button></div>
-        <figcaption>Папа рядом</figcaption>
+      <figure class="ira-photo-slot" data-ira-slideshow="3">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-3" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="3" aria-label="Добавить кадр: Папа рядом · семейные кадры">
+          <img alt="Папа рядом · семейные кадры" data-ira-photo-preview="3" data-fallback="{{ '/assets/hero/slot3-1.jpg' | relative_url }}" src="{{ '/assets/hero/slot3-1.jpg' | relative_url }}">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-3">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="3" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="3" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="3">1</span><button type="button" data-ira-slide-next="3" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Папа рядом · семейные кадры</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="3" hidden><button type="button" data-ira-video-mute="3" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="3" aria-label="Развернуть видео">⛶</button></div>
       </figure>
-      <figure class="ira-photo-slot">
-        <label class="ira-photo-frame" for="ira-photo-4"><input id="ira-photo-4" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="4"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Дорога, набережная или мост" data-ira-photo-preview="4" data-fallback="{{ '/assets/hero/photo4.jpg' | relative_url }}" hidden><video class="ira-photo-video" data-ira-video-preview="4" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video></label>
-        <div class="ira-photo-media-controls" data-ira-media-controls="4" hidden><button type="button" data-ira-video-mute="4" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="4" aria-label="Развернуть видео на весь экран">⛶</button></div>
-        <figcaption>Дорога к новым открытиям</figcaption>
+      <figure class="ira-photo-slot" data-ira-slideshow="4">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-4" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="4" aria-label="Добавить кадр: Дороги, набережные и открытия">
+          <img alt="Дороги, набережные и открытия" data-ira-photo-preview="4" data-fallback="{{ '/assets/hero/slot4-1.jpg' | relative_url }}" src="{{ '/assets/hero/slot4-1.jpg' | relative_url }}">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-4">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="4" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="4" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="4">1</span><button type="button" data-ira-slide-next="4" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Дороги, набережные и открытия</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="4" hidden><button type="button" data-ira-video-mute="4" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="4" aria-label="Развернуть видео">⛶</button></div>
+      </figure>
+      <figure class="ira-photo-slot" data-ira-slideshow="5">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-5" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="5" aria-label="Добавить кадр: Книги, зарисовки и уют">
+          <img alt="Книги, зарисовки и уют" data-ira-photo-preview="5" data-fallback="{{ '/assets/hero/slot5-1.jpg' | relative_url }}" src="{{ '/assets/hero/slot5-1.jpg' | relative_url }}">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-5">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="5" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="5" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="5">1</span><button type="button" data-ira-slide-next="5" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Книги, зарисовки и уют</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="5" hidden><button type="button" data-ira-video-mute="5" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="5" aria-label="Развернуть видео">⛶</button></div>
+      </figure>
+      <figure class="ira-photo-slot" data-ira-slideshow="6">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-6" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="6" aria-label="Добавить кадр: Моменты праздника · 3 декабря">
+          <img alt="Моменты праздника · 3 декабря" data-ira-photo-preview="6" data-fallback="{{ '/assets/hero/slot6-1.jpg' | relative_url }}" src="{{ '/assets/hero/slot6-1.jpg' | relative_url }}">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-6">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="6" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="6" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="6">1</span><button type="button" data-ira-slide-next="6" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Моменты праздника · 3 декабря</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="6" hidden><button type="button" data-ira-video-mute="6" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="6" aria-label="Развернуть видео">⛶</button></div>
       </figure>
     </div>
   </div>
 
+
+  <section class="ira-simple-player" aria-label="Музыкальная комната">
+    <div><p class="ira-kicker">МУЗЫКА ДЛЯ ТВОЕГО МИРА</p><h2>Просто слушать</h2><p data-ira-track-title>Мелодия 1</p></div>
+    <audio data-ira-audio preload="none"></audio>
+    <div class="ira-player-controls"><button type="button" data-ira-play>▶ Включить музыку</button><button type="button" data-ira-next>Следующая мелодия ⏭</button></div>
+  </section>
   <div class="ira-world-backdrop" data-ira-world-backdrop hidden></div>
   <section class="ira-world-modal" data-ira-world-modal role="dialog" aria-modal="true" aria-labelledby="ira-world-title" hidden>
     <div class="ira-world-modal-head">
