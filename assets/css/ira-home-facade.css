@@ -102,3 +102,62 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
   body.kc-menu-push:has(.ira-home) .ira-home-message { max-width: 100%; }
   body.kc-menu-push:has(.ira-home) .ira-home-photos { max-width: 760px; width: 100%; margin-inline: auto; }
 }
+
+
+/* Wide screens: push the homepage content aside when the shared menu opens. */
+@media (min-width: 901px) {
+  body.kc-menu-push:has(.ira-home) .page-content {
+    width: calc(100% - 390px) !important;
+    max-width: none !important;
+    margin-left: 390px !important;
+    margin-right: 0 !important;
+  }
+  body:has(.ira-home) .page-content {
+    transition: width .28s ease, margin-left .28s ease;
+  }
+  body.kc-menu-push:has(.ira-home) .kc-menu-backdrop { display: none !important; }
+}
+@media (max-width: 900px) {
+  body:has(.ira-home) .page-content { width: 100% !important; margin: 0 !important; }
+}
+
+/* Translucent wash keeps the greeting legible over Ira's artwork. */
+.ira-home-wash {
+  background-image:
+    linear-gradient(180deg, rgba(247,244,252,.76), rgba(242,237,250,.84) 54%, rgba(238,231,248,.90)),
+    radial-gradient(ellipse at 18% 15%, rgba(211,194,228,.78), transparent 48%),
+    radial-gradient(ellipse at 85% 28%, rgba(238,218,232,.76), transparent 42%),
+    linear-gradient(135deg,#eee8f4,#f7f1f7 52%,#eee8f4);
+  background-position: center;
+  background-size: cover;
+}
+.ira-home-wash.has-ira-artwork {
+  background-image:
+    linear-gradient(180deg, rgba(247,244,252,.70), rgba(242,237,250,.79) 54%, rgba(238,231,248,.86)),
+    var(--ira-artwork-image);
+}
+.ira-home-message {
+  padding: clamp(16px,2.4vw,30px);
+  border: 1px solid rgba(255,255,255,.72);
+  border-radius: 24px;
+  background: rgba(255,252,255,.70);
+  box-shadow: 0 18px 48px rgba(45,36,64,.10);
+  -webkit-backdrop-filter: blur(18px) saturate(1.08);
+  backdrop-filter: blur(18px) saturate(1.08);
+}
+.ira-photo-frame {
+  background: rgba(255,252,255,.76);
+  border-color: rgba(255,255,255,.94);
+  box-shadow: 0 16px 36px rgba(45,36,64,.14);
+}
+.ira-photo-frame.is-saving::after {
+  content: "Сохраняю…";
+  position: absolute; z-index: 2; inset: auto 8px 8px;
+  padding: 7px 10px; border-radius: 999px;
+  background: rgba(48,38,61,.72); color: #fff;
+  font-size: 11px; text-align: center;
+}
+.ira-home-photo-note { text-align: center; }
+@media(prefers-reduced-motion:reduce) {
+  body:has(.ira-home) .page-content { transition: none !important; }
+}
