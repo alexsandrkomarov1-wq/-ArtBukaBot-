@@ -7,7 +7,7 @@
   --kc-glass-border:rgba(134,111,181,.24);
   --kc-accent:#7f66b3;
   --kc-accent-soft:rgba(127,102,179,.14);
-  --kc-text-primary:#272033;
+  --kc-text-primary:#261f33;
   --kc-text-secondary:#584e6b;
   --kc-shadow:0 12px 32px rgba(45,36,64,.08);
   color-scheme:light;
@@ -23,17 +23,17 @@ body[data-kc-theme="lavender"]{
 .kc-architecture-backdrop{
   position:fixed;inset:0;z-index:-1;overflow:hidden;
   pointer-events:none;background:
-    radial-gradient(ellipse at 16% 12%,rgba(211,194,228,.64),transparent 48%),
-    radial-gradient(ellipse at 84% 24%,rgba(238,218,232,.62),transparent 43%),
-    radial-gradient(ellipse at 48% 92%,rgba(222,214,237,.68),transparent 55%),
-    linear-gradient(135deg,#e9e2f1,#f7f3fa 52%,#eee7f5);
+    radial-gradient(ellipse at 16% 12%,rgba(211,194,228,.12),transparent 48%),
+    radial-gradient(ellipse at 84% 24%,rgba(238,218,232,.10),transparent 43%),
+    radial-gradient(ellipse at 48% 92%,rgba(222,214,237,.12),transparent 55%),
+    linear-gradient(135deg,rgba(233,226,241,.08),rgba(247,243,250,.06) 52%,rgba(238,231,245,.08));
 }
 .kc-architecture-backdrop__frame{
   position:absolute;inset:-18px;background-position:center;background-size:cover;
-  background-repeat:no-repeat;opacity:0;filter:blur(2px) saturate(1.08);
-  transform:scale(1.035);transition:opacity 1.8s ease;
+  background-repeat:no-repeat;opacity:0;filter:blur(0px) saturate(1.08);
+  transform:scale(1.015);transition:opacity 1.8s ease;
 }
-.kc-architecture-backdrop__frame.is-visible{opacity:.32}
+.kc-architecture-backdrop__frame.is-visible{opacity:.68}
 .kc-architecture-backdrop__veil{
   position:absolute;inset:0;
   background:linear-gradient(180deg,rgba(247,244,252,.20),rgba(242,237,250,.20) 52%,rgba(238,231,248,.20));
