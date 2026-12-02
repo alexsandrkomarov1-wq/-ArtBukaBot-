@@ -2,7 +2,7 @@
    Лёгкий CSS: без библиотек, WebGL и постоянных вычислений. */
 :root{
   --kc-bg-base:#efeaf6;
-  --kc-glass-surface:rgba(252,250,255,.80);
+  --kc-glass-surface:rgba(253,251,255,.88);
   --kc-glass-strong:rgba(253,252,255,.94);
   --kc-glass-border:rgba(134,111,181,.24);
   --kc-accent:#7f66b3;
@@ -30,13 +30,13 @@ body[data-kc-theme="lavender"]{
 }
 .kc-architecture-backdrop__frame{
   position:absolute;inset:-18px;background-position:center;background-size:cover;
-  background-repeat:no-repeat;opacity:0;filter:blur(9px) saturate(1.04);
+  background-repeat:no-repeat;opacity:0;filter:blur(2px) saturate(1.08);
   transform:scale(1.035);transition:opacity 1.8s ease;
 }
 .kc-architecture-backdrop__frame.is-visible{opacity:.32}
 .kc-architecture-backdrop__veil{
   position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(247,244,252,.78),rgba(242,237,250,.84) 52%,rgba(238,231,248,.90));
+  background:linear-gradient(180deg,rgba(247,244,252,.20),rgba(242,237,250,.20) 52%,rgba(238,231,248,.20));
 }
 body[data-kc-theme="lavender"]>.site-header,
 body[data-kc-theme="lavender"]>.page-content,
@@ -52,8 +52,8 @@ body[data-kc-theme="lavender"] .page-content{color:var(--kc-text-primary)}
 body[data-kc-theme="lavender"] :is(.card,.panel,.content-card,.workspace-card,.feature-card,
   .kc-menu-drawer,.kc-menu-network-panel,.ira-world-modal,.ira-world-card,[data-kc-surface]){
   background-color:var(--kc-glass-surface);border-color:var(--kc-glass-border);
-  color:var(--kc-text-primary);box-shadow:var(--kc-shadow);
-  -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  color:#261f33;box-shadow:var(--kc-shadow);
+  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
 }
 body[data-kc-theme="lavender"] :is(.modal,.drawer,[role="dialog"],[data-kc-modal]){
   background-color:var(--kc-glass-strong);border-color:var(--kc-glass-border);
