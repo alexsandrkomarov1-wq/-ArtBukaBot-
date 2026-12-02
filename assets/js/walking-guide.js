@@ -17,6 +17,10 @@
   const mapLink=root.querySelector("[data-walk-map-link]");
   const locateButton=root.querySelector("[data-walk-locate]");
   const fromHereLink=root.querySelector("[data-walk-from-here]");
+  const gpsStart=root.querySelector("[data-walk-gps-start]");
+  const gpsStop=root.querySelector("[data-walk-gps-stop]");
+  let gpsWatchId=null;
+  const spokenStops=new Set();
   function select(index){
     selected=index;
     const stop=stops[index];
@@ -44,6 +48,55 @@
   root.querySelector("[data-walk-stop]").addEventListener("click",()=>{
     if("speechSynthesis" in window)speechSynthesis.cancel();
     status.textContent="Рассказ остановлен.";
+  });
+  function distanceMeters(lat1,lon1,lat2,lon2){
+    const rad=value=>value*Math.PI/180;
+    const dLat=rad(lat2-lat1),dLon=rad(lon2-lon1);
+    const a=Math.sin(dLat/2)**2+Math.cos(rad(lat1))*Math.cos(rad(lat2))*Math.sin(dLon/2)**2;
+    return 6371000*2*Math.atan2(Math.sqrt(a),Math.sqrt(1-a));
+  }
+  function speakStop(index){
+    if(!("speechSynthesis" in window)){status.textContent="Вы рядом с «"+stops[index].title+"». Системная озвучка недоступна, прочитай рассказ на экране.";return;}
+    speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(stops[index].title+". "+stops[index].text);
+    utterance.lang="ru-RU";
+    utterance.onstart=()=>status.textContent="GPS-экскурсия · рассказ: "+stops[index].title;
+    utterance.onend=()=>status.textContent="GPS-экскурсия включена · следующая остановка прозвучит рядом с вами.";
+    utterance.onerror=()=>status.textContent="Системная озвучка недоступна. Текст остановки остаётся на экране.";
+    speechSynthesis.speak(utterance);
+  }
+  gpsStart.addEventListener("click",()=>{
+    if(!navigator.geolocation){status.textContent="Геолокация не поддерживается этим браузером.";return;}
+    if(gpsWatchId!==null)return;
+    spokenStops.clear();
+    gpsStart.disabled=true;gpsStop.disabled=false;
+    status.textContent="GPS-экскурсия включена. Ожидаем разрешение и местоположение…";
+    gpsWatchId=navigator.geolocation.watchPosition(position=>{
+      const lat=position.coords.latitude,lon=position.coords.longitude;
+      let nearest=-1,nearestDistance=Infinity;
+      stops.forEach((stop,index)=>{
+        if(spokenStops.has(index))return;
+        const distance=distanceMeters(lat,lon,stop.lat,stop.lon);
+        if(distance<nearestDistance){nearestDistance=distance;nearest=index;}
+      });
+      if(nearest>=0&&nearestDistance<=85){
+        spokenStops.add(nearest);select(nearest);speakStop(nearest);
+      }else if(nearest>=0){
+        status.textContent="GPS-экскурсия включена · ближайшая остановка: "+stops[nearest].title+" · примерно "+Math.round(nearestDistance)+" м.";
+      }else{
+        status.textContent="Все остановки этой экскурсии пройдены.";
+        gpsStop.click();
+      }
+    },error=>{
+      gpsStop.click();
+      status.textContent=error.code===1?"Доступ к геолокации не разрешён. Можно пользоваться ручным выбором остановок и общим маршрутом.":"Не удалось получить GPS. Проверь разрешение и сигнал устройства.";
+    },{enableHighAccuracy:false,maximumAge:15000,timeout:20000});
+  });
+  gpsStop.addEventListener("click",()=>{
+    if(gpsWatchId!==null){navigator.geolocation.clearWatch(gpsWatchId);gpsWatchId=null;}
+    gpsStart.disabled=false;gpsStop.disabled=true;
+    if("speechSynthesis" in window)speechSynthesis.cancel();
+    status.textContent="GPS-прогулка остановлена. Местоположение больше не отслеживается.";
   });
   locateButton.addEventListener("click",()=>{
     if(!navigator.geolocation){status.textContent="Геолокация не поддерживается этим браузером.";return;}
