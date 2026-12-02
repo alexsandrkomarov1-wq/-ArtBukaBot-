@@ -18,3 +18,9 @@ body[data-kc-theme="lavender"] .kc-menu-search input{background:#fff;color:#382d
 body[data-kc-theme="lavender"] .kc-menu-owner-tools{margin-top:16px;padding:12px;border:1px solid var(--kc-museum-line);border-radius:13px;background:rgba(255,255,255,.6)}
 body[data-kc-theme="lavender"] .kc-menu-owner-tools summary{cursor:pointer;color:#756184;font-weight:700}
 @media(max-width:640px){body[data-kc-theme="lavender"] .page-content{padding-top:14px}body[data-kc-theme="lavender"] .page-content>section:not(.ira-home){padding:16px;border-radius:16px;margin-bottom:16px}body[data-kc-theme="lavender"] .kc-menu-toggle{top:12px;right:10px;transform:none;writing-mode:horizontal-tb;border-radius:12px;padding:10px 12px}body[data-kc-theme="lavender"] .kc-menu-drawer{width:min(420px,94vw);padding:18px 15px 24px}}
+
+/* В семейном меню не показываем внутренние страницы разработки и дубли медиадействий. */
+.kc-menu-drawer .kc-menu-item[href*="/artbuk/"],.kc-menu-drawer .kc-menu-item[href*="/status/"],.kc-menu-drawer .kc-menu-item[href*="/ai-control/"]{display:none!important}
+.kc-menu-drawer nav[aria-label="Архив и материалы"] .kc-menu-item[href*="/media/"]{display:none!important}
+.kc-menu-drawer nav[aria-label="Архив и материалы"] .kc-menu-item[href*="github.com"]{display:none!important}
+.kc-menu-drawer .kc-menu-section{font-family:Georgia,"Times New Roman",serif;font-size:.72rem;letter-spacing:.13em}
