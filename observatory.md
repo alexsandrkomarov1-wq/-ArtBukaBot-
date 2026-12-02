@@ -7,7 +7,7 @@ description: Простая интерактивная обсерватория 
 <style>
 #kc-observatory{color:var(--text-color)}
 #kc-observatory .sky{position:relative;height:min(66vh,620px);min-height:360px;overflow:hidden;border:1px solid #40516f;border-radius:22px;background:#050b1b}
-#kc-observatory canvas{display:block;width:100%;height:100%}
+#kc-observatory canvas{display:block;width:100%;height:100%}#kc-observatory canvas.webgl-sky{position:absolute;inset:0;z-index:1;touch-action:pan-y}
 #kc-observatory .hud{position:absolute;inset:14px 14px auto;display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;pointer-events:none}
 #kc-observatory .group{display:flex;flex-wrap:wrap;gap:7px;pointer-events:auto}
 #kc-observatory button{border:1px solid #8296c8;background:#172744;color:#f7f5ff;border-radius:999px;padding:10px 14px;font:inherit;cursor:pointer}
@@ -28,7 +28,7 @@ description: Простая интерактивная обсерватория 
 <div class="sky">
 <canvas id="kc-observatory-canvas" role="img" aria-label="Иллюстративное звёздное небо и схема Солнечной системы"></canvas>
 <div class="hud">
-<div class="group"><button type="button" data-observe-mode="stars" aria-pressed="true">Звёздное небо</button><button type="button" data-observe-mode="system" aria-pressed="false">Планеты</button></div>
+<div class="group"><button type="button" data-observe-mode="stars" aria-pressed="true">Звёздное небо</button><button type="button" data-observe-mode="system" aria-pressed="false">Планеты</button><button type="button" id="kc-observe-3d" aria-pressed="false">Объёмное небо</button></div>
 <div class="group"><button type="button" id="kc-observe-pause" aria-pressed="false">Остановить движение</button></div>
 </div>
 <div class="caption" id="kc-observe-caption" aria-live="polite">Звёздное небо · выберите режим «Планеты», чтобы увидеть нашу систему</div>
@@ -62,7 +62,7 @@ description: Простая интерактивная обсерватория 
  ['Нептун','Далёкий ледяной гигант с очень быстрыми ветрами в атмосфере.']
  ];
  const colors=['#aaa5a0','#d9b27d','#4c9ed8','#c76b4b','#d9b88c','#e5d2a0','#9bd5d8','#4778c7'];
- let mode='stars',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,frame=0,raf=0,stars=[];
+ let mode='stars',paused=matchMedia('(prefers-reduced-motion: reduce)').matches,frame=0,raf=0,stars=[],webglRenderer=null,webglCanvas=null,webglGroup=null,webglActive=false;
  function resize(){
   const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.25);
   canvas.width=Math.max(1,Math.floor(r.width*dpr));canvas.height=Math.max(1,Math.floor(r.height*dpr));ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -79,8 +79,38 @@ description: Простая интерактивная обсерватория 
   }
   if(!paused){frame++;raf=requestAnimationFrame(draw);}
  }
- function setMode(next){mode=next;root.querySelectorAll('[data-observe-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.observeMode===mode)));root.querySelector('#kc-observe-caption').textContent=mode==='stars'?'Звёздное небо · учебная карта звёздного поля':'Солнечная система · орбиты и размеры показаны условно';draw();}
+ function setMode(next){mode=next;if(webglActive){if(webglCanvas)webglCanvas.hidden=true;canvas.hidden=false;webglActive=false;cancelAnimationFrame(webglRaf);root.querySelector('#kc-observe-3d').setAttribute('aria-pressed','false');}root.querySelectorAll('[data-observe-mode]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.observeMode===mode)));root.querySelector('#kc-observe-caption').textContent=mode==='stars'?'Звёздное небо · учебная карта звёздного поля':'Солнечная система · орбиты и размеры показаны условно';draw();}
  root.querySelectorAll('[data-observe-mode]').forEach(b=>b.addEventListener('click',()=>setMode(b.dataset.observeMode)));
+ let webglRaf=0;
+ async function enable3d(){
+  const button=root.querySelector('#kc-observe-3d');
+  if(webglActive){webglActive=false;cancelAnimationFrame(webglRaf);if(webglRenderer)webglRenderer.setAnimationLoop(null);if(webglCanvas)webglCanvas.hidden=true;canvas.hidden=false;button.setAttribute('aria-pressed','false');root.querySelector('#kc-observe-caption').textContent='Лёгкий режим 2D · WebGL выключен';return;}
+  button.disabled=true;root.querySelector('#kc-observe-caption').textContent='Загружаем объёмное звёздное небо…';
+  try{
+   const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+   webglCanvas=document.createElement('canvas');webglCanvas.className='webgl-sky';webglCanvas.setAttribute('aria-label','Объёмное звёздное небо и планеты');canvas.parentElement.insertBefore(webglCanvas,canvas.nextSibling);
+   const low=(navigator.deviceMemory||4)<=2||(navigator.hardwareConcurrency||4)<=4||(navigator.connection&&navigator.connection.saveData);
+   webglRenderer=new THREE.WebGLRenderer({canvas:webglCanvas,antialias:false,alpha:false,powerPreference:'low-power'});
+   webglRenderer.setPixelRatio(Math.min(devicePixelRatio||1,low?0.55:1));webglRenderer.setSize(webglCanvas.clientWidth,webglCanvas.clientHeight,false);
+   const scene=new THREE.Scene();scene.background=new THREE.Color(0x050b1b);
+   const camera=new THREE.PerspectiveCamera(48,webglCanvas.clientWidth/webglCanvas.clientHeight,.1,100);camera.position.set(0,1.4,12);
+   scene.add(new THREE.AmbientLight(0x9bb8df,1.4));const sunLight=new THREE.PointLight(0xffd38a,2.4,40);sunLight.position.set(0,0,0);scene.add(sunLight);
+   webglGroup=new THREE.Group();scene.add(webglGroup);
+   const sun=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),new THREE.MeshBasicMaterial({color:0xffc46a}));webglGroup.add(sun);
+   const orbitColors=[0xb2a69a,0xd9b27d,0x4c9ed8,0xc76b4b,0xd9b88c,0xe5d2a0,0x9bd5d8,0x4778c7];
+   orbitColors.forEach((color,i)=>{const radius=1.1+i*.48;const orbit=new THREE.Mesh(new THREE.TorusGeometry(radius,.008,4,64),new THREE.MeshBasicMaterial({color:0x7184a8,transparent:true,opacity:.35}));orbit.rotation.x=Math.PI/2.7;webglGroup.add(orbit);const planet=new THREE.Mesh(new THREE.SphereGeometry(.09+Math.max(0,4-i)*.012,12,8),new THREE.MeshStandardMaterial({color,roughness:.85}));planet.position.set(radius,0,0);planet.userData.orbit=radius;planet.userData.phase=i*.8;webglGroup.add(planet);if(i===5){const ring=new THREE.Mesh(new THREE.TorusGeometry(.2,.025,4,24),new THREE.MeshBasicMaterial({color:0xe7d4a2}));ring.position.copy(planet.position);ring.rotation.x=.8;webglGroup.add(ring);}});
+   const count=low?240:520,positions=new Float32Array(count*3);for(let i=0;i<count;i++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(9+Math.random()*20);positions.set([v.x,v.y,v.z],i*3);}
+   const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:.035,transparent:true,opacity:.85})));
+   const resize=()=>{if(!webglCanvas||!webglRenderer)return;const w=webglCanvas.clientWidth,h=webglCanvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();webglRenderer.setSize(w,h,false);};
+   if('ResizeObserver'in window)new ResizeObserver(resize).observe(webglCanvas);else window.addEventListener('resize',resize);
+   let tick=0,last=0;const animate=t=>{if(!webglActive||document.hidden)return;webglRaf=requestAnimationFrame(animate);if(t-last<(low?42:30))return;last=t;if(!paused){webglGroup.rotation.y+=.0015;webglGroup.rotation.x=Math.sin(t*.00012)*.08;}webglRenderer.render(scene,camera);tick++;};
+   canvas.hidden=true;webglCanvas.hidden=false;webglActive=true;button.setAttribute('aria-pressed','true');button.textContent='Выключить 3D';button.disabled=false;root.querySelector('#kc-observe-caption').textContent='Объёмное звёздное небо · вращение можно остановить';
+   document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(webglRaf);webglRaf=0;cancelAnimationFrame(raf);}else if(webglActive){webglRaf=requestAnimationFrame(animate);}});
+   if(!paused)webglRaf=requestAnimationFrame(animate);else webglRenderer.render(scene,camera);
+  }catch(error){console.warn('3D observatory unavailable; retaining 2D sky',error);if(webglCanvas){webglCanvas.remove();webglCanvas=null;}canvas.hidden=false;button.disabled=false;root.querySelector('#kc-observe-caption').textContent='3D не загрузилось. Лёгкое звёздное небо продолжает работать.';}
+ }
+ button.addEventListener('click',enable3d);
+
  root.querySelectorAll('[data-planet]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.planet);root.querySelector('#kc-planet-name').textContent=data[i][0];root.querySelector('#kc-planet-description').textContent=data[i][1];setMode('system');}));
  root.querySelector('#kc-observe-pause').addEventListener('click',e=>{paused=!paused;e.currentTarget.textContent=paused?'Продолжить движение':'Остановить движение';e.currentTarget.setAttribute('aria-pressed',String(paused));if(paused)cancelAnimationFrame(raf);else draw();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!paused)draw();});
