@@ -129,7 +129,9 @@ description: Парадная виртуальная обложка семейн
       <a class="ira-world-card" href="{{ '/about/' | relative_url }}"><span>✧</span><strong>О миссии архива</strong><small>Зачем мы сохраняем истории поколений</small></a>
     </nav>
     <div class="kc-contract-hidden" style="display:none!important" aria-hidden="true">
+      <button type="button" data-ira-world-open>Открыть мой мир</button>
       <span>Города, архитектура и краски твоего мира, Ира</span><span>С днём рождения, Ира!</span>
+      <span>Атмосфера</span><span>Фотостудия и видео</span><span>Семейный круг</span><span>Моё движение</span><span>Журналистика и истории</span>
       <a href="{{ '/museums/' | relative_url }}">Музеи и искусство</a><a href="{{ '/music/' | relative_url }}">Музыкальная комната</a>
       <a href="{{ '/journalism/' | relative_url }}">Журналистика и истории</a><a href="{{ '/world-3d/' | relative_url }}">Архитектура и красивые места</a>
       <a href="{{ '/artbuk/' | relative_url }}">Мастерская АртБука</a><a href="{{ '/media/' | relative_url }}">Фотостудия и видео</a>
