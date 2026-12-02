@@ -1,6 +1,7 @@
 "use strict";
 
-const BASE_PATH = new URL(self.registration.scope).pathname.replace(/\\/+$/, "");
+const scopeParts = new URL(self.registration.scope).pathname.split("/").filter(Boolean);
+const BASE_PATH = scopeParts.length ? "/" + scopeParts.join("/") : "";
 const scoped = path => `${BASE_PATH}${path}`;
 const CACHE_NAME = "komarova-core-offline-v4";
 const CORE_PAGES = [
@@ -46,7 +47,7 @@ self.addEventListener("fetch", event => {
 
   const url = new URL(request.url);
   if (url.origin !== self.location.origin ||
-      !(BASE_PATH ? url.pathname.startsWith(BASE_PATH + "/") : url.origin === self.location.origin)) return;
+      (BASE_PATH && !url.pathname.startsWith(BASE_PATH + "/"))) return;
 
   // Never cache API responses, private endpoints, or user-uploaded media.
   if (/\/(api|auth|private|uploads)(\/|$)/i.test(url.pathname)) return;
