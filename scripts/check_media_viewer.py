@@ -3,7 +3,6 @@ from pathlib import Path
 root = Path(__file__).resolve().parents[1]
 page = (root / "media.md").read_text(encoding="utf-8")
 script = (root / "assets/js/media-library.js").read_text(encoding="utf-8")
-archive_script = (root / "assets/js/supabase-archive.js").read_text(encoding="utf-8")
 layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
 
 required_ids = [
@@ -22,12 +21,13 @@ assert "requestFullscreen()" in script
 assert "setInterval" in script
 assert "Этот режим не загружает их в архив" in page
 assert 'for="media-file-input"' in page
-assert 'id="archive-catalog"' in page and 'id="archive-storage"' in page
-assert 'id="supabase-connect-form"' not in page, "Supabase setup form must not be shown in the archive UI"
-assert 'id="cloud-connection-state"' in page and 'id="supabase-project-state"' in page
-assert 'id="cloud-upload-form"' in page
-assert "connectProject();" in archive_script, "Existing Supabase project must be checked automatically"
-assert "supabase-archive.js" in page
+assert 'id="archive-storage"' in page
+assert 'id="local-media-workspace"' in page and 'id="media-local-vault"' in page
+assert "Google Диск" in page and "https://drive.google.com/drive/my-drive" in page
+assert "подключение портала не настроено" in page
+for token in ("cloud-login-form", "cloud-password", "cloud-upload-form", "supabase-archive.js", "archive_items", "komarova_core_private"):
+    assert token not in page, f"Inactive Supabase archive control must not be exposed: {token}"
+assert "Не вводите пароль Google" in page
 assert "не загружены на сервер" in script
 assert "/media/" in layout and "Архив фото и видео" in layout
 assert 'id="media-share"' in page and 'id="media-add-to-vault"' in page
