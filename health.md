@@ -1,5 +1,6 @@
 ---
 layout: default
+permalink: /health/
 title: Здоровье · KOMAROVA_CORE
 description: Личный дневник показателей здоровья и физической активности.
 ---
