@@ -15,7 +15,7 @@ class HomeParser(HTMLParser):
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
         classes = (values.get("class") or "").split()
-        if "ira-space-card" in classes:
+        if "ira-world-card" in classes:
             self.cards.append((tag, values.get("href")))
         if "data-core-network-popover" in values:
             self.network_popovers += 1
@@ -34,12 +34,12 @@ def main() -> int:
     errors: list[str] = []
 
     if not parser.cards:
-        errors.append("homepage contains no workspace cards")
+        errors.append("birthday homepage modal contains no world-section links")
     for index, (tag, href) in enumerate(parser.cards, start=1):
         if tag != "a" or not href:
             errors.append(f"workspace card {index} is not a working link")
 
-    if parser.network_popovers != 1:
+    if "data-ira-world-modal" not in content or "aria-modal=\\"true\\"" not in content:\n        errors.append("birthday world directory modal is missing")\n    if parser.network_popovers != 1:
         errors.append(f"expected one compact network popover in the common menu, found {parser.network_popovers}")
     if "kc-menu-network-trigger" not in content:
         errors.append("compact network connection control is missing")
@@ -54,7 +54,7 @@ def main() -> int:
             print(f" - {error}")
         return 1
 
-    print(f"Homepage portal check passed: {len(parser.cards)} linked workspace cards and one compact network popover.")
+    print(f"Homepage portal check passed: {len(parser.cards)} linked world sections, a birthday modal and one compact network popover.")
     return 0
 
 
