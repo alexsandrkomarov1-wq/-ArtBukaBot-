@@ -85,7 +85,7 @@ body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #s
 <section id="spb-app">
 <p class="eyebrow">KOMAROVA_CORE · ЖИВАЯ 3D-КАРТА</p>
 <h1>Санкт-Петербург · город на Неве</h1>
-<p><a href="{{ '/world-3d/panoramas/' | relative_url }}" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#1769aa;color:#fff;font-weight:700;text-decoration:none">Открыть реальные панорамы города и музеев ↗</a></p>
+
 <p>Выбирайте достопримечательность, рассматривайте фотографию с мягким 2.5D-движением и читайте краткую справку прямо здесь. Интерактивная схема работает локально, без отдельного сервера.</p>
 <div id="spb-map">
 <canvas id="spb-canvas" aria-label="Трёхмерная схема центра Санкт-Петербурга"></canvas>
@@ -93,8 +93,8 @@ body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #s
 <div id="spb-panorama-view" aria-label="Просмотр панорамы 360 градусов">
  <div id="spb-panorama-message">
   <strong id="spb-panorama-heading">Панорама 360°</strong>
-  <p id="spb-panorama-text">Для показа панорамы внутри CITY EXPLORER нужен официальный embed-код 360Cities. Обычная ссылка на страницу не является кодом встроенного просмотрщика.</p>
-  <a id="spb-panorama-open" href="https://www.360cities.net/en/image/palace_square" target="_blank" rel="noopener noreferrer">Открыть панораму отдельно ↗</a>
+  <p id="spb-panorama-text">Локальная панорама 360° появится после добавления файла в семейную коллекцию. В автономном режиме внешние панорамные сервисы не открываются.</p>
+  
  </div>
 </div>
 <div class="spb-top">
@@ -102,7 +102,7 @@ body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #s
  <div class="spb-tools">
   <div id="spb-view-switch" aria-label="Режим просмотра">
    <button id="spb-view-map" type="button" aria-pressed="true">3D-карта</button>
-   <button id="spb-view-panorama" type="button" aria-pressed="false">Панорама 360°</button>
+   <button id="spb-view-panorama" type="button" aria-pressed="false" disabled>360° · локальные файлы</button>
   </div>
   <button id="spb-home" type="button">Общий вид</button>
   <button id="spb-rotate" type="button" aria-pressed="true">Вращение: вкл.</button>
@@ -174,7 +174,7 @@ function loadPlaceMedia(index){
  photo.onload=()=>photo.classList.remove('is-loading');photo.onerror=()=>{photo.classList.remove('is-loading');photo.removeAttribute('src');photo.alt=places[index].name+' · фотография временно недоступна';};
  const slug=['palace-square','hermitage','isaac-cathedral','savior-blood','peter-paul-fortress','vasilyevsky-spit','admiralty','summer-garden','mariinsky-theatre','anichkov-bridge','sennaya-square'][index];
  photo.src='{{ \'/assets/spb/\' | relative_url }}'+slug+'.webp';
- photo.onerror=()=>{photo.classList.remove('is-loading');photo.removeAttribute('src');photo.alt=places[index].name+' · загрузите фотографию';photo.style.background='linear-gradient(145deg,#e7dff0,#d9e8e8 55%,#f1e6d7)';};
+ photo.onerror=()=>{photo.classList.remove('is-loading');photo.removeAttribute('src');photo.alt=places[index].name+' · загрузите фотографию';photo.style.backgroundImage='url("data:image/svg+xml;charset=utf-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 675"><defs><linearGradient id="s" x2="0" y2="1"><stop stop-color="#d8d2e8"/><stop offset="1" stop-color="#f0e5d7"/></linearGradient></defs><rect width="1200" height="675" fill="url(#s)"/><path d="M0 470 Q180 430 350 470 T700 455 T1200 465 V675 H0Z" fill="#a8c4c4" opacity=".7"/><path d="M0 520 Q250 490 500 520 T1000 510 T1200 520 V675 H0Z" fill="#d8c7b4"/><g fill="#f8f4eb" stroke="#9b8e9e" stroke-width="5"><path d="M330 470V260h60V215h40v45h60v210zM530 470V300h100v-55h50v55h100v170z"/><path d="M355 260l55-80 55 80M560 300l95-95 95 95"/></g><g fill="#c8a45c"><path d="M400 135l18-38 18 38zM630 160l18-42 18 42z"/></g><text x="600" y="610" font-family="Georgia,serif" font-size="34" text-anchor="middle" fill="#51445f">Санкт-Петербург · акварельный эскиз</text></svg>')+'")';};
  if(photoCredit)photoCredit.textContent='Локальная фотография: assets/spb/'+slug+'.webp · можно заменить своим снимком ниже.';
  const request=++summaryRequest;
  const descriptions=[
