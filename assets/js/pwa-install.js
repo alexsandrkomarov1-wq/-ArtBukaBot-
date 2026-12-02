@@ -62,8 +62,12 @@
     });
   }
   if ("serviceWorker" in navigator && window.isSecureContext) {
-    window.addEventListener("load", () => navigator.serviceWorker.register("/-ArtBukaBot-/service-worker.js", {scope: "/-ArtBukaBot-/"}).catch(() => {
-      say("Добавление ярлыка доступно, но регистрация фонового режима не удалась.");
+    const basePath = (document.documentElement.dataset.baseurl || "").replace(/\\/+$/, "");
+    const workerPath = `${basePath}/service-worker.js`;
+    const workerScope = `${basePath}/`;
+    window.addEventListener("load", () => navigator.serviceWorker.register(workerPath, {scope: workerScope}).catch(() => {
+      // The bundled Capacitor app remains local even when browser SW registration is unavailable.
+      say("Локальная оболочка доступна. Фоновое кэширование браузера на этой платформе недоступно.");
     }));
   }
   refresh();
