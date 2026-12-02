@@ -3,7 +3,7 @@
 const scopeParts = new URL(self.registration.scope).pathname.split("/").filter(Boolean);
 const BASE_PATH = scopeParts.length ? "/" + scopeParts.join("/") : "";
 const scoped = path => `${BASE_PATH}${path}`;
-const CACHE_NAME = "komarova-core-offline-v8";
+const CACHE_NAME = "komarova-core-offline-v9";
 const CORE_PAGES = [
   scoped("/"),
   scoped("/offline.html"),
