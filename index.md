@@ -64,9 +64,7 @@ description: Личное пространство Иры для путешес�
     <div class="ira-space-card ira-space-art is-planned" aria-label="Музеи и искусство, раздел в разработке">
       <span class="ira-space-symbol" aria-hidden="true">❀</span><strong>Музеи и искусство</strong><small>Выставки и впечатления · в разработке</small>
     </div>
-    <div class="ira-space-card ira-space-movement is-planned" aria-label="Йога и фитнес, раздел в разработке">
-      <span class="ira-space-symbol" aria-hidden="true">☼</span><strong>Моё движение</strong><small>Йога, фитнес и забота о себе · в разработке</small>
-    </div>
+    <a class="ira-space-card ira-space-movement" href="{{ '/movement/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">☼</span><strong>Моё движение</strong><small>Йога, занятия и дневник активности</small></a>
     <a class="ira-space-card ira-space-journalism" href="{{ '/journalism/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">✎</span><strong>Журналистика и истории</strong><small>Идеи, интервью, репортажи и редактор</small></a>
   </div>
 
