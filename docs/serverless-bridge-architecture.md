@@ -36,7 +36,7 @@ Render и VPS не выбираются для этого этапа. Стары
 | Маршрут | Назначение | Состояние исходника |
 |---|---|---|
 | `GET /health` | Проверка Worker и конфигурации без раскрытия секретов | Реализован |
-| `POST /api/ai/chat` | Текстовый запрос к Gemini | Реализован; требует секретный ключ и Google login |
+| `POST /api/ai/chat` | Текстовый запрос к Cloudflare Workers AI | Реализован; требует Google login и AI binding, отдельный ключ модели не нужен |
 | `GET /api/drive/files?parentId=...` | Список файлов выбранной папки | Реализован; требует Google Drive OAuth |
 | `POST /api/drive/folders` | Создать папку, не плодя повторов | Реализован; требует Google Drive OAuth |
 | `POST /api/drive/upload` | Загрузка файла до 10 MiB | Реализован; требует Google Drive OAuth |
@@ -57,7 +57,7 @@ Render и VPS не выбираются для этого этапа. Стары
 1. Создать/выбрать Cloudflare аккаунт на бесплатном Workers Free плане.
 2. Создать API Token с минимальными правами Workers Scripts: Edit и Account Settings: Read для нужного аккаунта. Не выдавать Global API Key.
 3. Добавить GitHub repository secrets `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`, а также repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` только после готовности аккаунта и секретов. Без этой переменной публикация Worker пропускается.
-4. В Cloudflare Worker Secrets добавить `GEMINI_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID` и `ALLOWED_EMAILS`.
+4. В Cloudflare Worker Secrets добавить `GOOGLE_OAUTH_CLIENT_ID` и `ALLOWED_EMAILS`. Отдельный ключ ИИ не требуется: модель подключается через AI binding в wrangler.toml.
 5. Выполнить deploy через GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml`.
 6. В Google Cloud Console создать OAuth client типа Web application и добавить origin GitHub Pages в Authorized JavaScript origins. Для Drive включить Google Drive API и запросить только `drive.file`.
 7. После настройки записать публичный Worker URL в конфигурацию сайта. Сам URL не является секретом.
@@ -70,7 +70,8 @@ Cloudflare Workers Free на дату проверки документации:
 ## Официальные источники
 
 - Cloudflare Workers limits: https://developers.cloudflare.com/workers/platform/limits/
-- Google Cloudflare Workers AI pricing: https://ai.google.dev/gemini-api/docs/pricing
+- Cloudflare Workers AI pricing: https://developers.cloudflare.com/workers-ai/platform/pricing/
+- Cloudflare GLM-4.7-Flash model: https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/
 - Google Identity Services: https://developers.google.com/identity/gsi/web
 - Google OAuth web server / scopes: https://developers.google.com/identity/protocols/oauth2
 - Google Drive API files: https://developers.google.com/workspace/drive/api/guides/manage-files
