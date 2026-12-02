@@ -50,6 +50,7 @@ function allowedEmails(env) {
 
 let googleJwksCache = null;
 let googleJwksCacheUntil = 0;
+const googleCryptoKeyCache = new Map();
 
 function base64UrlToBytes(value) {
   const normalized = value.replace(/-/g, "+").replace(/_/g, "/");
@@ -106,13 +107,17 @@ async function verifyGoogleIdentity(idToken, env) {
 
   let verified = false;
   try {
-    const publicKey = await crypto.subtle.importKey(
-      "jwk",
-      jwk,
-      { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
-      false,
-      ["verify"],
-    );
+    let publicKey = googleCryptoKeyCache.get(header.kid);
+    if (!publicKey) {
+      publicKey = await crypto.subtle.importKey(
+        "jwk",
+        jwk,
+        { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" },
+        false,
+        ["verify"],
+      );
+      googleCryptoKeyCache.set(header.kid, publicKey);
+    }
     verified = await crypto.subtle.verify(
       "RSASSA-PKCS1-v1_5",
       publicKey,
