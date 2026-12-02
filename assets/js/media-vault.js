@@ -145,7 +145,7 @@
       pending = [];
       fileInput.value = "";
       if (folderInput) folderInput.value = "";
-      ui.status.textContent = "Сохранено в IndexedDB: " + records.length + " файлов · фото автоматически сжаты до 400 КБ или меньше · альбом «" + album + "». Видео и аудио сохранены без перекодирования.";
+      ui.status.textContent = "Сохранено локальных копий: " + records.length + " · фото сжаты до 400 КБ или меньше · видео и аудио сохранены без перекодирования · альбом «" + album + "». Данные остались на этом устройстве.";
       await load();
     } catch (error) {
       ui.status.textContent = "Не удалось сохранить: " + (error && error.name === "QuotaExceededError" ? "в браузере недостаточно свободного места." : error.message);
