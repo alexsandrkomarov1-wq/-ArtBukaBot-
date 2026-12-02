@@ -339,3 +339,116 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
     margin-inline: auto;
   }
 }
+
+
+/* 2026-12-02: final responsive behavior for the homepage facade. */
+.ira-home{isolation:isolate;background:transparent;min-width:0}
+.ira-home-wash{
+  z-index:-1;
+  pointer-events:none;
+  background-color:#eee8f4;
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  filter:blur(9px) saturate(1.04);
+  transform:translate3d(var(--ira-wash-x,0px),var(--ira-wash-y,0px),-24px) scale(1.045);
+}
+.ira-home-wash.has-ira-artwork{
+  background-image:
+    linear-gradient(180deg,rgba(248,245,252,.76),rgba(243,238,250,.82) 52%,rgba(239,233,248,.88)),
+    var(--ira-artwork-image);
+}
+.ira-home-message{
+  position:relative;
+  z-index:1;
+  min-width:0;
+  background:rgba(255,252,255,.88);
+  border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 18px 46px rgba(45,36,64,.14);
+  -webkit-backdrop-filter:blur(18px) saturate(1.08);
+  backdrop-filter:blur(18px) saturate(1.08);
+}
+.ira-home-message h1,.ira-home-greeting{overflow-wrap:break-word}
+.ira-photo-frame{
+  background:rgba(255,252,255,.78);
+  border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 16px 38px rgba(45,36,64,.15);
+  -webkit-backdrop-filter:blur(14px);
+  backdrop-filter:blur(14px);
+}
+.ira-photo-frame img{z-index:0}
+.ira-photo-frame .ira-photo-plus,
+.ira-photo-frame .ira-photo-prompt{position:relative;z-index:1}
+.ira-photo-frame:has(img:not([hidden])) .ira-photo-plus,
+.ira-photo-frame:has(img:not([hidden])) .ira-photo-prompt{display:none}
+.ira-photo-frame.is-saving::after{z-index:3}
+.ira-home-photo-note{
+  position:relative;
+  z-index:1;
+  background:rgba(255,252,255,.86);
+  border:1px solid rgba(255,255,255,.8);
+  color:#493d58;
+  -webkit-backdrop-filter:blur(10px);
+  backdrop-filter:blur(10px);
+}
+
+/* Desktop: the drawer occupies its own column; the page content is pushed,
+   never covered. The layout collapses to one column when space is limited. */
+@media(min-width:1000px){
+  body:has(.ira-home) .kc-menu-drawer{
+    width:min(360px,32vw)!important;
+    max-width:360px!important;
+  }
+  body.kc-menu-push:has(.ira-home) .page-content,
+  body.kc-menu-push:has(.ira-home)>.site-header,
+  body.kc-menu-push:has(.ira-home)>.site-footer{
+    box-sizing:border-box;
+    width:calc(100% - min(380px,34vw))!important;
+    max-width:none!important;
+    margin-left:min(380px,34vw)!important;
+    margin-right:0!important;
+    transition:width .28s ease,margin-left .28s ease;
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-layout{
+    width:100%;
+    min-width:0;
+    grid-template-columns:minmax(0,1fr);
+    gap:clamp(14px,2vw,24px);
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-message{max-width:none}
+  body.kc-menu-push:has(.ira-home) .ira-home-message h1{
+    max-width:24ch;
+    font-size:clamp(28px,3.2vw,44px);
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-photos{
+    width:min(100%,900px);
+    margin-inline:auto;
+  }
+  body:has(.ira-home) .kc-menu-backdrop{display:none!important}
+}
+@media(max-width:999px){
+  body.kc-menu-push:has(.ira-home) .page-content,
+  body.kc-menu-push:has(.ira-home)>.site-header,
+  body.kc-menu-push:has(.ira-home)>.site-footer{
+    width:100%!important;
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  body:has(.ira-home) .kc-menu-backdrop:not([hidden]){
+    display:block;
+    position:fixed;
+    inset:0;
+    z-index:1290;
+    background:rgba(39,29,50,.50);
+    backdrop-filter:blur(5px);
+    -webkit-backdrop-filter:blur(5px);
+  }
+  body:has(.ira-home) .kc-menu-drawer{z-index:1300!important}
+}
+@media(prefers-reduced-motion:reduce){
+  .ira-home-wash{filter:blur(5px);transform:none}
+  body:has(.ira-home) .page-content,
+  body:has(.ira-home)>.site-header,
+  body:has(.ira-home)>.site-footer,
+  body:has(.ira-home) .kc-menu-drawer{transition:none!important}
+}
