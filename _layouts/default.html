@@ -3,6 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{% if page.url == '/health/' %}
+<link rel="stylesheet" href="{{ '/assets/css/health-studio.css' | relative_url }}?v=20261202-health-1">
+<script src="{{ '/assets/js/health-studio.js' | relative_url }}?v=20261202-health-1" defer></script>
+{% endif %}
+{% if page.url == '/movement/' %}
+<link rel="stylesheet" href="{{ '/assets/css/movement-studio.css' | relative_url }}?v=20261202-movement-1">
+<script src="{{ '/assets/js/movement-studio.js' | relative_url }}?v=20261202-movement-1" defer></script>
+{% endif %}
 {% if page.url == '/books/' or page.url == '/journalism/' %}
 <link rel="stylesheet" href="{{ '/assets/css/writing-workspaces.css' | relative_url }}?v=20261201-writing-1">
 {% endif %}
