@@ -41,9 +41,32 @@ description: Интерактивная облегчённая 3D-карта С�
 /* Page atmosphere: background and milk-lavender veil stay behind CITY EXPLORER. */
 body:has(#spb-app) .kc-architecture-backdrop{z-index:-2!important;pointer-events:none!important}
 body:has(#spb-app) .kc-architecture-backdrop__veil{display:none!important}
-body:has(#spb-app)::after{display:none!important}
+body:has(#spb-app)::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(247,244,252,.20),rgba(242,237,250,.20) 52%,rgba(238,231,248,.20));-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body:has(#spb-app) .kc-architecture-backdrop::before,body:has(#spb-app) .kc-architecture-backdrop::after{pointer-events:none!important}
 body:has(#spb-app) .page-content::before{display:none!important}
+/* CITY EXPLORER is a clear viewing screen above both page-background layers. */
+body:has(#spb-app) #spb-map{
+  position:relative!important;z-index:0!important;isolation:isolate!important;
+  background:transparent!important;overflow:hidden!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body:has(#spb-app) #spb-map::before,
+body:has(#spb-app) #spb-map::after,
+body:has(#spb-app) #spb-photo-stage::before,
+body:has(#spb-app) #spb-photo-stage::after{
+  content:none!important;display:none!important;background:none!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body:has(#spb-app) #spb-canvas{
+  z-index:0!important;background:transparent!important;opacity:1!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body:has(#spb-app) #spb-photo-stage{
+  z-index:1!important;background:transparent!important;
+  -webkit-backdrop-filter:none!important;backdrop-filter:none!important;
+}
+body:has(#spb-app) .spb-top,
+body:has(#spb-app) .spb-status{z-index:3!important}
 /* The viewer and its canvas are intentionally clear: no frosted-glass layer here. */
 body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #spb-photo-stage{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #spb-wiki-summary{margin:8px 0 22px;padding:16px 18px;border:1px solid rgba(150,130,170,.2);border-radius:16px;background:rgba(252,250,255,.86);color:#4c4357;line-height:1.6}
