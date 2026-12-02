@@ -19,7 +19,8 @@ assert "URL.revokeObjectURL" in script
 assert "video.load()" in script
 assert "requestFullscreen()" in script
 assert "setInterval" in script
-assert "Этот режим не загружает их в архив" in page
+assert "Этот сайт пока не загружает туда файлы" in page
+assert "Прямая загрузка появится позже" in page
 assert 'for="media-file-input"' in page
 assert 'id="archive-storage"' in page
 assert 'id="local-media-workspace"' in page and 'id="media-local-vault"' in page
