@@ -250,7 +250,7 @@ description: Закрытый семейный архив фотографий, 
 </details>
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
-<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-playback-speed-1" defer></script>
+<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-preview-playback-2" defer></script>
 <script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
 <script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
