@@ -182,7 +182,9 @@ function driveError(error) {
 }
 
 async function handleAi(request, env) {
-  if (!env.GEMINI_API_KEY) return { status: 503, body: { error: "ИИ пока не подключён: секретный ключ не настроен." } };
+  if (!env.AI || typeof env.AI.run !== "function") {
+    return { status: 503, body: { error: "Облачный помощник пока не подключён." } };
+  }
   const identity = await verifyGoogleIdentity(bearer(request), env);
   const body = await readJsonLimited(request);
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
@@ -190,36 +192,36 @@ async function handleAi(request, env) {
     return { status: 400, body: { error: "Напишите запрос длиной от 1 до 4000 символов." } };
   }
 
-  const model = env.GEMINI_MODEL || "gemini-3.1-flash-lite";
-  const endpoint = "https://generativelanguage.googleapis.com/v1beta/models/" +
-    encodeURIComponent(model) + ":generateContent?key=" + encodeURIComponent(env.GEMINI_API_KEY);
-  const upstream = await fetch(endpoint, {
-    method: "POST",
-    headers: { "Content-Type": JSON_TYPE },
-    body: JSON.stringify({
-      systemInstruction: {
-        parts: [{
-          text: "Ты творческий помощник семейного сайта KOMAROVA_CORE. Отвечай ясно и доброжелательно. Не проси пароли, ключи и документы. Не утверждай, что сохранил или переместил файлы. Пользователь пока отправляет только текстовые запросы.",
-        }],
-      },
-      contents: [{ role: "user", parts: [{ text: prompt }] }],
-      generationConfig: { maxOutputTokens: 700, temperature: 0.6 },
-    }),
-  });
-
-  if (!upstream.ok) {
+  const model = env.AI_MODEL || "@cf/zai-org/glm-4.7-flash";
+  let result;
+  try {
+    result = await env.AI.run(model, {
+      messages: [
+        {
+          role: "system",
+          content: "Ты творческий помощник семейного сайта KOMAROVA_CORE. Отвечай ясно и доброжелательно. Не проси пароли, ключи и документы. Не утверждай, что сохранил или переместил файлы. Пользователь пока отправляет только текстовые запросы.",
+        },
+        { role: "user", content: prompt },
+      ],
+      max_tokens: 700,
+      temperature: 0.6,
+      user: identity.email,
+    });
+  } catch {
     return {
-      status: upstream.status === 429 ? 429 : 502,
-      body: { error: upstream.status === 429 ? "Бесплатный лимит ИИ временно исчерпан." : "ИИ-сервис не ответил. Попробуйте позже." },
+      status: 503,
+      body: { error: "Бесплатная дневная квота ИИ исчерпана или модель временно недоступна. Повторите позже." },
     };
   }
-  const result = await upstream.json();
-  const answer = (result.candidates?.[0]?.content?.parts || [])
-    .map((part) => typeof part.text === "string" ? part.text : "")
-    .join("")
-    .trim();
+
+  const content = result?.choices?.[0]?.message?.content ?? result?.response ?? "";
+  const answer = typeof content === "string"
+    ? content.trim()
+    : Array.isArray(content)
+      ? content.map((part) => typeof part.text === "string" ? part.text : "").join("").trim()
+      : "";
   if (!answer) return { status: 502, body: { error: "ИИ не вернул текстовый ответ." } };
-  return { status: 200, body: { answer, provider: "Google Gemini", model } };
+  return { status: 200, body: { answer, provider: "Cloudflare Workers AI", model } };
 }
 
 async function driveApi(url, accessToken, init) {
@@ -339,7 +341,7 @@ export default {
       return json({
         service: "KOMAROVA_CORE bridge",
         status: "ready",
-        aiConfigured: Boolean(env.GEMINI_API_KEY),
+        aiConfigured: Boolean(env.AI),
         googleLoginConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length),
         driveConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length),
         storage: "Google Drive only; no family files stored by this Worker",
