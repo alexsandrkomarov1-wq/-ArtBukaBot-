@@ -54,7 +54,7 @@ for slot in range(1, 5):
     assert f'data-ira-photo-preview="{slot}"' in HOME, f"Missing homepage photo frame {slot}"
 
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
-assert "spb-canvas-fallback" in WORLD and "embedUrl:" in WORLD
+assert "spb-canvas-fallback" in WORLD and "function setViewMode(mode)" in WORLD
 assert "assets/spb/" in WORLD and "spb-photo-upload" in WORLD, "CITY EXPLORER must use local photos and allow a user-selected replacement"
 assert "data:image/svg+xml" in WORLD, "CITY EXPLORER must provide a built-in watercolor fallback when local photos are absent"
 assert "Special:FilePath/" not in WORLD, "CITY EXPLORER must not fetch photos from Wikimedia at runtime"
