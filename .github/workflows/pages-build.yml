@@ -36,6 +36,8 @@ jobs:
           destination: ./_site
       - name: Validate installable PWA identity
         run: python3 scripts/check_pwa_install.py ./_site
+      - name: Validate offline-first PWA shell
+        run: python3 scripts/check_offline_pwa.py ./_site
       - name: Check JavaScript syntax
         run: |
           node --check assets/js/writing-store.js
