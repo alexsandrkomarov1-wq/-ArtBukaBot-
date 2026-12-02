@@ -34,7 +34,8 @@ jobs:
         with:
           source: ./
           destination: ./_site
-      - name: Check mobile 2.5D and 3D runtime\n        run: python3 scripts/check_mobile_3d.py ./_site\n      - name: Validate installable PWA identity
+      - name: Check mobile 2.5D and 3D runtime
+        run: python3 scripts/check_mobile_3d.py ./_site\n      - name: Validate installable PWA identity
         run: python3 scripts/check_pwa_install.py ./_site
       - name: Validate offline-first PWA shell
         run: python3 scripts/check_offline_pwa.py ./_site
