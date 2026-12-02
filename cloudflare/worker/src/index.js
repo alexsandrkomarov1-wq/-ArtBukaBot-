@@ -60,8 +60,9 @@ async function verifyGoogleIdToken(token, env) {
   const signed = new TextEncoder().encode(parts[0] + "." + parts[1]);
   const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cryptoKey, b64urlToBytes(parts[2]), signed);
   const now = Math.floor(Date.now() / 1000);
+  const audienceMatches = claims.aud === env.GOOGLE_OAUTH_CLIENT_ID;
   if (!valid || !["accounts.google.com", "https://accounts.google.com"].includes(claims.iss) ||
-      claims.aud === undefined || claims.aud !== env.GOOGLE_OAUTH_CLIENT_ID ||
+      !audienceMatches ||
       !claims.exp || claims.exp <= now || (claims.iat && claims.iat > now + 60) ||
       !claims.email || claims.email_verified !== true ||
       !allowedEmails(env).includes(String(claims.email).toLowerCase())) {
