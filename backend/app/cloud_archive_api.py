@@ -152,7 +152,7 @@ def build_archive_router(get_db, require_roles, storage_root: Path) -> APIRouter
                     "archive_item_id": existing_item.archive_item_id if existing_item else None,
                 })
             object_key = f"quarantine/{sha256[:2]}/{sha256}"
-            storage.put_file(object_key, temp_path, mime_type)
+            storage.put_file_verified(object_key, temp_path, mime_type, expected_sha256=sha256, expected_size=size)
             stored = True
 
             blob = StoredBlob(
