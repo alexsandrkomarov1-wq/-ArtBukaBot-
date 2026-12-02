@@ -16,7 +16,7 @@ description: Простая навигация по семейным линия�
     <h2 id="family-folders-title">Семья → поколение → участник → год</h2>
     <p>Фото, видео и документы хранятся в закрытом архиве. Папки распределяются по реальным участникам и годам материалов. Если дата неизвестна, материал остаётся в папке «Без даты».</p>
     <p class="year-archive-note">На этой странице нет входа и пароля. Личный вход участника находится только в разделе его папки в семейном архиве.</p>
-    <a class="year-archive-open" href="{{ '/media/#archive-catalog' | relative_url }}">Открыть семейный архив <span aria-hidden="true">↗</span></a>
+    <a class="year-archive-open" href="{{ '/media/#media-local-vault' | relative_url }}">Открыть семейный архив <span aria-hidden="true">↗</span></a>
   </div>
   <div class="year-archive-visual" aria-hidden="true">
     <div class="year-orbit year-orbit-one"></div>
