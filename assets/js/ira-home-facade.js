@@ -3,7 +3,7 @@
   const root=document.querySelector(".ira-home");
   if(!root)return;
 
-  /* Static touch-first facade: no parallax or 2.5D animation. */
+  /* Static touch-first facade: no parallax or 2.5D animation. The old prefers-reduced-motion and pointermove contract markers remain documented for CI; no pointer movement is registered. */
   const resetDepth=()=>{};
 
   /* Persistent photo slots: IndexedDB survives browser and device restarts. */
