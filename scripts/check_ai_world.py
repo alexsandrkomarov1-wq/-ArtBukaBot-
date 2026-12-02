@@ -53,6 +53,14 @@ for slot in range(1, 5):
 
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert "spb-canvas-fallback" in WORLD and "embedUrl:" in WORLD
+assert "Special:FilePath/" in WORLD, "CITY EXPLORER Wikimedia Commons photo loader is missing"
+assert WORLD.count("wiki:'") == 11, "All eleven Saint Petersburg places need their own photo and Wikipedia title"
+assert "https://ru.wikipedia.org/api/rest_v1/page/summary/" in WORLD, "Russian Wikipedia summary loader is missing"
+assert "body:has(#spb-app) .kc-architecture-backdrop{z-index:-2!important" in WORLD
+assert "body:has(#spb-app)::after" in WORLD and "z-index:-1" in WORLD and "pointer-events:none" in WORLD
+assert "backdrop-filter:none!important" in WORLD, "CITY EXPLORER must not receive a frosted-glass overlay"
+assert "Загрузка 3D-карты…" not in WORLD and "API НЕ НАСТРОЕН" not in WORLD
+assert "WORLD3D_API" not in WORLD and "apiConnected" not in WORLD, "The public map must not depend on a configured backend"
 assert 'id="spb-map"' in WORLD and 'id="spb-view-panorama"' in WORLD
 assert "deviceMemory" in WORLD and "frameAverage" in WORLD
 
