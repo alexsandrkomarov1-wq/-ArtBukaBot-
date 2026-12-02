@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "registry_id": "KOMAROVA_AI_MODEL_REGISTRY",
-  "updated": "2026-11-28",
+  "updated": "2026-12-02",
   "status_semantics": [
     "PLANNED",
     "RESEARCH",
@@ -62,6 +62,47 @@
       ],
       "last_tested": null,
       "notes": "Candidate only. No runtime, speed or hardware compatibility is claimed until benchmark results are recorded."
+    },
+    {
+      "id": "llama-3.2-1b-instruct-q4",
+      "name": "Llama 3.2 1B Instruct Q4",
+      "publisher": "Meta",
+      "source": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct",
+      "runtime": "llama.cpp / Android-compatible runtime candidate",
+      "quantization": "4-bit GGUF (runtime/build-specific)",
+      "approximate_model_size_mb": null,
+      "roles": [
+        "optional_local_text_assistant_candidate",
+        "offline_small_task_assistant_candidate"
+      ],
+      "status": "RESEARCH",
+      "execution_targets": [
+        "Android_on_device_after_benchmark",
+        "Windows_local_after_benchmark",
+        "Linux_local_after_benchmark"
+      ],
+      "constraints": [
+        "Optional add-on only; never required to launch KOMAROVA_CORE core, UI, local database or offline archive",
+        "Model weights are downloaded separately after explicit user action; never bundled into the base APK",
+        "Meta model access and license terms must be checked before distribution",
+        "Android RAM, latency, thermal behavior, battery use and storage must be benchmarked on the target device",
+        "Legacy low-memory Windows devices may be unsupported; fall back to deterministic local assistant",
+        "No direct access to private archive, credentials, tokens or database",
+        "No model output may modify ORIGINAL files or registry facts without human approval"
+      ],
+      "required_tests": [
+        "model_download_and_checksum",
+        "load_model",
+        "short_dialogue",
+        "offline_after_first_download",
+        "peak_memory",
+        "latency",
+        "thermal_and_battery",
+        "repeat_run",
+        "session_restart"
+      ],
+      "last_tested": null,
+      "notes": "Research candidate only. Not included in APK and not verified on Samsung M55 or the project's Windows target."
     }
   ]
 }
