@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Установить приложение Ира Комарова
+title: Установить приложение KOMAROVA_CORE
 permalink: /install/
 description: Установка семейного приложения Ира Комарова на iPhone, Android и Windows.
 lang: ru
@@ -10,7 +10,12 @@ lang: ru
     <img src="{{ '/assets/icons/ira-komarova.svg' | relative_url }}" alt="Иконка Ира Комарова">
     <div><p class="eyebrow">СЕМЕЙНОЕ ПРОСТРАНСТВО</p><h1>Ира Комарова</h1><p>KOMAROVA_CORE · семейные истории и воспоминания</p></div>
   </div>
-  <h2>Android · APK</h2>
+  <div class="pwa-install-actions" aria-label="Установка веб-приложения">
+  <button type="button" class="pwa-install-button" data-pwa-install>Установить KOMAROVA_CORE на телефон</button>
+  <p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки…</p>
+  <div class="pwa-install-help" data-pwa-help hidden><strong>Android · Samsung</strong><ol><li>Открой сайт в Chrome, не во встроенном окне мессенджера.</li><li>Нажми меню ⋮.</li><li>Выбери «Установить приложение» или «Добавить на главный экран».</li><li>Подтверди добавление значка.</li></ol></div>
+</div>
+<h2>Android · APK</h2>
   <p>Отдельный APK собирается автоматически в GitHub Actions. Откройте сборку <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/workflows/platform-installers.yml">Platform installers</a>, выберите последнюю успешную сборку и скачайте артефакт <strong>Android-APK</strong> или общий ZIP. Распакуйте ZIP и установите APK. Это debug-сборка для проверки; перед постоянным распространением нужна защищённая release-подпись.</p>
   <h2>Windows · установщик</h2>
   <p>В общем ZIP находится установщик .exe. Запустите его и следуйте подсказкам.</p>
