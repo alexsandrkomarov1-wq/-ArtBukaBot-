@@ -11,12 +11,11 @@ npm install --global wrangler
 wrangler dev
 ```
 
-The worker is intentionally unavailable for AI/Drive until its secrets are configured.
+The Worker uses Cloudflare Workers AI through the built-in AI binding. No separate Gemini/OpenAI API key is needed. The AI feature remains unavailable until Google login is configured and the Worker is deployed.
 
 ## Required Cloudflare Worker secrets
 
 ```powershell
-wrangler secret put GEMINI_API_KEY
 wrangler secret put GOOGLE_OAUTH_CLIENT_ID
 wrangler secret put ALLOWED_EMAILS
 ```
