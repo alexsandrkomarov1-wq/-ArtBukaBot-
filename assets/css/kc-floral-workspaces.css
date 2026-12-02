@@ -1,0 +1,93 @@
+/* KOMAROVA_CORE — светлые окна, цветочные детали и два рисунка Иры.
+   This file is deliberately loaded last to replace legacy dark workspace styles. */
+:root{
+  --kc-bg-base:#f1edf6;
+  --kc-glass-surface:rgba(255,252,255,.82);
+  --kc-glass-strong:rgba(255,252,255,.95);
+  --kc-glass-border:rgba(157,128,178,.28);
+  --kc-text-primary:#51445f;
+  --kc-text-secondary:#74677e;
+  --kc-shadow:0 14px 36px rgba(86,67,105,.10);
+}
+html,body,body[data-kc-theme="lavender"]{
+  background:#f1edf6!important;
+  color:#51445f!important;
+}
+body[data-kc-theme="lavender"] .kc-architecture-backdrop{
+  z-index:-1!important;
+  background:
+    radial-gradient(ellipse at 8% 12%,rgba(247,221,232,.52),transparent 34%),
+    radial-gradient(ellipse at 92% 18%,rgba(220,211,239,.56),transparent 38%),
+    radial-gradient(ellipse at 52% 95%,rgba(214,232,220,.54),transparent 42%),
+    linear-gradient(145deg,#eee7f4,#faf5f8 52%,#e9e8f3)!important;
+}
+.kc-architecture-backdrop__frame{
+  filter:blur(7px) saturate(.92)!important;
+  transform:scale(1.045)!important;
+}
+.kc-architecture-backdrop__frame.is-visible{opacity:.42!important}
+.kc-architecture-backdrop__veil{
+  background:
+    radial-gradient(ellipse at 12% 20%,rgba(255,255,255,.28),transparent 48%),
+    radial-gradient(ellipse at 88% 80%,rgba(255,255,255,.24),transparent 48%),
+    linear-gradient(180deg,rgba(250,247,252,.74),rgba(247,242,250,.82) 54%,rgba(244,239,248,.88))!important;
+}
+/* Soft botanical ornament, kept CSS-only and lightweight. */
+body[data-kc-theme="lavender"] .page-content:before{
+  content:"";
+  position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.20;
+  background:
+    radial-gradient(ellipse 18px 34px at 8% 24%,rgba(188,151,184,.32) 0 48%,transparent 52%),
+    radial-gradient(ellipse 18px 34px at 10% 20%,rgba(188,151,184,.26) 0 48%,transparent 52%),
+    radial-gradient(ellipse 18px 34px at 92% 72%,rgba(164,190,166,.32) 0 48%,transparent 52%),
+    radial-gradient(ellipse 18px 34px at 90% 76%,rgba(164,190,166,.26) 0 48%,transparent 52%);
+}
+/* Replace inherited midnight surfaces in pages, tabs, nested tabs and popups. */
+body[data-kc-theme="lavender"] :is(
+  .kc-entry,.kc-entry-card,.kc-entry-card-wide,.kc-menu-drawer,.kc-menu-item,
+  .kc-menu-search input,.kc-menu-network-panel,.site-guide-panel,
+  .tab,.tabs,.tab-list,[role="tablist"],[role="tab"],[role="tabpanel"],
+  .subtab,.sub-tabs,.subtab-panel,.workspace,.workspace-panel,
+  .workspace-card,.workspace-section,.content-card,.panel,.card,
+  .section-card,.feature-card,.tool-card,.module-card,.modal,.drawer,
+  [role="dialog"],[data-kc-surface]
+){
+  color:#51445f!important;
+  background-color:rgba(255,252,255,.82)!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.78),rgba(246,239,249,.76))!important;
+  border-color:rgba(157,128,178,.28)!important;
+  box-shadow:0 12px 32px rgba(86,67,105,.09)!important;
+  -webkit-backdrop-filter:blur(13px) saturate(1.04)!important;
+  backdrop-filter:blur(13px) saturate(1.04)!important;
+}
+body[data-kc-theme="lavender"] :is(.kc-entry h1,.kc-menu-head h2,.kc-menu-copy strong,
+  .kc-entry-card strong,.page-heading h1,.page-heading h2,.page-heading h3,
+  .prose h1,.prose h2,.prose h3,.tab strong,[role="tab"],[role="tabpanel"] h2){
+  color:#51445f!important;
+}
+body[data-kc-theme="lavender"] :is(.kc-entry p,.kc-menu-copy small,.kc-menu-empty,
+  .kc-entry-hint,.prose p,.prose li,.tab small,[role="tabpanel"] p){
+  color:#74677e!important;
+}
+body[data-kc-theme="lavender"] :is(.kc-entry-card,.kc-menu-item,.tab,[role="tab"]){
+  border:1px solid rgba(157,128,178,.26)!important;
+  border-radius:18px!important;
+}
+body[data-kc-theme="lavender"] :is(.kc-entry-card:hover,.kc-menu-item:hover,.tab:hover,[role="tab"]:hover){
+  background:linear-gradient(145deg,#fffaff,#f4eaf5)!important;
+  border-color:rgba(174,132,174,.56)!important;
+}
+body[data-kc-theme="lavender"] :is(input,select,textarea){
+  background:rgba(255,255,255,.92)!important;color:#51445f!important;
+  border-color:rgba(157,128,178,.34)!important;
+}
+body[data-kc-theme="lavender"] .kc-menu-toggle{
+  color:#665574!important;background:rgba(255,251,254,.96)!important;
+  border-color:rgba(157,128,178,.3)!important;
+}
+body[data-kc-theme="lavender"] .kc-menu-backdrop{
+  background:rgba(75,59,87,.30)!important;
+}
+@media(prefers-reduced-motion:reduce){
+  .kc-architecture-backdrop__frame{transition:none!important}
+}
