@@ -55,9 +55,14 @@ for slot in range(1, 5):
 
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert "spb-canvas-fallback" in WORLD and "embedUrl:" in WORLD
-assert "Special:FilePath/" in WORLD, "CITY EXPLORER Wikimedia Commons photo loader is missing"
+assert "assets/spb/" in WORLD and "spb-photo-upload" in WORLD, "CITY EXPLORER must use local photos and allow a user-selected replacement"
+assert "data:image/svg+xml" in WORLD, "CITY EXPLORER must provide a built-in watercolor fallback when local photos are absent"
+assert "Special:FilePath/" not in WORLD, "CITY EXPLORER must not fetch photos from Wikimedia at runtime"
 assert WORLD.count("wiki:'") == 11, "All eleven Saint Petersburg places need their own photo and Wikipedia title"
-assert "https://ru.wikipedia.org/api/rest_v1/page/summary/" in WORLD, "Russian Wikipedia summary loader is missing"
+assert "const descriptions=[" in WORLD and WORLD.count("Краткая справка") == 0, "All eleven local excursion descriptions must be embedded in the page"
+assert "https://ru.wikipedia.org/api/rest_v1/page/summary/" not in WORLD, "CITY EXPLORER must not call Wikipedia at runtime"
+assert "await import('https://cdn.jsdelivr.net" not in WORLD, "CITY EXPLORER must not load Three.js from a CDN"
+assert "Включён автономный режим" in WORLD
 assert "body:has(#spb-app) .kc-architecture-backdrop{z-index:-2!important" in WORLD
 assert "body:has(#spb-app)::after" in WORLD and "z-index:-1" in WORLD and "pointer-events:none" in WORLD
 assert "rgba(247,244,252,.20)" in WORLD, "CITY EXPLORER page veil must remain subtle"
