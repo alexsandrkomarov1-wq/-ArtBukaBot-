@@ -144,7 +144,7 @@ description: Закрытый семейный архив фотографий, 
     <button type="button" class="media-button media-voice-button" data-voice-target="media-vault-search" data-voice-status="vault-voice-status">🎙 Голосовой поиск</button>
     <p id="vault-voice-status" class="media-status" role="status" aria-live="polite">Скажите название файла или альбома.</p>
   </div>
-  <p class="media-storage-explainer"><strong>Где лежат файлы:</strong> «Сохранённые альбомы» находятся в IndexedDB браузера Chrome на этом телефоне/компьютере. Это отдельное хранилище сайта, не папка «Галерея», не Google Drive и не облачная копия. Чтобы передать фотографию в мессенджер, используйте «Поделиться» в просмотрщике или скачайте файл.</p>
+  <p class="media-storage-explainer"><strong>Где лежат файлы:</strong> «Сохранённые альбомы» находятся в IndexedDB браузера на этом телефоне/компьютере. Это отдельное хранилище сайта, не папка «Галерея», не Google Drive и не облачная копия. Чтобы передать фотографию в мессенджер, используйте «Поделиться» в просмотрщике или скачайте файл.</p>
   <p id="media-vault-status" class="media-vault-status" role="status" aria-live="polite">Сначала выбери файлы в блоке «Быстрый просмотр с устройства».</p>
   <div id="media-vault-list" class="media-list" aria-live="polite"><p class="media-list-empty">Локальная библиотека пока пуста.</p></div>
 </section>
