@@ -29,4 +29,4 @@ Set ALLOWED_EMAILS to comma-separated, verified Google account addresses. Do not
 wrangler deploy
 ```
 
-For repository automation, configure GitHub Actions secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID. The workflow deploys only this directory.
+For repository automation, configure GitHub Actions secrets CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID, then set repository variable CLOUDFLARE_DEPLOY_ENABLED=true. Without that explicit variable the deploy job is skipped. The workflow deploys only this directory.
