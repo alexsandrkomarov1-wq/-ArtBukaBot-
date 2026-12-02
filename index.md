@@ -58,5 +58,5 @@ description: Личное пространство Иры — города, ар
       <a class="ira-world-card" href="{{ '/account/' | relative_url }}"><span>◎</span><strong>Личный кабинет</strong><small>Личные настройки</small></a>
     </nav>
   </section>
-  <p class="ira-home-photo-note" data-ira-photo-status role="status" aria-live="polite">Фотографии сохраняются в памяти этого браузера на данном устройстве. Для семейного доступа понадобится отдельная загрузка в облако.</p>
+  <p class="ira-home-photo-note" data-ira-photo-status role="status" aria-live="polite">Фотографии сохраняются в памяти этого браузера на данном устройстве. Очистка данных браузера может удалить их; для семейного доступа понадобится отдельная загрузка в облако.</p>
 </section>
