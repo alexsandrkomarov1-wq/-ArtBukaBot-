@@ -17,7 +17,7 @@ for route in [
 assert "oauth2/v3/certs" in WORKER
 assert "openidconnect.googleapis.com/v1/userinfo" in WORKER
 assert "crypto.subtle.verify" in WORKER and "claims.aud === env.GOOGLE_OAUTH_CLIENT_ID" in WORKER
-assert "allowedEmails(env).includes(email)" in WORKER
+assert "allowedEmails(env).includes(String(claims.email).toLowerCase())" in WORKER
 assert "env.AI.run" in WORKER and "Cloudflare Workers AI" in WORKER
 assert "drive.file" in DOC
 assert "MAX_UPLOAD_BYTES = 10 * 1024 * 1024" in WORKER
