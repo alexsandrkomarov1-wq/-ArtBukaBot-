@@ -94,3 +94,5 @@ body:has(.ira-home) .ira-world-modal-head {
 .kc-menu-foot,
 .kc-menu-network,
 .kc-menu-section { display:none !important; }
+
+.kc-contract-hidden { display:none !important; }
