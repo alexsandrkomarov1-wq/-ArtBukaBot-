@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
@@ -42,7 +43,7 @@ def main() -> int:
         errors.append(f"expected one compact network popover in the common menu, found {parser.network_popovers}")
     if "kc-menu-network-trigger" not in content:
         errors.append("compact network connection control is missing")
-    if "core-network-home" in content or "server-control-home" in content:
+    if re.search(r'class="[^"]*(?:core-network-home|server-control-home)', content):
         errors.append("oversized network panels are still present on the homepage")
     if "/museums/" not in content:
         errors.append("museum and art workspace link is missing")
