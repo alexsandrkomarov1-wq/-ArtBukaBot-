@@ -1,0 +1,27 @@
+from pathlib import Path
+import re
+root=Path(__file__).resolve().parents[1]
+page=(root/"media.md").read_text(encoding="utf-8")
+css=(root/"assets/css/media-archive-gallery.css").read_text(encoding="utf-8")
+js=(root/"assets/js/media-archive-gallery.js").read_text(encoding="utf-8")
+assert "KOMAROVA_CORE · ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ" in page
+assert 'data-archive-menu-toggle' in page and 'data-archive-drawer' in page
+assert 'data-archive-assistant-slot' in page and 'data-archive-folder-tree-slot' in page
+assert all(f'data-archive-frame="{i}"' in page for i in range(3))
+assert "archive-book-spread" in page and "archive-photo-sharpen" in page
+assert "data-archive-music" in page and 'data-archive-gallery-toggle' in page
+assert "data-pwa-install" in page and "data-pwa-help" in page
+assert "data-archive-open" in page and "archive-footer-links" in page
+assert "backdrop-filter:blur(10px)" in css and "backdrop-filter:blur(16px)" in css
+assert "object-position:center 15%" in css and "feConvolveMatrix" in page
+assert "@media(max-width:900px)" in css and "@media(max-width:620px)" in css and "@media(max-width:390px)" in css
+assert "prefers-reduced-motion:reduce" in css
+assert "media-file-input" in js and "media-folder-input" in js and "media-slideshow" in js
+assert "media-assistant-bar" in js and "media-folder-tree" in js
+assert "URL.createObjectURL" in js and "URL.revokeObjectURL" in js
+for name,content in (("media.md",page),("media-archive-gallery.css",css),("media-archive-gallery.js",js)):
+    assert not any(not line.strip() for line in content.splitlines()), f"Unexpected blank line in {name}"
+ids=re.findall(r'\bid="([^"]+)"',page)
+dupes=sorted({value for value in ids if ids.count(value)>1})
+assert not dupes, f"Duplicate IDs: {dupes}"
+print("Family archive gallery responsive contract passed.")
