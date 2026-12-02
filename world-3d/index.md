@@ -40,6 +40,8 @@ description: Интерактивная облегчённая 3D-карта С�
 @media(max-width:650px){#spb-map{height:68vh;min-height:460px}.spb-top{display:block}.spb-tools{margin-top:8px}.spb-brand{display:inline-block}.spb-info{margin:10px 0}.spb-status{bottom:10px}}
 /* Page atmosphere: background and milk-lavender veil stay behind CITY EXPLORER. */
 body:has(#spb-app) .kc-architecture-backdrop{z-index:-2!important;pointer-events:none!important}
+body:has(#spb-app) .kc-architecture-backdrop__veil{display:none!important}
+body:has(#spb-app)::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(247,244,252,.70),rgba(242,237,250,.78) 52%,rgba(238,231,248,.84))}
 body:has(#spb-app) .kc-architecture-backdrop::before,body:has(#spb-app) .kc-architecture-backdrop::after{pointer-events:none!important}
 body:has(#spb-app) .page-content::before{z-index:-1!important;pointer-events:none!important}
 /* The viewer and its canvas are intentionally clear: no frosted-glass layer here. */
@@ -122,37 +124,6 @@ const places=[
  {name:'Аничков мост',cat:'НЕВСКИЙ ПРОСПЕКТ',desc:'Знаменитый мост через Фонтанку, известный скульптурными группами коней.',pos:[5.1,1.3]},
  {name:'Сенная площадь',cat:'ГОРОДСКАЯ ПАНОРАМА 360°',desc:'Сферическая панорама исторической городской площади. Вращаемый обзор доступен в разделе панорам.',pos:[3.0,6.0]}
 ];
-const WORLD3D_API=window.KOMAROVA_CORE_CONFIG?.world3dApi||null;
-let apiConnected=false;
-try {
- if(!WORLD3D_API) throw new Error("KOMAROVA_CORE world-3d API endpoint is not configured for the target project");
- const controller=new AbortController();
- const timer=setTimeout(()=>controller.abort(),7000);
- let response;
- try {
-  response=await fetch(WORLD3D_API,{method:"GET",headers:{Accept:"application/json"},signal:controller.signal,cache:"no-store"});
- } finally { clearTimeout(timer); }
- if(!response.ok) throw new Error("API HTTP "+response.status);
- const payload=await response.json();
- if(payload.ok!==true||!Array.isArray(payload.places)||payload.places.length===0) throw new Error("Некорректный ответ каталога API");
- places.splice(0,places.length,...payload.places.map(p=>({
-  id:String(p.id),name:String(p.name),cat:String(p.category||"ДОСТОПРИМЕЧАТЕЛЬНОСТЬ"),
-  desc:String(p.description||""),pos:Array.isArray(p.position)?p.position:[0,0]
- })));
- const placeList=document.querySelector(".spb-places");
- if(placeList){
-  placeList.replaceChildren();
-  places.forEach((p,i)=>{
-   const button=document.createElement("button");
-   button.type="button";button.dataset.place=String(i);button.dataset.placeId=p.id;
-   button.setAttribute("aria-pressed",String(i===0));
-   const title=document.createElement("b");title.textContent=p.name;
-   const details=document.createElement("small");details.textContent=p.id+" · "+p.cat;
-   button.append(title,details);placeList.append(button);
-  });
- }
- apiConnected=true;
-}catch(error){console.warn("KOMAROVA_CORE world-3d API unavailable; using local fallback catalog:",error);}
 const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 const saveData=Boolean(navigator.connection&&navigator.connection.saveData);
 const memory=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
