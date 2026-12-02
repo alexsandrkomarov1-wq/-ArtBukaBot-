@@ -250,3 +250,73 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
   body.kc-menu-push>.site-header,
   body.kc-menu-push>.site-footer{transition:none}
 }
+
+
+/* Final homepage interaction fixes: a true left drawer on desktop and a
+   dimmed overlay on touch devices. Keep this block last to override legacy rules. */
+@media (min-width:1000px) {
+  body:has(.ira-home) .kc-menu-backdrop { display:none !important; }
+  body:has(.ira-home) .kc-menu-drawer {
+    position:fixed !important; inset:0 auto 0 0 !important;
+    width:min(360px,32vw) !important; max-width:360px !important;
+    height:100dvh !important; max-height:100dvh !important;
+    box-sizing:border-box; overflow-y:auto;
+    border-radius:0 22px 22px 0 !important;
+    transform:translateX(-105%) !important;
+    opacity:1 !important; visibility:hidden;
+    transition:transform .28s ease,visibility .28s ease !important;
+    z-index:1300 !important;
+  }
+  body:has(.ira-home) .kc-menu-drawer.is-open {
+    transform:translateX(0) !important; visibility:visible;
+  }
+  body.kc-menu-push:has(.ira-home) .page-content,
+  body.kc-menu-push:has(.ira-home) > .site-header,
+  body.kc-menu-push:has(.ira-home) > .site-footer {
+    box-sizing:border-box;
+    width:calc(100% - min(380px,34vw)) !important;
+    max-width:none !important;
+    margin-left:min(380px,34vw) !important;
+    margin-right:0 !important;
+    transition:width .28s ease,margin-left .28s ease;
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-layout {
+    width:100%; grid-template-columns:minmax(0,1fr);
+    gap:18px;
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-message { max-width:100%; }
+  body.kc-menu-push:has(.ira-home) .ira-home-message h1 {
+    max-width:22ch; font-size:clamp(28px,3vw,44px);
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-photos {
+    width:100%; max-width:100%;
+  }
+}
+@media (max-width:999px) {
+  body:has(.ira-home) .kc-menu-drawer {
+    position:fixed; inset:50% auto auto 50%;
+    width:calc(100vw - 24px); max-width:760px;
+    max-height:86dvh; height:auto; border-radius:20px;
+    transform:translate(-50%,-46%) scale(.98);
+    transition:transform .22s ease,opacity .22s ease;
+  }
+  body:has(.ira-home) .kc-menu-drawer.is-open {
+    transform:translate(-50%,-50%) scale(1);
+  }
+  body:has(.ira-home) .kc-menu-backdrop {
+    display:block; position:fixed; inset:0; z-index:1290;
+    background:rgba(39,29,50,.48);
+    backdrop-filter:blur(5px); -webkit-backdrop-filter:blur(5px);
+  }
+  body.kc-menu-push:has(.ira-home) .page-content,
+  body.kc-menu-push:has(.ira-home) > .site-header,
+  body.kc-menu-push:has(.ira-home) > .site-footer {
+    width:100% !important; margin-left:0 !important;
+  }
+}
+@media (prefers-reduced-motion:reduce) {
+  body:has(.ira-home) .kc-menu-drawer,
+  body:has(.ira-home) .page-content,
+  body:has(.ira-home) > .site-header,
+  body:has(.ira-home) > .site-footer { transition:none !important; }
+}
