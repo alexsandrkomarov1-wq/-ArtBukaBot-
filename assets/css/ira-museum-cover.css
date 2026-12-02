@@ -1,0 +1,80 @@
+/* KOMAROVA_CORE · Russian Museum inspired birthday facade */
+body:has(.ira-museum-cover){margin:0;background:#211d25!important;overflow-x:hidden}
+body:has(.ira-museum-cover) .site-header,
+body:has(.ira-museum-cover) .site-footer,
+body:has(.ira-museum-cover) .kc-menu-root,
+body:has(.ira-museum-cover) .kc-robo,
+body:has(.ira-museum-cover) #site-guide,
+body:has(.ira-museum-cover) .kc-atmosphere-toggle{display:none!important}
+body:has(.ira-museum-cover) .page-content{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
+.ira-museum-cover{--gold:#e6d0a0;--ivory:#fff8e9;--ink:#342b2a;position:relative;isolation:isolate;display:flex;flex-direction:column;justify-content:space-between;width:100%;min-height:100svh;min-height:100dvh;overflow:hidden;background:#29232a;color:var(--ivory);font-family:Georgia,"Times New Roman",serif}
+.ira-museum-panorama{position:absolute;z-index:-2;inset:0;overflow:hidden;background:#302936}
+.ira-museum-panorama__image{position:absolute;inset:-2.5%;background-position:center;background-size:cover;background-repeat:no-repeat;opacity:0;transform:scale(1.02);transition:opacity 1.7s ease;will-change:transform,opacity}
+.ira-museum-panorama__image.is-active{opacity:1;animation:ira-panorama-drift 24s ease-in-out both}
+.ira-museum-panorama__shade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(22,19,24,.38),rgba(28,22,27,.12) 36%,rgba(25,20,25,.22) 62%,rgba(19,16,20,.76)),linear-gradient(90deg,rgba(20,17,21,.26),transparent 50%,rgba(20,17,21,.18))}
+@keyframes ira-panorama-drift{from{transform:scale(1.035) translate3d(-.35%,0,0)}to{transform:scale(1.12) translate3d(.55%,-.35%,0)}}
+.ira-museum-header{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:20px;width:min(100% - 56px,1600px);margin:0 auto;padding:25px 0;border-bottom:1px solid rgba(230,208,160,.48)}
+.ira-museum-brand{color:#f5e8c9;text-decoration:none;font:500 clamp(16px,1.6vw,22px)/1.2 Georgia,serif;letter-spacing:.055em;text-shadow:0 2px 12px #211a1c}
+.ira-museum-brand span{color:var(--gold);padding:0 5px}
+.ira-museum-actions{display:flex;align-items:center;gap:10px}
+.ira-museum-button{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:10px 17px;border:1px solid rgba(236,215,174,.72);border-radius:2px;background:rgba(35,29,32,.3);color:#fff7e8;text-decoration:none;font:600 12px/1.2 system-ui,sans-serif;letter-spacing:.02em;cursor:pointer;backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);transition:background .2s ease,border-color .2s ease}
+.ira-museum-button:hover,.ira-museum-button:focus-visible{background:rgba(230,208,160,.2);border-color:#f5e3bd;outline:none}
+.ira-museum-dedication{position:relative;z-index:1;width:min(920px,calc(100% - 40px));margin:auto;text-align:center;padding:clamp(35px,8vh,100px) 0 90px;text-shadow:0 3px 22px rgba(0,0,0,.48)}
+.ira-museum-date{margin:0 0 25px;color:#f0dcae;font:600 12px/1.4 system-ui,sans-serif;letter-spacing:.22em;text-transform:uppercase}
+.ira-museum-date span{padding:0 7px;color:#e6d0a0}
+.ira-museum-dedication h1{margin:0 auto;max-width:19ch;color:#fff8e9;font:500 clamp(36px,5.2vw,76px)/1.13 Georgia,"Times New Roman",serif;letter-spacing:-.025em}
+.ira-museum-subtitle{margin:24px 0 0;color:rgba(255,247,229,.88);font:italic clamp(14px,1.4vw,19px)/1.5 Georgia,serif;letter-spacing:.04em}
+.ira-museum-medallions{position:relative;z-index:2;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:clamp(8px,2vw,28px);width:min(1120px,calc(100% - 42px));margin:0 auto;padding:0 0 max(24px,env(safe-area-inset-bottom));}
+.ira-museum-medallion{display:flex;flex-direction:column;align-items:center;gap:10px;min-width:0;color:#fff5df;text-decoration:none;text-align:center}
+.ira-medallion-arch{position:relative;display:grid;place-items:center;width:clamp(76px,9vw,116px);height:clamp(90px,10vw,132px);border:1px solid rgba(232,211,170,.9);border-bottom:2px solid rgba(232,211,170,.95);border-radius:100px 100px 3px 3px;padding:7px;background:linear-gradient(145deg,rgba(248,236,211,.16),rgba(45,34,37,.24));box-shadow:0 8px 24px rgba(0,0,0,.18),inset 0 0 0 4px rgba(233,215,180,.14);transition:transform .25s ease,background .25s ease}
+.ira-medallion-arch:before{content:"";position:absolute;inset:5px;border:1px solid rgba(232,211,170,.4);border-radius:100px 100px 0 0;pointer-events:none}
+.ira-medallion-symbol{color:#f0d9a7;font:clamp(29px,4vw,47px)/1 Georgia,serif;text-shadow:0 2px 12px rgba(0,0,0,.35)}
+.ira-museum-medallion strong{font:500 clamp(10px,.95vw,13px)/1.35 Georgia,serif;letter-spacing:.015em;text-shadow:0 2px 8px #211a1c}
+.ira-museum-medallion:hover .ira-medallion-arch,.ira-museum-medallion:focus-visible .ira-medallion-arch{transform:translateY(-5px);background:rgba(232,211,170,.25)}
+.ira-panorama-arrow{position:absolute;z-index:2;top:50%;transform:translateY(-50%);width:46px;height:62px;border:1px solid rgba(240,220,180,.55);border-radius:2px;background:rgba(26,22,25,.22);color:#fff2d6;font:44px/1 Georgia,serif;cursor:pointer;backdrop-filter:blur(4px)}
+.ira-panorama-arrow--prev{left:20px}.ira-panorama-arrow--next{right:20px}
+.ira-panorama-counter{position:absolute;right:27px;bottom:23%;color:rgba(255,241,214,.78);font:10px/1 system-ui,sans-serif;letter-spacing:.2em}
+.ira-album-backdrop{position:fixed;z-index:10000;inset:0;background:rgba(18,15,18,.72);backdrop-filter:blur(7px);-webkit-backdrop-filter:blur(7px)}
+.ira-album-modal{position:fixed;z-index:10001;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:min(1000px,calc(100vw - 28px));max-height:min(90dvh,900px);overflow:auto;padding:clamp(17px,3vw,30px);border:1px solid #c9b17e;background:#f7f1e7;color:#302733;box-shadow:0 25px 90px rgba(0,0,0,.4)}
+.ira-album-modal[hidden],.ira-album-backdrop[hidden],.ira-world-modal[hidden],.ira-world-backdrop[hidden]{display:none!important}
+.ira-album-modal__head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;margin-bottom:20px;padding-bottom:15px;border-bottom:1px solid #d8c9ad}
+.ira-album-modal__head h2{margin:0 0 6px;color:#302733;font:500 clamp(26px,4vw,38px)/1.15 Georgia,serif}
+.ira-album-modal__head p:last-child{margin:0;color:#706575;font:13px/1.5 system-ui,sans-serif}
+.ira-album-modal__head .ira-museum-date{margin:0 0 8px;color:#92794b;font-size:9px}
+.ira-album-close{flex:0 0 40px;width:40px;height:40px;border:1px solid #cbb98f;background:#fffaf1;color:#493a42;font:30px/1 Georgia,serif;cursor:pointer}
+.ira-album-gallery{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:17px}
+.ira-album-gallery .ira-photo-slot{position:relative;min-width:0;margin:0}
+.ira-album-gallery .ira-photo-frame{position:relative;aspect-ratio:4/3;overflow:hidden;border:1px solid #cdbb98;padding:6px;background:#fffdf8;cursor:pointer}
+.ira-album-gallery .ira-photo-frame img,.ira-album-gallery .ira-photo-frame video{position:absolute;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);object-fit:cover}
+.ira-album-gallery .ira-photo-frame input{position:absolute;z-index:4;inset:6px;width:calc(100% - 12px);height:calc(100% - 12px);opacity:0;cursor:pointer}
+.ira-album-gallery .ira-photo-plus,.ira-album-gallery .ira-photo-prompt{display:none!important}
+.ira-album-gallery .ira-slideshow-controls{display:flex;justify-content:center;align-items:center;gap:12px;margin:6px}
+.ira-album-gallery .ira-slideshow-controls button{width:28px;height:26px;border:1px solid #cdbb98;background:#fffaf1;color:#493a42;font:22px/1 Georgia,serif;cursor:pointer}
+.ira-album-gallery .ira-slideshow-controls span{min-width:3em;color:#746978;font:10px system-ui,sans-serif;text-align:center}
+.ira-album-gallery figcaption{text-align:center;color:#584d58;font:12px/1.4 Georgia,serif}
+.ira-album-gallery .ira-photo-media-controls{display:flex;gap:6px;justify-content:center;margin-top:5px}
+.ira-album-gallery .ira-photo-media-controls[hidden]{display:none}
+.ira-album-gallery .ira-photo-media-controls button{border:1px solid #cdbb98;background:#fffaf1;color:#493a42;padding:5px 10px}
+.ira-album-note{margin:14px 0 0;color:#766c78;font:11px/1.5 system-ui,sans-serif}
+.ira-visually-hidden{position:absolute!important;width:1px!important;height:1px!important;padding:0!important;margin:-1px!important;overflow:hidden!important;clip:rect(0,0,0,0)!important;white-space:nowrap!important;border:0!important}
+.kc-contract-hidden{display:none!important}
+@media(max-width:760px){
+ .ira-museum-header{width:calc(100% - 28px);align-items:flex-start;flex-direction:column;gap:13px;padding:16px 0}
+ .ira-museum-actions{width:100%;display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:6px}
+ .ira-museum-button{min-height:39px;padding:8px 6px;font-size:10px}
+ .ira-museum-brand{font-size:16px}
+ .ira-museum-dedication{padding:25px 0 52px}
+ .ira-museum-dedication h1{font-size:clamp(34px,8.4vw,52px)}
+ .ira-museum-date{font-size:10px;letter-spacing:.16em;margin-bottom:18px}
+ .ira-museum-subtitle{margin-top:17px;font-size:14px}
+ .ira-museum-medallions{grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 10px;width:calc(100% - 24px);padding-bottom:max(16px,env(safe-area-inset-bottom))}
+ .ira-medallion-arch{width:75px;height:88px}
+ .ira-museum-medallion strong{font-size:10px}
+ .ira-panorama-arrow{width:34px;height:48px;font-size:34px}
+ .ira-panorama-arrow--prev{left:6px}.ira-panorama-arrow--next{right:6px}
+ .ira-panorama-counter{right:14px;bottom:33%;font-size:9px}
+ .ira-album-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ .ira-album-modal{max-height:calc(100dvh - 20px)}
+}
+@media(max-width:380px){.ira-museum-medallions{gap:11px 6px}.ira-medallion-arch{width:66px;height:79px}.ira-museum-medallion strong{font-size:9px}}
+@media(prefers-reduced-motion:reduce){.ira-museum-panorama__image.is-active{animation:none!important;transform:none!important}.ira-medallion-arch,.ira-museum-button{transition:none!important}}
