@@ -102,7 +102,8 @@ body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #s
  <div class="spb-tools">
   <div id="spb-view-switch" aria-label="Режим просмотра">
    <button id="spb-view-map" type="button" aria-pressed="true">3D-карта</button>
-   <button id="spb-view-panorama" type="button" aria-pressed="false" disabled>360° · локальные файлы</button>
+   <button id="spb-view-2-5d" type="button" aria-pressed="false">2.5D-обзор</button>
+   <button id="spb-view-panorama" type="button" aria-pressed="false">360°-тур</button>
   </div>
   <button id="spb-home" type="button">Общий вид</button>
   <button id="spb-rotate" type="button" aria-pressed="true">Вращение: вкл.</button>
@@ -131,7 +132,7 @@ body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #s
 
 <p class="spb-note">Управление: перетаскивание мышью или пальцем — поворот; колесо или жест масштабирования — приближение. Кнопка «Общий вид» возвращает карту к центру. Вращение можно остановить. Для слабых видеокарт предусмотрен облегчённый режим.</p>
 </section>
-
+<script src="{{ '/assets/js/city-explorer-experience.js' | relative_url }}" defer></script>
 <script type="module">
 const canvas=document.getElementById('spb-canvas'),status=document.getElementById('spb-status');
 const places=[
