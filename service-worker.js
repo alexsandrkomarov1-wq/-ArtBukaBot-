@@ -56,7 +56,13 @@ const CORE_ASSETS = [
   scoped("/assets/css/tasks-workspace.css")
 ];
 const ICONS = [
+  scoped("/assets/icons/ira-komarova-180.png"),
+  scoped("/assets/icons/ira-komarova-192.png"),
+  scoped("/assets/icons/ira-komarova-512.png"),
   scoped("/assets/icons/ira-komarova.svg"),
+  scoped("/assets/icons/komarova-core-media-180.png"),
+  scoped("/assets/icons/komarova-core-media-192.png"),
+  scoped("/assets/icons/komarova-core-media-512.png"),
   scoped("/assets/icons/komarova-core-media.svg")
 ];
 
