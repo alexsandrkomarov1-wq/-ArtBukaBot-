@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import os
 import tempfile
 from pathlib import Path
@@ -74,6 +75,34 @@ class PrivateMediaStorage:
         destination.parent.mkdir(parents=True, exist_ok=True)
         # Atomic create-if-absent; never overwrite an object with the same content key.
         os.link(Path(source), destination)
+
+    def put_file_verified(
+        self,
+        object_key: str,
+        source: str | Path,
+        content_type: str,
+        expected_sha256: str,
+        expected_size: int,
+    ) -> None:
+        """Write an object, read it back, and verify its exact size and SHA-256."""
+        self.put_file(object_key, source, content_type)
+        try:
+            chunks, reported_size, _ = self.open_stream(object_key)
+            digest = hashlib.sha256()
+            actual_size = 0
+            for chunk in chunks:
+                actual_size += len(chunk)
+                digest.update(chunk)
+            if reported_size != expected_size or actual_size != expected_size:
+                raise RuntimeError("Storage read-back size verification failed")
+            if digest.hexdigest() != expected_sha256:
+                raise RuntimeError("Storage read-back SHA-256 verification failed")
+        except Exception:
+            try:
+                self.delete(object_key)
+            except Exception:
+                pass
+            raise
 
     def open_stream(self, object_key: str) -> tuple[Iterator[bytes], int, str | None]:
         if self.client is not None:
