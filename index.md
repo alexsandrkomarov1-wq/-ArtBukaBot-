@@ -60,6 +60,7 @@ description: Личное пространство Иры — города, ар
       <a class="ira-world-card" href="{{ '/ai-control/' | relative_url }}"><span>✳</span><strong>Творческий помощник</strong><small>Помощь в идеях и творчестве</small></a>
       <a class="ira-world-card" href="{{ '/journalism/' | relative_url }}"><span>✎</span><strong>Журналистика и истории</strong><small>Идеи, интервью, репортажи и редактор</small></a>
       <a class="ira-world-card" href="{{ '/account/' | relative_url }}"><span>◎</span><strong>Личный кабинет</strong><small>Личные настройки</small></a>
+      <a class="ira-world-card" href="{{ '/artbuk/' | relative_url }}"><span>✿</span><strong>Мастерская АртБука</strong><small>Творчество, идеи и проекты Артёма</small></a>
     </nav>
   </section>
   <p class="ira-home-photo-note" data-ira-photo-status role="status" aria-live="polite">Фотографии сохраняются в памяти этого браузера на данном устройстве. Очистка данных браузера может удалить их; для семейного доступа понадобится отдельная загрузка в облако.</p>
