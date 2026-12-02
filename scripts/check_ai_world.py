@@ -29,7 +29,7 @@ assert "/install/" in LAYOUT, "PWA installation guide link is missing"
 
 required_pages = [
     "generations.md", "events.md", "family-board.md",
-    "media.md", "account.md", "status.md", "world-3d/index.md", "world-3d/panoramas/index.md", "observatory.md", "books.md", "movement.md", "journalism.md", "music.md", "museums.md", "walk.md",
+    "media.md", "account.md", "status.md", "world-3d/index.md", "world-3d/panoramas.md", "observatory.md", "books.md", "movement.md", "journalism.md", "music.md", "museums.md", "walk.md",
 ]
 for page in required_pages:
     assert (ROOT / page).is_file(), f"Missing project page: {page}"
