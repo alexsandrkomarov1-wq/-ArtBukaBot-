@@ -4,6 +4,17 @@
 (() => {
   "use strict";
   const KEY = "kc.userArtwork.v1";
+  const decodeWithImage = file => new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("File read failed"));
+    reader.onload = () => {
+      const image = new Image();
+      image.onerror = () => reject(new Error("Image decode failed"));
+      image.onload = () => resolve(image);
+      image.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
   const init = () => {
     if (document.querySelector("[data-kc-autonomous-tools]")) return;
     const base = (document.documentElement.dataset.baseurl || "").replace(/\/+$/, "");
@@ -23,6 +34,7 @@
     const status = tools.querySelector("[data-kc-autonomous-status]");
     const say = message => { status.textContent = message; status.hidden = false; };
     const apply = dataUrl => {
+      window.__KC_USER_ARTWORK_ACTIVE__ = true;
       if (!frames.length) return false;
       frames.forEach(frame => {
         frame.style.backgroundImage = 'url("' + dataUrl + '")';
@@ -46,7 +58,7 @@
         return;
       }
       try {
-        const bitmap = await createImageBitmap(file);
+        const bitmap = window.createImageBitmap ? await createImageBitmap(file) : await decodeWithImage(file);
         const scale = Math.min(1, 2000 / Math.max(bitmap.width, bitmap.height));
         const canvas = document.createElement("canvas");
         canvas.width = Math.max(1, Math.round(bitmap.width * scale));
