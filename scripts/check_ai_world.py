@@ -64,7 +64,7 @@ assert "data-walk-play" in WALK and "data-walk-gps-start" in WALK and "openstree
 assert "watchPosition" in (ROOT / "assets/js/walking-guide.js").read_text(encoding="utf-8")
 
 assert "kc-observatory-canvas" in OBSERVATORY and "data-observe-mode" in OBSERVATORY
-assert "data-observe-3d" in OBSERVATORY and "new THREE.WebGLRenderer" in OBSERVATORY
+assert 'id="kc-observe-3d"' in OBSERVATORY and "new THREE.WebGLRenderer" in OBSERVATORY
 assert "new THREE.WebGLRenderer" in TRAVEL and "deviceMemory" in TRAVEL
 assert 'data-guide-toggle' in LAYOUT and 'data-guide-panel' in LAYOUT
 assert "data-world-open-guide" in NAV
