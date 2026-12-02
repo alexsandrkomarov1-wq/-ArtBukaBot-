@@ -6,33 +6,49 @@ description: Интерактивная облегчённая 3D-карта С�
 ---
 <style>
 #spb-app{color:var(--text-color);--spb-gold:#d7b878}
-#spb-map{position:relative;height:min(72vh,720px);min-height:440px;overflow:hidden;border-radius:22px;background:#a8c4ce;isolation:isolate;border:1px solid #718c98}
+#spb-map{position:relative;height:min(72vh,720px);min-height:440px;overflow:hidden;border-radius:22px;background:#dfeaf0;isolation:isolate;border:1px solid rgba(150,130,170,.28);box-shadow:0 18px 44px rgba(75,62,94,.12)}
+#spb-canvas{position:absolute;inset:0;z-index:0;display:block;width:100%;height:100%;outline:0;touch-action:none;opacity:.18}
+#spb-photo-stage{position:absolute;inset:0;z-index:1;overflow:hidden;pointer-events:none;background:transparent}
+#spb-photo-stage img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 48%;opacity:1;transform:translate3d(var(--spb-photo-x,0px),var(--spb-photo-y,0px),0) scale(1.08);transition:transform .24s ease,opacity .35s ease;will-change:transform}
+#spb-photo-stage img.is-loading{opacity:.2}
+#spb-photo-stage::after{content:none}
 #spb-canvas{display:block;width:100%;height:100%;outline:0;touch-action:none}
 .spb-top{position:absolute;z-index:3;top:14px;left:14px;right:14px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px;pointer-events:none}
-.spb-brand,.spb-tools,.spb-info{background:#101f2ddd;color:#f6f1e7;border:1px solid #e5d5b455;backdrop-filter:blur(9px);border-radius:14px;padding:11px 13px}
+.spb-brand,.spb-tools{background:transparent;color:#30263b;border:0;backdrop-filter:none;-webkit-backdrop-filter:none;border-radius:0;padding:0;text-shadow:0 1px 8px rgba(255,255,255,.8)}
 .spb-brand b{display:block;color:var(--spb-gold);font-size:.7rem;letter-spacing:.13em}.spb-brand strong{display:block;font-size:1.08rem;margin-top:4px}
 .spb-tools{display:flex;flex-wrap:wrap;gap:6px;pointer-events:auto}
-#spb-app button{border:1px solid #d7bd82aa;background:#263d50;color:#fff;border-radius:999px;padding:8px 11px;font:inherit;font-size:.78rem;cursor:pointer}
-#spb-app button:hover,#spb-app button[aria-pressed=true]{background:#806a43}
-.spb-info{position:absolute;z-index:3;left:14px;bottom:14px;max-width:min(440px,calc(100% - 28px));pointer-events:none}
-.spb-info small{color:#dfc58e;letter-spacing:.1em}.spb-info h2{font-size:1.12rem;margin:5px 0}.spb-info p{font-size:.83rem;margin:0;line-height:1.45}
-.spb-status{position:absolute;z-index:3;right:14px;bottom:14px;background:#101f2ddd;color:#fff;border-radius:12px;padding:9px 11px;font-size:.75rem}
+#spb-app button{border:1px solid rgba(112,88,143,.28);background:rgba(251,249,254,.96);color:#30263b;border-radius:999px;padding:8px 11px;font:inherit;font-size:.78rem;cursor:pointer;box-shadow:0 4px 14px rgba(65,48,78,.08)}
+#spb-app button:hover,#spb-app button[aria-pressed=true]{background:#e9def3;color:#30263b}
+.spb-info{position:relative;z-index:1;max-width:900px;margin:14px auto 8px;padding:14px 18px;border:1px solid rgba(150,130,170,.2);border-radius:16px;background:rgba(252,250,255,.86);color:#30263b;pointer-events:none}
+.spb-info small{color:#8066a0;letter-spacing:.1em}.spb-info h2{font-size:1.12rem;margin:5px 0;color:#30263b}.spb-info p{font-size:.9rem;margin:0;line-height:1.55;color:#4c4357}
+.spb-status{position:absolute;z-index:3;right:14px;bottom:14px;background:rgba(252,250,255,.88);color:#51445f;border:1px solid rgba(150,130,170,.22);border-radius:12px;padding:9px 11px;font-size:.75rem;pointer-events:none}
 .spb-places{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:16px 0}
 .spb-places button{text-align:left!important;border:1px solid var(--border-color,#aaa)!important;border-radius:13px!important;padding:12px!important;background:var(--card-bg,rgba(120,130,140,.08))!important;color:inherit!important}
 .spb-places button[aria-pressed=true]{outline:2px solid #b99b62;background:rgba(185,155,98,.13)!important}
 .spb-places b{display:block}.spb-places small{display:block;opacity:.72;margin-top:4px}
 .spb-note{font-size:.86rem;opacity:.8}
 #spb-view-switch{display:flex;gap:6px;flex-wrap:wrap;pointer-events:auto}
-#spb-panorama-view{position:absolute;inset:0;z-index:2;background:#101f2d;color:#f6f1e7;display:none}
-#spb-panorama-view iframe{display:block;width:100%;height:100%;border:0;background:#101f2d}
-#spb-panorama-message{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:24px;background:radial-gradient(ellipse at center,#29475a,#101f2d 72%)}
+#spb-panorama-view{position:absolute;inset:0;z-index:2;background:#f8f4fb;color:#30263b;display:none}
+#spb-panorama-view iframe{display:block;width:100%;height:100%;border:0;background:#f8f4fb}
+#spb-panorama-message{position:absolute;inset:0;display:grid;place-content:center;justify-items:center;text-align:center;gap:12px;padding:24px;background:#f8f4fb;color:#30263b}
 #spb-panorama-message p{max-width:560px;line-height:1.55;margin:0}
-#spb-panorama-message a{display:inline-block;padding:10px 16px;border-radius:999px;background:#806a43;color:#fff;text-decoration:none}
+#spb-panorama-message a{display:inline-block;padding:10px 16px;border-radius:999px;background:#8066a0;color:#fff;text-decoration:none}
 #spb-map.spb-panorama-active #spb-canvas,#spb-map.spb-panorama-active .spb-info,#spb-map.spb-panorama-active #spb-status{display:none}
 #spb-map.spb-panorama-active #spb-panorama-view{display:block}
 #spb-map.spb-panorama-active .spb-top{z-index:5}
 #spb-map.spb-panorama-active .spb-brand{display:none}
-@media(max-width:650px){#spb-map{height:68vh;min-height:460px}.spb-top{display:block}.spb-tools{margin-top:8px}.spb-brand{display:inline-block}.spb-info{bottom:52px}.spb-status{bottom:10px}}
+@media(max-width:650px){#spb-map{height:68vh;min-height:460px}.spb-top{display:block}.spb-tools{margin-top:8px}.spb-brand{display:inline-block}.spb-info{margin:10px 0}.spb-status{bottom:10px}}
+/* Page atmosphere: background and milk-lavender veil stay behind CITY EXPLORER. */
+body:has(#spb-app) .kc-architecture-backdrop{z-index:-2!important;pointer-events:none!important}
+body:has(#spb-app) .kc-architecture-backdrop::before,body:has(#spb-app) .kc-architecture-backdrop::after{pointer-events:none!important}
+body:has(#spb-app) .page-content::before{z-index:-1!important;pointer-events:none!important}
+/* The viewer and its canvas are intentionally clear: no frosted-glass layer here. */
+body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #spb-photo-stage{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+#spb-wiki-summary{margin:8px 0 22px;padding:16px 18px;border:1px solid rgba(150,130,170,.2);border-radius:16px;background:rgba(252,250,255,.86);color:#4c4357;line-height:1.6}
+#spb-wiki-summary h2{margin:0 0 6px;color:#30263b;font-size:1.1rem}
+#spb-wiki-summary p{margin:0}
+#spb-photo-credit{display:block;margin-top:8px;font-size:.76rem;color:#756783}
+#spb-photo-credit a{color:#765b9a}
 
 #spb-media{margin:18px 0 24px;padding:18px;border:1px solid var(--border-color,#9aa);border-radius:18px;background:var(--card-bg,rgba(120,130,140,.07))}
 #spb-media h2{margin:0 0 6px}#spb-media-intro{margin:0 0 12px;opacity:.78;font-size:.9rem}
@@ -45,9 +61,10 @@ description: Интерактивная облегчённая 3D-карта С�
 <p class="eyebrow">KOMAROVA_CORE · ЖИВАЯ 3D-КАРТА</p>
 <h1>Санкт-Петербург · город на Неве</h1>
 <p><a href="{{ '/world-3d/panoramas/' | relative_url }}" style="display:inline-block;padding:10px 16px;border-radius:12px;background:#1769aa;color:#fff;font-weight:700;text-decoration:none">Открыть реальные панорамы города и музеев ↗</a></p>
-<p>Поворачивайте карту, приближайте улицы и выбирайте места. Каталог загружается с API KOMAROVA_CORE только после явной настройки адреса для целевого проекта. Пока адрес не настроен, используется встроенный локальный список из десяти мест. Это авторская 3D-схема, а не точная навигационная карта. Публичные места не означают, что семья их посещала.</p>
+<p>Выбирайте достопримечательность, рассматривайте фотографию с мягким 2.5D-движением и читайте краткую справку прямо здесь. Интерактивная схема работает локально, без отдельного сервера.</p>
 <div id="spb-map">
 <canvas id="spb-canvas" aria-label="Трёхмерная схема центра Санкт-Петербурга"></canvas>
+<div id="spb-photo-stage" aria-hidden="true"><img id="spb-place-photo" alt="" decoding="async" fetchpriority="high"></div>
 <div id="spb-panorama-view" aria-label="Просмотр панорамы 360 градусов">
  <div id="spb-panorama-message">
   <strong id="spb-panorama-heading">Панорама 360°</strong>
@@ -67,9 +84,10 @@ description: Интерактивная облегчённая 3D-карта С�
   <button id="spb-quality" type="button">Графика: сбалансированная</button>
  </div>
 </div>
-<div class="spb-info" aria-live="polite"><small id="spb-category">ГОРОДСКАЯ ДОСТОПРИМЕЧАТЕЛЬНОСТЬ</small><h2 id="spb-name">Дворцовая площадь</h2><p id="spb-description">Сердце парадного Петербурга. Отсюда открывается вид на Зимний дворец и Александровскую колонну.</p></div>
-<div class="spb-status" id="spb-status" role="status">Загрузка 3D-карты…</div>
+<div class="spb-status" id="spb-status" role="status">Интерактивная карта готова · выберите место</div>
 </div>
+<div class="spb-info" aria-live="polite"><small id="spb-category">ГОРОДСКАЯ ДОСТОПРИМЕЧАТЕЛЬНОСТЬ</small><h2 id="spb-name">Дворцовая площадь</h2><p id="spb-description">Сердце парадного Петербурга. Отсюда открывается вид на Зимний дворец и Александровскую колонну.</p><small id="spb-photo-credit">Фотографии: Wikimedia Commons</small></div>
+<section id="spb-wiki-summary" aria-live="polite" aria-labelledby="spb-wiki-title"><h2 id="spb-wiki-title">О месте</h2><p id="spb-wiki-text">Краткая справка загружается из русской Википедии.</p></section>
 <h2>Выберите место на карте</h2>
 <div class="spb-places" aria-label="Достопримечательности Санкт-Петербурга">
  <button type="button" data-place="0" aria-pressed="true"><b>🏛 Дворцовая площадь</b><small>Зимний дворец · Александровская колонна</small></button>
@@ -140,7 +158,39 @@ const saveData=Boolean(navigator.connection&&navigator.connection.saveData);
 const memory=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
 const lowPower=saveData||memory<=2||cores<=4||Math.min(innerWidth,innerHeight)<430;
 let THREE,renderer,scene,camera,city,markers=[],pickTargets=[],selected=0,rot=-.32,autoRotate=!reduceMotion&&!lowPower,drag=false,pointerMoved=false,lastX=0,lastY=0,zoom=1,quality=lowPower?2:1,raycaster,pointer,rafId=0,frameAverage=16,frameSamples=0;
-const setStatus=t=>status.textContent=t;
+const setStatus=t=>{if(status)status.textContent=t;};
+const placeMedia=[
+ {file:'Palace_Square_Saint_Petersburg.jpg',credit:'Palace Square Saint Petersburg.jpg',wiki:'Дворцовая_площадь'},
+ {file:'Exterior_of_Hermitage_Museum.jpg',credit:'Exterior of Hermitage Museum.jpg',wiki:'Государственный_Эрмитаж'},
+ {file:"Saint_Isaacs_cathedral_Southern_facade.jpg",credit:"Saint Isaacs cathedral Southern facade.jpg",wiki:'Исаакиевский_собор'},
+ {file:'Church_of_the_Saviour_on_the_Blood,_Saint_Petersburg,_Russia.jpg',credit:'Church of the Saviour on the Blood, Saint Petersburg, Russia.jpg',wiki:'Храм_Спаса_на_Крови'},
+ {file:'Peter_and_Paul_Fortress,_Saint_Petersburg,_Russia.jpg',credit:'Peter and Paul Fortress, Saint Petersburg, Russia.jpg',wiki:'Петропавловская_крепость_(Санкт-Петербург)'},
+ {file:'Rostral_columns_in_Saint_Petersburg.jpg',credit:'Rostral columns in Saint Petersburg.jpg',wiki:'Стрелка_Васильевского_острова'},
+ {file:'Admiralty_building.jpg',credit:'Admiralty building.jpg',wiki:'Адмиралтейство_(Санкт-Петербург)'},
+ {file:'Summer_Garden._Saint_Petersburg.jpg',credit:'Summer Garden. Saint Petersburg.jpg',wiki:'Летний_сад_(Санкт-Петербург)'},
+ {file:'Mariinsky_Theatre-1.jpg',credit:'Mariinsky Theatre-1.jpg',wiki:'Мариинский_театр'},
+ {file:'Anichkov_Bridge_SPB.jpg',credit:'Anichkov Bridge SPB.jpg',wiki:'Аничков_мост'},
+ {file:'Санкт-Петербург,_Сенная_площадь_сверху.jpg',credit:'Санкт-Петербург, Сенная площадь сверху.jpg',wiki:'Сенная_площадь_(Санкт-Петербург)'}
+];
+const photo=document.getElementById('spb-place-photo'),wikiText=document.getElementById('spb-wiki-text'),photoCredit=document.getElementById('spb-photo-credit');
+let summaryRequest=0;
+function loadPlaceMedia(index){
+ const item=placeMedia[index];if(!item||!photo)return;
+ photo.classList.add('is-loading');photo.alt=places[index].name;
+ photo.onload=()=>photo.classList.remove('is-loading');photo.onerror=()=>{photo.classList.remove('is-loading');photo.removeAttribute('src');photo.alt=places[index].name+' · фотография временно недоступна';};
+ photo.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(item.file)+'?width=1200';
+ if(photoCredit){photoCredit.replaceChildren(document.createTextNode('Фото: '));const a=document.createElement('a');a.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(item.credit).replace(/%20/g,'_');a.target='_blank';a.rel='noopener noreferrer';a.textContent='Wikimedia Commons';photoCredit.append(a);}
+ const request=++summaryRequest;wikiText.textContent=places[index].desc;
+ const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
+ fetch('https://ru.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(item.wiki),{headers:{Accept:'application/json'},signal:controller.signal,mode:'cors'})
+  .then(response=>{if(!response.ok)throw new Error('Wikipedia summary unavailable');return response.json();})
+  .then(data=>{if(request===summaryRequest&&data.extract)wikiText.textContent=data.extract;})
+  .catch(()=>{if(request===summaryRequest)wikiText.textContent=places[index].desc+' Краткая справка сейчас недоступна, но просмотр места продолжает работать.';})
+  .finally(()=>clearTimeout(timeout));
+}
+const photoStage=document.getElementById('spb-photo-stage');
+photoStage?.parentElement?.addEventListener('pointermove',event=>{const rect=photoStage.getBoundingClientRect();if(!rect.width||!rect.height)return;const x=(event.clientX-rect.left)/rect.width-.5,y=(event.clientY-rect.top)/rect.height-.5;photoStage.style.setProperty('--spb-photo-x',(x*-14).toFixed(1)+'px');photoStage.style.setProperty('--spb-photo-y',(y*-10).toFixed(1)+'px');},{passive:true});
+photoStage?.parentElement?.addEventListener('pointerleave',()=>{photoStage.style.setProperty('--spb-photo-x','0px');photoStage.style.setProperty('--spb-photo-y','0px');},{passive:true});
 function material(color,extra={}){return new THREE.MeshLambertMaterial({color,...extra})}
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
 function cylinder(parent,x,y,z,r1,r2,h,m,segments=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),m);o.position.set(x,y,z);parent.add(o);return o}
@@ -231,7 +281,7 @@ function setViewMode(mode){
 }
 document.getElementById('spb-view-map').addEventListener('click',()=>setViewMode('map'));
 document.getElementById('spb-view-panorama').addEventListener('click',()=>setViewMode('panorama'));
-function selectPlace(i){selected=(i+places.length)%places.length;const p=places[selected];document.getElementById('spb-name').textContent=p.name;document.getElementById('spb-category').textContent=p.cat;document.getElementById('spb-description').textContent=p.desc;document.querySelectorAll('[data-place]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===selected)));if(markers[selected]){const [x,z]=p.pos;target.set(x,0,z)}if(document.getElementById('spb-map').classList.contains('spb-panorama-active'))setViewMode('panorama')}
+function selectPlace(i){selected=(i+places.length)%places.length;const p=places[selected];document.getElementById('spb-name').textContent=p.name;document.getElementById('spb-category').textContent=p.cat;document.getElementById('spb-description').textContent=p.desc;document.querySelectorAll('[data-place]').forEach((b,n)=>b.setAttribute('aria-pressed',String(n===selected)));loadPlaceMedia(selected);if(markers[selected]){const [x,z]=p.pos;target.set(x,0,z)}if(document.getElementById('spb-map').classList.contains('spb-panorama-active'))setViewMode('panorama')}
 let target=null;
 document.querySelectorAll('[data-place]').forEach(b=>b.addEventListener('click',()=>selectPlace(Number(b.dataset.place))));
 document.getElementById('spb-home').addEventListener('click',()=>{zoom=1;target.set(0,0,0);camera.position.set(20,22,27);camera.lookAt(0,0,0)});
@@ -255,7 +305,7 @@ try{
  canvas.addEventListener('click',e=>{if(pointerMoved){pointerMoved=false;return;}const r=canvas.getBoundingClientRect();if(!r.width||!r.height)return;pointer.set(((e.clientX-r.left)/r.width)*2-1,-((e.clientY-r.top)/r.height)*2+1);city.updateMatrixWorld(true);raycaster.setFromCamera(pointer,camera);const hit=raycaster.intersectObjects(pickTargets,false)[0];if(hit)selectPlace(hit.object.userData.placeIndex);});
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.8,zoom+e.deltaY*.001));},{passive:false});
  canvas.addEventListener('dblclick',()=>{zoom=1;target.set(0,0,0)});
- selectPlace(0);setStatus(apiConnected?'СЕРВЕР ПОДКЛЮЧЁН · API · WebGL':(WORLD3D_API?'API НЕДОСТУПЕН · ЛОКАЛЬНЫЙ КАТАЛОГ · WebGL':'API НЕ НАСТРОЕН · ЛОКАЛЬНЫЙ КАТАЛОГ · WebGL'));
+ selectPlace(0);setStatus('Карта готова · выберите место');
 }catch(err){
  console.warn('3D city map fallback:',err);
  const fallback=document.createElement('canvas');fallback.id='spb-canvas-fallback';fallback.setAttribute('aria-label','Облегчённая интерактивная изометрическая карта Санкт-Петербурга');fallback.style.cssText='display:block;width:100%;height:100%;touch-action:none;outline:0';
@@ -285,7 +335,7 @@ try{
  fallback.addEventListener('pointercancel',()=>down=false);
  fallback.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(1.7,zoom+e.deltaY*.001));draw();},{passive:false});
  window.addEventListener('resize',resize,{passive:true});resize();
- selectPlace(0);setStatus('Облегчённая 3D-карта · работает без внешней графической библиотеки');
+ selectPlace(0);setStatus('Лёгкая карта готова · фотографии и справки доступны');
  }
 }
 </script>
