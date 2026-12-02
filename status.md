@@ -8,6 +8,8 @@ description: Проверяемое состояние модулей KOMAROVA_C
 <p class="eyebrow">КОНТРОЛЬ РАЗРАБОТКИ</p>
 <h1>Состояние <span>проекта.</span></h1>
 <p class="lead">Снимок состояния ветки <code>core-backend-foundation</code>. Цвет показывает подтверждённый статус реализации, а ссылки ведут к коду и проверкам.</p>
+<p class="status-links"><a href="{{ '/changes/' | relative_url }}">Журнал изменений сайта ↗</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/SITE_CHANGELOG.md">Полный технический журнал</a> · <a href="{{ '/ai-control/' | relative_url }}">Центр управления ИИ ↗</a></p>
+
 </div>
 <div class="status-legend">
   <span class="status-pill status-green">ЗЕЛЁНЫЙ · реализовано и проверено</span>
@@ -16,10 +18,10 @@ description: Проверяемое состояние модулей KOMAROVA_C
 </div>
 <section class="status-list" aria-label="Статус модулей">
 <article class="status-card">
-  <div class="status-card-heading"><span class="status-pill status-red">КРАСНЫЙ</span><span class="status-index">01</span></div>
+  <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ</span><span class="status-index">01</span></div>
   <h2>Единое файловое хранилище</h2>
-  <p>Фото, видео, документы и аудио. Отдельного хранилища оригиналов, загрузки и выдачи файлов пока нет.</p>
-  <p class="status-evidence">Подтверждение: в текущем дереве backend нет модуля object/file storage.</p>
+  <p>В development backend есть приватный storage-слой, приём фото и видео, карантин, SHA-256, отдельные MATERIAL-ID и потоковая выдача проверенных файлов. Поддерживаются локальный приватный provider и S3-совместимый интерфейс.</p>
+  <p class="status-evidence">Частный backend и постоянное хранилище ещё не развёрнуты. Публичная витрина не получает доступ к семейным файлам.</p>
 </article>
 <article class="status-card">
   <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ</span><span class="status-index">02</span></div>
@@ -101,21 +103,65 @@ description: Проверяемое состояние модулей KOMAROVA_C
 <article class="status-card">
   <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ</span><span class="status-index">09</span></div>
   <h2>Закрытый приём фото и видео</h2>
-  <p>В development backend добавлен аутентифицированный API приёма фотографий и видео в локальную закрытую карантинную область. Реестр сохраняет ARCHIVE-ID, MIME по сигнатуре, размер, SHA-256 и связь с существующим PERSON-ID. Дубликаты по точному SHA-256 не создают вторую запись.</p>
-  <p>Материалы остаются в карантине. Антивирусная проверка, безопасная обработка/превью, скачивание, облачное хранилище, закрытый браузерный кабинет и production-развёртывание не реализованы. API не подключён к публичному GitHub Pages.</p>
-  <p class="status-evidence">Проверено: commit 71621ae672e48da0f483209c8cec3ede2d3f5ed4; backend tests run 45256506119 (50 passed), Pages build run 45256506241 и deployment run 45256505002: success; публичные /status/, /media/ и главная отвечают HTTP 200. Сам backend не развёрнут как частный сервис.</p>
+  <p>В development backend реализованы защищённые маршруты приёма файлов в карантин, проверка ClamAV, выдача только проверенных материалов, потоковое получение содержимого и создание отдельной производной копии. Реестр сохраняет ARCHIVE-ID, MATERIAL-ID, MIME по сигнатуре, размер, SHA-256 и связь с PERSON-ID. Дубликаты по точному SHA-256 не создают вторую запись.</p>
+  <p>Маршруты и код worker существуют, но их работа зависит от установленного ClamAV, Real-ESRGAN NCNN Vulkan, файлов модели и частного storage. Частный backend не развёрнут и не подключён к публичному GitHub Pages. Поэтому живой AI MEDIA сейчас выполняет локальный предпросмотр и SHA-256, но не серверное сканирование или улучшение.</p>
+  <p class="status-evidence">Подтверждение реализации: backend/app/cloud_archive_api.py, backend/app/ai_media_worker.py и тесты backend. Production-запуск и обработка реального семейного файла не подтверждены.</p>
 </article>
 
 
 <article class="status-card">
   <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ</span><span class="status-index">10</span></div>
   <h2>Ориентация и адаптация медиа</h2>
-  <p>Добавлены development-утилиты: EXIF-aware WebP derivative через Pillow и видео-нормализация через FFmpeg/FFprobe с автоматическим применением метаданных поворота. Оригиналы не изменяются; обработка требует подтверждённого чистого результата антивирусной проверки.</p>
-  <p>Проверено на commit 0ae629fa6fa7cd04db25886f9c55a24cdfe13cc0: backend tests run 45261437713 (62 passed), Pages build 45261437541 и deployment 45261437190: success. Live /media/ и /status/ отвечают HTTP 200. Утилиты пока не подключены к загрузке и фоновой очереди. Нет антивирусного сканера, реестра производных файлов и защищённой выдачи превью. Реальные фото/ролики на устройстве ещё не проверялись.</p>
+  <p>EXIF-aware подготовка изображений и видео-конвейер FFmpeg/FFprobe используются в development worker. AI-фото обрабатывается Real-ESRGAN x4, видео x2; производная версия сканируется и получает отдельный MATERIAL-ID со ссылкой на оригинал. Исходник не перезаписывается.</p>
+  <p>Это серверная реализация в репозитории, а не доступная функция публичного сайта: частный worker, ClamAV и модели не развёрнуты. Локальный предпросмотр в браузере не считается AI-обработкой.</p>
 </article>
 <article class="status-card">
   <div class="status-card-heading"><span class="status-pill status-green">РАБОТАЕТ</span><span class="status-index">11</span></div>
   <h2>Навигационные подсказки</h2>
   <p>На публичных страницах добавлен контекстный помощник с подсказками по текущему разделу и ссылками на существующие страницы. Он работает локально и не отправляет файлы или содержимое страниц во внешний ИИ. Live-проверка подтвердила помощника и первую всплывающую подсказку на главной, медиатеке и странице статуса.</p>
-  <p>Полноценный разговорный ИИ-ассистент пока не подключён: для него нужен защищённый серверный провайдерный адаптер и отдельная настройка учётных данных.</p>
+  <p>Neon AI Gateway включён на production-ветке, но на момент проверки все модели заблокированы ответом paid_plan_required. Публичный сайт проверяет состояние шлюза; вызов модели и защищённый media handler ещё не включены.</p>
+</article>
+
+
+<article class="status-card">
+  <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ</span><span class="status-index">12</span></div>
+  <h2>Neon AI Gateway</h2>
+  <p>Neon AI Gateway включён на рабочей ветке <code>production</code>; на ветке существует credential с правом <code>ai_gateway:invoke</code>. Подключение проверено через Neon Function: запрос каталога <code>/v1/models</code> вернул HTTP 200.</p>
+  <p>На момент проверки все доступные модели возвращают <code>enabled: false</code> и <code>paid_plan_required</code>. На бесплатном тарифе Neon для вызова моделей нужны платёжная карта и предоплаченные AI-кредиты. Ни одного inference-запроса и обработки семейного файла не выполнялось. Развёртывание прикладного обработчика, авторизация сайта и медиаархив остаются отдельными этапами.</p>
+</article>
+<article class="status-card">
+  <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ</span><span class="status-index">13</span></div>
+  <h2>AI MEDIA ENHANCER · интерфейс и worker</h2>
+  <p>На главной работают выбор фото/видео, локальный предпросмотр оригинала, проверка типа и размера, SHA-256, переключение природных сцен, музыкальные режимы, голосовые команды и экспорт только реального результата. Добавлено ручное подключение частного API с пустым полем пароля; токен хранится только в памяти страницы.</p>
+  <p>ClamAV и Real-ESRGAN x4/x2 доступны в коде development backend, но на опубликованном сайте пока не запускаются: частный API/worker не развёрнут. Кнопка экспорта остаётся выключенной, пока сервер не вернёт настоящую проверенную копию.</p>
+  <p class="status-evidence">Проверки: scripts/check_ai_media_lab.py, JavaScript syntax, backend tests и GitHub Pages build/deploy. Статус жёлтый до реального развёртывания и runtime-теста ClamAV/Real-ESRGAN.</p>
+</article>
+
+
+
+<article class="status-card">
+  <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ</span><span class="status-index">14</span></div>
+  <h2>Supabase · закрытый архив фото и видео</h2>
+  <p>В рабочую ветку добавлены клиент Supabase Auth/Storage, интерфейс подключения Project URL и публичного anon/publishable key, приватный bucket <code>komarova_core_private</code>, SQL-схема реестра <code>public.archive_items</code>, SHA-256 и связи-указатели PERSON-ID/EVENT-ID/PLACE-ID. Навигация архива разделена на загрузку, каталог, места хранения и локальный просмотр.</p>
+  <p class="status-evidence">Проверка реального проекта ещё не завершена: URL и публичный ключ не внесены в конфигурацию страницы, SQL-скрипт не подтверждён запуском в Supabase, Auth login и тестовая загрузка/чтение не выполнялись. До этого Supabase не считается подключённым к сайту, а семейные файлы не следует загружать.</p>
+  <p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/backend/supabase/001_private_media_archive.sql">SQL-схема Supabase</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/assets/js/supabase-archive.js">Клиент архива</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/storage-provider-configuration.md">Границы интеграции и безопасности</a></p>
+</article>
+
+
+<article class="status-card">
+  <div class="status-card-heading"><span class="status-pill status-green">ОПУБЛИКОВАНО · CI ПРОЙДЕН</span><span class="status-index">15</span></div>
+  <h2>Мобильная графика · 2.5D и 3D</h2>
+  <p>Главная страница использует лёгкий CSS 2.5D-параллакс для фона, приветствия и четырёх фоторамок. В разделе «Путешествия и города» добавлен отдельный 3D-глобус с маршрутами: WebGL загружается только после нажатия. В обсерватории добавлен включаемый по запросу объёмный режим звёздного неба и планет. Карта Санкт-Петербурга сохраняет Three.js и Canvas fallback.</p>
+  <p>Для слабых устройств учитываются доступная память, число процессорных потоков и режим экономии трафика; уменьшается плотность рендера и число объектов. Анимация приостанавливается при скрытой вкладке. Обычные текст, меню и кнопки не зависят от WebGL.</p>
+  <p class="status-evidence">GitHub Pages build и deploy завершились успешно; backend tests и agent self-test также прошли. Проверены сборка Jekyll, мобильный 2.5D/3D-контракт, синтаксис сцен, локальные ссылки и медиатека. Реальная плавность на Samsung M55 и iPhone Safari остаётся непроверенной до испытания на физических устройствах. Внешняя библиотека Three.js и карты требуют интернет-доступа; офлайн остаётся облегчённый режим.</p>
+  <p class="status-links"><a href="{{ '/travel/' | relative_url }}">Путешествия и 3D-глобус ↗</a> · <a href="{{ '/observatory/' | relative_url }}">Космическая обсерватория ↗</a> · <a href="{{ '/world-3d/' | relative_url }}">Архитектура Петербурга ↗</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/mobile-3d-experience.md">Правила мобильной графики</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/46823771593">Публикация GitHub Pages · success</a></p>
+</article>
+
+
+<article class="status-card">
+  <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ · ИСХОДНИК ГОТОВИТСЯ К ПОДКЛЮЧЕНИЮ</span><span class="status-index">16</span></div>
+  <h2>Облачный посредник · ИИ и Google Диск</h2>
+  <p>Добавлен stateless Cloudflare Worker: проверка Google-аккаунта, текстовые запросы к Cloudflare Workers AI, список файлов, создание папок и загрузка небольших файлов в Google Drive. Модель вызывается через закрытый AI binding Cloudflare; отдельный ключ ИИ не нужен.</p>
+  <p class="status-evidence">Пока не развёрнут: отсутствуют Cloudflare secrets, Google OAuth Client ID и список разрешённых семейных аккаунтов. Бесплатная квота Workers AI ещё не проверена на реальном аккаунте. Интерфейс сайта ещё не подключён. Удаление и перезапись файлов запрещены; крупные видео пока не поддерживаются.</p>
+  <p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/serverless-bridge-architecture.md">Архитектура и порядок запуска</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/tree/core-backend-foundation/cloudflare/worker">Исходник Worker</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions">Проверки и публикации</a></p>
 </article>

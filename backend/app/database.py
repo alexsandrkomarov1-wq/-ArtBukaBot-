@@ -9,7 +9,7 @@ from alembic.config import Config
 from alembic.migration import MigrationContext
 from alembic.script import ScriptDirectory
 from sqlalchemy import create_engine
-from sqlalchemy.engine import Engine, make_url
+
 from sqlalchemy.orm import DeclarativeBase, Session, sessionmaker
 from sqlalchemy.pool import NullPool
 
@@ -38,18 +38,7 @@ def build_engine(database_url: str | None = None) -> Engine:
     options: dict = {"pool_pre_ping": True}
     if url.startswith("sqlite"):
         options["connect_args"] = {"check_same_thread": False}
-    elif url.startswith("postgresql+psycopg://"):
-        # Serverless instances should not retain idle connections between invocations.
-        # Use Neon's pooled connection string in Vercel/serverless deployments.
-        is_serverless = any(os.getenv(name) for name in (
-            "VERCEL", "AWS_LAMBDA_FUNCTION_NAME", "FUNCTIONS_WORKER_RUNTIME",
-        ))
-        if is_serverless:
-            options["poolclass"] = NullPool
-        else:
-            options["pool_size"] = int(os.getenv("CORE_DB_POOL_SIZE", "3"))
-            options["max_overflow"] = int(os.getenv("CORE_DB_MAX_OVERFLOW", "2"))
-            options["pool_recycle"] = 300
+
     return create_engine(url, **options)
 
 

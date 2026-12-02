@@ -32,8 +32,9 @@ The initial provider set is:
 |---|---|---|---|
 | `microsoft_onedrive` | Microsoft OneDrive | Optional external copy of family archive objects | Designed; not connected |
 | `google_drive` | Google Drive | Optional external copy of family archive objects | Designed; not connected |
-| `yandex_disk` | Yandex Disk | Optional external copy of family archive objects | Designed; not connected |
+| `yandex_disk` | Yandex Disk | Optional external copy of family archive objects | Designed; not connected |\n| `cloudflare_r2` | Cloudflare R2 (S3 API) | Optional private object replica; not the authoritative registry | Adapter configuration added; account/bucket authorization and read-back test pending |
 | `local_private` | Private local/server storage | Development and staging storage adapter; not a durable production guarantee | Implemented in current archive intake, deployment-dependent |
+| `supabase_storage` | Supabase Storage + PostgreSQL metadata | Candidate private media target for the current web archive | Client and SQL schema prepared; project credentials, RLS, upload/read-back and restore tests still pending |
 
 Microsoft Outlook/Hotmail, Gmail, and Yandex Mail are mail services, not file-storage destinations. Mail integration is a separate connector with separate consent and scopes. This storage configuration covers OneDrive, Google Drive, and Yandex Disk only.
 
@@ -103,6 +104,27 @@ Each person authorizes their own provider account through the provider's officia
 Use least-privilege scopes and request only the access required for the selected archive folder and operations. Use authorization-code flow with state validation and PKCE where supported. Refresh tokens, where issued, must be encrypted at rest and kept only in the server-side secret store/database encryption layer. Access tokens must never be exposed to browser JavaScript, GitHub Pages, logs, or repository files.
 
 OAuth application registration, redirect URI configuration, provider verification requirements, and secret provisioning are deployment prerequisites. They are not inferred from the user's email address and cannot be completed by writing a repository file alone.
+
+## 6A. Cloudflare R2 adapter configuration
+
+The backend storage adapter now accepts `CORE_STORAGE_BACKEND=cloudflare-r2` and uses the existing boto3 S3 client. This is an explicit configuration mode for Cloudflare R2, not proof that an account, bucket, or credentials have been connected.
+
+Required server-side environment variables:
+
+- `CORE_STORAGE_BACKEND=cloudflare-r2`
+- `CORE_S3_ENDPOINT_URL=https://<ACCOUNT_ID>.r2.cloudflarestorage.com`
+- `CORE_S3_REGION=auto`
+- `CORE_S3_BUCKET=<private bucket name>`
+- `CORE_S3_ACCESS_KEY_ID=<R2 access key ID>`
+- `CORE_S3_SECRET_ACCESS_KEY=<R2 secret access key>`
+
+Create an R2 token with Object Read & Write permissions restricted to the single private archive bucket. Store both credential values only in the private backend secret environment. Never paste them into chat, commit them to Git, or expose them to browser JavaScript. Use a private bucket and do not enable public access for family originals.
+
+The adapter validates the HTTPS R2 endpoint suffix and the required `auto` region. Automated tests use a fake S3 client and dummy test credentials; they do not contact Cloudflare or prove live authorization.
+
+R2's published Standard free tier includes 10 GB-month storage, 1 million Class A requests, and 10 million Class B requests per month. Usage above those allowances is billable; the account may require a payment method. Set usage alerts and review the billable-usage dashboard before enabling production writes. No subscription, payment method, bucket, or API token is activated by this code change.
+
+Official references: Cloudflare R2 S3 API and pricing documentation.
 
 ## 7. Connector lifecycle and user controls
 
@@ -180,3 +202,53 @@ A GitHub Actions success for the static Pages workflow is not evidence of cloud 
 6. Only then mark any provider as verified or operational.
 
 No real family data is to be used in public development tests.
+
+## 12. Supabase integration boundary
+
+Supabase is being prepared as the private media-storage target for the web archive. The first integration is deliberately isolated from the existing Neon identity/database configuration.
+
+- Browser configuration may contain only the project URL and public anon/publishable key. The service_role key must never be placed in GitHub Pages, JavaScript, HTML, or a browser field.
+- The media bucket komarova_core_private must remain private. Row Level Security is required for both public.archive_items and storage.objects.
+- The initial client policy is owner-scoped: an authenticated user can list and upload only objects under their own Supabase Auth user ID. Family-wide shared access requires a separately reviewed membership/role model.
+- The first web release stores original files and metadata references only. It does not claim ClamAV scanning, AI enhancement, shared family permissions, full archive export, or verified off-site backup.
+- Do not migrate the authoritative people/events/places registry or disable Neon Auth merely because a Supabase project exists. A database/auth migration requires a separately tested identity mapping, complete export, checksum comparison, restore test, and explicit approval.
+- Supabase is considered connected only after project health, Auth login, private bucket verification, upload, authenticated read-back, SHA-256 comparison, and backup/restore checks pass.
+
+## 13. Mainland China pilot — Beijing
+
+**Decision date:** 2 December 2026  
+**Primary user location:** Beijing, Chinese mainland  
+**Pilot candidate:** Tencent Cloud Object Storage (COS), region `ap-beijing`  
+**Status:** selected for technical evaluation only; no account, bucket, payment, domain, or credentials are provisioned.
+
+The Beijing location is a firm project requirement. The archive must be tested from an actual mainland China network before production approval.
+
+Tencent COS is the first pilot candidate because its official documentation lists Beijing as region `ap-beijing` and documents compatibility with AWS S3 APIs. The existing backend already uses boto3 and a provider-neutral S3 client, so the pilot should require configuration and compatibility tests rather than a rewrite. COS does not guarantee complete S3 compatibility; multipart upload, object metadata, content type, read-back, delete, and presigned URL behavior must be tested against a real bucket.
+
+Pilot configuration, held only in the backend secret environment:
+
+- `CORE_STORAGE_BACKEND=s3-compatible`
+- `CORE_S3_ENDPOINT_URL=https://cos.ap-beijing.myqcloud.com`
+- `CORE_S3_REGION=ap-beijing`
+- `CORE_S3_BUCKET=<private bucket name including the Tencent APPID suffix>`
+- `CORE_S3_ACCESS_KEY_ID=<Tencent SecretId>`
+- `CORE_S3_SECRET_ACCESS_KEY=<Tencent SecretKey>`
+
+The bucket must be private. Permanent Tencent keys must never be placed in the APK, browser code, GitHub repository, or chat. The backend will retain credentials and issue only short-lived, narrowly scoped access where direct client transfer is later required.
+
+A custom domain/CDN is not part of the first pilot. Mainland content delivery through a custom domain/CDN requires ICP filing. Begin with authenticated API access and test the COS default endpoint from Beijing. If browser inline preview or CDN is needed, design and complete the domain/ICP step before enabling it.
+
+Alibaba Cloud OSS remains a documented alternative, not the first pilot. Its current documentation says new OSS users operating on mainland-region buckets must use a custom CNAME domain for data API operations; the mapped domain must have ICP filing. Alibaba Cloud's international account cannot submit ICP filing, and the China-site filing flow requires a China-site account and identity verification. This adds prerequisites before a useful upload test.
+
+### Beijing pilot acceptance checklist
+
+1. Confirm the account owner can register, complete identity verification, activate COS, and create a private Beijing bucket without committing to a paid plan unexpectedly.
+2. Confirm the exact pricing, free allowances if any, payment method requirements, retention, and egress charges before uploading family data.
+3. Configure backend-only credentials and run a synthetic health check: write, read back, compare exact byte size and SHA-256, then delete.
+4. From a mainland China network, test upload, list, authenticated download, image preview behavior, and repeatability after token refresh.
+5. Upload one explicitly approved test copy of Ira's Georgia photo only after the synthetic test succeeds. Preserve the source and do not make the bucket public.
+6. Download the object from a second family location, compare SHA-256, and perform a restore/export test.
+7. Test access from the other family members' actual networks. Do not assume a successful Beijing test proves availability in every country.
+8. Keep the storage provider status `PILOT` until every test is evidenced. Never display "family archive connected" before then.
+
+No cross-border replica is enabled by default. Any additional location or transfer of personal data must be reviewed separately for family consent, data minimization, and applicable China data-protection requirements.

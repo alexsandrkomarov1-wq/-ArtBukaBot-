@@ -1,0 +1,96 @@
+{
+  "schema_version": 1,
+  "registry_id": "KOMAROVA_CORE_PUBLIC_COMPUTE_CATALOG",
+  "updated_at": "2026-12-02",
+  "policy": {
+    "max_monthly_cost_rub": 0,
+    "payment_card_allowed": false,
+    "trial_or_credit_based_offers_allowed": false,
+    "automatic_paid_overages_allowed": false,
+    "require_explicit_owner_authorization": true,
+    "unknown_terms_result": "BLOCK",
+    "catalog_entry_is_not_a_live_server": true
+  },
+  "discovery_sources": [
+    {
+      "id": "free-tier-hub",
+      "name": "Free Tier Hub",
+      "scope": "Международный каталог облачных и серверных тарифов",
+      "categories": [
+        "cloud_compute",
+        "backend_hosting",
+        "serverless",
+        "database",
+        "storage"
+      ],
+      "url": "https://free-tier.eplus.dev/",
+      "source_type": "community_catalog",
+      "verification": "Сведения о лимитах и требованиях к карте перепроверять по официальным условиям провайдера.",
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "free-for-dev",
+      "name": "Free for Developers",
+      "scope": "Международный список SaaS, PaaS и IaaS с бесплатными уровнями",
+      "categories": [
+        "cloud_compute",
+        "paas",
+        "backend_hosting",
+        "developer_infrastructure"
+      ],
+      "url": "https://free-for.dev/",
+      "source_type": "community_catalog",
+      "verification": "Список сообщества, а не гарантия бесплатного постоянного сервера. Условия каждого провайдера проверяются отдельно.",
+      "status": "DISCOVERY_SOURCE_ONLY"
+    },
+    {
+      "id": "free-for-dev-source",
+      "name": "Free for Dev · исходный список",
+      "scope": "Открытый каталог услуг для разработчиков",
+      "categories": [
+        "cloud_compute",
+        "paas",
+        "iaas",
+        "serverless"
+      ],
+      "url": "https://github.com/ripienaar/free-for-dev",
+      "source_type": "open_source_catalog",
+      "verification": "Источник кандидатов; актуальные условия подтверждаются у владельца сервиса.",
+      "status": "DISCOVERY_SOURCE_ONLY"
+    }
+  ],
+  "resource_classes": [
+    {
+      "id": "municipal",
+      "name": "Муниципальные и городские ресурсы",
+      "meaning": "Городские дата-центры, муниципальные облака и цифровые платформы. Городская инфраструктура не означает публичный доступ к вычислениям.",
+      "connection_rule": "Только через опубликованную программу доступа или разрешение владельца."
+    },
+    {
+      "id": "university",
+      "name": "Университетские и исследовательские ресурсы",
+      "meaning": "Кампусные вычислительные кластеры, HPC и исследовательские облака.",
+      "connection_rule": "Только по правилам программы, гранта, учётной записи или договора учреждения."
+    },
+    {
+      "id": "community",
+      "name": "Общественные и добровольные узлы",
+      "meaning": "Community cloud, добровольные вычислительные сети и узлы участников.",
+      "connection_rule": "Только после регистрации узла владельцем, с лимитами ресурсов и возможностью отзыва доступа."
+    },
+    {
+      "id": "edge",
+      "name": "Региональные edge-узлы",
+      "meaning": "Распределённые вычислительные площадки и CDN/edge-платформы.",
+      "connection_rule": "Проверить поддержку постоянных процессов и оплату запросов, трафика и превышений."
+    },
+    {
+      "id": "public_data",
+      "name": "Открытые городские данные",
+      "meaning": "Публичные наборы данных и API городов. Это источник данных, а не вычислительный сервер.",
+      "connection_rule": "Использовать только опубликованные API и соблюдать лимиты."
+    }
+  ],
+  "live_services": [],
+  "note": "Пока нет подтверждённых муниципальных, университетских или общественных узлов, одновременно бесплатных, постоянно работающих и разрешённых для KOMAROVA_CORE. Каталог источников не равен реестру работающих узлов."
+}

@@ -3,6 +3,10 @@
 This branch contains the first executable backend foundation for the family information core. It is development software, not yet a deployed or production-certified private service.
 
 ## Local setup
+## Project architecture
+
+Read the [main server architecture passport](../docs/server-architecture.md) before configuring or deploying this backend. It defines LOCAL/ONLINE boundaries, Launcher responsibilities, database and identity decisions, Supabase separation, storage lifecycle, sync, deployment gates, and recovery requirements. This backend README documents the current code foundation; it does not override the architecture passport or imply production deployment.
+
 
 Python 3.11+ is recommended.
 

@@ -1,4 +1,4 @@
-name: GitHub Pages build
+name: GitHub Pages build and deploy
 
 on:
   push:
@@ -6,25 +6,114 @@ on:
       - core-backend-foundation
   pull_request:
     branches:
-      - main
+      - core-backend-foundation
 
 permissions:
   contents: read
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
 
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v6
+      - name: Set up Python for branded PWA icons
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Render Android and browser launcher icons
+        run: |
+          python -m pip install Pillow
+          python scripts/generate_pwa_icons.py
       - name: Build Jekyll site
         uses: actions/jekyll-build-pages@v1
         with:
           source: ./
           destination: ./_site
-      - name: Check media viewer JavaScript syntax
-        run: node --check assets/js/media-library.js && node --check assets/js/site-guide.js && node --check assets/js/places-gallery.js
+      - name: Check mobile 2.5D and 3D runtime
+        run: python3 scripts/check_mobile_3d.py ./_site
+      - name: Validate installable PWA identity
+        run: python3 scripts/check_pwa_install.py ./_site
+      - name: Validate offline-first PWA shell
+        run: python3 scripts/check_offline_pwa.py ./_site
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/js/komarova-core-autonomous.js
+          node --check assets/js/roaming-assistant.js
+          node --check assets/js/ira-home-facade.js
+          node --check assets/js/writing-store.js
+          node --check assets/js/books-notes.js
+          node --check assets/js/tasks-workspace.js
+          node --check assets/js/network-status-popover.js
+          node --check assets/js/museum-notebook.js
+          node --check assets/js/museum-portal.js
+          node --check assets/js/walking-guide.js
+          node --check assets/js/journalism-studio.js
+          node --check assets/js/site-3d.js
+          node --check assets/js/project-time-counter.js
+          python3 scripts/check_graphics_runtime.py
+          node --check assets/js/ai-world-navigation.js
+          node --check assets/js/registry-client.js
+          node --check assets/js/generations.js
+          node --check assets/js/events-registry.js
+          node --check assets/js/family-portraits.js
+          node --check assets/js/media-library.js
+          node --check assets/js/media-vault.js
+          node --check assets/js/music-workspace.js
+          node --check assets/js/site-guide.js
+          node --check assets/js/places-gallery.js
+          node --check assets/js/family-board-map.js
+          node --check assets/js/media-atmosphere.js
+          node --check assets/js/media-studio.js
+          node --check assets/js/cloud-archive.js
+          node --check assets/js/supabase-archive.js
+          node --check assets/js/pwa-install.js
+          node --check assets/js/public-resource-catalog.js
+          node --check assets/js/server-discovery.js
+          node --check assets/js/server-city-discovery.js
+          node --check assets/js/server-control-actions.js
+          node --check neon/functions/aistatus/index.mjs
+      - name: Compile API and app install scripts
+        run: python3 -m py_compile backend/app/cloud_archive_api.py scripts/generate_pwa_icons.py scripts/check_pwa_install.py desktop/windows/generate_brand_icon.py
+      - name: Verify AI photo and video processing is retired
+        run: python3 scripts/check_media_processing_removed.py
+      - name: Check AI world portal contract
+        run: python3 scripts/check_ai_world.py
       - name: Check media viewer interface contract
-        run: python3 scripts/check_media_viewer.py
+        run: |
+          python3 scripts/check_media_viewer.py
+          python3 scripts/check_supabase_archive.py
+          python3 scripts/check_media_workspaces.py
+      - name: Verify offline local tasks workspace
+        run: python3 scripts/check_local_tasks.py ./_site
       - name: Check generated pages and local links
-        run: python3 scripts/check_pages_links.py _site
+        run: |
+          python3 scripts/check_pages_links.py ./_site
+          python3 scripts/check_home_portal.py ./_site
+          python3 scripts/check_atelier_autonomous.py ./_site
+      - name: Upload Pages artifact
+        if: github.event_name == 'push'
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ./_site
+
+  deploy:
+    if: github.event_name == 'push' && github.ref == 'refs/heads/core-backend-foundation'
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v6
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

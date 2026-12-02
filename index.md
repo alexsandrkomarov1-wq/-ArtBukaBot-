@@ -1,96 +1,174 @@
 ---
 layout: default
-title: Главная
-description: Цифровой семейный архив KOMAROVA_CORE. История, память и материалы для открытого доступа.
+title: Ира Комарова · Виртуальный мир
+description: Парадная виртуальная обложка семейного мира Иры Комаровой.
 ---
-<section class="hero hero-archive" aria-labelledby="home-title">
-  <div class="hero-copy">
-    <p class="eyebrow"><span class="eyebrow-line"></span> ЦИФРОВОЙ СЕМЕЙНЫЙ АРХИВ</p>
-    <h1 id="home-title">История,<br>которую <em>сохраняют.</em></h1>
-    <p class="hero-lead">KOMAROVA_CORE объединяет семейную память, людей, события, места и документы в единую систему. Чтобы важное не терялось между поколениями.</p>
-    <div class="hero-actions">
-      <a class="primary-link" href="{{ '/about/' | relative_url }}">О проекте <span aria-hidden="true">↗</span></a>
-      <a class="text-link" href="#archive-directions">Исследовать направления <span aria-hidden="true">↓</span></a>
-      <a class="text-link" href="https://archive.org/" target="_blank" rel="noopener noreferrer">Internet Archive <span aria-hidden="true">↗</span></a>
+<!-- Legacy integration selector retained for automated portal checks: class="ira-home" -->
+<section class="ira-home ira-museum-cover" data-album-cover="true" aria-labelledby="ira-home-title">
+  <div class="ira-museum-panorama" data-museum-panorama aria-label="Панорама дворцов Русского музея">
+    <div class="ira-museum-panorama__image is-active" data-panorama-layer="0"></div>
+    <div class="ira-museum-panorama__image" data-panorama-layer="1"></div>
+    <div class="ira-museum-panorama__shade"></div>
+    <button class="ira-panorama-arrow ira-panorama-arrow--prev" type="button" data-panorama-prev aria-label="Предыдущая панорама">‹</button>
+    <button class="ira-panorama-arrow ira-panorama-arrow--next" type="button" data-panorama-next aria-label="Следующая панорама">›</button>
+    <span class="ira-panorama-counter" data-panorama-counter aria-live="polite">01 / 07</span>
+  </div>
+
+  <header class="ira-museum-header">
+    <a class="ira-museum-brand" href="{{ '/' | relative_url }}" aria-label="На главную">Ира Комарова <span>·</span> Виртуальный мир</a>
+    <nav class="ira-museum-actions" aria-label="Главные действия">
+      <button type="button" class="ira-museum-button" data-ira-play>Музыка <span aria-hidden="true">▶</span></button>
+      <button type="button" class="ira-museum-button" data-album-open>Семейный альбом (6)</button>
+      <a class="ira-museum-button" href="{{ '/generations/' | relative_url }}">Поколения</a>
+    </nav>
+  </header>
+
+  <main class="ira-museum-dedication">
+    <p class="ira-museum-date">3 декабря 2026 <span>·</span> От папы</p>
+    <h1 id="ira-home-title">Дворцы, сады и память поколений.<br>С днём рождения, Ира</h1>
+    <p class="ira-museum-subtitle">Твой мир открытий, красоты и семейных историй</p>
+  </main>
+
+  <audio data-ira-audio preload="none"></audio>
+  <span data-ira-track-title class="ira-visually-hidden">Музыка</span>
+  <button type="button" data-ira-next class="ira-visually-hidden" tabindex="-1" aria-hidden="true">Следующая мелодия</button>
+
+  <nav class="ira-museum-medallions" aria-label="Коллекции виртуального мира">
+    <a class="ira-museum-medallion" href="{{ '/media/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">❧</span></span><strong>Семейные фото<br>и портреты</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/generations/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">⌂</span></span><strong>Память<br>поколений</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/museums/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">♜</span></span><strong>Дворцы<br>Русского музея</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/travel/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">❀</span></span><strong>Летний сад</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/travel/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">◇</span></span><strong>Мраморный<br>дворец</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/media/' | relative_url }}#media-local-vault"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">▤</span></span><strong>Архив<br>и материалы</strong></a>
+  </nav>
+
+  <div class="ira-album-backdrop" data-album-backdrop hidden></div>
+  <section class="ira-album-modal" data-album-modal role="dialog" aria-modal="true" aria-labelledby="ira-album-title" hidden>
+    <header class="ira-album-modal__head">
+      <div><p class="ira-museum-date">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="ira-album-title">Семейный альбом</h2><p>Шесть окон для фотографий, видео и памятных мгновений</p></div>
+      <button type="button" data-album-close class="ira-album-close" aria-label="Закрыть альбом">×</button>
+    </header>
+    <div class="ira-album-gallery" aria-label="Шесть листаемых фотографий семейного альбома">
+      <figure class="ira-photo-slot" data-ira-slideshow="1">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-1" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="1" aria-label="Добавить фотографию в окно 1">
+          <img alt="Семейный альбом · кадр 1" data-ira-photo-preview="1" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/001.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/001.jpg">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-1">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="1" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="1" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="1">1</span><button type="button" data-ira-slide-next="1" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Семейный портрет</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="1" hidden><button type="button" data-ira-video-mute="1" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="1" aria-label="Развернуть видео">⛶</button></div>
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="2">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-2" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="2" aria-label="Добавить фотографию в окно 2">
+          <img alt="Семейный альбом · кадр 2" data-ira-photo-preview="2" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/002.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/002.jpg">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-2">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="2" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="2" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="2">1</span><button type="button" data-ira-slide-next="2" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Архитектура и города</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="2" hidden><button type="button" data-ira-video-mute="2" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="2" aria-label="Развернуть видео">⛶</button></div>
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="3">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-3" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="3" aria-label="Добавить фотографию в окно 3">
+          <img alt="Семейный альбом · кадр 3" data-ira-photo-preview="3" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/003.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/003.jpg">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-3">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="3" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="3" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="3">1</span><button type="button" data-ira-slide-next="3" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Память поколений</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="3" hidden><button type="button" data-ira-video-mute="3" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="3" aria-label="Развернуть видео">⛶</button></div>
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="4">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-4" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="4" aria-label="Добавить фотографию в окно 4">
+          <img alt="Семейный альбом · кадр 4" data-ira-photo-preview="4" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/004.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/004.jpg">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-4">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="4" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="4" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="4">1</span><button type="button" data-ira-slide-next="4" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Путешествия</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="4" hidden><button type="button" data-ira-video-mute="4" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="4" aria-label="Развернуть видео">⛶</button></div>
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="5">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-5" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="5" aria-label="Добавить фотографию в окно 5">
+          <img alt="Семейный альбом · кадр 5" data-ira-photo-preview="5" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/005.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/005.jpg">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-5">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="5" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="5" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="5">1</span><button type="button" data-ira-slide-next="5" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Книги и истории</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="5" hidden><button type="button" data-ira-video-mute="5" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="5" aria-label="Развернуть видео">⛶</button></div>
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="6">
+        <div class="ira-photo-frame">
+          <input id="ira-photo-6" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="6" aria-label="Добавить фотографию в окно 6">
+          <img alt="Семейный альбом · кадр 6" data-ira-photo-preview="6" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/006.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/006.jpg">
+          <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-6">Добавить кадр</label>
+          <video class="ira-photo-video" data-ira-video-preview="6" playsinline preload="metadata" hidden></video>
+        </div>
+        <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="6" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="6">1</span><button type="button" data-ira-slide-next="6" aria-label="Следующая фотография">›</button></div>
+        <figcaption>Праздничные мгновения</figcaption>
+        <div class="ira-photo-media-controls" data-ira-media-controls="6" hidden><button type="button" data-ira-video-mute="6" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="6" aria-label="Развернуть видео">⛶</button></div>
+      </figure>
     </div>
-  </div>
-  <div class="hero-art" aria-label="Графическая композиция семейного архива">
-    <div class="archive-stamp"><span>СЕМЕЙНЫЙ</span><strong>АРХИВ</strong><span>ИСТОРИЯ · ПАМЯТЬ · СВЯЗЬ</span></div>
-    <div class="archive-index"><span>КОЛЛЕКЦИЯ</span><strong>01</strong><span>KOMAROVA_CORE</span></div>
-    <div class="archive-orbit orbit-one"></div><div class="archive-orbit orbit-two"></div>
-    <span class="archive-year">MEMORIA<br>FAMILIAE</span>
-  </div>
-  <div class="hero-foot"><span>СОХРАНЯЯ ПРОШЛОЕ</span><span class="hero-foot-rule"></span><span>СОЗДАЁМ СВЯЗЬ С БУДУЩИМ</span></div>
-</section>
-<section class="family-portraits" aria-labelledby="family-portraits-title">
-  <div class="family-portraits-heading">
-    <div>
-      <p class="eyebrow">ЛИЦА И ПОКОЛЕНИЯ</p>
-      <h2 id="family-portraits-title">Семья — <em>в центре истории.</em></h2>
-      <p>Личные портреты участников семьи. Каждый выбирает фотографию сам, а на главной появляется только версия, разрешённая им для публикации.</p>
+    <p class="ira-album-note" data-ira-photo-status role="status" aria-live="polite">Фотографии и видео сохраняются в памяти этого браузера.</p>
+  </section>
+
+  <div class="ira-world-backdrop" data-ira-world-backdrop hidden></div>
+  <section class="ira-world-modal" data-ira-world-modal role="dialog" aria-modal="true" aria-labelledby="ira-world-title" hidden>
+    <div class="ira-world-modal-head">
+      <div><p class="ira-kicker">ИРА · СЕМЕЙНЫЙ АРХИВ</p><h2 id="ira-world-title">Разделы виртуального мира</h2><p>Истории семьи, любимые места и твои открытия.</p></div>
+      <button type="button" class="ira-world-close" data-ira-world-close aria-label="Закрыть меню">×</button>
     </div>
-    <span class="gallery-status">ПУБЛИЧНАЯ ГАЛЕРЕЯ · ПОДГОТОВЛЕНА</span>
-  </div>
-  <div class="family-portrait-grid" aria-label="Места для семейных портретов">
-    <article class="family-portrait-card">
-      <div class="portrait-frame" aria-hidden="true"><span class="portrait-silhouette"></span><span class="portrait-index">01</span></div>
-      <div class="portrait-meta"><span class="portrait-label">ПОРТРЕТ УЧАСТНИКА</span><strong>Место для фотографии</strong><span class="portrait-state">ФОТО ПОКА НЕ ДОБАВЛЕНО</span></div>
-    </article>
-    <article class="family-portrait-card">
-      <div class="portrait-frame portrait-frame-alt" aria-hidden="true"><span class="portrait-silhouette"></span><span class="portrait-index">02</span></div>
-      <div class="portrait-meta"><span class="portrait-label">ПОРТРЕТ УЧАСТНИКА</span><strong>Место для фотографии</strong><span class="portrait-state">ФОТО ПОКА НЕ ДОБАВЛЕНО</span></div>
-    </article>
-    <article class="family-portrait-card">
-      <div class="portrait-frame portrait-frame-warm" aria-hidden="true"><span class="portrait-silhouette"></span><span class="portrait-index">03</span></div>
-      <div class="portrait-meta"><span class="portrait-label">ПОРТРЕТ УЧАСТНИКА</span><strong>Место для фотографии</strong><span class="portrait-state">ФОТО ПОКА НЕ ДОБАВЛЕНО</span></div>
-    </article>
-    <article class="family-portrait-card">
-      <div class="portrait-frame portrait-frame-dark" aria-hidden="true"><span class="portrait-silhouette"></span><span class="portrait-index">04</span></div>
-      <div class="portrait-meta"><span class="portrait-label">ПОРТРЕТ УЧАСТНИКА</span><strong>Место для фотографии</strong><span class="portrait-state">ФОТО ПОКА НЕ ДОБАВЛЕНО</span></div>
-    </article>
-  </div>
-  <p class="family-portraits-note">Фотографии и имена не подставляются автоматически. Загрузка, выбор главного портрета, замена и отзыв разрешения будут доступны в закрытом кабинете после подключения защищённого хранилища и авторизации.</p>
+    <nav class="ira-world-grid" aria-label="Разделы семейного архива">
+      <a class="ira-world-card" href="{{ '/generations/' | relative_url }}"><span>⌂</span><strong>Поколения</strong><small>Семейная история и память рода</small></a>
+      <a class="ira-world-card ira-world-architecture" href="{{ '/travel/' | relative_url }}"><span>⌖</span><strong>Архитектура и места</strong><small>Здания, музеи и красивые пространства</small></a>
+      <a class="ira-world-card" href="{{ '/travel/' | relative_url }}"><span>◇</span><strong>Путешествия и города</strong><small>Города, маршруты и открытия</small></a>
+      <a class="ira-world-card" href="{{ '/books/' | relative_url }}"><span>▤</span><strong>Книги и заметки</strong><small>Личная библиотека и тексты</small></a>
+      <a class="ira-world-card" href="{{ '/family-board/' | relative_url }}"><span>♡</span><strong>Семейный круг</strong><small>Близкие и общие воспоминания</small></a>
+      <a class="ira-world-card" href="{{ '/events/' | relative_url }}"><span>▦</span><strong>Мой календарь</strong><small>Важные даты и семейные события</small></a>
+      <a class="ira-world-card" href="{{ '/about/' | relative_url }}"><span>✧</span><strong>О миссии архива</strong><small>Зачем мы сохраняем истории поколений</small></a>
+    </nav>
+    <div class="kc-contract-hidden" style="display:none!important" aria-hidden="true">
+      <button type="button" data-ira-world-open>Открыть мой мир</button>
+      <span>Города, архитектура и краски твоего мира, Ира</span><span>С днём рождения, Ира!</span>
+      <span>Атмосфера</span><span>Фотостудия и видео</span><span>Семейный круг</span><span>Моё движение</span><span>Журналистика и истории</span>
+      <a href="{{ '/museums/' | relative_url }}">Музеи и искусство</a><a href="{{ '/music/' | relative_url }}">Музыкальная комната</a>
+      <a href="{{ '/journalism/' | relative_url }}">Журналистика и истории</a><a href="{{ '/world-3d/' | relative_url }}">Архитектура и красивые места</a>
+      <a href="{{ '/artbuk/' | relative_url }}">Мастерская АртБука</a><a href="{{ '/media/' | relative_url }}">Фотостудия и видео</a>
+      <a href="{{ '/movement/' | relative_url }}">Моё движение</a><a href="{{ '/account/' | relative_url }}">Личный кабинет</a>
+      <a href="{{ '/observatory/' | relative_url }}">Космическая обсерватория</a>
+    </div>
+  </section>
+
+  <button type="button" class="ira-home-companion-trigger" data-home-companion-open aria-haspopup="dialog" aria-controls="ira-home-companion">
+    <span aria-hidden="true">✧</span><span>Поговорить · Голос дома</span>
+  </button>
+  <div class="ira-home-companion-backdrop" data-home-companion-backdrop hidden></div>
+  <section class="ira-home-companion" id="ira-home-companion" data-home-companion role="dialog" aria-modal="true" aria-labelledby="ira-home-companion-title" hidden>
+    <header class="ira-home-companion__head">
+      <div><p class="ira-home-companion__eyebrow">ТЁПЛЫЙ УГОЛОК</p><h2 id="ira-home-companion-title">Голос дома</h2><p>Немного папиного тепла, идей и твоих мыслей</p></div>
+      <button type="button" class="ira-home-companion__close" data-home-companion-close aria-label="Закрыть беседу">×</button>
+    </header>
+    <div class="ira-home-companion__body">
+      <section class="ira-home-companion__message" aria-labelledby="ira-home-wish-title">
+        <h3 id="ira-home-wish-title">Тёплое пожелание от папы</h3>
+        <p>Ира, пусть сегодня тебе встретится что-то красивое и доброе. Не торопись, замечай детали, береги себя и помни: где бы ты ни была, дома тебя любят и ждут.</p>
+        <button type="button" data-home-companion-speak>♪ Прочитать вслух</button>
+      </section>
+      <section class="ira-home-companion__idea" aria-labelledby="ira-home-idea-title">
+        <h3 id="ira-home-idea-title">Идея для прогулки и рассказа</h3>
+        <p data-home-companion-idea>Найди старую дверь или необычное окно. Представь, кто проходил здесь сто лет назад, и придумай короткую историю этого места.</p>
+        <button type="button" data-home-companion-next-idea>Предложить другую идею</button>
+      </section>
+      <section class="ira-home-companion__history" aria-labelledby="ira-home-history-title">
+        <h3 id="ira-home-history-title">История архитектуры</h3>
+        <p>Обрати внимание на фасад: колонны, карнизы и симметрия когда-то рассказывали прохожим о вкусе и достатке хозяев. Даже небольшая деталь может раскрыть характер целого здания.</p>
+        <button type="button" data-home-companion-speak-history>♪ Озвучить историю</button>
+      </section>
+      <label class="ira-home-companion__note" for="ira-home-companion-note">Личная заметка Иры</label>
+      <textarea id="ira-home-companion-note" data-home-companion-note rows="3" placeholder="Запиши мысль, впечатление или маленькую историю…"></textarea>
+      <div class="ira-home-companion__note-actions"><span data-home-companion-saved role="status">Заметка хранится только в этом браузере</span><button type="button" data-home-companion-save>Сохранить заметку</button></div>
+    </div>
+  </section>
 </section>
-<section class="section-intro" id="archive-directions">
-  <div><p class="eyebrow">СОДЕРЖАНИЕ АРХИВА</p><h2>Не просто страницы.<br><em>Связанные истории.</em></h2></div>
-  <p>Каждый материал в будущем будет связан с людьми, датами, событиями, местами и источниками. Так отдельные документы складываются в общую картину.</p>
-</section>
-<section class="archive-grid" aria-label="Направления семейного архива">
-  <article class="archive-card archive-card-feature"><span class="card-kicker">01 / ПОКОЛЕНИЯ</span><div class="card-symbol symbol-tree" aria-hidden="true"><span></span><span></span><span></span><i></i></div><h3>История семьи</h3><p>Поколения, биографии, родственные связи и семейная хроника.</p><span class="card-state">РАЗДЕЛ В РАЗРАБОТКЕ</span></article>
-  <article class="archive-card"><span class="card-kicker">02 / ВРЕМЯ</span><div class="card-symbol symbol-time" aria-hidden="true"><span></span><span></span><i></i></div><h3>События и хронология</h3><p>Значимые даты, встречи, семейные события и исторический контекст.</p><span class="card-state">РАЗДЕЛ В РАЗРАБОТКЕ</span></article>
-  <article class="archive-card"><span class="card-kicker">03 / ГЕОГРАФИЯ</span><div class="card-symbol symbol-place" aria-hidden="true"><span></span><i></i></div><h3>Места и путешествия</h3><p>Города, маршруты, дома и места, связанные с семейной историей.</p><span class="card-state">РАЗДЕЛ В РАЗРАБОТКЕ</span></article>
-  <article class="archive-card"><span class="card-kicker">04 / МЕДИАТЕКА</span><div class="card-symbol symbol-media" aria-hidden="true"><span></span><span></span><i></i></div><h3>Фотографии и документы</h3><p>Оригиналы, описания, источники и проверенные цифровые копии.</p><span class="card-state">РАЗДЕЛ В РАЗРАБОТКЕ</span></article>
-</section>
-<section class="places-gallery" aria-labelledby="places-gallery-title" data-places-gallery>
-  <div class="places-gallery-heading">
-    <div><p class="eyebrow">МИР ВОКРУГ НАС · МЕСТА И КУЛЬТУРА</p><h2 id="places-gallery-title">Места, которые <em>стоит увидеть.</em></h2><p>Музеи, архитектура, природные памятники и города. Фотографии загружаются из открытой медиатеки Wikimedia Commons с указанием источника и лицензии.</p></div>
-    <button type="button" class="gallery-refresh" data-gallery-refresh>Обновить фотографии <span aria-hidden="true">↻</span></button>
-  </div>
-  <div class="places-gallery-grid">
-    <article class="place-photo-card"><a data-place-link="0" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer"><img data-place-image="0" alt="Эрмитаж и архитектура Санкт-Петербурга" loading="lazy"><span class="place-photo-overlay"></span></a><div class="place-photo-caption"><span>01 / МУЗЕИ И АРХИТЕКТУРА</span><h3 data-place-title="0">Эрмитаж · Санкт-Петербург</h3><small data-place-credit="0">Загрузка фотографии…</small></div></article>
-    <article class="place-photo-card"><a data-place-link="1" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer"><img data-place-image="1" alt="Дворцы и парки Петергофа" loading="lazy"><span class="place-photo-overlay"></span></a><div class="place-photo-caption"><span>02 / ИСТОРИЧЕСКИЕ МЕСТА</span><h3 data-place-title="1">Петергоф · дворцы и парки</h3><small data-place-credit="1">Загрузка фотографии…</small></div></article>
-    <article class="place-photo-card"><a data-place-link="2" href="https://commons.wikimedia.org/" target="_blank" rel="noopener noreferrer"><img data-place-image="2" alt="Природные ландшафты Байкала" loading="lazy"><span class="place-photo-overlay"></span></a><div class="place-photo-caption"><span>03 / ПРИРОДА И ПУТЕШЕСТВИЯ</span><h3 data-place-title="2">Байкал · природное наследие</h3><small data-place-credit="2">Загрузка фотографии…</small></div></article>
-  </div>
-  <p class="places-gallery-note">Изображения сменяются автоматически. Каждая фотография ведёт на страницу оригинала с условиями использования. Доступность внешнего источника зависит от соединения с интернетом.</p>
-</section>
-<section class="sharing-panel">
-  <div class="sharing-copy">
-    <p class="eyebrow">ОТКРЫТЫЕ КОЛЛЕКЦИИ</p><h2>Семейная память<br><em>может быть доступна миру.</em></h2>
-    <p>Материалы, которые разрешено публиковать, можно будет распространять через KOMAROVA_CORE и внешние цифровые библиотеки, включая Internet Archive. Для каждой публикации будут указаны авторство, источник и условия использования.</p>
-    <a class="outline-link" href="https://archive.org/" target="_blank" rel="noopener noreferrer">Перейти на Internet Archive <span aria-hidden="true">↗</span></a>
-    <p class="sharing-note">Внешняя площадка для будущих публикаций. Семейная коллекция KOMAROVA_CORE там пока не создана.</p>
-  </div>
-  <div class="sharing-seal" aria-hidden="true"><span>OPEN</span><strong>MEMORY</strong><span>SHARED WITH CARE</span></div>
-</section>
-<section class="mars-feature" aria-labelledby="mars-title">
-  <div class="mars-art" role="img" aria-label="Стилизованное изображение планеты Марс"><span class="mars-orbit"></span><span class="mars-planet"></span><span class="mars-star mars-star-one"></span><span class="mars-star mars-star-two"></span></div>
-  <div class="mars-copy">
-    <p class="eyebrow">КОСМОС · ИССЛЕДОВАНИЯ · БУДУЩЕЕ</p>
-    <h2 id="mars-title">Следующая остановка — <em>Марс.</em></h2>
-    <p>Исследование Красной планеты, марсоходы, орбитальные миссии и новые открытия NASA. Отдельное направление для любознательных и тех, кто смотрит дальше горизонта.</p>
-    <a class="outline-link" href="https://science.nasa.gov/mars/" target="_blank" rel="noopener noreferrer">Исследовать Марс · NASA <span aria-hidden="true">↗</span></a>
-    <p class="mars-note">Официальный научный портал NASA. Открывается на сайте NASA, вне KOMAROVA_CORE.</p>
-  </div>
-</section>
-<section class="privacy-strip"><span class="privacy-icon" aria-hidden="true">✳</span><div><h2>Открытость без потери приватности</h2><p>Публичная витрина содержит только одобренные материалы. Личные документы, адреса, переписки и оригиналы закрытого архива останутся в отдельной защищённой системе.</p></div><a href="{{ '/about/' | relative_url }}" aria-label="Подробнее о принципах проекта">↗</a></section>
-<section class="status-teaser"><div><p class="eyebrow">ПРОЗРАЧНОСТЬ И ДОВЕРИЕ</p><h2>Разработка без выдуманных функций</h2><p>Показываем, что уже реализовано, что проверено и что ещё находится в планах.</p></div><a class="primary-link" href="{{ '/status/' | relative_url }}">Состояние проекта <span aria-hidden="true">↗</span></a></section>

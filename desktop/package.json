@@ -1,6 +1,45 @@
 {
-  "name":"komarova-core-desktop","version":"0.1.0","description":"Локальный каталогизатор семейного архива KOMAROVA_CORE","main":"main.cjs","private":true,
-  "scripts":{"start":"electron .","dist:win":"electron-builder --win nsis"},
-  "devDependencies":{"electron":"^35.0.0","electron-builder":"^26.0.12"},
-  "build":{"appId":"org.komarova.core.desktop","productName":"KOMAROVA_CORE","directories":{"output":"dist"},"files":["main.cjs","preload.cjs","renderer.js","index.html","styles.css","package.json"],"win":{"target":[{"target":"nsis","arch":["x64"]}],"artifactName":"KOMAROVA_CORE-Setup.${ext}"},"nsis":{"oneClick":false,"perMachine":false,"allowToChangeInstallationDirectory":true,"createDesktopShortcut":true,"createStartMenuShortcut":true}}
+  "name": "komarova-core-desktop",
+  "version": "0.1.0",
+  "description": "Настольное приложение семейного архива Иры Комаровой",
+  "main": "main.cjs",
+  "private": true,
+  "scripts": {
+    "start": "npm run icons:generate && electron .",
+    "dist:win": "npm run icons:generate && electron-builder --win nsis",
+    "icons:generate": "python windows/generate_brand_icon.py"
+  },
+  "devDependencies": {
+    "electron": "^35.0.0",
+    "electron-builder": "^26.0.12"
+  },
+  "build": {
+    "productName": "Ira-Komorova-KOMAROVA_CORE",
+    "appId": "org.komarova.core.desktop",
+    "directories": {"output": "dist"},
+    "files": [
+      "main.cjs", "preload.cjs", "renderer.js", "index.html", "styles.css",
+      "package.json", "build/icon.ico", "assets/app-icon.ico"
+    ],
+    "linux": {
+      "category": "Utility",
+      "target": ["AppImage", "deb"]
+    },
+    "win": {
+      "target": [{"target": "nsis", "arch": ["x64"]}],
+      "artifactName": "Ira-Komorova-KOMAROVA_CORE-Setup.${ext}",
+      "icon": "build/icon.ico"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": "always",
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ира Комарова · KOMAROVA_CORE",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico"
+    }
+  },
+  "productName": "Ira Komarova KOMAROVA_CORE"
 }

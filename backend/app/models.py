@@ -1,7 +1,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 import secrets
-from sqlalchemy import DateTime, ForeignKey, String, Text, BigInteger, UniqueConstraint
+from sqlalchemy import DateTime, ForeignKey, String, Text, BigInteger, UniqueConstraint, CheckConstraint, Float
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
 
@@ -46,6 +46,20 @@ class User(Base):
     status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+class ExternalIdentity(Base):
+    """Explicit mapping from an external identity provider to a local role-bearing account."""
+    __tablename__ = "external_identities"
+    __table_args__ = (
+        UniqueConstraint("provider", "subject", name="uq_external_identity_provider_subject"),
+        UniqueConstraint("provider", "user_id", name="uq_external_identity_provider_user"),
+    )
+    identity_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("XI"))
+    provider: Mapped[str] = mapped_column(String(24), nullable=False)
+    subject: Mapped[str] = mapped_column(String(255), nullable=False)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
 
 class AuthSession(Base):
     __tablename__ = "auth_sessions"
@@ -106,3 +120,147 @@ class ArchiveEntityLink(Base):
     source_note: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_by_user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), nullable=False)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class Material(Base):
+    """Stable material identity; derivatives point to the immutable original material."""
+    __tablename__ = "materials"
+    material_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("M"))
+    archive_item_id: Mapped[str] = mapped_column(ForeignKey("archive_items.archive_item_id"), nullable=False, unique=True, index=True)
+    original_material_id: Mapped[str | None] = mapped_column(ForeignKey("materials.material_id"), nullable=True, index=True)
+    material_role: Mapped[str] = mapped_column(String(16), nullable=False, default="original")
+    processing_engine: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    source_sha256: Mapped[str | None] = mapped_column(String(64), nullable=True)
+    output_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class EventRecord(Base):
+    __tablename__ = "events"
+    event_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("E"))
+    title: Mapped[str] = mapped_column(String(240), nullable=False)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    occurred_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True, index=True)
+    status: Mapped[str] = mapped_column(String(16), nullable=False, default="active")
+    created_by_user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+
+class PlaceRecord(Base):
+    __tablename__ = "places"
+    __table_args__ = (CheckConstraint("(latitude IS NULL AND longitude IS NULL) OR (latitude BETWEEN -90 AND 90 AND longitude BETWEEN -180 AND 180)", name="ck_places_coordinates"),)
+    place_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("PL"))
+    name: Mapped[str] = mapped_column(String(240), nullable=False, index=True)
+    description: Mapped[str | None] = mapped_column(Text, nullable=True)
+    latitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    longitude: Mapped[float | None] = mapped_column(Float, nullable=True)
+    created_by_user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+
+class PlaceVisit(Base):
+    __tablename__ = "place_visits"
+    visit_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("V"))
+    place_id: Mapped[str] = mapped_column(ForeignKey("places.place_id"), nullable=False, index=True)
+    visited_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    notes: Mapped[str | None] = mapped_column(Text, nullable=True)
+    created_by_user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class EntityLink(Base):
+    __tablename__ = "entity_links"
+    __table_args__ = (UniqueConstraint(
+        "source_type", "source_id", "target_type", "target_id", "relationship_type",
+        name="uq_entity_link_identity",
+    ),)
+    link_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("EL"))
+    source_type: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    source_id: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    target_type: Mapped[str] = mapped_column(String(16), nullable=False, index=True)
+    target_id: Mapped[str] = mapped_column(String(40), nullable=False, index=True)
+    relationship_type: Mapped[str] = mapped_column(String(48), nullable=False)
+    created_by_user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class GoogleDriveReplica(Base):
+    __tablename__ = "google_drive_replicas"
+    __table_args__ = (UniqueConstraint("blob_id", name="uq_google_drive_replica_blob"),)
+    replica_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("GDR"))
+    blob_id: Mapped[str] = mapped_column(ForeignKey("stored_blobs.blob_id"), nullable=False)
+    drive_file_id: Mapped[str | None] = mapped_column(String(160), nullable=True, unique=True)
+    folder_id: Mapped[str] = mapped_column(String(160), nullable=False)
+    expected_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    state: Mapped[str] = mapped_column(String(24), nullable=False, default="pending")
+    attempt_count: Mapped[int] = mapped_column(nullable=False, default=0)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error_code: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+
+class GoogleDriveOutbox(Base):
+    __tablename__ = "google_drive_outbox"
+    job_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("GDO"))
+    blob_id: Mapped[str] = mapped_column(ForeignKey("stored_blobs.blob_id"), nullable=False, unique=True)
+    state: Mapped[str] = mapped_column(String(24), nullable=False, default="pending", index=True)
+    attempts: Mapped[int] = mapped_column(nullable=False, default=0)
+    available_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, index=True)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error_code: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+class CloudReplica(Base):
+    """Provider-independent replica record and durable retry queue for cloud copies."""
+    __tablename__ = "cloud_replicas"
+    __table_args__ = (
+        UniqueConstraint("blob_id", "provider", name="uq_cloud_replica_blob_provider"),
+        UniqueConstraint("provider", "remote_id", name="uq_cloud_replica_remote_id"),
+    )
+    replica_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("CR"))
+    blob_id: Mapped[str] = mapped_column(ForeignKey("stored_blobs.blob_id"), nullable=False, index=True)
+    provider: Mapped[str] = mapped_column(String(32), nullable=False, index=True)
+    remote_id: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    expected_sha256: Mapped[str] = mapped_column(String(64), nullable=False)
+    size_bytes: Mapped[int] = mapped_column(BigInteger, nullable=False)
+    state: Mapped[str] = mapped_column(String(24), nullable=False, default="pending", index=True)
+    attempt_count: Mapped[int] = mapped_column(nullable=False, default=0)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, index=True)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error_code: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+
+class GoogleOAuthState(Base):
+    __tablename__ = "google_oauth_states"
+    state_hash: Mapped[str] = mapped_column(String(64), primary_key=True)
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False, index=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
+class GoogleDriveAccount(Base):
+    __tablename__ = "google_drive_accounts"
+    drive_account_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("GD"))
+    user_id: Mapped[str] = mapped_column(ForeignKey("users.user_id", ondelete="CASCADE"), nullable=False)
+    google_user_id: Mapped[str] = mapped_column(String(255), nullable=False, unique=True, index=True)
+    email_address: Mapped[str] = mapped_column(String(320), nullable=False)
+    display_name: Mapped[str | None] = mapped_column(String(255), nullable=True)
+    refresh_token_ciphertext: Mapped[str] = mapped_column(Text, nullable=False)
+    granted_scopes: Mapped[str] = mapped_column(Text, nullable=False)
+    quota_limit_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    quota_usage_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    quota_usage_in_drive_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    quota_usage_in_trash_bytes: Mapped[int | None] = mapped_column(BigInteger, nullable=True)
+    last_quota_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

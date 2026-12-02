@@ -181,9 +181,211 @@ Explicit limitations:
 Requirement status remains partial until the above controls and operational gates are verified.
 
 
+## 11. Family calendar and planning
+
+The calendar is a shared planning capability of KOMAROVA_CORE, not a separate application or a substitute for FAMILY_TIMELINE. It must be connected to the existing family identity, places, archive, access-control and audit model.
+
+**Purpose:** let authorized family members plan future activities and appointments, coordinate participants, schedule walks and trips, manage reminders and tasks, and see the family's shared commitments. The existing places/walks capability describes routes and destinations; the calendar adds when an activity happens, who participates, preparation tasks and notifications.
+
+### Functional scope
+
+- **Calendar views:** month, week, day and agenda/list views; navigation by date; clear distinction between all-day and timed events.
+- **Event planning:** create, edit, cancel, duplicate and archive planned events. Each event has a stable EVENT-ID, title, description, start/end, timezone, location or linked PLACE-ID, status, creator, participants and visibility.
+- **Event types:** family meeting, birthday/anniversary, appointment, trip, walk, excursion, school/work commitment, reminder and custom type. Types must be configurable without changing the core schema.
+- **Participants:** link existing people by PERSON-ID; record invitation/confirmation/decline status. Do not create duplicate person records when inviting someone already in the registry.
+- **Walks and trips:** schedule an existing walk/trip from FAMILY_PLACES, or create a draft walk from a calendar event. Preserve one canonical event and one canonical place/route record, linked by IDs; do not copy the same details into competing records.
+- **Tasks and preparation:** attach checklist items and responsible people to an event, with due dates, completion status and optional notes. Tasks must also be available in a unified family task list.
+- **Recurrence:** support repeat rules (daily, weekly, monthly, yearly, custom interval), end date or occurrence limit, and exceptions. Editing one occurrence must not silently rewrite the entire series.
+- **Reminders and notifications:** configurable reminders before an event and task deadline; in-app notifications first, with optional email/push adapters later. Notification delivery status and failures must be visible; never claim a reminder was sent without provider confirmation.
+- **Conflict detection:** warn about overlapping events for the same participant and allow the user to review conflicts. Do not automatically delete, move or reject events.
+- **Search and filters:** filter by date range, participant, event type, place, status and calendar; search titles and descriptions subject to access permissions.
+- **Shared calendars:** support family-wide and restricted calendars, with explicit read, create, edit, invite and administration permissions. Guest access is read-only unless separately granted.
+- **External calendar access:** design replaceable adapters for importing/exporting standard calendar data (ICS) and, after provider review and user authorization, connecting external calendars. External calendars are not the authoritative family registry.
+- **Accessibility and clients:** responsive desktop/mobile calendar, keyboard navigation, readable event labels and timezone-aware display.
+- **Audit and recovery:** record event creation, edits, cancellation, participant changes, permission changes and synchronization conflicts. Preserve event history and stable IDs.
+
+### Data and architecture rules
+
+- Calendar scheduling records are future/planned commitments; FAMILY_TIMELINE records sourced life events and historical chronology. A completed calendar activity may be linked to a timeline event, but the two records have distinct purposes and must not be conflated.
+- A calendar event may link to PERSON-ID, PLACE-ID, ARCHIVE-ID and a walk/trip record. References must use the authoritative IDs from the shared registry.
+- Store timestamps in a timezone-safe form and retain the event's intended timezone. All-day events must remain date-based and must not shift dates when viewed in another timezone.
+- Recurrence, reminders, invitations and external synchronization must be idempotent and auditable. Conflicts require user review.
+- Calendar data follows the same backup, export, privacy, access-control and retention rules as other family records.
+- Do not introduce a second people registry, independent calendar database or new cloud project for this capability.
+
+### Homepage family dashboard and city discovery
+
+The authenticated home page is the family's shared planning workspace. It must not expose private family plans on the public landing page.
+
+#### Family home dashboard
+- Show a concise upcoming schedule for the next days/weeks, shared family plans, pending invitations, tasks and reminders.
+- Each participant can create a personal plan, mark selected time as available/busy, and choose whether an item is private, visible to selected people, or visible to all family members.
+- Family-wide plans are visible to all authorized family participants. Personal events are visible only according to the owner's explicit visibility setting and the viewer's role.
+- Show who is interested, invited, confirmed, declined or still undecided for each joint activity.
+- Allow a participant to propose a joint walk, excursion, museum/theatre visit or trip from the home page and invite all or selected family members.
+- Provide a shared availability view that reveals only free/busy information for private events, not their titles, locations or descriptions.
+- Provide filters by person, date, city, activity type and participation status.
+- Keep the public home page free of private schedule data. The authenticated family dashboard is rendered only after successful session and authorization checks.
+
+#### City culture, events and listings
+- Provide a unified discovery area for museums, galleries, exhibitions, theatres, concerts, festivals, lectures, children's activities, parks, historical sites and other local attractions.
+- Provide an events poster/agenda view with date, start time, venue, city, age guidance, language where available, accessibility information, price or free-entry status, booking/ticket link and source.
+- Support searches by city, date range, category, interests, age suitability, budget, indoor/outdoor and accessibility needs.
+- Show currentness: source, last checked time, event date and a clear unavailable/expired state. Do not invent schedules, ticket prices, availability or opening hours.
+- Prefer official venue, museum, theatre, city and ticket-provider sources. Preserve source links and distinguish official information from third-party listings.
+- Allow a user to save a place/event, suggest it to the family, attach it to a calendar event and add it to a draft trip or walk.
+- Support more than one family city. Each participant may set a preferred city or choose a city for a particular search; location access must be optional and explicit. Do not assume all family members live in the same city.
+
+#### AI family activity planner
+- AI may propose shared activities by combining participants' explicitly shared availability, selected city, interests, age suitability, budget, duration, weather or indoor/outdoor preference when those data are available and authorized.
+- AI recommendations must explain why an activity was suggested, identify which family members it may suit, show conflicts/unknowns and cite the source of event/place information.
+- AI may draft one-day or multi-day itineraries, group nearby attractions, estimate visit duration and propose alternatives for bad weather, closures or schedule conflicts.
+- AI may suggest a date/time only from available family free/busy data and must ask for confirmation before creating or changing calendar events, sending invitations, booking tickets or spending money.
+- AI must not reveal private events, personal interests or location data to other participants unless the owner has shared them.
+- Family members can accept, reject, edit or ignore suggestions. Rejections and preference feedback may tune future recommendations only under the relevant privacy settings.
+- If live event data, weather or route data cannot be verified, label the result as an unverified suggestion rather than presenting it as current fact.
+
+#### Maps and route planning
+- Every place/event card should offer a map view and route from a user-selected starting point or an explicitly authorized saved starting point.
+- Offer separate route modes: public transport, walking and, where supported later, cycling/car. Public transport and walking are required for the first route-planning release.
+- Public transport routes should show route legs, transport mode, line/route number, stop/station names, transfers, estimated duration, walking segments and service-data timestamp where provider data supports them.
+- Walking routes should show distance, estimated walking time, route geometry/map link and accessibility or surface notes where available.
+- Allow a user to choose a departure time or arrival-by time. Show route alternatives and explain when live disruption data is unavailable.
+- Keep map and routing providers replaceable. Select providers only after reviewing API coverage, licensing, privacy, cost and service availability for each city.
+- Do not expose a participant's home address or live location to other family members by default. Use an explicit origin selection and privacy controls.
+- Store canonical PLACE-ID and route references in KOMAROVA_CORE; provider-specific place/route identifiers remain external references, not new family entities.
+
+#### Architecture and delivery rules
+- The home dashboard consumes the existing authoritative people registry, family calendar, places, access control and audit services. It must not create parallel people, calendar, places or event registries.
+- City listings and external event feeds are cached external discovery data with source/provenance and expiry; they are not authoritative family records until a participant saves or links them.
+- AI, event listings, maps, public transport and geocoding are replaceable adapters. Do not introduce a separate cloud project or database for these capabilities.
+- Personal availability, saved interests, preferred cities, starting points and location permissions are protected personal data with explicit visibility and retention controls.
+- The first delivery must work without continuous location tracking. Manual city and starting-point selection is a supported baseline.
+- Do not enable real family data until authentication, role-based authorization, private hosting, audit, backups and restore gates pass.
+
+### Family bulletin board and visited / nearby places map
+
+The authenticated homepage includes a shared, interactive family bulletin board and a map-based memory/discovery layer. These are connected views over the same family records, not independent mini-applications.
+
+#### Interactive family bulletin board
+- Provide a chronological and filterable board feed for family announcements, questions, proposals, invitations, trip/walk ideas, recommendations, photos from completed activities and practical notes.
+- Each post has a stable POST-ID, author PERSON-ID, created/updated timestamps, content, optional attachments, visibility, linked EVENT-ID/PLACE-ID and moderation/audit history.
+- Support comments, replies, reactions or lightweight votes, pinning important posts, editing/deleting own posts, and marking a proposal as accepted, declined, postponed or completed.
+- A post can become a calendar event or draft trip/walk without copying the content into duplicate entities.
+- Allow mentions/invitations only to authorized family members. Notify participants according to their settings.
+- Board visibility follows family roles and per-post visibility. It is private to the family by default; nothing is published publicly unless explicitly approved.
+- Provide board filters: all family, my posts, proposals, upcoming, completed, places, photos and announcements.
+
+#### Family map: visited, planned and nearby
+- Provide an interactive map with distinct, filterable states: visited, want to visit, proposed to family, planned, and temporarily unavailable/closed where source data confirms it.
+- Visit history is a separate record per person and visit date, not a single boolean on the place. One family member may have visited while another has not.
+- Each visit record links PERSON-ID, canonical PLACE-ID, optional EVENT-ID, visit date/time, notes, rating, photos/ARCHIVE-ID and source/provenance.
+- Let family members mark a place as visited, add a short memory/photo, or add it to a personal or shared wishlist.
+- Nearby discovery uses a user-selected city, map center or explicitly granted one-time location. It must work without continuous GPS tracking.
+- Allow radius selection and categories such as museums, theatres, exhibitions, parks, monuments, nature, cafés and family attractions.
+- Show nearby places not yet visited by the selected participant(s), and distinguish places never visited by anyone in the family from places visited by some members.
+- Filters include distance, category, opening status when verified, budget, age suitability, accessibility, wishlist status and family visit history.
+- From a map marker, open the place card, source details, family notes, visit history, proposed dates and route options.
+- Provide list and map modes, clustering at wider zoom levels, and a clear legend. Do not imply a place was visited based only on GPS proximity; a participant must confirm the visit.
+- Map markers and visit history reference canonical PLACE-ID and PERSON-ID. External map-provider IDs remain source metadata.
+
+#### Integration rules
+- The board, calendar, family places and archive share the authoritative registry and audit model. A post, place, event, route, visit and media file each retain their own stable ID and typed links.
+- AI may draft a board proposal, suggest nearby places not yet visited by relevant family members, or turn a discussion into a draft plan. A human must approve publication, invitations and calendar changes.
+- Search and recommendations must respect each participant's visibility permissions. Do not leak private plans, visit history, location or interests into another member's AI response.
+- Keep the map provider and place-discovery source replaceable. Cache external data with source, retrieval time and expiry; preserve attribution and usage conditions.
+- No separate family places database or new cloud project. The board and map are modules of KOMAROVA_CORE.
+
+### Family board and map acceptance requirements
+- REQ-BOARD-001: Create and display a private family announcement/proposal feed with stable POST-ID and author PERSON-ID.
+- REQ-BOARD-002: Support comments, replies, reactions/votes, pinning and proposal lifecycle states with audit history.
+- REQ-BOARD-003: Link board posts to canonical EVENT-ID, PLACE-ID and ARCHIVE-ID without duplicate records.
+- REQ-BOARD-004: Enforce per-post visibility and role permissions; public publication requires explicit approval.
+- REQ-MAP-001: Display saved places on an interactive map with visited, wishlist, proposed, planned and verified unavailable states.
+- REQ-MAP-002: Track visits per person and date; distinguish places visited by some family members from places not visited by anyone.
+- REQ-MAP-003: Allow a participant to confirm a visit and attach notes, rating and archive photos.
+- REQ-MAP-004: Discover nearby places by selected city, map center or explicit one-time location, with adjustable radius and categories.
+- REQ-MAP-005: Filter nearby places by family visit history, distance, category and verified availability; do not infer a visit from GPS proximity.
+- REQ-MAP-006: Provide map/list modes, marker clustering, a legend and place cards linked to canonical PLACE-ID.
+- REQ-PRIV-002: Prevent private board posts, visit history, location and interests from being exposed through maps, notifications or AI recommendations.
+
+### Homepage and discovery acceptance requirements
+- REQ-HOME-001: Render a private family dashboard only after authenticated session and authorization checks; keep the public landing page free of private plans.
+- REQ-HOME-002: Show upcoming shared events, invitations, tasks and reminders from the authoritative family calendar.
+- REQ-HOME-003: Let each participant control personal event visibility: private, selected family members or all authorized family members.
+- REQ-HOME-004: Provide a privacy-safe shared availability view that reveals free/busy only for private events.
+- REQ-HOME-005: Let participants propose joint trips, walks and cultural visits and manage invitations/responses.
+- REQ-DISC-001: Search and display museums, exhibitions, theatres, concerts, festivals, parks, historic sites and family activities by city and date.
+- REQ-DISC-002: Display event date/time, venue, price, age/language/accessibility details, ticket link, source and last-checked time when available.
+- REQ-DISC-003: Save a discovery result and link it to a canonical PLACE-ID and calendar EVENT-ID without creating duplicate records.
+- REQ-AI-008: Generate explainable family activity suggestions from authorized availability, city, interests and constraints; require human confirmation before committing plans or purchases.
+- REQ-ROUTE-001: Offer public-transport and walking routes with duration, route legs, transfers/stops or walking distance, and data freshness where supported.
+- REQ-ROUTE-002: Support explicit origin and departure/arrival time selection without exposing home addresses or live location by default.
+- REQ-PRIV-001: Enforce privacy and authorization for schedule, availability, interests, preferred cities, starting points and location data across UI, API, AI prompts and audit records.
+
+### Acceptance criteria and status
+
+- REQ-CAL-001: Create, view, edit, cancel and archive calendar events with stable EVENT-ID.
+- REQ-CAL-002: Display month, week, day and agenda views on supported screen sizes.
+- REQ-CAL-003: Link events to existing PERSON-ID and place/walk records without duplicate entities.
+- REQ-CAL-004: Manage participants and invitation responses under role-based permissions.
+- REQ-CAL-005: Create event checklists and assign tasks with deadlines and completion states.
+- REQ-CAL-006: Support recurring events, exceptions and safe single-occurrence/series editing.
+- REQ-CAL-007: Configure reminders and report actual notification delivery/failure.
+- REQ-CAL-008: Detect participant schedule overlaps and present them as warnings for human resolution.
+- REQ-CAL-009: Enforce shared-calendar visibility and separate read/create/edit/invite/admin permissions.
+- REQ-CAL-010: Import/export ICS and verify round-trip behavior before enabling external calendar synchronization.
+- REQ-CAL-011: Preserve timezone and all-day event semantics across clients and exports.
+- REQ-CAL-012: Maintain audit history, stable IDs, backup and restore coverage for calendar records.
+
+**Current implementation status: Planned.** Repository inspection found no calendar page, calendar-specific JavaScript, calendar API routes or calendar data tables in the current working branch. The places gallery is a separate existing interface and does not provide calendar planning. This section records approved product requirements only; it does not claim that the calendar has been implemented.
+
+
 ### New acceptance requirements
 - REQ-ARC-010: Detect actual media type and codec/container metadata independently of filename extension; preserve original filename as provenance.
 - REQ-ARC-011: Apply EXIF orientation and video display-matrix rotation to separately stored derivatives after malware scanning; never modify originals.
 - REQ-ARC-012: Create browser-compatible image/video derivatives with verified output metadata and separate checksums.
 - REQ-CLIENT-003: Provide contextual page-aware navigation hints and accessible popovers without exposing private records.
 - REQ-AI-007: Provide a provider-neutral conversational site assistant only through a protected backend; distinguish verified system facts from guidance and model inference.
+
+
+### Family board and discovery map — first browser prototype
+
+**Approved module name:** Семейная интерактивная доска объявлений + карта семейных открытий.
+
+**Prototype delivery:** A public, non-sensitive demonstration page is being added to the static site so the interaction can be inspected before private backend deployment. It is not the authenticated family board and must not contain real family information.
+
+- The demo supports creating/filtering/pinning/deleting sample posts, local comments and lightweight reactions.
+- The map supports per-demo-participant place states, map/list selection, city geocoding and on-demand nearby POI discovery through OpenStreetMap.
+- Demo records use clearly marked demo identifiers and browser-local storage only. They are not inserted into the authoritative registry, Neon database or cloud storage.
+- The map uses OpenStreetMap tiles and attribution. Nearby POI search is an explicit request to the public Overpass API; no continuous GPS tracking is used.
+- No real family members, visit history, addresses, private plans or archive media are preloaded.
+- The prototype does not provide authentication, cross-device synchronization, server persistence, role permissions, production audit, or verified notifications.
+
+**Implementation status:** Browser prototype, pending CI and live-page verification. Production family functionality remains planned until the backend, private hosting, access control, authoritative IDs, backup/restore and integration tests are available.
+
+
+## 12. System time and timezone policy
+
+- KOMAROVA_CORE must not query public websites, third-party APIs, browser widgets or external time services to obtain or synchronize the current time.
+- Browser-facing local date/time displays and local user actions use the device's operating-system clock through the browser's native date/time facilities. The application must not hardcode the Netherlands offset or any other fixed UTC offset.
+- Backend audit and record-creation timestamps use the backend host operating-system clock and are normalized/stored as timezone-aware UTC values. UTC normalization is a representation rule; it is not an instruction to fetch time from the internet.
+- Historical event dates, photo capture dates and place-visit dates are user/source data. They must not be silently replaced with the current date or inferred from the time of upload.
+- Calendar events must preserve the timezone/all-day semantics supplied by the user or source. Display conversion uses the viewer's device timezone unless the event explicitly carries another timezone.
+- If a device/server clock is incorrect or unavailable, the application must not silently substitute an online clock. It should expose the limitation and retain source timestamps/provenance where available.
+- Automated tests must use an injected/frozen clock where deterministic behavior is required; production code must retain the operating-system clock as its time source.
+
+**Implementation note:** the current backend helper `utc_now()` uses Python `datetime.now(timezone.utc)`, which reads the host OS clock and represents that value in UTC. This is not network time synchronization. Browser `Date` APIs likewise use the device clock. No external time provider is required for these operations.
+
+
+## 13. Photo geography and capture-time analysis
+
+- REQ-PHOTO-GEO-001: Use `Europe/Amsterdam` as the project default timezone, without hardcoding a UTC offset. Apply it only when photo location/timezone evidence is absent and label the result as an assumption.
+- REQ-PHOTO-GEO-002: Read EXIF DateTimeOriginal, OffsetTimeOriginal, GPS coordinates, GPSDateStamp and GPSTimeStamp without modifying the original file.
+- REQ-PHOTO-GEO-003: Resolve the timezone at the photo's GPS coordinates using an offline IANA timezone boundary database; apply the historical daylight-saving rules for the capture date.
+- REQ-PHOTO-GEO-004: Prefer GPS UTC capture time, then explicit EXIF UTC offset, then the GPS-location timezone. If GPS is present but its timezone cannot be resolved, do not silently substitute Amsterdam.
+- REQ-PHOTO-GEO-005: Store raw EXIF date, coordinates, resolved timezone, derived local/UTC timestamps, provenance and confidence separately.
+- REQ-PHOTO-GEO-006: Do not send private photo coordinates to public reverse-geocoding services. A named place must come from an approved offline gazetteer or explicit user confirmation.
+- REQ-PHOTO-GEO-007: Unknown or conflicting metadata must remain unknown/conflicting; never invent a place or time.
+
+**Implementation status:** read-only extraction module added at `backend/app/photo_metadata.py`. Automatic archive persistence and upload/enhancement integration are not yet implemented. The optional `timezonefinder` dependency must be installed and covered by tests before location-based timezone resolution is available in the running service.
