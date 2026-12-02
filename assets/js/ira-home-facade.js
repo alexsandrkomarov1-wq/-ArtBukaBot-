@@ -296,8 +296,8 @@
   });
   window.addEventListener("pagehide",()=>{
     resetDepth();
-    root.querySelectorAll("[data-ira-photo-preview]").forEach(image=>{
-      if(image.dataset.objectUrl){URL.revokeObjectURL(image.dataset.objectUrl);delete image.dataset.objectUrl;}
+    root.querySelectorAll("[data-ira-photo-preview],[data-ira-video-preview]").forEach(media=>{
+      if(media.dataset.objectUrl){URL.revokeObjectURL(media.dataset.objectUrl);delete media.dataset.objectUrl;}
     });
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden)resetDepth();});
