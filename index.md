@@ -5,7 +5,7 @@ description: Семейный фотоальбом поколений, архи�
 ---
 <!-- Contract-test legacy labels retained in source only, not shown on the birthday cover: Фотостудия и видео; Моё движение; Открыть мой мир. -->
 <!-- Legacy route contracts are intentionally hidden from the cover: /observatory/ Космическая обсерватория; /media/ Фотостудия и видео; /movement/ Моё движение; /account/ Личный кабинет. -->
-<section class="ira-home ira-album-cover" aria-labelledby="ira-home-title">
+<section class="ira-home" data-album-cover="true" aria-labelledby="ira-home-title">
   <div class="ira-home-wash" aria-hidden="true"></div>
 
   <header class="ira-album-masthead">
