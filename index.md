@@ -4,7 +4,7 @@ title: Мой мир · Ира Комарова
 description: Личное пространство Иры — города, архитектура, книги, музыка, прогулки и близкие.
 ---
 <section class="ira-home" aria-labelledby="ira-home-title">
-  <div class="ira-home-wash" aria-hidden="true"></div>
+  <div class="ira-home-wash" data-ira-artwork="{{ '/assets/hero/ira-artwork.jpg' | relative_url }}" aria-hidden="true"></div>
   <div class="ira-home-layout">
     <div class="ira-home-message">
       <p class="ira-kicker">ОТ ПАПЫ · 3 ДЕКАБРЯ 2026</p>
@@ -15,19 +15,19 @@ description: Личное пространство Иры — города, ар
 
     <div class="ira-home-photos" aria-label="Четыре семейные фотографии">
       <figure class="ira-photo-slot ira-photo-main">
-        <label class="ira-photo-frame" for="ira-photo-1"><input id="ira-photo-1" type="file" accept="image/*" data-ira-photo="1"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Главный кадр: Ира на прогулке" data-ira-photo-preview="1" hidden></label>
+        <label class="ira-photo-frame" for="ira-photo-1"><input id="ira-photo-1" type="file" accept="image/*" data-ira-photo="1"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Главный кадр: Ира на прогулке" data-ira-photo-preview="1" data-fallback="{{ '/assets/hero/photo1.jpg' | relative_url }}" hidden></label>
         <figcaption>Ира · главный кадр</figcaption>
       </figure>
       <figure class="ira-photo-slot">
-        <label class="ira-photo-frame" for="ira-photo-2"><input id="ira-photo-2" type="file" accept="image/*" data-ira-photo="2"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Кадр-настроение" data-ira-photo-preview="2" hidden></label>
+        <label class="ira-photo-frame" for="ira-photo-2"><input id="ira-photo-2" type="file" accept="image/*" data-ira-photo="2"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Кадр-настроение" data-ira-photo-preview="2" data-fallback="{{ '/assets/hero/photo2.jpg' | relative_url }}" hidden></label>
         <figcaption>Кадр-настроение</figcaption>
       </figure>
       <figure class="ira-photo-slot">
-        <label class="ira-photo-frame" for="ira-photo-3"><input id="ira-photo-3" type="file" accept="image/*" data-ira-photo="3"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Папа рядом" data-ira-photo-preview="3" hidden></label>
+        <label class="ira-photo-frame" for="ira-photo-3"><input id="ira-photo-3" type="file" accept="image/*" data-ira-photo="3"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Папа рядом" data-ira-photo-preview="3" data-fallback="{{ '/assets/hero/photo3.jpg' | relative_url }}" hidden></label>
         <figcaption>Папа рядом</figcaption>
       </figure>
       <figure class="ira-photo-slot">
-        <label class="ira-photo-frame" for="ira-photo-4"><input id="ira-photo-4" type="file" accept="image/*" data-ira-photo="4"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Дорога, набережная или мост" data-ira-photo-preview="4" hidden></label>
+        <label class="ira-photo-frame" for="ira-photo-4"><input id="ira-photo-4" type="file" accept="image/*" data-ira-photo="4"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Дорога, набережная или мост" data-ira-photo-preview="4" data-fallback="{{ '/assets/hero/photo4.jpg' | relative_url }}" hidden></label>
         <figcaption>Дорога к новым открытиям</figcaption>
       </figure>
     </div>
