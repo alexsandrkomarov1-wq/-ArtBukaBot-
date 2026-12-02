@@ -40,10 +40,13 @@ jobs:
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
       - name: Build website for the Android container
         run: |
-          gem install bundler
-          bundle install
+          bundle exec jekyll build --destination _site
           bundle exec jekyll build --destination _site
           mkdir -p mobile/www
           cp -a _site/. mobile/www/
