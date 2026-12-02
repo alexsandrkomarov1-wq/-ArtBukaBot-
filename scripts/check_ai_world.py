@@ -106,4 +106,11 @@ assert "## 19. Критерий готовности всей системы" in
 assert "circuit breaker" in ARCHITECTURE
 assert "Изолирован" in ARCHITECTURE
 
+
+CITY_EXPLORER = (ROOT / "assets/js/city-explorer-experience.js").read_text(encoding="utf-8")
+assert "spb-view-2-5d" in WORLD and "spb-view-panorama" in WORLD, "CITY EXPLORER must expose both embedded viewing modes"
+for token in ("spb-city-2d", "spb-city-pano", "URL.createObjectURL", "URL.revokeObjectURL", "assets/spb/panoramas/", "pointermove", "data-city-explorer-mode", "pagehide"):
+    assert token in CITY_EXPLORER, f"Local City Explorer capability missing: {token}"
+for blocked in ("fetch(", "XMLHttpRequest", "Special:FilePath/", "api/rest_v1/", "360cities.net", "panoviewer.toolforge.org"):
+    assert blocked not in CITY_EXPLORER, f"City Explorer must work without external network calls: {blocked}"
 print(f"Birthday home, mobile 3D worlds and resilient architecture contract passed: {len(required_portals)} home portals and {len(required_pages)} dedicated pages.")
