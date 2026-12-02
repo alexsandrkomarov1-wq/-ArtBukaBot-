@@ -9,6 +9,8 @@ LAYOUT = (ROOT / "_layouts/default.html").read_text(encoding="utf-8")
 SCENE = (ROOT / "assets/js/site-3d.js").read_text(encoding="utf-8")
 NAV = (ROOT / "assets/js/ai-world-navigation.js").read_text(encoding="utf-8")
 ARCHITECTURE = (ROOT / "docs/CORE-RESILIENCE-RULES.md").read_text(encoding="utf-8")
+THEME_CSS = (ROOT / "assets/css/kc-architecture-theme.css").read_text(encoding="utf-8")
+FLORAL_CSS = (ROOT / "assets/css/kc-floral-workspaces.css").read_text(encoding="utf-8")
 TRAVEL = (ROOT / "travel.md").read_text(encoding="utf-8")
 OBSERVATORY = (ROOT / "observatory.md").read_text(encoding="utf-8")
 
@@ -59,6 +61,11 @@ assert "https://ru.wikipedia.org/api/rest_v1/page/summary/" in WORLD, "Russian W
 assert "body:has(#spb-app) .kc-architecture-backdrop{z-index:-2!important" in WORLD
 assert "body:has(#spb-app)::after" in WORLD and "z-index:-1" in WORLD and "pointer-events:none" in WORLD
 assert "rgba(247,244,252,.20)" in WORLD, "CITY EXPLORER page veil must remain subtle"
+assert "filter:blur(0px)" in THEME_CSS and "filter:blur(0px)" in FLORAL_CSS, "Shared artwork must remain sharp"
+assert ".kc-architecture-backdrop__frame.is-visible{opacity:.68" in THEME_CSS, "Shared artwork must remain visible"
+assert "rgba(247,244,252,.20)" in FLORAL_CSS, "Atmosphere veil must remain at 20%"
+assert "rgba(253,251,255,.88)" in FLORAL_CSS and "backdrop-filter:blur(12px)" in FLORAL_CSS, "Cards must retain readable glass"
+assert "#261f33" in FLORAL_CSS, "Card text must retain dark contrast"
 assert "body:has(#spb-app) #spb-map::before" in WORLD, "CITY EXPLORER must suppress pseudo-element overlays"
 assert "body:has(#spb-app) #spb-canvas" in WORLD and "opacity:1!important" in WORLD, "CITY EXPLORER canvas must remain bright"
 assert "body:has(#spb-app) #spb-photo-stage" in WORLD and "backdrop-filter:none!important" in WORLD, "CITY EXPLORER photo stage must remain clear"
