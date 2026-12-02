@@ -3,15 +3,40 @@
 const scopeParts = new URL(self.registration.scope).pathname.split("/").filter(Boolean);
 const BASE_PATH = scopeParts.length ? "/" + scopeParts.join("/") : "";
 const scoped = path => `${BASE_PATH}${path}`;
-const CACHE_NAME = "komarova-core-offline-v5";
+const CACHE_NAME = "komarova-core-offline-v6";
 const CORE_PAGES = [
   scoped("/"),
   scoped("/offline.html"),
-  scoped("/tasks/")
+  scoped("/tasks/"),
+  scoped("/books/"),
+  scoped("/movement/"),
+  scoped("/museums/"),
+  scoped("/walk/"),
+  scoped("/world-3d/"),
+  scoped("/world-3d/panoramas/"),
+  scoped("/music/"),
+  scoped("/journalism/"),
+  scoped("/media/"),
+  scoped("/family-board/")
 ];
 const CORE_ASSETS = [
   scoped("/assets/js/writing-store.js"),
   scoped("/assets/js/tasks-workspace.js"),
+  scoped("/assets/js/experience-shell.js"),
+  scoped("/assets/js/assistant-menu.js"),
+  scoped("/assets/js/network-status-popover.js"),
+  scoped("/assets/js/books-notes.js"),
+  scoped("/assets/js/museum-notebook.js"),
+  scoped("/assets/js/movement-studio.js"),
+  scoped("/assets/js/journalism-studio.js"),
+  scoped("/assets/js/music-workspace.js"),
+  scoped("/assets/js/site-guide.js"),
+  scoped("/assets/js/places-gallery.js"),
+  scoped("/assets/css/style.css"),
+  scoped("/assets/css/assistant-menu.css"),
+  scoped("/assets/css/experience-shell.css"),
+  scoped("/assets/css/ira-soft-theme.css"),
+  scoped("/assets/css/ira-home-responsive.css"),
   scoped("/assets/css/tasks-workspace.css")
 ];
 const ICONS = [
