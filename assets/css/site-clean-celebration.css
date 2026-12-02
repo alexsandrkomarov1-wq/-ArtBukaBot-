@@ -37,6 +37,7 @@ body[data-kc-theme="lavender"] .site-header{position:relative;z-index:20;backgro
 .kc-admin-links a{padding:7px 10px;border:1px solid var(--ira-line);border-radius:999px;color:#665677;text-decoration:none;font-size:11px}
 .kc-admin-content :is(h1,h2,h3){color:var(--ira-ink)}
 .kc-admin-content :is(p,li,small){color:#71647d}
+.kc-subsection-link a{display:inline-flex;align-items:center;padding:8px 12px;border:1px solid var(--ira-line);border-radius:999px;background:rgba(255,252,255,.72);color:#68577b;text-decoration:none;font-size:12px;backdrop-filter:blur(8px)}
 .site-footer{padding:8px 0!important;border-top:1px solid rgba(157,128,178,.20)!important;background:rgba(253,250,255,.44)!important}
 .site-footer .footer-inner{min-height:32px!important;gap:8px!important;justify-content:center!important;flex-wrap:wrap}
 .site-footer .footer-inner>span:first-child,.site-footer .footer-inner>a[href^="mailto:"]{display:none!important}
