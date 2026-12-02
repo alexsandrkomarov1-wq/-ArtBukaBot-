@@ -7,7 +7,7 @@ description: Закрытый семейный архив фотографий, 
 <section class="media-heading">
   <p class="eyebrow">KOMAROVA_CORE · ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p>
   <h1>Архив <em>памяти.</em></h1>
-  <p class="media-lead">Единая рабочая область для семейных фото, видео, аудио и документов. Google Диск выбран как семейное хранилище; прямое подключение портала к его API ещё не настроено. Локальный просмотр и подборки работают отдельно, не меняя оригиналы и не перенося архив.</p>
+  <p class="media-lead">Семейные фото, видео, аудио и документы в одном месте. Выберите файлы на компьютере или телефоне, чтобы посмотреть их здесь. Общий архив на Google Диске пока открывается отдельно. Прямую загрузку добавим позже, поэтому исходные файлы остаются в безопасности.</p>
   <div class="pwa-install-actions" aria-label="Установка KOMAROVA_CORE MEDIA">
     <button type="button" class="pwa-install-button" data-pwa-install>Установить KOMAROVA_CORE MEDIA</button>
     <p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки в этом браузере…</p>
@@ -34,7 +34,7 @@ description: Закрытый семейный архив фотографий, 
 </section>
 <section class="media-overview-grid" aria-label="Быстрые действия архива">
   <a href="#local-media-workspace"><span>01 · ДОБАВИТЬ</span><strong>Снять или загрузить</strong><small>Камера телефона и выбор файлов</small></a>
-  <a href="#media-local-vault"><span>02 · НАЙТИ</span><strong>Открыть каталог</strong><small>Материалы авторизованной учётной записи</small></a>
+  <a href="#media-local-vault"><span>02 · НАЙТИ</span><strong>Открыть подборки</strong><small>То, что сохранено в этом браузере</small></a>
   <a href="#local-media-workspace"><span>03 · ПРОСМОТР</span><strong>Фото и видео</strong><small>Папки устройства, плеер и список файлов</small></a>
   <a href="#media-platform-status"><span>04 · СИСТЕМА</span><strong>Интеграции</strong><small>Состояние Android, Windows и AI</small></a>
 </section>
@@ -42,21 +42,21 @@ description: Закрытый семейный архив фотографий, 
 <section class="cloud-archive" id="archive-storage" aria-labelledby="archive-storage-title">
   <div class="media-library-heading">
     <div><p class="eyebrow">СЕМЕЙНОЕ ОБЛАЧНОЕ ХРАНИЛИЩЕ</p><h2 id="archive-storage-title">Google Диск</h2></div>
-    <span class="media-status">Выбран · подключение портала не настроено</span>
+    <span class="media-status">Общий семейный архив</span>
   </div>
-  <p>Google Диск остаётся выбранным семейным хранилищем. Портал пока не получил подтверждённую авторизацию Google Drive API, поэтому не запрашивает пароль, не создаёт копии и не переносит файлы. Существующий семейный архив остаётся нетронутым.</p>
+  <p>Всё в одном Google Диске. Главный семейный архив живёт в нашем общем облаке. Этот сайт пока не загружает туда файлы и не создаёт второе хранилище. Исходные материалы остаются на своих местах.</p>
   <div class="media-entry-actions">
     <a class="media-button" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Открыть Google Диск ↗</a>
     <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
     <a class="media-button" href="#media-local-vault">Локальные альбомы</a>
   </div>
-  <p class="media-storage-explainer">Пока прямое подключение не завершено, сайт умеет просматривать выбранные на телефоне или компьютере файлы и сохранять подборки локально в браузере. Это не синхронизация с Google Диском и не замена семейному облаку.</p>
+  <p class="media-storage-explainer">Выберите файлы на телефоне или компьютере, чтобы посмотреть их здесь. Общий архив Google Диска открывается отдельно. Прямая загрузка появится позже, а исходные файлы пока не перемещаются и не перезаписываются.</p>
 </section>
 
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">
   <div class="media-library-heading">
     <div><p class="eyebrow">БЕЗ ЗАГРУЗКИ В ОБЛАКО</p><h2>Быстрый просмотр с устройства</h2></div>
-    <span class="media-status">Только текущий сеанс</span>
+    <span class="media-status">Просмотр на этом устройстве</span>
   </div>
   <div class="media-toolbar">
     <label class="media-open-button" for="media-file-input">＋ Выбрать файлы</label>
@@ -77,7 +77,7 @@ description: Закрытый семейный архив фотографий, 
     </div>
     <p id="media-assistant-status" class="media-status" role="status" aria-live="polite">Голосовые команды управляют выбранными файлами: «найди отпуск», «покажи видео», «следующее», «пауза», «на весь экран». Для поиска сначала выбери файлы или папку.</p>
   </div>
-  <p id="media-status" class="media-status" role="status" aria-live="polite">Выберите отдельные файлы или папку. Этот режим не загружает их в архив. Папки и файлы остаются только в текущем сеансе.</p>
+  <p id="media-status" class="media-status" role="status" aria-live="polite">Выберите файлы или папку на устройстве. Они откроются здесь и не будут отправлены в облако.</p>
   <div class="media-viewer media-cinema-viewer" id="media-viewer">
     <div class="media-empty" id="media-empty">
       <span class="media-empty-symbol" aria-hidden="true">▧</span>
@@ -130,9 +130,9 @@ description: Закрытый семейный архив фотографий, 
 <section class="media-local-vault" id="media-local-vault" aria-labelledby="media-vault-title">
   <div class="media-vault-heading">
     <div><p class="eyebrow">ЛИЧНАЯ БИБЛИОТЕКА · ЭТО УСТРОЙСТВО</p><h2 id="media-vault-title">Сохранённые альбомы</h2></div>
-    <span class="media-status">Локально · IndexedDB</span>
+    <span class="media-status">На этом устройстве</span>
   </div>
-  <p>Выбери фото или видео в медиатеке выше, задай название альбома и сохрани копии в браузере. Это не облачная резервная копия и не синхронизация с другими устройствами.</p>
+  <p>Подборки на этом устройстве. Выберите фото или видео, придумайте название альбома и сохраните его здесь. Подборка останется в этом браузере. Автоматической синхронизации с Google Диском, телефоном или компьютером пока нет.</p>
   <div class="media-vault-controls">
     <label>Название альбома
       <input id="media-vault-album" type="text" maxlength="100" placeholder="Например, Лето 2026">
@@ -144,7 +144,7 @@ description: Закрытый семейный архив фотографий, 
     <button type="button" class="media-button media-voice-button" data-voice-target="media-vault-search" data-voice-status="vault-voice-status">🎙 Голосовой поиск</button>
     <p id="vault-voice-status" class="media-status" role="status" aria-live="polite">Скажите название файла или альбома.</p>
   </div>
-  <p class="media-storage-explainer"><strong>Где лежат файлы:</strong> «Сохранённые альбомы» находятся в IndexedDB браузера на этом телефоне/компьютере. Это отдельное хранилище сайта, не папка «Галерея», не Google Drive и не облачная копия. Чтобы передать фотографию в мессенджер, используйте «Поделиться» в просмотрщике или скачайте файл.</p>
+  <p class="media-storage-explainer"><strong>Где хранятся подборки:</strong> только в этом браузере на данном устройстве. Они не появляются автоматически в галерее телефона или на других устройствах и не заменяют семейный архив Google Диска. Чтобы отправить снимок, нажмите «Поделиться» или скачайте файл.</p>
   <p id="media-vault-status" class="media-vault-status" role="status" aria-live="polite">Сначала выбери файлы в блоке «Быстрый просмотр с устройства».</p>
   <div id="media-vault-list" class="media-list" aria-live="polite"><p class="media-list-empty">Локальная библиотека пока пуста.</p></div>
 </section>
