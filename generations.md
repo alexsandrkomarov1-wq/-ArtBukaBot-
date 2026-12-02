@@ -7,7 +7,7 @@ description: Простая навигация по семейным линия�
 <section class="page-heading">
   <p class="eyebrow">KOMAROVA_CORE · СЕМЕЙНЫЙ АРХИВ</p>
   <h1>Поколения и <em>семейные папки.</em></h1>
-  <p class="lead">Здесь будет простая структура семейных линий и поколений. Никаких общих паролей, API-форм и демонстрационных людей.</p>
+  <p class="lead">Здесь соберём семейные линии, поколения и личные папки. Только реальные семейные материалы, без вымышленных записей.</p>
 </section>
 
 <section class="year-archive-intro" aria-labelledby="family-folders-title">
