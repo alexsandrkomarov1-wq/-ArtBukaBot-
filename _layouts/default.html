@@ -54,7 +54,8 @@
 <link rel="stylesheet" href="{{ '/assets/css/ira-soft-theme.css' | relative_url }}?v=20261130-ira-workspaces-2">
 <link rel="stylesheet" href="{{ '/assets/css/ira-home-responsive.css' | relative_url }}?v=20261201-pixel-facade-1">
 {% if page.url == '/' %}
-<script src="{{ '/assets/js/capital-wallpapers.js' | relative_url }}?v=20261201-capitals-1" defer></script>
+<link rel="stylesheet" href="{{ '/assets/css/ira-home-facade.css' | relative_url }}?v=20261202-home-facade-1">
+<script src="{{ '/assets/js/ira-home-facade.js' | relative_url }}?v=20261202-home-facade-1" defer></script>
 {% endif %}
 <script src="{{ '/assets/js/network-status-popover.js' | relative_url }}?v=20261202-network-popover-2" defer></script>
 </head>
@@ -74,6 +75,9 @@
 <a href="{{ '/' | relative_url }}" lang="ru">Русский</a>
 </nav>
 {% else %}
+{% if page.url == '/' %}
+<nav class="ira-compact-nav" aria-label="Навигация по миру"><button type="button" data-ira-world-open>Все разделы мира</button></nav>
+{% else %}
 <nav aria-label="Основная навигация">
 <a href="{{ '/' | relative_url }}">Главная</a>
 <a href="{{ '/world-3d/' | relative_url }}?v=3ef1ee1e">Санкт-Петербург · 3D-карта</a>
@@ -90,6 +94,7 @@
 <a href="{{ '/zh-cn/' | relative_url }}" lang="zh-CN">中文</a>
 <a class="nav-account" href="{{ '/account/' | relative_url }}">Личный кабинет <span aria-hidden="true">↗</span></a>
 </nav>
+{% endif %}
 {% endif %}
 <button class="kc-atmosphere-toggle" type="button" data-atmosphere-toggle aria-pressed="false">Атмосфера</button>
 </div>
