@@ -15,6 +15,8 @@
   const narration=root.querySelector("[data-walk-narration]");
   const status=root.querySelector("[data-walk-status]");
   const mapLink=root.querySelector("[data-walk-map-link]");
+  const locateButton=root.querySelector("[data-walk-locate]");
+  const fromHereLink=root.querySelector("[data-walk-from-here]");
   function select(index){
     selected=index;
     const stop=stops[index];
@@ -41,6 +43,21 @@
   root.querySelector("[data-walk-stop]").addEventListener("click",()=>{
     if("speechSynthesis" in window)speechSynthesis.cancel();
     status.textContent="Рассказ остановлен.";
+  });
+  locateButton.addEventListener("click",()=>{
+    if(!navigator.geolocation){status.textContent="Геолокация не поддерживается этим браузером.";return;}
+    locateButton.disabled=true;
+    status.textContent="Запрашиваем разрешение на определение местоположения…";
+    navigator.geolocation.getCurrentPosition(position=>{
+      const stop=stops[selected],lat=position.coords.latitude.toFixed(6),lon=position.coords.longitude.toFixed(6);
+      fromHereLink.href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route="+lat+","+lon+";"+stop.lat+","+stop.lon;
+      fromHereLink.hidden=false;
+      locateButton.disabled=false;
+      status.textContent="Место определено. Маршрут пешком до «"+stop.title+"» готов. Нажми «Открыть маршрут от меня». Координаты не сохраняются сайтом.";
+    },error=>{
+      locateButton.disabled=false;
+      status.textContent=error.code===1?"Разрешение на геолокацию не выдано. Можно открыть общий маршрут от Дворцовой площади.":"Не удалось определить место. Проверь разрешение и сигнал GPS, затем повтори.";
+    },{enableHighAccuracy:false,timeout:12000,maximumAge:60000});
   });
   select(0);
 })();
