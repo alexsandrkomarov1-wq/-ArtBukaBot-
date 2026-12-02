@@ -52,7 +52,7 @@ description: Интерактивная облегчённая 3D-карта С�
  <div id="spb-panorama-message">
   <strong id="spb-panorama-heading">Панорама 360°</strong>
   <p id="spb-panorama-text">Для показа панорамы внутри CITY EXPLORER нужен официальный embed-код 360Cities. Обычная ссылка на страницу не является кодом встроенного просмотрщика.</p>
-  <a id="spb-panorama-open" href="https://www.360cities.net/en/image/palace_square" target="_blank" rel="noopener noreferrer">Открыть панораму на 360Cities ↗</a>
+  <a id="spb-panorama-open" href="https://www.360cities.net/en/image/palace_square" target="_blank" rel="noopener noreferrer">Открыть панораму отдельно ↗</a>
  </div>
 </div>
 <div class="spb-top">
@@ -197,7 +197,7 @@ function setViewMode(mode){
  const source=mediaSources[selected],heading=document.getElementById('spb-panorama-heading'),message=document.getElementById('spb-panorama-text'),open=document.getElementById('spb-panorama-open'),view=document.getElementById('spb-panorama-view');
  if(source?.kind==='360'){
   heading.textContent=source.title;
-  open.href=source.url;open.textContent='Открыть панораму на 360Cities ↗';
+  open.href=source.url;open.textContent='Открыть панораму отдельно ↗';
   if(source.embedUrl){
    if(!panoramaEmbedFrame||panoramaEmbedFrame.dataset.src!==source.embedUrl){
     view.replaceChildren();panoramaEmbedFrame=document.createElement('iframe');
@@ -211,7 +211,7 @@ function setViewMode(mode){
    const panel=document.createElement('div');panel.id='spb-panorama-message';
    const title=document.createElement('strong');title.id='spb-panorama-heading';title.textContent=source.title;
    const note=document.createElement('p');note.textContent='360Cities пока не передал разрешённый embed-код для этой панорамы. Поэтому здесь не подменяется вращаемый просмотрщик обычной веб-страницей. Добавьте официальный embed URL в поле embedUrl источника, и панорама откроется прямо в этом окне.';
-   const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Открыть панораму на 360Cities ↗';
+   const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Открыть панораму отдельно ↗';
    panel.append(title,note,link);view.append(panel);panoramaEmbedFrame=null;
   }
  }else{
