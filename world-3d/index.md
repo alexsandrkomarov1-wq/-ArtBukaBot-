@@ -41,7 +41,7 @@ description: Интерактивная облегчённая 3D-карта С�
 /* Page atmosphere: background and milk-lavender veil stay behind CITY EXPLORER. */
 body:has(#spb-app) .kc-architecture-backdrop{z-index:-2!important;pointer-events:none!important}
 body:has(#spb-app) .kc-architecture-backdrop__veil{display:none!important}
-body:has(#spb-app)::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(247,244,252,.70),rgba(242,237,250,.78) 52%,rgba(238,231,248,.84))}
+body:has(#spb-app)::after{display:none!important}
 body:has(#spb-app) .kc-architecture-backdrop::before,body:has(#spb-app) .kc-architecture-backdrop::after{pointer-events:none!important}
 body:has(#spb-app) .page-content::before{display:none!important}
 /* The viewer and its canvas are intentionally clear: no frosted-glass layer here. */
