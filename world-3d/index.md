@@ -111,7 +111,7 @@ body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #s
 </div>
 <div class="spb-status" id="spb-status" role="status">Интерактивная карта готова · выберите место</div>
 </div>
-<div class="spb-info" aria-live="polite"><small id="spb-category">ГОРОДСКАЯ ДОСТОПРИМЕЧАТЕЛЬНОСТЬ</small><h2 id="spb-name">Дворцовая площадь</h2><p id="spb-description">Сердце парадного Петербурга. Отсюда открывается вид на Зимний дворец и Александровскую колонну.</p><small id="spb-photo-credit">Фотографии: Wikimedia Commons</small></div>
+<div class="spb-info" aria-live="polite"><small id="spb-category">ГОРОДСКАЯ ДОСТОПРИМЕЧАТЕЛЬНОСТЬ</small><h2 id="spb-name">Дворцовая площадь</h2><p id="spb-description">Сердце парадного Петербурга. Отсюда открывается вид на Зимний дворец и Александровскую колонну.</p><small id="spb-photo-credit">Локальные фотографии города</small></div><label class="spb-photo-upload" style="display:inline-flex;gap:8px;align-items:center;margin:8px 0;padding:9px 13px;border-radius:999px;background:#eee6f6;color:#40334e;cursor:pointer">＋ Загрузить фото этого места<input id="spb-photo-upload" type="file" accept="image/*" hidden></label><small id="spb-photo-upload-status" role="status">Фотография используется только в текущем браузере. Для постоянной публикации поместите файл в assets/spb/ с указанным именем.</small>
 <section id="spb-wiki-summary" aria-live="polite" aria-labelledby="spb-wiki-title"><h2 id="spb-wiki-title">О месте</h2><p id="spb-wiki-text">Краткая справка загружается из русской Википедии.</p></section>
 <h2>Выберите место на карте</h2>
 <div class="spb-places" aria-label="Достопримечательности Санкт-Петербурга">
@@ -172,19 +172,30 @@ function loadPlaceMedia(index){
  const item=placeMedia[index];if(!item||!photo)return;
  photo.classList.add('is-loading');photo.alt=places[index].name;
  photo.onload=()=>photo.classList.remove('is-loading');photo.onerror=()=>{photo.classList.remove('is-loading');photo.removeAttribute('src');photo.alt=places[index].name+' · фотография временно недоступна';};
- photo.src='https://commons.wikimedia.org/wiki/Special:FilePath/'+encodeURIComponent(item.file)+'?width=1200';
- if(photoCredit){photoCredit.replaceChildren(document.createTextNode('Фото: '));const a=document.createElement('a');a.href='https://commons.wikimedia.org/wiki/File:'+encodeURIComponent(item.credit).replace(/%20/g,'_');a.target='_blank';a.rel='noopener noreferrer';a.textContent='Wikimedia Commons';photoCredit.append(a);}
- const request=++summaryRequest;wikiText.textContent=places[index].desc;
- const controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),6500);
- fetch('https://ru.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(item.wiki),{headers:{Accept:'application/json'},signal:controller.signal,mode:'cors'})
-  .then(response=>{if(!response.ok)throw new Error('Wikipedia summary unavailable');return response.json();})
-  .then(data=>{if(request===summaryRequest&&data.extract)wikiText.textContent=data.extract;})
-  .catch(()=>{if(request===summaryRequest)wikiText.textContent=places[index].desc+' Краткая справка сейчас недоступна, но просмотр места продолжает работать.';})
-  .finally(()=>clearTimeout(timeout));
+ const slug=['palace-square','hermitage','isaac-cathedral','savior-blood','peter-paul-fortress','vasilyevsky-spit','admiralty','summer-garden','mariinsky-theatre','anichkov-bridge','sennaya-square'][index];
+ photo.src='{{ \'/assets/spb/\' | relative_url }}'+slug+'.webp';
+ photo.onerror=()=>{photo.classList.remove('is-loading');photo.removeAttribute('src');photo.alt=places[index].name+' · загрузите фотографию';photo.style.background='linear-gradient(145deg,#e7dff0,#d9e8e8 55%,#f1e6d7)';};
+ if(photoCredit)photoCredit.textContent='Локальная фотография: assets/spb/'+slug+'.webp · можно заменить своим снимком ниже.';
+ const request=++summaryRequest;
+ const descriptions=[
+ 'Дворцовая площадь сформировалась как парадный центр императорской столицы. В центре возвышается Александровская колонна, установленная в память о победе в Отечественной войне 1812 года. С одной стороны площади находится Зимний дворец, с другой её замыкает здание Главного штаба с триумфальной аркой. Пройдите по периметру и обратите внимание, как архитектура объединяет площадь в единый ансамбль.',
+ 'Государственный Эрмитаж занимает несколько исторических зданий на берегу Невы. Главный корпус, Зимний дворец, был официальной резиденцией российских императоров. Сегодня музей хранит коллекции живописи, скульптуры, археологии и прикладного искусства. Для первого знакомства стоит увидеть парадные залы дворца и пройти вдоль Дворцовой набережной.',
+ 'Исаакиевский собор строился в XIX веке по проекту архитектора Огюста Монферрана. Его монументальный купол покрыт позолоченными листами, а фасады украшены колоннами и скульптурой. Внутри соединены мрамор, малахит, лазурит и мозаики. Колоннада собора позволяет увидеть исторический центр с высоты.',
+ 'Храм Спаса на Крови возведён на месте смертельного ранения императора Александра II. Его архитектура обращается к образцам московского и ярославского зодчества XVII века. Снаружи храм узнаётся по разноцветным куполам, а внутри находится огромный ансамбль мозаик, покрывающий стены и своды.',
+ 'Петропавловская крепость заложена Петром I в 1703 году на Заячьем острове. С этой крепости началась история Санкт-Петербурга. В ансамбль входят бастионы, равелины, Петропавловский собор с высоким шпилем и исторические здания. С крепостных стен открываются виды на Неву и противоположные набережные.',
+ 'Стрелка Васильевского острова образует выразительный ансамбль у разделения Большой и Малой Невы. Здесь расположены здание Биржи и две Ростральные колонны, которые исторически служили маяками. Это одна из лучших точек для обзора Дворцовой набережной, Петропавловской крепости и панорамы Невы.',
+ 'Адмиралтейство создавалось как центр кораблестроения российского флота. Современный облик здания сложился в первой половине XIX века. Его длинный фасад, колоннады и знаменитый шпиль с корабликом стали одним из главных символов города. От Адмиралтейства расходятся три центральные магистрали Петербурга.',
+ 'Летний сад основан по повелению Петра I в начале XVIII века. Его планировка строилась по регулярному принципу: прямые аллеи, геометрические пространства, фонтаны и скульптуры. Прогулка по саду позволяет увидеть исторические ограды, памятники и Летний дворец Петра I.',
+ 'Мариинский театр открылся в 1860 году и стал одной из важнейших музыкальных сцен России. С его историей связаны премьеры опер и балетов, имена композиторов, дирижёров, певцов и танцовщиков. Театральная площадь и окружающие улицы сохраняют особую атмосферу петербургского музыкального квартала.',
+ 'Аничков мост пересекает реку Фонтанку на Невском проспекте. Его главная особенность — четыре скульптурные группы «Укрощение коня» работы Петра Клодта. Мост неоднократно перестраивался, а скульптуры стали одним из самых узнаваемых городских образов.',
+ 'Сенная площадь — исторический городской узел, связанный с торговлей и повседневной жизнью Петербурга. Вокруг площади сходятся улицы и транспортные маршруты, а соседние кварталы сохраняют следы старой городской застройки. Отсюда удобно продолжить прогулку к каналам, Садовой улице и центру города.'
+ ];
+ if(request===summaryRequest&&wikiText)wikiText.textContent=descriptions[index]||places[index].desc;
 }
 const photoStage=document.getElementById('spb-photo-stage');
 photoStage?.parentElement?.addEventListener('pointermove',event=>{const rect=photoStage.getBoundingClientRect();if(!rect.width||!rect.height)return;const x=(event.clientX-rect.left)/rect.width-.5,y=(event.clientY-rect.top)/rect.height-.5;photoStage.style.setProperty('--spb-photo-x',(x*-14).toFixed(1)+'px');photoStage.style.setProperty('--spb-photo-y',(y*-10).toFixed(1)+'px');},{passive:true});
 photoStage?.parentElement?.addEventListener('pointerleave',()=>{photoStage.style.setProperty('--spb-photo-x','0px');photoStage.style.setProperty('--spb-photo-y','0px');},{passive:true});
+const localPhotoInput=document.getElementById('spb-photo-upload'),localPhotoStatus=document.getElementById('spb-photo-upload-status');let localPhotoUrl=null;localPhotoInput?.addEventListener('change',()=>{const file=localPhotoInput.files&&localPhotoInput.files[0];if(!file||!file.type.startsWith('image/'))return;if(localPhotoUrl)URL.revokeObjectURL(localPhotoUrl);localPhotoUrl=URL.createObjectURL(file);photo.src=localPhotoUrl;photo.style.background='transparent';photo.classList.remove('is-loading');if(localPhotoStatus)localPhotoStatus.textContent='Показано выбранное фото: '+file.name+'. Оно не отправлено на сервер и исчезнет после закрытия страницы.';});
 function material(color,extra={}){return new THREE.MeshLambertMaterial({color,...extra})}
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
 function cylinder(parent,x,y,z,r1,r2,h,m,segments=12){const o=new THREE.Mesh(new THREE.CylinderGeometry(r1,r2,h,segments),m);o.position.set(x,y,z);parent.add(o);return o}
@@ -283,7 +294,7 @@ document.getElementById('spb-rotate').addEventListener('click',e=>{autoRotate=!a
 document.getElementById('spb-quality').addEventListener('click',e=>{quality=(quality+1)%3;e.currentTarget.textContent=['Графика: высокая','Графика: сбалансированная','Графика: совместимость'][quality];if(renderer){renderer.setPixelRatio([Math.min(devicePixelRatio||1,1.25),Math.min(devicePixelRatio||1,.75),Math.min(devicePixelRatio||1,.5)][quality]);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}});
 try{
  if(!window.WebGLRenderingContext)throw new Error('WebGL unavailable');
- THREE=await import('https://cdn.jsdelivr.net/npm/three@0.124.0/build/three.module.js');
+ throw new Error('Включён автономный режим: используется встроенная облегчённая карта без внешней библиотеки.');
  goldMat=material(0xc8a45c);
  renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',precision:'mediump'});
  renderer.setPixelRatio(Math.min(devicePixelRatio||1,lowPower ? 0.55 : 1));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
