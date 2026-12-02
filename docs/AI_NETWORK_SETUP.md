@@ -20,6 +20,8 @@ All Windows commands and troubleshooting instructions for KOMAROVA_CORE must tar
 
 ## 1. Независимая модель
 
+> Обновление от 02.12.2026: для первого запуска выбран Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash`) через AI binding. Gemini остаётся только альтернативным кандидатом: его API не поддерживается в материковом Китае. Отдельный ключ Gemini не используется в текущем Worker.
+
 ### Рекомендуемый тестовый вариант
 
 Google Gemini Developer API, модель `gemini-3.1-flash-lite`, OpenAI-compatible endpoint:
