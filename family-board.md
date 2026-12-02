@@ -16,11 +16,24 @@ permalink: /family-board/
 </section>
 
 <div class="fb-tabs" role="tablist" aria-label="Разделы семейного пространства">
-  <button class="fb-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="fb-board-panel" data-fb-tab="board">Доска объявлений</button>
+  <button class="fb-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="fb-album-panel" data-fb-tab="album">Семейный альбом</button>
+  <button class="fb-tab" type="button" role="tab" aria-selected="false" aria-controls="fb-board-panel" data-fb-tab="board">Доска объявлений</button>
   <button class="fb-tab" type="button" role="tab" aria-selected="false" aria-controls="fb-map-panel" data-fb-tab="map">Карта семейных открытий</button>
 </div>
 
-<section id="fb-board-panel" class="fb-panel" data-fb-panel="board">
+<section id="fb-album-panel" class="fb-panel fb-album-panel" data-fb-panel="album">
+  <div class="fb-section-head"><div><p class="eyebrow">ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p><h2>Семейный альбом</h2><p>Шесть тематических коллекций. Локальные папки устройства и облачные ссылки ведутся отдельно, без смешивания источников.</p></div><span class="fb-counter">6 тематик</span></div>
+  <div class="fa-theme-grid" data-fa-theme-grid></div>
+  <section class="fa-source-workspace" aria-label="Источники выбранной темы">
+    <div class="fa-workspace-head"><div><p class="eyebrow" data-fa-theme-label>СЕМЕЙНЫЙ АЛЬБОМ</p><h3 data-fa-theme-title>Выберите тему</h3></div><div class="fa-source-switch" role="group" aria-label="Тип источников"><button type="button" class="is-active" data-fa-source="local" aria-pressed="true">Локальные диски и папки</button><button type="button" data-fa-source="cloud" aria-pressed="false">Облачные диски</button></div></div>
+    <div class="fa-local-tools" data-fa-local-tools><label class="fa-path-label">Путь к папке на Windows / Android<input type="text" data-fa-path placeholder="Например: D:\Семья\Фото или /storage/emulated/0/Pictures"></label><button type="button" class="fb-button" data-fa-add-path>Добавить путь</button><button type="button" class="fb-button" data-fa-pick-folder>Выбрать папку на устройстве</button><input type="file" data-fa-folder-input webkitdirectory directory multiple hidden></div>
+    <div class="fa-cloud-tools" data-fa-cloud-tools hidden><label>Облачный сервис<select data-fa-provider><option value="Яндекс Диск">Яндекс Диск</option><option value="Google Диск">Google Диск</option><option value="OneDrive">OneDrive</option><option value="Dropbox">Dropbox</option><option value="Другое облако">Другое облако</option></select></label><label>Подпись ссылки<input type="text" data-fa-cloud-label placeholder="Например: Семейные фото · 2026"></label><label>Ссылка на папку или файл<input type="url" data-fa-cloud-url placeholder="https://..."></label><button type="button" class="fb-button" data-fa-add-cloud>Добавить облачную ссылку</button><div class="fa-provider-shortcuts" aria-label="Облачные кабинеты"><span>Открыть кабинет:</span><a href="https://disk.yandex.ru/client/disk" target="_blank" rel="noopener noreferrer">Яндекс Диск ↗</a><a href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Google Диск ↗</a><a href="https://onedrive.live.com/" target="_blank" rel="noopener noreferrer">OneDrive ↗</a><a href="https://www.dropbox.com/home" target="_blank" rel="noopener noreferrer">Dropbox ↗</a></div></div>
+    <div class="fa-source-list" data-fa-source-list aria-live="polite"></div>
+    <div class="fa-import-export"><div><strong>Импорт и экспорт выбранной темы</strong><p>Вставьте строки, JSON или CSV. Импорт применяется только к текущей теме и текущему типу источника.</p></div><textarea data-fa-transfer rows="5" placeholder="Вставьте JSON, CSV или список строк"></textarea><div class="fa-transfer-actions"><button type="button" class="fb-button" data-fa-import>Импортировать</button><button type="button" class="fb-button" data-fa-export-json>Экспорт JSON</button><button type="button" class="fb-button" data-fa-export-csv>Экспорт CSV</button></div><p class="fb-form-note" data-fa-status role="status">Данные каталога хранятся в этом браузере.</p></div>
+  </section>
+  <section class="fa-demo-materials" data-fa-demo hidden><h3>Открытые демонстрационные материалы</h3><p>У каждого материала указан первоисточник и автор. Это внешние открытые ссылки, не личные семейные файлы.</p><div class="fa-demo-grid" data-fa-demo-grid></div></section>
+</section>
+<section id="fb-board-panel" class="fb-panel" data-fb-panel="board" hidden>
   <div class="fb-section-head">
     <div><p class="eyebrow">СЕМЕЙНАЯ ЛЕНТА</p><h2>Что происходит в семье</h2><p>Предложения, вопросы, приглашения и заметки. Позже каждую запись можно будет связать с человеком, событием или местом, чтобы легко находить всё, что относится к одной истории.</p></div>
     <span class="fb-counter" data-fb-post-count>0 записей</span>
@@ -107,6 +120,9 @@ permalink: /family-board/
   <a href="{{ '/status/' | relative_url }}">Состояние реализации ↗</a>
 </section>
 
+<link rel="stylesheet" href="{{ '/assets/css/family-album-sources.css' | relative_url }}?v=20261203-1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script src="{{ '/assets/js/family-board-map.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" defer></script>
+<script src="{{ '/assets/data/family-album-sources.js' | relative_url }}?v=20261203-1" defer></script>
+<script src="{{ '/assets/js/family-album-sources.js' | relative_url }}?v=20261203-1" defer></script>

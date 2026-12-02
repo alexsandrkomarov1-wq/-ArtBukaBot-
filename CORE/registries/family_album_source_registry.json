@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "KCORE-FAMILY-ALBUM-SOURCES-0001",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "policy": {
+    "local_sources_are_device_scoped": true,
+    "cloud_links_are_references_only": true,
+    "never_upload_without_explicit_action": true,
+    "never_overwrite_originals": true,
+    "credentials_allowed": false
+  },
+  "themes": [
+    {
+      "id": "family-portrait",
+      "title": "Семейный портрет",
+      "folder": "assets/media/family-portrait",
+      "local_sources": [],
+      "cloud_sources": []
+    },
+    {
+      "id": "architecture-cities",
+      "title": "Архитектура и города",
+      "folder": "assets/media/architecture-cities",
+      "local_sources": [],
+      "cloud_sources": []
+    },
+    {
+      "id": "generations-memory",
+      "title": "Память поколений",
+      "folder": "assets/media/generations-memory",
+      "local_sources": [],
+      "cloud_sources": []
+    },
+    {
+      "id": "travel",
+      "title": "Путешествия",
+      "folder": "assets/media/travel",
+      "local_sources": [],
+      "cloud_sources": []
+    },
+    {
+      "id": "books-stories",
+      "title": "Книги и истории",
+      "folder": "assets/media/books-stories",
+      "local_sources": [],
+      "cloud_sources": []
+    },
+    {
+      "id": "festive-moments",
+      "title": "Праздничные мгновения",
+      "folder": "assets/media/festive-moments",
+      "local_sources": [],
+      "cloud_sources": []
+    }
+  ],
+  "providers": [
+    {
+      "id": "yandex-disk",
+      "name": "Яндекс Диск",
+      "home_url": "https://disk.yandex.ru/client/disk",
+      "status": "entry-point-only"
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Диск",
+      "home_url": "https://drive.google.com/drive/my-drive",
+      "status": "entry-point-only"
+    },
+    {
+      "id": "onedrive",
+      "name": "OneDrive",
+      "home_url": "https://onedrive.live.com/",
+      "status": "entry-point-only"
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "home_url": "https://www.dropbox.com/home",
+      "status": "entry-point-only"
+    }
+  ]
+}

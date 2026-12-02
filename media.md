@@ -4,74 +4,31 @@ title: Архив фото и видео
 permalink: /media/
 description: Закрытый семейный архив фотографий, видео, аудио и документов KOMAROVA_CORE
 ---
-<section class="media-clean-gallery" data-clean-gallery aria-labelledby="media-clean-title"><header class="media-clean-gallery__heading"><p class="eyebrow">НАШИ ВОСПОМИНАНИЯ</p><h1 id="media-clean-title">Семейный альбом</h1><p>Фотографии семьи, города и счастливые мгновения</p></header><div class="media-clean-gallery__stage" aria-label="Листаемая семейная галерея"><figure class="media-clean-gallery__frame media-clean-gallery__frame--side"><img data-gallery-image alt="Семейная фотография 20" src="{{ '/assets/media/photos/20.jpg' | relative_url }}" loading="lazy"><figcaption class="media-clean-gallery__caption" data-gallery-caption>Семейная фотография 20</figcaption></figure><figure class="media-clean-gallery__frame media-clean-gallery__frame--main"><img data-gallery-image alt="Семейная фотография 1" src="{{ '/assets/media/photos/1.jpg' | relative_url }}" fetchpriority="high"><figcaption class="media-clean-gallery__caption" data-gallery-caption>Семейная фотография 1</figcaption></figure><figure class="media-clean-gallery__frame media-clean-gallery__frame--side"><img data-gallery-image alt="Семейная фотография 2" src="{{ '/assets/media/photos/2.jpg' | relative_url }}" loading="lazy"><figcaption class="media-clean-gallery__caption" data-gallery-caption>Семейная фотография 2</figcaption></figure></div><div class="media-clean-gallery__bar" role="group" aria-label="Управление семейной галереей"><button type="button" data-gallery-prev aria-label="Предыдущие фотографии">‹ Назад</button><span data-gallery-counter>1 / 20</span><button type="button" data-gallery-next aria-label="Следующие фотографии">Далее ›</button><button type="button" data-gallery-play>Ⅱ Пауза</button><label for="clean-gallery-files">＋ Фото</label><input id="clean-gallery-files" type="file" accept="image/*" multiple data-gallery-files><label for="clean-gallery-folder">▰ Папка</label><input id="clean-gallery-folder" type="file" accept="image/*" multiple webkitdirectory directory data-gallery-folder></div><p class="media-clean-gallery__status" data-gallery-status role="status" aria-live="polite">Автоматическое перелистывание включено. Выбранные файлы остаются на этом устройстве.</p></section><div class="kc-admin-stash" data-kc-admin-stash hidden><section class="media-heading">
-  <p class="eyebrow">KOMAROVA_CORE · ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p>
-  <h1>Архив <em>памяти.</em></h1>
-  <p class="media-lead">Семейные фото, видео, аудио и документы в одном месте. Выберите файлы на компьютере или телефоне, чтобы посмотреть их здесь. Общий архив на Google Диске пока открывается отдельно. Прямую загрузку добавим позже, поэтому исходные файлы остаются в безопасности.</p>
-  <div class="pwa-install-actions" aria-label="Установка KOMAROVA_CORE MEDIA">
-    <button type="button" class="pwa-install-button" data-pwa-install>Установить KOMAROVA_CORE MEDIA</button>
-    <p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки в этом браузере…</p>
-    <div class="pwa-install-help" data-pwa-help hidden>
-      <strong>Установка на Android (Samsung)</strong>
-      <ol>
-        <li>Открой эту страницу в Chrome.</li>
-        <li>Нажми меню Chrome ⋮.</li>
-        <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
-        <li>Подтверди добавление ярлыка.</li>
-      </ol>
-    </div>
 
+</section>
+<section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/7.jpg' | relative_url }}|{{ '/assets/media/photos/8.jpg' | relative_url }}|{{ '/assets/media/photos/9.jpg' | relative_url }}|{{ '/assets/media/photos/10.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}|{{ '/assets/media/photos/12.jpg' | relative_url }}|{{ '/assets/media/photos/13.jpg' | relative_url }}|{{ '/assets/media/photos/15.jpg' | relative_url }}|{{ '/assets/media/photos/17.jpg' | relative_url }}|{{ '/assets/media/photos/18.jpg' | relative_url }}|{{ '/assets/media/photos/19.jpg' | relative_url }}|{{ '/assets/media/photos/20.jpg' | relative_url }}|{{ '/assets/media/photos/21.jpg' | relative_url }}|{{ '/assets/media/photos/22.jpg' | relative_url }}">
+  <div class="archive-gallery-heading"><div><p class="eyebrow">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="repository-photo-gallery-title">Моменты нашей жизни</h2></div><span class="archive-gallery-count">20 фотографий</span></div>
+  <div class="archive-gallery-stage">
+    <figure class="archive-gallery-window archive-gallery-window--small"><img data-archive-frame="0" src="{{ '/assets/media/photos/1.jpg' | relative_url }}" alt="Семейный портрет" loading="eager" decoding="async"><figcaption>Семейный портрет</figcaption></figure>
+    <figure class="archive-gallery-window archive-gallery-window--medium"><img data-archive-frame="1" src="{{ '/assets/media/photos/2.jpg' | relative_url }}" alt="Архитектура и города" loading="eager" decoding="async"><figcaption>Архитектура и города</figcaption></figure>
+    <figure class="archive-gallery-window archive-gallery-window--book" aria-label="Большое окно галереи, перелистывание как страницы книги"><div class="archive-book-spread"><div class="archive-book-page archive-book-page--back"></div><img class="archive-book-page archive-book-page--front" data-archive-frame="2" src="{{ '/assets/media/photos/3.jpg' | relative_url }}" alt="Память поколений" loading="eager" decoding="async"></div><figcaption><span>Память поколений</span><small data-archive-book-caption>Страница 03 · семейная коллекция</small></figcaption></figure>
   </div>
-  <nav class="media-entry-actions" aria-label="Навигация по архиву">
-    <a class="media-button" href="#local-media-workspace">Загрузить материалы</a>
-    <a class="media-button" href="#repository-photo-gallery">Семейная галерея · 20 фото</a>
-    <a class="media-button" href="{{ '/music/' | relative_url }}">Музыкальная комната</a>
-    <a class="media-button" href="#media-local-vault">Каталог архива</a>
-    <a class="media-button" href="#archive-storage">Места хранения</a>
-    <a class="media-button" href="{{ '/generations/' | relative_url }}">Поколения</a>
-    <a class="media-button" href="{{ '/events/' | relative_url }}">События</a>
-    <a class="media-button" href="{{ '/family-board/' | relative_url }}">География</a>
-  </nav>
+  <div class="archive-gallery-arrows"><button type="button" data-archive-gallery-prev aria-label="Предыдущие фотографии">‹</button><span data-archive-gallery-status aria-live="polite">Листаем семейный альбом</span><button type="button" data-archive-gallery-next aria-label="Следующие фотографии">›</button></div>
+  <svg class="archive-filter-defs" aria-hidden="true" focusable="false"><filter id="archive-photo-sharpen" x="-5%" y="-5%" width="110%" height="110%"><feConvolveMatrix order="3" kernelMatrix="0 -0.12 0 -0.12 1.48 -0.12 0 -0.12 0" edgeMode="duplicate"/><feComponentTransfer><feFuncR type="gamma" amplitude="1" exponent="0.96" offset="0"/><feFuncG type="gamma" amplitude="1" exponent="0.96" offset="0"/><feFuncB type="gamma" amplitude="1" exponent="0.96" offset="0"/></feComponentTransfer></filter></svg>
 </section>
-<section class="media-overview-grid" aria-label="Быстрые действия архива">
-  <a href="#local-media-workspace"><span>01 · ДОБАВИТЬ</span><strong>Снять или загрузить</strong><small>Камера телефона и выбор файлов</small></a>
-  <a href="#media-local-vault"><span>02 · НАЙТИ</span><strong>Открыть подборки</strong><small>То, что сохранено в этом браузере</small></a>
-  <a href="#local-media-workspace"><span>03 · ПРОСМОТР</span><strong>Фото и видео</strong><small>Папки устройства, плеер и список файлов</small></a>
-  <a href="#media-platform-status"><span>04 · СИСТЕМА</span><strong>Интеграции</strong><small>Состояние Android, Windows и AI</small></a>
-</section>
-
-<section class="media-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title">
-  <div class="media-library-heading"><div><p class="eyebrow">KOMAROVA_CORE · 20 ОРИГИНАЛОВ</p><h2 id="repository-photo-gallery-title">Семейная фотогалерея</h2></div><span class="media-status">20 фотографий</span></div>
-  <p>Все загруженные фотографии собраны в одной папке репозитория. Откройте снимок в полном размере или сохраните его на устройство.</p>
-  <div class="kc-repository-photo-grid" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:14px">
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/1.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/1.jpg' | relative_url }}" alt="Семейная фотография 1" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 1</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/2.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/2.jpg' | relative_url }}" alt="Семейная фотография 2" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 2</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/3.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/3.jpg' | relative_url }}" alt="Семейная фотография 3" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 3</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/4.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/4.jpg' | relative_url }}" alt="Семейная фотография 4" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 4</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/5.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/5.jpg' | relative_url }}" alt="Семейная фотография 5" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 5</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/6.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/6.jpg' | relative_url }}" alt="Семейная фотография 6" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 6</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/7.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/7.jpg' | relative_url }}" alt="Семейная фотография 7" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 7</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/8.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/8.jpg' | relative_url }}" alt="Семейная фотография 8" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 8</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/9.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/9.jpg' | relative_url }}" alt="Семейная фотография 9" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 9</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/10.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/10.jpg' | relative_url }}" alt="Семейная фотография 10" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 10</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/11.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/11.jpg' | relative_url }}" alt="Семейная фотография 11" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 11</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/12.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/12.jpg' | relative_url }}" alt="Семейная фотография 12" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 12</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/13.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/13.jpg' | relative_url }}" alt="Семейная фотография 13" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 13</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/15.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/15.jpg' | relative_url }}" alt="Семейная фотография 15" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 15</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/17.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/17.jpg' | relative_url }}" alt="Семейная фотография 17" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 17</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/18.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/18.jpg' | relative_url }}" alt="Семейная фотография 18" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 18</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/19.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/19.jpg' | relative_url }}" alt="Семейная фотография 19" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 19</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/20.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/20.jpg' | relative_url }}" alt="Семейная фотография 20" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 20</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/21.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/21.jpg' | relative_url }}" alt="Семейная фотография 21" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 21</figcaption></figure>
-    <figure style="margin:0;min-width:0"><a href="{{ '/assets/media/photos/22.jpg' | relative_url }}" target="_blank" rel="noopener noreferrer"><img src="{{ '/assets/media/photos/22.jpg' | relative_url }}" alt="Семейная фотография 22" loading="lazy" decoding="async" style="display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%;border:1px solid #d9cfbf;padding:5px;background:#fffdf9"></a><figcaption style="padding:5px 2px;text-align:center">Фотография 22</figcaption></figure>
-  </div>
-</section>
+<div class="archive-player" role="region" aria-label="Компактный плеер семейного архива">
+  <div class="archive-player-files"><span data-archive-files-slot></span><span data-archive-folder-slot></span></div>
+  <div class="archive-player-gallery"><button type="button" data-archive-gallery-toggle aria-pressed="true">Ⅱ Пауза</button><button type="button" data-archive-gallery-prev aria-label="Предыдущий кадр">‹</button><button type="button" data-archive-gallery-next aria-label="Следующий кадр">›</button></div>
+  <div class="archive-player-music"><label for="archive-music-file">♫ Музыка</label><input id="archive-music-file" type="file" accept="audio/*" hidden><audio data-archive-music controls preload="none"></audio></div>
+  <button type="button" class="archive-player-view" data-archive-open-viewer>Просмотр файлов</button>
+</div>
+<nav class="archive-footer-links" aria-label="Быстрые ссылки"><a href="{{ '/' | relative_url }}">Главная</a><a href="{{ '/generations/' | relative_url }}">Поколения</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/books/' | relative_url }}">Книги</a><a href="{{ '/family-board/' | relative_url }}">География</a></nav>
 <section class="cloud-archive" id="archive-storage" aria-labelledby="archive-storage-title">
   <div class="media-library-heading">
     <div><p class="eyebrow">СЕМЕЙНОЕ ОБЛАЧНОЕ ХРАНИЛИЩЕ</p><h2 id="archive-storage-title">Google Диск</h2></div>
     <span class="media-status">Общий семейный архив</span>
   </div>
-  <p>Всё в одном Google Диске. Главный семейный архив живёт в нашем общем облаке. Этот сайт пока не загружает туда файлы и не создаёт второе хранилище. Исходные материалы остаются на своих местах.</p>
+  <p>Всё в одном Google Диске. Главный семейный архив живёт в нашем общем облаке. Общий архив на Google Диске пока открывается отдельно. Этот сайт пока не загружает туда файлы и не создаёт второе хранилище. Исходные материалы остаются на своих местах.</p>
   <div class="media-entry-actions">
     <a class="media-button" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Открыть Google Диск ↗</a>
     <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
@@ -79,7 +36,6 @@ description: Закрытый семейный архив фотографий, 
   </div>
   <p class="media-storage-explainer">Выберите файлы на телефоне или компьютере, чтобы посмотреть их здесь. Общий архив Google Диска открывается отдельно. Прямая загрузка появится позже, а исходные файлы пока не перемещаются и не перезаписываются.</p>
 </section>
-
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">
   <div class="media-library-heading">
     <div><p class="eyebrow">БЕЗ ЗАГРУЗКИ В ОБЛАКО</p><h2>Быстрый просмотр с устройства</h2></div>
@@ -153,7 +109,6 @@ description: Закрытый семейный архив фотографий, 
   </div>
   <div id="media-list" class="media-list" aria-live="polite"><p class="media-list-empty">Здесь появятся выбранные файлы.</p></div>
 </section>
-
 <section class="media-local-vault" id="media-local-vault" aria-labelledby="media-vault-title">
   <div class="media-vault-heading">
     <div><p class="eyebrow">ЛИЧНАЯ БИБЛИОТЕКА · ЭТО УСТРОЙСТВО</p><h2 id="media-vault-title">Сохранённые альбомы</h2></div>
@@ -175,7 +130,6 @@ description: Закрытый семейный архив фотографий, 
   <p id="media-vault-status" class="media-vault-status" role="status" aria-live="polite">Сначала выбери файлы в блоке «Быстрый просмотр с устройства».</p>
   <div id="media-vault-list" class="media-list" aria-live="polite"><p class="media-list-empty">Локальная библиотека пока пуста.</p></div>
 </section>
-
 <section class="tour-audio-hub" id="tour-audio-guides" data-tour-audio-hub aria-labelledby="tour-audio-title">
   <p class="eyebrow">KOMAROVA_CORE · ПУТЕШЕСТВИЯ И ОТКРЫТИЯ</p>
   <h2 id="tour-audio-title">Аудиогиды и экскурсии</h2>
@@ -223,16 +177,10 @@ description: Закрытый семейный архив фотографий, 
     <p class="tour-audio-status" data-tour-audio-status role="status" aria-live="polite">Плеер готов. Воспроизведение запускается вручную.</p>
   </div>
   <p class="tour-audio-privacy">Конфиденциальность: плеер не запрашивает геолокацию, не отслеживает движение и не отправляет личные архивы сторонним сервисам. Список воспроизведения хранится только в памяти текущей страницы и очищается при её закрытии. Ссылки на каталоги открываются на сайтах их владельцев.</p>
-
 </section>
-
-
-
-
 <details class="media-technical-details">
   <summary>Технические детали и установка</summary>
   <div class="media-technical-content">
-
     <section class="media-install-details" aria-label="Установка приложения">
       <h2>Установка на Android (Samsung)</h2>
       <ol>
@@ -281,4 +229,4 @@ description: Закрытый семейный архив фотографий, 
 <script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
 <script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
-</div>
+
