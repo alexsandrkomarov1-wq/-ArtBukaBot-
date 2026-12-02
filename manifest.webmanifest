@@ -18,18 +18,6 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/-ArtBukaBot-/assets/icons/ira-komarova-192.png",
-      "sizes": "192x192",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
-      "src": "/-ArtBukaBot-/assets/icons/ira-komarova-512.png",
-      "sizes": "512x512",
-      "type": "image/png",
-      "purpose": "any"
-    },
-    {
       "src": "/-ArtBukaBot-/assets/icons/ira-komarova.svg",
       "sizes": "any",
       "type": "image/svg+xml",
