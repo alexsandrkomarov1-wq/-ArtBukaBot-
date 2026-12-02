@@ -11,6 +11,15 @@ description: Закрытый семейный архив фотографий, 
   <div class="pwa-install-actions" aria-label="Установка KOMAROVA_CORE MEDIA">
     <button type="button" class="pwa-install-button" data-pwa-install>Установить KOMAROVA_CORE MEDIA</button>
     <p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки в этом браузере…</p>
+    <div class="pwa-install-help" data-pwa-help hidden>
+      <strong>Установка на Android (Samsung)</strong>
+      <ol>
+        <li>Открой эту страницу в Chrome.</li>
+        <li>Нажми меню Chrome ⋮.</li>
+        <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
+        <li>Подтверди добавление ярлыка.</li>
+      </ol>
+    </div>
 
   </div>
   <nav class="media-entry-actions" aria-label="Навигация по архиву">
@@ -196,15 +205,7 @@ description: Закрытый семейный архив фотографий, 
 <details class="media-technical-details">
   <summary>Технические детали и установка</summary>
   <div class="media-technical-content">
-    <div class="pwa-install-help" data-pwa-help hidden>
-      <strong>Установка на Android (Samsung)</strong>
-      <ol>
-        <li>Открой эту страницу в Chrome.</li>
-        <li>Нажми меню Chrome ⋮.</li>
-        <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
-        <li>Подтверди добавление ярлыка.</li>
-      </ol>
-    </div>
+
     <section class="media-install-details" aria-label="Установка приложения">
       <h2>Установка на Android (Samsung)</h2>
       <ol>
