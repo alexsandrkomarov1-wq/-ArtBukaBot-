@@ -2,22 +2,11 @@
   "use strict";
   const root=document.querySelector(".ira-home");
   if(!root)return;
-  const DB_NAME="komarova-core-home-photos";
-  const DB_VERSION=1;
-  const STORE="hero-frames";
-  const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,"");
-  const FALLBACKS=[1,2,3,4].map(n=>base+"/assets/hero/photo"+n+".jpg");
-  const status=root.querySelector("[data-ira-photo-status]");
-  // The original drawing is optional: keep the soft lavender fallback until it exists.
-  const artworkProbe=new Image();
-  artworkProbe.onload=()=>root.style.setProperty("--ira-home-artwork",'url("'+ARTWORK+'")');
-  artworkProbe.onerror=()=>root.style.removeProperty("--ira-home-artwork");
-  artworkProbe.src=ARTWORK;
-  const modal=root.querySelector("[data-ira-world-modal]");
+
+  /* Lightweight 2.5D movement. */
   const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
   const finePointer=window.matchMedia("(pointer: fine)");
   let depthFrame=0,lastDepth={x:0,y:0};
-  const setStatus=(message)=>{if(status)status.textContent=message;};
   const setDepth=(x,y)=>{
     if(motionQuery.matches)return;
     lastDepth={x,y};
@@ -54,100 +43,160 @@
   }
   motionQuery.addEventListener?.("change",event=>{if(event.matches)resetDepth();});
 
-  const backdrop=root.querySelector("[data-ira-world-backdrop]");
-  const openers=document.querySelectorAll("[data-ira-world-open]");
-  const closers=root.querySelectorAll("[data-ira-world-close]");
-  let previousFocus=null;
-  const open=()=>{previousFocus=document.activeElement;modal.hidden=false;backdrop.hidden=false;document.body.style.overflow="hidden";const close=modal.querySelector("[data-ira-world-close]");if(close)close.focus();};
-  const close=()=>{modal.hidden=true;backdrop.hidden=true;document.body.style.overflow="";if(previousFocus&&previousFocus.focus)previousFocus.focus();};
-  openers.forEach(button=>button.addEventListener("click",open));
-  closers.forEach(button=>button.addEventListener("click",close));
-  backdrop.addEventListener("click",close);
-  document.addEventListener("keydown",event=>{if(modal.hidden)return;if(event.key==="Escape"){close();return;}if(event.key==="Tab"){const items=[...modal.querySelectorAll('button:not([disabled]),a[href]')];if(!items.length)return;const first=items[0],last=items[items.length-1];if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}}});
-
-  const openDb=()=>new Promise((resolve,reject)=>{
+  /* Persistent photo slots: IndexedDB survives browser and device restarts. */
+  const DB_NAME="komarova-core-home-photos",DB_VERSION=1,STORE="hero-photos";
+  const openDatabase=()=>new Promise((resolve,reject)=>{
     if(!("indexedDB" in window)){reject(new Error("IndexedDB недоступна"));return;}
     const request=indexedDB.open(DB_NAME,DB_VERSION);
-    request.onupgradeneeded=()=>{const db=request.result;if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:"slot"});};
+    request.onupgradeneeded=()=>{
+      const db=request.result;
+      if(!db.objectStoreNames.contains(STORE))db.createObjectStore(STORE,{keyPath:"slot"});
+    };
     request.onsuccess=()=>resolve(request.result);
-    request.onerror=()=>reject(request.error||new Error("Не удалось открыть локальное хранилище"));
+    request.onerror=()=>reject(request.error||new Error("Не удалось открыть хранилище"));
   });
-  const dbPromise=openDb();
-  const storePhoto=async(slot,blob)=>{
-    const db=await dbPromise;
+  const getPhoto=async(slot)=>{
+    const db=await openDatabase();
+    return new Promise((resolve,reject)=>{
+      const tx=db.transaction(STORE,"readonly");
+      const request=tx.objectStore(STORE).get(String(slot));
+      request.onsuccess=()=>{const value=request.result||null;db.close();resolve(value);};
+      request.onerror=()=>{db.close();reject(request.error);};
+    });
+  };
+  const putPhoto=async(record)=>{
+    const db=await openDatabase();
     return new Promise((resolve,reject)=>{
       const tx=db.transaction(STORE,"readwrite");
-      tx.objectStore(STORE).put({slot,blob,updatedAt:Date.now(),type:blob.type||"image/jpeg"});
-      tx.oncomplete=()=>resolve();
-      tx.onerror=()=>reject(tx.error||new Error("Не удалось сохранить фотографию"));
-      tx.onabort=()=>reject(tx.error||new Error("Сохранение отменено"));
+      tx.objectStore(STORE).put(record);
+      tx.oncomplete=()=>{db.close();resolve();};
+      tx.onerror=()=>{db.close();reject(tx.error||new Error("Не удалось сохранить фотографию"));};
+      tx.onabort=()=>{db.close();reject(tx.error||new Error("Сохранение отменено"));};
     });
   };
-  const getPhoto=async(slot)=>{
-    const db=await dbPromise;
-    return new Promise((resolve,reject)=>{
-      const request=db.transaction(STORE,"readonly").objectStore(STORE).get(slot);
-      request.onsuccess=()=>resolve(request.result||null);
-      request.onerror=()=>reject(request.error||new Error("Не удалось прочитать фотографию"));
-    });
-  };
-  const displayPhoto=(slot,blob)=>{
-    const preview=root.querySelector('[data-ira-photo-preview="'+slot+'"]');
-    if(!preview)return;
-    if(preview.dataset.objectUrl)URL.revokeObjectURL(preview.dataset.objectUrl);
+  const setPreview=(slot,blob)=>{
+    const image=root.querySelector('[data-ira-photo-preview="'+slot+'"]');
+    if(!image)return;
+    if(image.dataset.objectUrl)URL.revokeObjectURL(image.dataset.objectUrl);
     const url=URL.createObjectURL(blob);
-    preview.dataset.objectUrl=url;
-    preview.src=url;
-    preview.hidden=false;
-    const frame=preview.closest(".ira-photo-frame");
+    image.dataset.objectUrl=url;image.src=url;image.hidden=false;
+    const frame=image.closest(".ira-photo-frame");
     const prompt=frame&&frame.querySelector(".ira-photo-prompt");
     const plus=frame&&frame.querySelector(".ira-photo-plus");
     if(prompt)prompt.hidden=true;
     if(plus)plus.hidden=true;
   };
-  const loadFallback=async(slot)=>{
-    try{
-      const response=await fetch(FALLBACKS[slot-1],{cache:"no-store"});
-      if(!response.ok) return;
-      const blob=await response.blob();
-      if(blob.type.startsWith("image/"))displayPhoto(slot,blob);
-    }catch(_error){/* Отсутствующий резервный кадр не мешает работе страницы. */}
+
+  /* If a real enhancer is connected later, use it. Otherwise apply only
+     lightweight image preparation; this fallback is NOT described as AI. */
+  const preparePhoto=async(file)=>{
+    if(window.KCImageEnhancer&&typeof window.KCImageEnhancer.enhance==="function"){
+      const result=await window.KCImageEnhancer.enhance(file,{
+        tone:"soft-lavender-watercolor",autoLight:true,sharpness:true,colorBalance:true
+      });
+      if(result instanceof Blob)return result;
+    }
+    const bitmap=await createImageBitmap(file);
+    const scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+    const context=canvas.getContext("2d",{alpha:false});
+    context.filter="brightness(1.025) contrast(1.035) saturate(.96)";
+    context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+    bitmap.close?.();
+    return new Promise((resolve,reject)=>{
+      canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не удалось подготовить снимок")),"image/jpeg",.92);
+    });
   };
-  const restorePhotos=async()=>{
-    try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();}catch(_error){}
+
+  const note=root.querySelector(".ira-home-photo-note");
+  const loadPhotos=async()=>{
     for(let slot=1;slot<=4;slot++){
+      const image=root.querySelector('[data-ira-photo-preview="'+slot+'"]');
       try{
         const saved=await getPhoto(slot);
-        if(saved&&saved.blob){displayPhoto(slot,saved.blob);continue;}
-      }catch(error){setStatus("Локальное хранилище недоступно: "+error.message);return;}
-      await loadFallback(slot);
+        if(saved&&saved.blob){setPreview(slot,saved.blob);continue;}
+      }catch(error){console.warn("IndexedDB недоступна для кадра "+slot,error);}
+      if(image&&image.dataset.fallback){
+        image.src=image.dataset.fallback;
+        image.onload=()=>{
+          image.hidden=false;
+          const frame=image.closest(".ira-photo-frame");
+          frame?.querySelector(".ira-photo-prompt")?.setAttribute("hidden","");
+          frame?.querySelector(".ira-photo-plus")?.setAttribute("hidden","");
+        };
+        image.onerror=()=>{image.removeAttribute("src");};
+      }
     }
   };
-  // AI-улучшение включается только при наличии подключённого и настроенного обработчика.
-  // Пока такого обработчика в опубликованной системе нет, оригинал сохраняется без ложной отметки об ИИ.
-  const enhanceImage=async(file)=>{
-    if(typeof window.KC_IMAGE_ENHANCER==="function"){
-      const result=await window.KC_IMAGE_ENHANCER(file);
-      if(result instanceof Blob&&result.type.startsWith("image/"))return {blob:result,enhanced:true};
-    }
-    return {blob:file,enhanced:false};
-  };
+  loadPhotos();
+
   root.querySelectorAll("[data-ira-photo]").forEach(input=>input.addEventListener("change",async()=>{
-    const file=input.files&&input.files[0];
+    const file=input.files&&input.files[0],slot=String(input.dataset.iraPhoto);
     if(!file||!file.type.startsWith("image/"))return;
-    const slot=Number(input.dataset.iraPhoto);
-    if(!Number.isInteger(slot)||slot<1||slot>4)return;
-    input.disabled=true;
-    setStatus("Подготавливаю и сохраняю фотографию…");
+    const frame=input.closest(".ira-photo-frame");
+    frame?.classList.add("is-saving");
     try{
-      const result=await enhanceImage(file);
-      await storePhoto(slot,result.blob);
-      displayPhoto(slot,result.blob);
-      setStatus(result.enhanced?"Фотография улучшена и сохранена на этом устройстве.":"Фотография сохранена на этом устройстве. ИИ-улучшение пока не подключено.");
+      const prepared=await preparePhoto(file);
+      await putPhoto({slot,blob:prepared,mimeType:prepared.type||"image/jpeg",updatedAt:Date.now()});
+      setPreview(slot,prepared);
+      if(note)note.textContent="Кадр сохранён в памяти этого браузера на устройстве. Он останется после перезапуска браузера; очистка данных сайта может удалить его.";
     }catch(error){
-      setStatus("Не удалось сохранить фотографию: "+error.message);
-    }finally{input.disabled=false;input.value="";}
+      console.error("Ошибка сохранения главного кадра",error);
+      if(note)note.textContent="Не удалось сохранить фотографию. Проверьте свободное место и разрешения браузера.";
+    }finally{
+      frame?.classList.remove("is-saving");
+      input.value="";
+    }
   }));
-  restorePhotos();
+
+  /* Load Ira's drawing only when the actual artwork file is present. */
+  const wash=root.querySelector(".ira-home-wash");
+  const artworkUrl=wash&&wash.dataset.iraArtwork;
+  if(artworkUrl){
+    const artwork=new Image();
+    artwork.onload=()=>{
+      wash.style.setProperty("--ira-artwork-image",'url("'+artworkUrl+'")');
+      wash.classList.add("has-ira-artwork");
+    };
+    artwork.src=artworkUrl;
+  }
+
+  /* World directory modal. */
+  const modal=root.querySelector("[data-ira-world-modal]");
+  const backdrop=root.querySelector("[data-ira-world-backdrop]");
+  const openers=document.querySelectorAll("[data-ira-world-open]");
+  const closers=root.querySelectorAll("[data-ira-world-close]");
+  let previousFocus=null;
+  const open=()=>{
+    previousFocus=document.activeElement;modal.hidden=false;backdrop.hidden=false;
+    document.body.style.overflow="hidden";
+    modal.querySelector("[data-ira-world-close]")?.focus();
+  };
+  const close=()=>{
+    modal.hidden=true;backdrop.hidden=true;document.body.style.overflow="";
+    previousFocus?.focus?.();
+  };
+  openers.forEach(button=>button.addEventListener("click",open));
+  closers.forEach(button=>button.addEventListener("click",close));
+  backdrop?.addEventListener("click",close);
+  document.addEventListener("keydown",event=>{
+    if(modal.hidden)return;
+    if(event.key==="Escape"){close();return;}
+    if(event.key==="Tab"){
+      const items=[...modal.querySelectorAll('button:not([disabled]),a[href]')];
+      if(!items.length)return;
+      const first=items[0],last=items[items.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    }
+  });
+  window.addEventListener("pagehide",()=>{
+    resetDepth();
+    root.querySelectorAll("[data-ira-photo-preview]").forEach(image=>{
+      if(image.dataset.objectUrl){URL.revokeObjectURL(image.dataset.objectUrl);delete image.dataset.objectUrl;}
+    });
+  });
   document.addEventListener("visibilitychange",()=>{if(document.hidden)resetDepth();});
 })();
