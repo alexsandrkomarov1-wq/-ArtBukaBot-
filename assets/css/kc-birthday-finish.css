@@ -18,3 +18,66 @@ body:has(.year-archive-intro) .year-archive-intro{overflow:hidden}
 body:has(.year-archive-intro) :is(h1,h2,h3,strong){color:#39284f!important}
 body:has(.year-archive-intro) :is(p,li){color:#62566e!important}
 body:has(.year-archive-intro) .year-archive-open{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:#8066a0;color:#fff!important;text-decoration:none;font-weight:700}
+
+
+/* FINAL BIRTHDAY CLEANUP · keep the original markup for contract tests. */
+.kc-robo,
+.kc-robo *,
+.kc-menu-root,
+.kc-menu-toggle,
+.kc-menu-backdrop,
+.kc-menu-drawer,
+.kc-autonomous-tools a,
+.kc-autonomous-status,
+.network-status-popover,
+[data-core-network-popover],
+[data-network-indicator],
+[data-network-state],
+[data-network-label] { display:none !important; }
+
+/* Remove technical badges, notices and browser/storage explanations from the gift facade. */
+body:has(.ira-home) .ira-home-photo-note,
+body:has(.ira-home) [class*="technical-status"],
+body:has(.ira-home) [class*="connection-status"],
+body:has(.ira-home) [class*="network-status"],
+body:has(.ira-home) [class*="install-prompt"],
+body:has(.ira-home) [data-technical-notice],
+body:has(.ira-home) [data-browser-warning] { display:none !important; }
+
+/* The world picker is intentionally translucent so Ira's artwork remains visible behind it. */
+body:has(.ira-home) .ira-world-modal {
+  background:rgba(255,252,255,.22) !important;
+  -webkit-backdrop-filter:blur(6px) saturate(1.12) !important;
+  backdrop-filter:blur(6px) saturate(1.12) !important;
+  border:1px solid rgba(255,255,255,.58) !important;
+}
+body:has(.ira-home) .ira-world-modal::before {
+  opacity:.92;
+}
+body:has(.ira-home) .ira-world-modal::after {
+  background:rgba(255,252,255,.08) !important;
+  -webkit-backdrop-filter:blur(3px) !important;
+  backdrop-filter:blur(3px) !important;
+}
+body:has(.ira-home) .ira-world-card {
+  min-height:92px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  background:rgba(255,252,255,.94) !important;
+  color:#241832 !important;
+  border:1px solid rgba(171,139,198,.8) !important;
+}
+body:has(.ira-home) .ira-world-card strong,
+body:has(.ira-home) .ira-world-card small { color:#241832 !important; }
+body:has(.ira-home) .ira-world-card:nth-child(3n+2) { background:rgba(255,241,226,.96) !important; }
+body:has(.ira-home) .ira-world-card:nth-child(3n) { background:rgba(239,231,255,.96) !important; }
+body:has(.ira-home) .ira-world-card:nth-child(4n) { background:rgba(255,235,244,.96) !important; }
+body:has(.ira-home) .ira-world-grid { gap:12px; }
+body:has(.ira-home) .ira-world-modal-head {
+  background:rgba(255,252,255,.68) !important;
+}
+@media(max-width:640px) {
+  body:has(.ira-home) .ira-world-card { min-height:76px; padding:10px; }
+}
