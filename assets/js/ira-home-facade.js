@@ -74,32 +74,65 @@
       tx.onabort=()=>{db.close();reject(tx.error||new Error("Сохранение отменено"));};
     });
   };
-  const setPreview=(slot,blob)=>{
+  const setPreview=(slot,blob,kind)=>{
     const image=root.querySelector('[data-ira-photo-preview="'+slot+'"]');
-    if(!image)return;
-    if(image.dataset.objectUrl)URL.revokeObjectURL(image.dataset.objectUrl);
-    const url=URL.createObjectURL(blob);
-    image.dataset.objectUrl=url;image.src=url;image.hidden=false;
-    const frame=image.closest(".ira-photo-frame");
+    const video=root.querySelector('[data-ira-video-preview="'+slot+'"]');
+    const controls=root.querySelector('[data-ira-media-controls="'+slot+'"]');
+    const frame=root.querySelector('[data-ira-photo="'+slot+'"]')?.closest(".ira-photo-frame");
     const prompt=frame&&frame.querySelector(".ira-photo-prompt");
     const plus=frame&&frame.querySelector(".ira-photo-plus");
-    if(prompt)prompt.hidden=true;
-    if(plus)plus.hidden=true;
+    if(kind==="video"){
+      if(image){if(image.dataset.objectUrl)URL.revokeObjectURL(image.dataset.objectUrl);image.hidden=true;image.removeAttribute("src");}
+      if(video){
+        if(video.dataset.objectUrl)URL.revokeObjectURL(video.dataset.objectUrl);
+        const url=URL.createObjectURL(blob);video.dataset.objectUrl=url;video.src=url;
+        video.muted=true;video.loop=true;video.autoplay=true;video.playsInline=true;
+        video.hidden=false;video.load();
+        const play=video.play();if(play&&play.catch)play.catch(()=>{});
+      }
+      if(controls)controls.hidden=false;
+    }else{
+      if(video){video.pause();video.hidden=true;video.removeAttribute("src");video.load();if(video.dataset.objectUrl){URL.revokeObjectURL(video.dataset.objectUrl);delete video.dataset.objectUrl;}}
+      if(controls)controls.hidden=true;
+      if(image){
+        if(image.dataset.objectUrl)URL.revokeObjectURL(image.dataset.objectUrl);
+        const url=URL.createObjectURL(blob);image.dataset.objectUrl=url;image.src=url;image.hidden=false;
+      }
+    }
+    if(prompt)prompt.hidden=true;if(plus)plus.hidden=true;
   };
 
-  /* Use the connected AI enhancer when available. If it is offline or fails,
-     keep the original and prepare a light browser copy without calling it AI. */
+  const isHeicFile=file=>{
+    const name=(file.name||"").toLowerCase();
+    return /\\.heic$|\\.heif$/.test(name)||/image\\/(heic|heif)/i.test(file.type);
+  };
+  const isVideoFile=file=>{
+    const name=(file.name||"").toLowerCase();
+    return file.type.startsWith("video/")||/\\.(mov|mp4|m4v|webm|quicktime)$/.test(name);
+  };
+  const convertHeic=async(file)=>{
+    if(!isHeicFile(file))return file;
+    if(typeof window.heic2any!=="function")throw new Error("Конвертер HEIC не загрузился. Проверьте подключение к интернету и повторите выбор.");
+    const converted=await window.heic2any({blob:file,toType:"image/jpeg",quality:.94});
+    const jpeg=Array.isArray(converted)?converted[0]:converted;
+    if(!(jpeg instanceof Blob))throw new Error("Не удалось преобразовать снимок iPhone в JPEG.");
+    return new File([jpeg],(file.name||"iphone-photo").replace(/\\.(heic|heif)$/i,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+  };
+
+  /* HEIC is converted first; only raster photos enter the image enhancer.
+     Video is stored byte-for-byte and never sent through photo processing. */
   const preparePhoto=async(file)=>{
+    const converted=await convertHeic(file);
     if(window.KCImageEnhancer&&typeof window.KCImageEnhancer.enhance==="function"){
       try{
-        const result=await window.KCImageEnhancer.enhance(file,{
+        const result=await window.KCImageEnhancer.enhance(converted,{
           tone:"soft-lavender-watercolor",autoLight:true,sharpness:true,colorBalance:true
         });
-        if(result instanceof Blob)return {blob:result,enhanced:true};
+        if(result instanceof Blob)return {blob:result,enhanced:true,originalBlob:file};
       }catch(error){console.warn("ИИ-улучшение недоступно, сохраняю подготовленный снимок",error);}
     }
     try{
-      const bitmap=await createImageBitmap(file);
+      const bitmap=await createImageBitmap(converted);
       const scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
       const canvas=document.createElement("canvas");
       canvas.width=Math.max(1,Math.round(bitmap.width*scale));
@@ -111,10 +144,10 @@
       const blob=await new Promise((resolve,reject)=>{
         canvas.toBlob(value=>value?resolve(value):reject(new Error("Не удалось подготовить снимок")),"image/jpeg",.94);
       });
-      return {blob,enhanced:false};
+      return {blob,enhanced:false,originalBlob:file};
     }catch(error){
-      console.warn("Подготовка копии не удалась; сохраняю оригинал",error);
-      return {blob:file,enhanced:false};
+      console.warn("Подготовка копии не удалась; сохраняю исходное фото",error);
+      return {blob:converted,enhanced:false,originalBlob:file};
     }
   };
 
@@ -133,7 +166,7 @@
       const image=root.querySelector('[data-ira-photo-preview="'+slot+'"]');
       try{
         const saved=await getPhoto(slot);
-        if(saved&&saved.blob){setPreview(slot,saved.blob);continue;}
+        if(saved&&saved.blob){setPreview(slot,saved.blob,saved.kind||"image");continue;}
       }catch(error){console.warn("IndexedDB недоступна для кадра "+slot,error);}
       if(image&&image.dataset.fallback){
         image.src=image.dataset.fallback;
@@ -151,31 +184,68 @@
 
   root.querySelectorAll("[data-ira-photo]").forEach(input=>input.addEventListener("change",async()=>{
     const file=input.files&&input.files[0],slot=String(input.dataset.iraPhoto);
-    if(!file||!file.type.startsWith("image/"))return;
+    if(!file)return;
     const frame=input.closest(".ira-photo-frame");
     frame?.classList.add("is-saving");
     try{
-      const prepared=await preparePhoto(file);
-      await putPhoto({
-        slot,
-        blob:prepared.blob,
-        originalBlob:file,
-        mimeType:prepared.blob.type||file.type||"image/jpeg",
-        enhancement:prepared.enhanced?"ai":"browser-prepared",
-        updatedAt:Date.now()
-      });
-      setPreview(slot,prepared.blob);
-      if(note)note.textContent=prepared.enhanced
-        ?"Фотография улучшена подключённым ИИ и сохранена на этом устройстве."
-        :"Фотография сохранена на этом устройстве. Оригинал сохранён отдельно; лёгкая подготовка выполнена в браузере. ИИ-улучшение включится после подключения обработчика.";
+      if(isVideoFile(file)){
+        await putPhoto({
+          slot,blob:file,originalBlob:file,mimeType:file.type||"video/quicktime",
+          kind:"video",fileName:file.name||"video",enhancement:"not-applicable",updatedAt:Date.now()
+        });
+        setPreview(slot,file,"video");
+        if(note)note.textContent="Видео сохранено в памяти этого браузера на устройстве. Для роликов iPhone может понадобиться поддержка кодека браузером.";
+      }else if(file.type.startsWith("image/")||isHeicFile(file)){
+        const prepared=await preparePhoto(file);
+        await putPhoto({
+          slot,blob:prepared.blob,originalBlob:prepared.originalBlob,
+          mimeType:prepared.blob.type||"image/jpeg",kind:"image",
+          enhancement:prepared.enhanced?"ai":"browser-prepared",updatedAt:Date.now()
+        });
+        setPreview(slot,prepared.blob,"image");
+        if(note)note.textContent=prepared.enhanced
+          ?"Фотография преобразована и улучшена подключённым ИИ, затем сохранена на этом устройстве."
+          :"Фотография сохранена на этом устройстве. Для ИИ-улучшения необходимо подключить обработчик.";
+      }else{
+        throw new Error("Этот формат файла не поддерживается. Выберите фото HEIC/HEIF/JPEG/PNG или видео MOV/MP4.");
+      }
     }catch(error){
       console.error("Ошибка сохранения главного кадра",error);
-      if(note)note.textContent="Не удалось сохранить фотографию. Проверьте свободное место и разрешения браузера.";
+      if(note)note.textContent=error.message||"Не удалось сохранить файл. Проверьте свободное место и разрешения браузера.";
     }finally{
       frame?.classList.remove("is-saving");
       input.value="";
     }
   }));
+
+  root.querySelectorAll("[data-ira-video-mute]").forEach(button=>button.addEventListener("click",event=>{
+    event.preventDefault();event.stopPropagation();
+    const slot=button.dataset.iraVideoMute;
+    const video=root.querySelector('[data-ira-video-preview="'+slot+'"]');
+    if(!video)return;
+    video.muted=!video.muted;
+    button.textContent=video.muted?"🔇":"🔊";
+    button.setAttribute("aria-label",video.muted?"Включить звук":"Выключить звук");
+    button.setAttribute("aria-pressed",String(!video.muted));
+    if(!video.muted){const play=video.play();if(play&&play.catch)play.catch(()=>{});}
+  }));
+  root.querySelectorAll("[data-ira-video-fullscreen]").forEach(button=>button.addEventListener("click",async event=>{
+    event.preventDefault();event.stopPropagation();
+    const slot=button.dataset.iraVideoFullscreen;
+    const video=root.querySelector('[data-ira-video-preview="'+slot+'"]');
+    if(!video)return;
+    try{
+      if(video.webkitEnterFullscreen)video.webkitEnterFullscreen();
+      else if(video.requestFullscreen)await video.requestFullscreen();
+      else if(video.webkitRequestFullscreen)video.webkitRequestFullscreen();
+    }catch(error){console.warn("Полноэкранный режим видео недоступен",error);}
+  }));
+  root.querySelectorAll("[data-ira-video-preview]").forEach(video=>{
+    video.addEventListener("click",event=>{event.preventDefault();event.stopPropagation();});
+    video.addEventListener("error",()=>{
+      if(note)note.textContent="Файл сохранён, но браузер не поддерживает кодек этого видео. Попробуйте MP4 с кодеком H.264.";
+    });
+  });
 
   /* Preload both supplied artworks before revealing the animated background. */
   const wash=root.querySelector(".ira-home-wash");
