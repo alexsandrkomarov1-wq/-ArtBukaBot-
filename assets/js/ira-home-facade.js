@@ -361,4 +361,81 @@
     });
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden)resetDepth();});
+
+  /* Small home companion: local-only diary note and native speech synthesis. */
+  const companion=root.querySelector("[data-home-companion]");
+  const companionBackdrop=root.querySelector("[data-home-companion-backdrop]");
+  const companionOpen=root.querySelector("[data-home-companion-open]");
+  const companionClose=root.querySelector("[data-home-companion-close]");
+  const companionNote=root.querySelector("[data-home-companion-note]");
+  const companionSaved=root.querySelector("[data-home-companion-saved]");
+  const companionIdeas=[
+    "Найди старую дверь или необычное окно. Представь, кто проходил здесь сто лет назад, и придумай короткую историю этого места.",
+    "Выбери тихую улицу и найди три детали, которые обычно остаются незамеченными: ручку двери, узор решётки и форму крыши.",
+    "Зайди в небольшой сквер или сад. Опиши его пятью словами, а потом придумай название для своей прогулки.",
+    "Найди здание с колоннами или арками. Посмотри, как свет меняет его фасад, и сделай заметку о самом красивом ракурсе.",
+    "Выбери музейный зал или книжный магазин. Найди предмет, который захотелось бы взять с собой в выдуманное путешествие."
+  ];
+  let companionIdeaIndex=0;
+  let companionPreviousFocus=null;
+  const diaryKey="komarova-core-ira-home-diary";
+  try{if(companionNote)companionNote.value=localStorage.getItem(diaryKey)||"";}catch(error){}
+  const openCompanion=()=>{
+    if(!companion||!companionBackdrop)return;
+    companionPreviousFocus=document.activeElement;
+    companion.hidden=false;companionBackdrop.hidden=false;
+    document.body.style.overflow="hidden";
+    companionClose?.focus();
+  };
+  const closeCompanion=()=>{
+    if(!companion||!companionBackdrop)return;
+    companion.hidden=true;companionBackdrop.hidden=true;
+    document.body.style.overflow="";
+    companionPreviousFocus?.focus?.();
+  };
+  const speakCompanion=(text)=>{
+    if(!("speechSynthesis" in window)||!("SpeechSynthesisUtterance" in window)){
+      if(companionSaved)companionSaved.textContent="Озвучка не поддерживается этим браузером";
+      return;
+    }
+    window.speechSynthesis.cancel();
+    const utterance=new SpeechSynthesisUtterance(text);
+    utterance.lang="ru-RU";utterance.rate=.94;utterance.pitch=1.02;
+    window.speechSynthesis.speak(utterance);
+  };
+  companionOpen?.addEventListener("click",openCompanion);
+  companionClose?.addEventListener("click",closeCompanion);
+  companionBackdrop?.addEventListener("click",closeCompanion);
+  root.querySelector("[data-home-companion-next-idea]")?.addEventListener("click",()=>{
+    companionIdeaIndex=(companionIdeaIndex+1)%companionIdeas.length;
+    const target=root.querySelector("[data-home-companion-idea]");
+    if(target)target.textContent=companionIdeas[companionIdeaIndex];
+  });
+  root.querySelector("[data-home-companion-speak]")?.addEventListener("click",()=>{
+    const text=root.querySelector(".ira-home-companion__message p")?.textContent||"Ира, пусть день будет добрым.";
+    speakCompanion(text);
+  });
+  root.querySelector("[data-home-companion-speak-history]")?.addEventListener("click",()=>{
+    const text=root.querySelector(".ira-home-companion__history p")?.textContent||"История архитектуры.";
+    speakCompanion(text);
+  });
+  root.querySelector("[data-home-companion-save]")?.addEventListener("click",()=>{
+    try{
+      localStorage.setItem(diaryKey,companionNote?.value||"");
+      if(companionSaved)companionSaved.textContent="Заметка сохранена в этом браузере";
+    }catch(error){
+      if(companionSaved)companionSaved.textContent="Не удалось сохранить заметку в этом браузере";
+    }
+  });
+  document.addEventListener("keydown",event=>{
+    if(!companion||companion.hidden)return;
+    if(event.key==="Escape"){closeCompanion();return;}
+    if(event.key==="Tab"){
+      const items=[...companion.querySelectorAll('button:not([disabled]),textarea')];
+      if(!items.length)return;
+      const first=items[0],last=items[items.length-1];
+      if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
+      else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
+    }
+  });
 })();
