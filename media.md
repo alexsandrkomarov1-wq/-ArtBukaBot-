@@ -7,7 +7,7 @@ description: Закрытый семейный архив фотографий, 
 <section class="media-heading">
   <p class="eyebrow">KOMAROVA_CORE · ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p>
   <h1>Архив <em>памяти.</em></h1>
-  <p class="media-lead">Единая рабочая область для семейных фото, видео, аудио и документов. Сейчас доступен локальный просмотр файлов. Личный облачный каталог и загрузка станут доступны после проверки и настройки приватного Supabase Storage и таблицы archive_items; общий доступ четырёх участников и синхронизация с Windows-клиентом также требуют интеграции. Оригиналы не должны перезаписываться.</p>
+  <p class="media-lead">Единая рабочая область для семейных фото, видео, аудио и документов. Google Диск выбран как семейное хранилище; прямое подключение портала к его API ещё не настроено. Локальный просмотр и подборки работают отдельно, не меняя оригиналы и не перенося архив.</p>
   <div class="pwa-install-actions" aria-label="Установка KOMAROVA_CORE MEDIA">
     <button type="button" class="pwa-install-button" data-pwa-install>Установить KOMAROVA_CORE MEDIA</button>
     <p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки в этом браузере…</p>
@@ -23,9 +23,9 @@ description: Закрытый семейный архив фотографий, 
     </div>
   </div>
   <nav class="media-entry-actions" aria-label="Навигация по архиву">
-    <a class="media-button" href="#archive-upload">Загрузить материалы</a>
+    <a class="media-button" href="#local-media-workspace">Загрузить материалы</a>
     <a class="media-button" href="{{ '/music/' | relative_url }}">Музыкальная комната</a>
-    <a class="media-button" href="#archive-catalog">Каталог архива</a>
+    <a class="media-button" href="#media-local-vault">Каталог архива</a>
     <a class="media-button" href="#archive-storage">Места хранения</a>
     <a class="media-button" href="{{ '/generations/' | relative_url }}">Поколения</a>
     <a class="media-button" href="{{ '/events/' | relative_url }}">События</a>
@@ -41,109 +41,16 @@ description: Закрытый семейный архив фотографий, 
 
 <section class="cloud-archive" id="archive-storage" aria-labelledby="archive-storage-title">
   <div class="media-library-heading">
-    <div><p class="eyebrow">ФИЗИЧЕСКОЕ ХРАНЕНИЕ</p><h2 id="archive-storage-title">Семейный архив</h2></div>
-    <span id="cloud-connection-state" class="media-status">Supabase API · архив не подтверждён</span>
+    <div><p class="eyebrow">СЕМЕЙНОЕ ОБЛАЧНОЕ ХРАНИЛИЩЕ</p><h2 id="archive-storage-title">Google Диск</h2></div>
+    <span class="media-status">Выбран · подключение портала не настроено</span>
   </div>
-  <p>Целевая структура: <strong>Семья → Поколение → Участник → Год → Фото / Видео / Документы</strong>. После настройки реестра веб-каталог должен фильтровать записи по текущему user_id; общая семейная папка ещё не включена. Для файлов предусмотрены отдельные MATERIAL-ID.</p>
-  <div class="storage-location-card">
-    <strong>Состояние архива</strong>
-    <span id="cloud-storage-location">Сейчас: память браузера на этом устройстве (IndexedDB)</span>
-    <small id="supabase-project-state" role="status" aria-live="polite">Выбранные файлы в просмотрщике остаются только в текущем сеансе. Сохранённые альбомы находятся в хранилище сайта внутри браузера этого устройства, а не в обычной папке Windows/Android и не в Google Drive. Облачный архив проверяется отдельно после входа.</small>
+  <p>Google Диск остаётся выбранным семейным хранилищем. Портал пока не получил подтверждённую авторизацию Google Drive API, поэтому не запрашивает пароль, не создаёт копии и не переносит файлы. Существующий семейный архив остаётся нетронутым.</p>
+  <div class="media-entry-actions">
+    <a class="media-button" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Открыть Google Диск ↗</a>
+    <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
+    <a class="media-button" href="#media-local-vault">Локальные альбомы</a>
   </div>
-</section>
-<section class="cloud-archive" id="archive-upload" aria-labelledby="archive-upload-title">
-  <div class="media-library-heading">
-    <div><p class="eyebrow">ЗАКРЫТЫЙ ДОСТУП</p><h2 id="archive-upload-title">Папка участника</h2></div>
-    <span class="media-status">Личный доступ участника</span>
-  </div>
-  <p class="participant-folder-note">Вход и пароль относятся только к личной папке участника. Здесь участник связывает свой архив с контактами и каналами общения; пароль не запрашивается на странице событий или в общей хронологии.</p>
-  <div id="cloud-auth">
-    <form id="cloud-login-form" class="cloud-auth-form">
-      <label>Электронная почта
-        <input id="cloud-username" name="email" type="email" autocomplete="username" required>
-      </label>
-      <label>Пароль
-        <input id="cloud-password" name="password" type="password" autocomplete="off" required>
-      </label>
-      <button type="submit" class="media-open-button">Войти в семейный архив</button>
-    </form>
-  </div>
-  <div id="cloud-private-panel" hidden>
-    <div class="cloud-toolbar">
-      <span id="cloud-user-label"></span>
-      <button type="button" id="cloud-logout" class="media-button">Выйти</button>
-    </div>
-    <div class="media-library-heading">
-      <div><p class="eyebrow">КАМЕРА ТЕЛЕФОНА</p><h3>Снять материал прямо сейчас</h3></div>
-      <span class="media-status">Фото / видео</span>
-    </div>
-    <div class="media-toolbar-actions" aria-label="Съёмка с телефона">
-      <button type="button" id="cloud-camera-photo" class="media-open-button">Сделать фото</button>
-      <button type="button" id="cloud-camera-video" class="media-button">Записать видео</button>
-    </div>
-    <input id="cloud-camera-photo-input" type="file" accept="image/*" capture="environment" hidden>
-    <input id="cloud-camera-video-input" type="file" accept="video/*" capture="environment" hidden>
-    <p class="archive-entity-link-note">На Android откроется системный выбор камеры, если браузер и устройство поддерживают атрибут capture. Съёмка запускается только после нажатия кнопки. После съёмки проверьте название и отдельно подтвердите сохранение оригинала в архив.</p>
-    <form id="cloud-upload-form" class="cloud-upload-form">
-      <label>Фото, видео, аудио или документ
-        <input id="cloud-upload-file" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.rtf,.doc,.docx,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp" required>
-      </label>
-      <label>Название / подпись
-        <input id="cloud-upload-title" maxlength="300" placeholder="Например, семейная встреча">
-      </label>
-      <label>Описание
-        <textarea id="cloud-upload-description" rows="2" maxlength="2000" placeholder="Кто, что и при каких обстоятельствах изображено"></textarea>
-      </label>
-      <button type="button" class="media-button media-voice-button" data-voice-target="cloud-upload-description" data-voice-status="archive-voice-status">🎙 Надиктовать описание</button>
-      <p id="archive-voice-status" class="media-status" role="status" aria-live="polite">Голосовой ввод работает в браузерах с поддержкой распознавания речи и после разрешения микрофона.</p>
-      <label>Дата съёмки / создания
-        <input id="cloud-captured-at" type="date">
-      </label>
-      <p class="archive-entity-link-note">Связи с участниками, событиями и местами будут выбираться из каталога. Идентификаторы создаёт система; вводить PERSON-ID, EVENT-ID или PLACE-ID вручную не требуется.</p>
-      <small>Максимальный размер одного файла на бесплатном тарифе Supabase: 50 MiB.</small>
-      <button id="cloud-upload-submit" type="submit" class="media-open-button">Сохранить оригинал в архив</button>
-    </form>
-    <p id="cloud-archive-status" class="media-status" role="status" aria-live="polite">После входа здесь появятся ваши архивные материалы.</p>
-  </div>
-</section>
-
-<section class="cloud-archive" id="archive-catalog" aria-labelledby="archive-catalog-title">
-  <div class="media-library-heading">
-    <div><p class="eyebrow">ЕДИНЫЙ РЕЕСТР · MATERIAL-ID</p><h2 id="archive-catalog-title">Каталог архива</h2></div>
-    <span class="media-status">Закрытый список</span>
-  </div>
-  <div class="media-filters cloud-archive-filters" role="group" aria-label="Фильтр архива">
-    <button type="button" class="media-filter is-active" data-cloud-filter="all" aria-pressed="true">Все материалы</button>
-    <button type="button" class="media-filter" data-cloud-filter="photo" aria-pressed="false">Фото</button>
-    <button type="button" class="media-filter" data-cloud-filter="video" aria-pressed="false">Видео</button>
-    <button type="button" class="media-filter" data-cloud-filter="audio" aria-pressed="false">Аудио</button>
-    <button type="button" class="media-filter" data-cloud-filter="document" aria-pressed="false">Документы</button>
-  </div>
-  <div id="cloud-archive-list" class="media-list"><p class="media-list-empty">Войдите в свою папку участника, чтобы открыть личные материалы.</p></div>
-  <div id="cloud-preview" class="cloud-preview" hidden>
-    <div class="cloud-preview-head"><strong id="cloud-preview-name"></strong><button type="button" id="cloud-preview-close" class="media-button">Закрыть просмотр</button></div>
-    <img id="cloud-preview-image" alt="" hidden>
-    <video id="cloud-preview-video" controls playsinline hidden></video>
-  </div>
-</section>
-
-<section class="cloud-archive camera-studio" id="mobile-camera-studio" aria-labelledby="camera-studio-title">
-  <div class="media-library-heading"><div><p class="eyebrow">КАМЕРА · ДВИЖЕНИЕ · КАДР</p><h2 id="camera-studio-title">Мобильная камера и 360°-обзор</h2></div><span class="media-status">Экспериментальный режим</span></div>
-  <p>Открой камеру, переключай фронтальную и основную камеры, выбирай доступную частоту кадров и записывай видео. Датчики телефона управляют виртуальным обзором.</p>
-  <div class="camera-studio-stage"><video id="camera-studio-preview" autoplay muted playsinline aria-label="Предпросмотр камеры"></video><div class="camera-orientation-overlay" id="camera-orientation-overlay" aria-hidden="true">Наклон: 0° · Поворот: 0°</div></div>
-  <div class="camera-studio-controls" role="group" aria-label="Управление камерой">
-    <button type="button" class="media-open-button" id="camera-start">Включить камеру</button>
-    <button type="button" class="media-button" id="camera-switch" disabled>Переключить камеру</button>
-    <label class="camera-setting">Частота кадров<select id="camera-frame-rate" disabled><option value="auto">Автоматически</option><option value="24">24 кадра/с</option><option value="30">30 кадров/с</option><option value="60">60 кадров/с</option></select></label>
-    <button type="button" class="media-button" id="camera-motion" disabled>Включить управление поворотом</button>
-    <button type="button" class="media-button" id="camera-weightless" disabled aria-pressed="false">Эффект невесомости</button>
-    <button type="button" class="media-button" id="camera-photo" disabled>Сделать фото</button>
-    <button type="button" class="media-open-button" id="camera-record" disabled>Начать запись</button>
-    <button type="button" class="media-button" id="camera-stop" disabled>Выключить камеру</button>
-  </div>
-  <p id="camera-studio-status" class="media-status" role="status" aria-live="polite">Камера выключена. Для запуска требуется разрешение браузера и HTTPS.</p>
-  <p class="archive-entity-link-note">Частота кадров зависит от камеры и браузера. Фактическое значение показывается после запуска. Поворот телефона управляет виртуальным обзором, но не склеивает панораму 360° автоматически.</p>
-  <a id="camera-recording-download" class="media-button" hidden download="komarova-camera-recording.webm">Скачать запись</a><canvas id="camera-photo-canvas" hidden></canvas>
+  <p class="media-storage-explainer">Пока прямое подключение не завершено, сайт умеет просматривать выбранные на телефоне или компьютере файлы и сохранять подборки локально в браузере. Это не синхронизация с Google Диском и не замена семейному облаку.</p>
 </section>
 
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">
@@ -325,7 +232,6 @@ description: Закрытый семейный архив фотографий, 
   </ul>
 </section>
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
-<script src="{{ '/assets/js/supabase-archive.js' | relative_url }}?v=20261128-private-archive-v2" defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-playback-speed-1" defer></script>
 <script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
