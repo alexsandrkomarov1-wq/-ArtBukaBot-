@@ -90,3 +90,44 @@
 @media(max-width:640px){
   .kc-robo-panel{z-index:1301!important;max-height:min(78vh,680px);overflow-y:auto}
 }
+
+/* Final hardening: shared page selectors target p/span/strong/buttons globally.
+   Keep every label and control inside the fox readable regardless of that cascade. */
+.kc-robo-panel,
+.kc-robo-panel *,
+.kc-robo-panel *::before,
+.kc-robo-panel *::after{
+  color:#272033!important;
+}
+.kc-robo-panel{
+  background-color:rgba(251,249,254,.98)!important;
+  background-image:linear-gradient(145deg,rgba(251,249,254,.99),rgba(247,242,252,.98))!important;
+  border:1px solid rgba(105,82,130,.42)!important;
+  box-shadow:0 18px 52px rgba(39,32,51,.24)!important;
+  opacity:1!important;
+}
+.kc-robo-panel button,
+.kc-robo-panel [role="tab"],
+.kc-robo-panel a{
+  color:#272033!important;
+  background-color:#f1ebf8!important;
+  border-color:rgba(105,82,130,.32)!important;
+}
+.kc-robo-panel button[aria-selected="true"],
+.kc-robo-panel button[aria-pressed="true"],
+.kc-robo-panel [role="tab"][aria-selected="true"],
+.kc-robo-panel .is-active{
+  color:#272033!important;
+  background-color:#dfd1ef!important;
+  border-color:#a88bc8!important;
+}
+.kc-robo-panel input,
+.kc-robo-panel textarea{
+  color:#272033!important;
+  background:#fff!important;
+}
+.kc-robo-panel input::placeholder,
+.kc-robo-panel textarea::placeholder{
+  color:#756b80!important;
+  opacity:1!important;
+}
