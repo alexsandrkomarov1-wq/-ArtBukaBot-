@@ -18,33 +18,25 @@
 
 All Windows commands and troubleshooting instructions for KOMAROVA_CORE must target **PowerShell 7.7.0 (pwsh)**. Do not silently provide Windows PowerShell 5.1 syntax or CMD syntax. Label command blocks as PowerShell 7.7.0, provide complete copy-paste-ready commands, and prefer one-line commands when practical. Avoid multi-line here-strings and split blocks when the user's terminal paste flow has shown that they are being inserted in reverse or leaving the >> continuation prompt. Never include the interactive PS prompt inside a command block. If the prompt is >>, first instruct the user to press Ctrl+C to return to the normal PS> prompt, then provide one complete replacement command. Version check: $PSVersionTable.PSVersion.
 
-## 1. Независимая модель
+## 1. Облачная модель
 
-> Обновление от 02.12.2026: для первого запуска выбран Cloudflare Workers AI (`@cf/zai-org/glm-4.7-flash`) через AI binding. Gemini остаётся только альтернативным кандидатом: его API не поддерживается в материковом Китае. Отдельный ключ Gemini не используется в текущем Worker.
+**Выбранный первый провайдер:** Cloudflare Workers AI через встроенный Worker binding AI.
 
-### Рекомендуемый тестовый вариант
+- Модель: @cf/zai-org/glm-4.7-flash.
+- Это облачная модель Cloudflare, она не устанавливается и не запускается на телефоне или домашнем ПК.
+- Отдельный API key модели не нужен. Worker вызывает env.AI.run(...).
+- На Workers Free заявлено 10 000 нейронов в сутки. После достижения дневной квоты бесплатные запросы должны остановиться; не включать Workers Paid и не настраивать платный переход.
+- В карточке модели Cloudflare указаны мультиязычность (100+ языков) и Zero Data Retention. Перед передачей семейных материалов всё равно требуется отдельная проверка условий обработки данных.
+- Google Gemini API не выбран как основной: Google указывает региональные ограничения, а материковый Китай не входит в список доступных регионов Gemini API. Не строить работу Иры в Пекине на предположении, что Gemini будет доступен.
+- Доступ из материкового Китая к GitHub Pages, Worker и Workers AI нужно проверить отдельным сетевым тестом. Cloudflare не гарантирует, что каждый маршрут одинаково доступен во всех сетях Китая.
 
-Google Gemini Developer API, модель `gemini-3.1-flash-lite`, OpenAI-compatible endpoint:
-`https://generativelanguage.googleapis.com/v1beta/openai/`
+До появления Cloudflare аккаунта, Worker deployment и Google allowlist помощник остаётся выключенным. Семейные оригиналы, документы, переписку и личные сведения пока не отправлять в ИИ.
 
-Официальная страница Google на дату проверки указывает бесплатный уровень для ряда моделей, включая Flash-Lite. Лимиты и доступность зависят от модели, региона и аккаунта и могут меняться. На бесплатном уровне Google может использовать предоставленный контент для улучшения продуктов.
-
-**Ограничение данных:** до отдельной проверки условий и согласия владельца отправлять только общие технические задания и публичные материалы. Запрещены семейные оригиналы, приватные фотографии, документы, переписка, пароли, токены и персональные данные.
-
-Hugging Face Inference Providers не выбран как гарантированно бесплатный production-провайдер: текущая документация указывает отсутствие ежемесячных кредитов для Free-пользователей. Gemma остаётся допустимой моделью, если появится реально бесплатный и проверенный runtime; наличие весов модели на Hugging Face не означает бесплатный API-инференс.
-
-### Подключение модели
-
-1. Владелец самостоятельно создаёт API key в Google AI Studio.
-2. Ключ не отправляется в чат и не записывается в Git.
-3. На Windows ключ задаётся в пользовательской переменной окружения `GEMINI_API_KEY`.
-4. Включение модели разрешается только после теста нейтрального текста.
-5. Платный тариф и автоматические платежи запрещены; при отсутствии бесплатной квоты агент останавливается.
-
-Команда для локального сохранения ключа после его получения:
-`[Environment]::SetEnvironmentVariable("GEMINI_API_KEY", "ВСТАВИТЬ_КЛЮЧ_ЛОКАЛЬНО", "User")`
-
-Не вводить ключ в переписку ChatGPT, не коммитить его и не присылать скриншоты с ключом.
+Официальные материалы:
+- https://developers.cloudflare.com/workers-ai/platform/pricing/
+- https://developers.cloudflare.com/workers-ai/models/glm-4.7-flash/
+- https://developers.cloudflare.com/workers/platform/limits/
+- https://ai.google.dev/gemini-api/docs/available-regions
 
 ## 2. Telegram
 
