@@ -156,3 +156,12 @@ description: Проверяемое состояние модулей KOMAROVA_C
   <p class="status-evidence">GitHub Pages build и deploy завершились успешно; backend tests и agent self-test также прошли. Проверены сборка Jekyll, мобильный 2.5D/3D-контракт, синтаксис сцен, локальные ссылки и медиатека. Реальная плавность на Samsung M55 и iPhone Safari остаётся непроверенной до испытания на физических устройствах. Внешняя библиотека Three.js и карты требуют интернет-доступа; офлайн остаётся облегчённый режим.</p>
   <p class="status-links"><a href="{{ '/travel/' | relative_url }}">Путешествия и 3D-глобус ↗</a> · <a href="{{ '/observatory/' | relative_url }}">Космическая обсерватория ↗</a> · <a href="{{ '/world-3d/' | relative_url }}">Архитектура Петербурга ↗</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/mobile-3d-experience.md">Правила мобильной графики</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/46823771593">Публикация GitHub Pages · success</a></p>
 </article>
+
+
+<article class="status-card">
+  <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ · ИСХОДНИК ГОТОВИТСЯ К ПОДКЛЮЧЕНИЮ</span><span class="status-index">16</span></div>
+  <h2>Облачный посредник · ИИ и Google Диск</h2>
+  <p>Добавлен stateless Cloudflare Worker: проверка Google-аккаунта, текстовые запросы к Gemini, список файлов, создание папок и загрузка небольших файлов в Google Drive. Секретный ключ ИИ остаётся на стороне Worker, а не в открытом коде сайта.</p>
+  <p class="status-evidence">Пока не развёрнут: отсутствуют Cloudflare secrets, Google OAuth Client ID, список разрешённых семейных аккаунтов и Gemini API key. Интерфейс сайта ещё не подключён. Удаление и перезапись файлов запрещены; крупные видео пока не поддерживаются.</p>
+  <p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/serverless-bridge-architecture.md">Архитектура и порядок запуска</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/tree/core-backend-foundation/cloudflare/worker">Исходник Worker</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions">Проверки и публикации</a></p>
+</article>
