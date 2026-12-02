@@ -20,10 +20,14 @@ def draw(size: int) -> Image.Image:
     d.arc((size*.14, size*.14, size*.86, size*.86), 25, 150, fill=(201, 168, 103), width=max(2, size//48))
     d.ellipse((size*.255, size*.255, size*.745, size*.745), fill=(21, 47, 64),
               outline=(90, 196, 184), width=max(2, size//96))
-    font_path = Path("C:/Windows/Fonts/arialbd.ttf")
-    if not font_path.exists():
-        font_path = Path("C:/Windows/Fonts/seguisb.ttf")
-    font = ImageFont.truetype(str(font_path), int(size*.25))
+    font_candidates = (
+        Path("C:/Windows/Fonts/arialbd.ttf"),
+        Path("C:/Windows/Fonts/seguisb.ttf"),
+        Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+        Path("/usr/share/fonts/truetype/liberation2/LiberationSans-Bold.ttf"),
+    )
+    font_path = next((candidate for candidate in font_candidates if candidate.is_file()), None)
+    font = ImageFont.truetype(str(font_path), int(size*.25)) if font_path else ImageFont.load_default()
     text = "ИК"
     box = d.textbbox((0, 0), text, font=font)
     d.text((c-(box[2]-box[0])/2, c-(box[3]-box[1])/2-box[1]-size*.01),
