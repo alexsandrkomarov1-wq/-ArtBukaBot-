@@ -101,7 +101,6 @@ body:has(.media-heading) .page-content{position:relative}
 }
 .media-technical-content h2,.media-technical-content h3{color:#443052!important}
 .media-technical-content p,.media-technical-content li{color:#5c5068!important;line-height:1.65}
-.pwa-install-help{display:none!important}
 @media(max-width:680px){
   .media-heading,.media-workspace,.media-local-vault,.cloud-archive,.tour-audio-hub{border-radius:20px!important}
   .media-entry-actions .media-button{width:100%}
