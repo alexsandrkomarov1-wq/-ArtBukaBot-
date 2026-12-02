@@ -177,16 +177,22 @@
     }
   }));
 
-  /* Load Ira's drawing only when the actual artwork file is present. */
+  /* Preload both supplied artworks before revealing the animated background. */
   const wash=root.querySelector(".ira-home-wash");
-  const artworkUrl=wash&&wash.dataset.iraArtwork;
-  if(artworkUrl){
-    const artwork=new Image();
-    artwork.onload=()=>{
-      wash.style.setProperty("--ira-artwork-image",'url("'+artworkUrl+'")');
+  const dayUrl=wash&&wash.dataset.iraArtwork;
+  const sunsetUrl=wash&&wash.dataset.iraArtworkEvening;
+  if(wash&&dayUrl&&sunsetUrl){
+    Promise.all([dayUrl,sunsetUrl].map(url=>new Promise(resolve=>{
+      const image=new Image();
+      image.onload=()=>resolve(url);
+      image.onerror=()=>resolve(null);
+      image.src=url;
+    }))).then(urls=>{
+      if(!urls[0]||!urls[1])return;
+      wash.style.setProperty("--ira-artwork-day",'url("'+urls[0]+'")');
+      wash.style.setProperty("--ira-artwork-sunset",'url("'+urls[1]+'")');
       wash.classList.add("has-ira-artwork");
-    };
-    artwork.src=artworkUrl;
+    });
   }
 
   /* World directory modal. */
