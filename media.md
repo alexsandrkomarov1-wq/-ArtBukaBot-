@@ -196,6 +196,15 @@ description: Закрытый семейный архив фотографий, 
 <details class="media-technical-details">
   <summary>Технические детали и установка</summary>
   <div class="media-technical-content">
+    <div class="pwa-install-help" data-pwa-help hidden>
+      <strong>Установка на Android (Samsung)</strong>
+      <ol>
+        <li>Открой эту страницу в Chrome.</li>
+        <li>Нажми меню Chrome ⋮.</li>
+        <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
+        <li>Подтверди добавление ярлыка.</li>
+      </ol>
+    </div>
     <section class="media-install-details" aria-label="Установка приложения">
       <h2>Установка на Android (Samsung)</h2>
       <ol>
