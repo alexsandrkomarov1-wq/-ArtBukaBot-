@@ -1,0 +1,13 @@
+name = "komarova-core-bridge"
+main = "src/index.js"
+compatibility_date = "2026-12-02"
+workers_dev = true
+
+[vars]
+ALLOWED_ORIGINS = "https://alexsandrkomarov1-wq.github.io"
+GEMINI_MODEL = "gemini-3.1-flash-lite"
+
+# Configure these as Worker secrets in Cloudflare, never in this file:
+# GEMINI_API_KEY
+# GOOGLE_OAUTH_CLIENT_ID
+# ALLOWED_EMAILS (comma-separated verified family Google addresses)
