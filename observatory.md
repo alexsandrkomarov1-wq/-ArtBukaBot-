@@ -92,8 +92,8 @@ description: Простая интерактивная обсерватория 
    const low=(navigator.deviceMemory||4)<=2||(navigator.hardwareConcurrency||4)<=4||(navigator.connection&&navigator.connection.saveData);
    webglRenderer=new THREE.WebGLRenderer({canvas:webglCanvas,antialias:false,alpha:false,powerPreference:'low-power'});
    webglRenderer.setPixelRatio(Math.min(devicePixelRatio||1,low?0.55:1));webglRenderer.setSize(webglCanvas.clientWidth,webglCanvas.clientHeight,false);
-   const scene=new THREE.Scene();scene.background=new THREE.Color(0x050b1b);
-   const camera=new THREE.PerspectiveCamera(48,webglCanvas.clientWidth/webglCanvas.clientHeight,.1,100);camera.position.set(0,1.4,12);
+   const scene=new THREE.Scene();webglScene=scene;scene.background=new THREE.Color(0x050b1b);
+   const camera=new THREE.PerspectiveCamera(48,webglCanvas.clientWidth/webglCanvas.clientHeight,.1,100);webglCamera=camera;camera.position.set(0,1.4,12);
    scene.add(new THREE.AmbientLight(0x9bb8df,1.4));const sunLight=new THREE.PointLight(0xffd38a,2.4,40);sunLight.position.set(0,0,0);scene.add(sunLight);
    webglGroup=new THREE.Group();scene.add(webglGroup);
    const sun=new THREE.Mesh(new THREE.SphereGeometry(.48,16,12),new THREE.MeshBasicMaterial({color:0xffc46a}));webglGroup.add(sun);
@@ -103,16 +103,16 @@ description: Простая интерактивная обсерватория 
    const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(positions,3));scene.add(new THREE.Points(geo,new THREE.PointsMaterial({color:0xffffff,size:.035,transparent:true,opacity:.85})));
    const resize=()=>{if(!webglCanvas||!webglRenderer)return;const w=webglCanvas.clientWidth,h=webglCanvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();webglRenderer.setSize(w,h,false);};
    if('ResizeObserver'in window)new ResizeObserver(resize).observe(webglCanvas);else window.addEventListener('resize',resize);
-   let tick=0,last=0;const animate=t=>{if(!webglActive||document.hidden)return;webglRaf=requestAnimationFrame(animate);if(t-last<(low?42:30))return;last=t;if(!paused){webglGroup.rotation.y+=.0015;webglGroup.rotation.x=Math.sin(t*.00012)*.08;}webglRenderer.render(scene,camera);tick++;};
+   let tick=0,last=0;const animate=t=>{if(!webglActive||document.hidden)return;if(!paused)webglRaf=requestAnimationFrame(animate);if(t-last<(low?42:30))return;last=t;if(!paused){webglGroup.rotation.y+=.0015;webglGroup.rotation.x=Math.sin(t*.00012)*.08;}webglRenderer.render(scene,camera);tick++;};
    canvas.hidden=true;webglCanvas.hidden=false;webglActive=true;button.setAttribute('aria-pressed','true');button.textContent='Выключить 3D';button.disabled=false;root.querySelector('#kc-observe-caption').textContent='Объёмное звёздное небо · вращение можно остановить';
    document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(webglRaf);webglRaf=0;cancelAnimationFrame(raf);}else if(webglActive){webglRaf=requestAnimationFrame(animate);}});
    if(!paused)webglRaf=requestAnimationFrame(animate);else webglRenderer.render(scene,camera);
   }catch(error){console.warn('3D observatory unavailable; retaining 2D sky',error);if(webglCanvas){webglCanvas.remove();webglCanvas=null;}canvas.hidden=false;button.disabled=false;root.querySelector('#kc-observe-caption').textContent='3D не загрузилось. Лёгкое звёздное небо продолжает работать.';}
  }
- button.addEventListener('click',enable3d);
+ root.querySelector('#kc-observe-3d').addEventListener('click',enable3d);
 
  root.querySelectorAll('[data-planet]').forEach(b=>b.addEventListener('click',()=>{const i=Number(b.dataset.planet);root.querySelector('#kc-planet-name').textContent=data[i][0];root.querySelector('#kc-planet-description').textContent=data[i][1];setMode('system');}));
- root.querySelector('#kc-observe-pause').addEventListener('click',e=>{paused=!paused;e.currentTarget.textContent=paused?'Продолжить движение':'Остановить движение';e.currentTarget.setAttribute('aria-pressed',String(paused));if(paused)cancelAnimationFrame(raf);else draw();});
+ root.querySelector('#kc-observe-pause').addEventListener('click',e=>{paused=!paused;e.currentTarget.textContent=paused?'Продолжить движение':'Остановить движение';e.currentTarget.setAttribute('aria-pressed',String(paused));if(webglActive){if(paused){cancelAnimationFrame(webglRaf);webglRenderer.render(webglScene,webglCamera);}else if(!document.hidden){webglRaf=requestAnimationFrame(t=>{webglGroup.rotation.y+=.001;webglRenderer.render(webglRenderer.getContext().canvas?webglRenderer.info.render:undefined);});}}else if(paused)cancelAnimationFrame(raf);else draw();});
  document.addEventListener('visibilitychange',()=>{if(document.hidden)cancelAnimationFrame(raf);else if(!paused)draw();});
  if('ResizeObserver'in window)new ResizeObserver(resize).observe(canvas);else window.addEventListener('resize',resize);
  resize();if(!paused)draw();
