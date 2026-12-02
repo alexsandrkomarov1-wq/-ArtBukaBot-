@@ -203,9 +203,8 @@ async function handleAi(request, env) {
         },
         { role: "user", content: prompt },
       ],
-      max_tokens: 700,
+      max_completion_tokens: 700,
       temperature: 0.6,
-      user: identity.email,
     });
   } catch {
     return {
