@@ -26,7 +26,7 @@ description: Парадная виртуальная обложка семейн
 
   <main class="ira-museum-dedication">
     <p class="ira-museum-date">3 декабря 2026 <span>·</span> От папы</p>
-    <h1 id="ira-home-title">Дворцы, сады и память поколений.<br>С днём рождения, Ира</h1>
+    <h1 id="ira-home-title">С днём рождения, Ира</h1>
     <p class="ira-museum-subtitle">Твой мир открытий, красоты и семейных историй</p>
   </main>
   <section class="ira-museum-featured-photos" aria-label="Четыре главные фотографии семейного альбома">
@@ -36,6 +36,7 @@ description: Парадная виртуальная обложка семейн
     <button type="button" class="ira-museum-featured-photo" data-album-open aria-label="Открыть семейный альбом, фотография 4"><img src="{{ '/assets/media/photos/4.jpg' | relative_url }}" alt="Главная семейная фотография 4" loading="eager" decoding="async"></button>
   </section>
 
+<section class="ira-birthday-player" data-birthday-player aria-label="Три мелодии для Иры"><div class="ira-birthday-player__title"><p>МУЗЫКА ДЛЯ ТЕБЯ</p><strong data-birthday-track-name>Лавандовый вечер</strong></div><div class="ira-birthday-player__tracks"><button type="button" data-birthday-track="0" aria-pressed="true">Лавандовый вечер</button><button type="button" data-birthday-track="1" aria-pressed="false">Сад после дождя</button><button type="button" data-birthday-track="2" aria-pressed="false">Тёплый свет дома</button></div><div class="ira-birthday-player__controls"><button type="button" data-birthday-play>▶ Слушать</button><button type="button" data-birthday-prev aria-label="Предыдущая мелодия">‹</button><button type="button" data-birthday-next aria-label="Следующая мелодия">›</button></div></section>
   <audio data-ira-audio preload="none"></audio>
   <span data-ira-track-title class="ira-visually-hidden">Музыка</span>
   <button type="button" data-ira-next class="ira-visually-hidden" tabindex="-1" aria-hidden="true">Следующая мелодия</button>
