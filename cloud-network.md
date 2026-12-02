@@ -37,8 +37,8 @@ permalink: /cloud-network/
   </section>
   <script src="{{ '/assets/js/external-resources.js' | relative_url }}" defer></script>
   <div class="cn-links">
-    <a href="{{ '/media/#archive-upload' | relative_url }}">Загрузить материалы в KOMAROVA_CORE ↗</a>
-    <a href="{{ '/media/#archive-catalog' | relative_url }}">Открыть каталог и скачать файлы ↗</a>
+    <a href="{{ '/media/#local-media-workspace' | relative_url }}">Загрузить материалы в KOMAROVA_CORE ↗</a>
+    <a href="{{ '/media/#media-local-vault' | relative_url }}">Открыть каталог и скачать файлы ↗</a>
   </div>
   <h2>Как материал проходит систему</h2>
   <div class="cn-flow" aria-label="Путь материала через облачную сеть">
