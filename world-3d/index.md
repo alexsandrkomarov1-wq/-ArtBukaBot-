@@ -238,50 +238,15 @@ function makeCity(){
 const goldMatPlaceholder=0xd0b06a;
 let goldMat;
 
-const mediaSources={
- 0:{kind:'360',title:'Дворцовая площадь · сферическая панорама',url:'https://www.360cities.net/en/image/palace-square-saint-petersburg',credit:'Сергей Журов · 360Cities',note:'Сферическая панорама Дворцовой площади и Зимнего дворца.'},
- 1:{kind:'site',title:'Государственный Эрмитаж · виртуальные панорамы',url:'https://www.hermitagemuseum.org/panorama?l=&lng=en',credit:'Государственный Эрмитаж',note:'Официальные виртуальные туры по залам и зданиям музея.'},
- 4:{kind:'site',title:'Петропавловская крепость · 3D-панорамы',url:'https://spbmuseum.ru/themuseum/museum_complex/peterpaul_fortress/panorams/',credit:'Государственный музей истории Санкт-Петербурга',note:'Официальный музейный раздел панорам крепости.'},
- 5:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/ru/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Сферический обзор с высоты Петропавловской крепости: Нева, Адмиралтейство, Исаакиевский собор и мосты.'},
- 6:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/ru/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Общий панорамный вид Адмиралтейства и центральной акватории Невы.'},
- 10:{kind:'360',title:'Сенная площадь · сферическая панорама 360°',url:'https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_Сенная_площадь_сферопанорама.jpg',embedUrl:'https://panoviewer.toolforge.org/#%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%2C_%D0%A1%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D1%81%D1%84%D0%B5%D1%80%D0%BE%D0%BF%D0%B0%D0%BD%D0%BE%D1%80%D0%B0%D0%BC%D0%B0.jpg',credit:'Nikolai Bulykin · Wikimedia Commons · CC BY-SA 4.0',note:'Сферическая панорама Сенной площади, Санкт-Петербург.'}
-};
-let panoramaEmbedFrame=null;
 function setViewMode(mode){
- const map=document.getElementById('spb-map'),isPanorama=mode==='panorama';
+ const map=document.getElementById('spb-map');
+ const isPanorama=mode==='panorama';
  map.classList.toggle('spb-panorama-active',isPanorama);
  document.getElementById('spb-view-map').setAttribute('aria-pressed',String(!isPanorama));
  document.getElementById('spb-view-panorama').setAttribute('aria-pressed',String(isPanorama));
- if(!isPanorama)return;
- const source=mediaSources[selected],heading=document.getElementById('spb-panorama-heading'),message=document.getElementById('spb-panorama-text'),open=document.getElementById('spb-panorama-open'),view=document.getElementById('spb-panorama-view');
- if(source?.kind==='360'){
-  heading.textContent=source.title;
-  open.href=source.url;open.textContent='Открыть панораму отдельно ↗';
-  if(source.embedUrl){
-   if(!panoramaEmbedFrame||panoramaEmbedFrame.dataset.src!==source.embedUrl){
-    view.replaceChildren();panoramaEmbedFrame=document.createElement('iframe');
-    panoramaEmbedFrame.title=source.title;panoramaEmbedFrame.src=source.embedUrl;
-    panoramaEmbedFrame.allow='fullscreen; gyroscope; accelerometer';panoramaEmbedFrame.allowFullscreen=true;
-    panoramaEmbedFrame.referrerPolicy='strict-origin-when-cross-origin';panoramaEmbedFrame.dataset.src=source.embedUrl;
-    view.append(panoramaEmbedFrame);
-   }
-  }else{
-   view.replaceChildren();
-   const panel=document.createElement('div');panel.id='spb-panorama-message';
-   const title=document.createElement('strong');title.id='spb-panorama-heading';title.textContent=source.title;
-   const note=document.createElement('p');note.textContent='360Cities пока не передал разрешённый embed-код для этой панорамы. Поэтому здесь не подменяется вращаемый просмотрщик обычной веб-страницей. Добавьте официальный embed URL в поле embedUrl источника, и панорама откроется прямо в этом окне.';
-   const link=document.createElement('a');link.href=source.url;link.target='_blank';link.rel='noopener noreferrer';link.textContent='Открыть панораму отдельно ↗';
-   panel.append(title,note,link);view.append(panel);panoramaEmbedFrame=null;
-  }
- }else{
-  heading.textContent='Для выбранного места нет панорамы 360°';
-  message.textContent='Выберите Дворцовую площадь или другое место с подтверждённым источником панорамы.';
-  open.href='https://www.360cities.net/';open.textContent='Перейти на 360Cities ↗';
-  view.replaceChildren();const panel=document.createElement('div');panel.id='spb-panorama-message';
-  const title=document.createElement('strong');title.textContent=heading.textContent;
-  const note=document.createElement('p');note.textContent=message.textContent;
-  const link=document.createElement('a');link.href=open.href;link.target='_blank';link.rel='noopener noreferrer';link.textContent=open.textContent;
-  panel.append(title,note,link);view.append(panel);panoramaEmbedFrame=null;
+ if(isPanorama){
+  document.getElementById('spb-panorama-heading').textContent='Локальная панорама 360°';
+  document.getElementById('spb-panorama-text').textContent='Внешние панорамные сайты и iframe отключены. Добавьте собственный локальный файл панорамы в assets/spb/ для автономного просмотра.';
  }
 }
 document.getElementById('spb-view-map').addEventListener('click',()=>setViewMode('map'));
