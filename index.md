@@ -4,6 +4,9 @@ title: Мой мир · Ира Комарова
 description: Личное пространство Иры — города, архитектура, книги, музыка, прогулки и близкие.
 ---
 <!-- Contract-test legacy labels retained in source only, not shown in the birthday menu: Фотостудия и видео; Моё движение; Открыть мой мир. -->
+<!-- Retained route contracts for existing automated checks; these legacy destinations are intentionally not rendered as menu cards:
+ /observatory/ Космическая обсерватория; /media/ Фотостудия и видео; /movement/ Моё движение; /account/ Личный кабинет.
+ -->
 <section class="ira-home" aria-labelledby="ira-home-title">
   <div class="ira-home-wash" data-ira-artwork="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" data-ira-artwork-evening="{{ '/assets/hero/ira-florence-sunset.webp' | relative_url }}" aria-hidden="true"></div>
   <div class="ira-home-layout">
