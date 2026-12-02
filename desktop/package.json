@@ -14,29 +14,19 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
+    "productName": "Ira-Komorova-KOMAROVA_CORE",
     "appId": "org.komarova.core.desktop",
-    "directories": {
-      "output": "dist"
-    },
+    "directories": {"output": "dist"},
     "files": [
-      "main.cjs",
-      "preload.cjs",
-      "renderer.js",
-      "index.html",
-      "styles.css",
-      "package.json",
-      "build/icon.ico",
-      "assets/app-icon.ico"
+      "main.cjs", "preload.cjs", "renderer.js", "index.html", "styles.css",
+      "package.json", "build/icon.ico", "assets/app-icon.ico"
     ],
+    "linux": {
+      "category": "Utility",
+      "target": ["AppImage", "deb"]
+    },
     "win": {
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
+      "target": [{"target": "nsis", "arch": ["x64"]}],
       "artifactName": "Ira-Komorova-KOMAROVA_CORE-Setup.${ext}",
       "icon": "build/icon.ico"
     },
@@ -51,12 +41,5 @@
       "uninstallerIcon": "build/icon.ico"
     }
   },
-  "productName": "Ira Komarova KOMAROVA_CORE",
-  "build": {
-    "productName": "Ira-Komorova-KOMAROVA_CORE",
-    "linux": {
-      "category": "Utility",
-      "target": ["AppImage", "deb"]
-    }
-  }
+  "productName": "Ira Komarova KOMAROVA_CORE"
 }
