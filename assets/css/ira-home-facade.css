@@ -754,3 +754,5 @@ body:has(.ira-home[data-album-cover]) .site-footer{display:none!important}
  .ira-album-gallery .ira-photo-frame:after{inset:5px}
 }
 @media(prefers-reduced-motion:reduce){.ira-home[data-album-cover] *{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+
+.ira-museum-featured-photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.3vw,16px);width:min(760px,100%);margin:20px auto 26px}.ira-museum-featured-photo{display:block;min-width:0;overflow:hidden;padding:5px;border:1px solid #d9cfbf;background:#fffdf9;cursor:pointer}.ira-museum-featured-photo img{display:block;width:100%;aspect-ratio:4/3;object-fit:cover;object-position:center 15%}@media(max-width:560px){.ira-museum-featured-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:15px auto 20px}}

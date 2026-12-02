@@ -18,8 +18,9 @@ description: Парадная виртуальная обложка семейн
     <a class="ira-museum-brand" href="{{ '/' | relative_url }}" aria-label="На главную">Ира Комарова <span>·</span> Виртуальный мир</a>
     <nav class="ira-museum-actions" aria-label="Главные действия">
       <button type="button" class="ira-museum-button" data-ira-play>Музыка <span aria-hidden="true">▶</span></button>
-      <button type="button" class="ira-museum-button" data-album-open>Семейный альбом (6)</button>
+      <button type="button" class="ira-museum-button" data-album-open>Семейный альбом (20)</button>
       <a class="ira-museum-button" href="{{ '/generations/' | relative_url }}">Поколения</a>
+    <a class="ira-museum-button" href="{{ '/media/' | relative_url }}#repository-photo-gallery">Все 20 фото</a>
     </nav>
   </header>
 
@@ -28,6 +29,12 @@ description: Парадная виртуальная обложка семейн
     <h1 id="ira-home-title">Дворцы, сады и память поколений.<br>С днём рождения, Ира</h1>
     <p class="ira-museum-subtitle">Твой мир открытий, красоты и семейных историй</p>
   </main>
+  <section class="ira-museum-featured-photos" aria-label="Четыре главные фотографии семейного альбома">
+    <button type="button" class="ira-museum-featured-photo" data-album-open aria-label="Открыть семейный альбом, фотография 1"><img src="{{ '/assets/media/photos/1.jpg' | relative_url }}" alt="Главная семейная фотография 1" loading="eager" decoding="async"></button>
+    <button type="button" class="ira-museum-featured-photo" data-album-open aria-label="Открыть семейный альбом, фотография 2"><img src="{{ '/assets/media/photos/2.jpg' | relative_url }}" alt="Главная семейная фотография 2" loading="eager" decoding="async"></button>
+    <button type="button" class="ira-museum-featured-photo" data-album-open aria-label="Открыть семейный альбом, фотография 3"><img src="{{ '/assets/media/photos/3.jpg' | relative_url }}" alt="Главная семейная фотография 3" loading="eager" decoding="async"></button>
+    <button type="button" class="ira-museum-featured-photo" data-album-open aria-label="Открыть семейный альбом, фотография 4"><img src="{{ '/assets/media/photos/4.jpg' | relative_url }}" alt="Главная семейная фотография 4" loading="eager" decoding="async"></button>
+  </section>
 
   <audio data-ira-audio preload="none"></audio>
   <span data-ira-track-title class="ira-visually-hidden">Музыка</span>
@@ -45,64 +52,69 @@ description: Парадная виртуальная обложка семейн
   <div class="ira-album-backdrop" data-album-backdrop hidden></div>
   <section class="ira-album-modal" data-album-modal role="dialog" aria-modal="true" aria-labelledby="ira-album-title" hidden>
     <header class="ira-album-modal__head">
-      <div><p class="ira-museum-date">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="ira-album-title">Семейный альбом</h2><p>Шесть окон для фотографий, видео и памятных мгновений</p></div>
+      <div><p class="ira-museum-date">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="ira-album-title">Семейный альбом</h2><p>20 семейных фотографий в одном альбоме</p></div>
       <button type="button" data-album-close class="ira-album-close" aria-label="Закрыть альбом">×</button>
     </header>
     <div class="ira-album-gallery" aria-label="Шесть листаемых фотографий семейного альбома">
       <figure class="ira-photo-slot" data-ira-slideshow="1">
         <div class="ira-photo-frame">
           <input id="ira-photo-1" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="1" aria-label="Добавить фотографию в окно 1">
-          <img alt="Семейный альбом · кадр 1" data-ira-photo-preview="1" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/001.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/001.jpg">
+          <img alt="Семейный альбом · кадр 1" data-ira-photo-preview="1" data-fallback="{{ '/assets/media/photos/1.jpg' | relative_url }}" src="{{ '/assets/media/photos/1.jpg' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-1">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="1" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="1" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="1">1</span><button type="button" data-ira-slide-next="1" aria-label="Следующая фотография">›</button></div>
         <figcaption>Семейный портрет</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="1" hidden><button type="button" data-ira-video-mute="1" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="1" aria-label="Развернуть видео">⛶</button></div>
-      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="2">
+      </figure>
+      <figure class="ira-photo-slot" data-ira-slideshow="2">
         <div class="ira-photo-frame">
           <input id="ira-photo-2" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="2" aria-label="Добавить фотографию в окно 2">
-          <img alt="Семейный альбом · кадр 2" data-ira-photo-preview="2" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/002.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/002.jpg">
+          <img alt="Семейный альбом · кадр 2" data-ira-photo-preview="2" data-fallback="{{ '/assets/media/photos/2.jpg' | relative_url }}" src="{{ '/assets/media/photos/2.jpg' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-2">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="2" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="2" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="2">1</span><button type="button" data-ira-slide-next="2" aria-label="Следующая фотография">›</button></div>
         <figcaption>Архитектура и города</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="2" hidden><button type="button" data-ira-video-mute="2" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="2" aria-label="Развернуть видео">⛶</button></div>
-      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="3">
+      </figure>
+      <figure class="ira-photo-slot" data-ira-slideshow="3">
         <div class="ira-photo-frame">
           <input id="ira-photo-3" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="3" aria-label="Добавить фотографию в окно 3">
-          <img alt="Семейный альбом · кадр 3" data-ira-photo-preview="3" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/003.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/003.jpg">
+          <img alt="Семейный альбом · кадр 3" data-ira-photo-preview="3" data-fallback="{{ '/assets/media/photos/3.jpg' | relative_url }}" src="{{ '/assets/media/photos/3.jpg' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-3">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="3" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="3" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="3">1</span><button type="button" data-ira-slide-next="3" aria-label="Следующая фотография">›</button></div>
         <figcaption>Память поколений</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="3" hidden><button type="button" data-ira-video-mute="3" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="3" aria-label="Развернуть видео">⛶</button></div>
-      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="4">
+      </figure>
+      <figure class="ira-photo-slot" data-ira-slideshow="4">
         <div class="ira-photo-frame">
           <input id="ira-photo-4" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="4" aria-label="Добавить фотографию в окно 4">
-          <img alt="Семейный альбом · кадр 4" data-ira-photo-preview="4" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/004.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/004.jpg">
+          <img alt="Семейный альбом · кадр 4" data-ira-photo-preview="4" data-fallback="{{ '/assets/media/photos/4.jpg' | relative_url }}" src="{{ '/assets/media/photos/4.jpg' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-4">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="4" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="4" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="4">1</span><button type="button" data-ira-slide-next="4" aria-label="Следующая фотография">›</button></div>
         <figcaption>Путешествия</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="4" hidden><button type="button" data-ira-video-mute="4" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="4" aria-label="Развернуть видео">⛶</button></div>
-      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="5">
+      </figure>
+      <figure class="ira-photo-slot" data-ira-slideshow="5">
         <div class="ira-photo-frame">
           <input id="ira-photo-5" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="5" aria-label="Добавить фотографию в окно 5">
-          <img alt="Семейный альбом · кадр 5" data-ira-photo-preview="5" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/005.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/005.jpg">
+          <img alt="Семейный альбом · кадр 5" data-ira-photo-preview="5" data-fallback="{{ '/assets/media/photos/5.jpg' | relative_url }}" src="{{ '/assets/media/photos/5.jpg' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-5">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="5" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="5" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="5">1</span><button type="button" data-ira-slide-next="5" aria-label="Следующая фотография">›</button></div>
         <figcaption>Книги и истории</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="5" hidden><button type="button" data-ira-video-mute="5" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="5" aria-label="Развернуть видео">⛶</button></div>
-      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="6">
+      </figure>
+      <figure class="ira-photo-slot" data-ira-slideshow="6">
         <div class="ira-photo-frame">
           <input id="ira-photo-6" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="6" aria-label="Добавить фотографию в окно 6">
-          <img alt="Семейный альбом · кадр 6" data-ira-photo-preview="6" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/006.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/006.jpg">
+          <img alt="Семейный альбом · кадр 6" data-ira-photo-preview="6" data-fallback="{{ '/assets/media/photos/6.jpg' | relative_url }}" src="{{ '/assets/media/photos/6.jpg' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-6">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="6" playsinline preload="metadata" hidden></video>
         </div>
@@ -110,6 +122,20 @@ description: Парадная виртуальная обложка семейн
         <figcaption>Праздничные мгновения</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="6" hidden><button type="button" data-ira-video-mute="6" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="6" aria-label="Развернуть видео">⛶</button></div>
       </figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/7.jpg' | relative_url }}" alt="Семейная фотография 7" loading="lazy" decoding="async"></div><figcaption>Фотография 7</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/8.jpg' | relative_url }}" alt="Семейная фотография 8" loading="lazy" decoding="async"></div><figcaption>Фотография 8</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/9.jpg' | relative_url }}" alt="Семейная фотография 9" loading="lazy" decoding="async"></div><figcaption>Фотография 9</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/10.jpg' | relative_url }}" alt="Семейная фотография 10" loading="lazy" decoding="async"></div><figcaption>Фотография 10</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/11.jpg' | relative_url }}" alt="Семейная фотография 11" loading="lazy" decoding="async"></div><figcaption>Фотография 11</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/12.jpg' | relative_url }}" alt="Семейная фотография 12" loading="lazy" decoding="async"></div><figcaption>Фотография 12</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/13.jpg' | relative_url }}" alt="Семейная фотография 13" loading="lazy" decoding="async"></div><figcaption>Фотография 13</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/15.jpg' | relative_url }}" alt="Семейная фотография 15" loading="lazy" decoding="async"></div><figcaption>Фотография 15</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/17.jpg' | relative_url }}" alt="Семейная фотография 17" loading="lazy" decoding="async"></div><figcaption>Фотография 17</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/18.jpg' | relative_url }}" alt="Семейная фотография 18" loading="lazy" decoding="async"></div><figcaption>Фотография 18</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/19.jpg' | relative_url }}" alt="Семейная фотография 19" loading="lazy" decoding="async"></div><figcaption>Фотография 19</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/20.jpg' | relative_url }}" alt="Семейная фотография 20" loading="lazy" decoding="async"></div><figcaption>Фотография 20</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/21.jpg' | relative_url }}" alt="Семейная фотография 21" loading="lazy" decoding="async"></div><figcaption>Фотография 21</figcaption></figure>
+      <figure class="ira-photo-slot"><div class="ira-photo-frame"><img src="{{ '/assets/media/photos/22.jpg' | relative_url }}" alt="Семейная фотография 22" loading="lazy" decoding="async"></div><figcaption>Фотография 22</figcaption></figure>
     </div>
     <p class="ira-album-note" data-ira-photo-status role="status" aria-live="polite">Фотографии и видео сохраняются в памяти этого браузера.</p>
   </section>
