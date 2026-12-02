@@ -15,19 +15,23 @@ description: Личное пространство Иры — города, ар
 
     <div class="ira-home-photos" aria-label="Четыре семейные фотографии">
       <figure class="ira-photo-slot ira-photo-main">
-        <label class="ira-photo-frame" for="ira-photo-1"><input id="ira-photo-1" type="file" accept="image/*" data-ira-photo="1"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Главный кадр: Ира на прогулке" data-ira-photo-preview="1" data-fallback="{{ '/assets/hero/photo1.jpg' | relative_url }}" hidden></label>
+        <label class="ira-photo-frame" for="ira-photo-1"><input id="ira-photo-1" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="1"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Главный кадр: Ира на прогулке" data-ira-photo-preview="1" data-fallback="{{ '/assets/hero/photo1.jpg' | relative_url }}" hidden><video class="ira-photo-video" data-ira-video-preview="1" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video></label>
+        <div class="ira-photo-media-controls" data-ira-media-controls="1" hidden><button type="button" data-ira-video-mute="1" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="1" aria-label="Развернуть видео на весь экран">⛶</button></div>
         <figcaption>Ира · главный кадр</figcaption>
       </figure>
       <figure class="ira-photo-slot">
-        <label class="ira-photo-frame" for="ira-photo-2"><input id="ira-photo-2" type="file" accept="image/*" data-ira-photo="2"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Кадр-настроение" data-ira-photo-preview="2" data-fallback="{{ '/assets/hero/photo2.jpg' | relative_url }}" hidden></label>
+        <label class="ira-photo-frame" for="ira-photo-2"><input id="ira-photo-2" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="2"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Кадр-настроение" data-ira-photo-preview="2" data-fallback="{{ '/assets/hero/photo2.jpg' | relative_url }}" hidden><video class="ira-photo-video" data-ira-video-preview="2" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video></label>
+        <div class="ira-photo-media-controls" data-ira-media-controls="2" hidden><button type="button" data-ira-video-mute="2" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="2" aria-label="Развернуть видео на весь экран">⛶</button></div>
         <figcaption>Кадр-настроение</figcaption>
       </figure>
       <figure class="ira-photo-slot">
-        <label class="ira-photo-frame" for="ira-photo-3"><input id="ira-photo-3" type="file" accept="image/*" data-ira-photo="3"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Папа рядом" data-ira-photo-preview="3" data-fallback="{{ '/assets/hero/photo3.jpg' | relative_url }}" hidden></label>
+        <label class="ira-photo-frame" for="ira-photo-3"><input id="ira-photo-3" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="3"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Папа рядом" data-ira-photo-preview="3" data-fallback="{{ '/assets/hero/photo3.jpg' | relative_url }}" hidden><video class="ira-photo-video" data-ira-video-preview="3" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video></label>
+        <div class="ira-photo-media-controls" data-ira-media-controls="3" hidden><button type="button" data-ira-video-mute="3" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="3" aria-label="Развернуть видео на весь экран">⛶</button></div>
         <figcaption>Папа рядом</figcaption>
       </figure>
       <figure class="ira-photo-slot">
-        <label class="ira-photo-frame" for="ira-photo-4"><input id="ira-photo-4" type="file" accept="image/*" data-ira-photo="4"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Дорога, набережная или мост" data-ira-photo-preview="4" data-fallback="{{ '/assets/hero/photo4.jpg' | relative_url }}" hidden></label>
+        <label class="ira-photo-frame" for="ira-photo-4"><input id="ira-photo-4" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="4"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Дорога, набережная или мост" data-ira-photo-preview="4" data-fallback="{{ '/assets/hero/photo4.jpg' | relative_url }}" hidden><video class="ira-photo-video" data-ira-video-preview="4" autoplay loop muted playsinline webkit-playsinline preload="metadata" hidden></video></label>
+        <div class="ira-photo-media-controls" data-ira-media-controls="4" hidden><button type="button" data-ira-video-mute="4" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="4" aria-label="Развернуть видео на весь экран">⛶</button></div>
         <figcaption>Дорога к новым открытиям</figcaption>
       </figure>
     </div>
