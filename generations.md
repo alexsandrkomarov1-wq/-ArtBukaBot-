@@ -13,7 +13,7 @@ description: Простая навигация по семейным линия�
 <section class="year-archive-intro" aria-labelledby="family-folders-title">
   <div class="year-archive-copy">
     <p class="eyebrow">СТРУКТУРА ПАПОК</p>
-    <h2 id="family-folders-title">Семья → поколение → участник → год</h2>
+    <h2 id="family-folders-title">Семья → поколение → человек → год</h2>
     <p>Фото, видео и документы хранятся в закрытом архиве. Папки распределяются по реальным участникам и годам материалов. Если дата неизвестна, материал остаётся в папке «Без даты».</p>
     <p class="year-archive-note">На этой странице нет входа и пароля. Личный вход участника находится только в разделе его папки в семейном архиве.</p>
     <a class="year-archive-open" href="{{ '/media/#media-local-vault' | relative_url }}">Открыть семейный архив <span aria-hidden="true">↗</span></a>
@@ -22,7 +22,7 @@ description: Простая навигация по семейным линия�
     <div class="year-orbit year-orbit-one"></div>
     <div class="year-orbit year-orbit-two"></div>
     <div class="year-folder-stack"><span>СЕМЬЯ</span><strong>ФАМИЛИЯ</strong><strong>ПОКОЛЕНИЕ</strong><strong>ГОД</strong></div>
-    <div class="year-archive-caption">PERSON · MATERIAL</div>
+    <div class="year-archive-caption">СЕМЬЯ · ПАМЯТЬ</div>
   </div>
 </section>
 
@@ -37,5 +37,5 @@ description: Простая навигация по семейным линия�
     <div><p class="eyebrow">РЕЕСТР ЛЮДЕЙ</p><h2>Семейные связи</h2></div>
     <span class="media-status">Без входа на этой странице</span>
   </div>
-  <p>Подтверждённый список людей появится после подключения и заполнения серверного реестра PERSON. Сейчас в базе ещё нет семейных записей, поэтому страница не подставляет примеры и не просит пароль.</p>
+  <p>Список родственников появится, когда семейный архив будет заполнен. Сейчас здесь нет готовых семейных записей, поэтому мы не показываем вымышленные имена и не просим пароль.</p>
 </section>
