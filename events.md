@@ -15,13 +15,13 @@ description: Годовые папки семейного фото- и виде�
     <p class="eyebrow">ДОБАВЛЕНИЕ МАТЕРИАЛОВ</p>
     <h2>Фото, видео и документы события</h2>
     <p>Все материалы добавляются через единый закрытый архив KOMAROVA_CORE. Выберите файл на устройстве, войдите в личную папку и отправьте оригинал. Не нужно открывать отдельные облачные кабинеты.</p>
-    <a class="year-archive-open" href="{{ '/media/#archive-upload' | relative_url }}">Перейти к загрузке материалов <span aria-hidden="true">↗</span></a>
+    <a class="year-archive-open" href="{{ '/media/#local-media-workspace' | relative_url }}">Перейти к загрузке материалов <span aria-hidden="true">↗</span></a>
   </div>
   <div class="year-archive-copy">
     <p class="eyebrow">ЕДИНЫЙ КАТАЛОГ</p>
     <h2>Просмотр и скачивание</h2>
     <p>Сохранённые файлы открываются из личного каталога. События ссылаются на материалы, а не создают отдельные несвязанные копии.</p>
-    <a class="year-archive-open" href="{{ '/media/#archive-catalog' | relative_url }}">Открыть каталог архива <span aria-hidden="true">↗</span></a>
+    <a class="year-archive-open" href="{{ '/media/#media-local-vault' | relative_url }}">Открыть каталог архива <span aria-hidden="true">↗</span></a>
   </div>
 </section>
 <section class="year-archive-intro" aria-labelledby="year-archive-title">
@@ -30,7 +30,7 @@ description: Годовые папки семейного фото- и виде�
     <h2 id="year-archive-title">Сначала год. Затем история.</h2>
     <p>Год определяется по дате съёмки или события, если она известна. Материалы без подтверждённой даты попадают в отдельную папку «Без даты», а не получают выдуманную дату.</p>
     <p class="year-archive-note">Это не демонстрационный список: здесь не создаются фиктивные события и пустые записи. Фактическое содержимое папок загружается из закрытого семейного архива после входа в папку участника.</p>
-    <a class="year-archive-open" href="{{ '/media/#archive-catalog' | relative_url }}">Открыть семейный архив <span aria-hidden="true">↗</span></a>
+    <a class="year-archive-open" href="{{ '/media/#media-local-vault' | relative_url }}">Открыть семейный архив <span aria-hidden="true">↗</span></a>
   </div>
   <div class="year-archive-visual" aria-hidden="true">
     <div class="year-orbit year-orbit-one"></div>
@@ -57,7 +57,7 @@ description: Годовые папки семейного фото- и виде�
     <span>05</span>
     <h3>Материалы события</h3>
     <p>Оригиналы и обработанные версии хранятся отдельно, каждая запись получает свой MATERIAL-ID и связь с EVENT-ID.</p>
-    <p><a href="{{ '/media/#archive-catalog' | relative_url }}">Открыть каталог семейного архива ↗</a></p>
+    <p><a href="{{ '/media/#media-local-vault' | relative_url }}">Открыть каталог семейного архива ↗</a></p>
   </article>
   <article>
     <span>06</span>
