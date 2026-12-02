@@ -53,7 +53,7 @@ const root=document.getElementById('kc-travel');if(root){
   {name:'Владивосток',lat:43.1155,lon:131.8855},{name:'Тбилиси',lat:41.7151,lon:44.8271}
  ];
  const status=root.querySelector('#kc-travel-status'),start=root.querySelector('#kc-travel-start'),pause=root.querySelector('#kc-travel-pause');
- let renderer=null,scene=null,camera=null,globe=null,webglCanvas=null,raf=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,lastX=0,lastY=0,selected=0,quality=0;
+ let THREE=null,renderer=null,scene=null,camera=null,globe=null,webglCanvas=null,raf=0,frameLoop=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,lastX=0,lastY=0,selected=0,quality=0;
  const setStatus=t=>status.textContent=t;
  function fallback(){
   const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.25);canvas.width=Math.max(1,r.width*dpr);canvas.height=Math.max(1,r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -72,7 +72,7 @@ const root=document.getElementById('kc-travel');if(root){
   if(renderer)return;
   start.disabled=true;setStatus('Загружаем лёгкую 3D-сцену…');
   try{
-   const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+   THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
    scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(40,webglCanvas.clientWidth/webglCanvas.clientHeight,.1,80);camera.position.set(0,0,7.2);
    renderer=new THREE.WebGLRenderer({canvas:webglCanvas,antialias:false,alpha:true,powerPreference:'low-power'});
    const low=(navigator.deviceMemory||4)<=2||(navigator.hardwareConcurrency||4)<=4||(navigator.connection&&navigator.connection.saveData);
