@@ -116,10 +116,18 @@ jobs:
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
 
-          Android: install KOMAROVA_CORE-Android-debug.apk. This CI build is a debug-signed test package.
+          Android: install KOMAROVA_CORE-Android-debug.apk. This is a debug-signed test package.
           Windows: run the .exe installer.
           iPhone: use the PWA installation instructions at https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari. A signed native iOS IPA is not produced by this workflow.
-          
+
+          OFFLINE TEST SCOPE:
+          The Android APK bundles the static client interface locally. It can open the bundled pages without a network.
+          Cloud storage, remote servers, online maps, online AI and synchronization require connectivity and are not available in airplane mode.
+          This test APK does not include Llama model weights or a local FastAPI server. Llama is an optional later add-on, not a startup dependency.
+          Browser-local data must be tested separately from family cloud archive backup; do not use this APK as the only copy of important files.
+
+          Suggested test: install, launch once, close the app, enable airplane mode, reopen it, then check the home page and local sections. Record which controls remain usable and which correctly show offline/unavailable status.
+
           Keep this ZIP intact until you have copied the installer for your device.
           EOF
           cd package
