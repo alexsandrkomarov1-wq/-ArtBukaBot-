@@ -7,6 +7,15 @@ description: Личная библиотека, заметки и аудиочи
 <section class="writing-shell" data-books-app>
   <a class="writing-back" href="{{ '/' | relative_url }}">← На главную</a>
   <header class="writing-heading"><p class="ira-kicker">ЛИЧНОЕ ПРОСТРАНСТВО · БИБЛИОТЕКА</p><h1>Книги <em>и заметки.</em></h1><p>Сохраняй свои мысли, веди читательский архив и слушай тексты. Записи пока хранятся локально в браузере на этом устройстве.</p><span class="writing-local-status" data-books-status role="status">Локальная библиотека готова к открытию.</span></header>
+  <section class="writing-panel" aria-labelledby="open-books-title" style="margin:0 0 16px">
+    <div class="writing-panel-head"><div><span class="writing-kicker">ОТКРЫТАЯ ПОЛКА</span><h2 id="open-books-title">Книги для чтения</h2></div><span>Общественное достояние</span></div>
+    <p>Подборка классических произведений, доступных для бесплатного чтения на Викитеке. Это внешние тексты: они не скачиваются автоматически и не занимают память телефона.</p>
+    <div class="writing-actions">
+      <a class="writing-button writing-primary" href="https://ru.wikisource.org/wiki/Евгений_Онегин_(Пушкин)/СС_1959_(СО)" target="_blank" rel="noopener noreferrer">А. С. Пушкин · «Евгений Онегин» ↗</a>
+      <a class="writing-button" href="https://ru.wikisource.org/wiki/Война_и_мир_(Толстой)" target="_blank" rel="noopener noreferrer">Л. Н. Толстой · «Война и мир» ↗</a>
+      <a class="writing-button" href="https://ru.wikisource.org/wiki/Преступление_и_наказание_(Достоевский)" target="_blank" rel="noopener noreferrer">Ф. М. Достоевский · «Преступление и наказание» ↗</a>
+    </div>
+  </section>
   <div class="writing-grid">
     <section class="writing-panel">
       <div class="writing-panel-head"><div><span class="writing-kicker">01 / КОЛЛЕКЦИЯ</span><h2>Моя библиотека</h2></div><span data-books-count>0 записей</span></div>
