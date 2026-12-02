@@ -40,3 +40,10 @@
 - Внешние библиотеки загружаются только по действию пользователя в 3D-разделах. Нельзя утверждать, что Three.js сцены работают офлайн.
 - Проверка: `scripts/check_mobile_3d.py` включён в CI. Реальная совместимость/плавность на физических Android/iOS устройствах требует ручного теста.
 - Доказательство: `docs/mobile-3d-experience.md`, `travel.md`, `observatory.md`, `world-3d/index.md`, `index.md`.
+
+
+## 2026-12-02 — подтверждённый выпуск мобильной графики
+
+- Выпуск `c70712520cdd287773d2e4d440961b9f7557d51a` опубликован GitHub Pages.
+- Pages build/deploy success: `46823771593`; backend tests success: `46823771897`; agent self-test success: `46823771742`; Pages environment deploy success: `46823770265`.
+- Публикация не означает подтверждённую плавность на каждом физическом устройстве; необходим ручной прогон Android Chrome и iOS Safari.
