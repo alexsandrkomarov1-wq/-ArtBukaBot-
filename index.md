@@ -125,6 +125,7 @@ description: Семейный фотоальбом поколений, архи�
       <span>Города, архитектура и краски твоего мира, Ира</span>
       <span>С днём рождения, Ира!</span>
       <a href="{{ '/museums/' | relative_url }}">Музеи и искусство</a>
+      <a href="{{ '/music/' | relative_url }}">Музыкальная комната</a>
       <a href="{{ '/journalism/' | relative_url }}">Журналистика и истории</a>
       <a href="{{ '/world-3d/' | relative_url }}">Архитектура и красивые места</a>
       <a href="{{ '/artbuk/' | relative_url }}">Мастерская АртБука</a>
