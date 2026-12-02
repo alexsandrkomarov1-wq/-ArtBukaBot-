@@ -82,6 +82,7 @@ description: Интерактивная облегчённая 3D-карта С�
  <button type="button" data-place="7" aria-pressed="false"><b>🌳 Летний сад</b><small>Аллеи и Летний дворец</small></button>
  <button type="button" data-place="8" aria-pressed="false"><b>🎭 Мариинский театр</b><small>Театральная площадь</small></button>
  <button type="button" data-place="9" aria-pressed="false"><b>🌉 Аничков мост</b><small>Невский проспект и кони Клодта</small></button>
+ <button type="button" data-place="10" aria-pressed="false"><b>🌐 Сенная площадь</b><small>Открыть сферическую панораму 360°</small></button>
 </div>
 
 
@@ -100,7 +101,8 @@ const places=[
  {name:'Адмиралтейство',cat:'МОРСКАЯ ИСТОРИЯ',desc:'Историческое здание Адмиралтейства со знаменитым золотым корабликом на шпиле.',pos:[-4.0,2.1]},
  {name:'Летний сад',cat:'САДЫ И ПАРКИ',desc:'Старейший сад Петербурга с прямыми аллеями, скульптурами и фонтанами.',pos:[2.0,-3.9]},
  {name:'Мариинский театр',cat:'ТЕАТР И МУЗЫКА',desc:'Знаменитая сцена оперы и балета на Театральной площади.',pos:[-5.5,8.0]},
- {name:'Аничков мост',cat:'НЕВСКИЙ ПРОСПЕКТ',desc:'Знаменитый мост через Фонтанку, известный скульптурными группами коней.',pos:[5.1,1.3]}
+ {name:'Аничков мост',cat:'НЕВСКИЙ ПРОСПЕКТ',desc:'Знаменитый мост через Фонтанку, известный скульптурными группами коней.',pos:[5.1,1.3]},
+ {name:'Сенная площадь',cat:'ГОРОДСКАЯ ПАНОРАМА 360°',desc:'Сферическая панорама исторической городской площади. Вращаемый обзор доступен в разделе панорам.',pos:[3.0,6.0]}
 ];
 const WORLD3D_API=window.KOMAROVA_CORE_CONFIG?.world3dApi||null;
 let apiConnected=false;
@@ -182,7 +184,8 @@ const mediaSources={
  1:{kind:'site',title:'Государственный Эрмитаж · виртуальные панорамы',url:'https://www.hermitagemuseum.org/panorama?l=&lng=en',credit:'Государственный Эрмитаж',note:'Официальные виртуальные туры по залам и зданиям музея.'},
  4:{kind:'site',title:'Петропавловская крепость · 3D-панорамы',url:'https://spbmuseum.ru/themuseum/museum_complex/peterpaul_fortress/panorams/',credit:'Государственный музей истории Санкт-Петербурга',note:'Официальный музейный раздел панорам крепости.'},
  5:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/ru/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Сферический обзор с высоты Петропавловской крепости: Нева, Адмиралтейство, Исаакиевский собор и мосты.'},
- 6:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/ru/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Общий панорамный вид Адмиралтейства и центральной акватории Невы.'}
+ 6:{kind:'360',title:'Панорама Невы · исторический центр',url:'https://www.360cities.net/ru/image/nevskaya-panorama-st-petersburg',credit:'Эндрю Бодров · 360Cities',note:'Общий панорамный вид Адмиралтейства и центральной акватории Невы.'},
+ 10:{kind:'360',title:'Сенная площадь · сферическая панорама 360°',url:'https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_Сенная_площадь_сферопанорама.jpg',embedUrl:'https://panoviewer.toolforge.org/#%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%2C_%D0%A1%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D1%81%D1%84%D0%B5%D1%80%D0%BE%D0%BF%D0%B0%D0%BD%D0%BE%D1%80%D0%B0%D0%BC%D0%B0.jpg',credit:'Nikolai Bulykin · Wikimedia Commons · CC BY-SA 4.0',note:'Сферическая панорама Сенной площади, Санкт-Петербург.'}
 };
 let panoramaEmbedFrame=null;
 function setViewMode(mode){
@@ -249,5 +252,35 @@ try{
  canvas.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.55,Math.min(1.8,zoom+e.deltaY*.001));},{passive:false});
  canvas.addEventListener('dblclick',()=>{zoom=1;target.set(0,0,0)});
  selectPlace(0);setStatus(apiConnected?'СЕРВЕР ПОДКЛЮЧЁН · API · WebGL':(WORLD3D_API?'API НЕДОСТУПЕН · ЛОКАЛЬНЫЙ КАТАЛОГ · WebGL':'API НЕ НАСТРОЕН · ЛОКАЛЬНЫЙ КАТАЛОГ · WebGL'));
-}catch(err){console.warn('3D city map fallback:',err);canvas.style.display='none';const f=document.createElement('div');f.style.cssText='position:absolute;inset:0;background:linear-gradient(160deg,#a8c4ce 0 42%,#6399aa 42% 52%,#d1c9b8 52%);display:grid;place-items:center;color:#172c3b;text-align:center;padding:24px';f.innerHTML='<div><strong style="font-size:1.5rem">Санкт-Петербург</strong><p>WebGL недоступен в этом браузере.<br>Список достопримечательностей ниже остаётся доступен.</p></div>';document.getElementById('spb-map').prepend(f);setStatus('Режим совместимости · без 3D')}
+}catch(err){
+ console.warn('3D city map fallback:',err);
+ const fallback=document.createElement('canvas');fallback.id='spb-canvas-fallback';fallback.setAttribute('aria-label','Облегчённая интерактивная изометрическая карта Санкт-Петербурга');fallback.style.cssText='display:block;width:100%;height:100%;touch-action:none;outline:0';
+ canvas.replaceWith(fallback);
+ const ctx=fallback.getContext('2d');
+ if(!ctx){setStatus('Карта недоступна в этом браузере');return;}
+ let w=0,h=0,dpr=1,yaw=-.28,scale=1,down=false,moved=false,lastX=0,lastY=0;
+ const project=(x,z,y=0)=>{const cs=Math.cos(yaw),sn=Math.sin(yaw),xx=x*cs-z*sn,zz=x*sn+z*cs;return [w/2+xx*scale,h*.48+zz*scale*.43-y*scale*.78]};
+ function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1],p[2]||0);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
+ function building(x,z,bw,bd,bh,color){const a=[x-bw/2,z-bd/2],b=[x+bw/2,z-bd/2],d=[x-bw/2,z+bd/2],e=[x+bw/2,z+bd/2];poly([[a[0],a[1],0],[b[0],b[1],0],[b[0],b[1],bh],[a[0],a[1],bh]],'#b9b3a5');poly([[b[0],b[1],0],[e[0],e[1],0],[e[0],e[1],bh],[b[0],b[1],bh]],'#918c83');poly([[a[0],a[1],bh],[b[0],b[1],bh],[e[0],e[1],bh],[d[0],d[1],bh]],color);}
+ function draw(){const r=fallback.getBoundingClientRect();const nw=Math.max(1,Math.round(r.width*dpr)),nh=Math.max(1,Math.round(r.height*dpr));if(nw!==fallback.width||nh!==fallback.height){fallback.width=nw;fallback.height=nh;}w=nw;h=nh;ctx.clearRect(0,0,w,h);const bg=ctx.createLinearGradient(0,0,0,h);bg.addColorStop(0,'#b9d0d4');bg.addColorStop(1,'#e0d8c8');ctx.fillStyle=bg;ctx.fillRect(0,0,w,h);scale=Math.min(w/45,h/39)*.92*zoom;
+ poly([[-22,-16,0],[22,-16,0],[22,16,0],[-22,16,0]],'#d6cfbd');
+ poly([[-22,-7,0],[22,-7,0],[22,-2.5,0],[-22,-2.5,0]],'#679eae');
+ poly([[-13,-7,0],[-9,-7,0],[-9,16,0],[-13,16,0]],'#679eae');
+ poly([[6,-7,0],[9,-7,0],[9,16,0],[6,16,0]],'#679eae');
+ for(let z=-14;z<=14;z+=3.2){const a=project(-21,z,.04),b=project(21,z,.04);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=Math.max(1,scale*.035);ctx.stroke();}
+ for(let x=-18;x<=18;x+=3.5){const a=project(x,-15,.04),b=project(x,15,.04);ctx.beginPath();ctx.moveTo(...a);ctx.lineTo(...b);ctx.strokeStyle='rgba(255,255,255,.7)';ctx.lineWidth=Math.max(1,scale*.035);ctx.stroke();}
+ for(let x=-15;x<=15;x+=3.7)for(let z=-13;z<=13;z+=3.3){if(Math.abs(x)<4&&Math.abs(z)<5)continue;building(x,z,1.9,1.6,.8+((Math.abs(x*3+z*7)%5)*.28),'#d9c6a6');}
+ const order=places.map((p,i)=>({p,i})).sort((a,b)=>(a.p.pos[0]+a.p.pos[1])-(b.p.pos[0]+b.p.pos[1]));
+ order.forEach(({p,i})=>{const [x,z]=p.pos;building(x,z,2.2,1.8,2.1,i===selected?'#d5a65c':'#8e9fa1');const q=project(x,z,2.6);ctx.beginPath();ctx.arc(q[0],q[1],Math.max(4,scale*.22),0,Math.PI*2);ctx.fillStyle=i===selected?'#f5c96e':'#f8f2df';ctx.fill();ctx.strokeStyle='#314b62';ctx.lineWidth=2;ctx.stroke();if(i===selected){ctx.font='bold '+Math.max(11,scale*.72)+'px system-ui';ctx.textAlign='center';ctx.fillStyle='#1b3445';ctx.fillText(p.name,q[0],q[1]-13);}});
+ ctx.font='bold '+Math.max(10,scale*.6)+'px system-ui';ctx.textAlign='left';ctx.fillStyle='#294b5c';ctx.fillText('САНКТ-ПЕТЕРБУРГ · ОБЛЕГЧЁННАЯ 3D-КАРТА',14*dpr,24*dpr);
+ }
+ function resize(){const rect=fallback.getBoundingClientRect();dpr=Math.min(window.devicePixelRatio||1,1.5);fallback.width=Math.max(1,Math.round(rect.width*dpr));fallback.height=Math.max(1,Math.round(rect.height*dpr));draw();}
+ fallback.addEventListener('pointerdown',e=>{down=true;moved=false;lastX=e.clientX;lastY=e.clientY;fallback.setPointerCapture(e.pointerId);});
+ fallback.addEventListener('pointermove',e=>{if(!down)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>3)moved=true;yaw+=dx*.008;lastX=e.clientX;lastY=e.clientY;if(moved)draw();});
+ fallback.addEventListener('pointerup',e=>{down=false;if(!moved){const rect=fallback.getBoundingClientRect(),px=e.clientX-rect.left,py=e.clientY-rect.top;let best=-1,dist=Infinity;places.forEach((p,i)=>{const q=project(p.pos[0],p.pos[1],2.6),d=Math.hypot(q[0]/dpr-px,q[1]/dpr-py);if(d<dist){dist=d;best=i;}});if(best>=0&&dist<48)selectPlace(best);}else draw();});
+ fallback.addEventListener('pointercancel',()=>down=false);
+ fallback.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(1.7,zoom+e.deltaY*.001));draw();},{passive:false});
+ window.addEventListener('resize',resize,{passive:true});resize();
+ selectPlace(0);setStatus('Облегчённая 3D-карта · работает без внешней графической библиотеки');
+}
 </script>
