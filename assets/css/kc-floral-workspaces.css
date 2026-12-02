@@ -5,8 +5,8 @@
   --kc-glass-surface:rgba(255,252,255,.82);
   --kc-glass-strong:rgba(255,252,255,.95);
   --kc-glass-border:rgba(157,128,178,.28);
-  --kc-text-primary:#51445f;
-  --kc-text-secondary:#74677e;
+  --kc-text-primary:#261f33;
+  --kc-text-secondary:#584e6b;
   --kc-shadow:0 14px 36px rgba(86,67,105,.10);
 }
 html,body,body[data-kc-theme="lavender"]{
@@ -16,21 +16,21 @@ html,body,body[data-kc-theme="lavender"]{
 body[data-kc-theme="lavender"] .kc-architecture-backdrop{
   z-index:-1!important;
   background:
-    radial-gradient(ellipse at 8% 12%,rgba(247,221,232,.52),transparent 34%),
-    radial-gradient(ellipse at 92% 18%,rgba(220,211,239,.56),transparent 38%),
-    radial-gradient(ellipse at 52% 95%,rgba(214,232,220,.54),transparent 42%),
-    linear-gradient(145deg,#eee7f4,#faf5f8 52%,#e9e8f3)!important;
+    radial-gradient(ellipse at 8% 12%,rgba(247,221,232,.10),transparent 34%),
+    radial-gradient(ellipse at 92% 18%,rgba(220,211,239,.10),transparent 38%),
+    radial-gradient(ellipse at 52% 95%,rgba(214,232,220,.10),transparent 42%),
+    linear-gradient(145deg,rgba(238,231,244,.06),rgba(250,245,248,.05) 52%,rgba(233,232,243,.06))!important;
 }
 .kc-architecture-backdrop__frame{
-  filter:blur(2px) saturate(1.08)!important;
-  transform:scale(1.045)!important;
+  filter:blur(0px) saturate(1.08)!important;
+  transform:scale(1.015)!important;
 }
-.kc-architecture-backdrop__frame.is-visible{opacity:.42!important}
+.kc-architecture-backdrop__frame.is-visible{opacity:.68!important}
 .kc-architecture-backdrop__veil{
   background:
-    radial-gradient(ellipse at 12% 20%,rgba(255,255,255,.28),transparent 48%),
-    radial-gradient(ellipse at 88% 80%,rgba(255,255,255,.24),transparent 48%),
-    linear-gradient(180deg,rgba(250,247,252,.20),rgba(247,242,250,.20) 54%,rgba(244,239,248,.20))!important;
+    radial-gradient(ellipse at 12% 20%,rgba(255,255,255,.08),transparent 48%),
+    radial-gradient(ellipse at 88% 80%,rgba(255,255,255,.07),transparent 48%),
+    linear-gradient(180deg,rgba(247,244,252,.20),rgba(247,244,252,.20) 54%,rgba(247,244,252,.20))!important;
 }
 /* Soft botanical ornament, kept CSS-only and lightweight. */
 body[data-kc-theme="lavender"] .page-content:before{
@@ -176,4 +176,29 @@ body[data-kc-theme="lavender"] .kc-menu-backdrop{
 }
 @media(prefers-reduced-motion:reduce){
   .ira-world-modal,.ira-world-modal::before{animation:none!important;transform:none!important}
+}
+
+
+/* Unified clear panorama background and readable surfaces, including Atmosphere. */
+body[data-kc-theme="lavender"]::before,
+body[data-kc-theme="lavender"]::after{
+  filter:none!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+body[data-kc-theme="lavender"]::after{opacity:.20!important}
+body[data-kc-theme="lavender"] .kc-architecture-backdrop__frame{filter:blur(0px) saturate(1.08)!important}
+body[data-kc-theme="lavender"] .kc-architecture-backdrop__frame.is-visible{opacity:.68!important}
+body[data-kc-theme="lavender"] .kc-architecture-backdrop__veil{
+  background:rgba(247,244,252,.20)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+}
+body[data-kc-theme="lavender"] :is(.card,.panel,.content-card,.workspace-card,.feature-card,
+  .kc-menu-drawer,.kc-menu-network-panel,.ira-world-modal,.ira-world-card,[data-kc-surface],
+  .kc-entry,.kc-entry-card,.kc-entry-card-wide,.tab,.tabs,.tab-list,[role="tab"],[role="tabpanel"]){
+  background-color:rgba(253,251,255,.88)!important;
+  color:#261f33!important;
+  -webkit-backdrop-filter:blur(12px)!important;
+  backdrop-filter:blur(12px)!important;
 }
