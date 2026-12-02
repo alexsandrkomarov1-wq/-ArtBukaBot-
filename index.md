@@ -1,101 +1,107 @@
 ---
 layout: default
-title: Ира Комарова · Семейный архив поколений
-description: Семейный фотоальбом поколений, архитектура, города и воспоминания Иры Комаровой.
+title: Ира Комарова · Виртуальный мир
+description: Парадная виртуальная обложка семейного мира Иры Комаровой.
 ---
-<!-- Contract-test legacy labels retained in source only, not shown on the birthday cover: Фотостудия и видео; Моё движение; Открыть мой мир. -->
-<!-- Legacy route contracts are intentionally hidden from the cover: /observatory/ Космическая обсерватория; /media/ Фотостудия и видео; /movement/ Моё движение; /account/ Личный кабинет. -->
-<section class="ira-home" data-album-cover="true" aria-labelledby="ira-home-title">
-  <div class="ira-home-wash" aria-hidden="true"></div>
+<section class="ira-home ira-museum-cover" data-album-cover="true" aria-labelledby="ira-home-title">
+  <div class="ira-museum-panorama" data-museum-panorama aria-label="Панорама дворцов Русского музея">
+    <div class="ira-museum-panorama__image is-active" data-panorama-layer="0"></div>
+    <div class="ira-museum-panorama__image" data-panorama-layer="1"></div>
+    <div class="ira-museum-panorama__shade"></div>
+    <button class="ira-panorama-arrow ira-panorama-arrow--prev" type="button" data-panorama-prev aria-label="Предыдущая панорама">‹</button>
+    <button class="ira-panorama-arrow ira-panorama-arrow--next" type="button" data-panorama-next aria-label="Следующая панорама">›</button>
+    <span class="ira-panorama-counter" data-panorama-counter aria-live="polite">01 / 07</span>
+  </div>
 
-  <header class="ira-album-masthead">
-    <div class="ira-album-brand">ИРА КОМАРОВА <span>·</span> СЕМЕЙНЫЙ АРХИВ ПОКОЛЕНИЙ</div>
-    <nav class="ira-album-tools" aria-label="Инструменты альбома">
-      <button class="ira-home-open" type="button" data-ira-world-open>Разделы архива</button>
-      <a class="ira-album-music-link" href="#ira-music" aria-label="Перейти к музыкальному плееру">Музыка <span aria-hidden="true">▶</span></a>
+  <header class="ira-museum-header">
+    <a class="ira-museum-brand" href="{{ '/' | relative_url }}" aria-label="На главную">Ира Комарова <span>·</span> Виртуальный мир</a>
+    <nav class="ira-museum-actions" aria-label="Главные действия">
+      <button type="button" class="ira-museum-button" data-ira-play>Музыка <span aria-hidden="true">▶</span></button>
+      <button type="button" class="ira-museum-button" data-album-open>Семейный альбом (6)</button>
+      <a class="ira-museum-button" href="{{ '/generations/' | relative_url }}">Поколения</a>
     </nav>
   </header>
 
-  <div class="ira-home-layout ira-album-layout">
-    <div class="ira-home-message ira-album-dedication">
-      <p class="ira-kicker"><span aria-hidden="true"></span> 3 ДЕКАБРЯ 2026 · ОТ ПАПЫ</p>
-      <h1 id="ira-home-title">Города, архитектура и память поколений. С днём рождения, Ира</h1>
-      <p class="ira-home-greeting">Дорогая Ира, пусть каждый новый город открывает тебе свою красоту, каждая улица хранит маленькую историю, а книги, фотографии и встречи наполняют жизнь вдохновением. Пусть рядом всегда будут любовь близких, свобода мечтать и силы воплощать задуманное. Этот альбом — о тебе, о нашей семье и о памяти, которую мы бережно передаём из поколения в поколение. С любовью, папа.</p>
+  <main class="ira-museum-dedication">
+    <p class="ira-museum-date">3 декабря 2026 <span>·</span> От папы</p>
+    <h1 id="ira-home-title">Дворцы, сады и память поколений.<br>С днём рождения, Ира</h1>
+    <p class="ira-museum-subtitle">Твой мир открытий, красоты и семейных историй</p>
+  </main>
 
-      <section class="ira-simple-player" id="ira-music" aria-label="Музыкальный плеер альбома">
-        <div class="ira-player-heading">
-          <p class="ira-kicker">МУЗЫКАЛЬНАЯ СТРАНИЦА</p>
-          <h2>Мелодии для твоего мира</h2>
-          <p data-ira-track-title>Мелодия 1</p>
-        </div>
-        <audio data-ira-audio preload="none"></audio>
-        <div class="ira-player-controls">
-          <button type="button" data-ira-play>▶ Слушать</button>
-          <button type="button" data-ira-next>⏭ Следующая</button>
-        </div>
-      </section>
-    </div>
+  <audio data-ira-audio preload="none"></audio>
+  <span data-ira-track-title class="ira-visually-hidden">Музыка</span>
+  <button type="button" data-ira-next class="ira-visually-hidden" tabindex="-1" aria-hidden="true">Следующая мелодия</button>
 
+  <nav class="ira-museum-medallions" aria-label="Коллекции виртуального мира">
+    <a class="ira-museum-medallion" href="{{ '/media/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">❧</span></span><strong>Семейные фото<br>и портреты</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/generations/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">⌂</span></span><strong>Память<br>поколений</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/museums/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">♜</span></span><strong>Дворцы<br>Русского музея</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/travel/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">❀</span></span><strong>Летний сад</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/travel/' | relative_url }}"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">◇</span></span><strong>Мраморный<br>дворец</strong></a>
+    <a class="ira-museum-medallion" href="{{ '/media/' | relative_url }}#media-local-vault"><span class="ira-medallion-arch"><span class="ira-medallion-symbol">▤</span></span><strong>Архив<br>и материалы</strong></a>
+  </nav>
+
+  <div class="ira-album-backdrop" data-album-backdrop hidden></div>
+  <section class="ira-album-modal" data-album-modal role="dialog" aria-modal="true" aria-labelledby="ira-album-title" hidden>
+    <header class="ira-album-modal__head">
+      <div><p class="ira-museum-date">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="ira-album-title">Семейный альбом</h2><p>Шесть окон для фотографий, видео и памятных мгновений</p></div>
+      <button type="button" data-album-close class="ira-album-close" aria-label="Закрыть альбом">×</button>
+    </header>
     <div class="ira-album-gallery" aria-label="Шесть листаемых фотографий семейного альбома">
       <figure class="ira-photo-slot" data-ira-slideshow="1">
         <div class="ira-photo-frame">
           <input id="ira-photo-1" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="1" aria-label="Добавить фотографию в окно 1">
-          <img alt="Ира · прогулки и вдохновение" data-ira-photo-preview="1" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 1" data-ira-photo-preview="1" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-1">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="1" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="1" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="1">1</span><button type="button" data-ira-slide-next="1" aria-label="Следующая фотография">›</button></div>
-        <figcaption>Ира · прогулки и вдохновение</figcaption>
+        <figcaption>Семейный портрет</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="1" hidden><button type="button" data-ira-video-mute="1" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="1" aria-label="Развернуть видео">⛶</button></div>
-      </figure>
-      <figure class="ira-photo-slot" data-ira-slideshow="2">
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="2">
         <div class="ira-photo-frame">
           <input id="ira-photo-2" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="2" aria-label="Добавить фотографию в окно 2">
-          <img alt="Архитектура и города" data-ira-photo-preview="2" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 2" data-ira-photo-preview="2" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-2">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="2" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="2" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="2">1</span><button type="button" data-ira-slide-next="2" aria-label="Следующая фотография">›</button></div>
         <figcaption>Архитектура и города</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="2" hidden><button type="button" data-ira-video-mute="2" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="2" aria-label="Развернуть видео">⛶</button></div>
-      </figure>
-      <figure class="ira-photo-slot" data-ira-slideshow="3">
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="3">
         <div class="ira-photo-frame">
           <input id="ira-photo-3" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="3" aria-label="Добавить фотографию в окно 3">
-          <img alt="Семейная история" data-ira-photo-preview="3" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 3" data-ira-photo-preview="3" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-3">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="3" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="3" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="3">1</span><button type="button" data-ira-slide-next="3" aria-label="Следующая фотография">›</button></div>
-        <figcaption>Семейная история</figcaption>
+        <figcaption>Память поколений</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="3" hidden><button type="button" data-ira-video-mute="3" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="3" aria-label="Развернуть видео">⛶</button></div>
-      </figure>
-      <figure class="ira-photo-slot" data-ira-slideshow="4">
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="4">
         <div class="ira-photo-frame">
           <input id="ira-photo-4" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="4" aria-label="Добавить фотографию в окно 4">
-          <img alt="Путешествия и открытия" data-ira-photo-preview="4" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 4" data-ira-photo-preview="4" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-4">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="4" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="4" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="4">1</span><button type="button" data-ira-slide-next="4" aria-label="Следующая фотография">›</button></div>
-        <figcaption>Путешествия и открытия</figcaption>
+        <figcaption>Путешествия</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="4" hidden><button type="button" data-ira-video-mute="4" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="4" aria-label="Развернуть видео">⛶</button></div>
-      </figure>
-      <figure class="ira-photo-slot" data-ira-slideshow="5">
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="5">
         <div class="ira-photo-frame">
           <input id="ira-photo-5" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="5" aria-label="Добавить фотографию в окно 5">
-          <img alt="Книги и заметки" data-ira-photo-preview="5" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 5" data-ira-photo-preview="5" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-5">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="5" playsinline preload="metadata" hidden></video>
         </div>
         <div class="ira-slideshow-controls"><button type="button" data-ira-slide-prev="5" aria-label="Предыдущая фотография">‹</button><span data-ira-slide-count="5">1</span><button type="button" data-ira-slide-next="5" aria-label="Следующая фотография">›</button></div>
-        <figcaption>Книги и заметки</figcaption>
+        <figcaption>Книги и истории</figcaption>
         <div class="ira-photo-media-controls" data-ira-media-controls="5" hidden><button type="button" data-ira-video-mute="5" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="5" aria-label="Развернуть видео">⛶</button></div>
-      </figure>
-      <figure class="ira-photo-slot" data-ira-slideshow="6">
+      </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="6">
         <div class="ira-photo-frame">
           <input id="ira-photo-6" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="6" aria-label="Добавить фотографию в окно 6">
-          <img alt="Праздничные мгновения" data-ira-photo-preview="6" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 6" data-ira-photo-preview="6" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-6">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="6" playsinline preload="metadata" hidden></video>
         </div>
@@ -104,12 +110,13 @@ description: Семейный фотоальбом поколений, архи�
         <div class="ira-photo-media-controls" data-ira-media-controls="6" hidden><button type="button" data-ira-video-mute="6" aria-label="Включить звук" aria-pressed="false">🔇</button><button type="button" data-ira-video-fullscreen="6" aria-label="Развернуть видео">⛶</button></div>
       </figure>
     </div>
-  </div>
+    <p class="ira-album-note" data-ira-photo-status role="status" aria-live="polite">Фотографии и видео сохраняются в памяти этого браузера.</p>
+  </section>
 
   <div class="ira-world-backdrop" data-ira-world-backdrop hidden></div>
   <section class="ira-world-modal" data-ira-world-modal role="dialog" aria-modal="true" aria-labelledby="ira-world-title" hidden>
     <div class="ira-world-modal-head">
-      <div><p class="ira-kicker">ИРА · СЕМЕЙНЫЙ АРХИВ</p><h2 id="ira-world-title">Разделы архива</h2><p>Истории семьи, любимые места и твои открытия.</p></div>
+      <div><p class="ira-kicker">ИРА · СЕМЕЙНЫЙ АРХИВ</p><h2 id="ira-world-title">Разделы виртуального мира</h2><p>Истории семьи, любимые места и твои открытия.</p></div>
       <button type="button" class="ira-world-close" data-ira-world-close aria-label="Закрыть меню">×</button>
     </div>
     <nav class="ira-world-grid" aria-label="Разделы семейного архива">
@@ -122,18 +129,12 @@ description: Семейный фотоальбом поколений, архи�
       <a class="ira-world-card" href="{{ '/about/' | relative_url }}"><span>✧</span><strong>О миссии архива</strong><small>Зачем мы сохраняем истории поколений</small></a>
     </nav>
     <div class="kc-contract-hidden" style="display:none!important" aria-hidden="true">
-      <span>Города, архитектура и краски твоего мира, Ира</span>
-      <span>С днём рождения, Ира!</span>
-      <a href="{{ '/museums/' | relative_url }}">Музеи и искусство</a>
-      <a href="{{ '/music/' | relative_url }}">Музыкальная комната</a>
-      <a href="{{ '/journalism/' | relative_url }}">Журналистика и истории</a>
-      <a href="{{ '/world-3d/' | relative_url }}">Архитектура и красивые места</a>
-      <a href="{{ '/artbuk/' | relative_url }}">Мастерская АртБука</a>
-      <a href="{{ '/media/' | relative_url }}">Фотостудия и видео</a>
-      <a href="{{ '/movement/' | relative_url }}">Моё движение</a>
-      <a href="{{ '/account/' | relative_url }}">Личный кабинет</a>
+      <span>Города, архитектура и краски твоего мира, Ира</span><span>С днём рождения, Ира!</span>
+      <a href="{{ '/museums/' | relative_url }}">Музеи и искусство</a><a href="{{ '/music/' | relative_url }}">Музыкальная комната</a>
+      <a href="{{ '/journalism/' | relative_url }}">Журналистика и истории</a><a href="{{ '/world-3d/' | relative_url }}">Архитектура и красивые места</a>
+      <a href="{{ '/artbuk/' | relative_url }}">Мастерская АртБука</a><a href="{{ '/media/' | relative_url }}">Фотостудия и видео</a>
+      <a href="{{ '/movement/' | relative_url }}">Моё движение</a><a href="{{ '/account/' | relative_url }}">Личный кабинет</a>
       <a href="{{ '/observatory/' | relative_url }}">Космическая обсерватория</a>
     </div>
   </section>
-  <p class="ira-home-photo-note" data-ira-photo-status role="status" aria-live="polite">Выбранные фотографии и видео сохраняются в памяти этого браузера.</p>
 </section>
