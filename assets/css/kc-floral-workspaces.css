@@ -11,7 +11,7 @@
 }
 html,body,body[data-kc-theme="lavender"]{
   background:#f1edf6!important;
-  color:#51445f!important;
+  color:#261f33!important;
 }
 body[data-kc-theme="lavender"] .kc-architecture-backdrop{
   z-index:-1!important;
@@ -22,7 +22,7 @@ body[data-kc-theme="lavender"] .kc-architecture-backdrop{
     linear-gradient(145deg,#eee7f4,#faf5f8 52%,#e9e8f3)!important;
 }
 .kc-architecture-backdrop__frame{
-  filter:blur(7px) saturate(.92)!important;
+  filter:blur(2px) saturate(1.08)!important;
   transform:scale(1.045)!important;
 }
 .kc-architecture-backdrop__frame.is-visible{opacity:.42!important}
@@ -30,7 +30,7 @@ body[data-kc-theme="lavender"] .kc-architecture-backdrop{
   background:
     radial-gradient(ellipse at 12% 20%,rgba(255,255,255,.28),transparent 48%),
     radial-gradient(ellipse at 88% 80%,rgba(255,255,255,.24),transparent 48%),
-    linear-gradient(180deg,rgba(250,247,252,.74),rgba(247,242,250,.82) 54%,rgba(244,239,248,.88))!important;
+    linear-gradient(180deg,rgba(250,247,252,.20),rgba(247,242,250,.20) 54%,rgba(244,239,248,.20))!important;
 }
 /* Soft botanical ornament, kept CSS-only and lightweight. */
 body[data-kc-theme="lavender"] .page-content:before{
@@ -52,13 +52,13 @@ body[data-kc-theme="lavender"] :is(
   .section-card,.feature-card,.tool-card,.module-card,.modal,.drawer,
   [role="dialog"],[data-kc-surface]
 ){
-  color:#51445f!important;
-  background-color:rgba(255,252,255,.82)!important;
-  background-image:linear-gradient(145deg,rgba(255,255,255,.78),rgba(246,239,249,.76))!important;
+  color:#261f33!important;
+  background-color:rgba(253,251,255,.88)!important;
+  background-image:linear-gradient(145deg,rgba(253,251,255,.90),rgba(249,245,252,.88))!important;
   border-color:rgba(157,128,178,.28)!important;
   box-shadow:0 12px 32px rgba(86,67,105,.09)!important;
-  -webkit-backdrop-filter:blur(13px) saturate(1.04)!important;
-  backdrop-filter:blur(13px) saturate(1.04)!important;
+  -webkit-backdrop-filter:blur(12px) saturate(1.04)!important;
+  backdrop-filter:blur(12px) saturate(1.04)!important;
 }
 body[data-kc-theme="lavender"] :is(.kc-entry h1,.kc-menu-head h2,.kc-menu-copy strong,
   .kc-entry-card strong,.page-heading h1,.page-heading h2,.page-heading h3,
@@ -100,7 +100,7 @@ body[data-kc-theme="lavender"] .kc-menu-backdrop{
   isolation:isolate;
   position:fixed;
   overflow:auto;
-  background:rgba(249,246,252,.72)!important;
+  background:rgba(253,251,255,.88)!important;
   -webkit-backdrop-filter:blur(16px) saturate(1.05);
   backdrop-filter:blur(16px) saturate(1.05);
   animation:ira-world-reveal .62s cubic-bezier(.2,.72,.2,1) both;
@@ -127,7 +127,7 @@ body[data-kc-theme="lavender"] .kc-menu-backdrop{
   pointer-events:none;
   background:
     linear-gradient(180deg,rgba(249,246,253,.78),rgba(244,238,250,.68) 55%,rgba(247,242,250,.80)),
-    radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.30),transparent 50%);
+    radial-gradient(ellipse at 18% 12%,rgba(255,255,255,.12),transparent 50%);
   -webkit-backdrop-filter:blur(3px);
   backdrop-filter:blur(3px);
 }
@@ -137,14 +137,14 @@ body[data-kc-theme="lavender"] .kc-menu-backdrop{
   padding:14px 16px;
   border:1px solid rgba(255,255,255,.78);
   border-radius:18px;
-  background:rgba(255,252,255,.74);
+  background:rgba(253,251,255,.88);
   -webkit-backdrop-filter:blur(14px);
   backdrop-filter:blur(14px);
 }
 .ira-world-modal-head h2,
 .ira-world-modal-head p:not(.ira-kicker){color:#51445f!important}
 .ira-world-card{
-  background:rgba(255,252,255,.78)!important;
+  background:rgba(253,251,255,.88)!important;
   border:1px solid rgba(255,255,255,.88)!important;
   box-shadow:0 10px 28px rgba(65,48,82,.12)!important;
   -webkit-backdrop-filter:blur(14px) saturate(1.05);
