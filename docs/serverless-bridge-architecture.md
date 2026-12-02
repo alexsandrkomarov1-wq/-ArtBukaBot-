@@ -14,18 +14,18 @@ Render и VPS не выбираются для этого этапа. Стары
 ## Потоки
 
 1. Пользователь входит через Google Identity Services. Worker проверяет ID token у Google и сверяет email с серверным списком разрешённых семейных аккаунтов.
-2. Для действий с Drive пользователь отдельно выдаёт короткоживущее разрешение Google Drive scope \`drive.file\`. Токен передаётся Worker только в HTTPS-запросе и не записывается в Git, логи или постоянное хранилище Worker.
-3. Текстовый запрос помощника отправляется на \`POST /api/ai/chat\`. Worker проверяет Google ID token, ограничивает длину текста и вызывает Gemini API с секретным ключом.
-4. Работа с Drive идёт через \`GET /api/drive/files\`, \`POST /api/drive/folders\` и \`POST /api/drive/upload\`. Текущая загрузка ограничена 10 MiB на файл; крупные видео потребуют отдельного прямого resumable upload из браузера в Google Drive.
+2. Для действий с Drive пользователь отдельно выдаёт короткоживущее разрешение Google Drive scope `drive.file`. Токен передаётся Worker только в HTTPS-запросе и не записывается в Git, логи или постоянное хранилище Worker.
+3. Текстовый запрос помощника отправляется на `POST /api/ai/chat`. Worker проверяет Google ID token, ограничивает длину текста и вызывает Gemini API с секретным ключом.
+4. Работа с Drive идёт через `GET /api/drive/files`, `POST /api/drive/folders` и `POST /api/drive/upload`. Текущая загрузка ограничена 10 MiB на файл; крупные видео потребуют отдельного прямого resumable upload из браузера в Google Drive.
 5. Worker не удаляет, не перемещает и не перезаписывает существующие семейные оригиналы. Создание папок идемпотентно по имени внутри выбранной родительской папки.
 
 ## Защита
 
 - Разрешён только точный origin GitHub Pages; CORS не считается авторизацией.
-- Все API-маршруты кроме \`/health\` требуют подтверждённый Google ID token.
-- Email должен быть подтверждён Google и находиться в \`ALLOWED_EMAILS\`.
+- Все API-маршруты кроме `/health` требуют подтверждённый Google ID token.
+- Email должен быть подтверждён Google и находиться в `ALLOWED_EMAILS`.
 - Для Drive ID token и Drive access token должны относиться к одному и тому же Google-аккаунту.
-- Секрет \`GEMINI_API_KEY\` и список \`ALLOWED_EMAILS\` задаются через Cloudflare Secrets, не коммитятся.
+- Секрет `GEMINI_API_KEY` и список `ALLOWED_EMAILS` задаются через Cloudflare Secrets, не коммитятся.
 - Worker не имеет базы данных, локального диска, cron или фоновых задач. Нет запроса — нет работы.
 - Не отправлять семейные фото, документы, переписку и личные сведения в Gemini на бесплатном тарифе. Использовать только нейтральные тексты и общие задания: политика бесплатного Gemini может разрешать использование запросов для улучшения сервисов Google.
 - Ключ Gemini создаётся на уровне Google AI Studio. Не включать платный биллинг и не добавлять карту; при исчерпании бесплатной квоты помощник должен остановиться, а не переключаться на платный тариф.
@@ -35,11 +35,11 @@ Render и VPS не выбираются для этого этапа. Стары
 
 | Маршрут | Назначение | Состояние исходника |
 |---|---|---|
-| \`GET /health\` | Проверка Worker и конфигурации без раскрытия секретов | Реализован |
-| \`POST /api/ai/chat\` | Текстовый запрос к Gemini | Реализован; требует секретный ключ и Google login |
-| \`GET /api/drive/files?parentId=...\` | Список файлов выбранной папки | Реализован; требует Google Drive OAuth |
-| \`POST /api/drive/folders\` | Создать папку, не плодя повторов | Реализован; требует Google Drive OAuth |
-| \`POST /api/drive/upload\` | Загрузка файла до 10 MiB | Реализован; требует Google Drive OAuth |
+| `GET /health` | Проверка Worker и конфигурации без раскрытия секретов | Реализован |
+| `POST /api/ai/chat` | Текстовый запрос к Gemini | Реализован; требует секретный ключ и Google login |
+| `GET /api/drive/files?parentId=...` | Список файлов выбранной папки | Реализован; требует Google Drive OAuth |
+| `POST /api/drive/folders` | Создать папку, не плодя повторов | Реализован; требует Google Drive OAuth |
+| `POST /api/drive/upload` | Загрузка файла до 10 MiB | Реализован; требует Google Drive OAuth |
 
 ## Что пока не подключено
 
@@ -56,10 +56,10 @@ Render и VPS не выбираются для этого этапа. Стары
 
 1. Создать/выбрать Cloudflare аккаунт на бесплатном Workers Free плане.
 2. Создать API Token с минимальными правами Workers Scripts: Edit и Account Settings: Read для нужного аккаунта. Не выдавать Global API Key.
-3. Добавить GitHub repository secrets \`CLOUDFLARE_API_TOKEN\` и \`CLOUDFLARE_ACCOUNT_ID\`.
-4. В Cloudflare Worker Secrets добавить \`GEMINI_API_KEY\`, \`GOOGLE_OAUTH_CLIENT_ID\` и \`ALLOWED_EMAILS\`.
-5. Выполнить deploy через GitHub Actions workflow \`.github/workflows/deploy-cloudflare-worker.yml\`.
-6. В Google Cloud Console создать OAuth client типа Web application и добавить origin GitHub Pages в Authorized JavaScript origins. Для Drive включить Google Drive API и запросить только \`drive.file\`.
+3. Добавить GitHub repository secrets `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`.
+4. В Cloudflare Worker Secrets добавить `GEMINI_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID` и `ALLOWED_EMAILS`.
+5. Выполнить deploy через GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml`.
+6. В Google Cloud Console создать OAuth client типа Web application и добавить origin GitHub Pages в Authorized JavaScript origins. Для Drive включить Google Drive API и запросить только `drive.file`.
 7. После настройки записать публичный Worker URL в конфигурацию сайта. Сам URL не является секретом.
 8. Проверить вход разрешённого аккаунта, отказ неизвестному аккаунту, текстовый AI-запрос, создание тестовой папки и загрузку тестового файла. Не использовать настоящие семейные оригиналы до завершения тестов.
 
