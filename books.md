@@ -6,7 +6,7 @@ description: Личная библиотека, заметки и аудиочи
 ---
 <section class="writing-shell" data-books-app>
   <a class="writing-back" href="{{ '/' | relative_url }}">← На главную</a>
-  <header class="writing-heading"><p class="ira-kicker">ЛИЧНОЕ ПРОСТРАНСТВО · БИБЛИОТЕКА</p><h1>Книги <em>и заметки.</em></h1><p>Сохраняй свои мысли, веди читательский архив и слушай тексты. Записи пока хранятся локально в браузере на этом устройстве.</p><span class="writing-local-status" data-books-status role="status">Локальная библиотека готова к открытию.</span></header>
+  <header class="writing-heading"><p class="ira-kicker">ЛИЧНОЕ ПРОСТРАНСТВО · БИБЛИОТЕКА</p><h1>Книги <em>и заметки.</em></h1><p>Сохраняй свои мысли, веди читательский архив и слушай тексты. Твои заметки и записи пока сохраняются только в этом браузере на этом устройстве.</p><span class="writing-local-status" data-books-status role="status">Локальная библиотека готова к открытию.</span></header>
   <section class="writing-panel" aria-labelledby="open-books-title" style="margin:0 0 16px">
     <div class="writing-panel-head"><div><span class="writing-kicker">ОТКРЫТАЯ ПОЛКА</span><h2 id="open-books-title">Книги для чтения</h2></div><span>Общественное достояние</span></div>
     <p>Подборка классических произведений, доступных для бесплатного чтения на Викитеке. Это внешние тексты: они не скачиваются автоматически и не занимают память телефона.</p>
@@ -51,7 +51,7 @@ description: Личная библиотека, заметки и аудиочи
       </div>
     </section>
   </div>
-  <footer class="writing-privacy">Приватность: записи остаются в IndexedDB этого браузера и не отправляются на сервер. Очистка данных сайта или смена устройства может удалить локальную библиотеку. Облачная синхронизация пока не подключена.</footer>
+  <footer class="writing-privacy">Твои заметки остаются в этом браузере и не отправляются в облако. При очистке данных сайта или смене устройства они могут пропасть. Общая библиотека между устройствами пока не подключена.</footer>
 </section>
 <script src="{{ '/assets/js/writing-store.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/books-notes.js' | relative_url }}" defer></script>
