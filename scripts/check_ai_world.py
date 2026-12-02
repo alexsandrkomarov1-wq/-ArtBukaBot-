@@ -105,8 +105,6 @@ assert "## 18. Матрица состояния и независимости" 
 assert "## 19. Критерий готовности всей системы" in ARCHITECTURE
 assert "circuit breaker" in ARCHITECTURE
 assert "Изолирован" in ARCHITECTURE
-
-
 CITY_EXPLORER = (ROOT / "assets/js/city-explorer-experience.js").read_text(encoding="utf-8")
 assert "spb-view-2-5d" in WORLD and "spb-view-panorama" in WORLD, "CITY EXPLORER must expose both embedded viewing modes"
 for token in ("spb-city-2d", "spb-city-pano", "URL.createObjectURL", "URL.revokeObjectURL", "assets/spb/panoramas/", "pointermove", "data-city-explorer-mode", "pagehide"):
