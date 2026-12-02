@@ -196,7 +196,7 @@ description: Закрытый семейный архив фотографий, 
     <p class="tour-audio-status" data-tour-audio-status role="status" aria-live="polite">Плеер готов. Воспроизведение запускается вручную.</p>
   </div>
   <p class="tour-audio-privacy">Конфиденциальность: плеер не запрашивает геолокацию, не отслеживает движение и не отправляет личные архивы сторонним сервисам. Список воспроизведения хранится только в памяти текущей страницы и очищается при её закрытии. Ссылки на каталоги открываются на сайтах их владельцев.</p>
-  <p class="tour-audio-privacy"><strong>Ограничение интеграции:</strong> обычную страницу экскурсии нельзя автоматически превратить в аудиопоток. Встроенный плеер принимает только прямые ссылки на аудиофайлы. Если сервис защищает контент или требует своё приложение, экскурсия откроется на сайте/в приложении провайдера. Полная GPS-автоподача и офлайн-пакеты KOMAROVA_CORE потребуют отдельного маршрутизатора и серверного/мобильного модуля.</p>
+  <p class="tour-audio-privacy"><strong>Ограничение интеграции:</strong> обычную страницу экскурсии нельзя автоматически превратить в аудиопоток. Встроенный плеер принимает только прямые ссылки на аудиофайлы. Если сервис защищает контент или требует своё приложение, экскурсия откроется на сайте/в приложении провайдера. Автоматическое продолжение экскурсии по местоположению и загрузка маршрута для прогулки без интернета пока недоступны.</p>
 </section>
 
 <section id="media-platform-status" class="media-platform-status" aria-labelledby="media-platform-status-title">
@@ -204,14 +204,14 @@ description: Закрытый семейный архив фотографий, 
   <h2 id="media-platform-status-title">Состояние платформы</h2>
   <div class="media-platform-status-grid">
     <article><span class="media-state media-state-partial">ЧАСТИЧНО</span><h3>Веб-камера телефона</h3><p>Камера открывается средствами телефона и браузера. Работа зависит от разрешений устройства и требует проверки на самом телефоне.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Нативный Android</h3><p>Отдельное приложение CameraX с синхронизацией в фоне ещё не создано.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Windows Sync</h3><p>Отдельный клиент Windows, выбор папок и возобновляемая двусторонняя синхронизация ещё не реализованы.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Нативный Android</h3><p>Съёмка прямо из отдельного приложения и автоматическая отправка снимков в семейный архив пока недоступны.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Windows Sync</h3><p>Автоматическое обновление семейной медиатеки между компьютером и другими устройствами пока недоступно.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Общий доступ для всей семьи ещё не включён. Сейчас подборки видны только в браузере этого устройства.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Полноценный экспорт видео</h3><p>Сохранение готового обработанного видео ещё не работает.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Отдельный видеоредактор</h3><p>Полноценная монтажная шкала и неразрушающий экспорт производной версии ещё не реализованы.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Отдельный видеоредактор</h3><p>Монтаж видео с сохранением исходника и созданием отдельной готовой копии пока недоступен.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск фотографий</h3><p>Поиск снимков по описанию ещё не включён.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск видео</h3><p>Поиск сцен, таймкодов и речи в видеозаписях ещё не подключён.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Google Assistant</h3><p>App Actions для Android и голосовые сценарии «Окей, Google» ещё не реализованы.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Google Assistant</h3><p>Управление архивом голосом через Google Assistant пока не подключено.</p></article>
   </div>
   <p class="media-platform-status-note">Статусы показывают фактическую готовность модулей. Неподключённые возможности не маскируются кнопками, которые ничего не делают.</p>
 </section>
