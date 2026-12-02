@@ -146,3 +146,13 @@ description: Проверяемое состояние модулей KOMAROVA_C
   <p class="status-evidence">Проверка реального проекта ещё не завершена: URL и публичный ключ не внесены в конфигурацию страницы, SQL-скрипт не подтверждён запуском в Supabase, Auth login и тестовая загрузка/чтение не выполнялись. До этого Supabase не считается подключённым к сайту, а семейные файлы не следует загружать.</p>
   <p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/backend/supabase/001_private_media_archive.sql">SQL-схема Supabase</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/assets/js/supabase-archive.js">Клиент архива</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/storage-provider-configuration.md">Границы интеграции и безопасности</a></p>
 </article>
+
+
+<article class="status-card">
+  <div class="status-card-heading"><span class="status-pill status-yellow">ПРОВЕРКА ПОСЛЕ СБОРКИ</span><span class="status-index">15</span></div>
+  <h2>Мобильная графика · 2.5D и 3D</h2>
+  <p>Главная страница использует лёгкий CSS 2.5D-параллакс для фона, приветствия и четырёх фоторамок. В разделе «Путешествия и города» добавлен отдельный 3D-глобус с маршрутами: WebGL загружается только после нажатия. В обсерватории добавлен включаемый по запросу объёмный режим звёздного неба и планет. Карта Санкт-Петербурга сохраняет Three.js и Canvas fallback.</p>
+  <p>Для слабых устройств учитываются доступная память, число процессорных потоков и режим экономии трафика; уменьшается плотность рендера и число объектов. Анимация приостанавливается при скрытой вкладке. Обычные текст, меню и кнопки не зависят от WebGL.</p>
+  <p class="status-evidence">Добавлены автоматические проверки синтаксиса встроенных 3D-сцен и контракт мобильной графики. Реальная плавность на Samsung M55 и iPhone Safari остаётся жёлтой до проверки на физических устройствах. Внешняя библиотека Three.js и карты требуют интернет-доступа; офлайн остаётся облегчённый режим.</p>
+  <p class="status-links"><a href="{{ '/travel/' | relative_url }}">Путешествия и 3D-глобус ↗</a> · <a href="{{ '/observatory/' | relative_url }}">Космическая обсерватория ↗</a> · <a href="{{ '/world-3d/' | relative_url }}">Архитектура Петербурга ↗</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/mobile-3d-experience.md">Правила мобильной графики</a></p>
+</article>
