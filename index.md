@@ -9,9 +9,10 @@ description: Личное пространство Иры для путешес�
   </div>
 
   <div class="ira-desktop-welcome">
-    <p class="ira-kicker">ТВОЁ ЛИЧНОЕ ПРОСТРАНСТВО</p>
-    <h1 id="ira-desktop-title">Мой мир</h1>
-    <p class="ira-desktop-subtitle">Ира, здесь твоё место. Исследуй, создавай, сохраняй важное и возвращайся к тому, что вдохновляет.</p>
+    <p class="ira-kicker">ОТ ПАПЫ · 3 ДЕКАБРЯ 2026</p>
+    <h1 id="ira-desktop-title">С днём рождения, Ира!</h1>
+    <p class="ira-desktop-subtitle">Пусть в каждом городе тебя ждут новые открытия, рядом будут добрые люди, а этот маленький мир всегда напоминает: папа рядом, даже на расстоянии.</p>
+    <a class="ira-tool ira-tool-primary" href="#ira-desktop-grid">Открыть мой мир ↓</a>
     <p class="ira-wallpaper-status" data-wallpaper-status role="status" aria-live="polite">Лист 1 из 8 · Париж, Франция</p>
   </div>
 
@@ -33,7 +34,7 @@ description: Личное пространство Иры для путешес�
     <button class="ira-tool" type="button" data-capital-auto aria-pressed="true">Автосмена: включена</button>
   </nav>
 
-  <div class="ira-desktop-grid" aria-label="Пространства моего мира">
+  <div class="ira-desktop-grid" id="ira-desktop-grid" aria-label="Пространства моего мира">
     <a class="ira-space-card ira-space-tv" href="{{ '/tv/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">▣</span><strong>Smart TV</strong><small>Семейный экран и голосовое управление</small></a>
     <a class="ira-space-card ira-space-observatory" href="{{ '/observatory/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">✧</span><strong>Космическая обсерватория</strong><small>Звёздное небо и планеты</small></a>
     <a class="ira-space-card ira-space-travel" href="{{ '/world-3d/' | relative_url }}">
