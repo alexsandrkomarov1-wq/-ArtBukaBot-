@@ -650,3 +650,11 @@ body:has(.ira-home) .ira-compact-nav button:hover,body:has(.ira-home) .ira-compa
  .ira-player-controls{width:100%}
  .ira-player-controls button{flex:1}
 }
+
+/* Six-frame facade overrides */
+body:has(.ira-home) .kc-atmosphere-toggle{display:inline-flex!important;align-items:center;min-height:40px;padding:9px 15px}
+body:has(.ira-home) .ira-home-wash{background-image:linear-gradient(rgba(246,242,251,.15),rgba(246,242,251,.15)),url("/-ArtBukaBot-/assets/hero/ira-florence-day.webp")!important;background-position:center;background-size:cover;background-repeat:no-repeat}
+body:has(.ira-home) .ira-home-wash.has-ira-artwork{background-image:linear-gradient(rgba(246,242,251,.15),rgba(246,242,251,.15)),url("/-ArtBukaBot-/assets/hero/ira-florence-day.webp")!important}
+body:has(.ira-home) .ira-world-card{background-image:linear-gradient(135deg,rgba(255,255,255,.94),rgba(245,237,250,.92))!important}
+body:has(.ira-home) .ira-world-card.ira-world-architecture{background-image:linear-gradient(135deg,rgba(255,255,255,.90),rgba(229,239,239,.90))!important}
+body:has(.ira-home) .ira-world-card strong,body:has(.ira-home) .ira-world-card small{color:#241832!important}
