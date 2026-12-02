@@ -13,7 +13,7 @@ Render и VPS не выбираются для этого этапа. Стары
 
 ## Потоки
 
-1. Пользователь входит через Google Identity Services. Worker проверяет ID token у Google и сверяет email с серверным списком разрешённых семейных аккаунтов.
+1. Пользователь входит через Google Identity Services. Worker локально проверяет подпись Google ID token по официальным ротируемым ключам Google, сверяет audience, issuer, срок действия и email с серверным списком разрешённых семейных аккаунтов.
 2. Для действий с Drive пользователь отдельно выдаёт короткоживущее разрешение Google Drive scope `drive.file`. Токен передаётся Worker только в HTTPS-запросе и не записывается в Git, логи или постоянное хранилище Worker.
 3. Текстовый запрос помощника отправляется на `POST /api/ai/chat`. Worker проверяет Google ID token, ограничивает длину текста и вызывает Gemini API с секретным ключом.
 4. Работа с Drive идёт через `GET /api/drive/files`, `POST /api/drive/folders` и `POST /api/drive/upload`. Текущая загрузка ограничена 10 MiB на файл; крупные видео потребуют отдельного прямого resumable upload из браузера в Google Drive. Scope drive.file не открывает весь существующий семейный диск: Worker видит файлы, созданные приложением или отдельно открытые/выбранные пользователем. Для существующего архива потребуется отдельное безопасное подключение выбранных файлов либо новый каталог, которым управляет портал.
@@ -56,7 +56,7 @@ Render и VPS не выбираются для этого этапа. Стары
 
 1. Создать/выбрать Cloudflare аккаунт на бесплатном Workers Free плане.
 2. Создать API Token с минимальными правами Workers Scripts: Edit и Account Settings: Read для нужного аккаунта. Не выдавать Global API Key.
-3. Добавить GitHub repository secrets `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`.
+3. Добавить GitHub repository secrets `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`, а также repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` только после готовности аккаунта и секретов. Без этой переменной публикация Worker пропускается.
 4. В Cloudflare Worker Secrets добавить `GEMINI_API_KEY`, `GOOGLE_OAUTH_CLIENT_ID` и `ALLOWED_EMAILS`.
 5. Выполнить deploy через GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml`.
 6. В Google Cloud Console создать OAuth client типа Web application и добавить origin GitHub Pages в Authorized JavaScript origins. Для Drive включить Google Drive API и запросить только `drive.file`.
