@@ -53,7 +53,7 @@ const root=document.getElementById('kc-travel');if(root){
   {name:'Владивосток',lat:43.1155,lon:131.8855},{name:'Тбилиси',lat:41.7151,lon:44.8271}
  ];
  const status=root.querySelector('#kc-travel-status'),start=root.querySelector('#kc-travel-start'),pause=root.querySelector('#kc-travel-pause');
- let renderer=null,scene=null,camera=null,globe=null,raf=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,lastX=0,lastY=0,selected=0,quality=0;
+ let renderer=null,scene=null,camera=null,globe=null,webglCanvas=null,raf=0,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,lastX=0,lastY=0,selected=0,quality=0;
  const setStatus=t=>status.textContent=t;
  function fallback(){
   const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.25);canvas.width=Math.max(1,r.width*dpr);canvas.height=Math.max(1,r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -73,28 +73,28 @@ const root=document.getElementById('kc-travel');if(root){
   start.disabled=true;setStatus('Загружаем лёгкую 3D-сцену…');
   try{
    const THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
-   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(40,canvas.clientWidth/canvas.clientHeight,.1,80);camera.position.set(0,0,7.2);
-   renderer=new THREE.WebGLRenderer({canvas,antialias:false,alpha:true,powerPreference:'low-power'});
+   scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(40,webglCanvas.clientWidth/webglCanvas.clientHeight,.1,80);camera.position.set(0,0,7.2);
+   renderer=new THREE.WebGLRenderer({canvas:webglCanvas,antialias:false,alpha:true,powerPreference:'low-power'});
    const low=(navigator.deviceMemory||4)<=2||(navigator.hardwareConcurrency||4)<=4||(navigator.connection&&navigator.connection.saveData);
-   quality=low?1:0;renderer.setPixelRatio(Math.min(devicePixelRatio||1,low?.55:1));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+   quality=low?1:0;renderer.setPixelRatio(Math.min(devicePixelRatio||1,low ? 0.55 : 1));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
    scene.add(new THREE.HemisphereLight(0xd9efff,0x18243b,1.8));const light=new THREE.DirectionalLight(0xffe5b3,1.6);light.position.set(-4,3,6);scene.add(light);
    globe=new THREE.Group();scene.add(globe);
    const earth=new THREE.Mesh(new THREE.SphereGeometry(2,32,24),new THREE.MeshPhongMaterial({color:0x3e8298,emissive:0x102d3d,shininess:16,transparent:true,opacity:.96}));globe.add(earth);
    const wire=new THREE.Mesh(new THREE.SphereGeometry(2.012,18,12),new THREE.MeshBasicMaterial({color:0xb4d8d9,wireframe:true,transparent:true,opacity:.16}));globe.add(wire);
    const routeMat=new THREE.LineBasicMaterial({color:0xffd58a,transparent:true,opacity:.85});
    [[0,1],[0,2],[0,3],[0,4],[1,3],[2,3],[3,4],[3,5]].forEach(pair=>addRoute(pair[0],pair[1],routeMat));
-   cities.forEach((p,i)=>{const marker=new THREE.Mesh(new THREE.SphereGeometry(i===selected?.075:.05,8,6),new THREE.MeshBasicMaterial({color:i===selected?0xffe19a:0xffffff}));marker.position.copy(point(p.lat,p.lon,2.045));marker.userData.city=i;globe.add(marker);});
+   cities.forEach((p,i)=>{const marker=new THREE.Mesh(new THREE.SphereGeometry(i === selected ? 0.075 : 0.05,8,6),new THREE.MeshBasicMaterial({color:i===selected?0xffe19a:0xffffff}));marker.position.copy(point(p.lat,p.lon,2.045));marker.userData.city=i;globe.add(marker);});
    const starsCount=low?250:500,positions=new Float32Array(starsCount*3);for(let i=0;i<starsCount;i++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(4+Math.random()*8);positions.set([v.x,v.y,v.z],i*3);}
    const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:.025,transparent:true,opacity:.8})));
    let last=0,avg=16;const frame=t=>{if(document.hidden)return;raf=requestAnimationFrame(frame);if(t-last<(low?42:30))return;const dt=t-last;last=t;avg=avg*.94+dt*.06;if(avg>40&&quality===0){quality=1;renderer.setPixelRatio(Math.min(devicePixelRatio||1,.55));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);setStatus('Автоэкономия включена: графика облегчена.');}if(!paused&&!drag)globe.rotation.y+=.00018*dt;renderer.render(scene,camera);};raf=requestAnimationFrame(frame);
-   canvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
-   canvas.addEventListener('pointermove',e=>{if(!drag)return;globe.rotation.y+=(e.clientX-lastX)*.006;globe.rotation.x=Math.max(-.8,Math.min(.8,globe.rotation.x+(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY;});
-   ['pointerup','pointercancel','lostpointercapture'].forEach(type=>canvas.addEventListener(type,()=>drag=false));
-   canvas.addEventListener('wheel',e=>{e.preventDefault();camera.position.z=Math.max(4.8,Math.min(10,camera.position.z+e.deltaY*.004));},{passive:false});
-   if('ResizeObserver'in window)new ResizeObserver(()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}).observe(canvas);
+   webglCanvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId);});
+   webglCanvas.addEventListener('pointermove',e=>{if(!drag)return;globe.rotation.y+=(e.clientX-lastX)*.006;globe.rotation.x=Math.max(-.8,Math.min(.8,globe.rotation.x+(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY;});
+   ['pointerup','pointercancel','lostpointercapture'].forEach(type=>webglCanvas.addEventListener(type,()=>drag=false));
+   webglCanvas.addEventListener('wheel',e=>{e.preventDefault();camera.position.z=Math.max(4.8,Math.min(10,camera.position.z+e.deltaY*.004));},{passive:false});
+   if('ResizeObserver'in window)new ResizeObserver(()=>{const w=webglCanvas.clientWidth,h=webglCanvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}).observe(canvas);
    document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(!paused&&renderer){raf=requestAnimationFrame(frame);}});
    start.hidden=true;pause.hidden=false;setStatus('3D-глобус включён · перетаскивай для поворота, прокручивай для приближения.');
-  }catch(error){console.warn('3D globe unavailable, keep lightweight fallback',error);setStatus('3D недоступен в этом браузере. Остаётся облегчённый обзор без установки приложения.');start.disabled=false;}
+  }catch(error){console.warn('3D globe unavailable, keep lightweight fallback',error);if(webglCanvas){webglCanvas.remove();webglCanvas=null;}canvas.style.display='block';setStatus('3D недоступен в этом браузере. Остаётся облегчённый обзор без установки приложения.');start.disabled=false;}
  }
  root.querySelector('#kc-travel-start').addEventListener('click',start3d);
  pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'Продолжить вращение':'Остановить вращение';pause.setAttribute('aria-pressed',String(paused));if(!paused&&renderer&&!document.hidden){raf=requestAnimationFrame(t=>{globe.rotation.y+=.0001;renderer.render(scene,camera);});}});
