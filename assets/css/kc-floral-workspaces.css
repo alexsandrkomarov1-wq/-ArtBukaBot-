@@ -49,6 +49,7 @@ body[data-kc-theme="lavender"] :is(
   .tab,.tabs,.tab-list,[role="tablist"],[role="tab"],[role="tabpanel"],
   .subtab,.sub-tabs,.subtab-panel,.workspace,.workspace-panel,
   .workspace-card,.workspace-section,.content-card,.panel,.card,
+  .media-heading,.media-workspace,.media-local-vault,.cloud-archive,.tour-audio-hub,.media-overview-grid>a,
   .section-card,.feature-card,.tool-card,.module-card,.modal,.drawer,
   [role="dialog"],[data-kc-surface]
 ){
@@ -61,9 +62,9 @@ body[data-kc-theme="lavender"] :is(
   backdrop-filter:blur(12px) saturate(1.04)!important;
 }
 body[data-kc-theme="lavender"] :is(.kc-entry h1,.kc-menu-head h2,.kc-menu-copy strong,
-  .kc-entry-card strong,.page-heading h1,.page-heading h2,.page-heading h3,
+   .kc-entry-card strong,.page-heading h1,.page-heading h2,.page-heading h3,
   .prose h1,.prose h2,.prose h3,.tab strong,[role="tab"],[role="tabpanel"] h2){
-  color:#51445f!important;
+  color:#261f33!important;
 }
 body[data-kc-theme="lavender"] :is(.kc-entry p,.kc-menu-copy small,.kc-menu-empty,
   .kc-entry-hint,.prose p,.prose li,.tab small,[role="tabpanel"] p){
