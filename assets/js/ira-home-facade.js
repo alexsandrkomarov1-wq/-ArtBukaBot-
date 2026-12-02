@@ -133,12 +133,15 @@
     }
     try{
       const bitmap=await createImageBitmap(converted);
-      const scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
+      // 2x browser resampling improves display density, not missing source detail.
+      const scale=Math.min(2,4800/Math.max(bitmap.width,bitmap.height),Math.sqrt(24000000/Math.max(1,bitmap.width*bitmap.height)));
       const canvas=document.createElement("canvas");
       canvas.width=Math.max(1,Math.round(bitmap.width*scale));
       canvas.height=Math.max(1,Math.round(bitmap.height*scale));
       const context=canvas.getContext("2d",{alpha:false});
-      context.filter="brightness(1.025) contrast(1.035) saturate(.96)";
+      context.imageSmoothingEnabled=true;
+      context.imageSmoothingQuality="high";
+      context.filter="brightness(1.035) contrast(1.055) saturate(1.035)";
       context.drawImage(bitmap,0,0,canvas.width,canvas.height);
       bitmap.close?.();
       const blob=await new Promise((resolve,reject)=>{
@@ -200,12 +203,12 @@
         await putPhoto({
           slot,blob:prepared.blob,originalBlob:prepared.originalBlob,
           mimeType:prepared.blob.type||"image/jpeg",kind:"image",
-          enhancement:prepared.enhanced?"ai":"browser-prepared",updatedAt:Date.now()
+          enhancement:prepared.enhanced?"ai":"browser-2x-upscale",upscaleFactor:2,updatedAt:Date.now()
         });
         setPreview(slot,prepared.blob,"image");
         if(note)note.textContent=prepared.enhanced
           ?"Фотография преобразована и улучшена подключённым ИИ, затем сохранена на этом устройстве."
-          :"Фотография сохранена на этом устройстве. Для ИИ-улучшения необходимо подключить обработчик.";
+          :"Фотография увеличена до 2× средствами браузера и сохранена. Это улучшение отображения, а не восстановление деталей нейросетью.";
       }else{
         throw new Error("Этот формат файла не поддерживается. Выберите фото HEIC/HEIF/JPEG/PNG или видео MOV/MP4.");
       }
