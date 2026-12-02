@@ -146,7 +146,7 @@ async function handleAi(request, env) {
     .join("")
     .trim();
   if (!answer) return { status: 502, body: { error: "ИИ не вернул текстовый ответ." } };
-  return { status: 200, body: { answer, provider: "Google Gemini", model, account: identity.email } };
+  return { status: 200, body: { answer, provider: "Google Gemini", model } };
 }
 
 async function driveApi(url, accessToken, init) {
