@@ -18,6 +18,8 @@ description: Личное пространство Иры для путешес�
   <nav class="ira-desktop-tools" aria-label="Быстрые действия">
     <a class="ira-tool ira-tool-primary" href="{{ '/media/#archive-upload' | relative_url }}"><span aria-hidden="true">＋</span> Добавить воспоминание</a>
     <a class="ira-tool" href="{{ '/media/' | relative_url }}">Открыть медиатеку</a>
+    <a class="ira-tool" href="{{ '/walk/' | relative_url }}">Начать прогулку</a>
+    <a class="ira-tool" href="{{ '/museums/' | relative_url }}">Музеи и панорамы 360°</a>
     <label class="ira-tool ira-capital-sheet-label">Коллекция
       <select class="ira-capital-sheet" data-capital-sheet aria-label="Выбрать лист столиц">
         <option value="0">Лист 1 · Европа</option><option value="1">Лист 2 · Европа</option>
