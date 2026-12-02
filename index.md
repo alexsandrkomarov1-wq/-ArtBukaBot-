@@ -15,6 +15,15 @@ description: Личное пространство Иры для путешес�
     <p class="ira-wallpaper-status" data-wallpaper-status role="status" aria-live="polite">Лист 1 из 8 · Париж, Франция</p>
   </div>
 
+  <section class="server-control-home" aria-labelledby="server-control-home-title">
+    <div class="server-control-home-copy">
+      <p class="server-control-kicker">УПРАВЛЕНИЕ В РУКАХ ВЛАДЕЛЬЦА</p>
+      <h2 id="server-control-home-title">Сервер KOMAROVA_CORE</h2>
+      <p>Работает постоянно. Не засыпает по таймеру. Включается и выключается только по вашей команде.</p>
+    </div>
+    <a class="server-control-home-link" href="{{ '/server-control/' | relative_url }}">Управление сервером <span aria-hidden="true">→</span></a>
+  </section>
+
   <nav class="ira-desktop-tools" aria-label="Быстрые действия">
     <a class="ira-tool ira-tool-primary" href="{{ '/media/#archive-upload' | relative_url }}"><span aria-hidden="true">＋</span> Добавить воспоминание</a>
     <a class="ira-tool" href="{{ '/media/' | relative_url }}">Открыть медиатеку</a>
