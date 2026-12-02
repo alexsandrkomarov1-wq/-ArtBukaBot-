@@ -52,4 +52,5 @@ description: Локальный блокнот заданий, списков и
   </div>
   <p class="tasks-privacy">Данные хранятся локально в IndexedDB этого браузера. Они не отправляются на сервер и не синхронизируются между устройствами. Подключение семейного облака будет отдельной функцией и не меняет локальную работу.</p>
 </section>
+<script src="{{ '/assets/js/writing-store.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/tasks-workspace.js' | relative_url }}?v=20261202-tasks-1" defer></script>
