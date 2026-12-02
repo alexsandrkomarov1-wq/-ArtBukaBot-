@@ -276,7 +276,7 @@
       button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active));
     });
     ui.status.textContent = files.length
-      ? "Выбрано файлов: " + files.length + ". Первый файл открыт в предпросмотре. Файлы остаются на устройстве."
+      ? "Выбрано файлов: " + files.length + ". Первый файл открыт в предпросмотре. Файлы остаются на устройстве и не загружены на сервер."
       : "Поддерживаемые фото, видео, аудио или документы не найдены.";
     ui.slideshow.disabled = !files.some((item) => item.kind === "image");
     ui.fullscreen.disabled = !files.length;
