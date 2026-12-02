@@ -23,7 +23,7 @@ permalink: /ai-control/
 <h2>Подтверждённое состояние компонентов</h2>
 <div class="ac-grid">
 <article class="ac-card"><span class="ac-tag">CONTROL / CHATGPT</span><h3>Главный координатор</h3><span class="ac-status ac-ok">ТЕКУЩАЯ СЕССИЯ ДОСТУПНА</span><p>Координация возможна в текущем диалоге. Постоянный фоновый канал ChatGPT к компьютеру не подключён.</p></article>
-<article class="ac-card"><span class="ac-tag">MODEL / GEMINI CANDIDATE</span><h3>Независимая модель</h3><span class="ac-status ac-off">НЕ ПОДКЛЮЧЕНА</span><p>Gemini Flash-Lite описана как кандидат для отдельного теста. API-ключ не настроен; частные семейные материалы не передаются.</p></article>
+<article class="ac-card"><span class="ac-tag">MODEL / CLOUDFLARE WORKERS AI</span><h3>Облачная модель</h3><span class="ac-status ac-off">НЕ ПОДКЛЮЧЕНА</span><p>Для первого запуска выбрана GLM-4.7-Flash через Cloudflare Workers AI. Модель работает на стороне Cloudflare, не на телефоне; дневная бесплатная квота ещё не проверена.</p></article>
 <article class="ac-card"><span class="ac-tag">LOCAL / POWERSHELL</span><h3>Локальный исполнитель</h3><span class="ac-status">ЛОКАЛЬНЫЙ ТЕСТ ОЖИДАЕТСЯ</span><p>Скрипты присутствуют в рабочей ветке. Архив распакован во временную папку Windows; тестовый запуск ещё не подтверждён.</p></article>
 <article class="ac-card"><span class="ac-tag">ROUTER / CHANNELS</span><h3>Единый маршрутизатор</h3><span class="ac-status ac-off">НЕ ПОДКЛЮЧЁН</span><p>Telegram Bot API, WhatsApp Cloud API и Gmail OAuth описаны. Рабочие авторизации и сквозные проверки отсутствуют.</p></article>
 <article class="ac-card"><span class="ac-tag">COMMAND BUS</span><h3>Командная шина</h3><span class="ac-status ac-off">REMOTE BRIDGE ОТСУТСТВУЕТ</span><p>Формат очередей и локального журнала описан. Постоянная защищённая удалённая шина не развёрнута.</p></article>
@@ -38,7 +38,7 @@ permalink: /ai-control/
 <h2>Лёгкий облачный посредник</h2>
 <div class="ac-grid">
 <article class="ac-card"><span class="ac-tag">CLOUDFLARE WORKER</span><h3>Исходник добавлен</h3><span class="ac-status">ОЖИДАЕТ НАСТРОЙКИ</span><p>Stateless API для текстового ИИ и Google Drive. Не хранит семейные файлы и не запускает локальную модель. Реальное развёртывание ещё не выполнено.</p><div class="ac-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/serverless-bridge-architecture.md">Порядок запуска ↗</a></div></article>
-<article class="ac-card"><span class="ac-tag">GEMINI API</span><h3>AI binding не подключён</h3><span class="ac-status ac-off">НЕ ПОДКЛЮЧЁН</span><p>Модель GLM-4.7-Flash вызывается через AI binding Cloudflare. На бесплатном плане заявлено 10 000 нейронов в сутки; после лимита запросы должны останавливаться. Worker пока не развёрнут.</p></article>
+<article class="ac-card"><span class="ac-tag">CLOUDFLARE WORKERS AI</span><h3>AI binding не подключён</h3><span class="ac-status ac-off">НЕ ПОДКЛЮЧЁН</span><p>Модель GLM-4.7-Flash вызывается через AI binding Cloudflare. На бесплатном плане заявлено 10 000 нейронов в сутки; после лимита запросы должны останавливаться. Worker пока не развёрнут.</p></article>
 <article class="ac-card"><span class="ac-tag">GOOGLE DRIVE</span><h3>Ожидает OAuth</h3><span class="ac-status ac-off">НЕ ПОДКЛЮЧЁН</span><p>Разрешение ограничено файлами приложения через drive.file. Нет доступа к семейному архиву, пока владелец не выберет папку и не подтвердит доступ.</p></article>
 </div>
 <h2>Очередь задач и отчётность</h2>
