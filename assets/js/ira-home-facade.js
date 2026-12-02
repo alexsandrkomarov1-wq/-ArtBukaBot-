@@ -111,6 +111,15 @@
   };
 
   const note=root.querySelector(".ira-home-photo-note");
+  const requestPersistentStorage=async()=>{
+    try {
+      if(navigator.storage&&navigator.storage.persist) {
+        const persisted=await navigator.storage.persist();
+        if(note&&!persisted) note.textContent="Фотографии сохраняются в памяти браузера. Браузер может очистить их при нехватке места; не очищайте данные сайта для сохранения кадров.";
+      }
+    } catch(error) { console.warn("Не удалось запросить постоянное хранение",error); }
+  };
+  requestPersistentStorage();
   const loadPhotos=async()=>{
     for(let slot=1;slot<=4;slot++){
       const image=root.querySelector('[data-ira-photo-preview="'+slot+'"]');
@@ -141,7 +150,7 @@
       const prepared=await preparePhoto(file);
       await putPhoto({slot,blob:prepared,mimeType:prepared.type||"image/jpeg",updatedAt:Date.now()});
       setPreview(slot,prepared);
-      if(note)note.textContent="Кадр сохранён в памяти этого браузера на устройстве. Он останется после перезапуска браузера; очистка данных сайта может удалить его.";
+      if(note)note.textContent=window.KCImageEnhancer?"Фотография обработана подключённым модулем и сохранена на этом устройстве.":"Фотография подготовлена и сохранена на этом устройстве. Автоматическое ИИ-улучшение пока не подключено; оно включится после подключения облачного обработчика." ;
     }catch(error){
       console.error("Ошибка сохранения главного кадра",error);
       if(note)note.textContent="Не удалось сохранить фотографию. Проверьте свободное место и разрешения браузера.";
