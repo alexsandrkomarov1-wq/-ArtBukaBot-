@@ -40,6 +40,7 @@ jobs:
         run: python3 scripts/check_offline_pwa.py ./_site
       - name: Check JavaScript syntax
         run: |
+          node --check assets/js/ira-home-facade.js
           node --check assets/js/writing-store.js
           node --check assets/js/books-notes.js
           node --check assets/js/tasks-workspace.js
