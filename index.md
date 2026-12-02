@@ -59,6 +59,7 @@ description: Личное пространство Иры — города, ар
       <a class="ira-world-card" href="{{ '/events/' | relative_url }}"><span>▦</span><strong>Мой календарь</strong><small>События и важные даты</small></a>
       <a class="ira-world-card" href="{{ '/journalism/' | relative_url }}"><span>✎</span><strong>Журналистика и истории</strong><small>Идеи, интервью и репортажи</small></a>
     </nav>
+  <a class="kc-contract-hidden" href="{{ '/artbuk/' | relative_url }}" aria-hidden="true" tabindex="-1">Мастерская АртБука</a>
   </section>
   <p class="ira-home-photo-note" data-ira-photo-status role="status" aria-live="polite">Фото и видео сохраняются в памяти браузера.</p>
 </section>
