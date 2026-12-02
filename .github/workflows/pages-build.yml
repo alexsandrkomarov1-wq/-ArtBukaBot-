@@ -63,6 +63,7 @@ jobs:
           node --check assets/js/events-registry.js
           node --check assets/js/family-portraits.js
           node --check assets/js/media-library.js
+          node --check assets/js/media-archive-gallery.js
           node --check assets/js/media-vault.js
           node --check assets/js/music-workspace.js
           node --check assets/js/site-guide.js
@@ -89,6 +90,7 @@ jobs:
           python3 scripts/check_media_viewer.py
           python3 scripts/check_supabase_archive.py
           python3 scripts/check_media_workspaces.py
+          python3 scripts/check_media_archive_gallery.py
       - name: Verify offline local tasks workspace
         run: python3 scripts/check_local_tasks.py ./_site
       - name: Check generated pages and local links

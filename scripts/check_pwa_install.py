@@ -60,7 +60,7 @@ assert "Атмосфера" in home_html
 facade_js = Path("assets/js/ira-home-facade.js").read_text(encoding="utf-8")
 facade_css = Path("assets/css/ira-home-facade.css").read_text(encoding="utf-8")
 assert "prefers-reduced-motion" in facade_js and "pointermove" in facade_js
-assert "--ira-wash-x" in facade_css and ".ira-photo-slot" in facade_css
+assert ".ira-museum-dedication" in facade_css and "backdrop-filter:blur(18px)" in facade_css
 layout = Path("_layouts/default.html").read_text(encoding="utf-8")
 assert "ira-home-facade.css" in layout and "ira-home-facade.js" in layout
 
