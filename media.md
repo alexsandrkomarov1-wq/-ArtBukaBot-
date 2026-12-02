@@ -200,16 +200,16 @@ description: Закрытый семейный архив фотографий, 
 </section>
 
 <section id="media-platform-status" class="media-platform-status" aria-labelledby="media-platform-status-title">
-  <p class="eyebrow">ИНТЕГРАЦИЯ · БЕЗ ДЕКОРАТИВНЫХ КНОПОК</p>
+  <p class="eyebrow">ВОЗМОЖНОСТИ ПРИЛОЖЕНИЯ</p>
   <h2 id="media-platform-status-title">Состояние платформы</h2>
   <div class="media-platform-status-grid">
-    <article><span class="media-state media-state-partial">ЧАСТИЧНО</span><h3>Веб-камера телефона</h3><p>Ветка мобильной интеграции добавляет системный camera picker. Проверка на физическом Android и HTTPS обязательна.</p></article>
+    <article><span class="media-state media-state-partial">ЧАСТИЧНО</span><h3>Веб-камера телефона</h3><p>Камера открывается средствами телефона и браузера. Работа зависит от разрешений устройства и требует проверки на самом телефоне.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Нативный Android</h3><p>Отдельное приложение CameraX с синхронизацией в фоне ещё не создано.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Windows Sync</h3><p>Отдельный клиент Windows, выбор папок и возобновляемая двусторонняя синхронизация ещё не реализованы.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Нужны семейная группа, четыре участника и серверные проверки доступа. Сейчас каталог личный.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Полноценный экспорт видео</h3><p>Серверная очередь FFmpeg/GPU, прогресс, отмена и повтор экспорта ещё не подключены.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Общий доступ для всей семьи ещё не включён. Сейчас подборки видны только в браузере этого устройства.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Полноценный экспорт видео</h3><p>Сохранение готового обработанного видео ещё не работает.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Отдельный видеоредактор</h3><p>Полноценная монтажная шкала и неразрушающий экспорт производной версии ещё не реализованы.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск фотографий</h3><p>Поиск изображений по естественному описанию и серверная индексация ещё не подключены.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск фотографий</h3><p>Поиск снимков по описанию ещё не включён.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск видео</h3><p>Поиск сцен, таймкодов и речи в видеозаписях ещё не подключён.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Google Assistant</h3><p>App Actions для Android и голосовые сценарии «Окей, Google» ещё не реализованы.</p></article>
   </div>
@@ -219,7 +219,7 @@ description: Закрытый семейный архив фотографий, 
 <section class="media-limitations">
   <h2>Правила хранения и защиты</h2>
   <ul>
-    <li>Google Диск выбран как семейное облачное хранилище. Портал пока не подключён к Google Drive API и не выполняет автоматическую загрузку или синхронизацию.</li>
+    <li>Google Диск выбран как семейное облако. Прямая загрузка с сайта пока не включена, поэтому файлы не перемещаются и не перезаписываются.</li>
     <li>Существующие файлы Google Диска не перемещаются, не удаляются и не перезаписываются.</li>
     <li>Локальный просмотр файлов работает после выбора пользователем на устройстве. Сохранённые подборки остаются в этом браузере и не являются облачной резервной копией.</li>
     <li>Защита исходников: когда появится прямая загрузка и обработка, оригиналы будут храниться отдельно от уменьшенных копий для просмотра. Сейчас эта функция ещё не включена.</li>
