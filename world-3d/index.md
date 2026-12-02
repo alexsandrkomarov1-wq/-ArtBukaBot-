@@ -257,7 +257,7 @@ try{
  const fallback=document.createElement('canvas');fallback.id='spb-canvas-fallback';fallback.setAttribute('aria-label','Облегчённая интерактивная изометрическая карта Санкт-Петербурга');fallback.style.cssText='display:block;width:100%;height:100%;touch-action:none;outline:0';
  canvas.replaceWith(fallback);
  const ctx=fallback.getContext('2d');
- if(!ctx){setStatus('Карта недоступна в этом браузере');return;}
+ if(!ctx){setStatus('Карта недоступна в этом браузере');}else{
  let w=0,h=0,dpr=1,yaw=-.28,scale=1,down=false,moved=false,lastX=0,lastY=0;
  const project=(x,z,y=0)=>{const cs=Math.cos(yaw),sn=Math.sin(yaw),xx=x*cs-z*sn,zz=x*sn+z*cs;return [w/2+xx*scale,h*.48+zz*scale*.43-y*scale*.78]};
  function poly(points,fill,stroke){ctx.beginPath();points.forEach((p,i)=>{const q=project(p[0],p[1],p[2]||0);if(i)ctx.lineTo(q[0],q[1]);else ctx.moveTo(q[0],q[1]);});ctx.closePath();ctx.fillStyle=fill;ctx.fill();if(stroke){ctx.strokeStyle=stroke;ctx.lineWidth=1;ctx.stroke();}}
@@ -282,5 +282,6 @@ try{
  fallback.addEventListener('wheel',e=>{e.preventDefault();zoom=Math.max(.7,Math.min(1.7,zoom+e.deltaY*.001));draw();},{passive:false});
  window.addEventListener('resize',resize,{passive:true});resize();
  selectPlace(0);setStatus('Облегчённая 3D-карта · работает без внешней графической библиотеки');
+ }
 }
 </script>
