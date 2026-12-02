@@ -20,6 +20,13 @@ description: Подключённые внешние панорамы и вир�
 <h1>Санкт-Петербург: реальные панорамы и виртуальные экскурсии</h1>
 <p class="lead">Здесь открываются панорамы, опубликованные музеями и картографическими сервисами. Изображения загружаются с исходных сайтов по запросу браузера: файлы панорам не копируются в KOMAROVA_CORE и не занимают место на диске C.</p>
 
+<section class="kc-pano-resources" aria-labelledby="kc-pano-spherical-title">
+<h2 id="kc-pano-spherical-title">Сферическая панорама 360° · Сенная площадь</h2>
+<p class="lead">Перетаскивай изображение пальцем или мышью, чтобы осмотреться вокруг. Просмотрщик открывает настоящую сферическую панораму, а не плоскую фотографию.</p>
+<div class="viewer"><iframe title="Сферическая панорама Сенной площади, Санкт-Петербург, 360 градусов" loading="lazy" allow="fullscreen; gyroscope; accelerometer" allowfullscreen referrerpolicy="strict-origin-when-cross-origin" src="https://panoviewer.toolforge.org/#%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3%2C_%D0%A1%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D1%81%D1%84%D0%B5%D1%80%D0%BE%D0%BF%D0%B0%D0%BD%D0%BE%D1%80%D0%B0%D0%BC%D0%B0.jpg"></iframe></div>
+<p class="note">Фото: Nikolai Bulykin, Wikimedia Commons, CC BY-SA 4.0. <a href="https://commons.wikimedia.org/wiki/File:%D0%A1%D0%B0%D0%BD%D0%BA%D1%82-%D0%9F%D0%B5%D1%82%D0%B5%D1%80%D0%B1%D1%83%D1%80%D0%B3,_%D0%A1%D0%B5%D0%BD%D0%BD%D0%B0%D1%8F_%D0%BF%D0%BB%D0%BE%D1%89%D0%B0%D0%B4%D1%8C_%D1%81%D1%84%D0%B5%D1%80%D0%BE%D0%BF%D0%B0%D0%BD%D0%BE%D1%80%D0%B0%D0%BC%D0%B0.jpg" target="_blank" rel="noopener noreferrer">Источник и лицензия ↗</a>. Если внешний просмотрщик не загружается в текущей сети, открой источник отдельно.</p>
+</section>
+
 <section class="kc-pano-resources" aria-labelledby="kc-pano-resources-title">
 <h2 id="kc-pano-resources-title">Справочники и главные внешние ресурсы</h2>
 <p class="lead">Два языковых раздела Википедии для справочной информации и три внешних ресурса для знакомства с Петербургом: музейная 3D-панорама и две городские карты.</p>
@@ -52,7 +59,10 @@ description: Подключённые внешние панорамы и вир�
  <article class="item"><h3>Спас на Крови и другие объекты</h3><p>Виртуальные экскурсии 360° по храму Спаса на Крови, театрам и другим культурным площадкам Петербурга.</p><a href="https://vk.com/spb360tours" target="_blank" rel="noopener noreferrer">Открыть проект SPB 360 ↗</a></article>
  <article class="item"><h3>Петербург в 360°</h3><p>Каталог сферических панорам города: площади, набережные, храмы, музеи и мосты.</p><a href="https://truevirtualtours.com/ru/panoramas/list?sort=date&tagged=sankt-peterburg" target="_blank" rel="noopener noreferrer">Открыть каталог панорам ↗</a></article>
  <article class="item"><h3>Россия 360°</h3><p>Подборка панорам музеев, достопримечательностей, набережных и парков Петербурга.</p><a href="https://russia360.travel/things-to-do/spb/" target="_blank" rel="noopener noreferrer">Открыть панорамы Петербурга ↗</a></article>
- <article class="item"><h3>Государственный Русский музей</h3><p>Виртуальные туры по залам Русского музея.</p><a href="https://rusmuseumvrm.ru/online_resources/virtual_tours/index.php" target="_blank" rel="noopener noreferrer">Официальные виртуальные туры ↗</a></article>
+ <article class="item"><h3>Государственный Русский музей</h3><p>Виртуальные туры по залам Русского музея.</p><a href="https://virtual.rusmuseumvrm.ru/?lang=ru" target="_blank" rel="noopener noreferrer">Официальные виртуальные туры ↗</a></article>
+ <article class="item"><h3>Кунсткамера · официальный 3D-тур</h3><p>Цифровая экскурсия по залам музея с аудиоисториями о коллекциях.</p><a href="https://digital.kunstkamera.ru/" target="_blank" rel="noopener noreferrer">Открыть 3D-тур ↗</a></article>
+ <article class="item"><h3>Петергоф · мультимедийные проекты</h3><p>Панорамные виды, дворцы и парки музея-заповедника.</p><a href="https://en.peterhofmuseum.ru/multimedia/projects" target="_blank" rel="noopener noreferrer">Открыть проекты ↗</a></article>
+
 </div>
 
 <h2>Десять точек KOMAROVA_CORE</h2>
