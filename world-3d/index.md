@@ -135,7 +135,11 @@ try {
  }
  apiConnected=true;
 }catch(error){console.warn("KOMAROVA_CORE world-3d API unavailable; using local fallback catalog:",error);}
-let THREE,renderer,scene,camera,city,markers=[],pickTargets=[],selected=0,rot=-.32,autoRotate=true,drag=false,pointerMoved=false,lastX=0,lastY=0,zoom=1,quality=1,raycaster,pointer;
+const reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const saveData=Boolean(navigator.connection&&navigator.connection.saveData);
+const memory=navigator.deviceMemory||4,cores=navigator.hardwareConcurrency||4;
+const lowPower=saveData||memory<=2||cores<=4||Math.min(innerWidth,innerHeight)<430;
+let THREE,renderer,scene,camera,city,markers=[],pickTargets=[],selected=0,rot=-.32,autoRotate=!reduceMotion&&!lowPower,drag=false,pointerMoved=false,lastX=0,lastY=0,zoom=1,quality=lowPower?2:1,raycaster,pointer,rafId=0,frameAverage=16,frameSamples=0;
 const setStatus=t=>status.textContent=t;
 function material(color,extra={}){return new THREE.MeshLambertMaterial({color,...extra})}
 function box(parent,x,y,z,w,h,d,m){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),m);o.position.set(x,y,z);parent.add(o);return o}
@@ -232,18 +236,18 @@ let target=null;
 document.querySelectorAll('[data-place]').forEach(b=>b.addEventListener('click',()=>selectPlace(Number(b.dataset.place))));
 document.getElementById('spb-home').addEventListener('click',()=>{zoom=1;target.set(0,0,0);camera.position.set(20,22,27);camera.lookAt(0,0,0)});
 document.getElementById('spb-rotate').addEventListener('click',e=>{autoRotate=!autoRotate;e.currentTarget.textContent=autoRotate?'Вращение: вкл.':'Вращение: выкл.';e.currentTarget.setAttribute('aria-pressed',String(autoRotate))});
-document.getElementById('spb-quality').addEventListener('click',e=>{quality=(quality+1)%3;e.currentTarget.textContent=['Графика: высокая','Графика: сбалансированная','Графика: совместимость'][quality];if(renderer){renderer.setPixelRatio([1,.7,.5][quality]);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}});
+document.getElementById('spb-quality').addEventListener('click',e=>{quality=(quality+1)%3;e.currentTarget.textContent=['Графика: высокая','Графика: сбалансированная','Графика: совместимость'][quality];if(renderer){renderer.setPixelRatio([Math.min(devicePixelRatio||1,1.25),Math.min(devicePixelRatio||1,.75),Math.min(devicePixelRatio||1,.5)][quality]);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false)}});
 try{
  if(!window.WebGLRenderingContext)throw new Error('WebGL unavailable');
  THREE=await import('https://cdn.jsdelivr.net/npm/three@0.124.0/build/three.module.js');
  goldMat=material(0xc8a45c);
  renderer=new THREE.WebGLRenderer({canvas,antialias:false,powerPreference:'low-power',precision:'mediump'});
- renderer.setPixelRatio(.7);renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,lowPower?.55:1));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
  scene=new THREE.Scene();scene.background=new THREE.Color(0xa9c5d0);scene.fog=new THREE.Fog(0xa9c5d0,38,85);
  camera=new THREE.PerspectiveCamera(42,canvas.clientWidth/canvas.clientHeight,.1,130);camera.position.set(20,22,27);camera.lookAt(0,0,0);target=new THREE.Vector3(0,0,0);raycaster=new THREE.Raycaster();pointer=new THREE.Vector2();
  scene.add(new THREE.HemisphereLight(0xf4f5e8,0x59616a,1.65));const sun=new THREE.DirectionalLight(0xffedcf,1.2);sun.position.set(-15,28,12);scene.add(sun);
  makeCity();
- let last=0;function frame(t){requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(autoRotate&&!drag)city.rotation.y+=dt*.035;city.rotation.y+=(rot-city.rotation.y)*.035;for(let i=0;i<markers.length;i++){if(markers[i])markers[i].halo.material.color.setHex(i===selected?0xffd36d:0x8e9b91);if(markers[i])markers[i].halo.scale.setScalar(i===selected?1.22:0.72)}const desired=new THREE.Vector3(target.x+20*zoom,22*zoom,target.z+27*zoom);camera.position.lerp(desired,.035);camera.lookAt(target);renderer.render(scene,camera)}requestAnimationFrame(frame);
+ let last=0,lastRender=0;function frame(t){if(document.hidden)return;rafId=requestAnimationFrame(frame);const dt=Math.min(.05,(t-last)/1000||0);last=t;if(t-lastRender< (lowPower?40:24))return;lastRender=t;if(frameSamples>8&&frameAverage>32&&quality<2){quality=2;renderer.setPixelRatio(Math.min(devicePixelRatio||1,.5));renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);setStatus('Автоэкономия · снижена нагрузка на устройство');}frameAverage=frameAverage*.92+dt*1000*.08;frameSamples++;if(autoRotate&&!drag)city.rotation.y+=dt*.035;city.rotation.y+=(rot-city.rotation.y)*.035;for(let i=0;i<markers.length;i++){if(markers[i])markers[i].halo.material.color.setHex(i===selected?0xffd36d:0x8e9b91);if(markers[i])markers[i].halo.scale.setScalar(i===selected?1.22:0.72)}const desired=new THREE.Vector3(target.x+20*zoom,22*zoom,target.z+27*zoom);camera.position.lerp(desired,.035);camera.lookAt(target);renderer.render(scene,camera)}rafId=requestAnimationFrame(frame);document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(rafId);}else if(!rafId){last=0;rafId=requestAnimationFrame(frame);}});
  const resize=()=>{const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)};window.addEventListener('resize',resize,{passive:true});
  canvas.addEventListener('pointerdown',e=>{drag=true;pointerMoved=false;lastX=e.clientX;lastY=e.clientY;canvas.setPointerCapture(e.pointerId)});
  canvas.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-lastX,dy=e.clientY-lastY;if(Math.abs(dx)+Math.abs(dy)>4)pointerMoved=true;rot+=dx*.006;target.z+=dy*.025;lastX=e.clientX;lastY=e.clientY});
