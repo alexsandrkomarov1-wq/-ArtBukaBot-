@@ -11,6 +11,7 @@ NAV = (ROOT / "assets/js/ai-world-navigation.js").read_text(encoding="utf-8")
 
 required_portals = {
     "/world-3d/": "Санкт-Петербург · 3D",
+    "/observatory/": "Космическая обсерватория",
     "/media/": "Медиатека",
     "/family-board/": "Карта",
     "/events/": "События",
@@ -24,7 +25,7 @@ for route, label in required_portals.items():
 
 required_pages = [
     "generations.md", "events.md", "family-board.md",
-    "media.md", "account.md", "status.md", "world-3d/index.md",
+    "media.md", "account.md", "status.md", "world-3d/index.md", "observatory.md",
 ]
 for page in required_pages:
     assert (ROOT / page).is_file(), f"Missing project page: {page}"
@@ -36,6 +37,8 @@ assert "data-capital-prev" in HOME
 assert "data-capital-auto" in HOME
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert 'id="spb-map"' in WORLD and 'id="spb-view-panorama"' in WORLD
+OBSERVATORY = (ROOT / "observatory.md").read_text(encoding="utf-8")
+assert "kc-observatory-canvas" in OBSERVATORY and "data-observe-mode" in OBSERVATORY
 assert 'data-guide-toggle' in LAYOUT and 'data-guide-panel' in LAYOUT
 assert "data-world-open-guide" in NAV
 assert "TorusGeometry(0.48" in SCENE and "portalTargets" in SCENE
