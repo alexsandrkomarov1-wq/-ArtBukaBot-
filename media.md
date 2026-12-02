@@ -11,16 +11,7 @@ description: Закрытый семейный архив фотографий, 
   <div class="pwa-install-actions" aria-label="Установка KOMAROVA_CORE MEDIA">
     <button type="button" class="pwa-install-button" data-pwa-install>Установить KOMAROVA_CORE MEDIA</button>
     <p class="pwa-install-status" data-pwa-status role="status" aria-live="polite">Проверяем возможность установки в этом браузере…</p>
-    <div class="pwa-install-help" data-pwa-help hidden>
-      <strong>Установка на Android (Samsung)</strong>
-      <ol>
-        <li>Открой эту страницу именно в Chrome, не во встроенном окне мессенджера.</li>
-        <li>Нажми меню Chrome ⋮ в правом верхнем углу.</li>
-        <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
-        <li>Подтверди добавление. Значок CORE MEDIA появится среди приложений или на главном экране.</li>
-      </ol>
-      <p>Если такого пункта нет, обнови страницу и проверь, что адрес начинается с HTTPS. Это веб-приложение PWA, не APK.</p>
-    </div>
+
   </div>
   <nav class="media-entry-actions" aria-label="Навигация по архиву">
     <a class="media-button" href="#local-media-workspace">Загрузить материалы</a>
@@ -196,10 +187,27 @@ description: Закрытый семейный архив фотографий, 
     <p class="tour-audio-status" data-tour-audio-status role="status" aria-live="polite">Плеер готов. Воспроизведение запускается вручную.</p>
   </div>
   <p class="tour-audio-privacy">Конфиденциальность: плеер не запрашивает геолокацию, не отслеживает движение и не отправляет личные архивы сторонним сервисам. Список воспроизведения хранится только в памяти текущей страницы и очищается при её закрытии. Ссылки на каталоги открываются на сайтах их владельцев.</p>
-  <p class="tour-audio-privacy"><strong>Ограничение интеграции:</strong> обычную страницу экскурсии нельзя автоматически превратить в аудиопоток. Встроенный плеер принимает только прямые ссылки на аудиофайлы. Если сервис защищает контент или требует своё приложение, экскурсия откроется на сайте/в приложении провайдера. Автоматическое продолжение экскурсии по местоположению и загрузка маршрута для прогулки без интернета пока недоступны.</p>
+
 </section>
 
-<section id="media-platform-status" class="media-platform-status" aria-labelledby="media-platform-status-title">
+
+
+
+<details class="media-technical-details">
+  <summary>Технические детали и установка</summary>
+  <div class="media-technical-content">
+    <section class="media-install-details" aria-label="Установка приложения">
+      <h2>Установка на Android (Samsung)</h2>
+      <ol>
+        <li>Открой эту страницу именно в Chrome, не во встроенном окне мессенджера.</li>
+        <li>Нажми меню Chrome ⋮ в правом верхнем углу.</li>
+        <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
+        <li>Подтверди добавление. Значок CORE MEDIA появится среди приложений или на главном экране.</li>
+      </ol>
+      <p>Если такого пункта нет, обнови страницу и проверь, что адрес начинается с HTTPS. Это веб-приложение PWA, не APK.</p>
+    </section>
+      <p class="tour-audio-privacy"><strong>Ограничение интеграции:</strong> обычную страницу экскурсии нельзя автоматически превратить в аудиопоток. Встроенный плеер принимает только прямые ссылки на аудиофайлы. Если сервис защищает контент или требует своё приложение, экскурсия откроется на сайте/в приложении провайдера. Автоматическое продолжение экскурсии по местоположению и загрузка маршрута для прогулки без интернета пока недоступны.</p>
+    <section id="media-platform-status" class="media-platform-status" aria-labelledby="media-platform-status-title">
   <p class="eyebrow">ВОЗМОЖНОСТИ ПРИЛОЖЕНИЯ</p>
   <h2 id="media-platform-status-title">Состояние платформы</h2>
   <div class="media-platform-status-grid">
@@ -215,8 +223,7 @@ description: Закрытый семейный архив фотографий, 
   </div>
   <p class="media-platform-status-note">Статусы показывают фактическую готовность модулей. Неподключённые возможности не маскируются кнопками, которые ничего не делают.</p>
 </section>
-
-<section class="media-limitations">
+    <section class="media-limitations">
   <h2>Правила хранения и защиты</h2>
   <ul>
     <li>Google Диск выбран как семейное облако. Прямая загрузка с сайта пока не включена, поэтому файлы не перемещаются и не перезаписываются.</li>
@@ -229,6 +236,8 @@ description: Закрытый семейный архив фотографий, 
     <li>Платные ресурсы и внешние сервисы не активируются автоматически.</li>
   </ul>
 </section>
+  </div>
+</details>
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-playback-speed-1" defer></script>
