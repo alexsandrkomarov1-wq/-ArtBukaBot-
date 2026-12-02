@@ -452,3 +452,43 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
   body:has(.ira-home)>.site-footer,
   body:has(.ira-home) .kc-menu-drawer{transition:none!important}
 }
+
+
+/* Two original Ira artworks: daytime Florence and Florence at sunset. */
+.ira-home-wash{
+  overflow:hidden;
+  background:none!important;
+  filter:none!important;
+}
+.ira-home-wash::before,
+.ira-home-wash::after{
+  content:"";
+  position:absolute;
+  inset:-18px;
+  z-index:0;
+  pointer-events:none;
+  background-image:
+    linear-gradient(180deg,rgba(247,244,252,.72),rgba(242,237,250,.82) 52%,rgba(238,231,248,.88)),
+    var(--ira-artwork-day,linear-gradient(135deg,#e8dff0,#f6eff7));
+  background-size:cover;
+  background-position:center;
+  background-repeat:no-repeat;
+  filter:blur(9px) saturate(1.04);
+  transform:scale(1.04);
+}
+.ira-home-wash::before{animation:ira-artwork-cycle 56s ease-in-out infinite}
+.ira-home-wash::after{
+  background-image:
+    linear-gradient(180deg,rgba(247,244,252,.72),rgba(242,237,250,.82) 52%,rgba(238,231,248,.88)),
+    var(--ira-artwork-sunset,linear-gradient(135deg,#e8dff0,#f6eff7));
+  animation:ira-artwork-cycle 56s ease-in-out -28s infinite;
+}
+@keyframes ira-artwork-cycle{
+  0%,42%{opacity:1}
+  50%,92%{opacity:0}
+  100%{opacity:1}
+}
+@media(prefers-reduced-motion:reduce){
+  .ira-home-wash::before{animation:none;opacity:1}
+  .ira-home-wash::after{animation:none;opacity:0}
+}
