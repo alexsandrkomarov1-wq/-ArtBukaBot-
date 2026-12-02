@@ -1,0 +1,20 @@
+/* Birthday finish: clear glass, flower guide and watercolor photo slots. */
+.kc-robo-panel,.kc-robo-panel[role="dialog"]{color:#261f33!important;background:#fbf9fe!important;background-image:linear-gradient(145deg,#fffaff,#f7f2fc)!important;border:1px solid rgba(111,88,139,.38)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+.kc-robo-panel :is(*,*::before,*::after){color:#261f33!important;text-shadow:none!important}
+.kc-robo-panel :is(button,[role="tab"],a){background:#f1ebf8!important;color:#261f33!important;border-color:rgba(111,88,139,.34)!important}
+.kc-robo-panel :is(button[aria-selected="true"],button[aria-pressed="true"],[role="tab"][aria-selected="true"],.is-active){background:#dfd1ef!important;color:#261f33!important}
+.kc-robo-panel :is(input,textarea){background:#fff!important;color:#261f33!important;border-color:rgba(111,88,139,.4)!important}
+.kc-robo-panel :is(input,textarea)::placeholder{color:#756b80!important;opacity:1!important}
+.ira-photo-frame:has(img[hidden]):has(video[hidden]){position:relative;isolation:isolate;overflow:hidden;background:radial-gradient(ellipse at 18% 18%,rgba(255,255,255,.9),transparent 34%),radial-gradient(ellipse at 82% 76%,rgba(211,195,229,.55),transparent 44%),linear-gradient(145deg,#f7f0f8,#e8e0ef 48%,#f9f3f6)!important}
+.ira-photo-frame:has(img[hidden]):has(video[hidden])::before{content:"";position:absolute;inset:10% 12%;z-index:0;pointer-events:none;border:1px solid rgba(153,126,174,.30);border-radius:48% 48% 12px 12px/34% 34% 12px 12px;background:radial-gradient(circle at 22% 22%,rgba(255,255,255,.95) 0 3px,transparent 4px),radial-gradient(circle at 28% 18%,rgba(255,255,255,.85) 0 4px,transparent 5px),radial-gradient(circle at 72% 26%,rgba(255,255,255,.8) 0 3px,transparent 4px),linear-gradient(90deg,transparent 47%,rgba(157,131,178,.18) 48% 49%,transparent 50%),linear-gradient(180deg,transparent 58%,rgba(157,131,178,.13) 59%,transparent 61%);box-shadow:inset 0 0 0 7px rgba(255,255,255,.20)}
+.ira-photo-frame:has(img:not([hidden]))::before,.ira-photo-frame:has(video:not([hidden]))::before{display:none}
+.ira-photo-frame:has(img[hidden]):has(video[hidden]) .ira-photo-prompt{color:#645371!important;font-weight:650;text-shadow:0 1px 8px #fff}
+.ira-photo-frame:has(img[hidden]):has(video[hidden]) .ira-photo-plus{color:#8066a0!important}
+body:has(.media-heading) :is(.media-heading,.media-workspace,.media-local-vault,.cloud-archive,.tour-audio-hub,.media-overview-grid>a){background:rgba(252,250,255,.85)!important;-webkit-backdrop-filter:blur(14px) saturate(1.04)!important;backdrop-filter:blur(14px) saturate(1.04)!important}
+body:has(.media-heading) .media-viewer,body:has(.media-heading) .media-stage :is(img,video){backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body:has(.year-archive-intro){background:radial-gradient(ellipse at 12% 14%,rgba(241,220,236,.66),transparent 34rem),radial-gradient(ellipse at 88% 76%,rgba(211,202,232,.54),transparent 38rem),linear-gradient(145deg,#f4eff8,#fbf7fb 52%,#eeeaf5)!important}
+body:has(.year-archive-intro) :is(.year-archive-intro,.year-archive-rules article,.cloud-archive){border:1px solid rgba(157,128,178,.25)!important;border-radius:24px!important;background:rgba(252,250,255,.85)!important;color:#51445f!important;box-shadow:0 16px 40px rgba(86,67,105,.10)!important;-webkit-backdrop-filter:blur(14px) saturate(1.04)!important;backdrop-filter:blur(14px) saturate(1.04)!important}
+body:has(.year-archive-intro) .year-archive-intro{overflow:hidden}
+body:has(.year-archive-intro) :is(h1,h2,h3,strong){color:#39284f!important}
+body:has(.year-archive-intro) :is(p,li){color:#62566e!important}
+body:has(.year-archive-intro) .year-archive-open{display:inline-flex;align-items:center;gap:10px;padding:12px 20px;border-radius:999px;background:#8066a0;color:#fff!important;text-decoration:none;font-weight:700}
