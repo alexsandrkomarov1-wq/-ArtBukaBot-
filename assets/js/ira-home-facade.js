@@ -5,7 +5,8 @@
   const DB_NAME="komarova-core-home-photos";
   const DB_VERSION=1;
   const STORE="hero-frames";
-  const FALLBACKS=[1,2,3,4].map(n=>"/assets/hero/photo"+n+".jpg");
+  const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,"");
+  const FALLBACKS=[1,2,3,4].map(n=>base+"/assets/hero/photo"+n+".jpg");
   const status=root.querySelector("[data-ira-photo-status]");
   const modal=root.querySelector("[data-ira-world-modal]");
   const motionQuery=window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -108,6 +109,7 @@
     }catch(_error){/* Отсутствующий резервный кадр не мешает работе страницы. */}
   };
   const restorePhotos=async()=>{
+    try{if(navigator.storage&&navigator.storage.persist)await navigator.storage.persist();}catch(_error){}
     for(let slot=1;slot<=4;slot++){
       try{
         const saved=await getPhoto(slot);
