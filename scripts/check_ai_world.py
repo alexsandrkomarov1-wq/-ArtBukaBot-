@@ -8,6 +8,7 @@ WORLD = (ROOT / "world-3d/index.md").read_text(encoding="utf-8")
 LAYOUT = (ROOT / "_layouts/default.html").read_text(encoding="utf-8")
 SCENE = (ROOT / "assets/js/site-3d.js").read_text(encoding="utf-8")
 NAV = (ROOT / "assets/js/ai-world-navigation.js").read_text(encoding="utf-8")
+ARCHITECTURE = (ROOT / "docs/CORE-RESILIENCE-RULES.md").read_text(encoding="utf-8")
 
 required_portals = {
     "/world-3d/": "Санкт-Петербург · 3D",
@@ -47,4 +48,13 @@ assert "WebGLRenderer" in SCENE
 assert "3D-графика недоступна" in SCENE
 assert "/ai-media-lab/" not in HOME and "/world-3d/" in HOME
 
-print(f"Landing and 3D world contract passed: {len(required_portals)} landing portals and {len(required_pages)} dedicated pages.")
+
+assert "## 15. Независимые блоки и изоляция отказов" in ARCHITECTURE
+assert "## 16. Поэтапная сборка и ввод блоков в эксплуатацию" in ARCHITECTURE
+assert "## 17. Управление недоступными IP, сетями и внешними сервисами" in ARCHITECTURE
+assert "## 18. Матрица состояния и независимости" in ARCHITECTURE
+assert "## 19. Критерий готовности всей системы" in ARCHITECTURE
+assert "circuit breaker" in ARCHITECTURE
+assert "Изолирован" in ARCHITECTURE
+
+print(f"Landing, 3D world and resilient architecture contract passed: {len(required_portals)} landing portals and {len(required_pages)} dedicated pages.")
