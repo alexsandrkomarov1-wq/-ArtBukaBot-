@@ -19,9 +19,9 @@ description: Личное пространство Иры для путешес�
     <div class="server-control-home-copy">
       <p class="server-control-kicker">УПРАВЛЕНИЕ В РУКАХ ВЛАДЕЛЬЦА</p>
       <h2 id="server-control-home-title">Сервер KOMAROVA_CORE</h2>
-      <p>Работает постоянно. Не засыпает по таймеру. Включается и выключается только по вашей команде.</p>
+      <p>Лёгкий клиент подключается к разрешённым городским и региональным серверам. Вы выбираете узел и управляете подключением.</p>
     </div>
-    <a class="server-control-home-link" href="{{ '/server-control/' | relative_url }}">Найти сервер и открыть управление <span aria-hidden="true">→</span></a>
+    <a class="server-control-home-link" href="{{ '/server-control/' | relative_url }}">Найти доступные серверы <span aria-hidden="true">→</span></a>
   </section>
 
   <nav class="ira-desktop-tools" aria-label="Быстрые действия">
