@@ -4,7 +4,7 @@ title: Мой мир · Ира Комарова
 description: Личное пространство Иры — города, архитектура, книги, музыка, прогулки и близкие.
 ---
 <section class="ira-home" aria-labelledby="ira-home-title">
-  <div class="ira-home-wash" data-ira-artwork="{{ '/assets/hero/ira-artwork.jpg' | relative_url }}" aria-hidden="true"></div>
+  <div class="ira-home-wash" data-ira-artwork="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" data-ira-artwork-evening="{{ '/assets/hero/ira-florence-sunset.webp' | relative_url }}" aria-hidden="true"></div>
   <div class="ira-home-layout">
     <div class="ira-home-message">
       <p class="ira-kicker">ОТ ПАПЫ · 3 ДЕКАБРЯ 2026</p>
