@@ -24,23 +24,5 @@ description: Пешеходная экскурсия по центру Санк�
   <section class="walk-panel walk-player"><h2 data-walk-title>Дворцовая площадь</h2><p data-walk-narration>Парадный центр Петербурга. Александровская колонна и фасад Зимнего дворца задают масштаб имперского города.</p><div class="walk-actions"><button class="walk-action" type="button" data-walk-play>▶ Озвучить остановку</button><button class="walk-action secondary" type="button" data-walk-pause>Пауза</button><button class="walk-action secondary" type="button" data-walk-stop>Остановить</button><a class="walk-action secondary" data-walk-map-link href="https://www.openstreetmap.org/?mlat=59.9398&amp;mlon=30.3146#map=17/59.9398/30.3146" target="_blank" rel="noopener noreferrer">Показать точку на карте ↗</a></div><p class="walk-status" data-walk-status role="status">Голос использует системную озвучку устройства. Для маршрута открой навигацию и разреши геолокацию только если она нужна.</p></section>
   <p class="walk-warning">Маршрут ознакомительный. Фактическая проходимость, перекрытия, погода и режим работы объектов могут меняться. Навигация открывается в OpenStreetMap; постоянное отслеживание местоположения не включается.</p>
 </section>
-<script>
-(() => {
- const root=document.querySelector("[data-walk]");if(!root)return;
- const stops=[
-  {title:"Дворцовая площадь",text:"Парадный центр Петербурга. Александровская колонна была установлена в честь победы России в войне 1812 года. Перед нами фасад Зимнего дворца, который сегодня входит в комплекс Государственного Эрмитажа.",lat:59.9398,lon:30.3146},
-  {title:"Государственный Эрмитаж",text:"Эрмитаж занимает несколько исторических зданий у Невы. Его коллекции охватывают тысячелетия искусства и истории. Даже если сегодня мы гуляем только снаружи, официальный виртуальный тур позволяет пройти по залам и рассмотреть экспозиции.",lat:59.9400,lon:30.3133},
-  {title:"Адмиралтейство",text:"Адмиралтейство начиналось как верфь, связанная с созданием российского флота. Золотой кораблик на шпиле стал одним из самых узнаваемых символов города.",lat:59.9375,lon:30.3086},
-  {title:"Исаакиевский собор",text:"Исаакиевский собор строился несколько десятилетий и стал одним из крупнейших купольных сооружений Европы. Его колоннада открывает широкие виды на исторический центр.",lat:59.9340,lon:30.3060},
-  {title:"Казанский собор",text:"Казанский собор обращён колоннадой к Невскому проспекту. Архитектура здания напоминает римские базилики, а его история тесно связана с духовной и общественной жизнью Петербурга.",lat:59.9343,lon:30.3247},
-  {title:"Спас на Крови",text:"Храм Воскресения Христова, известный как Спас на Крови, построен на месте трагического события 1881 года. Его мозаики покрывают огромную часть интерьера и делают храм особенным памятником русского искусства.",lat:59.9400,lon:30.3286}
- ];
- let selected=0;
- const title=root.querySelector("[data-walk-title]"),text=root.querySelector("[data-walk-narration]"),status=root.querySelector("[data-walk-status]"),mapLink=root.querySelector("[data-walk-map-link]");
- function select(i){selected=i;const s=stops[i];title.textContent=s.title;text.textContent=s.text;mapLink.href="https://www.openstreetmap.org/?mlat="+s.lat+"&mlon="+s.lon+"#map=17/"+s.lat+"/"+s.lon;root.querySelectorAll("[data-walk-stop]").forEach((el,n)=>el.setAttribute("aria-current",String(n===i)));status.textContent="Остановка "+(i+1)+" из "+stops.length+" · "+s.title;}
- root.querySelectorAll("[data-walk-select]").forEach(b=>b.addEventListener("click",()=>select(Number(b.dataset.walkSelect))));
- root.querySelector("[data-walk-play]").addEventListener("click",()=>{if(!("speechSynthesis" in window)){status.textContent="Системная озвучка недоступна. Прочитай текст остановки на экране.";return;}speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(stops[selected].title+". "+stops[selected].text);u.lang="ru-RU";u.onstart=()=>status.textContent="Идёт экскурсионный рассказ…";u.onend=()=>status.textContent="Рассказ завершён.";u.onerror=()=>status.textContent="Озвучка недоступна в этом браузере.";speechSynthesis.speak(u);});
- root.querySelector("[data-walk-pause]").addEventListener("click",()=>{if("speechSynthesis" in window&&speechSynthesis.speaking){speechSynthesis.pause();status.textContent="Рассказ на паузе.";}});root.querySelector("[data-walk-stop]").addEventListener("click",()=>{if("speechSynthesis" in window)speechSynthesis.cancel();status.textContent="Рассказ остановлен.";});
- select(0);
-})();
-</script>
+<script src="{{ '/assets/js/walking-guide.js' | relative_url }}?v=20261202-walk-1" defer></script>
+
