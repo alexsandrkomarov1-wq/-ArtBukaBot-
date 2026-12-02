@@ -11,7 +11,6 @@ def main() -> int:
 
     layout = (source / "_layouts/default.html").read_text(encoding="utf-8")
     home = (source / "index.md").read_text(encoding="utf-8")
-    assistant = (source / "assets/js/roaming-assistant.js").read_text(encoding="utf-8")
     autonomous = (source / "assets/js/komarova-core-autonomous.js").read_text(encoding="utf-8")
     backdrop = (source / "assets/js/kc-architecture-backdrop.js").read_text(encoding="utf-8")
     atelier = source / "artbuk/index.md"
@@ -26,8 +25,8 @@ def main() -> int:
         errors.append("the /artbuk/ workshop page or its permalink is missing")
     if "href=\"{{ '/artbuk/' | relative_url }}\"" not in home:
         errors.append("the homepage world directory is missing the Atelier link")
-    if 'atelier: base + "/artbuk/"' not in assistant or "Мастерская АртБука" not in layout:
-        errors.append("the common navigation or flower assistant does not expose the Atelier")
+    if "data-kc-admin" not in layout or "Для администратора" not in layout:
+        errors.append("the administrator-only entry point is missing from the shared layout")
     for token in ("data-kc-artwork-upload", "kc.userArtwork.v1", "createImageBitmap", "/world-3d/"):
         if token not in autonomous:
             errors.append(f"autonomous artwork module is missing required behavior: {token}")
@@ -41,7 +40,7 @@ def main() -> int:
         for error in errors:
             print(f" - {error}")
         return 1
-    print("Atelier/autonomous contract passed: shared script, user artwork, assistant route and /artbuk/ page.")
+    print("Atelier/autonomous contract passed: shared script, user artwork, administrator drawer and /artbuk/ page.")
     return 0
 
 
