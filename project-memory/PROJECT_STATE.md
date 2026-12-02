@@ -114,3 +114,15 @@
 - GitHub Pages deployment workflow: success, run `46823770265`.
 - Публичный адрес: `https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/`. Новые разделы: `/travel/`, `/observatory/`, `/world-3d/`.
 - Ограничение проверки: GitHub Pages web fetch из инструмента просмотра недоступен; CI подтверждает публикацию, но не заменяет ручное открытие сайта в Chrome/Safari. Тест на реальных Samsung/iPhone ещё не выполнен.
+
+
+## 2026-12-02 — решение о бесплатной serverless-связке
+
+- Владелец выбрал: GitHub Pages для интерфейса; Cloudflare Worker Free как stateless-посредник; внешний Gemini API для ИИ; Google Drive для семейных файлов.
+- VPS, Render service, локальная нейросеть и постоянно работающий сервер для первого этапа не требуются. Не создавать платные ресурсы и не включать биллинг.
+- Добавлены исходники Worker: `cloudflare/worker/src/index.js`, `wrangler.toml`, README и deployment workflow. Маршруты: health, текстовый Gemini, список файлов Drive, создание папок и загрузка до 10 MiB.
+- Защита: точный CORS origin, Google ID-token проверка и allowlist email, API key только в Cloudflare Worker Secrets; Drive access token проверяется на соответствие тому же Google аккаунту.
+- Worker stateless: не хранит семейные файлы и refresh tokens. Drive scope — `drive.file`; удаление и перезапись файлов не реализованы. Загрузка крупных видео требует отдельного resumable upload.
+- Статус: исходник добавлен в GitHub, но Cloudflare Worker не развёрнут. Нет Cloudflare account secrets, Google OAuth Client ID, разрешённого списка семейных email и Gemini API key. Интерфейс сайта ещё не подключён к Worker.
+- Не отправлять личные семейные материалы в бесплатный Gemini: бесплатный тариф может использовать предоставленный контент для улучшения продуктов Google.
+- Документ: `docs/serverless-bridge-architecture.md`.
