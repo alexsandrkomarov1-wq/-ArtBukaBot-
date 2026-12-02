@@ -327,3 +327,15 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
   body:has(.ira-home) .kc-menu-drawer { visibility:hidden; opacity:0; }
   body:has(.ira-home) .kc-menu-drawer.is-open { visibility:visible; opacity:1; }
 }
+
+@media (min-width: 901px) and (max-width: 1240px) {
+  body.kc-menu-push:has(.ira-home) .ira-home-layout {
+    grid-template-columns: minmax(0,1fr);
+    gap: 18px;
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-message { max-width: none; }
+  body.kc-menu-push:has(.ira-home) .ira-home-photos {
+    width: min(100%, 760px);
+    margin-inline: auto;
+  }
+}
