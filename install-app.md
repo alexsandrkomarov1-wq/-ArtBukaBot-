@@ -2,7 +2,7 @@
 layout: default
 title: Установить приложение Ира Комарова
 permalink: /install/
-description: Установка семейного приложения Ира Комарова на iPhone, Android, Windows и Linux.
+description: Установка семейного приложения Ира Комарова на iPhone, Android и Windows.
 lang: ru
 ---
 <section class="pwa-install-page">
@@ -14,8 +14,6 @@ lang: ru
   <p>Отдельный APK собирается автоматически в GitHub Actions. Откройте сборку <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/workflows/platform-installers.yml">Platform installers</a>, выберите последнюю успешную сборку и скачайте артефакт <strong>Android-APK</strong> или общий ZIP. Распакуйте ZIP и установите APK. Это debug-сборка для проверки; перед постоянным распространением нужна защищённая release-подпись.</p>
   <h2>Windows · установщик</h2>
   <p>В общем ZIP находится установщик .exe. Запустите его и следуйте подсказкам.</p>
-  <h2>Linux · AppImage / deb</h2>
-  <p>В общем ZIP находятся AppImage и deb. Для AppImage разрешите запуск файла как программы. Пакет deb устанавливается средствами вашего дистрибутива.</p>
   <h2>iPhone · добавить на экран Домой</h2>
   <ol>
     <li>Откройте сайт в Safari на iPhone.</li>
@@ -24,6 +22,6 @@ lang: ru
   </ol>
   <p>Нативный iOS IPA пока не собирается: для него необходимы macOS/Xcode и подпись Apple. PWA устанавливается без App Store.</p>
   <h2>Общий ZIP</h2>
-  <p>После успешного завершения всех трёх сборок откройте <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/workflows/platform-installers.yml">последний запуск Platform installers</a> и скачайте <strong>KOMAROVA_CORE-All-Platform-Installers-ZIP</strong>.</p>
+  <p>После успешного завершения обеих сборок откройте <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/workflows/platform-installers.yml">последний запуск Platform installers</a> и скачайте <strong>KOMAROVA_CORE-All-Platform-Installers-ZIP</strong>.</p>
   <p><a href="{{ '/' | relative_url }}">← Вернуться на главную</a></p>
 </section>
