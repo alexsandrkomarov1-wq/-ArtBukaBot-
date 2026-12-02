@@ -125,3 +125,66 @@ def test_cloudflare_r2_requires_auto_region(tmp_path, monkeypatch):
     import pytest
     with pytest.raises(RuntimeError, match="CORE_S3_REGION=auto"):
         PrivateMediaStorage(tmp_path / "private")
+
+
+def test_verified_upload_reads_back_and_checks_size_and_sha256(tmp_path, monkeypatch):
+    import hashlib
+
+    monkeypatch.setenv("CORE_STORAGE_BACKEND", "local-private")
+    storage = PrivateMediaStorage(tmp_path / "private")
+    source = tmp_path / "source.jpg"
+    payload = b"\xff\xd8\xfffamily-photo"
+    source.write_bytes(payload)
+
+    storage.put_file_verified(
+        "quarantine/ab/photo", source, "image/jpeg",
+        expected_sha256=hashlib.sha256(payload).hexdigest(),
+        expected_size=len(payload),
+    )
+
+    chunks, size, content_type = storage.open_stream("quarantine/ab/photo")
+    assert b"".join(chunks) == payload
+    assert size == len(payload)
+    assert content_type is None
+
+
+def test_verified_upload_removes_object_when_readback_hash_is_wrong(tmp_path, monkeypatch):
+    import hashlib
+    import pytest
+
+    monkeypatch.setenv("CORE_STORAGE_BACKEND", "local-private")
+    storage = PrivateMediaStorage(tmp_path / "private")
+    source = tmp_path / "source.jpg"
+    payload = b"\xff\xd8\xfffamily-photo"
+    source.write_bytes(payload)
+
+    with pytest.raises(RuntimeError, match="SHA-256"):
+        storage.put_file_verified(
+            "quarantine/ab/photo", source, "image/jpeg",
+            expected_sha256=hashlib.sha256(b"different-photo").hexdigest(),
+            expected_size=len(payload),
+        )
+
+    assert not (tmp_path / "private/quarantine/ab/photo").exists()
+
+
+def test_verified_s3_upload_reads_back_remote_object(tmp_path, monkeypatch):
+    import hashlib
+
+    monkeypatch.setenv("CORE_STORAGE_BACKEND", "local-private")
+    storage = PrivateMediaStorage(tmp_path / "private")
+    fake = FakeS3Client()
+    storage.client = fake
+    storage.bucket = "uploads"
+    source = tmp_path / "source.jpg"
+    payload = b"\xff\xd8\xffremote-family-photo"
+    source.write_bytes(payload)
+
+    storage.put_file_verified(
+        "quarantine/ab/photo", source, "image/jpeg",
+        expected_sha256=hashlib.sha256(payload).hexdigest(),
+        expected_size=len(payload),
+    )
+
+    assert fake.objects[("uploads", "quarantine/ab/photo")] == payload
+    assert [name for name, _ in fake.calls] == ["put_object", "get_object"]
