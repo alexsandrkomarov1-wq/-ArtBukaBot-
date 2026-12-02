@@ -101,6 +101,10 @@ function driveError(error) {
     BODY_TOO_LARGE: [413, "Запрос слишком большой."],
     INVALID_JSON: [400, "Не удалось прочитать запрос."],
   };
+  if (error.message === "DRIVE_UPSTREAM") {
+    if (error.status === 401) return [401, "Разрешение Google Диска истекло. Подключите его снова."];
+    if (error.status === 403) return [403, "Google Диск не разрешил эту операцию. Проверьте доступ к выбранной папке."];
+  }
   return map[error.message] || [502, "Внешний сервис временно недоступен."];
 }
 
@@ -220,6 +224,7 @@ async function handleDriveFolder(request, env) {
 async function handleDriveUpload(request, env) {
   const { accessToken } = await verifyDriveAccess(request, env);
   const declared = Number(request.headers.get("Content-Length") || 0);
+  if (!declared) return { status: 411, body: { error: "Не удалось определить размер файла. Повторите загрузку из браузера." } };
   if (declared > MAX_UPLOAD_BYTES + 64 * 1024) {
     return { status: 413, body: { error: "Файл больше 10 МБ. Для крупных видео нужен отдельный прямой поток в Google Диск." } };
   }
