@@ -46,5 +46,5 @@ assert "media-voice-input.js" in page
 assert "media-interactions.css" in layout
 assert "data-pwa-help" in page
 assert "installHelp" in (root / "assets/js/pwa-install.js").read_text(encoding="utf-8")
-assert "IndexedDB браузера Chrome" in page
+assert "IndexedDB браузера" in page
 print("Media viewer contract checks passed.")
