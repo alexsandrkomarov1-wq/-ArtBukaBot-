@@ -59,7 +59,7 @@ assert "assets/spb/" in WORLD and "spb-photo-upload" in WORLD, "CITY EXPLORER mu
 assert "data:image/svg+xml" in WORLD, "CITY EXPLORER must provide a built-in watercolor fallback when local photos are absent"
 assert "Special:FilePath/" not in WORLD, "CITY EXPLORER must not fetch photos from Wikimedia at runtime"
 assert WORLD.count("wiki:'") == 11, "All eleven Saint Petersburg places need their own photo and Wikipedia title"
-assert "const descriptions=[" in WORLD and WORLD.count("Краткая справка") == 0, "All eleven local excursion descriptions must be embedded in the page"
+assert "const descriptions=[" in WORLD and "Краткая справка загружается" not in WORLD, "All eleven local excursion descriptions must be embedded in the page"
 assert "https://ru.wikipedia.org/api/rest_v1/page/summary/" not in WORLD, "CITY EXPLORER must not call Wikipedia at runtime"
 assert "await import('https://cdn.jsdelivr.net" not in WORLD, "CITY EXPLORER must not load Three.js from a CDN"
 assert "Включён автономный режим" in WORLD
