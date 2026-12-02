@@ -78,3 +78,29 @@ body:has(.ira-museum-cover) .page-content{width:100%!important;max-width:none!im
 }
 @media(max-width:380px){.ira-museum-medallions{gap:11px 6px}.ira-medallion-arch{width:66px;height:79px}.ira-museum-medallion strong{font-size:9px}}
 @media(prefers-reduced-motion:reduce){.ira-museum-panorama__image.is-active{animation:none!important;transform:none!important}.ira-medallion-arch,.ira-museum-button{transition:none!important}}
+
+/* Home companion · a quiet, fixed invitation that stays out of the page flow. */
+.ira-home-companion-trigger{position:fixed;z-index:1200;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));display:inline-flex;align-items:center;gap:9px;min-height:48px;padding:11px 17px;border:1px solid #b99a61;border-radius:999px;background:#161021;color:#faf7f2;box-shadow:0 8px 26px rgba(22,16,33,.24);font:600 12px/1.2 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
+.ira-home-companion-trigger span:first-child{color:#e6c88b;font-size:17px}
+.ira-home-companion-trigger:hover,.ira-home-companion-trigger:focus-visible{outline:2px solid #e6c88b;outline-offset:3px}
+.ira-home-companion-backdrop{position:fixed;z-index:1201;inset:0;background:rgba(22,16,33,.42);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.ira-home-companion{position:fixed;z-index:1202;right:max(18px,env(safe-area-inset-right));bottom:max(78px,calc(env(safe-area-inset-bottom) + 72px));width:min(430px,calc(100vw - 28px));max-height:min(78dvh,760px);overflow:auto;border:1px solid #d2bd91;background:#faf7f2;color:#241934;box-shadow:0 22px 70px rgba(22,16,33,.32);overscroll-behavior:contain}
+.ira-home-companion[hidden],.ira-home-companion-backdrop[hidden]{display:none!important}
+.ira-home-companion__head{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;padding:19px 20px 15px;background:#161021;color:#faf7f2}
+.ira-home-companion__eyebrow{margin:0 0 7px;color:#e6c88b;font:700 9px/1.3 system-ui,sans-serif;letter-spacing:.18em}
+.ira-home-companion__head h2{margin:0;color:#faf7f2;font:500 27px/1.15 Georgia,serif}
+.ira-home-companion__head p:last-child{margin:6px 0 0;color:#d7cedd;font:12px/1.45 system-ui,sans-serif}
+.ira-home-companion__close{flex:0 0 36px;width:36px;height:36px;border:1px solid rgba(230,200,139,.55);background:transparent;color:#faf7f2;font:27px/1 Georgia,serif;cursor:pointer}
+.ira-home-companion__body{display:grid;gap:13px;padding:16px}
+.ira-home-companion__body section{padding:13px 14px;border:1px solid #e0d5c3;background:#fffdf9}
+.ira-home-companion__body h3{margin:0 0 7px;color:#352642;font:600 15px/1.3 Georgia,serif}
+.ira-home-companion__body section p{margin:0;color:#554b59;font:13px/1.6 system-ui,sans-serif}
+.ira-home-companion__body section button,.ira-home-companion__note-actions button{min-height:36px;margin-top:10px;padding:8px 12px;border:1px solid #c7ad79;background:#f4eee2;color:#352642;font:600 11px/1.25 system-ui,sans-serif;cursor:pointer}
+.ira-home-companion__note{color:#352642;font:600 13px/1.3 Georgia,serif}
+.ira-home-companion__body textarea{width:100%;min-height:82px;resize:vertical;padding:11px 12px;border:1px solid #cfc3b3;background:#fffdf9;color:#241934;font:13px/1.5 system-ui,sans-serif}
+.ira-home-companion__body textarea:focus-visible{outline:2px solid #b99a61;outline-offset:2px}
+.ira-home-companion__note-actions{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.ira-home-companion__note-actions span{color:#766b77;font:10px/1.4 system-ui,sans-serif}
+.ira-home-companion__note-actions button{flex-shrink:0;margin:0;background:#161021;color:#faf7f2}
+@media(max-width:560px){.ira-home-companion-trigger{right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-height:45px;padding:10px 14px;font-size:11px}.ira-home-companion{right:10px;bottom:calc(env(safe-area-inset-bottom) + 68px);width:calc(100vw - 20px);max-height:78dvh}.ira-home-companion__head{padding:16px}.ira-home-companion__body{gap:10px;padding:12px}.ira-home-companion__body section{padding:11px 12px}}
+@media(prefers-reduced-motion:reduce){.ira-home-companion-trigger,.ira-home-companion{scroll-behavior:auto!important;transition:none!important}}
