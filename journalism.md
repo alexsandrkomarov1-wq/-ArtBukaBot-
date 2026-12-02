@@ -6,7 +6,7 @@ description: Рабочая мастерская идей, интервью, р�
 ---
 <section class="writing-shell" data-journalism-app>
   <a class="writing-back" href="{{ '/' | relative_url }}">← На главную</a>
-  <header class="writing-heading"><p class="ira-kicker">ТВОРЧЕСКАЯ МАСТЕРСКАЯ · РЕДАКЦИЯ</p><h1>Журналистика <em>и истории.</em></h1><p>Собирай идеи, готовь вопросы, записывай интервью, пиши репортажи и превращай черновики в связные материалы.</p><span class="writing-local-status" data-journalism-status role="status">Редактор готов. Материалы сохраняются локально.</span></header>
+  <header class="writing-heading"><p class="ira-kicker">ТВОРЧЕСКАЯ МАСТЕРСКАЯ · РЕДАКЦИЯ</p><h1>Журналистика <em>и истории.</em></h1><p>Собирай идеи, готовь вопросы, записывай интервью, пиши репортажи и превращай черновики в связные материалы.</p><span class="writing-local-status" data-journalism-status role="status">Редактор готов. Черновики сохраняются в этом браузере.</span></header>
   <div class="writing-grid journalism-grid">
     <section class="writing-panel">
       <div class="writing-panel-head"><div><span class="writing-kicker">01 / РЕДАКЦИОННЫЙ ПОРТФЕЛЬ</span><h2>Мои материалы</h2></div><span data-journalism-count>0 записей</span></div>
@@ -37,7 +37,7 @@ description: Рабочая мастерская идей, интервью, р�
       </section>
     </section>
   </div>
-  <footer class="writing-privacy">Материалы хранятся только в локальном браузере. Передача через системное меню доступна, если её поддерживает устройство. Публикация, облачная синхронизация и совместная редактура требуют отдельного защищённого backend.</footer>
+  <footer class="writing-privacy">Черновики пока хранятся только на этом устройстве. Готовый текст можно передать через меню «Поделиться», если устройство поддерживает эту функцию. Общая работа над текстом и публикация прямо с сайта пока не подключены.</footer>
 </section>
 <script src="{{ '/assets/js/writing-store.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/journalism-studio.js' | relative_url }}" defer></script>
