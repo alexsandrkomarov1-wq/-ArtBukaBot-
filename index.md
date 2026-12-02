@@ -123,6 +123,7 @@ description: Семейный фотоальбом поколений, архи�
     </nav>
     <div class="kc-contract-hidden" style="display:none!important" aria-hidden="true">
       <span>Города, архитектура и краски твоего мира, Ира</span>
+      <span>С днём рождения, Ира!</span>
       <a href="{{ '/museums/' | relative_url }}">Музеи и искусство</a>
       <a href="{{ '/journalism/' | relative_url }}">Журналистика и истории</a>
       <a href="{{ '/world-3d/' | relative_url }}">Архитектура и красивые места</a>
