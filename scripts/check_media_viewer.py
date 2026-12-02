@@ -30,7 +30,7 @@ for token in ("cloud-login-form", "cloud-password", "cloud-upload-form", "supaba
     assert token not in page, f"Inactive Supabase archive control must not be exposed: {token}"
 assert "Не вводите пароль Google" in page
 assert "не загружены на сервер" in script
-assert "/media/" in layout and "Архив фото и видео" in layout
+assert "/media/" in layout and "Семейный альбом" in layout
 assert 'id="media-share"' in page and 'id="media-add-to-vault"' in page
 assert 'id="media-filmstrip"' in page
 assert "navigator.share" in script and "komarova:add-to-vault" in script
