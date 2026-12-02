@@ -11,6 +11,30 @@ description: Поиск, реестр и управление разрешённ
     <span class="server-status-indicator" aria-hidden="true"></span>
     <div><strong>Реестр подготовлен. Серверный узел пока не подключён.</strong><p>Сайт может прочитать каталог. Для реального обнаружения работающих узлов, защищённого подключения и запуска/остановки нужен отдельный управляющий API и установленный CORE NODE AGENT.</p></div>
   </div>
+  <section data-public-resource-catalog aria-labelledby="public-resource-catalog-title">
+    <h2 id="public-resource-catalog-title">Городские и общественные серверы</h2>
+    <p>Каталог источников для поиска муниципальных, университетских, общественных и региональных вычислительных ресурсов. Источник предложений не означает, что сервер уже подключён.</p>
+    <div class="server-registry-tools">
+      <label for="public-catalog-search">Поиск по названию, стране, городу или назначению</label>
+      <input id="public-catalog-search" type="search" data-public-catalog-search placeholder="Город, страна, университет, облако">
+      <label for="public-catalog-type">Тип ресурса</label>
+      <select id="public-catalog-type" data-public-catalog-type>
+        <option value="all">Все типы</option>
+        <option value="municipal">Городские и муниципальные</option>
+        <option value="university">Университетские</option>
+        <option value="community">Общественные и добровольные</option>
+        <option value="edge">Региональные edge-узлы</option>
+        <option value="public_data">Открытые городские данные</option>
+        <option value="cloud_compute">Облачные вычисления</option>
+        <option value="backend_hosting">Backend-хостинг</option>
+        <option value="serverless">Serverless / edge</option>
+        <option value="paas">PaaS</option>
+        <option value="iaas">IaaS</option>
+      </select>
+    </div>
+    <p data-public-catalog-status role="status" aria-live="polite">Ожидание загрузки каталога…</p>
+    <div data-public-catalog-list class="server-registry-list"></div>
+  </section>
   <section data-server-registry aria-labelledby="server-registry-title">
     <h2 id="server-registry-title">Реестр доступных серверов</h2>
     <p>Разрешённые бесплатные площадки и узлы, их возможности и состояние.</p>
@@ -39,4 +63,5 @@ description: Поиск, реестр и управление разрешённ
   </div>
   <p><a class="server-control-back" href="{{ '/' | relative_url }}">← Вернуться на главную</a></p>
 </section>
+<script src="{{ '/assets/js/public-resource-catalog.js' | relative_url }}?v=20261202-public-catalog-1" defer></script>
 <script src="{{ '/assets/js/server-discovery.js' | relative_url }}?v=20261202-registry-1" defer></script>
