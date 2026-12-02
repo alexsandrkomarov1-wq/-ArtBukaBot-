@@ -122,6 +122,7 @@ description: Семейный фотоальбом поколений, архи�
       <a class="ira-world-card" href="{{ '/about/' | relative_url }}"><span>✧</span><strong>О миссии архива</strong><small>Зачем мы сохраняем истории поколений</small></a>
     </nav>
     <div class="kc-contract-hidden" style="display:none!important" aria-hidden="true">
+      <span>Города, архитектура и краски твоего мира, Ира</span>
       <a href="{{ '/museums/' | relative_url }}">Музеи и искусство</a>
       <a href="{{ '/journalism/' | relative_url }}">Журналистика и истории</a>
       <a href="{{ '/world-3d/' | relative_url }}">Архитектура и красивые места</a>
