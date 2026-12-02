@@ -21,7 +21,7 @@ description: Личное пространство Иры — города, ар
 
       <figure class="ira-photo-slot" data-ira-slideshow="1">
         <div class="ira-photo-frame">
-          <input id="ira-photo-1" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="1" aria-label="Добавить кадр: Ира · вдохновение и прогулки">
+          <input id="ira-photo-1" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="1" aria-label="Добавить кадр: Ира · вдохновение и прогулки">
           <img alt="Ира · вдохновение и прогулки" data-ira-photo-preview="1" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-1">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="1" playsinline preload="metadata" hidden></video>
@@ -32,7 +32,7 @@ description: Личное пространство Иры — города, ар
       </figure>
       <figure class="ira-photo-slot" data-ira-slideshow="2">
         <div class="ira-photo-frame">
-          <input id="ira-photo-2" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="2" aria-label="Добавить кадр: Архитектура и красивые города">
+          <input id="ira-photo-2" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="2" aria-label="Добавить кадр: Архитектура и красивые города">
           <img alt="Архитектура и красивые города" data-ira-photo-preview="2" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-2">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="2" playsinline preload="metadata" hidden></video>
@@ -43,7 +43,7 @@ description: Личное пространство Иры — города, ар
       </figure>
       <figure class="ira-photo-slot" data-ira-slideshow="3">
         <div class="ira-photo-frame">
-          <input id="ira-photo-3" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="3" aria-label="Добавить кадр: Папа рядом · семейные кадры">
+          <input id="ira-photo-3" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="3" aria-label="Добавить кадр: Папа рядом · семейные кадры">
           <img alt="Папа рядом · семейные кадры" data-ira-photo-preview="3" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-3">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="3" playsinline preload="metadata" hidden></video>
@@ -54,7 +54,7 @@ description: Личное пространство Иры — города, ар
       </figure>
       <figure class="ira-photo-slot" data-ira-slideshow="4">
         <div class="ira-photo-frame">
-          <input id="ira-photo-4" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="4" aria-label="Добавить кадр: Дороги, набережные и открытия">
+          <input id="ira-photo-4" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="4" aria-label="Добавить кадр: Дороги, набережные и открытия">
           <img alt="Дороги, набережные и открытия" data-ira-photo-preview="4" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-4">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="4" playsinline preload="metadata" hidden></video>
@@ -65,7 +65,7 @@ description: Личное пространство Иры — города, ар
       </figure>
       <figure class="ira-photo-slot" data-ira-slideshow="5">
         <div class="ira-photo-frame">
-          <input id="ira-photo-5" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="5" aria-label="Добавить кадр: Книги, зарисовки и уют">
+          <input id="ira-photo-5" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="5" aria-label="Добавить кадр: Книги, зарисовки и уют">
           <img alt="Книги, зарисовки и уют" data-ira-photo-preview="5" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-5">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="5" playsinline preload="metadata" hidden></video>
@@ -76,7 +76,7 @@ description: Личное пространство Иры — города, ар
       </figure>
       <figure class="ira-photo-slot" data-ira-slideshow="6">
         <div class="ira-photo-frame">
-          <input id="ira-photo-6" type="file" accept="image/jpeg,image/heic,image/heif,video/mp4,video/quicktime,.jpg,.jpeg,.heic,.heif,.mov,.mp4" data-ira-photo="6" aria-label="Добавить кадр: Моменты праздника · 3 декабря">
+          <input id="ira-photo-6" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="6" aria-label="Добавить кадр: Моменты праздника · 3 декабря">
           <img alt="Моменты праздника · 3 декабря" data-ira-photo-preview="6" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-6">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="6" playsinline preload="metadata" hidden></video>
