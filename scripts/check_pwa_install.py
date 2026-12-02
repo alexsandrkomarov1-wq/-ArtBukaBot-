@@ -42,16 +42,27 @@ assert "ira-soft-theme.css" in layout
 home = site / "index.html"
 assert home.is_file(), f"Missing personal world home page: {home}"
 home_html = home.read_text(encoding="utf-8")
-for phrase in ("Мой мир", "Путешествия и города", "Фотостудия и видео", "Семейный круг", "Тепло дома", "Прочитать письмо от папы", "Моё движение"):
+for phrase in (
+    "Города, архитектура и краски твоего мира, Ира",
+    "С днём рождения, Ира!",
+    "Путешествия и города",
+    "Фотостудия и видео",
+    "Семейный круг",
+    "Моё движение",
+    "Журналистика и истории",
+    "Открыть мой мир",
+):
     assert phrase in home_html, f"Missing personal world home content: {phrase}"
+for slot in range(1, 5):
+    assert f'data-ira-photo-preview="{slot}"' in home_html, f"Missing homepage photo frame {slot}"
+assert 'data-ira-world-modal' in home_html and 'data-ira-world-open' in home_html
 assert "Атмосфера" in home_html
-desktop_js = Path("assets/js/experience-shell.js").read_text(encoding="utf-8")
-assert "Сменить фон" in desktop_js
-for theme in ("garden", "sea", "lavender", "mountains", "city", "ira-desktop-wallpaper-v1"):
-    assert theme in desktop_js, f"Missing wallpaper theme or preference key: {theme}"
-soft_css = Path("assets/css/ira-soft-theme.css").read_text(encoding="utf-8")
-for selector in ('body[data-wallpaper="sea"]', 'body[data-wallpaper="lavender"]', 'body[data-wallpaper="mountains"]', 'body[data-wallpaper="city"]', ".ira-desktop-grid", ".ira-home-note"):
-    assert selector in soft_css, f"Missing desktop styling: {selector}"
+facade_js = Path("assets/js/ira-home-facade.js").read_text(encoding="utf-8")
+facade_css = Path("assets/css/ira-home-facade.css").read_text(encoding="utf-8")
+assert "prefers-reduced-motion" in facade_js and "pointermove" in facade_js
+assert "--ira-wash-x" in facade_css and ".ira-photo-slot" in facade_css
+layout = Path("_layouts/default.html").read_text(encoding="utf-8")
+assert "ira-home-facade.css" in layout and "ira-home-facade.js" in layout
 
 
 media_manifest_path = site / "media.webmanifest"
