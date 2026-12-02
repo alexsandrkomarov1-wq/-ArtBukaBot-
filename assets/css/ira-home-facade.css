@@ -22,7 +22,7 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
 .ira-photo-frame input{position:absolute;width:1px;height:1px;opacity:0}
 .ira-photo-plus{color:#9c85aa;font-size:28px;line-height:1}
 .ira-photo-prompt{color:#887b92;font-size:11px}
-.ira-photo-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ira-photo-frame img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center 15%}
 .ira-photo-slot figcaption{padding:7px 3px 0;color:#74677e;font:12px Georgia,serif;text-align:center}
 .ira-home-photo-note{width:min(100%,1400px);margin:16px auto 0;color:#92869a;font-size:10px;line-height:1.5;text-align:right}
 .ira-world-backdrop{position:fixed;z-index:1000;inset:0;background:rgba(65,53,77,.34);backdrop-filter:blur(9px);-webkit-backdrop-filter:blur(9px)}
@@ -128,7 +128,7 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
     radial-gradient(ellipse at 18% 15%, rgba(211,194,228,.78), transparent 48%),
     radial-gradient(ellipse at 85% 28%, rgba(238,218,232,.76), transparent 42%),
     linear-gradient(135deg,#eee8f4,#f7f1f7 52%,#eee8f4);
-  background-position: center;
+  background-position: center 15%;
   background-size: cover;
 }
 .ira-home-wash.has-ira-artwork {
@@ -170,7 +170,7 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
   background:
     linear-gradient(135deg,rgba(239,234,246,.76),rgba(247,241,249,.72)),
     var(--ira-home-artwork,linear-gradient(135deg,#eee8f4,#f7f1f7 52%,#eee8f4));
-  background-position:center;
+  background-position: center 15%;
   background-size:cover;
   background-repeat:no-repeat;
   filter:blur(7px) saturate(1.04);
@@ -347,7 +347,7 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
   z-index:-1;
   pointer-events:none;
   background-color:#eee8f4;
-  background-position:center;
+  background-position: center 15%;
   background-size:cover;
   background-repeat:no-repeat;
   filter:blur(9px) saturate(1.04);
@@ -471,7 +471,7 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
     linear-gradient(180deg,rgba(247,244,252,.72),rgba(242,237,250,.82) 52%,rgba(238,231,248,.88)),
     var(--ira-artwork-day,linear-gradient(135deg,#e8dff0,#f6eff7));
   background-size:cover;
-  background-position:center;
+  background-position: center 15%;
   background-repeat:no-repeat;
   filter:blur(9px) saturate(1.04);
   transform:scale(1.04);
@@ -619,7 +619,7 @@ body:has(.ira-home) .ira-compact-nav button:hover,body:has(.ira-home) .ira-compa
 
 /* Six calm photo windows: no perspective/parallax, optimized for touch screens. */
 .ira-home{perspective:none!important;min-height:0!important;padding-top:clamp(20px,3vw,38px)}
-.ira-home-wash{transform:none!important;filter:none!important;background-image:linear-gradient(rgba(246,242,251,.15),rgba(246,242,251,.15)),url("/-ArtBukaBot-/assets/hero/bg-painting.jpg")!important;background-position:center;background-size:cover;background-repeat:no-repeat}
+.ira-home-wash{transform:none!important;filter:none!important;background-image:linear-gradient(rgba(246,242,251,.15),rgba(246,242,251,.15)),url("/-ArtBukaBot-/assets/hero/bg-painting.jpg")!important;background-position: center 15%;background-size:cover;background-repeat:no-repeat}
 .ira-home-wash.has-ira-artwork{background-image:linear-gradient(rgba(246,242,251,.15),rgba(246,242,251,.15)),url("/-ArtBukaBot-/assets/hero/bg-painting.jpg")!important}
 .ira-home-layout{grid-template-columns:minmax(0,.78fr) minmax(0,1.22fr)!important;min-height:0!important;align-items:start}
 .ira-home-photos{grid-template-columns:repeat(3,minmax(0,1fr))!important;grid-template-rows:repeat(2,minmax(0,1fr))!important;gap:16px!important}
@@ -653,7 +653,7 @@ body:has(.ira-home) .ira-compact-nav button:hover,body:has(.ira-home) .ira-compa
 
 /* Six-frame facade overrides */
 body:has(.ira-home) .kc-atmosphere-toggle{display:inline-flex!important;align-items:center;min-height:40px;padding:9px 15px}
-body:has(.ira-home) .ira-home-wash{background-image:linear-gradient(rgba(246,242,251,.15),rgba(246,242,251,.15)),url("/-ArtBukaBot-/assets/hero/ira-florence-day.webp")!important;background-position:center;background-size:cover;background-repeat:no-repeat}
+body:has(.ira-home) .ira-home-wash{background-image:linear-gradient(rgba(246,242,251,.15),rgba(246,242,251,.15)),url("/-ArtBukaBot-/assets/hero/ira-florence-day.webp")!important;background-position: center 15%;background-size:cover;background-repeat:no-repeat}
 body:has(.ira-home) .ira-home-wash.has-ira-artwork{background-image:linear-gradient(rgba(246,242,251,.15),rgba(246,242,251,.15)),url("/-ArtBukaBot-/assets/hero/ira-florence-day.webp")!important}
 body:has(.ira-home) .ira-world-card{background-image:linear-gradient(135deg,rgba(255,255,255,.94),rgba(245,237,250,.92))!important}
 body:has(.ira-home) .ira-world-card.ira-world-architecture{background-image:linear-gradient(135deg,rgba(255,255,255,.90),rgba(229,239,239,.90))!important}
@@ -697,7 +697,7 @@ body:has(.ira-home[data-album-cover]) .site-footer{display:none!important}
 .ira-album-gallery .ira-photo-slot{min-width:0;margin:0;transform:none!important;transition:none!important}
 .ira-album-gallery .ira-photo-frame{position:relative;display:block;width:100%;height:auto;min-height:0;aspect-ratio:4/3;overflow:hidden;padding:8px;border:1px solid #d9cfbf;border-radius:0;background:#fff;box-shadow:0 3px 10px rgba(43,31,48,.055);cursor:pointer}
 .ira-album-gallery .ira-photo-frame:after{content:"";position:absolute;inset:8px;border:1px solid rgba(180,154,105,.24);pointer-events:none}
-.ira-album-gallery .ira-photo-frame img,.ira-album-gallery .ira-photo-frame video{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover;border-radius:0}
+.ira-album-gallery .ira-photo-frame img,.ira-album-gallery .ira-photo-frame video{position:absolute;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);object-fit:cover;object-position:center 15%;border-radius:0}
 .ira-album-gallery .ira-photo-frame input{position:absolute;z-index:5;inset:8px;width:calc(100% - 16px);height:calc(100% - 16px);opacity:0;cursor:pointer}
 .ira-album-gallery .ira-photo-plus,.ira-album-gallery .ira-photo-prompt{display:none!important}
 .ira-album-gallery .ira-slideshow-controls{display:flex;align-items:center;justify-content:center;gap:12px;margin:6px 0 0}
