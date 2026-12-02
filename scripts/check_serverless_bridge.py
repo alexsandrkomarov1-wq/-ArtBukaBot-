@@ -29,4 +29,4 @@ assert "binding = \"AI\"" in CONFIG
 assert "GOOGLE_OAUTH_CLIENT_ID" in CONFIG
 assert "ALLOWED_EMAILS" in CONFIG
 assert "wrangler-action@v3" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
-print("Serverless bridge contract passed: Google identity allowlist, secret-backed Gemini, scoped Drive proxy and exact-origin CORS.")
+print("Serverless bridge contract passed: Google identity allowlist, Cloudflare AI binding, scoped Drive proxy and exact-origin CORS.")
