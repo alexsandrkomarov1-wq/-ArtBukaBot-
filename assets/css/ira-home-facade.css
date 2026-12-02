@@ -161,3 +161,92 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
 @media(prefers-reduced-motion:reduce) {
   body:has(.ira-home) .page-content { transition: none !important; }
 }
+
+
+/* KOMAROVA_CORE homepage corrections: reliable desktop push, mobile overlay,
+   and an artwork layer that remains optional until Ira's original drawing is added. */
+.ira-home{background:transparent}
+.ira-home-wash{
+  background:
+    linear-gradient(135deg,rgba(239,234,246,.76),rgba(247,241,249,.72)),
+    var(--ira-home-artwork,linear-gradient(135deg,#eee8f4,#f7f1f7 52%,#eee8f4));
+  background-position:center;
+  background-size:cover;
+  background-repeat:no-repeat;
+  filter:blur(7px) saturate(1.04);
+}
+.ira-home-message{
+  color:#272033;
+  background:rgba(252,249,254,.86);
+  border-color:rgba(255,255,255,.94);
+  box-shadow:0 18px 46px rgba(45,36,64,.14);
+}
+.ira-home-message .ira-kicker,
+.ira-home-message h1,
+.ira-home-greeting{color:#332a40}
+.ira-photo-frame{
+  background:rgba(252,249,254,.72);
+  border:1px solid rgba(255,255,255,.96);
+  box-shadow:0 16px 38px rgba(45,36,64,.16);
+}
+.ira-photo-slot figcaption{color:#493d58;text-shadow:0 1px 5px rgba(255,255,255,.8)}
+.ira-home-photo-note{
+  width:min(100%,1400px);
+  padding:7px 10px;
+  border-radius:10px;
+  background:rgba(252,249,254,.78);
+  color:#493d58;
+  text-align:left;
+}
+@media(min-width:1000px){
+  body.kc-menu-push .page-content{
+    box-sizing:border-box;
+    width:calc(100% - min(390px,34vw));
+    margin-left:min(390px,34vw);
+    margin-right:0;
+    transition:width .28s ease,margin-left .28s ease;
+  }
+  body.kc-menu-push>.site-header,
+  body.kc-menu-push>.site-footer{
+    box-sizing:border-box;
+    width:calc(100% - min(390px,34vw));
+    margin-left:min(390px,34vw);
+    margin-right:0;
+    transition:width .28s ease,margin-left .28s ease;
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home{
+    padding-left:clamp(14px,2vw,30px);
+    padding-right:clamp(14px,2vw,30px);
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-layout{
+    width:100%;
+    gap:clamp(12px,1.6vw,24px);
+    grid-template-columns:minmax(0,.88fr) minmax(0,1.12fr);
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-message h1{
+    font-size:clamp(28px,3vw,43px);
+    overflow-wrap:anywhere;
+  }
+  body.kc-menu-push:has(.ira-home) .ira-home-greeting{
+    font-size:clamp(13px,1.05vw,15px);
+    line-height:1.65;
+  }
+}
+@media(min-width:1000px) and (max-width:1250px){
+  body.kc-menu-push:has(.ira-home) .ira-home-layout{grid-template-columns:minmax(0,1fr)}
+  body.kc-menu-push:has(.ira-home) .ira-home-message{max-width:100%}
+  body.kc-menu-push:has(.ira-home) .ira-home-message h1{max-width:20ch}
+  body.kc-menu-push:has(.ira-home) .ira-home-photos{max-width:100%}
+}
+@media(max-width:999px){
+  body.kc-menu-push .page-content,
+  body.kc-menu-push>.site-header,
+  body.kc-menu-push>.site-footer{width:auto;margin-left:0;margin-right:0}
+  body.kc-menu-lock .kc-menu-backdrop{display:block}
+}
+@media(prefers-reduced-motion:reduce){
+  .ira-home-wash{filter:blur(3px)}
+  body.kc-menu-push .page-content,
+  body.kc-menu-push>.site-header,
+  body.kc-menu-push>.site-footer{transition:none}
+}
