@@ -47,3 +47,13 @@
 - Выпуск `c70712520cdd287773d2e4d440961b9f7557d51a` опубликован GitHub Pages.
 - Pages build/deploy success: `46823771593`; backend tests success: `46823771897`; agent self-test success: `46823771742`; Pages environment deploy success: `46823770265`.
 - Публикация не означает подтверждённую плавность на каждом физическом устройстве; необходим ручной прогон Android Chrome и iOS Safari.
+
+
+## 2026-12-02 — GitHub Pages + Cloudflare Worker + Google Drive / Gemini
+
+- Решение владельца: не арендовать тяжёлый сервер и не запускать локальную нейросеть. Интерфейс остаётся на бесплатном GitHub Pages; запросы по нажатию кнопки идут через лёгкий Cloudflare Worker; семейные файлы остаются в Google Drive; ИИ вызывается по внешнему API.
+- Для первого этапа выбран Cloudflare Workers Free, не Render/VPS. Не включать платный план, billing, платные ресурсы или автоматические расходы.
+- В Worker добавлены: проверка Google ID token по allowlist, CORS только с origin GitHub Pages, Gemini текстовый endpoint, Drive list/create-folder/upload endpoint; ключ Gemini не хранится в браузере.
+- Для Drive выбран узкий scope `drive.file`; операция разрешает файлы, созданные/выбранные приложением, а не весь диск. Удаление/перезапись отсутствуют.
+- Статус: исходник и workflow присутствуют в ветке; реальное развёртывание ожидает секреты Cloudflare и настройки Google OAuth/Gemini. Не объявлять интеграцию подключённой до сквозного теста.
+- Доказательство: `docs/serverless-bridge-architecture.md`, `cloudflare/worker/`.
