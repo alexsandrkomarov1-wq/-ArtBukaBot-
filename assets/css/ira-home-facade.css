@@ -320,3 +320,10 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
   body:has(.ira-home) > .site-header,
   body:has(.ira-home) > .site-footer { transition:none !important; }
 }
+
+/* Respect the hidden attribute even where the overlay has an explicit display rule. */
+.kc-menu-backdrop[hidden] { display:none !important; }
+@media (max-width:999px) {
+  body:has(.ira-home) .kc-menu-drawer { visibility:hidden; opacity:0; }
+  body:has(.ira-home) .kc-menu-drawer.is-open { visibility:visible; opacity:1; }
+}
