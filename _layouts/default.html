@@ -3,6 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{% if page.url == '/' or page.url == '/server-control/' %}
+<link rel="stylesheet" href="{{ '/assets/css/server-control-home.css' | relative_url }}?v=20261202-server-owner-control-1">
+{% endif %}
 {% if page.url == '/health/' %}
 <link rel="stylesheet" href="{{ '/assets/css/health-studio.css' | relative_url }}?v=20261202-health-1">
 <script src="{{ '/assets/js/health-studio.js' | relative_url }}?v=20261202-health-1" defer></script>
