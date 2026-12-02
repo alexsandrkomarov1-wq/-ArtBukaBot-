@@ -6,6 +6,11 @@ on:
     paths:
       - "mobile/**"
       - "desktop/**"
+      - "service-worker.js"
+      - "offline.html"
+      - "docs/**"
+      - "CORE/**"
+      - "scripts/check_offline_pwa.py"
       - ".github/workflows/platform-installers.yml"
       - "install-app.md"
       - "assets/**"
@@ -44,12 +49,15 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
-      - name: Build website for the Android container
+      - name: Build and validate public offline-first PWA
         run: |
           bundle exec jekyll build --destination _site
-          bundle exec jekyll build --destination _site
+          python3 scripts/check_offline_pwa.py _site
+      - name: Build local Android web bundle
+        run: |
+          bundle exec jekyll build --baseurl "" --destination _site_mobile
           mkdir -p mobile/www
-          cp -a _site/. mobile/www/
+          cp -a _site_mobile/. mobile/www/
       - name: Generate Android project and build installable debug APK
         working-directory: mobile
         run: |
