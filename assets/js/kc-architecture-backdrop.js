@@ -21,12 +21,24 @@
     probe.src=url;
   });
   function start(){
+    try {
+      const savedArtwork = localStorage.getItem("kc.userArtwork.v1");
+      if (savedArtwork) {
+        window.__KC_USER_ARTWORK_ACTIVE__ = true;
+        frames.forEach(frame => {
+          frame.style.backgroundImage = 'url("' + savedArtwork + '")';
+          frame.classList.add('is-visible');
+        });
+        return;
+      }
+    } catch (error) { /* Keep the normal landscape rotation when storage is blocked. */ }
     if(!available.length) return;
     let index=0,front=0;
     frames[front].style.backgroundImage='url("'+available[0]+'")';
     frames[front].classList.add('is-visible');
     if(available.length===1) return;
     window.setInterval(()=>{
+      if (window.__KC_USER_ARTWORK_ACTIVE__) return;
       index=(index+1)%available.length;
       const next=1-front;
       frames[next].style.backgroundImage='url("'+available[index]+'")';
