@@ -29,7 +29,8 @@ jobs:
         run: pip install -r requirements-dev.txt
       - name: Check JavaScript syntax
         run: node --check assets/js/ira-home-facade.js && node --check assets/js/media-atmosphere.js && node --check assets/js/site-guide.js && node --check assets/js/media-library.js && node --check assets/js/media-assistant.js && node --check assets/js/places-gallery.js && node --check assets/js/site-3d.js && node --check desktop/main.cjs && node --check desktop/preload.cjs && node --check desktop/renderer.js && python -c 'from pathlib import Path; import re; s=Path("world-3d/index.md").read_text(encoding="utf-8"); m=re.search(r"<script type=\"module\">(.*?)</script>", s, re.S); assert m, "world-3d inline module missing"; Path("/tmp/world-3d-inline.mjs").write_text(m.group(1), encoding="utf-8")' && node --check /tmp/world-3d-inline.mjs && if [ -f assets/js/cloud-archive.js ]; then node --check assets/js/cloud-archive.js; fi
-      - name: Check mobile 2.5D and 3D runtime\n        run: python scripts/check_mobile_3d.py\n      - name: Check media viewer contract
+      - name: Check mobile 2.5D and 3D runtime
+        run: python scripts/check_mobile_3d.py\n      - name: Check media viewer contract
         run: python scripts/check_media_viewer.py
       - name: Run backend tests
         run: pytest -q
