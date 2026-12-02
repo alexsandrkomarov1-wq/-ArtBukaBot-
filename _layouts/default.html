@@ -40,6 +40,9 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 {% seo %}
+<!-- HEIC/HEIF decoder and shared photo compressor for the home album and gallery. -->
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
+<script src="{{ '/assets/js/kc-media-compression.js' | relative_url }}?v=20261202-indexeddb-compress-1" defer></script>
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v=20261128-year-folders-player-1">
 <link rel="stylesheet" href="{{ '/assets/css/experience-shell.css' | relative_url }}?v=20261130-shell-1">
 <link rel="stylesheet" href="{{ '/assets/css/family-board.css' | relative_url }}">
@@ -62,8 +65,6 @@
 <link rel="stylesheet" href="{{ '/assets/css/ira-home-facade.css' | relative_url }}?v=20261202-six-slides-2">
 <link rel="stylesheet" href="{{ '/assets/css/ira-museum-cover.css' | relative_url }}?v=20261202-museum-cover-1">
 <link rel="stylesheet" href="{{ '/assets/css/kc-alpine-world-menu.css' | relative_url }}?v=20261202-alpine-menu-1">
-<!-- Конвертер iPhone HEIC/HEIF для шести фоторамок; версия закреплена для повторяемой сборки. -->
-<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
 <script src="{{ '/assets/js/ira-home-facade.js' | relative_url }}?v=20261202-six-slides-2" defer></script>
 <script src="{{ '/assets/js/ira-museum-cover.js' | relative_url }}?v=20261202-museum-cover-1" defer></script>
 {% endif %}
@@ -116,12 +117,36 @@
 </div>
 </header>
 <main class="wrapper page-content">{{ content }}</main>
+{% unless page.url == '/' %}
+<nav class="kc-page-return" aria-label="Навигация страницы">
+  <button type="button" data-kc-history-back>← Назад</button>
+  <a href="{{ '/' | relative_url }}">⌂ На главную</a>
+</nav>
+{% endunless %}
 <div class="kc-menu-root">
   <button class="kc-menu-toggle" type="button" data-kc-menu-toggle aria-expanded="false" aria-controls="kc-assistant-menu"><span class="kc-menu-glyph" aria-hidden="true">☰</span><span>МЕНЮ</span></button>
   <div class="kc-menu-backdrop" data-kc-menu-backdrop hidden></div>
   <aside class="kc-menu-drawer" id="kc-assistant-menu" data-kc-menu-drawer aria-hidden="true" aria-label="Общее меню KOMAROVA_CORE">
     <div class="kc-menu-head"><div><div class="kc-menu-brand">KOMAROVA_CORE / CONTROL</div><h2>Общее меню</h2><p class="kc-menu-subtitle">Для владельца и ИИ-помощника. Голос и визуальная панель дополняют друг друга.</p></div><button class="kc-menu-close" type="button" data-kc-menu-close aria-label="Закрыть меню">×</button></div>
-    <div class="kc-menu-search"><label for="kc-menu-search-input">Поиск в меню</label><input id="kc-menu-search-input" data-kc-menu-search type="search" placeholder="Найти раздел…" autocomplete="off"></div>
+    <div class="kc-menu-search"><label for="kc-menu-search-input">Поиск по разделам</label><input id="kc-menu-search-input" data-kc-menu-search type="search" placeholder="Найти раздел…" autocomplete="off"></div>
+    <div class="kc-menu-quick" aria-label="Быстрые инструменты">
+      <div class="kc-menu-section">БЫСТРЫЙ ДОСТУП</div>
+      <div class="kc-menu-quick-grid">
+        <a class="kc-menu-quick-item" data-kc-menu-item data-search="галерея фото видео архив" href="{{ '/media/' | relative_url }}"><span aria-hidden="true">▧</span><strong>Галерея</strong></a>
+        <a class="kc-menu-quick-item" data-kc-menu-item data-search="блокнот заметки книги записи" href="{{ '/books/' | relative_url }}"><span aria-hidden="true">▤</span><strong>Блокнот</strong></a>
+        <button class="kc-menu-quick-item" type="button" data-kc-clock-open aria-expanded="false"><span aria-hidden="true">◷</span><strong>Часы</strong></button>
+        <a class="kc-menu-quick-item" data-kc-menu-item data-search="календарь события даты" href="{{ '/events/' | relative_url }}"><span aria-hidden="true">▦</span><strong>Календарь</strong></a>
+      </div>
+      <form class="kc-menu-web-search" data-kc-menu-web-search role="search">
+        <label for="kc-menu-web-search-input">Браузер · поиск в интернете</label>
+        <div><input id="kc-menu-web-search-input" data-kc-web-search-input type="search" placeholder="Что найти в интернете?" autocomplete="off"><button type="submit" aria-label="Искать в интернете">⌕</button></div>
+      </form>
+      <section class="kc-menu-clock" data-kc-clock-panel hidden aria-live="polite">
+        <div class="kc-menu-clock-time" data-kc-clock-time>--:--:--</div>
+        <div class="kc-menu-clock-date" data-kc-clock-date></div>
+        <button type="button" data-kc-clock-close>Скрыть часы</button>
+      </section>
+    </div>
     <div class="kc-menu-section">МОЙ МИР И СЕМЕЙНЫЕ ИСТОРИИ</div>
     <nav class="kc-menu-list" aria-label="Разделы семейного архива">
       <a class="kc-menu-item" data-kc-menu-item data-search="история хронология журнал действий изменения" href="{{ '/status/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">⌁</span><span class="kc-menu-copy"><strong>История</strong><small>Состояние и зафиксированные изменения проекта</small></span><span class="kc-menu-state">ЧАСТИЧНО</span></a>

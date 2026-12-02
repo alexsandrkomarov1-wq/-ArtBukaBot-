@@ -2,8 +2,6 @@
 body:has(.ira-museum-cover){margin:0;background:#211d25!important;overflow-x:hidden}
 body:has(.ira-museum-cover) .site-header,
 body:has(.ira-museum-cover) .site-footer,
-body:has(.ira-museum-cover) .kc-menu-root,
-body:has(.ira-museum-cover) .kc-robo,
 body:has(.ira-museum-cover) #site-guide,
 body:has(.ira-museum-cover) .kc-atmosphere-toggle{display:none!important}
 body:has(.ira-museum-cover) .page-content{width:100%!important;max-width:none!important;margin:0!important;padding:0!important;overflow:visible!important}
@@ -104,3 +102,6 @@ body:has(.ira-museum-cover) .page-content{width:100%!important;max-width:none!im
 .ira-home-companion__note-actions button{flex-shrink:0;margin:0;background:#161021;color:#faf7f2}
 @media(max-width:560px){.ira-home-companion-trigger{right:12px;bottom:max(12px,env(safe-area-inset-bottom));min-height:45px;padding:10px 14px;font-size:11px}.ira-home-companion{right:10px;bottom:calc(env(safe-area-inset-bottom) + 68px);width:calc(100vw - 20px);max-height:78dvh}.ira-home-companion__head{padding:16px}.ira-home-companion__body{gap:10px;padding:12px}.ira-home-companion__body section{padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){.ira-home-companion-trigger,.ira-home-companion{scroll-behavior:auto!important;transition:none!important}}
+
+/* Keep faces high in all six home album frames. */
+.ira-home .ira-photo-frame img,.ira-album-gallery .ira-photo-frame img{width:100%;height:100%;object-fit:cover!important;object-position:center 15%!important}

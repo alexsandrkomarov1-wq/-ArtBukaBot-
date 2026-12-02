@@ -123,21 +123,29 @@
     saveButton.disabled = true;
     const album = ui.album.value.trim().slice(0, 100) || "Без альбома";
     try {
-      const records = pending.map((file) => ({
-        id: crypto.randomUUID(),
-        fileName: file.name,
-        mimeType: file.type || "application/octet-stream",
-        size: file.size,
-        album,
-        folderPath: file.webkitRelativePath || "",
-        savedAt: Date.now(),
-        blob: file
+      const records = await Promise.all(pending.map(async (file) => {
+        const ext = (file.name.split(".").pop() || "").toLowerCase();
+        const isImage = file.type.startsWith("image/") || /^(jpg|jpeg|png|webp|bmp|avif|heic|heif|tif|tiff)$/i.test(ext);
+        const stored = isImage && window.KCMediaStorage
+          ? await window.KCMediaStorage.prepareImage(file, { maxBytes: 400 * 1024, targetBytes: 380 * 1024, maxDimension: 2400 })
+          : file;
+        return {
+          id: crypto.randomUUID(),
+          fileName: stored.name || file.name,
+          mimeType: stored.type || file.type || "application/octet-stream",
+          size: stored.size,
+          album,
+          folderPath: file.webkitRelativePath || "",
+          savedAt: Date.now(),
+          originalSize: file.size,
+          blob: stored
+        };
       }));
       await run("readwrite", (store) => records.forEach((record) => store.add(record)));
       pending = [];
       fileInput.value = "";
       if (folderInput) folderInput.value = "";
-      ui.status.textContent = "Сохранено локальных копий: " + records.length + " · альбом «" + album + "». Данные остались на этом устройстве.";
+      ui.status.textContent = "Сохранено в IndexedDB: " + records.length + " файлов · фото автоматически сжаты до 400 КБ или меньше · альбом «" + album + "». Видео и аудио сохранены без перекодирования.";
       await load();
     } catch (error) {
       ui.status.textContent = "Не удалось сохранить: " + (error && error.name === "QuotaExceededError" ? "в браузере недостаточно свободного места." : error.message);

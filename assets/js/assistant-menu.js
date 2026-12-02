@@ -22,6 +22,7 @@
       search.focus();
     }
     function shut(){
+      if(typeof closeClock==="function")closeClock();
       drawer.classList.remove("is-open");
       drawer.setAttribute("aria-hidden","true");
       backdrop.hidden=true;
@@ -29,6 +30,46 @@
       document.body.classList.remove("kc-menu-lock","kc-menu-push");
       if(previousFocus&&previousFocus.focus)previousFocus.focus();
     }
+
+    const webSearch=document.querySelector("[data-kc-menu-web-search]");
+    const webSearchInput=document.querySelector("[data-kc-web-search-input]");
+    const clockOpen=document.querySelector("[data-kc-clock-open]");
+    const clockPanel=document.querySelector("[data-kc-clock-panel]");
+    const clockClose=document.querySelector("[data-kc-clock-close]");
+    const clockTime=document.querySelector("[data-kc-clock-time]");
+    const clockDate=document.querySelector("[data-kc-clock-date]");
+    let clockTimer=null;
+    const updateClock=()=>{
+      const now=new Date();
+      if(clockTime)clockTime.textContent=now.toLocaleTimeString("ru-RU",{hour:"2-digit",minute:"2-digit",second:"2-digit"});
+      if(clockDate)clockDate.textContent=now.toLocaleDateString("ru-RU",{weekday:"long",day:"numeric",month:"long",year:"numeric"});
+    };
+    const closeClock=()=>{
+      if(clockPanel)clockPanel.hidden=true;
+      clockOpen?.setAttribute("aria-expanded","false");
+      if(clockTimer!==null){window.clearInterval(clockTimer);clockTimer=null;}
+    };
+    clockOpen?.addEventListener("click",()=>{
+      if(!clockPanel)return;
+      const willOpen=clockPanel.hidden;
+      clockPanel.hidden=!willOpen;
+      clockOpen.setAttribute("aria-expanded",String(willOpen));
+      if(willOpen){updateClock();if(clockTimer===null)clockTimer=window.setInterval(updateClock,1000);}
+      else closeClock();
+    });
+    clockClose?.addEventListener("click",closeClock);
+    webSearch?.addEventListener("submit",event=>{
+      event.preventDefault();
+      const query=webSearchInput?.value.trim();
+      if(!query){webSearchInput?.focus();return;}
+      window.open("https://www.google.com/search?q="+encodeURIComponent(query),"_blank","noopener,noreferrer");
+    });
+    document.querySelectorAll("[data-kc-history-back]").forEach(button=>button.addEventListener("click",()=>{
+      const referrer=document.referrer;
+      if(referrer&&new URL(referrer,location.href).origin===location.origin)history.back();
+      else location.href=(document.documentElement.dataset.baseurl||"")+"/";
+    }));
+
     toggle.addEventListener("click",open);
     close.addEventListener("click",shut);
     backdrop.addEventListener("click",shut);

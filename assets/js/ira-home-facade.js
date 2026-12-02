@@ -82,39 +82,11 @@
     return new File([jpeg],(file.name||"iphone-photo").replace(/\\.(heic|heif)$/i,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
   };
 
-  /* HEIC is converted first; only raster photos enter the image enhancer.
-     Video is stored byte-for-byte and never sent through photo processing. */
+  /* Every still image is normalized to a compact JPEG before IndexedDB storage. */
   const preparePhoto=async(file)=>{
-    const converted=await convertHeic(file);
-    if(window.KCImageEnhancer&&typeof window.KCImageEnhancer.enhance==="function"){
-      try{
-        const result=await window.KCImageEnhancer.enhance(converted,{
-          tone:"soft-lavender-watercolor",autoLight:true,sharpness:true,colorBalance:true
-        });
-        if(result instanceof Blob)return {blob:result,enhanced:true,originalBlob:file};
-      }catch(error){console.warn("ИИ-улучшение недоступно, сохраняю подготовленный снимок",error);}
-    }
-    try{
-      const bitmap=await createImageBitmap(converted);
-      // 2x browser resampling improves display density, not missing source detail.
-      const scale=Math.min(2,4800/Math.max(bitmap.width,bitmap.height),Math.sqrt(24000000/Math.max(1,bitmap.width*bitmap.height)));
-      const canvas=document.createElement("canvas");
-      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-      const context=canvas.getContext("2d",{alpha:false});
-      context.imageSmoothingEnabled=true;
-      context.imageSmoothingQuality="high";
-      context.filter="brightness(1.035) contrast(1.055) saturate(1.035)";
-      context.drawImage(bitmap,0,0,canvas.width,canvas.height);
-      bitmap.close?.();
-      const blob=await new Promise((resolve,reject)=>{
-        canvas.toBlob(value=>value?resolve(value):reject(new Error("Не удалось подготовить снимок")),"image/jpeg",.94);
-      });
-      return {blob,enhanced:false,originalBlob:file};
-    }catch(error){
-      console.warn("Подготовка копии не удалась; сохраняю исходное фото",error);
-      return {blob:converted,enhanced:false,originalBlob:file};
-    }
+    if(!window.KCMediaStorage)throw new Error("Модуль сжатия фотографий не загрузился. Обновите страницу и повторите загрузку.");
+    const compressed=await window.KCMediaStorage.prepareImage(file,{maxBytes:400*1024,targetBytes:380*1024,maxDimension:2400});
+    return {blob:compressed,enhanced:false};
   };
 
   const note=root.querySelector(".ira-home-photo-note");
@@ -156,7 +128,7 @@
     try{
       if(isVideoFile(file)){
         await putPhoto({
-          slot,blob:file,originalBlob:file,mimeType:file.type||"video/quicktime",
+          slot,blob:file,mimeType:file.type||"video/quicktime",
           kind:"video",fileName:file.name||"video",enhancement:"not-applicable",updatedAt:Date.now()
         });
         setPreview(slot,file,"video");
@@ -164,14 +136,14 @@
       }else if(file.type.startsWith("image/")||isHeicFile(file)){
         const prepared=await preparePhoto(file);
         await putPhoto({
-          slot,blob:prepared.blob,originalBlob:prepared.originalBlob,
+          slot,blob:prepared.blob,
           mimeType:prepared.blob.type||"image/jpeg",kind:"image",
-          enhancement:prepared.enhanced?"ai":"browser-2x-upscale",upscaleFactor:2,updatedAt:Date.now()
+          enhancement:"browser-jpeg-compression",updatedAt:Date.now()
         });
         setPreview(slot,prepared.blob,"image");
         if(note)note.textContent=prepared.enhanced
           ?"Фотография преобразована и улучшена подключённым ИИ, затем сохранена на этом устройстве."
-          :"Фотография увеличена до 2× средствами браузера и сохранена. Это улучшение отображения, а не восстановление деталей нейросетью.";
+           :"Фотография автоматически сжата до 400 КБ или меньше и сохранена в IndexedDB этого браузера.";
       }else{
         throw new Error("Этот формат файла не поддерживается. Выберите фото HEIC/HEIF/JPEG/PNG или видео MOV/MP4.");
       }
