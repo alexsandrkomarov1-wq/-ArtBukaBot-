@@ -25,3 +25,22 @@
 @keyframes kc-robo-run{from{transform:translateY(1px) rotate(-7deg)}to{transform:translateY(-3px) rotate(7deg)}}
 @media(max-width:640px){.kc-robo-panel{left:10px;bottom:10px;width:calc(100vw - 20px)}.kc-robo{transform-origin:top left}}
 @media(prefers-reduced-motion:reduce){.kc-robo-avatar{animation:none}}
+
+
+/* Lavender flower guide: preserve the existing launcher and widget hooks. */
+.kc-robo-avatar{
+  width:46px;height:46px;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,#fffaff 0%,#eee5f8 58%,#d9cbea 100%);
+  color:#7f66b3;
+  filter:drop-shadow(0 3px 7px rgba(103,78,143,.22));
+  animation:kc-flower-float 3.4s ease-in-out infinite;
+}
+.kc-robo-flower{display:block;width:42px;height:42px;overflow:visible;transform-origin:50% 52%;transition:transform .38s cubic-bezier(.2,.75,.25,1),filter .38s ease}
+.kc-robo-launch:hover .kc-robo-flower,
+.kc-robo-launch:focus-visible .kc-robo-flower,
+.kc-robo-launch:active .kc-robo-flower{transform:rotate(12deg) scale(1.09);filter:drop-shadow(0 0 7px rgba(174,145,211,.62))}
+.kc-robo-launch:hover .kc-robo-avatar,
+.kc-robo-launch:focus-visible .kc-robo-avatar{animation-duration:1.6s}
+@keyframes kc-flower-float{0%,100%{transform:translateY(1px) rotate(-2deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.kc-robo-avatar{animation:none}.kc-robo-flower{transition:none}}
