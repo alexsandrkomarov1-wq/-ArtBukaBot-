@@ -13,8 +13,15 @@
     depthFrame=requestAnimationFrame(()=>{
       depthFrame=0;
       const nx=Math.max(-1,Math.min(1,lastDepth.x)),ny=Math.max(-1,Math.min(1,lastDepth.y));
-      root.style.setProperty("--ira-depth-x",nx.toFixed(3));
-      root.style.setProperty("--ira-depth-y",ny.toFixed(3));
+      root.style.setProperty("--ira-wash-x",(-nx*7).toFixed(2)+"px");
+      root.style.setProperty("--ira-wash-y",(-ny*7).toFixed(2)+"px");
+      root.style.setProperty("--ira-message-x",(-nx*2).toFixed(2)+"px");
+      root.style.setProperty("--ira-message-y",(-ny*2).toFixed(2)+"px");
+      root.querySelectorAll(".ira-photo-slot").forEach((slot,index)=>{
+        const shift=[5,3,6,4][index]||3;
+        slot.style.setProperty("--ira-photo-x",(nx*shift).toFixed(2)+"px");
+        slot.style.setProperty("--ira-photo-y",(ny*shift).toFixed(2)+"px");
+      });
     });
   };
   const resetDepth=()=>setDepth(0,0);
