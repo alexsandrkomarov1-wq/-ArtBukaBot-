@@ -126,3 +126,13 @@
 - Статус: исходник добавлен в GitHub, но Cloudflare Worker не развёрнут. Нет Cloudflare account secrets, Google OAuth Client ID, разрешённого списка семейных email и Gemini API key. Интерфейс сайта ещё не подключён к Worker.
 - Не отправлять личные семейные материалы в бесплатный Gemini: бесплатный тариф может использовать предоставленный контент для улучшения продуктов Google.
 - Документ: `docs/serverless-bridge-architecture.md`.
+
+
+## 2026-12-02 — уточнение AI-провайдера для использования из Китая
+
+- Первоначальная заготовка Worker переключена с Gemini API на Cloudflare Workers AI через встроенный binding AI.
+- Причина: Google не поддерживает Gemini API в материковом Китае; не строить критический сценарий для Иры в Пекине на этом API.
+- Выбранный тестовый endpoint: @cf/zai-org/glm-4.7-flash; Cloudflare указывает multilingual 100+ languages и Zero Data Retention. Это не подтверждает доступность из каждой китайской сети, требуется реальный тест.
+- Workers Free включает 10 000 нейронов в сутки; при исчерпании бесплатной квоты запросы должны останавливаться. Платный Workers plan запрещён без отдельного решения.
+- Удалён обязательный Gemini API key. AI binding задаётся в cloudflare/worker/wrangler.toml.
+- Worker всё ещё не развёрнут, Cloudflare account и Google OAuth не настроены.
