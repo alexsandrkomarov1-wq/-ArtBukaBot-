@@ -51,7 +51,7 @@ description: Парадная виртуальная обложка семейн
       <figure class="ira-photo-slot" data-ira-slideshow="1">
         <div class="ira-photo-frame">
           <input id="ira-photo-1" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="1" aria-label="Добавить фотографию в окно 1">
-          <img alt="Семейный альбом · кадр 1" data-ira-photo-preview="1" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 1" data-ira-photo-preview="1" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/001.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/001.jpg">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-1">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="1" playsinline preload="metadata" hidden></video>
         </div>
@@ -61,7 +61,7 @@ description: Парадная виртуальная обложка семейн
       </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="2">
         <div class="ira-photo-frame">
           <input id="ira-photo-2" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="2" aria-label="Добавить фотографию в окно 2">
-          <img alt="Семейный альбом · кадр 2" data-ira-photo-preview="2" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 2" data-ira-photo-preview="2" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/002.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/002.jpg">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-2">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="2" playsinline preload="metadata" hidden></video>
         </div>
@@ -71,7 +71,7 @@ description: Парадная виртуальная обложка семейн
       </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="3">
         <div class="ira-photo-frame">
           <input id="ira-photo-3" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="3" aria-label="Добавить фотографию в окно 3">
-          <img alt="Семейный альбом · кадр 3" data-ira-photo-preview="3" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 3" data-ira-photo-preview="3" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/003.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/003.jpg">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-3">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="3" playsinline preload="metadata" hidden></video>
         </div>
@@ -81,7 +81,7 @@ description: Парадная виртуальная обложка семейн
       </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="4">
         <div class="ira-photo-frame">
           <input id="ira-photo-4" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="4" aria-label="Добавить фотографию в окно 4">
-          <img alt="Семейный альбом · кадр 4" data-ira-photo-preview="4" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 4" data-ira-photo-preview="4" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/004.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/004.jpg">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-4">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="4" playsinline preload="metadata" hidden></video>
         </div>
@@ -91,7 +91,7 @@ description: Парадная виртуальная обложка семейн
       </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="5">
         <div class="ira-photo-frame">
           <input id="ira-photo-5" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="5" aria-label="Добавить фотографию в окно 5">
-          <img alt="Семейный альбом · кадр 5" data-ira-photo-preview="5" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 5" data-ira-photo-preview="5" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/005.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/005.jpg">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-5">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="5" playsinline preload="metadata" hidden></video>
         </div>
@@ -101,7 +101,7 @@ description: Парадная виртуальная обложка семейн
       </figure>\n      <figure class="ira-photo-slot" data-ira-slideshow="6">
         <div class="ira-photo-frame">
           <input id="ira-photo-6" type="file" accept="image/*,video/*,.heic,.heif,.mov,.mp4" data-ira-photo="6" aria-label="Добавить фотографию в окно 6">
-          <img alt="Семейный альбом · кадр 6" data-ira-photo-preview="6" data-fallback="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}">
+          <img alt="Семейный альбом · кадр 6" data-ira-photo-preview="6" data-fallback="https://virtual.rusmuseumvrm.ru/images/sh/006.jpg" src="https://virtual.rusmuseumvrm.ru/images/sh/006.jpg">
           <span class="ira-photo-plus" aria-hidden="true">＋</span><label class="ira-photo-prompt" for="ira-photo-6">Добавить кадр</label>
           <video class="ira-photo-video" data-ira-video-preview="6" playsinline preload="metadata" hidden></video>
         </div>
