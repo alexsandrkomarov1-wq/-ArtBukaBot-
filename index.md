@@ -113,21 +113,6 @@ description: Парадная виртуальная обложка семейн
     </div>
     <p class="ira-album-note" data-ira-photo-status role="status" aria-live="polite">Фотографии и видео сохраняются в памяти этого браузера.</p>
   
-  <button type="button" class="ira-home-companion-trigger" data-home-companion-open aria-haspopup="dialog" aria-controls="ira-home-companion">
-    <span aria-hidden="true">✧</span><span>Поговорить · Голос дома</span>
-  </button>
-  <div class="ira-home-companion-backdrop" data-home-companion-backdrop hidden></div>
-  <section class="ira-home-companion" id="ira-home-companion" data-home-companion role="dialog" aria-modal="true" aria-labelledby="ira-home-companion-title" hidden>
-    <header class="ira-home-companion__head">
-      <div><p class="ira-home-companion__eyebrow">ТЁПЛЫЙ УГОЛОК</p><h2 id="ira-home-companion-title">Голос дома</h2><p>Немного папиного тепла, идей и твоих мыслей</p></div>
-      <button type="button" class="ira-home-companion__close" data-home-companion-close aria-label="Закрыть беседу">×</button>
-    </header>
-    <div class="ira-home-companion__body">
-      <section class="ira-home-companion__message" aria-labelledby="ira-home-wish-title">
-        <h3 id="ira-home-wish-title">Тёплое пожелание от папы</h3>
-        <p>Ира, пусть сегодня тебе встретится что-то красивое и доброе. Не торопись, замечай детали, береги себя и помни: где бы ты ни была, дома тебя любят и ждут.</p>
-        <button type="button" data-home-companion-speak>♪ Прочитать вслух</button>
-      </section>
       <section class="ira-home-companion__idea" aria-labelledby="ira-home-idea-title">
         <h3 id="ira-home-idea-title">Идея для прогулки и рассказа</h3>
         <p data-home-companion-idea>Найди старую дверь или необычное окно. Представь, кто проходил здесь сто лет назад, и придумай короткую историю этого места.</p>
@@ -171,4 +156,19 @@ description: Парадная виртуальная обложка семейн
       <a href="{{ '/observatory/' | relative_url }}">Космическая обсерватория</a>
     </div>
   </section>
+  <button type="button" class="ira-home-companion-trigger" data-home-companion-open aria-haspopup="dialog" aria-controls="ira-home-companion">
+    <span aria-hidden="true">✧</span><span>Поговорить · Голос дома</span>
+  </button>
+  <div class="ira-home-companion-backdrop" data-home-companion-backdrop hidden></div>
+  <section class="ira-home-companion" id="ira-home-companion" data-home-companion role="dialog" aria-modal="true" aria-labelledby="ira-home-companion-title" hidden>
+    <header class="ira-home-companion__head">
+      <div><p class="ira-home-companion__eyebrow">ТЁПЛЫЙ УГОЛОК</p><h2 id="ira-home-companion-title">Голос дома</h2><p>Немного папиного тепла, идей и твоих мыслей</p></div>
+      <button type="button" class="ira-home-companion__close" data-home-companion-close aria-label="Закрыть беседу">×</button>
+    </header>
+    <div class="ira-home-companion__body">
+      <section class="ira-home-companion__message" aria-labelledby="ira-home-wish-title">
+        <h3 id="ira-home-wish-title">Тёплое пожелание от папы</h3>
+        <p>Ира, пусть сегодня тебе встретится что-то красивое и доброе. Не торопись, замечай детали, береги себя и помни: где бы ты ни была, дома тебя любят и ждут.</p>
+        <button type="button" data-home-companion-speak>♪ Прочитать вслух</button>
+      </section>
 </section>
