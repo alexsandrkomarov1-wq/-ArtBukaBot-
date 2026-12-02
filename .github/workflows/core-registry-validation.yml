@@ -7,11 +7,13 @@ on:
     paths:
       - "CORE/registries/**"
       - "CORE/tools/validate_registries.py"
+      - "CORE/tools/validate_family_album_registry.py"
       - ".github/workflows/core-registry-validation.yml"
   pull_request:
     paths:
       - "CORE/registries/**"
       - "CORE/tools/validate_registries.py"
+      - "CORE/tools/validate_family_album_registry.py"
       - ".github/workflows/core-registry-validation.yml"
   workflow_dispatch:
 
@@ -30,3 +32,5 @@ jobs:
           python-version: "3.10"
       - name: Validate CORE registries
         run: python CORE/tools/validate_registries.py
+      - name: Validate family album source registry
+        run: python CORE/tools/validate_family_album_registry.py
