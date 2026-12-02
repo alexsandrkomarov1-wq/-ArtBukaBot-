@@ -87,27 +87,35 @@
     if(plus)plus.hidden=true;
   };
 
-  /* If a real enhancer is connected later, use it. Otherwise apply only
-     lightweight image preparation; this fallback is NOT described as AI. */
+  /* Use the connected AI enhancer when available. If it is offline or fails,
+     keep the original and prepare a light browser copy without calling it AI. */
   const preparePhoto=async(file)=>{
     if(window.KCImageEnhancer&&typeof window.KCImageEnhancer.enhance==="function"){
-      const result=await window.KCImageEnhancer.enhance(file,{
-        tone:"soft-lavender-watercolor",autoLight:true,sharpness:true,colorBalance:true
-      });
-      if(result instanceof Blob)return result;
+      try{
+        const result=await window.KCImageEnhancer.enhance(file,{
+          tone:"soft-lavender-watercolor",autoLight:true,sharpness:true,colorBalance:true
+        });
+        if(result instanceof Blob)return {blob:result,enhanced:true};
+      }catch(error){console.warn("ИИ-улучшение недоступно, сохраняю подготовленный снимок",error);}
     }
-    const bitmap=await createImageBitmap(file);
-    const scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
-    const canvas=document.createElement("canvas");
-    canvas.width=Math.max(1,Math.round(bitmap.width*scale));
-    canvas.height=Math.max(1,Math.round(bitmap.height*scale));
-    const context=canvas.getContext("2d",{alpha:false});
-    context.filter="brightness(1.025) contrast(1.035) saturate(.96)";
-    context.drawImage(bitmap,0,0,canvas.width,canvas.height);
-    bitmap.close?.();
-    return new Promise((resolve,reject)=>{
-      canvas.toBlob(blob=>blob?resolve(blob):reject(new Error("Не удалось подготовить снимок")),"image/jpeg",.92);
-    });
+    try{
+      const bitmap=await createImageBitmap(file);
+      const scale=Math.min(1,2400/Math.max(bitmap.width,bitmap.height));
+      const canvas=document.createElement("canvas");
+      canvas.width=Math.max(1,Math.round(bitmap.width*scale));
+      canvas.height=Math.max(1,Math.round(bitmap.height*scale));
+      const context=canvas.getContext("2d",{alpha:false});
+      context.filter="brightness(1.025) contrast(1.035) saturate(.96)";
+      context.drawImage(bitmap,0,0,canvas.width,canvas.height);
+      bitmap.close?.();
+      const blob=await new Promise((resolve,reject)=>{
+        canvas.toBlob(value=>value?resolve(value):reject(new Error("Не удалось подготовить снимок")),"image/jpeg",.94);
+      });
+      return {blob,enhanced:false};
+    }catch(error){
+      console.warn("Подготовка копии не удалась; сохраняю оригинал",error);
+      return {blob:file,enhanced:false};
+    }
   };
 
   const note=root.querySelector(".ira-home-photo-note");
@@ -148,9 +156,18 @@
     frame?.classList.add("is-saving");
     try{
       const prepared=await preparePhoto(file);
-      await putPhoto({slot,blob:prepared,mimeType:prepared.type||"image/jpeg",updatedAt:Date.now()});
-      setPreview(slot,prepared);
-      if(note)note.textContent=window.KCImageEnhancer?"Фотография обработана подключённым модулем и сохранена на этом устройстве.":"Фотография подготовлена и сохранена на этом устройстве. Автоматическое ИИ-улучшение пока не подключено; оно включится после подключения облачного обработчика." ;
+      await putPhoto({
+        slot,
+        blob:prepared.blob,
+        originalBlob:file,
+        mimeType:prepared.blob.type||file.type||"image/jpeg",
+        enhancement:prepared.enhanced?"ai":"browser-prepared",
+        updatedAt:Date.now()
+      });
+      setPreview(slot,prepared.blob);
+      if(note)note.textContent=prepared.enhanced
+        ?"Фотография улучшена подключённым ИИ и сохранена на этом устройстве."
+        :"Фотография сохранена на этом устройстве. Оригинал сохранён отдельно; лёгкая подготовка выполнена в браузере. ИИ-улучшение включится после подключения обработчика.";
     }catch(error){
       console.error("Ошибка сохранения главного кадра",error);
       if(note)note.textContent="Не удалось сохранить фотографию. Проверьте свободное место и разрешения браузера.";
