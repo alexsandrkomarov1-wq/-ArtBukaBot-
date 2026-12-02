@@ -14,9 +14,9 @@ for route in [
 ]:
     assert route in WORKER, f"Missing Worker route: {route}"
 
-assert "oauth2.googleapis.com/tokeninfo" in WORKER
+assert "oauth2/v3/certs" in WORKER
 assert "openidconnect.googleapis.com/v1/userinfo" in WORKER
-assert "claims.aud !== env.GOOGLE_OAUTH_CLIENT_ID" in WORKER
+assert "crypto.subtle.verify" in WORKER and "claims.aud === env.GOOGLE_OAUTH_CLIENT_ID" in WORKER
 assert "allowedEmails(env).includes(email)" in WORKER
 assert "env.GEMINI_API_KEY" in WORKER
 assert "drive.file" in DOC
