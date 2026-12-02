@@ -15,29 +15,6 @@ description: Личное пространство Иры для путешес�
     <p class="ira-wallpaper-status" data-wallpaper-status role="status" aria-live="polite">Лист 1 из 8 · Париж, Франция</p>
   </div>
 
-  <details class="core-network-popover" data-core-network-popover>
-    <summary class="core-network-trigger" aria-label="Открыть состояние сетевых подключений">
-      <span class="core-network-trigger-icon" aria-hidden="true">⌁</span>
-      <span>Подключения</span>
-      <span class="core-network-trigger-dot" data-network-indicator aria-hidden="true"></span>
-    </summary>
-    <section class="core-network-panel" aria-label="Сетевые подключения KOMAROVA_CORE">
-      <header class="core-network-panel-head">
-        <div><p class="server-control-kicker">KOMAROVA_CORE</p><h2>Подключения</h2><p>Сеть расширяет возможности, но не управляет запуском ядра.</p></div>
-        <a href="{{ '/server-control/' | relative_url }}">Каталог ↗</a>
-      </header>
-      <div class="core-network-connection-list">
-        <div class="core-network-connection"><span class="core-network-connection-icon">▣</span><span><strong>Это устройство</strong><small>Локальная работа доступна</small></span><em class="connection-state is-ready">Доступно</em></div>
-        <div class="core-network-connection"><span class="core-network-connection-icon">⌁</span><span><strong>Интернет</strong><small data-network-state>Состояние сети устройства не проверено</small></span><em class="connection-state" data-network-label>Проверка</em></div>
-        <div class="core-network-connection"><span class="core-network-connection-icon">☁</span><span><strong>Google Диск</strong><small>Семейное хранилище выбрано · API приложения ещё не подключён</small></span><em class="connection-state is-pending">Не подключён</em></div>
-        <div class="core-network-connection"><span class="core-network-connection-icon">Я</span><span><strong>Яндекс</strong><small>Отдельный региональный адаптер</small></span><em class="connection-state is-pending">Не подключён</em></div>
-        <div class="core-network-connection"><span class="core-network-connection-icon">⌖</span><span><strong>Городские и региональные ресурсы</strong><small>Поиск по запросу, без постоянного фонового соединения</small></span><em class="connection-state is-neutral">По запросу</em></div>
-        <div class="core-network-connection"><span class="core-network-connection-icon">✳</span><span><strong>Удалённая обработка / AI</strong><small>Необязательный вычислительный ресурс</small></span><em class="connection-state is-neutral">Не подключён</em></div>
-      </div>
-      <p class="core-network-panel-note">Ни один внешний сервис не обязателен для запуска. Платные ресурсы не подключаются без отдельного согласия.</p>
-    </section>
-  </details>
-
   <nav class="ira-desktop-tools" aria-label="Быстрые действия">
     <a class="ira-tool ira-tool-primary" href="{{ '/media/#archive-upload' | relative_url }}"><span aria-hidden="true">＋</span> Добавить воспоминание</a>
     <a class="ira-tool" href="{{ '/media/' | relative_url }}">Открыть медиатеку</a>
@@ -77,9 +54,6 @@ description: Личное пространство Иры для путешес�
     </a>
     <a class="ira-space-card ira-space-account" href="{{ '/account/' | relative_url }}">
       <span class="ira-space-symbol" aria-hidden="true">◎</span><strong>Личный кабинет</strong><small>Профиль и настройки доступа</small>
-    </a>
-    <a class="ira-space-card ira-space-cloud" href="{{ '/cloud-network/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">☁</span><strong>Облачное пространство</strong><small>Хранение и копии материалов</small>
     </a>
     <a class="ira-space-card ira-space-helper" href="{{ '/ai-control/' | relative_url }}">
       <span class="ira-space-symbol" aria-hidden="true">✳</span><strong>Творческий помощник</strong><small>Инструменты и состояние AI</small>
