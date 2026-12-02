@@ -62,7 +62,8 @@
     });
   }
   if ("serviceWorker" in navigator && window.isSecureContext) {
-    const basePath = (document.documentElement.dataset.baseurl || "").replace(/\\/+$/, "");
+    const baseSegments = (document.documentElement.dataset.baseurl || "").split("/").filter(Boolean);
+    const basePath = baseSegments.length ? "/" + baseSegments.join("/") : "";
     const workerPath = `${basePath}/service-worker.js`;
     const workerScope = `${basePath}/`;
     window.addEventListener("load", () => navigator.serviceWorker.register(workerPath, {scope: workerScope}).catch(() => {
