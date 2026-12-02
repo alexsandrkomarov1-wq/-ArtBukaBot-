@@ -23,6 +23,7 @@
     title.textContent=stop.title;
     narration.textContent=stop.text;
     mapLink.href="https://www.openstreetmap.org/?mlat="+stop.lat+"&mlon="+stop.lon+"#map=17/"+stop.lat+"/"+stop.lon;
+    fromHereLink.hidden=true;
     root.querySelectorAll("[data-walk-stop-card]").forEach((el,i)=>el.setAttribute("aria-current",String(i===index)));
     status.textContent="Остановка "+(index+1)+" из "+stops.length+" · "+stop.title;
   }
