@@ -13,7 +13,7 @@
 
     const base = (document.documentElement.dataset.baseurl || "").replace(/\/+$/, "");
     const routes = {
-      home: base + "/", media: base + "/media/", events: base + "/events/",
+      home: base + "/", media: base + "/media/", events: base + "/events/", atelier: base + "/artbuk/",
       map: base + "/family-board/", status: base + "/status/", help: base + "/ai-control/"
     };
     const open = () => { panel.hidden = false; launch.setAttribute("aria-expanded", "true"); input.focus(); };
@@ -76,6 +76,7 @@
       if (!command) { say("Напишите короткое поручение или поисковый запрос."); return; }
       const find = command.match(/^(?:найди|поищи|поиск|ищи)\s+(.+)$/i);
       if (find) { input.value = find[1]; search("google"); return; }
+      if (/мастерск|артбук|артём|творческ.*пространств/.test(command)) { location.href = routes.atelier; return; }
       if (/архив|фото|видео|медиатек/.test(command)) { location.href = routes.media; return; }
       if (/событи|календар|хронолог/.test(command)) { location.href = routes.events; return; }
       if (/карт|географ|мест/.test(command)) { location.href = routes.map; return; }
