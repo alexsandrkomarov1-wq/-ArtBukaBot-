@@ -51,5 +51,12 @@
       "uninstallerIcon": "build/icon.ico"
     }
   },
-  "productName": "Ира Комарова · KOMAROVA_CORE"
+  "productName": "Ira Komarova KOMAROVA_CORE",
+  "build": {
+    "productName": "Ira-Komorova-KOMAROVA_CORE",
+    "linux": {
+      "category": "Utility",
+      "target": ["AppImage", "deb"]
+    }
+  }
 }
