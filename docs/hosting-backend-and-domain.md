@@ -1,5 +1,7 @@
 # KOMAROVA_CORE — hosting, backend and domain decision
 
+> **Решение обновлено 02.12.2026:** предложение о VPS ниже больше не является планом первого запуска. Для публичного сайта и лёгких запросов выбран GitHub Pages + Cloudflare Workers Free. Render/VPS не создавать и не оплачивать без отдельного решения владельца. Старый FastAPI backend остаётся отдельным исходным контуром, не нужен для первого AI/Drive посредника. Актуальная архитектура: [serverless bridge](serverless-bridge-architecture.md).
+
 **Date:** 24 November 2026  
 **Branch:** `core-backend-foundation`  
 **Status:** deployment target proposed; no production server or domain purchased.
