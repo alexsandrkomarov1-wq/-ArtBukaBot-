@@ -58,6 +58,10 @@ assert WORLD.count("wiki:'") == 11, "All eleven Saint Petersburg places need the
 assert "https://ru.wikipedia.org/api/rest_v1/page/summary/" in WORLD, "Russian Wikipedia summary loader is missing"
 assert "body:has(#spb-app) .kc-architecture-backdrop{z-index:-2!important" in WORLD
 assert "body:has(#spb-app)::after" in WORLD and "z-index:-1" in WORLD and "pointer-events:none" in WORLD
+assert "rgba(247,244,252,.20)" in WORLD, "CITY EXPLORER page veil must remain subtle"
+assert "body:has(#spb-app) #spb-map::before" in WORLD, "CITY EXPLORER must suppress pseudo-element overlays"
+assert "body:has(#spb-app) #spb-canvas" in WORLD and "opacity:1!important" in WORLD, "CITY EXPLORER canvas must remain bright"
+assert "body:has(#spb-app) #spb-photo-stage" in WORLD and "backdrop-filter:none!important" in WORLD, "CITY EXPLORER photo stage must remain clear"
 assert "backdrop-filter:none!important" in WORLD, "CITY EXPLORER must not receive a frosted-glass overlay"
 assert "Загрузка 3D-карты…" not in WORLD and "API НЕ НАСТРОЕН" not in WORLD
 assert "WORLD3D_API" not in WORLD and "apiConnected" not in WORLD, "The public map must not depend on a configured backend"
