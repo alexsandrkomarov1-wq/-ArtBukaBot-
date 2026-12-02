@@ -56,9 +56,7 @@
 {% if page.url == '/' %}
 <script src="{{ '/assets/js/capital-wallpapers.js' | relative_url }}?v=20261201-capitals-1" defer></script>
 {% endif %}
-{% if page.url == '/' %}
-<script src="{{ '/assets/js/network-status-popover.js' | relative_url }}?v=20261202-network-popover-1" defer></script>
-{% endif %}
+<script src="{{ '/assets/js/network-status-popover.js' | relative_url }}?v=20261202-network-popover-2" defer></script>
 </head>
 <body>
 <header class="site-header">
@@ -114,10 +112,22 @@
       <a class="kc-menu-item" data-kc-menu-item data-search="задания задачи напоминания список дел блокнот офлайн" href="{{ '/tasks/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">✓</span><span class="kc-menu-copy"><strong>Мои задания</strong><small>Локальные списки, сроки и напоминания</small></span><span class="kc-menu-state">ОФЛАЙН</span></a>
       <a class="kc-menu-item" data-kc-menu-item data-search="воспоминания фотографии видео архив материалы" href="{{ '/media/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">◈</span><span class="kc-menu-copy"><strong>Воспоминания и архив</strong><small>Каталог фото, видео, аудио и документов</small></span><span class="kc-menu-state">АРХИВ</span></a>
     </nav>
-    <div class="kc-menu-section">ОБЛАЧНАЯ СЕТЬ KOMAROVA_CORE</div>
-    <nav class="kc-menu-list" aria-label="Облачные хранилища и подключения">
-      <a class="kc-menu-item" data-kc-menu-item data-search="облачная сеть единый реестр синхронизация подключение" href="{{ '/cloud-network/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">☁</span><span class="kc-menu-copy"><strong>Панель облачной сети</strong><small>Семейные аккаунты, статусы и реестр копий</small></span><span class="kc-menu-state">ПАНЕЛЬ</span></a>
-      <a class="kc-menu-item" data-kc-menu-item data-search="облачная сеть единый реестр синхронизация подключение" href="{{ '/cloud-network/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">☁</span><span class="kc-menu-copy"><strong>Панель облачной сети</strong><small>Статус серверных подключений · без внешних кабинетов</small></span><span class="kc-menu-state">ВНУТРИ</span></a>
+    <div class="kc-menu-section">ПОДКЛЮЧЕНИЯ</div>
+    <details class="kc-menu-network" data-core-network-popover>
+      <summary class="kc-menu-network-trigger"><span aria-hidden="true">⌁</span><span>Сетевые подключения</span><i data-network-indicator aria-hidden="true"></i></summary>
+      <section class="kc-menu-network-panel" aria-label="Состояние сетевых подключений">
+        <p class="kc-menu-network-intro">Внешние сервисы расширяют возможности. Локальная работа не зависит от них.</p>
+        <div class="kc-menu-network-row"><span><strong>Это устройство</strong><small>Локальные функции</small></span><em class="is-ready">Доступно</em></div>
+        <div class="kc-menu-network-row"><span><strong>Интернет</strong><small data-network-state>Состояние сети не проверено</small></span><em data-network-label>Проверка</em></div>
+        <div class="kc-menu-network-row"><span><strong>Google Диск</strong><small>Семейное хранилище выбрано · API приложения не подключён</small></span><em class="is-pending">Не подключён</em></div>
+        <div class="kc-menu-network-row"><span><strong>Яндекс</strong><small>Независимый региональный адаптер</small></span><em class="is-pending">Не подключён</em></div>
+        <div class="kc-menu-network-row"><span><strong>Городские ресурсы</strong><small>Поиск по запросу, не постоянное соединение</small></span><em>По запросу</em></div>
+        <div class="kc-menu-network-row"><span><strong>Вычислительные узлы / AI</strong><small>Необязательная удалённая обработка</small></span><em>Не подключён</em></div>
+        <div class="kc-menu-network-links"><a href="{{ '/server-control/' | relative_url }}">Каталог узлов</a><a href="{{ '/cloud-network/' | relative_url }}">Подробности о хранилищах</a></div>
+        <p class="kc-menu-network-note">Платные ресурсы не включаются без согласия. Ошибка внешнего подключения не блокирует ядро.</p>
+      </section>
+    </details>
+    <nav class="kc-menu-list" aria-label="Архив и материалы">
       <a class="kc-menu-item" data-kc-menu-item data-search="загрузить фото видео документы архив" href="{{ '/media/#archive-upload' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">↑</span><span class="kc-menu-copy"><strong>Загрузить материалы</strong><small>Фото, видео, аудио и документы с устройства</small></span><span class="kc-menu-state">АРХИВ</span></a>
       <a class="kc-menu-item" data-kc-menu-item data-search="каталог просмотр скачать оригиналы архив" href="{{ '/media/#archive-catalog' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">▤</span><span class="kc-menu-copy"><strong>Каталог и скачивание</strong><small>Просмотр и получение сохранённых оригиналов</small></span><span class="kc-menu-state">АРХИВ</span></a>
       <a class="kc-menu-item" data-kc-menu-item data-search="github исходный код репозиторий проекта" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-" target="_blank" rel="noopener noreferrer"><span class="kc-menu-icon" aria-hidden="true">⌘</span><span class="kc-menu-copy"><strong>Исходный код проекта</strong><small>GitHub · рабочая ветка core-backend-foundation</small></span><span class="kc-menu-state">КОД</span></a>
