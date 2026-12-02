@@ -1,88 +1,62 @@
 ---
 layout: default
 title: Мой мир · Ира Комарова
-description: Личное пространство Иры для путешествий, творчества, фотографий, книг, движения и близких.
+description: Личное пространство Иры — города, архитектура, книги, музыка, прогулки и близкие.
 ---
-<section class="ira-desktop" aria-labelledby="ira-desktop-title">
-  <div class="ira-wallpaper-stage" aria-hidden="true">
-    <img class="ira-wallpaper-image" src="{{ '/assets/images/ira-home-portrait.webp' | relative_url }}" alt="" width="360" height="475" fetchpriority="high" decoding="async">
+<section class="ira-home" aria-labelledby="ira-home-title">
+  <div class="ira-home-wash" aria-hidden="true"></div>
+  <div class="ira-home-layout">
+    <div class="ira-home-message">
+      <p class="ira-kicker">ОТ ПАПЫ · 3 ДЕКАБРЯ 2026</p>
+      <h1 id="ira-home-title">Города, архитектура и краски твоего мира, Ира</h1>
+      <p class="ira-home-greeting">С днём рождения, Ира! Пусть в каждом городе тебя ждут новые открытия, вдохновляющая архитектура и добрые люди, а этот маленький мир всегда напоминает: папа рядом, даже на расстоянии.</p>
+      <button class="ira-home-open" type="button" data-ira-world-open>Открыть мой мир <span aria-hidden="true">↗</span></button>
+    </div>
+
+    <div class="ira-home-photos" aria-label="Четыре семейные фотографии">
+      <figure class="ira-photo-slot ira-photo-main">
+        <label class="ira-photo-frame" for="ira-photo-1"><input id="ira-photo-1" type="file" accept="image/*" data-ira-photo="1"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Главный кадр: Ира на прогулке" data-ira-photo-preview="1" hidden></label>
+        <figcaption>Ира · главный кадр</figcaption>
+      </figure>
+      <figure class="ira-photo-slot">
+        <label class="ira-photo-frame" for="ira-photo-2"><input id="ira-photo-2" type="file" accept="image/*" data-ira-photo="2"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Кадр-настроение" data-ira-photo-preview="2" hidden></label>
+        <figcaption>Кадр-настроение</figcaption>
+      </figure>
+      <figure class="ira-photo-slot">
+        <label class="ira-photo-frame" for="ira-photo-3"><input id="ira-photo-3" type="file" accept="image/*" data-ira-photo="3"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Папа рядом" data-ira-photo-preview="3" hidden></label>
+        <figcaption>Папа рядом</figcaption>
+      </figure>
+      <figure class="ira-photo-slot">
+        <label class="ira-photo-frame" for="ira-photo-4"><input id="ira-photo-4" type="file" accept="image/*" data-ira-photo="4"><span class="ira-photo-plus" aria-hidden="true">＋</span><span class="ira-photo-prompt">Добавить фотографию</span><img alt="Дорога, набережная или мост" data-ira-photo-preview="4" hidden></label>
+        <figcaption>Дорога к новым открытиям</figcaption>
+      </figure>
+    </div>
   </div>
 
-  <div class="ira-desktop-welcome">
-    <p class="ira-kicker">ОТ ПАПЫ · 3 ДЕКАБРЯ 2026</p>
-    <h1 id="ira-desktop-title">С днём рождения, Ира!</h1>
-    <p class="ira-desktop-subtitle">Пусть в каждом городе тебя ждут новые открытия, рядом будут добрые люди, а этот маленький мир всегда напоминает: папа рядом, даже на расстоянии.</p>
-    <a class="ira-tool ira-tool-primary" href="#ira-desktop-grid">Открыть мой мир ↓</a>
-    <p class="ira-wallpaper-status" data-wallpaper-status role="status" aria-live="polite">Лист 1 из 8 · Париж, Франция</p>
-  </div>
-
-  <nav class="ira-desktop-tools" aria-label="Быстрые действия">
-    <a class="ira-tool ira-tool-primary" href="{{ '/media/#local-media-workspace' | relative_url }}"><span aria-hidden="true">＋</span> Добавить воспоминание</a>
-    <a class="ira-tool" href="{{ '/media/' | relative_url }}">Открыть медиатеку</a>
-    <a class="ira-tool" href="{{ '/walk/' | relative_url }}">Начать прогулку</a>
-    <a class="ira-tool" href="{{ '/museums/' | relative_url }}">Музеи и панорамы 360°</a>
-    <label class="ira-tool ira-capital-sheet-label">Коллекция
-      <select class="ira-capital-sheet" data-capital-sheet aria-label="Выбрать лист столиц">
-        <option value="0">Лист 1 · Европа</option><option value="1">Лист 2 · Европа</option>
-        <option value="2">Лист 3 · Восточная Азия</option><option value="3">Лист 4 · Южная Азия</option>
-        <option value="4">Лист 5 · Ближний Восток</option><option value="5">Лист 6 · Северная и Западная Африка</option>
-        <option value="6">Лист 7 · Восточная Африка и Океания</option><option value="7">Лист 8 · Америка</option>
-      </select>
-    </label>
-    <button class="ira-tool" type="button" data-capital-prev aria-label="Предыдущая столица">← Назад</button>
-    <button class="ira-tool" type="button" data-capital-next>Следующая столица →</button>
-    <button class="ira-tool" type="button" data-capital-auto aria-pressed="true">Автосмена: включена</button>
-  </nav>
-
-  <div class="ira-desktop-grid" id="ira-desktop-grid" aria-label="Пространства моего мира">
-    <a class="ira-space-card ira-space-tv" href="{{ '/tv/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">▣</span><strong>Smart TV</strong><small>Семейный экран и голосовое управление</small></a>
-    <a class="ira-space-card ira-space-observatory" href="{{ '/observatory/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">✧</span><strong>Космическая обсерватория</strong><small>Звёздное небо и планеты</small></a>
-    <a class="ira-space-card ira-space-travel" href="{{ '/world-3d/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">⌖</span><strong>Путешествия и города</strong><small>Карты, прогулки и открытия</small>
-    </a>
-    <a class="ira-space-card ira-space-studio" href="{{ '/media/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">✿</span><strong>Фотостудия и видео</strong><small>Снимки, альбомы и ролики</small>
-    </a>
-    <a class="ira-space-card ira-space-music" href="{{ '/music/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">♫</span><strong>Музыкальная комната</strong><small>Личная библиотека и подборки</small>
-    </a>
-    <a class="ira-space-card ira-space-family" href="{{ '/family-board/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">♡</span><strong>Семейный круг</strong><small>Близкие и общие воспоминания</small>
-    </a>
-    <a class="ira-space-card ira-space-events" href="{{ '/events/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">✧</span><strong>Мой календарь</strong><small>События и важные даты</small>
-    </a>
-    <a class="ira-space-card ira-space-generations" href="{{ '/generations/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">⌂</span><strong>Поколения</strong><small>Семейная история и родословная</small>
-    </a>
-    <a class="ira-space-card ira-space-account" href="{{ '/account/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">◎</span><strong>Личный кабинет</strong><small>Профиль и настройки доступа</small>
-    </a>
-    <a class="ira-space-card ira-space-helper" href="{{ '/ai-control/' | relative_url }}">
-      <span class="ira-space-symbol" aria-hidden="true">✳</span><strong>Творческий помощник</strong><small>Инструменты и состояние AI</small>
-    </a>
-    <a class="ira-space-card ira-space-books" href="{{ '/books/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">▤</span><strong>Книги и заметки</strong><small>Библиотека, личные тексты и аудиочиталка</small></a>
-    <a class="ira-space-card ira-space-art" href="{{ '/museums/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">❀</span><strong>Музеи и искусство</strong><small>Выставки, коллекции и дневник посещений</small></a>
-    <a class="ira-space-card ira-space-movement" href="{{ '/movement/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">☼</span><strong>Моё движение</strong><small>Йога, занятия и дневник активности</small></a>
-    <a class="ira-space-card ira-space-health" href="{{ '/health/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">♡</span><strong>Здоровье</strong><small>Пульс, давление, кислород и активность</small></a>
-    <a class="ira-space-card ira-space-journalism" href="{{ '/journalism/' | relative_url }}"><span class="ira-space-symbol" aria-hidden="true">✎</span><strong>Журналистика и истории</strong><small>Идеи, интервью, репортажи и редактор</small></a>
-  </div>
-
-  <section class="ira-home-note" aria-labelledby="ira-home-note-title">
-    <div><p class="ira-kicker">МЕСТО, ГДЕ ТЕБЯ ЛЮБЯТ И ЖДУТ</p><h2 id="ira-home-note-title">Тепло дома</h2><p>Семейные воспоминания и письмо, которое можно перечитать в любой момент.</p></div>
-    <details class="ira-letter">
-      <summary>Прочитать письмо от папы</summary>
-      <div class="ira-letter-copy">
-        <h3>Для моей Иры</h3>
-        <p>Иришка, это пространство создано специально для тебя.</p>
-        <p>Для твоих прогулок по городам, открытий, фотографий, книг, заметок и маленьких историй, которые однажды станут большими воспоминаниями.</p>
-        <p>Пусть здесь собирается всё, что тебе дорого: места, люди, впечатления, твои мысли и твои творческие работы.</p>
-        <p>Не бойся мечтать, исследовать, писать, снимать и рассказывать миру то, что видишь именно ты.</p>
-        <p>Где бы ты ни была, помни: у тебя всегда есть дом, где тебя любят, ждут и поддерживают.</p>
-        <p>С любовью, папа.</p>
-      </div>
-    </details>
+  <div class="ira-world-backdrop" data-ira-world-backdrop hidden></div>
+  <section class="ira-world-modal" data-ira-world-modal role="dialog" aria-modal="true" aria-labelledby="ira-world-title" hidden>
+    <div class="ira-world-modal-head">
+      <div><p class="ira-kicker">ИРА · МОЙ МИР</p><h2 id="ira-world-title">Все разделы мира</h2><p>Выбери, куда отправимся сегодня.</p></div>
+      <button type="button" class="ira-world-close" data-ira-world-close aria-label="Закрыть меню">×</button>
+    </div>
+    <nav class="ira-world-grid" aria-label="Все разделы мира">
+      <a class="ira-world-card ira-world-architecture" href="{{ '/world-3d/' | relative_url }}"><span>⌂</span><strong>Архитектура и красивые места</strong><small>Здания, фасады, 3D-карта Петербурга и панорамы мира</small></a>
+      <a class="ira-world-card" href="{{ '/world-3d/' | relative_url }}"><span>⌖</span><strong>Путешествия и города</strong><small>Новые места, маршруты и прогулки</small></a>
+      <a class="ira-world-card" href="{{ '/books/' | relative_url }}"><span>▤</span><strong>Книги и заметки</strong><small>Личная библиотека и тексты</small></a>
+      <a class="ira-world-card" href="{{ '/media/' | relative_url }}"><span>✿</span><strong>Фотостудия и видео</strong><small>Снимки, альбомы и ролики</small></a>
+      <a class="ira-world-card" href="{{ '/museums/' | relative_url }}"><span>❀</span><strong>Музеи и искусство</strong><small>Коллекции, выставки и панорамы</small></a>
+      <a class="ira-world-card" href="{{ '/music/' | relative_url }}"><span>♫</span><strong>Музыкальная комната</strong><small>Музыка и личные подборки</small></a>
+      <a class="ira-world-card" href="{{ '/family-board/' | relative_url }}"><span>♡</span><strong>Семейный круг</strong><small>Близкие и общие воспоминания</small></a>
+      <a class="ira-world-card" href="{{ '/generations/' | relative_url }}"><span>⌂</span><strong>Поколения</strong><small>Семейная история</small></a>
+      <a class="ira-world-card" href="{{ '/events/' | relative_url }}"><span>▦</span><strong>Мой календарь</strong><small>События и важные даты</small></a>
+      <a class="ira-world-card" href="{{ '/observatory/' | relative_url }}"><span>✧</span><strong>Космическая обсерватория</strong><small>Звёздное небо и планеты</small></a>
+      <a class="ira-world-card" href="{{ '/movement/' | relative_url }}"><span>☼</span><strong>Моё движение</strong><small>Йога, фитнес и забота о себе</small></a>
+      <a class="ira-world-card" href="{{ '/health/' | relative_url }}"><span>♡</span><strong>Здоровье</strong><small>Самочувствие и активность</small></a>
+      <a class="ira-world-card" href="{{ '/tv/' | relative_url }}"><span>▣</span><strong>Smart TV</strong><small>Мой мир на большом экране</small></a>
+      <a class="ira-world-card" href="{{ '/ai-control/' | relative_url }}"><span>✳</span><strong>Творческий помощник</strong><small>Помощь в идеях и творчестве</small></a>
+      <a class="ira-world-card" href="{{ '/journalism/' | relative_url }}"><span>✎</span><strong>Журналистика и истории</strong><small>Идеи, интервью, репортажи и редактор</small></a>
+      <a class="ira-world-card" href="{{ '/account/' | relative_url }}"><span>◎</span><strong>Личный кабинет</strong><small>Личные настройки</small></a>
+    </nav>
   </section>
-
-  <p class="ira-desktop-footnote">Фон можно менять в любой момент. Выбранная атмосфера сохраняется на этом устройстве. Новые разделы будут появляться постепенно, не перегружая телефон.</p>
+  <p class="ira-home-photo-note">Фотографии выбираются с этого устройства и показываются только в текущем открытом окне браузера. Для постоянного добавления в семейный архив позже понадобится отдельная загрузка.</p>
 </section>
