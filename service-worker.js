@@ -17,7 +17,17 @@ const CORE_PAGES = [
   scoped("/music/"),
   scoped("/journalism/"),
   scoped("/media/"),
-  scoped("/family-board/")
+  scoped("/family-board/"),
+  scoped("/install/"),
+  scoped("/observatory/"),
+  scoped("/events/"),
+  scoped("/generations/"),
+  scoped("/health/"),
+  scoped("/ai-control/"),
+  scoped("/account/"),
+  scoped("/status/"),
+  scoped("/server-control/"),
+  scoped("/cloud-network/")
 ];
 const CORE_ASSETS = [
   scoped("/assets/js/writing-store.js"),
@@ -27,6 +37,8 @@ const CORE_ASSETS = [
   scoped("/assets/js/network-status-popover.js"),
   scoped("/assets/js/books-notes.js"),
   scoped("/assets/js/museum-notebook.js"),
+  scoped("/assets/js/museum-portal.js"),
+  scoped("/assets/js/walking-guide.js"),
   scoped("/assets/js/movement-studio.js"),
   scoped("/assets/js/journalism-studio.js"),
   scoped("/assets/js/music-workspace.js"),
