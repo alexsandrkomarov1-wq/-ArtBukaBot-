@@ -38,7 +38,7 @@ permalink: /ai-control/
 <h2>Лёгкий облачный посредник</h2>
 <div class="ac-grid">
 <article class="ac-card"><span class="ac-tag">CLOUDFLARE WORKER</span><h3>Исходник добавлен</h3><span class="ac-status">ОЖИДАЕТ НАСТРОЙКИ</span><p>Stateless API для текстового ИИ и Google Drive. Не хранит семейные файлы и не запускает локальную модель. Реальное развёртывание ещё не выполнено.</p><div class="ac-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/serverless-bridge-architecture.md">Порядок запуска ↗</a></div></article>
-<article class="ac-card"><span class="ac-tag">GEMINI API</span><h3>Ключ не задан</h3><span class="ac-status ac-off">НЕ ПОДКЛЮЧЁН</span><p>Ключ будет храниться только в Worker Secrets. До появления ключа и проверки бесплатной квоты запросы ИИ не выполняются.</p></article>
+<article class="ac-card"><span class="ac-tag">GEMINI API</span><h3>AI binding не подключён</h3><span class="ac-status ac-off">НЕ ПОДКЛЮЧЁН</span><p>Модель GLM-4.7-Flash вызывается через AI binding Cloudflare. На бесплатном плане заявлено 10 000 нейронов в сутки; после лимита запросы должны останавливаться. Worker пока не развёрнут.</p></article>
 <article class="ac-card"><span class="ac-tag">GOOGLE DRIVE</span><h3>Ожидает OAuth</h3><span class="ac-status ac-off">НЕ ПОДКЛЮЧЁН</span><p>Разрешение ограничено файлами приложения через drive.file. Нет доступа к семейному архиву, пока владелец не выберет папку и не подтвердит доступ.</p></article>
 </div>
 <h2>Очередь задач и отчётность</h2>
