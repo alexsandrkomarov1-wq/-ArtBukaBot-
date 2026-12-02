@@ -67,11 +67,5 @@ description: Каталог музеев Санкт-Петербурга, офи
     <p class="museum-credit">Дневник хранится только на этом устройстве. Синхронизация с семейным архивом пока не подключена.</p>
   </section>
 </section>
-<script>
-(() => {
-  const root=document.querySelector("[data-museum-workspace]");if(!root)return;
-  const tabs=[...root.querySelectorAll("[data-museum-tab]")],views=[...root.querySelectorAll("[data-museum-view]")];
-  tabs.forEach(tab=>tab.addEventListener("click",()=>{tabs.forEach(t=>t.setAttribute("aria-selected",String(t===tab)));views.forEach(v=>v.hidden=v.dataset.museumView!==tab.dataset.museumTab);}));
-})();
-</script>
+<script src="{{ '/assets/js/museum-portal.js' | relative_url }}?v=20261202-portal-1" defer></script>
 <script src="{{ '/assets/js/museum-notebook.js' | relative_url }}?v=20261202-museum-2" defer></script>
