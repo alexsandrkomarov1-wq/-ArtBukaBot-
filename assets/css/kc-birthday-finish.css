@@ -81,3 +81,16 @@ body:has(.ira-home) .ira-world-modal-head {
 @media(max-width:640px) {
   body:has(.ira-home) .ira-world-card { min-height:76px; padding:10px; }
 }
+
+/* Hide unfinished/technical header destinations without deleting their source markup. */
+.site-header nav a[href*="/world-3d/"],
+.site-header nav a[href*="/media/"],
+.site-header nav a[href*="/server-control/"],
+.site-header nav a[href*="/status/"],
+.site-header nav a[href*="/ai-control/"],
+.site-header nav a[href*="/install/"],
+.site-header nav a[href*="/tasks/"] { display:none !important; }
+.kc-menu-state,
+.kc-menu-foot,
+.kc-menu-network,
+.kc-menu-section { display:none !important; }
