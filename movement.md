@@ -25,7 +25,9 @@ description: Лёгкая студия движения с занятиями й
       <button class="movement-class" type="button" data-move-class="core" data-minutes="12" data-label="Мягкий фитнес"><span class="movement-class-icon">✧</span><strong>Мягкий фитнес</strong><small>12 минут · лёгкая нагрузка</small></button>
       <button class="movement-class" type="button" data-move-class="evening" data-minutes="10" data-label="Вечернее расслабление"><span class="movement-class-icon">☾</span><strong>Вечернее расслабление</strong><small>10 минут · завершение дня</small></button>
     </div>
-  </section>
+  
+  <section class="movement-panel movement-health-link" aria-labelledby="movement-health-title"><div class="movement-section-heading"><div><p class="movement-eyebrow">САМОЧУВСТВИЕ И АНАЛИТИКА</p><h2 id="movement-health-title">Здоровье</h2></div><a class="movement-button" href="{{ '/health/' | relative_url }}">Открыть дневник здоровья ↗</a></div><p class="movement-hint">Пульс, давление, кислород в крови, шаги, километры и история активности в одном месте.</p></section>
+</section>
 
   <section class="movement-panel movement-player" aria-labelledby="session-title">
     <div class="movement-section-heading"><div><p class="movement-eyebrow">ТРЕНИРОВКА</p><h2 id="session-title" data-move-session-label>Утренняя йога</h2></div><span class="movement-live" data-move-status>ГОТОВО</span></div>
