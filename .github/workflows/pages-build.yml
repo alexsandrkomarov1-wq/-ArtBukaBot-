@@ -84,7 +84,9 @@ jobs:
       - name: Verify offline local tasks workspace
         run: python3 scripts/check_local_tasks.py ./_site
       - name: Check generated pages and local links
-        run: python3 scripts/check_pages_links.py ./_site
+        run: |
+          python3 scripts/check_pages_links.py ./_site
+          python3 scripts/check_home_portal.py ./_site
       - name: Upload Pages artifact
         if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v4
