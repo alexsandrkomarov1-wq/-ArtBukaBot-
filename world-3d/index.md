@@ -21,7 +21,7 @@ description: Интерактивная облегчённая 3D-карта С�
 #spb-app button:hover,#spb-app button[aria-pressed=true]{background:#e9def3;color:#30263b}
 .spb-info{position:relative;z-index:1;max-width:900px;margin:14px auto 8px;padding:14px 18px;border:1px solid rgba(150,130,170,.2);border-radius:16px;background:rgba(252,250,255,.86);color:#30263b;pointer-events:none}
 .spb-info small{color:#8066a0;letter-spacing:.1em}.spb-info h2{font-size:1.12rem;margin:5px 0;color:#30263b}.spb-info p{font-size:.9rem;margin:0;line-height:1.55;color:#4c4357}
-.spb-status{position:absolute;z-index:3;right:14px;bottom:14px;background:rgba(252,250,255,.88);color:#51445f;border:1px solid rgba(150,130,170,.22);border-radius:12px;padding:9px 11px;font-size:.75rem;pointer-events:none}
+.spb-status{position:absolute;z-index:3;right:14px;bottom:14px;background:transparent;color:#51445f;border:0;border-radius:12px;padding:9px 11px;font-size:.75rem;pointer-events:none;text-shadow:0 1px 8px rgba(255,255,255,.9)}
 .spb-places{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:9px;margin:16px 0}
 .spb-places button{text-align:left!important;border:1px solid var(--border-color,#aaa)!important;border-radius:13px!important;padding:12px!important;background:var(--card-bg,rgba(120,130,140,.08))!important;color:inherit!important}
 .spb-places button[aria-pressed=true]{outline:2px solid #b99b62;background:rgba(185,155,98,.13)!important}
@@ -43,7 +43,7 @@ body:has(#spb-app) .kc-architecture-backdrop{z-index:-2!important;pointer-events
 body:has(#spb-app) .kc-architecture-backdrop__veil{display:none!important}
 body:has(#spb-app)::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:linear-gradient(180deg,rgba(247,244,252,.70),rgba(242,237,250,.78) 52%,rgba(238,231,248,.84))}
 body:has(#spb-app) .kc-architecture-backdrop::before,body:has(#spb-app) .kc-architecture-backdrop::after{pointer-events:none!important}
-body:has(#spb-app) .page-content::before{z-index:-1!important;pointer-events:none!important}
+body:has(#spb-app) .page-content::before{display:none!important}
 /* The viewer and its canvas are intentionally clear: no frosted-glass layer here. */
 body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #spb-photo-stage{backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
 #spb-wiki-summary{margin:8px 0 22px;padding:16px 18px;border:1px solid rgba(150,130,170,.2);border-radius:16px;background:rgba(252,250,255,.86);color:#4c4357;line-height:1.6}
