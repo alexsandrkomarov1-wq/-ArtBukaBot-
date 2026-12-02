@@ -34,6 +34,9 @@ const CORE_ASSETS = [
   scoped("/assets/js/tasks-workspace.js"),
   scoped("/assets/js/experience-shell.js"),
   scoped("/assets/js/assistant-menu.js"),
+  scoped("/assets/js/kc-media-compression.js"),
+  scoped("/assets/js/media-vault.js"),
+  scoped("/assets/js/ira-home-facade.js"),
   scoped("/assets/js/network-status-popover.js"),
   scoped("/assets/js/books-notes.js"),
   scoped("/assets/js/museum-notebook.js"),
@@ -46,19 +49,14 @@ const CORE_ASSETS = [
   scoped("/assets/js/places-gallery.js"),
   scoped("/assets/css/style.css"),
   scoped("/assets/css/assistant-menu.css"),
+  scoped("/assets/css/media-amethyst-gallery.css"),
   scoped("/assets/css/experience-shell.css"),
   scoped("/assets/css/ira-soft-theme.css"),
   scoped("/assets/css/ira-home-responsive.css"),
   scoped("/assets/css/tasks-workspace.css")
 ];
 const ICONS = [
-  scoped("/assets/icons/ira-komarova-180.png"),
-  scoped("/assets/icons/ira-komarova-192.png"),
-  scoped("/assets/icons/ira-komarova-512.png"),
   scoped("/assets/icons/ira-komarova.svg"),
-  scoped("/assets/icons/komarova-core-media-180.png"),
-  scoped("/assets/icons/komarova-core-media-192.png"),
-  scoped("/assets/icons/komarova-core-media-512.png"),
   scoped("/assets/icons/komarova-core-media.svg")
 ];
 

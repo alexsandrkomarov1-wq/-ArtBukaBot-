@@ -47,7 +47,14 @@
     return null;
   };
 
-  const loadHeic2any = () => Promise.reject(new Error("Автономный просмотр HEIC пока не подключён. Откройте оригинал в системной галерее или сохраните копию в JPG. Внешние CDN не используются."));
+  const loadHeic2any = () => {
+    if (heicLoader) return heicLoader;
+    heicLoader = Promise.resolve().then(() => {
+      if (typeof window.heic2any !== "function") throw new Error("Конвертер HEIC не загрузился. Проверьте подключение к интернету.");
+      return window.heic2any;
+    });
+    return heicLoader;
+  };
 
   const stopSlideshow = () => {
     if (slideshowTimer !== null) window.clearInterval(slideshowTimer);
