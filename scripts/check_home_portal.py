@@ -11,6 +11,10 @@ class HomeParser(HTMLParser):
         super().__init__()
         self.cards: list[tuple[str, str | None]] = []
         self.network_popovers = 0
+        self.photo_slots: list[str] = []
+        self.video_slots: list[str] = []
+        self.mute_slots: list[str] = []
+        self.fullscreen_slots: list[str] = []
 
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
@@ -19,6 +23,14 @@ class HomeParser(HTMLParser):
             self.cards.append((tag, values.get("href")))
         if "data-core-network-popover" in values:
             self.network_popovers += 1
+        if tag == "input" and "data-ira-photo" in values:
+            self.photo_slots.append(values["data-ira-photo"] or "")
+        if tag == "video" and "data-ira-video-preview" in values:
+            self.video_slots.append(values["data-ira-video-preview"] or "")
+        if tag == "button" and "data-ira-video-mute" in values:
+            self.mute_slots.append(values["data-ira-video-mute"] or "")
+        if tag == "button" and "data-ira-video-fullscreen" in values:
+            self.fullscreen_slots.append(values["data-ira-video-fullscreen"] or "")
 
 
 def main() -> int:
@@ -49,6 +61,30 @@ def main() -> int:
         errors.append("oversized network panels are still present on the homepage")
     if "/museums/" not in content:
         errors.append("museum and art workspace link is missing")
+
+    expected_slots = ["1", "2", "3", "4"]
+    if parser.photo_slots != expected_slots:
+        errors.append(f"expected four original photo input slots in order, found {parser.photo_slots}")
+    if parser.video_slots != expected_slots:
+        errors.append(f"expected one video preview per photo slot, found {parser.video_slots}")
+    if parser.mute_slots != expected_slots:
+        errors.append(f"expected one mute control per video slot, found {parser.mute_slots}")
+    if parser.fullscreen_slots != expected_slots:
+        errors.append(f"expected one fullscreen control per video slot, found {parser.fullscreen_slots}")
+    for slot in expected_slots:
+        if f'id="ira-photo-{slot}"' not in content:
+            errors.append(f"existing photo input id ira-photo-{slot} was changed or removed")
+    if content.count('accept="image/*,video/*,.heic,.heif,.mov,.mp4"') != 4:
+        errors.append("all four photo inputs must accept iPhone HEIC/HEIF and MOV/MP4 media")
+    source_root = Path(__file__).resolve().parents[1]
+    facade_script = (source_root / "assets/js/ira-home-facade.js").read_text(encoding="utf-8")
+    for token in ("heic2any", "IndexedDB", 'kind:"video"', "data-ira-video-mute", "requestFullscreen", "video.play()"):
+        if token not in facade_script:
+            errors.append(f"homepage media handler is missing required behavior: {token}")
+    layout_source = (source_root / "_layouts/default.html").read_text(encoding="utf-8")
+    if "heic2any@0.0.4" not in layout_source:
+        errors.append("pinned HEIC conversion library is not loaded on the homepage")
+
 
     if errors:
         print("Homepage portal check failed:")
