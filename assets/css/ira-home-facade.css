@@ -96,3 +96,9 @@ body:has(.ira-home) .kc-atmosphere-toggle{display:none}
 @media (max-width: 999px) {
   .ira-home-message { padding: 18px; }
 }
+
+@media (min-width: 1000px) and (max-width: 1249px) {
+  body.kc-menu-push:has(.ira-home) .ira-home-layout { grid-template-columns: minmax(0,1fr); gap: 18px; }
+  body.kc-menu-push:has(.ira-home) .ira-home-message { max-width: 100%; }
+  body.kc-menu-push:has(.ira-home) .ira-home-photos { max-width: 760px; width: 100%; margin-inline: auto; }
+}
