@@ -161,7 +161,7 @@ description: Проверяемое состояние модулей KOMAROVA_C
 <article class="status-card">
   <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ · ИСХОДНИК ГОТОВИТСЯ К ПОДКЛЮЧЕНИЮ</span><span class="status-index">16</span></div>
   <h2>Облачный посредник · ИИ и Google Диск</h2>
-  <p>Добавлен stateless Cloudflare Worker: проверка Google-аккаунта, текстовые запросы к Gemini, список файлов, создание папок и загрузка небольших файлов в Google Drive. Секретный ключ ИИ остаётся на стороне Worker, а не в открытом коде сайта.</p>
-  <p class="status-evidence">Пока не развёрнут: отсутствуют Cloudflare secrets, Google OAuth Client ID, список разрешённых семейных аккаунтов и Gemini API key. Интерфейс сайта ещё не подключён. Удаление и перезапись файлов запрещены; крупные видео пока не поддерживаются.</p>
+  <p>Добавлен stateless Cloudflare Worker: проверка Google-аккаунта, текстовые запросы к Cloudflare Workers AI, список файлов, создание папок и загрузка небольших файлов в Google Drive. Модель вызывается через закрытый AI binding Cloudflare; отдельный ключ ИИ не нужен.</p>
+  <p class="status-evidence">Пока не развёрнут: отсутствуют Cloudflare secrets, Google OAuth Client ID и список разрешённых семейных аккаунтов. Бесплатная квота Workers AI ещё не проверена на реальном аккаунте. Интерфейс сайта ещё не подключён. Удаление и перезапись файлов запрещены; крупные видео пока не поддерживаются.</p>
   <p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/serverless-bridge-architecture.md">Архитектура и порядок запуска</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/tree/core-backend-foundation/cloudflare/worker">Исходник Worker</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions">Проверки и публикации</a></p>
 </article>
