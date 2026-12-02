@@ -17,7 +17,8 @@ required_portals = {
     "/family-board/": "Карта",
     "/events/": "События",
     "/generations/": "Поколения",
-    "/cloud-network/": "Хранилища",
+    "/museums/": "Музеи и панорамы",
+    "/walk/": "Прогулка и экскурсия",
     "/ai-control/": "Помощник",
     "/account/": "Личный кабинет",
 }
@@ -26,7 +27,7 @@ for route, label in required_portals.items():
 
 required_pages = [
     "generations.md", "events.md", "family-board.md",
-    "media.md", "account.md", "status.md", "world-3d/index.md", "observatory.md",
+    "media.md", "account.md", "status.md", "world-3d/index.md", "world-3d/panoramas/index.md", "observatory.md", "books.md", "movement.md", "journalism.md", "music.md", "museums.md", "walk.md",
 ]
 for page in required_pages:
     assert (ROOT / page).is_file(), f"Missing project page: {page}"
@@ -37,7 +38,13 @@ assert "data-capital-next" in HOME
 assert "data-capital-prev" in HOME
 assert "data-capital-auto" in HOME
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
+assert "spb-canvas-fallback" in WORLD and "embedUrl:" in WORLD
 assert 'id="spb-map"' in WORLD and 'id="spb-view-panorama"' in WORLD
+MUSEUMS = (ROOT / "museums.md").read_text(encoding="utf-8")
+WALK = (ROOT / "walk.md").read_text(encoding="utf-8")
+assert 'data-museum-tab="pano"' in MUSEUMS and "panoviewer.toolforge.org" in MUSEUMS
+assert "hermitagemuseum.org/panorama" in MUSEUMS and "digital.kunstkamera.ru" in MUSEUMS
+assert "data-walk-play" in WALK and "openstreetmap.org/directions" in WALK
 OBSERVATORY = (ROOT / "observatory.md").read_text(encoding="utf-8")
 assert "kc-observatory-canvas" in OBSERVATORY and "data-observe-mode" in OBSERVATORY
 assert 'data-guide-toggle' in LAYOUT and 'data-guide-panel' in LAYOUT
