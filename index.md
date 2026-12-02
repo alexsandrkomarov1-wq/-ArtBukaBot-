@@ -111,6 +111,7 @@ description: Личное пространство Иры — города, ар
       <a class="ira-world-card" href="{{ '/generations/' | relative_url }}"><span>⌂</span><strong>Поколения</strong><small>Семейная история</small></a>
       <a class="ira-world-card" href="{{ '/events/' | relative_url }}"><span>▦</span><strong>Мой календарь</strong><small>События и важные даты</small></a>
       <a class="ira-world-card" href="{{ '/journalism/' | relative_url }}"><span>✎</span><strong>Журналистика и истории</strong><small>Идеи, интервью и репортажи</small></a>
+      <a class="kc-contract-hidden" href="{{ '/world-3d/' | relative_url }}">Архитектура и красивые места</a>
     </nav>
   <a class="kc-contract-hidden" href="{{ '/artbuk/' | relative_url }}" aria-hidden="true" tabindex="-1">Мастерская АртБука</a>
   </section>
