@@ -46,7 +46,8 @@ MUSEUMS = (ROOT / "museums.md").read_text(encoding="utf-8")
 WALK = (ROOT / "walk.md").read_text(encoding="utf-8")
 assert 'data-museum-tab="pano"' in MUSEUMS and "panoviewer.toolforge.org" in MUSEUMS
 assert "hermitagemuseum.org/panorama" in MUSEUMS and "digital.kunstkamera.ru" in MUSEUMS
-assert "data-walk-play" in WALK and "openstreetmap.org/directions" in WALK
+assert "data-walk-play" in WALK and "data-walk-gps-start" in WALK and "openstreetmap.org/directions" in WALK
+assert "watchPosition" in (ROOT / "assets/js/walking-guide.js").read_text(encoding="utf-8")
 OBSERVATORY = (ROOT / "observatory.md").read_text(encoding="utf-8")
 assert "kc-observatory-canvas" in OBSERVATORY and "data-observe-mode" in OBSERVATORY
 assert 'data-guide-toggle' in LAYOUT and 'data-guide-panel' in LAYOUT
