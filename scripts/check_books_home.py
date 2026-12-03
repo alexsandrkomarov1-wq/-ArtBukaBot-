@@ -14,7 +14,8 @@ assert "Алиса в стране чудес" in home and "Евгений Он�
 assert "gutenberg.org/files/19573/mp3/19573-01.mp3" in script
 assert "gutenberg.org/files/19573/mp3/19573-02.mp3" in script
 assert "data-kc-play-melody" in home and "AudioContext" in script
-assert "data-kc-reader-frame" in home and "data-kc-reader-source" in home
+assert "data-kc-reader-text" in home and "data-kc-reader-source" in home
+assert "wikisource.org/w/api.php" in script and "DOMParser" in script
 assert "data-kc-reader-url" in home and "data-kc-player-stop" in home
 assert "data-kc-audio-file" in home and "URL.createObjectURL" in script
 assert "env(safe-area-inset-bottom" in css and "34px" in css
