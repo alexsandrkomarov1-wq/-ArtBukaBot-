@@ -1,0 +1,15 @@
+from pathlib import Path
+import sys
+site = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("_site")
+required = ["От папы · Памятка по возможностям портала", "Главная открытка и галерея", "Книги и истории", "Музыкальный проигрыватель", "Личный архив и приватность", "Установка на экран телефона", "Примечание о проекте", "126 часов", "3 декабря 2026 года", "Две открытые задачи"]
+pages = [site / "index.html", site / "media" / "index.html"]
+for path in pages:
+    assert path.is_file(), f"Generated page is missing: {path}"
+    html = path.read_text(encoding="utf-8")
+    for phrase in required:
+        assert phrase in html, f"{path}: missing guide content: {phrase}"
+    assert "kc-fathers-guide.css" in html, f"{path}: guide stylesheet is not linked"
+css = (Path(__file__).resolve().parents[1] / "assets" / "css" / "kc-fathers-guide.css").read_text(encoding="utf-8")
+assert "env(safe-area-inset-bottom,0px)" in css and "34px" in css
+assert "min-height:48px" in css
+print("Father's portal guide contract passed.")
