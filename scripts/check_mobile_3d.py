@@ -15,6 +15,14 @@ observatory = read("observatory.md")
 city = read("world-3d/index.md")
 home = read("index.md")
 facade = read("assets/js/ira-home-facade.js")
+city_ux = read("assets/js/kc-gallery-25d-ux.js")
+city_ux_css = read("assets/css/kc-gallery-25d-ux.css")
+for token in ("object_info", "Скрыть текст", "Показать текст", "kc-city-edge-toggle", "naturalWidth", "naturalHeight", "image-rendering:auto"):
+    assert token in city_ux or token in city_ux_css, f"2.5D gallery UX requirement missing: {token}"
+assert "object-fit:contain!important" in city_ux_css and "backdrop-filter:blur(20px)" in city_ux_css
+assert "var(--kc-frame-ratio" in city_ux_css
+assert not any(not line.strip() for line in city_ux.splitlines()), "New 2.5D JavaScript must not contain blank lines"
+assert not any(not line.strip() for line in city_ux_css.splitlines()), "New UX CSS must not contain blank lines"
 
 for token in ("/travel/", "Включить 3D-глобус", "deviceMemory", "saveData", "visibilitychange", "powerPreference:'low-power'", "Облегчённый обзор"):
     assert token in travel, f"Travel globe requirement missing: {token}"

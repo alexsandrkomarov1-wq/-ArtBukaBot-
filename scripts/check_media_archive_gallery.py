@@ -4,6 +4,12 @@ root=Path(__file__).resolve().parents[1]
 page=(root/"media.md").read_text(encoding="utf-8")
 css=(root/"assets/css/media-archive-gallery.css").read_text(encoding="utf-8")
 js=(root/"assets/js/media-archive-gallery.js").read_text(encoding="utf-8")
+ux=(root/"assets/js/kc-gallery-25d-ux.js").read_text(encoding="utf-8")
+ux_css=(root/"assets/css/kc-gallery-25d-ux.css").read_text(encoding="utf-8")
+assert "Предыдущие фото" in ux and "Следующие фото" in ux
+assert "Открыть 2.5D-пространство" in ux
+assert "image-rendering:auto" in ux_css and "object-fit:contain!important" in ux_css
+assert "backdrop-filter:blur(16px)" in ux_css
 assert "KOMAROVA_CORE · ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ" in page
 assert 'data-archive-menu-toggle' in page and 'data-archive-drawer' in page
 assert 'data-archive-assistant-slot' in page and 'data-archive-folder-tree-slot' in page

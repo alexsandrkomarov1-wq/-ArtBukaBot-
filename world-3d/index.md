@@ -4,6 +4,7 @@ title: Санкт-Петербург в 3D · KOMAROVA_CORE
 permalink: /world-3d/
 description: Интерактивная облегчённая 3D-карта Санкт-Петербурга с главными достопримечательностями.
 ---
+<link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
 <style>
 #spb-app{color:var(--text-color);--spb-gold:#d7b878}
 #spb-map{position:relative;height:min(72vh,720px);min-height:440px;overflow:hidden;border-radius:22px;background:#dfeaf0;isolation:isolate;border:1px solid rgba(150,130,170,.28);box-shadow:0 18px 44px rgba(75,62,94,.12)}
@@ -310,3 +311,4 @@ try{
  }
 }
 </script>
+<script src="{{ '/assets/js/kc-gallery-25d-ux.js' | relative_url }}?v=20261203-gallery-ux-1" defer></script>
