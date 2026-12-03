@@ -1,0 +1,16 @@
+.family-helper[hidden]{display:none}
+.family-helper{position:fixed;inset:0;z-index:1500;display:grid;place-items:center;padding:18px;background:rgba(28,22,38,.42);backdrop-filter:blur(5px)}
+.family-helper__panel{width:min(100%,460px);max-height:min(82dvh,620px);overflow:auto;padding:22px;border:1px solid rgba(158,135,190,.34);border-radius:22px;background:linear-gradient(155deg,rgba(255,253,250,.98),rgba(246,240,250,.98));color:#292333;box-shadow:0 22px 70px rgba(36,26,48,.24)}
+.family-helper__header{display:flex;align-items:flex-start;justify-content:space-between;gap:14px}
+.family-helper__eyebrow{font-size:.68rem;letter-spacing:.13em;color:#806a9c;font-weight:700}
+.family-helper__header h2{margin:5px 0 0;font:600 1.45rem/1.2 Georgia,serif;color:#33283f}
+.family-helper__close{width:42px;height:42px;border:1px solid #ded4e8;border-radius:50%;background:#fff;color:#4b3c59;font-size:1.6rem;cursor:pointer}
+.family-helper__intro{margin:14px 0 18px;color:#5b5262;line-height:1.5}
+.family-helper__actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.family-helper__actions button{min-height:48px;padding:10px;border:1px solid #ded3e9;border-radius:13px;background:rgba(255,255,255,.82);color:#392e48;font:600 .9rem/1.3 inherit;cursor:pointer}
+.family-helper__actions button:hover,.family-helper__actions button:focus-visible{background:#eee7f6;outline:2px solid #a991c7;outline-offset:2px}
+.family-helper__answer{min-height:86px;margin-top:14px;padding:14px;border-radius:14px;background:rgba(232,224,241,.62);color:#352c40;line-height:1.55}
+.family-helper__note{margin:12px 0 0;color:#776d7d;font-size:.76rem;line-height:1.45}
+@media(max-width:420px){.family-helper{padding:12px}.family-helper__panel{padding:18px;border-radius:18px}.family-helper__actions{grid-template-columns:1fr}.family-helper__actions button{min-height:46px}}
+@media(prefers-reduced-motion:no-preference){.family-helper:not([hidden]) .family-helper__panel{animation:family-helper-in .18s ease-out}}
+@keyframes family-helper-in{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:translateY(0) scale(1)}}
