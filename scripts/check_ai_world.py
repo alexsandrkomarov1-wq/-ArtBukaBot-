@@ -23,7 +23,6 @@ required_portals = {
     "/events/": "Мой календарь",
     "/generations/": "Поколения",
     "/museums/": "Музеи и искусство",
-    "/books/": "Книги и заметки",
     "/movement/": "Моё движение",
     "/journalism/": "Журналистика и истории",
     "/music/": "Музыкальная комната",
@@ -35,11 +34,12 @@ for route, label in required_portals.items():
 assert "/walk/" in TRAVEL, "Walking guide must remain reachable inside the travel section"
 assert "/cloud-network/" in LAYOUT, "Cloud storage details must remain reachable from the compact menu"
 assert "/install/" in LAYOUT, "PWA installation guide link is missing"
+assert "data-kc-books-open" in LAYOUT and "books-home.html" in LAYOUT, "Books must open in the home popover, not a separate page"
 
 required_pages = [
     "generations.md", "events.md", "family-board.md", "media.md", "account.md",
     "status.md", "world-3d/index.md", "world-3d/panoramas.md", "observatory.md",
-    "travel.md", "books.md", "movement.md", "journalism.md", "music.md",
+    "travel.md", "movement.md", "journalism.md", "music.md",
     "museums.md", "walk.md",
 ]
 for page in required_pages:
