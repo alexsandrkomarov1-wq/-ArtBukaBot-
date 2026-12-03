@@ -94,6 +94,7 @@
       else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
     });
     drawer.querySelectorAll("a[href]").forEach(a=>a.addEventListener("click",()=>{if(a.getAttribute("aria-disabled")!=="true")shut();}));
+    drawer.querySelector("[data-kc-books-open]")?.addEventListener("click",()=>{shut();document.dispatchEvent(new CustomEvent("kc:open-books"));});
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
