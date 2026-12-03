@@ -100,6 +100,7 @@ jobs:
         run: |
           python3 scripts/check_site_clean_celebration.py ./_site
           python3 scripts/check_pages_links.py ./_site
+          python3 scripts/check_fathers_guide.py ./_site
           python3 scripts/check_home_portal.py ./_site
           python3 scripts/check_atelier_autonomous.py ./_site
       - name: Upload Pages artifact
