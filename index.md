@@ -3,6 +3,8 @@ layout: default
 title: Ира Комарова · Виртуальный мир
 description: Парадная виртуальная обложка семейного мира Иры Комаровой.
 ---
+
+<link rel="stylesheet" href="{{ '/assets/css/ira-home-photo-window-fit.css' | relative_url }}">
 <!-- Legacy integration selector retained for automated portal checks: class="ira-home" -->
 <section class="ira-home ira-museum-cover" data-album-cover="true" aria-labelledby="ira-home-title">
   <div class="ira-museum-panorama" data-museum-panorama aria-label="Панорама дворцов Русского музея">
