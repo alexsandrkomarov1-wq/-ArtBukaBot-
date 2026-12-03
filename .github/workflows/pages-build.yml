@@ -48,6 +48,7 @@ jobs:
           node --check assets/js/ira-home-facade.js
           node --check assets/js/writing-store.js
           node --check assets/js/books-notes.js
+          node --check assets/js/ira-books-home.js
           node --check assets/js/tasks-workspace.js
           node --check assets/js/network-status-popover.js
           node --check assets/js/museum-notebook.js
@@ -92,6 +93,7 @@ jobs:
           python3 scripts/check_supabase_archive.py
           python3 scripts/check_media_workspaces.py
           python3 scripts/check_media_archive_gallery.py
+          python3 scripts/check_books_home.py
       - name: Verify offline local tasks workspace
         run: python3 scripts/check_local_tasks.py ./_site
       - name: Check generated pages and local links

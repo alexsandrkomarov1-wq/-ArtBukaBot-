@@ -16,7 +16,7 @@ description: Личное творческое пространство Артё
 </section>
 <nav class="kc-atelier-grid" aria-label="Разделы Мастерской АртБука">
   <a class="kc-atelier-card" href="{{ '/journalism/' | relative_url }}"><span class="kc-atelier-card-icon">✎</span><strong>Тексты и истории</strong><span>Заметки, статьи, интервью и редакторские идеи</span></a>
-  <a class="kc-atelier-card" href="{{ '/books/' | relative_url }}"><span class="kc-atelier-card-icon">▤</span><strong>Библиотека</strong><span>Книги, документы, чтение и личные записи</span></a>
+  <a class="kc-atelier-card" href="{{ '/' | relative_url }}#kc-books-home"><span class="kc-atelier-card-icon">▤</span><strong>Библиотека</strong><span>Книги, документы, чтение и личные записи</span></a>
   <a class="kc-atelier-card" href="{{ '/world-3d/' | relative_url }}"><span class="kc-atelier-card-icon">⌂</span><strong>Архитектура</strong><span>Города, здания, маршруты и 2.5D-прогулки</span></a>
   <a class="kc-atelier-card" href="{{ '/media/' | relative_url }}"><span class="kc-atelier-card-icon">▧</span><strong>Фото и воспоминания</strong><span>Визуальные материалы и личный архив</span></a>
   <a class="kc-atelier-card" href="{{ '/tasks/' | relative_url }}"><span class="kc-atelier-card-icon">✓</span><strong>Проекты и планы</strong><span>Задачи, рабочие списки и следующие шаги</span></a>
