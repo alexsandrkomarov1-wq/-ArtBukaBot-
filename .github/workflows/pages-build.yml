@@ -1,5 +1,4 @@
 name: GitHub Pages build and deploy
-
 on:
   push:
     branches:
@@ -7,22 +6,19 @@ on:
   pull_request:
     branches:
       - core-backend-foundation
-
 permissions:
   contents: read
-
 concurrency:
   group: pages
   cancel-in-progress: true
-
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
-        uses: actions/checkout@v6
+        uses: actions/checkout@v7
       - name: Set up Python for branded PWA icons
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.12"
       - name: Render Android and browser launcher icons
@@ -105,10 +101,9 @@ jobs:
           python3 scripts/check_atelier_autonomous.py ./_site
       - name: Upload Pages artifact
         if: github.event_name == 'push'
-        uses: actions/upload-pages-artifact@v4
+        uses: actions/upload-pages-artifact@v5
         with:
           path: ./_site
-
   deploy:
     if: github.event_name == 'push' && github.ref == 'refs/heads/core-backend-foundation'
     needs: build

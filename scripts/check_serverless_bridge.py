@@ -1,10 +1,8 @@
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[1]
 WORKER = (ROOT / "cloudflare/worker/src/index.js").read_text(encoding="utf-8")
 CONFIG = (ROOT / "cloudflare/worker/wrangler.toml").read_text(encoding="utf-8")
 DOC = (ROOT / "docs/serverless-bridge-architecture.md").read_text(encoding="utf-8")
-
 for route in [
     'url.pathname === "/health"',
     'url.pathname === "/api/ai/chat"',
@@ -13,7 +11,6 @@ for route in [
     'url.pathname === "/api/drive/upload"',
 ]:
     assert route in WORKER, f"Missing Worker route: {route}"
-
 assert "oauth2/v3/certs" in WORKER
 assert "openidconnect.googleapis.com/v1/userinfo" in WORKER
 assert "crypto.subtle.verify" in WORKER and "claims.aud === env.GOOGLE_OAUTH_CLIENT_ID" in WORKER
@@ -28,5 +25,5 @@ assert "family files" in WORKER
 assert "binding = \"AI\"" in CONFIG
 assert "GOOGLE_OAUTH_CLIENT_ID" in CONFIG
 assert "ALLOWED_EMAILS" in CONFIG
-assert "wrangler-action@v3" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
+assert "wrangler-action@v4" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
 print("Serverless bridge contract passed: Google identity allowlist, Cloudflare AI binding, scoped Drive proxy and exact-origin CORS.")

@@ -1,5 +1,4 @@
 name: KOMAROVA_CORE registry validation
-
 on:
   push:
     branches:
@@ -16,18 +15,16 @@ on:
       - "CORE/tools/validate_family_album_registry.py"
       - ".github/workflows/core-registry-validation.yml"
   workflow_dispatch:
-
 permissions:
   contents: read
-
 jobs:
   validate-registries:
     runs-on: ubuntu-latest
     steps:
       - name: Checkout
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.10"
       - name: Validate CORE registries
