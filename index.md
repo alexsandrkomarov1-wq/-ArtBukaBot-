@@ -153,7 +153,7 @@ description: Парадная виртуальная обложка семейн
       <a class="ira-world-card" href="{{ '/generations/' | relative_url }}"><span>⌂</span><strong>Поколения</strong><small>Семейная история и память рода</small></a>
       <a class="ira-world-card ira-world-architecture" href="{{ '/travel/' | relative_url }}"><span>⌖</span><strong>Архитектура и места</strong><small>Здания, музеи и красивые пространства</small></a>
       <a class="ira-world-card" href="{{ '/travel/' | relative_url }}"><span>◇</span><strong>Путешествия и города</strong><small>Города, маршруты и открытия</small></a>
-      <button class="ira-world-card" type="button" data-kc-books-open><span>▤</span><strong>Книги и истории</strong><small>Чтение и музыка</small></button>
+      <a class="ira-world-card" href="{{ '/' | relative_url }}" data-kc-books-open><span>▤</span><strong>Книги и истории</strong><small>Чтение и музыка</small></a>
       <a class="ira-world-card" href="{{ '/family-board/' | relative_url }}"><span>♡</span><strong>Семейный круг</strong><small>Близкие и общие воспоминания</small></a>
       <a class="ira-world-card" href="{{ '/events/' | relative_url }}"><span>▦</span><strong>Мой календарь</strong><small>Важные даты и семейные события</small></a>
       <a class="ira-world-card" href="{{ '/about/' | relative_url }}"><span>✧</span><strong>О миссии архива</strong><small>Зачем мы сохраняем истории поколений</small></a>
