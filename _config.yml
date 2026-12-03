@@ -19,3 +19,26 @@ exclude:
   - vendor
   - README.md
   - desktop
+  - .github
+  - .git
+  - .bundle
+  - .jekyll-cache
+  - .sass-cache
+  - .pytest_cache
+  - __pycache__
+  - .venv
+  - venv
+  - tmp
+  - temp
+  - coverage
+  - "*.pyc"
+  - "*.pyo"
+  - "*.log"
+  - "*.tmp"
+  - "*.bak"
+  - "*.orig"
+  - "*.rej"
+  - "*.swp"
+  - "*.swo"
+  - "*.merge-conflict"
+  - "*.conflict"
