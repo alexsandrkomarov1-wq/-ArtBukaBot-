@@ -10,7 +10,7 @@ assert "Предыдущие фото" in ux and "Следующие фото" i
 assert "Открыть 2.5D-пространство" in ux
 assert "image-rendering:auto" in ux_css and "object-fit:contain!important" in ux_css
 assert "backdrop-filter:blur(16px)" in ux_css
-assert "KOMAROVA_CORE · ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ" in page
+assert "Моменты нашей жизни" in page and "СЕМЕЙНАЯ КОЛЛЕКЦИЯ" in page
 assert 'data-archive-menu-toggle' in page and 'data-archive-drawer' in page
 assert 'data-archive-assistant-slot' in page and 'data-archive-folder-tree-slot' in page
 assert all(f'data-archive-frame="{i}"' in page for i in range(3))
