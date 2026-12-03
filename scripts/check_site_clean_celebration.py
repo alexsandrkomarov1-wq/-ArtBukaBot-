@@ -6,7 +6,9 @@ css=Path("assets/css/site-clean-celebration.css").read_text(encoding="utf-8")
 js=Path("assets/js/site-clean-celebration.js").read_text(encoding="utf-8")
 home=(root/"index.html").read_text(encoding="utf-8")
 media=(root/"media"/"index.html").read_text(encoding="utf-8")
-assert layout.count('data-kc-menu-item')==5,"The shared menu must contain exactly five destinations"
+menu=layout.partition('<nav class="kc-menu-list"')[2].partition('</nav>')[0]
+assert menu and menu.count('data-kc-menu-item')==5,"The shared menu must contain exactly five main destinations"
+assert 'data-family-helper' in layout and layout.count('data-family-helper-action=')==4,"The family helper popup must include its four local actions"
 assert "Для администратора" in layout,"Missing compact administrator details"
 assert "С днём рождения, Ира" in home,"Missing birthday dedication"
 assert home.count("data-birthday-track=")==3,"The home player must offer exactly three original melodies"
