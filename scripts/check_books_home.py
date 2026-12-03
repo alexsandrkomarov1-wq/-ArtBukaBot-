@@ -1,0 +1,28 @@
+from pathlib import Path
+root=Path(__file__).resolve().parents[1]
+layout=(root/"_layouts/default.html").read_text(encoding="utf-8")
+home=(root/"_includes/books-home.html").read_text(encoding="utf-8")
+admin=(root/"_includes/books-admin.html").read_text(encoding="utf-8")
+script=(root/"assets/js/ira-books-home.js").read_text(encoding="utf-8")
+css=(root/"assets/css/kc-books-home.css").read_text(encoding="utf-8")
+menu=(root/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
+assert not (root/"books.md").exists()
+assert "data-kc-books-open" in layout and "data-kc-books-open" in menu
+assert "kc:open-books" in menu and "kc:open-books" in script
+assert "Что почитать" in home and "Что послушать" in home
+assert "Алиса в стране чудес" in home and "Евгений Онегин" in home
+assert "gutenberg.org/files/19573/mp3/19573-01.mp3" in script
+assert "gutenberg.org/files/19573/mp3/19573-02.mp3" in script
+assert "data-kc-play-melody" in home and "AudioContext" in script
+assert "data-kc-reader-frame" in home and "data-kc-reader-source" in home
+assert "data-kc-audio-file" in home and "URL.createObjectURL" in script
+assert "env(safe-area-inset-bottom" in css and "34px" in css
+assert "48px" in css and "32px" in css
+assert all(token in admin for token in ("01 / КОЛЛЕКЦИЯ","02 / РАБОЧИЙ СТОЛ","03 / АУДИОЧИТАЛКА","04 / АУДИОФАЙЛЫ"))
+assert "data-books-form" in admin and "data-books-app" in admin
+assert "Bluetooth" not in home and "кэш браузера" not in home
+assert "writing-store.js" in layout and "books-notes.js" in layout
+assert "Check media viewer interface contract" in (root/".github/workflows/pages-build.yml").read_text(encoding="utf-8")
+for name,content in (("books-home.html",home),("books-admin.html",admin),("ira-books-home.js",script),("kc-books-home.css",css)):
+    assert not any(not line.strip() for line in content.splitlines()), f"Blank line in {name}"
+print("Home books popover, audio player, admin isolation and iPhone safe-area contract passed.")
