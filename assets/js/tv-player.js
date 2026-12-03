@@ -34,7 +34,7 @@ const loadSaved=()=>{
 if(!("indexedDB" in window)){say("Это устройство не поддерживает локальную библиотеку браузера.");return;}
 const request=indexedDB.open("komarova-core-photo-vault",1);
 request.onerror=()=>say("Не удалось открыть локальные подборки на этом устройстве.");
-request.onupgradeneeded=()=>{request.transaction.abort();};
+request.onupgradeneeded=()=>{if(!request.result.objectStoreNames.contains("items"))request.result.createObjectStore("items",{keyPath:"id"});};
 request.onsuccess=()=>{
 const db=request.result;
 if(!db.objectStoreNames.contains("items")){db.close();say("Сохранённых видео пока нет в локальной библиотеке этого браузера.");return;}
