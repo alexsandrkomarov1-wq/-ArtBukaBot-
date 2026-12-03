@@ -11,9 +11,9 @@ assert "Для администратора" in layout,"Missing compact administ
 assert "С днём рождения, Ира" in home,"Missing birthday dedication"
 assert home.count("data-birthday-track=")==3,"The home player must offer exactly three original melodies"
 assert "data-kc-admin" in layout and "data-kc-admin-content" in layout
-assert media.count("data-gallery-image") == 3,"The family gallery must show three responsive photo windows"
-assert "data-gallery-next" in media and "data-gallery-prev" in media and "data-gallery-play" in media
-assert "data-gallery-files" in media and "data-gallery-folder" in media
+assert media.count('data-archive-frame="') == 3,"The family gallery must show three responsive archive windows"
+assert "data-archive-gallery-toggle" in media and "data-archive-music" in media
+assert "media-file-input" in media and "media-folder-input" in media
 for name in ("1.jpg","2.jpg","3.jpg","4.jpg","5.jpg","6.jpg","7.jpg","8.jpg","9.jpg","10.jpg","11.jpg","12.jpg","13.jpg","15.jpg","17.jpg","18.jpg","19.jpg","20.jpg","21.jpg","22.jpg"):
     assert (root/"assets"/"media"/"photos"/name).is_file(),f"Missing family photo {name}"
 assert "backdrop-filter:blur(10px)" in css or "backdrop-filter:blur(12px)" in css
