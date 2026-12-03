@@ -184,6 +184,9 @@ description: Закрытый семейный архив фотографий, 
   <div class="media-technical-content">
     <section class="media-install-details" aria-label="Установка приложения">
       <h2>Установка на Android (Samsung)</h2>
+      <button type="button" data-pwa-install>Установить приложение</button>
+      <p data-pwa-status role="status" aria-live="polite">Проверяем доступность установки…</p>
+      <div class="pwa-install-help" data-pwa-help hidden><strong>Как установить на Android и Windows</strong><ol><li>Откройте страницу в Chrome или Edge.</li><li>Откройте меню браузера и выберите «Установить приложение» или «Установить этот сайт как приложение».</li><li>Подтвердите установку. Если браузер не показывает команду, продолжайте пользоваться сайтом как обычной страницей.</li></ol></div>
       <ol>
         <li>Открой эту страницу именно в Chrome, не во встроенном окне мессенджера.</li>
         <li>Нажми меню Chrome ⋮ в правом верхнем углу.</li>
