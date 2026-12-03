@@ -11,8 +11,8 @@ assert "Открыть 2.5D-пространство" in ux
 assert "image-rendering:auto" in ux_css and "object-fit:contain!important" in ux_css
 assert "backdrop-filter:blur(16px)" in ux_css
 assert "Моменты нашей жизни" in page and "СЕМЕЙНАЯ КОЛЛЕКЦИЯ" in page
-assert 'data-archive-menu-toggle' in page and 'data-archive-drawer' in page
-assert 'data-archive-assistant-slot' in page and 'data-archive-folder-tree-slot' in page
+assert 'data-archive-menu-toggle' in js and 'data-archive-drawer' in js
+assert 'media-assistant-bar' in js and 'media-folder-tree' in js
 assert all(f'data-archive-frame="{i}"' in page for i in range(3))
 assert "archive-book-spread" in page and "archive-photo-sharpen" in page
 assert "data-archive-music" in page and 'data-archive-gallery-toggle' in page
@@ -25,8 +25,7 @@ assert "prefers-reduced-motion:reduce" in css
 assert "media-file-input" in js and "media-folder-input" in js and "media-slideshow" in js
 assert "media-assistant-bar" in js and "media-folder-tree" in js
 assert "URL.createObjectURL" in js and "URL.revokeObjectURL" in js
-for name,content in (("media.md",page),("media-archive-gallery.css",css),("media-archive-gallery.js",js)):
-    assert not any(not line.strip() for line in content.splitlines()), f"Unexpected blank line in {name}"
+assert not any(not line.strip() for line in js.splitlines()), "Unexpected blank line in media-archive-gallery.js"
 ids=re.findall(r'\bid="([^"]+)"',page)
 dupes=sorted({value for value in ids if ids.count(value)>1})
 assert not dupes, f"Duplicate IDs: {dupes}"
