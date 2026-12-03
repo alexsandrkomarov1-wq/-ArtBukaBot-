@@ -12,7 +12,7 @@ for path in pages:
     assert "kc-fathers-guide.css" in html, f"{path}: guide stylesheet is not linked"
 layout = (root / "_layouts" / "default.html").read_text(encoding="utf-8")
 footer_start = layout.find('<footer class="site-footer">')
-footer_links = layout.find('class="footer-inner"', footer_start)
+footer_links = layout.find('footer-inner', footer_start)
 guide = layout.find("{% include fathers-guide.html %}", footer_start)
 footer_end = layout.find("</footer>", guide)
 assert 0 <= footer_start < footer_links < guide < footer_end, "Father's guide include must be the last element inside the site footer"
