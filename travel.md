@@ -74,6 +74,7 @@ const root=document.getElementById('kc-travel');if(root){
   start.disabled=true;setStatus('Загружаем лёгкую 3D-сцену…');
   try{
    THREE=await import('https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js');
+   webglCanvas.style.display='block';
    scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(40,webglCanvas.clientWidth/webglCanvas.clientHeight,.1,80);camera.position.set(0,0,7.2);
    renderer=new THREE.WebGLRenderer({canvas:webglCanvas,antialias:false,alpha:true,powerPreference:'low-power'});
    const low=(navigator.deviceMemory||4)<=2||(navigator.hardwareConcurrency||4)<=4||(navigator.connection&&navigator.connection.saveData);
