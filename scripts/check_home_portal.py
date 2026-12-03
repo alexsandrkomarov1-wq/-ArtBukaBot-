@@ -55,8 +55,11 @@ def main() -> int:
         errors.append("birthday world directory modal is missing")
     if re.search(r'class="[^"]*(?:core-network-home|server-control-home)', content):
         errors.append("oversized network panels are still present on the homepage")
-    if content.count("data-kc-menu-item") != 5:
+    menu_markup = content.partition('<nav class="kc-menu-list"')[2].partition("</nav>")[0]
+    if not menu_markup or menu_markup.count("data-kc-menu-item") != 5:
         errors.append("the main drawer must expose exactly five user-facing sections")
+    if "data-family-helper" not in content or content.count("data-family-helper-action=") != 4:
+        errors.append("the family helper popup must expose all four local actions")
     if "Для администратора" not in content:
         errors.append("the compact administrator drawer is missing")
     if content.count("data-birthday-track=") != 3:
