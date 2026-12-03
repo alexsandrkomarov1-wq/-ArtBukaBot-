@@ -17,7 +17,7 @@ home = read("index.md")
 facade = read("assets/js/ira-home-facade.js")
 city_ux = read("assets/js/kc-gallery-25d-ux.js")
 city_ux_css = read("assets/css/kc-gallery-25d-ux.css")
-for token in ("object_info", "Скрыть текст", "Показать текст", "data-kc-city-drawer-toggle", "naturalWidth", "naturalHeight", "image-rendering:auto"):
+for token in ("object_info", "Скрыть текст", "Показать текст", "kc-city-edge-toggle", "naturalWidth", "naturalHeight", "image-rendering:auto"):
     assert token in city_ux or token in city_ux_css, f"2.5D gallery UX requirement missing: {token}"
 assert "object-fit:contain!important" in city_ux_css and "backdrop-filter:blur(20px)" in city_ux_css
 
