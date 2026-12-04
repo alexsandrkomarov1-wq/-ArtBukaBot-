@@ -28,6 +28,7 @@ description: Автономный семейный гид, ежедневник 
 <script src="{{ '/walks-module/planner/planner.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/audio/audio.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/maps/maps.js' | relative_url }}" defer></script>
+<script src="{{ '/walks-module/media/compressor.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/media/media.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/bots/bots.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/bots-library/library.js' | relative_url }}" defer></script>
