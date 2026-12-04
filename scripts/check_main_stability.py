@@ -12,10 +12,12 @@ for path in [ROOT/"_layouts/default.html",*sorted(MODULE.rglob("*"))]:
     assert "http://" not in source,f"Insecure URL found: {rel}"
     assert "data-kc-menu-item" not in source,f"Legacy menu attribute found: {rel}"
 menu_css=(ROOT/"assets/css/site-clean-celebration.css").read_text(encoding="utf-8")
+pages_workflow=(ROOT/".github/workflows/pages-build.yml").read_text(encoding="utf-8")
 menu_js=(ROOT/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
 audio=(MODULE/"audio/audio.js").read_text(encoding="utf-8")
 maps=(MODULE/"maps/maps.js").read_text(encoding="utf-8")
 index=(MODULE/"index.md").read_text(encoding="utf-8")
+assert "refs/heads/main" in pages_workflow and "refs/heads/core-backend-foundation" not in pages_workflow.split("deploy:",1)[1],"GitHub Pages must deploy from main on push"
 assert "inset:0 0 0 auto" in menu_css and "translateX(105%)" in menu_css and ".kc-menu-drawer.is-open" in menu_css,"Right-side slide-in menu contract missing"
 assert 'drawer.classList.add("is-open")' in menu_js and 'drawer.classList.remove("is-open")' in menu_js and 'aria-expanded' in menu_js,"Menu open/close accessibility contract missing"
 stops=audio.split("stops=[[",1)[1].split("]],book=",1)[0]
