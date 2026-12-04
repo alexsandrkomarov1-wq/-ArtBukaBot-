@@ -17,6 +17,8 @@ on:
       - "_layouts/**"
       - "_includes/**"
       - "_config.yml"
+  pull_request:
+    branches: [core-backend-foundation]
   workflow_dispatch:
 permissions:
   contents: read
