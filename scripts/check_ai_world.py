@@ -81,7 +81,7 @@ assert "data-walk-play" in WALK and "data-walk-gps-start" in WALK and "/walks-mo
 assert "openstreetmap.org/directions" not in WALK, "Walking guide must not export precise coordinates to external navigation links"
 WALKS_MODULE = (ROOT / "walks-module/index.md").read_text(encoding="utf-8")
 assert "data-wm-lock" in WALKS_MODULE and "data-wm-gps-start" in WALKS_MODULE and "data-wm-files" in WALKS_MODULE
-WALK_MODULE_FILES = ["walks-module/index.md", "walks-module/ui/walks-module.css", "walks-module/ui/ui.js", "walks-module/privacy/privacy.js", "walks-module/core/core.js", "walks-module/planner/planner.js", "walks-module/audio/audio.js", "walks-module/maps/maps.js", "walks-module/media/media.js", "walks-module/bots/bots.js", "walks-module/bots-library/library.js", "walks-module/social-feed/social.js", "walks-module/cloud-mail/cloud.js", "walks-module/app.js", "walks-module/sw.js", "walks-module/backups/walk.md.before-telegram-bots-bridge.bak", "walks-module/backups/walking-guide.js.before-telegram-bots-bridge.bak"]
+WALK_MODULE_FILES = ["walks-module/index.md", "walks-module/ui/walks-module.css", "walks-module/ui/ui.js", "walks-module/privacy/privacy.js", "walks-module/core/core.js", "walks-module/planner/planner.js", "walks-module/audio/audio.js", "walks-module/maps/maps.js", "walks-module/media/media.js", "walks-module/bots/bots.js", "walks-module/bots-library/library.js", "walks-module/social-feed/social.js", "walks-module/cloud-mail/cloud.js", "walks-module/app.js", "walks-module/sw.js"]
 for relative in WALK_MODULE_FILES:
     path = ROOT / relative
     assert path.is_file(), f"Missing isolated walking module file: {relative}"
