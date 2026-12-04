@@ -1,0 +1,81 @@
+{
+  "schema_version": 1,
+  "registry_id": "KOMAROVA_CORE_SERVER_NODE_REGISTRY",
+  "updated_at": "2026-12-02",
+  "policy": {
+    "currency": "0 RUB",
+    "payment_method_required": false,
+    "auto_connect_only_with_owner_consent": true,
+    "never_scan_or_use_unowned_hosts": true,
+    "never_store_credentials_in_public_repository": true,
+    "persistent_server_required": true,
+    "idle_means_waiting_not_shutdown": true
+  },
+  "nodes": [
+    {
+      "id": "cloudflare-workers-free",
+      "name": "Cloudflare Workers Free",
+      "kind": "serverless_edge_runtime",
+      "region": "global",
+      "cost": "free_tier_with_limits",
+      "payment_method": "verify_before_activation",
+      "persistent_process": false,
+      "sleep_or_lifecycle": "request-driven; not a continuously running server",
+      "limits": {
+        "memory_mb": 128,
+        "cpu_ms_per_http_request": 10,
+        "requests_per_day": 100000
+      },
+      "allowed_roles": ["discovery_api_prototype", "lightweight_control_api_prototype"],
+      "forbidden_roles": ["always_on_backend", "long_running_jobs", "primary_family_storage"],
+      "status": "CANDIDATE_LIMITED",
+      "connection": "not_connected",
+      "verification": "official published limits reviewed 2026-12-02; account eligibility and payment requirements not verified",
+      "source": "https://developers.cloudflare.com/workers/platform/limits/"
+    },
+    {
+      "id": "github-pages",
+      "name": "GitHub Pages",
+      "kind": "static_site_hosting",
+      "region": "global_cdn",
+      "cost": "included_with_repository",
+      "payment_method": "no_new_provider_account_required",
+      "persistent_process": false,
+      "allowed_roles": ["frontend", "public_read_only_registry_catalog"],
+      "forbidden_roles": ["backend_api", "database", "server_control", "secret_storage"],
+      "status": "ACTIVE_FRONTEND_ONLY",
+      "connection": "site_deployment_only",
+      "verification": "project frontend is deployed here; it is not a compute server",
+      "source": "https://docs.github.com/en/pages"
+    },
+    {
+      "id": "family_owned_node",
+      "name": "Семейный компьютер или NAS с разрешённым CORE NODE AGENT",
+      "kind": "owner_authorized_self_hosted_node",
+      "region": "owner_selected",
+      "cost": "no_hosting_fee; electricity_and_internet_are_not_free",
+      "payment_method": "not_applicable",
+      "persistent_process": true,
+      "requirements": ["owner_consent", "device_online", "stable_internet", "agent_installed", "secure_outbound_tunnel"],
+      "allowed_roles": ["control_plane_candidate", "backend_worker", "health_checks"],
+      "status": "NOT_ENROLLED",
+      "connection": "not_connected",
+      "verification": "requires enrollment and live heartbeat; no family device is assumed available"
+    },
+    {
+      "id": "volunteer_node",
+      "name": "Добровольный узел партнёра",
+      "kind": "owner_authorized_peer_node",
+      "region": "reported_by_agent",
+      "cost": "must_be_confirmed_by_node_owner",
+      "payment_method": "must_be_confirmed_by_node_owner",
+      "persistent_process": "depends_on_node",
+      "requirements": ["explicit_owner_consent", "signed_agent_identity", "heartbeat", "resource_limits", "revocation"],
+      "allowed_roles": ["approved_stateless_jobs"],
+      "forbidden_roles": ["family_archive_credentials", "untrusted_personal_data"],
+      "status": "NOT_ENROLLED",
+      "connection": "not_connected",
+      "verification": "no volunteer node is currently registered"
+    }
+  ]
+}

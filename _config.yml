@@ -9,7 +9,7 @@ plugins:
   - jekyll-feed
   - jekyll-seo-tag
 header_pages:
-  - map.md
+  - about.md
 minima:
   skin: classic
 exclude:
@@ -18,3 +18,27 @@ exclude:
   - node_modules
   - vendor
   - README.md
+  - desktop
+  - .github
+  - .git
+  - .bundle
+  - .jekyll-cache
+  - .sass-cache
+  - .pytest_cache
+  - __pycache__
+  - .venv
+  - venv
+  - tmp
+  - temp
+  - coverage
+  - "*.pyc"
+  - "*.pyo"
+  - "*.log"
+  - "*.tmp"
+  - "*.bak"
+  - "*.orig"
+  - "*.rej"
+  - "*.swp"
+  - "*.swo"
+  - "*.merge-conflict"
+  - "*.conflict"

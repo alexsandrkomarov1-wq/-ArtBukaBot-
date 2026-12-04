@@ -1,0 +1,19 @@
+---
+layout: default
+title: Автономный режим · KOMAROVA_CORE
+description: Работа KOMAROVA_CORE при отсутствии интернет-соединения.
+permalink: /offline.html
+---
+<section class="offline-home" aria-labelledby="offline-title">
+  <p class="ira-kicker">KOMAROVA_CORE · LOCAL</p>
+  <h1 id="offline-title">Сеть сейчас недоступна</h1>
+  <p>Программа не должна останавливаться из-за отсутствия интернета. Открываются главная страница и те разделы, которые уже были загружены на этом устройстве.</p>
+  <p>Локальные файлы и данные браузерного хранилища остаются на устройстве. Облачная синхронизация, удалённый сервер и сетевой AI временно недоступны.</p>
+  <nav aria-label="Доступные локальные разделы">
+    <a href="{{ '/' | relative_url }}">Главная</a>
+    <a href="{{ '/' | relative_url }}#kc-books-home">Книги и заметки</a>
+    <a href="{{ '/journalism/' | relative_url }}">Журналистика и истории</a>
+    <a href="{{ '/movement/' | relative_url }}">Моё движение</a>
+  </nav>
+  <p><strong>Важно:</strong> локальная Llama не является обязательной для запуска. Она подключается отдельно, если модель загружена и устройство поддерживает её запуск.</p>
+</section>

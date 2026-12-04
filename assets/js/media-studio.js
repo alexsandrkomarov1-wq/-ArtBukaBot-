@@ -1,73 +1,192 @@
 (() => {
-  const input=document.getElementById("family-media-file");
-  const preview=document.getElementById("studio-preview");
-  const enhance=document.getElementById("enhance-photo");
-  const download=document.getElementById("download-enhanced");
-  const status=document.getElementById("studio-status");
-  const level=document.getElementById("video-enhance-level");
-  const levelValue=document.getElementById("video-enhance-value");
-  if(!input||!preview||!enhance||!download||!status||!level)return;
-  let sourceUrl=null,enhancedUrl=null,currentType=null,currentImage=null,videoNode=null;
-  const clearUrl=url=>{if(url)URL.revokeObjectURL(url);};
-  function resetResult(){
-    clearUrl(enhancedUrl);enhancedUrl=null;download.hidden=true;download.removeAttribute("href");
-    enhance.disabled=currentType!=="image";
+  "use strict";
+  const root = document.querySelector("[data-ai-media-lab]");
+  if (!root) return;
+  const fileInput = root.querySelector("[data-music-files]");
+  const audio = root.querySelector("[data-music-audio]");
+  const playlist = root.querySelector("[data-music-playlist]");
+  const play = root.querySelector("[data-music-play]");
+  const previous = root.querySelector("[data-music-previous]");
+  const next = root.querySelector("[data-music-next]");
+  const seek = root.querySelector("[data-music-seek]");
+  const currentTime = root.querySelector("[data-music-current-time]");
+  const duration = root.querySelector("[data-music-duration]");
+  const volume = root.querySelector("[data-music-volume]");
+  const musicStatus = root.querySelector("[data-music-status]");
+  const radioSearch = root.querySelector("[data-radio-search]");
+  const radioFind = root.querySelector("[data-radio-find]");
+  const radioList = root.querySelector("[data-radio-list]");
+  const radioAudio = root.querySelector("[data-radio-audio]");
+  const radioUrl = root.querySelector("[data-radio-url]");
+  const radioConnect = root.querySelector("[data-radio-connect]");
+  const radioStatus = root.querySelector("[data-radio-status]");
+  let tracks = [];
+  let index = -1;
+  let activeUrl = null;
+  const time = value => {
+    if (!Number.isFinite(value) || value < 0) return "0:00";
+    const seconds = Math.floor(value);
+    return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
+  };
+  function releaseTracks() {
+    tracks.forEach(track => URL.revokeObjectURL(track.url));
+    tracks = [];
+    index = -1;
+    activeUrl = null;
   }
-  input.addEventListener("change",()=>{
-    const file=input.files&&input.files[0];if(!file)return;
-    if(!file.type.startsWith("image/")&&!file.type.startsWith("video/")){status.textContent="Выберите изображение или видео.";return;}
-    clearUrl(sourceUrl);sourceUrl=URL.createObjectURL(file);currentType=file.type.startsWith("image/")?"image":"video";currentImage=null;videoNode=null;resetResult();
-    if(currentType==="image"){
-      const image=new Image();
-      image.onload=()=>{currentImage=image;preview.innerHTML='<div class="studio-media-card"><span>ОРИГИНАЛ</span><img class="studio-image" id="studio-original" alt="Исходная семейная фотография"></div><div class="studio-media-card studio-result-card"><span>УЛУЧШЕННАЯ КОПИЯ</span><div class="studio-placeholder" id="studio-result-placeholder">Нажмите «Улучшить фотографию»</div></div>';document.getElementById("studio-original").src=sourceUrl;};
-      image.onerror=()=>{status.textContent="Не удалось открыть это изображение в браузере.";};
-      image.src=sourceUrl;status.textContent="Фото готово. Оригинал сохранён без изменений.";
-    }else{
-      preview.innerHTML='<div class="studio-media-card studio-video-card"><span>ПРЕДВАРИТЕЛЬНЫЙ ПРОСМОТР</span><video id="studio-video" controls playsinline></video></div>';
-      videoNode=document.getElementById("studio-video");videoNode.src=sourceUrl;applyVideoFilter();
-      status.textContent="Видео можно просмотреть с предварительной коррекцией. Исходный файл не изменяется.";
+  function renderPlaylist() {
+    playlist.replaceChildren();
+    if (!tracks.length) {
+      const empty = document.createElement("p");
+      empty.className = "media-player-empty";
+      empty.textContent = "Добавьте MP3 или другой аудиофайл с устройства. Файлы остаются в этом браузере и не отправляются в архив.";
+      playlist.append(empty);
+      return;
+    }
+    tracks.forEach((track, i) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "media-track" + (i === index ? " is-active" : "");
+      button.setAttribute("aria-current", i === index ? "true" : "false");
+      button.textContent = String(i + 1).padStart(2, "0") + " · " + track.file.name;
+      button.addEventListener("click", () => void loadTrack(i, true));
+      playlist.append(button);
+    });
+  }
+  async function loadTrack(nextIndex, autoplay) {
+    if (!tracks.length || nextIndex < 0 || nextIndex >= tracks.length) return;
+    index = nextIndex;
+    const track = tracks[index];
+    audio.src = track.url;
+    audio.load();
+    renderPlaylist();
+    musicStatus.textContent = "Выбран трек: " + track.file.name;
+    if (autoplay) {
+      try {
+        await audio.play();
+        play.textContent = "Ⅱ Пауза";
+      } catch (error) {
+        musicStatus.textContent = "Браузер не запустил файл: " + (error.message || "формат не поддерживается");
+      }
+    } else {
+      play.textContent = "▶ Воспроизвести";
+    }
+  }
+  fileInput.addEventListener("change", () => {
+    const files = Array.from(fileInput.files || []).filter(file => file.type.startsWith("audio/") || /\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(file.name));
+    if (!files.length) {
+      musicStatus.textContent = "Не найден поддерживаемый аудиофайл.";
+      return;
+    }
+    releaseTracks();
+    tracks = files.map(file => ({ file, url: URL.createObjectURL(file) }));
+    index = 0;
+    renderPlaylist();
+    void loadTrack(0, false);
+    musicStatus.textContent = "Добавлено файлов: " + tracks.length + ". Это локальный список, не постоянная архивная запись.";
+  });
+  play.addEventListener("click", async () => {
+    if (!tracks.length) {
+      fileInput.click();
+      return;
+    }
+    if (audio.paused) {
+      try {
+        if (audio.ended) audio.currentTime = 0;
+        await audio.play();
+        play.textContent = "Ⅱ Пауза";
+      } catch (error) {
+        musicStatus.textContent = "Не удалось воспроизвести файл: " + (error.message || "ошибка");
+      }
+    } else {
+      audio.pause();
+      play.textContent = "▶ Воспроизвести";
     }
   });
-  function applyVideoFilter(){
-    if(!videoNode)return;
-    const amount=Number(level.value)/100;
-    videoNode.style.filter="contrast("+(1+amount*.18)+") saturate("+(1+amount*.16)+") brightness("+(1+amount*.035)+")";
-    levelValue.textContent=level.value+"%";
-  }
-  level.addEventListener("input",applyVideoFilter);
-  enhance.addEventListener("click",()=>{
-    if(!currentImage||currentType!=="image")return;
-    enhance.disabled=true;status.textContent="Готовим улучшенную копию…";
-    try{
-      const width=currentImage.naturalWidth,height=currentImage.naturalHeight;
-      if(width*height>12000000)throw new Error("Для стабильной работы на телефонах и старых компьютерах выберите фото до 12 мегапикселей. Оригинал не изменён.");
-      const canvas=document.createElement("canvas");canvas.width=width;canvas.height=height;
-      const ctx=canvas.getContext("2d",{willReadFrequently:true});ctx.drawImage(currentImage,0,0);
-      const frame=ctx.getImageData(0,0,width,height),data=frame.data;
-      let min=255,max=0;
-      for(let p=0;p<data.length;p+=4){const y=.2126*data[p]+.7152*data[p+1]+.0722*data[p+2];if(y<min)min=y;if(y>max)max=y;}
-      const span=Math.max(1,max-min),contrast=1.08,saturation=1.06;
-      for(let p=0;p<data.length;p+=4){
-        let r=((data[p]-min)*255/span-127.5)*contrast+127.5;
-        let g=((data[p+1]-min)*255/span-127.5)*contrast+127.5;
-        let b=((data[p+2]-min)*255/span-127.5)*contrast+127.5;
-        const gray=.2126*r+.7152*g+.0722*b;
-        data[p]=Math.max(0,Math.min(255,gray+(r-gray)*saturation));
-        data[p+1]=Math.max(0,Math.min(255,gray+(g-gray)*saturation));
-        data[p+2]=Math.max(0,Math.min(255,gray+(b-gray)*saturation));
-      }
-      ctx.putImageData(frame,0,0);
-      canvas.toBlob(blob=>{
-        if(!blob){status.textContent="Не удалось создать копию. Попробуйте другое фото.";enhance.disabled=false;return;}
-        clearUrl(enhancedUrl);enhancedUrl=URL.createObjectURL(blob);
-        const old=document.getElementById("studio-result-placeholder");
-        if(old)old.outerHTML='<img class="studio-image" id="studio-enhanced-image" alt="Улучшенная копия фотографии">';
-        const result=document.getElementById("studio-enhanced-image");if(result)result.src=enhancedUrl;
-        download.href=enhancedUrl;download.download="family-photo-enhanced.webp";download.hidden=false;
-        status.textContent="Готово. Это базовая автоматическая коррекция света и цвета, не ИИ-реставрация. Оригинал остался нетронутым.";
-        enhance.disabled=false;
-      },"image/webp",.94);
-    }catch(error){status.textContent=error.message||"Не удалось обработать фото.";enhance.disabled=false;}
+  previous.addEventListener("click", () => void loadTrack(Math.max(0, index - 1), true));
+  next.addEventListener("click", () => void loadTrack((index + 1) % tracks.length, true));
+  audio.addEventListener("play", () => { play.textContent = "Ⅱ Пауза"; });
+  audio.addEventListener("pause", () => { play.textContent = "▶ Воспроизвести"; });
+  audio.addEventListener("ended", () => {
+    if (index + 1 < tracks.length) void loadTrack(index + 1, true);
+    else play.textContent = "▶ Воспроизвести";
   });
-  window.addEventListener("beforeunload",()=>{clearUrl(sourceUrl);clearUrl(enhancedUrl);});
+  audio.addEventListener("loadedmetadata", () => {
+    seek.max = String(Math.floor(audio.duration || 0));
+    duration.textContent = time(audio.duration);
+  });
+  audio.addEventListener("timeupdate", () => {
+    seek.value = String(Math.floor(audio.currentTime || 0));
+    currentTime.textContent = time(audio.currentTime);
+  });
+  seek.addEventListener("input", () => {
+    if (Number.isFinite(audio.duration)) audio.currentTime = Number(seek.value);
+  });
+  volume.addEventListener("input", () => { audio.volume = Number(volume.value) / 100; });
+  audio.volume = Number(volume.value) / 100;
+  async function findStations() {
+    radioFind.disabled = true;
+    radioStatus.textContent = "Ищем открытые интернет-радиостанции…";
+    radioList.replaceChildren();
+    const query = radioSearch.value.trim();
+    const endpoint = new URL("https://de1.api.radio-browser.info/json/stations/search");
+    endpoint.search = new URLSearchParams({
+      limit: "15", order: "clickcount", reverse: "true", hidebroken: "true",
+      ...(query ? { name: query } : { tag: "nature" })
+    }).toString();
+    try {
+      const response = await fetch(endpoint.toString(), { headers: { "Accept": "application/json" } });
+      if (!response.ok) throw new Error("Каталог радио ответил HTTP " + response.status);
+      const stations = await response.json();
+      if (!Array.isArray(stations) || !stations.length) {
+        radioStatus.textContent = "Станции не найдены. Можно вставить прямую ссылку на поток вручную.";
+        return;
+      }
+      stations.forEach(station => {
+        if (!station.url_resolved) return;
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "radio-station";
+        const bitrate = station.bitrate ? " · " + station.bitrate + " кбит/с" : "";
+        button.textContent = (station.name || "Без названия") + bitrate;
+        button.addEventListener("click", () => playStation(station.url_resolved, station.name || "Интернет-радио"));
+        radioList.append(button);
+      });
+      radioStatus.textContent = "Найдено станций: " + radioList.children.length + ". Воспроизведение зависит от доступности потока и сети.";
+    } catch (error) {
+      radioStatus.textContent = "Каталог радио сейчас недоступен: " + error.message + ". Вставьте прямой URL потока ниже.";
+    } finally {
+      radioFind.disabled = false;
+    }
+  }
+  async function playStation(url, name) {
+    try {
+      const parsed = new URL(url);
+      if (!["http:", "https:"].includes(parsed.protocol)) throw new Error("Допускаются только HTTP/HTTPS потоки.");
+      audio.pause();
+      radioAudio.src = parsed.href;
+      radioAudio.load();
+      await radioAudio.play();
+      radioStatus.textContent = "Играет радио: " + name;
+    } catch (error) {
+      radioStatus.textContent = "Не удалось запустить станцию: " + error.message + ". Поток может быть недоступен или блокироваться сетью.";
+    }
+  }
+  radioFind.addEventListener("click", () => void findStations());
+  radioConnect.addEventListener("click", () => {
+    const url = radioUrl.value.trim();
+    if (!url) {
+      radioStatus.textContent = "Сначала вставьте прямую ссылку на аудиопоток.";
+      return;
+    }
+    void playStation(url, "Пользовательский поток");
+  });
+  radioAudio.addEventListener("error", () => {
+    radioStatus.textContent = "Поток остановлен или формат не поддерживается браузером.";
+  });
+  window.addEventListener("pagehide", () => {
+    releaseTracks();
+    radioAudio.pause();
+    audio.pause();
+  });
 })();

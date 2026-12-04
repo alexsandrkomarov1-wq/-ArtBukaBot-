@@ -1,0 +1,46 @@
+/* Lightweight roaming KOMAROVA_CORE animal helper. */
+.kc-robo{position:fixed;z-index:1180;left:0;top:0;width:58px;height:58px;pointer-events:none;font-family:inherit}
+.kc-robo *{box-sizing:border-box}
+.kc-robo-launch{pointer-events:auto;display:grid;place-items:center;width:58px;height:58px;padding:4px;border:1px solid rgba(120,205,225,.65);border-radius:50%;background:rgba(13,31,46,.96);color:#effaff;box-shadow:0 8px 28px rgba(0,0,0,.24);cursor:pointer}
+.kc-robo-avatar{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;background:linear-gradient(145deg,#d9f6c6,#83bd82);color:#18351d;font-size:2rem;line-height:1;filter:drop-shadow(0 2px 2px rgba(0,0,0,.2));animation:kc-robo-run .38s ease-in-out infinite alternate}
+.kc-robo-launch:hover .kc-robo-avatar,.kc-robo-launch:focus-visible .kc-robo-avatar{animation-duration:.18s}
+.kc-robo-launch:focus-visible{outline:3px solid #83d6e8;outline-offset:3px}
+.kc-robo-panel{position:fixed;left:14px;bottom:14px;z-index:1181;width:min(340px,calc(100vw - 28px));padding:16px;border:1px solid rgba(120,190,213,.38);border-radius:18px;background:linear-gradient(155deg,#142c40,#0c1928);color:#edf7fc;box-shadow:0 16px 48px rgba(0,0,0,.34);pointer-events:auto}
+.kc-robo-panel[hidden]{display:none}
+.kc-robo-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.kc-robo-head strong{font-size:.96rem}
+.kc-robo-close{border:0;background:transparent;color:#d9edf5;font-size:1.35rem;cursor:pointer}
+.kc-robo-message{margin:0 0 12px;color:#b9ccd8;font-size:.82rem;line-height:1.5}
+.kc-robo-actions{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.kc-robo-actions button{min-height:42px;padding:9px;border:1px solid rgba(133,194,214,.28);border-radius:11px;background:rgba(255,255,255,.06);color:#effaff;text-align:left;font:500 .78rem/1.3 inherit;cursor:pointer}
+.kc-robo-actions button:hover,.kc-robo-actions button:focus-visible{background:rgba(92,173,198,.2);outline:2px solid #83d6e8;outline-offset:1px}
+.kc-robo-input{display:flex;gap:7px;margin-top:10px}
+.kc-robo-input input{min-width:0;flex:1;padding:10px;border:1px solid rgba(133,194,214,.3);border-radius:10px;background:#071522;color:#fff;font:inherit}
+.kc-robo-input button{padding:9px 12px;border:0;border-radius:10px;background:#75c5d8;color:#082132;font-weight:700;cursor:pointer}
+.kc-robo-search-label{margin:13px 0 7px;color:#b9ccd8;font-size:.78rem}
+.kc-robo-search{display:grid;grid-template-columns:repeat(3,1fr);gap:7px}
+.kc-robo-search button{min-height:38px;padding:7px 5px;border:1px solid rgba(133,194,214,.35);border-radius:9px;background:rgba(117,197,216,.12);color:#effaff;font-size:.76rem;cursor:pointer}
+.kc-robo-search button:hover,.kc-robo-search button:focus-visible{background:rgba(117,197,216,.28);outline:2px solid #83d6e8;outline-offset:1px}
+.kc-robo-status{min-height:1.35em;margin:10px 0 0;color:#9fd5df;font-size:.75rem;line-height:1.4}
+@keyframes kc-robo-run{from{transform:translateY(1px) rotate(-7deg)}to{transform:translateY(-3px) rotate(7deg)}}
+@media(max-width:640px){.kc-robo-panel{left:10px;bottom:10px;width:calc(100vw - 20px)}.kc-robo{transform-origin:top left}}
+@media(prefers-reduced-motion:reduce){.kc-robo-avatar{animation:none}}
+
+
+/* Lavender flower guide: preserve the existing launcher and widget hooks. */
+.kc-robo-avatar{
+  width:46px;height:46px;
+  border-radius:50%;
+  background:radial-gradient(circle at 50% 42%,#fffaff 0%,#eee5f8 58%,#d9cbea 100%);
+  color:#7f66b3;
+  filter:drop-shadow(0 3px 7px rgba(103,78,143,.22));
+  animation:kc-flower-float 3.4s ease-in-out infinite;
+}
+.kc-robo-flower{display:block;width:42px;height:42px;overflow:visible;transform-origin:50% 52%;transition:transform .38s cubic-bezier(.2,.75,.25,1),filter .38s ease}
+.kc-robo-launch:hover .kc-robo-flower,
+.kc-robo-launch:focus-visible .kc-robo-flower,
+.kc-robo-launch:active .kc-robo-flower{transform:rotate(12deg) scale(1.09);filter:drop-shadow(0 0 7px rgba(174,145,211,.62))}
+.kc-robo-launch:hover .kc-robo-avatar,
+.kc-robo-launch:focus-visible .kc-robo-avatar{animation-duration:1.6s}
+@keyframes kc-flower-float{0%,100%{transform:translateY(1px) rotate(-2deg)}50%{transform:translateY(-4px) rotate(3deg)}}
+@media(prefers-reduced-motion:reduce){.kc-robo-avatar{animation:none}.kc-robo-flower{transition:none}}

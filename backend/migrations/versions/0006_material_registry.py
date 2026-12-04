@@ -1,18 +1,14 @@
 """Add stable MATERIAL-ID identities and original/derivative lineage.
-
 Revision ID: 0006_material_registry
 Revises: 0005_private_media_intake
 """
 from alembic import op
 import sqlalchemy as sa
 import secrets
-
 revision = "0006_material_registry"
 down_revision = "0005_private_media_intake"
 branch_labels = None
 depends_on = None
-
-
 def upgrade() -> None:
     op.create_table(
         "materials",
@@ -24,11 +20,9 @@ def upgrade() -> None:
         sa.Column("source_sha256", sa.String(length=64), nullable=True),
         sa.Column("output_sha256", sa.String(length=64), nullable=False),
         sa.Column("created_at", sa.DateTime(timezone=True), nullable=False),
-        sa.UniqueConstraint("archive_item_id", name="uq_materials_archive_item"),
     )
     op.create_index("ix_materials_archive_item_id", "materials", ["archive_item_id"], unique=True)
     op.create_index("ix_materials_original_material_id", "materials", ["original_material_id"], unique=False)
-
     connection = op.get_bind()
     rows = connection.execute(sa.text(
         "SELECT a.archive_item_id, b.sha256, a.created_at "
@@ -46,7 +40,5 @@ def upgrade() -> None:
             "sha256": row["sha256"],
             "created_at": row["created_at"],
         })
-
-
 def downgrade() -> None:
     raise RuntimeError("MATERIAL-ID lineage is permanent; use a reviewed recovery migration.")

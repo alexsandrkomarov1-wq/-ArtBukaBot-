@@ -16,3 +16,30 @@ Thumbs.db
 _private/
 _private_reference/
 secrets/
+private_media/
+private_media_*/
+
+# Python backend and test artifacts
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+.venv/
+venv/
+*.sqlite
+
+# AI network local configuration and channel credentials
+config/ai-network.local.json
+client_secret.json
+google_drive_token.json
+gmail_token.json
+token.json
+credentials.json
+*.pem
+*.p12
+
+# Generated branded launcher binaries (recreated by CI from reviewed source)
+assets/icons/artem-bulakov-192.png
+assets/icons/artem-bulakov-512.png
+desktop/build/
+desktop/assets/app-icon.ico

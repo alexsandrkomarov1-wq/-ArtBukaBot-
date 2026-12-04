@@ -1,0 +1,33 @@
+name: KOMAROVA_CORE registry validation
+on:
+  push:
+    branches:
+      - core-backend-foundation
+    paths:
+      - "CORE/registries/**"
+      - "CORE/tools/validate_registries.py"
+      - "CORE/tools/validate_family_album_registry.py"
+      - ".github/workflows/core-registry-validation.yml"
+  pull_request:
+    paths:
+      - "CORE/registries/**"
+      - "CORE/tools/validate_registries.py"
+      - "CORE/tools/validate_family_album_registry.py"
+      - ".github/workflows/core-registry-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-registries:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - name: Validate CORE registries
+        run: python CORE/tools/validate_registries.py
+      - name: Validate family album source registry
+        run: python CORE/tools/validate_family_album_registry.py

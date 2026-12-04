@@ -1,0 +1,31 @@
+name: KOMAROVA_CORE Qwen notebook validation
+on:
+  push:
+    branches: [core-backend-foundation]
+    paths:
+      - "notebooks/KOMAROVA_CORE_Qwen_Research.ipynb"
+      - "tools/test_qwen_notebook.py"
+      - ".github/workflows/qwen-notebook-validation.yml"
+  pull_request:
+    branches: [core-backend-foundation]
+    paths:
+      - "notebooks/KOMAROVA_CORE_Qwen_Research.ipynb"
+      - "tools/test_qwen_notebook.py"
+      - ".github/workflows/qwen-notebook-validation.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate-notebook:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout working branch
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref_name }}
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - name: Validate Qwen notebook structure and source
+        run: python tools/test_qwen_notebook.py

@@ -1,0 +1,26 @@
+/* Shared museum-style interior pages and right-side family menu */
+:root{--kc-museum-line:rgba(126,101,157,.22)}
+body[data-kc-theme="lavender"] .page-content{max-width:1240px;padding-top:clamp(22px,4vw,48px);padding-bottom:64px}
+body[data-kc-theme="lavender"] .page-content>section:not(.ira-home){margin:0 auto 26px;border:1px solid var(--kc-museum-line);border-radius:22px;background:linear-gradient(145deg,rgba(255,253,255,.92),rgba(247,242,250,.86));box-shadow:0 16px 42px rgba(52,39,69,.075);padding:clamp(18px,3vw,34px)}
+body[data-kc-theme="lavender"] .page-content :is(h1,h2,h3){font-family:Georgia,"Times New Roman",serif;color:#382d45;letter-spacing:.012em}
+body[data-kc-theme="lavender"] .page-content h1{font-size:clamp(2rem,4.3vw,3.35rem);line-height:1.08}
+body[data-kc-theme="lavender"] .page-content :is(.card,.panel,.content-card,.workspace-card,.feature-card,.writing-panel){border:1px solid var(--kc-museum-line);border-radius:18px;background:rgba(255,252,255,.9);box-shadow:0 10px 28px rgba(52,39,69,.06)}
+body[data-kc-theme="lavender"] .site-header{border-bottom:1px solid var(--kc-museum-line);box-shadow:0 4px 20px rgba(52,39,69,.045)}
+body[data-kc-theme="lavender"] .kc-menu-toggle{left:auto;right:12px;top:44%;transform:translateY(-50%);writing-mode:vertical-rl;border:1px solid rgba(160,133,190,.42);border-radius:14px 0 0 14px;background:rgba(250,246,253,.97);color:#5f4a78;box-shadow:0 8px 26px rgba(57,43,76,.16)}
+body[data-kc-theme="lavender"] .kc-menu-drawer{inset:0 0 0 auto;transform:translateX(105%);border-right:0;border-left:1px solid var(--kc-museum-line);background:linear-gradient(160deg,#fbf8fd,#eee7f5 78%);color:#33283e;box-shadow:-18px 0 55px rgba(45,34,61,.18)}
+body[data-kc-theme="lavender"] .kc-menu-drawer.is-open{transform:translateX(0)}
+body[data-kc-theme="lavender"] .kc-menu-brand,body[data-kc-theme="lavender"] .kc-menu-section{color:#8b70aa}
+body[data-kc-theme="lavender"] .kc-menu-head h2,body[data-kc-theme="lavender"] .kc-menu-copy strong{color:#493b57}
+body[data-kc-theme="lavender"] .kc-menu-subtitle,body[data-kc-theme="lavender"] .kc-menu-copy small,body[data-kc-theme="lavender"] .kc-menu-foot{color:#74677f}
+body[data-kc-theme="lavender"] .kc-menu-item{background:rgba(255,255,255,.76);border-color:var(--kc-museum-line);color:#493b57}
+body[data-kc-theme="lavender"] .kc-menu-item:hover{background:#f1eaf7;border-color:rgba(126,101,157,.45)}
+body[data-kc-theme="lavender"] .kc-menu-search input{background:#fff;color:#382d45;border-color:var(--kc-museum-line)}
+body[data-kc-theme="lavender"] .kc-menu-owner-tools{margin-top:16px;padding:12px;border:1px solid var(--kc-museum-line);border-radius:13px;background:rgba(255,255,255,.6)}
+body[data-kc-theme="lavender"] .kc-menu-owner-tools summary{cursor:pointer;color:#756184;font-weight:700}
+@media(max-width:640px){body[data-kc-theme="lavender"] .page-content{padding-top:14px}body[data-kc-theme="lavender"] .page-content>section:not(.ira-home){padding:16px;border-radius:16px;margin-bottom:16px}body[data-kc-theme="lavender"] .kc-menu-toggle{top:12px;right:10px;transform:none;writing-mode:horizontal-tb;border-radius:12px;padding:10px 12px}body[data-kc-theme="lavender"] .kc-menu-drawer{width:min(420px,94vw);padding:18px 15px 24px}}
+
+/* В семейном меню не показываем внутренние страницы разработки и дубли медиадействий. */
+.kc-menu-drawer .kc-menu-item[href*="/artbuk/"],.kc-menu-drawer .kc-menu-item[href*="/status/"],.kc-menu-drawer .kc-menu-item[href*="/ai-control/"]{display:none!important}
+.kc-menu-drawer nav[aria-label="Архив и материалы"] .kc-menu-item[href*="/media/"]{display:none!important}
+.kc-menu-drawer nav[aria-label="Архив и материалы"] .kc-menu-item[href*="github.com"]{display:none!important}
+.kc-menu-drawer .kc-menu-section{font-family:Georgia,"Times New Roman",serif;font-size:.72rem;letter-spacing:.13em}

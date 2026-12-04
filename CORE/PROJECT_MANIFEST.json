@@ -1,0 +1,177 @@
+{
+  "schema_version": "1.0.0",
+  "project_name": "KOMAROVA_CORE",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "status": "ACTIVE_DEVELOPMENT",
+  "canonical_root_windows": "C:\\Users\\KomarovA\\KOMAROVA_CORE",
+  "source_control": {
+    "provider": "GitHub",
+    "owner": "alexsandrkomarov1-wq",
+    "repository": "-ArtBukaBot-",
+    "canonical_branch": "core-backend-foundation",
+    "forbidden_branch_for_project_writes": "main",
+    "repository_name_is_legacy_alias": true
+  },
+  "components": {
+    "core": "KOMAROVA_CORE",
+    "local_server": {
+      "name": "KOMAROVA_CORE_LOCAL",
+      "port": 8080,
+      "entrypoint": "server.py"
+    },
+    "test_server": {
+      "name": "KOMAROVA_CORE_TEST",
+      "port": 8081,
+      "entrypoint": "server.py.new"
+    },
+    "launcher": {
+      "name": "KOMAROVA_CORE_LAUNCHER",
+      "location": "sibling directory outside project root"
+    },
+    "qwen_notebook": "notebooks/KOMAROVA_CORE_Qwen_Research.ipynb",
+    "plugin_registry_notebook": "notebooks/KOMAROVA_CORE_Plugin_Support_Registry.ipynb",
+    "tinyfish_profile": {
+      "profile_name": "KOMAROVA_CORE OCI Cloud Console",
+      "profile_id": "prof_c13b886a680449d8",
+      "status": "GOOGLE_CONNECTED",
+      "site_checks": {
+        "pcloud": "SIGN_IN_REQUIRED_IN_TINYFISH_PROFILE",
+        "terabox": "SIGN_IN_REQUIRED_IN_TINYFISH_PROFILE",
+        "mega": "SIGN_IN_REQUIRED_IN_TINYFISH_PROFILE"
+      }
+    }
+  },
+  "google_accounts": {
+    "policy": "Separate account slots; never merge mailboxes, tokens, Drive permissions, or account data.",
+    "account_slots": [
+      {
+        "slot": "GOOGLE_ACCOUNT_1",
+        "browser_url": "https://mail.google.com/mail/u/0/",
+        "purpose": "Google account slot 1; owner must confirm its purpose in the private configuration.",
+        "email": null,
+        "authentication_status": "profile-dependent; not verified in TinyFish project profile",
+        "identity_status": "NOT_PUBLICLY_RECORDED"
+      },
+      {
+        "slot": "GOOGLE_ACCOUNT_2",
+        "browser_url": "https://mail.google.com/mail/u/1/#inbox",
+        "purpose": "Google account slot 2; owner must confirm its purpose in the private configuration.",
+        "email": null,
+        "authentication_status": "not verified",
+        "identity_status": "NOT_PUBLICLY_RECORDED"
+      }
+    ],
+    "known_developer_contact": null,
+    "note": "Mailbox identities are private runtime configuration and must never be stored in this public manifest. Keep account slots separate; confirm each account in its own authorization flow."
+  },
+  "cloud_storage": {
+    "canonical_folder_name": "KOMAROVA_CORE",
+    "providers": [
+      "Microsoft OneDrive",
+      "Google Drive",
+      "Yandex Disk",
+      "pCloud",
+      "Dropbox",
+      "MEGA",
+      "TeraBox"
+    ],
+    "google_drive_status": "TEMPORARY_PENDING_OWNER_CONFIRMATION",
+    "no_duplicate_project_roots": true,
+    "originals_immutable": true,
+    "disconnect_must_not_delete_data": true,
+    "pcloud": {
+      "service": "pCloud Drive",
+      "login_url": "https://my.pcloud.com/",
+      "api_documentation": "https://docs.pcloud.com/",
+      "connection_method": "OAuth 2.0",
+      "authentication_status": "NOT_CONNECTED_IN_TINYFISH_BROWSER_PROFILE",
+      "browser_check": "2026-11-29: login/sign-up page displayed; no authenticated dashboard",
+      "api_region_policy": "Use the API hostname returned by pCloud OAuth (api.pcloud.com for US or eapi.pcloud.com for Europe); do not guess the region.",
+      "project_folder": "KOMAROVA_CORE",
+      "folder_status": "NOT_CHECKED_OR_CREATED",
+      "data_policy": "No token or app secret in Git; no public links; no overwrite of originals; create/use folder only after account authorization and checking whether it already exists."
+    },
+    "dropbox": {
+      "service": "Dropbox",
+      "connection_observation": "CHATGPT_DROPBOX_CONNECTOR_AUTHENTICATED",
+      "account_identity_verified": true,
+      "project_native_oauth": "NOT_CONFIGURED_OR_TESTED",
+      "folder_status": "NOT_CHECKED",
+      "policy": "No folder reads or writes until project OAuth is configured and owner authorizes; no public links; originals immutable."
+    },
+    "mega": {
+      "service": "MEGA",
+      "login_url": "https://mega.nz/",
+      "developer_resources": "https://mega.dev/developers",
+      "connection_method": "official MEGA API/MCP authorization; exact supported auth scopes to be validated",
+      "authentication_status": "SIGN_IN_REQUIRED_IN_TINYFISH_BROWSER_PROFILE",
+      "browser_check": "2026-11-29: login prompt displayed; no authenticated file manager",
+      "provided_link_check": "No folder/file contents opened or inspected",
+      "project_folder": "KOMAROVA_CORE",
+      "folder_status": "NOT_CHECKED",
+      "policy": "Do not open user content until separately authorized; no public sharing; no destructive sync; originals immutable."
+    },
+    "terabox": {
+      "service": "TeraBox",
+      "login_url": "https://www.terabox.com/ai/index/russian",
+      "official_integration_docs": "https://www.terabox.com/integrations/docs/russian",
+      "connection_method": "official TeraBox Open Platform OAuth; application registration required",
+      "authentication_status": "SIGN_IN_REQUIRED_IN_TINYFISH_BROWSER_PROFILE",
+      "browser_check": "2026-11-29: guest landing page displayed; no account identity",
+      "api_prerequisites": "TeraBox application approval and client_id, client_secret, private_secret; obtain regional api_domain from tokeninfo response",
+      "project_folder": "KOMAROVA_CORE",
+      "folder_status": "NOT_CHECKED",
+      "policy": "Do not use unofficial scraping or collect credentials; secrets stay outside GitHub; no uploads until owner authorizes."
+    }
+  },
+  "synchronization": {
+    "github_is_source_of_code": true,
+    "colab_notebooks_are_project_components": true,
+    "local_copy_requires_explicit_pull_or_sync": true,
+    "private_family_data_must_not_be_committed": true,
+    "secrets_and_oauth_tokens_must_not_be_committed": true
+  },
+  "safety": {
+    "no_destructive_moves_or_overwrites_without_inventory_backup_and_owner_approval": true,
+    "no_private_gmail_reading_without_explicit_scope_approval": true,
+    "default_deny_for_private_archive_access": true
+  },
+  "mail_services": {
+    "gmail_connector": "PROFILE_LOOKUP_RETURNED_EMPTY; mailbox identity and API access not verified",
+    "tinyfish_google": "GOOGLE_CONNECTED; this does not prove Gmail API mailbox access",
+    "account_slots": "Keep both Gmail slots separate; neither is verified by this check"
+  },
+  "registry_refs": {
+    "folder_identity_registry": "CORE/registries/folder_identity_registry.json",
+    "mail_account_registry": "CORE/registries/mail_account_registry.json",
+    "storage_target_registry": "CORE/registries/storage_target_registry.json",
+    "synchronization_protocol": "CORE/protocols/synchronization_protocol.md"
+  },
+  "workspace_contract": {
+    "canonical_root_windows": "C:\\Users\\KomarovA\\KOMAROVA_CORE",
+    "project_uid": "KCORE-7F3A6B2E-2026-0001",
+    "identity_document": "CORE/PROJECT_IDENTITY.md",
+    "workspace_and_launch_spec": "CORE/WORKSPACE_AND_LAUNCH_CHAIN.md",
+    "folder_registry": "CORE/registries/folder_identity_registry.json",
+    "artifact_routing": {
+      "project_documents": "DOCUMENTS",
+      "reports": "EXPORTS/REPORTS",
+      "colab_exports": "EXPORTS/COLAB",
+      "backups": "BACKUPS",
+      "logs": "LOGS",
+      "temporary_files": "RUNTIME/TEMP",
+      "connectivity_state": "CONNECTIVITY"
+    },
+    "launcher_directory_windows": "C:\\Users\\KomarovA\\KOMAROVA_CORE_LAUNCHER",
+    "rules": {
+      "one_canonical_project_root": true,
+      "launcher_must_not_store_project_documents": true,
+      "every_artifact_must_carry_project_uid": true,
+      "preserve_existing_files_and_originals": true,
+      "inventory_before_local_folder_migration": true,
+      "no_secrets_or_private_family_data_in_git": true
+    },
+    "local_presence_of_target_folders": "NOT_VERIFIED",
+    "launcher_local_sync_status": "NOT_VERIFIED"
+  }
+}

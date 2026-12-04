@@ -1,0 +1,137 @@
+/* KOMAROVA_CORE — isolated, opaque lavender flower guide panel.
+   Loaded after shared page themes so global glass rules cannot make it transparent. */
+.kc-robo{
+  z-index:1300!important;
+  isolation:isolate;
+}
+.kc-robo-launch{
+  background:#fbf9fe!important;
+  color:#272033!important;
+  border:1px solid rgba(91,70,112,.30)!important;
+  box-shadow:0 8px 24px rgba(39,32,51,.18)!important;
+}
+.kc-robo-panel,
+.kc-robo-panel[role="dialog"]{
+  position:fixed!important;
+  z-index:1301!important;
+  isolation:isolate!important;
+  background:#fbf9fe!important;
+  background-image:linear-gradient(145deg,rgba(255,255,255,.985),rgba(248,244,252,.97))!important;
+  opacity:1!important;
+  color:#272033!important;
+  border:1px solid rgba(105,82,130,.34)!important;
+  border-radius:20px!important;
+  box-shadow:0 18px 52px rgba(39,32,51,.24),0 2px 8px rgba(39,32,51,.08)!important;
+  -webkit-backdrop-filter:none!important;
+  backdrop-filter:none!important;
+  text-shadow:none!important;
+}
+.kc-robo-panel[hidden]{display:none!important}
+.kc-robo-panel :is(*, *::before, *::after){
+  text-shadow:none!important;
+}
+.kc-robo-panel .kc-robo-head strong,
+.kc-robo-panel .kc-robo-message,
+.kc-robo-panel .kc-robo-search-label,
+.kc-robo-panel .kc-robo-status,
+.kc-robo-panel label{
+  color:#272033!important;
+  opacity:1!important;
+}
+.kc-robo-panel .kc-robo-message,
+.kc-robo-panel .kc-robo-search-label{
+  color:#4a4055!important;
+}
+.kc-robo-panel .kc-robo-status{
+  color:#514064!important;
+  font-weight:600!important;
+}
+.kc-robo-panel .kc-robo-close{
+  color:#272033!important;
+  background:#f0eaf7!important;
+  border:1px solid rgba(105,82,130,.24)!important;
+  border-radius:10px!important;
+}
+.kc-robo-panel .kc-robo-actions button,
+.kc-robo-panel .kc-robo-search button,
+.kc-robo-panel .kc-robo-input button{
+  color:#272033!important;
+  background:#f2edf8!important;
+  border:1px solid rgba(105,82,130,.30)!important;
+  border-radius:12px!important;
+  box-shadow:0 2px 7px rgba(39,32,51,.06)!important;
+  font-weight:650!important;
+}
+.kc-robo-panel .kc-robo-actions button:hover,
+.kc-robo-panel .kc-robo-search button:hover,
+.kc-robo-panel .kc-robo-input button:hover,
+.kc-robo-panel .kc-robo-actions button:focus-visible,
+.kc-robo-panel .kc-robo-search button:focus-visible,
+.kc-robo-panel .kc-robo-input button:focus-visible,
+.kc-robo-panel :is(button[aria-selected="true"],button[aria-pressed="true"],button.is-active,[role="tab"][aria-selected="true"]){
+  color:#272033!important;
+  background:#dfd1ef!important;
+  border-color:#a88bc8!important;
+  outline:2px solid rgba(127,102,179,.30)!important;
+  outline-offset:1px!important;
+}
+.kc-robo-panel .kc-robo-input input{
+  color:#272033!important;
+  caret-color:#6f5596!important;
+  background:#fff!important;
+  border:1px solid rgba(105,82,130,.34)!important;
+  border-radius:11px!important;
+}
+.kc-robo-panel .kc-robo-input input::placeholder{color:#756b80!important;opacity:1!important}
+.kc-robo-panel :is(button,input,a,[role="tab"]):focus-visible{
+  outline:2px solid #8b6db4!important;
+  outline-offset:2px!important;
+}
+@media(max-width:640px){
+  .kc-robo-panel{z-index:1301!important;max-height:min(78vh,680px);overflow-y:auto}
+}
+
+/* Final hardening: shared page selectors target p/span/strong/buttons globally.
+   Keep every label and control inside the flower guide readable regardless of that cascade. */
+.kc-robo-panel,
+.kc-robo-panel *,
+.kc-robo-panel *::before,
+.kc-robo-panel *::after{
+  color:#272033!important;
+}
+.kc-robo-panel{
+  background-color:rgba(251,249,254,.98)!important;
+  background-image:linear-gradient(145deg,rgba(251,249,254,.99),rgba(247,242,252,.98))!important;
+  border:1px solid rgba(105,82,130,.42)!important;
+  box-shadow:0 18px 52px rgba(39,32,51,.24)!important;
+  opacity:1!important;
+}
+.kc-robo-panel button,
+.kc-robo-panel [role="tab"],
+.kc-robo-panel a{
+  color:#272033!important;
+  background-color:#f1ebf8!important;
+  border-color:rgba(105,82,130,.32)!important;
+}
+.kc-robo-panel button[aria-selected="true"],
+.kc-robo-panel button[aria-pressed="true"],
+.kc-robo-panel [role="tab"][aria-selected="true"],
+.kc-robo-panel .is-active{
+  color:#272033!important;
+  background-color:#dfd1ef!important;
+  border-color:#a88bc8!important;
+}
+.kc-robo-panel input,
+.kc-robo-panel textarea{
+  color:#272033!important;
+  background:#fff!important;
+}
+.kc-robo-panel input::placeholder,
+.kc-robo-panel textarea::placeholder{
+  color:#756b80!important;
+  opacity:1!important;
+}
+
+/* Keep the flower launcher crisp above all page themes. */
+.kc-robo-launch .kc-robo-avatar{background:radial-gradient(circle at 50% 42%,#fffaff 0%,#eee5f8 58%,#d9cbea 100%)!important}
+.kc-robo-launch .kc-robo-flower{filter:drop-shadow(0 2px 5px rgba(103,78,143,.20))}

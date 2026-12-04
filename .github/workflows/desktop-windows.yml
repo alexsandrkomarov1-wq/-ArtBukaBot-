@@ -1,0 +1,85 @@
+name: KOMAROVA_CORE Desktop Windows
+on:
+  push:
+    branches: [main, core-backend-foundation]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-windows.yml"
+  pull_request:
+    branches: [main, core-backend-foundation]
+    paths:
+      - "desktop/**"
+      - ".github/workflows/desktop-windows.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+      - name: Setup Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: desktop/package.json
+      - name: Install dependencies
+        working-directory: desktop
+        run: npm install
+      - name: Setup Python for folder scanner syntax check
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.10"
+      - name: Install Pillow for branded Windows icon
+        run: python -m pip install Pillow
+      - name: Validate branded icon generator
+        run: python -m py_compile desktop/windows/generate_brand_icon.py
+      - name: Validate folder scanner syntax
+        run: python -m py_compile desktop/windows/Scan-KOMAROVA_CORE-Folders.py
+      - name: Validate component registry JSON
+        shell: pwsh
+        run: |
+          $registry = Get-Content 'desktop/windows/COMPONENT_REGISTRY.json' -Raw | ConvertFrom-Json
+          $expected = @('CORE','LOCAL','ONLINE','DATA')
+          $actual = @($registry.components | ForEach-Object { $_.id })
+          if (($actual -join ',') -ne ($expected -join ',')) { throw "Expected CORE/LOCAL/ONLINE/DATA, got $($actual -join ',')" }
+          if (-not $registry.capabilities) { throw 'Capability registry is empty.' }
+      - name: Validate PowerShell launcher syntax
+        shell: pwsh
+        run: |
+          $files = @(
+            'desktop/windows/KOMAROVA_CORE_LAUNCHER.ps1',
+            'desktop/windows/KOMAROVA_CORE_DATA.ps1',
+            'desktop/windows/KOMAROVA_CORE_ONLINE.ps1',
+            'desktop/windows/Test-KOMAROVA_CORE-DATA.ps1',
+            'desktop/windows/Install-KOMAROVA_CORE_LAUNCHER.ps1',
+            'desktop/windows/Sync-KOMAROVA_CORE-GitHub.ps1',
+            'desktop/windows/Test-KOMAROVA_CORE-Servers.ps1'
+          )
+          foreach ($file in $files) {
+            $parseTokens = $null
+            $parseErrors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile((Resolve-Path $file), [ref]$parseTokens, [ref]$parseErrors) | Out-Null
+            if ($parseErrors.Count -gt 0) {
+              $parseErrors | Format-List
+              exit 1
+            }
+          }
+      - name: Run DATA backup, SHA-256, restore and sync self-test
+        shell: pwsh
+        run: ./desktop/windows/Test-KOMAROVA_CORE-DATA.ps1
+      - name: Check JavaScript syntax
+        working-directory: desktop
+        run: node --check main.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check preload.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check renderer.js
+      - name: Build Windows installer with branded desktop and Start Menu shortcuts
+        working-directory: desktop
+        run: npm run dist:win
+      - name: Upload installer
+        uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-Windows-Installer
+          path: desktop/dist/*.exe
+          if-no-files-found: error
+          retention-days: 14
