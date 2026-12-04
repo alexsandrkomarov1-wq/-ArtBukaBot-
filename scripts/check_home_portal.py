@@ -1,11 +1,8 @@
 from __future__ import annotations
-
 import re
 import sys
 from html.parser import HTMLParser
 from pathlib import Path
-
-
 class HomeParser(HTMLParser):
     def __init__(self) -> None:
         super().__init__()
@@ -15,7 +12,6 @@ class HomeParser(HTMLParser):
         self.video_slots: list[str] = []
         self.mute_slots: list[str] = []
         self.fullscreen_slots: list[str] = []
-
     def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
         values = dict(attrs)
         classes = (values.get("class") or "").split()
@@ -31,32 +27,27 @@ class HomeParser(HTMLParser):
             self.mute_slots.append(values["data-ira-video-mute"] or "")
         if tag == "button" and "data-ira-video-fullscreen" in values:
             self.fullscreen_slots.append(values["data-ira-video-fullscreen"] or "")
-
-
 def main() -> int:
     root = Path(sys.argv[1] if len(sys.argv) > 1 else "_site").resolve()
     home = root / "index.html"
     if not home.is_file():
         print("ERROR: generated homepage index.html is missing")
         return 1
-
     content = home.read_text(encoding="utf-8")
     parser = HomeParser()
     parser.feed(content)
     errors: list[str] = []
-
     if not parser.cards:
         errors.append("birthday homepage modal contains no world-section links")
     for index, (tag, href) in enumerate(parser.cards, start=1):
         if tag != "a" or not href:
             errors.append(f"workspace card {index} is not a working link")
-
     if "data-ira-world-modal" not in content:
         errors.append("birthday world directory modal is missing")
     if re.search(r'class="[^"]*(?:core-network-home|server-control-home)', content):
         errors.append("oversized network panels are still present on the homepage")
     menu_markup = content.partition('<nav class="kc-menu-list"')[2].partition("</nav>")[0]
-    if not menu_markup or menu_markup.count("data-kc-menu-item") != 5:
+    if not menu_markup or menu_markup.count('class="kc-menu-item"') != 5 or "data-kc-menu-item" in content:
         errors.append("the main drawer must expose exactly five user-facing sections")
     if "data-family-helper" not in content or content.count("data-family-helper-action=") != 4:
         errors.append("the family helper popup must expose all four local actions")
@@ -64,7 +55,6 @@ def main() -> int:
         errors.append("the compact administrator drawer is missing")
     if content.count("data-birthday-track=") != 3:
         errors.append("the birthday facade must expose exactly three original melodies")
-
     expected_slots = ["1", "2", "3", "4", "5", "6"]
     if parser.photo_slots != expected_slots:
         errors.append(f"expected six photo input slots in order, found {parser.photo_slots}")
@@ -87,17 +77,12 @@ def main() -> int:
     layout_source = (source_root / "_layouts/default.html").read_text(encoding="utf-8")
     if "heic2any@0.0.4" not in layout_source:
         errors.append("pinned HEIC conversion library is not loaded on the homepage")
-
-
     if errors:
         print("Homepage portal check failed:")
         for error in errors:
             print(f" - {error}")
         return 1
-
     print(f"Homepage portal check passed: {len(parser.cards)} legacy world links, five clean menu sections, administrator drawer and three birthday melodies.")
     return 0
-
-
 if __name__ == "__main__":
     raise SystemExit(main())
