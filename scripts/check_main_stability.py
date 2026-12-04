@@ -17,6 +17,8 @@ menu_js=(ROOT/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
 audio=(MODULE/"audio/audio.js").read_text(encoding="utf-8")
 maps=(MODULE/"maps/maps.js").read_text(encoding="utf-8")
 index=(MODULE/"index.md").read_text(encoding="utf-8")
+world3d=(ROOT/"world-3d/index.md").read_text(encoding="utf-8")
+assert "\\'" not in world3d,"World 3D Liquid URL contains escaped quotes"
 assert "refs/heads/main" in pages_workflow and "refs/heads/core-backend-foundation" not in pages_workflow.split("deploy:",1)[1],"GitHub Pages must deploy from main on push"
 assert "inset:0 0 0 auto" in menu_css and "translateX(105%)" in menu_css and ".kc-menu-drawer.is-open" in menu_css,"Right-side slide-in menu contract missing"
 assert 'drawer.classList.add("is-open")' in menu_js and 'drawer.classList.remove("is-open")' in menu_js and 'aria-expanded' in menu_js,"Menu open/close accessibility contract missing"
