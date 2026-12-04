@@ -10,17 +10,28 @@ jobs:
   cleanup:
     runs-on: ubuntu-latest
     steps:
-      - name: Delete completed runs older than 3 days, keeping 20 newest
+      - name: Delete completed runs older than 3 days, keeping 20 newest per workflow
         uses: actions/github-script@v8
         with:
           script: |
             const {owner,repo}=context.repo;
             const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,per_page:100});
-            const completed=runs.filter(run=>run.status==="completed").sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
-            const cutoff=Date.now()-3*24*60*60*1000;
-            const stale=completed.slice(20).filter(run=>Date.parse(run.created_at)<cutoff);
-            for (const run of stale) {
-              await github.rest.actions.deleteWorkflowRun({owner,repo,run_id:run.id});
-              core.info(`Deleted ${run.id} ${run.name} ${run.created_at}`);
+            const groups=new Map();
+            for (const run of runs) {
+              if (run.status!=="completed") continue;
+              const group=groups.get(run.workflow_id)||[];
+              group.push(run);
+              groups.set(run.workflow_id,group);
             }
-            core.info(`Scanned ${runs.length}; kept ${completed.length-stale.length} completed runs; deleted ${stale.length} old runs.`);
+            const cutoff=Date.now()-3*24*60*60*1000;
+            let deleted=0;
+            for (const group of groups.values()) {
+              group.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+              const stale=group.slice(20).filter(run=>Date.parse(run.created_at)<cutoff);
+              for (const run of stale) {
+                await github.rest.actions.deleteWorkflowRun({owner,repo,run_id:run.id});
+                core.info(`Deleted ${run.id} ${run.name} ${run.created_at}`);
+                deleted++;
+              }
+            }
+            core.info(`Scanned ${runs.length}; retained the 20 newest completed runs per workflow and all runs newer than 3 days; deleted ${deleted} old runs.`);
