@@ -2,9 +2,11 @@ name: GitHub Pages build and deploy
 on:
   push:
     branches:
+      - main
       - core-backend-foundation
   pull_request:
     branches:
+      - main
       - core-backend-foundation
 permissions:
   contents: read
