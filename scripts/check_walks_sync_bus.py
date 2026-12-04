@@ -14,6 +14,7 @@ assert index.index("sync-bus.js")<index.index("ui/ui.js"),"Sync bus must load be
 for name,path in MODULES.items():
     source=(MODULE/path).read_text(encoding="utf-8")
     assert f'register("{name}")' in source,f"{name} is not registered with WalksSyncBus"
+    assert "data-kc-menu-item" not in source,f"Forbidden main-menu attribute found in {path}"
 for path in MODULE.rglob("*"):
     if not path.is_file() or path.suffix==".bak": 
         continue
