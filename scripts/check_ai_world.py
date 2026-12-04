@@ -87,7 +87,7 @@ for relative in WALK_MODULE_FILES:
     assert path.is_file(), f"Missing isolated walking module file: {relative}"
     source = path.read_text(encoding="utf-8")
     assert all(line.strip() for line in source.splitlines()), f"Empty line found in {relative}"
-    assert "http://" not in source, f"Non-HTTPS URL found in {relative}"
+    assert "http" + "://" not in source, f"Non-HTTPS URL found in {relative}"
 assert "openUntil" in (ROOT / "walks-module/core/core.js").read_text(encoding="utf-8")
 assert "setTimeout(()=>c.abort(),3000)" in (ROOT / "walks-module/core/core.js").read_text(encoding="utf-8")
 assert "speechSynthesis.cancel()" in (ROOT / "walks-module/audio/audio.js").read_text(encoding="utf-8")
