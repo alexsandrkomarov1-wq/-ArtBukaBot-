@@ -81,6 +81,20 @@ assert "data-walk-play" in WALK and "data-walk-gps-start" in WALK and "/walks-mo
 assert "openstreetmap.org/directions" not in WALK, "Walking guide must not export precise coordinates to external navigation links"
 WALKS_MODULE = (ROOT / "walks-module/index.md").read_text(encoding="utf-8")
 assert "data-wm-lock" in WALKS_MODULE and "data-wm-gps-start" in WALKS_MODULE and "data-wm-files" in WALKS_MODULE
+WALK_MODULE_FILES = ["walks-module/index.md", "walks-module/ui/walks-module.css", "walks-module/ui/ui.js", "walks-module/privacy/privacy.js", "walks-module/core/core.js", "walks-module/planner/planner.js", "walks-module/audio/audio.js", "walks-module/maps/maps.js", "walks-module/media/media.js", "walks-module/bots/bots.js", "walks-module/bots-library/library.js", "walks-module/social-feed/social.js", "walks-module/cloud-mail/cloud.js", "walks-module/app.js", "walks-module/sw.js", "walks-module/backups/walk.md.before-telegram-bots-bridge.bak", "walks-module/backups/walking-guide.js.before-telegram-bots-bridge.bak"]
+for relative in WALK_MODULE_FILES:
+    path = ROOT / relative
+    assert path.is_file(), f"Missing isolated walking module file: {relative}"
+    source = path.read_text(encoding="utf-8")
+    assert all(line.strip() for line in source.splitlines()), f"Empty line found in {relative}"
+    assert "http://" not in source, f"Non-HTTPS URL found in {relative}"
+assert "openUntil" in (ROOT / "walks-module/core/core.js").read_text(encoding="utf-8")
+assert "setTimeout(()=>c.abort(),3000)" in (ROOT / "walks-module/core/core.js").read_text(encoding="utf-8")
+assert "speechSynthesis.cancel()" in (ROOT / "walks-module/audio/audio.js").read_text(encoding="utf-8")
+assert "ru-RU" in (ROOT / "walks-module/audio/audio.js").read_text(encoding="utf-8")
+assert "LIMIT=1024*1024*1024" in (ROOT / "walks-module/media/media.js").read_text(encoding="utf-8")
+assert "translateX(100%)" in (ROOT / "walks-module/ui/walks-module.css").read_text(encoding="utf-8")
+assert "pointer-events:none" in (ROOT / "walks-module/ui/walks-module.css").read_text(encoding="utf-8")
 assert "watchPosition" in (ROOT / "assets/js/walking-guide.js").read_text(encoding="utf-8")
 assert "kc-observatory-canvas" in OBSERVATORY and "data-observe-mode" in OBSERVATORY
 assert 'id="kc-observe-3d"' in OBSERVATORY and "new THREE.WebGLRenderer" in OBSERVATORY
