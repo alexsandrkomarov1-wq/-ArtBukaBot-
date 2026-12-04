@@ -20,13 +20,14 @@
   const gpsStart=root.querySelector("[data-walk-gps-start]");
   const gpsStop=root.querySelector("[data-walk-gps-stop]");
   let gpsWatchId=null;
+  let lastGpsPoint=null;
   const spokenStops=new Set();
   function select(index){
     selected=index;
     const stop=stops[index];
     title.textContent=stop.title;
     narration.textContent=stop.text;
-    mapLink.href="https://www.openstreetmap.org/?mlat="+stop.lat+"&mlon="+stop.lon+"#map=17/"+stop.lat+"/"+stop.lon;
+    mapLink.href="/-ArtBukaBot-/walks-module/#wm-map";
     fromHereLink.hidden=true;
     root.querySelectorAll("[data-walk-stop-card]").forEach((el,i)=>el.setAttribute("aria-current",String(i===index)));
     status.textContent="Остановка "+(index+1)+" из "+stops.length+" · "+stop.title;
@@ -69,10 +70,13 @@
     if(!navigator.geolocation){status.textContent="Геолокация не поддерживается этим браузером.";return;}
     if(gpsWatchId!==null)return;
     spokenStops.clear();
+    lastGpsPoint=null;
     gpsStart.disabled=true;gpsStop.disabled=false;
     status.textContent="GPS-экскурсия включена. Ожидаем разрешение и местоположение…";
     gpsWatchId=navigator.geolocation.watchPosition(position=>{
-      const lat=position.coords.latitude,lon=position.coords.longitude;
+      const lat=position.coords.latitude,lon=position.coords.longitude,now=Date.now();
+      if(lastGpsPoint){const seconds=(now-lastGpsPoint.time)/1000;const distance=distanceMeters(lat,lon,lastGpsPoint.lat,lastGpsPoint.lon);if(seconds<=0||distance/seconds*3.6>15){status.textContent="GPS-фильтр отклонил скачок координат. Ожидаем устойчивый сигнал.";return;}}
+      lastGpsPoint={lat,lon,time:now};
       let nearest=-1,nearestDistance=Infinity;
       stops.forEach((stop,index)=>{
         if(spokenStops.has(index))return;
@@ -103,11 +107,11 @@
     locateButton.disabled=true;
     status.textContent="Запрашиваем разрешение на определение местоположения…";
     navigator.geolocation.getCurrentPosition(position=>{
-      const stop=stops[selected],lat=position.coords.latitude.toFixed(6),lon=position.coords.longitude.toFixed(6);
-      fromHereLink.href="https://www.openstreetmap.org/directions?engine=fossgis_osrm_foot&route="+lat+","+lon+";"+stop.lat+","+stop.lon;
+      const stop=stops[selected];
+      fromHereLink.href="/-ArtBukaBot-/walks-module/#wm-map";
       fromHereLink.hidden=false;
       locateButton.disabled=false;
-      status.textContent="Место определено. Маршрут пешком до «"+stop.title+"» готов. Нажми «Открыть маршрут от меня». Координаты не сохраняются сайтом.";
+      status.textContent="Место определено локально. Персональная геопозиция не добавляется во внешнюю ссылку. Открой встроенный гид для карты.";
     },error=>{
       locateButton.disabled=false;
       status.textContent=error.code===1?"Разрешение на геолокацию не выдано. Можно открыть общий маршрут от Дворцовой площади.":"Не удалось определить место. Проверь разрешение и сигнал GPS, затем повтори.";
