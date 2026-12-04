@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 """Contract checks for the lightweight birthday home and dedicated 3D worlds."""
 from pathlib import Path
-
 ROOT = Path(__file__).resolve().parents[1]
 HOME = (ROOT / "index.md").read_text(encoding="utf-8")
 WORLD = (ROOT / "world-3d/index.md").read_text(encoding="utf-8")
@@ -13,7 +12,6 @@ THEME_CSS = (ROOT / "assets/css/kc-architecture-theme.css").read_text(encoding="
 FLORAL_CSS = (ROOT / "assets/css/kc-floral-workspaces.css").read_text(encoding="utf-8")
 TRAVEL = (ROOT / "travel.md").read_text(encoding="utf-8")
 OBSERVATORY = (ROOT / "observatory.md").read_text(encoding="utf-8")
-
 required_portals = {
     "/world-3d/": "Архитектура и красивые места",
     "/travel/": "Путешествия и города",
@@ -30,12 +28,10 @@ required_portals = {
 }
 for route, label in required_portals.items():
     assert route in HOME, f"Missing birthday home portal route: {label} ({route})"
-
 assert "/walk/" in TRAVEL, "Walking guide must remain reachable inside the travel section"
 assert "/cloud-network/" in LAYOUT, "Cloud storage details must remain reachable from the compact menu"
 assert "/install/" in LAYOUT, "PWA installation guide link is missing"
 assert "data-kc-books-open" in LAYOUT and "books-home.html" in LAYOUT, "Books must open in the home popover, not a separate page"
-
 required_pages = [
     "generations.md", "events.md", "family-board.md", "media.md", "account.md",
     "status.md", "world-3d/index.md", "world-3d/panoramas.md", "observatory.md",
@@ -44,7 +40,6 @@ required_pages = [
 ]
 for page in required_pages:
     assert (ROOT / page).is_file(), f"Missing project page: {page}"
-
 assert 'class="ira-home"' in HOME
 assert 'id="ira-home-title"' in HOME
 assert "С днём рождения, Ира!" in HOME
@@ -52,7 +47,6 @@ assert "Открыть мой мир" in HOME
 assert 'data-ira-world-modal' in HOME and 'aria-modal="true"' in HOME
 for slot in range(1, 5):
     assert f'data-ira-photo-preview="{slot}"' in HOME, f"Missing homepage photo frame {slot}"
-
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert "spb-canvas-fallback" in WORLD and "function setViewMode(mode)" in WORLD
 assert "assets/spb/" in WORLD and "spb-photo-upload" in WORLD, "CITY EXPLORER must use local photos and allow a user-selected replacement"
@@ -79,14 +73,29 @@ assert "Загрузка 3D-карты…" not in WORLD and "API НЕ НАСТР
 assert "WORLD3D_API" not in WORLD and "apiConnected" not in WORLD, "The public map must not depend on a configured backend"
 assert 'id="spb-map"' in WORLD and 'id="spb-view-panorama"' in WORLD
 assert "deviceMemory" in WORLD and "frameAverage" in WORLD
-
 MUSEUMS = (ROOT / "museums.md").read_text(encoding="utf-8")
 WALK = (ROOT / "walk.md").read_text(encoding="utf-8")
 assert 'data-museum-tab="pano"' in MUSEUMS and "panoviewer.toolforge.org" in MUSEUMS
 assert "hermitagemuseum.org/panorama" in MUSEUMS and "digital.kunstkamera.ru" in MUSEUMS
-assert "data-walk-play" in WALK and "data-walk-gps-start" in WALK and "openstreetmap.org/directions" in WALK
+assert "data-walk-play" in WALK and "data-walk-gps-start" in WALK and "/walks-module/" in WALK
+assert "openstreetmap.org/directions" not in WALK, "Walking guide must not export precise coordinates to external navigation links"
+WALKS_MODULE = (ROOT / "walks-module/index.md").read_text(encoding="utf-8")
+assert "data-wm-lock" in WALKS_MODULE and "data-wm-gps-start" in WALKS_MODULE and "data-wm-files" in WALKS_MODULE
+WALK_MODULE_FILES = ["walks-module/index.md", "walks-module/ui/walks-module.css", "walks-module/ui/ui.js", "walks-module/privacy/privacy.js", "walks-module/core/core.js", "walks-module/planner/planner.js", "walks-module/audio/audio.js", "walks-module/maps/maps.js", "walks-module/media/media.js", "walks-module/bots/bots.js", "walks-module/bots-library/library.js", "walks-module/social-feed/social.js", "walks-module/cloud-mail/cloud.js", "walks-module/app.js", "walks-module/sw.js", "walks-module/backups/walk.md.before-telegram-bots-bridge.bak", "walks-module/backups/walking-guide.js.before-telegram-bots-bridge.bak"]
+for relative in WALK_MODULE_FILES:
+    path = ROOT / relative
+    assert path.is_file(), f"Missing isolated walking module file: {relative}"
+    source = path.read_text(encoding="utf-8")
+    assert all(line.strip() for line in source.splitlines()), f"Empty line found in {relative}"
+    assert "http" + "://" not in source, f"Non-HTTPS URL found in {relative}"
+assert "openUntil" in (ROOT / "walks-module/core/core.js").read_text(encoding="utf-8")
+assert "setTimeout(()=>c.abort(),3000)" in (ROOT / "walks-module/core/core.js").read_text(encoding="utf-8")
+assert "speechSynthesis.cancel()" in (ROOT / "walks-module/audio/audio.js").read_text(encoding="utf-8")
+assert "ru-RU" in (ROOT / "walks-module/audio/audio.js").read_text(encoding="utf-8")
+assert "LIMIT=1024*1024*1024" in (ROOT / "walks-module/media/media.js").read_text(encoding="utf-8")
+assert "translateX(100%)" in (ROOT / "walks-module/ui/walks-module.css").read_text(encoding="utf-8")
+assert "pointer-events:none" in (ROOT / "walks-module/ui/walks-module.css").read_text(encoding="utf-8")
 assert "watchPosition" in (ROOT / "assets/js/walking-guide.js").read_text(encoding="utf-8")
-
 assert "kc-observatory-canvas" in OBSERVATORY and "data-observe-mode" in OBSERVATORY
 assert 'id="kc-observe-3d"' in OBSERVATORY and "new THREE.WebGLRenderer" in OBSERVATORY
 assert "new THREE.WebGLRenderer" in TRAVEL and "deviceMemory" in TRAVEL
@@ -97,7 +106,6 @@ assert "intersectObjects(portalTargets" in SCENE
 assert "WebGLRenderer" in SCENE
 assert "3D-графика недоступна" in SCENE
 assert "/ai-media-lab/" not in HOME and "/world-3d/" in HOME and "/travel/" in HOME
-
 assert "## 15. Независимые блоки и изоляция отказов" in ARCHITECTURE
 assert "## 16. Поэтапная сборка и ввод блоков в эксплуатацию" in ARCHITECTURE
 assert "## 17. Управление недоступными IP, сетями и внешними сервисами" in ARCHITECTURE
