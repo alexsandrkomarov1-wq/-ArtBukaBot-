@@ -1,0 +1,1 @@
+(() => {"use strict";const node=document.querySelector("[data-wm-external-status]");if(node)node.textContent="Уведомления Telegram и VK выключены. Белый список пуст; для подключения потребуется отдельный серверный шлюз без клиентских токенов.";window.WMSocial={enabled:false};})();

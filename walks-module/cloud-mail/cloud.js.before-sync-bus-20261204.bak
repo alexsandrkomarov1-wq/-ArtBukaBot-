@@ -1,0 +1,1 @@
+(() => {"use strict";const node=document.querySelector("[data-wm-external-status]");if(node)node.textContent="Яндекс.Диск, Mail, Google, iCloud и почта заблокированы по умолчанию. Нет фоновой выгрузки и клиентских ключей.";window.WMCloud={enabled:false};})();

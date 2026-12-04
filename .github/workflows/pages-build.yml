@@ -77,6 +77,8 @@ jobs:
           node --check assets/js/server-city-discovery.js
           node --check assets/js/server-control-actions.js
           node --check neon/functions/aistatus/index.mjs
+      - name: Check WalksSyncBus module contract
+        run: python3 scripts/check_walks_sync_bus.py
       - name: Compile API and app install scripts
         run: python3 -m py_compile backend/app/cloud_archive_api.py scripts/generate_pwa_icons.py scripts/check_pwa_install.py desktop/windows/generate_brand_icon.py
       - name: Verify AI photo and video processing is retired
