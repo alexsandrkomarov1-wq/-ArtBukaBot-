@@ -1,7 +1,7 @@
 name: KOMAROVA_CORE platform installers
 on:
   push:
-    branches: [core-backend-foundation]
+    branches: [core-backend-foundation, security/pre-release-secrets]
     paths:
       - "mobile/**"
       - "desktop/**"
