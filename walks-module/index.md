@@ -22,6 +22,7 @@ description: Автономный семейный гид, ежедневник 
 </aside></div>
 <footer class="wm-footer">Локальные данные принадлежат владельцу устройства. Очистка данных браузера может удалить записи. Делайте резервные копии вручную.</footer>
 </main>
+<script src="{{ '/walks-module/sync-bus.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/ui/ui.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/privacy/privacy.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/core/core.js' | relative_url }}" defer></script>
