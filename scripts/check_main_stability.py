@@ -1,0 +1,29 @@
+from pathlib import Path
+import re
+ROOT=Path(__file__).resolve().parents[1]
+MODULE=ROOT/"walks-module"
+layout=(ROOT/"_layouts/default.html").read_text(encoding="utf-8")
+for path in [ROOT/"_layouts/default.html",*sorted(MODULE.rglob("*"))]:
+    if not path.is_file():
+        continue
+    source=path.read_text(encoding="utf-8")
+    rel=path.relative_to(ROOT).as_posix()
+    assert not re.search(r"\n[ \t]*\n",source),f"Blank line found: {rel}"
+    assert "http://" not in source,f"Insecure URL found: {rel}"
+    assert "data-kc-menu-item" not in source,f"Legacy menu attribute found: {rel}"
+menu_css=(ROOT/"assets/css/site-clean-celebration.css").read_text(encoding="utf-8")
+menu_js=(ROOT/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
+audio=(MODULE/"audio/audio.js").read_text(encoding="utf-8")
+maps=(MODULE/"maps/maps.js").read_text(encoding="utf-8")
+index=(MODULE/"index.md").read_text(encoding="utf-8")
+assert "inset:0 0 0 auto" in menu_css and "translateX(105%)" in menu_css and ".kc-menu-drawer.is-open" in menu_css,"Right-side slide-in menu contract missing"
+assert 'drawer.classList.add("is-open")' in menu_js and 'drawer.classList.remove("is-open")' in menu_js and 'aria-expanded' in menu_js,"Menu open/close accessibility contract missing"
+stops=audio.split("stops=[[",1)[1].split("]],book=",1)[0]
+book=audio.split("book=[[",1)[1].split("]];let current=",1)[0]
+assert len(re.findall(r'\],\[',stops))==5,"The audio guide must contain exactly six stops"
+assert len(re.findall(r'\],\[',book))==2,"The Little Prince retellings must contain exactly three parts"
+assert "speechSynthesis" in audio and "utterance.lang=\"ru-RU\"" in audio,"Russian browser speech synthesis is missing"
+assert "World_Imagery/MapServer/tile" in maps and "data-wm-map-layer" in index,"Satellite map layer contract missing"
+assert "tileCircuits" in maps and "failTile" in maps,"Map tile failure protection missing"
+assert "data-wm-speak" in index and "data-wm-stops" in index and "data-wm-map" in index,"Walk guide controls missing"
+print("Main stability audit passed: clean layout/module, right slide-in menu, six spoken stops, three original Little Prince retellings and Esri satellite map.")
