@@ -1,0 +1,32 @@
+from pathlib import Path
+import re
+import subprocess
+ROOT=Path(__file__).resolve().parents[1]
+MODULE=ROOT/"walks-module"
+MODULES={"privacy":"privacy/privacy.js","core":"core/core.js","planner":"planner/planner.js","bots":"bots/bots.js","bots-library":"bots-library/library.js","maps":"maps/maps.js","audio":"audio/audio.js","media":"media/media.js","social-feed":"social-feed/social.js","cloud-mail":"cloud-mail/cloud.js","ui":"ui/ui.js"}
+index=(MODULE/"index.md").read_text(encoding="utf-8")
+bus=(MODULE/"sync-bus.js").read_text(encoding="utf-8")
+assert "window.WalksSyncBus=" in bus,"WalksSyncBus global API is missing"
+for field in ("occurredAt","date:","profile:","coordinates:","externalAllowed","Kronstadt","zeroMeters"):
+    assert field in bus,f"Missing event contract field: {field}"
+assert "data-kc-menu-item" not in index,"Walks module must not add main-menu items"
+assert index.index("sync-bus.js")<index.index("ui/ui.js"),"Sync bus must load before feature modules"
+for name,path in MODULES.items():
+    source=(MODULE/path).read_text(encoding="utf-8")
+    assert f'register("{name}")' in source,f"{name} is not registered with WalksSyncBus"
+for path in MODULE.rglob("*"):
+    if not path.is_file() or path.suffix==".bak": 
+        continue
+    source=path.read_text(encoding="utf-8")
+    assert not re.search(r"\n[ \t]*\n",source),f"Blank line found: {path.relative_to(ROOT)}"
+    assert "http://" not in source,f"Insecure URL found: {path.relative_to(ROOT)}"
+    if path.suffix==".js":
+        subprocess.run(["node","--check",str(path)],check=True,cwd=ROOT)
+assert "data-wm-map-layer" in index and "tile.openstreetmap.org" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
+assert "World_Imagery/MapServer/tile" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
+assert "data-wm-ics" in index and "data-wm-json" in index
+assert "BEGIN:VCALENDAR" in (MODULE/"planner/planner.js").read_text(encoding="utf-8")
+assert "canDecode" in (MODULE/"media/compressor.js").read_text(encoding="utf-8")
+assert "indexedDB" in (MODULE/"media/media.js").read_text(encoding="utf-8")
+assert "data-wm-hermitage-fallback" in index
+print("WalksSyncBus contract passed: all 11 modules registered, event envelope verified, no blank lines, no data-kc-menu-item, no insecure URLs, Node syntax and feature contracts passed.")
