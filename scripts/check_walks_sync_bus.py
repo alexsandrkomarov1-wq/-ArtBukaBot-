@@ -7,6 +7,7 @@ MODULES={"privacy":"privacy/privacy.js","core":"core/core.js","planner":"planner
 index=(MODULE/"index.md").read_text(encoding="utf-8")
 bus=(MODULE/"sync-bus.js").read_text(encoding="utf-8")
 assert "window.WalksSyncBus=" in bus,"WalksSyncBus global API is missing"
+assert "AbortController" in bus and "3000" in bus and "openUntil" in bus,"Shared request timeout/circuit breaker is missing"
 for field in ("occurredAt","date:","profile:","coordinates:","externalAllowed","Kronstadt","zeroMeters"):
     assert field in bus,f"Missing event contract field: {field}"
 assert "data-kc-menu-item" not in index,"Walks module must not add main-menu items"
@@ -25,6 +26,7 @@ for path in MODULE.rglob("*"):
         subprocess.run(["node","--check",str(path)],check=True,cwd=ROOT)
 assert "data-wm-map-layer" in index and "tile.openstreetmap.org" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
 assert "World_Imagery/MapServer/tile" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
+assert "tileCircuits" in (MODULE/"maps/maps.js").read_text(encoding="utf-8"),"Map tile circuit breaker is missing"
 assert "data-wm-ics" in index and "data-wm-json" in index
 assert "BEGIN:VCALENDAR" in (MODULE/"planner/planner.js").read_text(encoding="utf-8")
 assert "canDecode" in (MODULE/"media/compressor.js").read_text(encoding="utf-8")
