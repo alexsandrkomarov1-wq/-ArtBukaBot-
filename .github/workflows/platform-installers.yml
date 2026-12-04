@@ -1,7 +1,7 @@
 name: KOMAROVA_CORE platform installers
 on:
   push:
-    branches: [core-backend-foundation]
+    branches: [core-backend-foundation, security/pre-release-secrets]
     paths:
       - "mobile/**"
       - "desktop/**"
@@ -17,6 +17,8 @@ on:
       - "_layouts/**"
       - "_includes/**"
       - "_config.yml"
+  pull_request:
+    branches: [core-backend-foundation]
   workflow_dispatch:
 permissions:
   contents: read
@@ -26,6 +28,10 @@ concurrency:
 jobs:
   build-android:
     runs-on: ubuntu-latest
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
@@ -49,6 +55,11 @@ jobs:
         run: |
           bundle exec jekyll build --destination _site
           python3 scripts/check_offline_pwa.py _site
+      - name: Run repository contract checks
+        run: |
+          python3 scripts/check_walks_sync_bus.py
+          python3 scripts/check_site_clean_celebration.py _site
+          python3 scripts/check_serverless_bridge.py
       - name: Build local Android web bundle
         run: |
           bundle exec jekyll build --baseurl "" --destination _site_mobile
@@ -73,6 +84,10 @@ jobs:
           retention-days: 14
   build-windows:
     runs-on: windows-latest
+    env:
+      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
     steps:
       - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
