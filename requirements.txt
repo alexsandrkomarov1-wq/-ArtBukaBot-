@@ -13,6 +13,6 @@ boto3>=1.44.15,<2
 google-api-python-client>=2.202.0,<3
 google-auth>=2.35,<3
 
-timezonefinder>=6.5,<7.0
+timezonefinder>=9.2.0,<10.0
 httpx>=0.27,<1.0
 cryptography>=42,<47
