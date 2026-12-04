@@ -1,5 +1,4 @@
 "use strict";
-
 const scopeParts = new URL(self.registration.scope).pathname.split("/").filter(Boolean);
 const BASE_PATH = scopeParts.length ? "/" + scopeParts.join("/") : "";
 const scoped = path => `${BASE_PATH}${path}`;
@@ -65,7 +64,6 @@ const ICONS = [
   scoped("/assets/icons/komarova-core-media-512.png"),
   scoped("/assets/icons/komarova-core-media.svg")
 ];
-
 self.addEventListener("install", event => {
   event.waitUntil(
     caches.open(CACHE_NAME)
@@ -73,7 +71,6 @@ self.addEventListener("install", event => {
       .then(() => self.skipWaiting())
   );
 });
-
 self.addEventListener("activate", event => {
   event.waitUntil(
     caches.keys().then(keys => Promise.all(
@@ -87,18 +84,14 @@ self.addEventListener("activate", event => {
     )).then(() => self.clients.claim())
   );
 });
-
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
-
   const url = new URL(request.url);
   if (url.origin !== self.location.origin ||
       (BASE_PATH && !url.pathname.startsWith(BASE_PATH + "/"))) return;
-
   // Never cache API responses, private endpoints, or user-uploaded media.
   if (/\/(api|auth|private|uploads)(\/|$)/i.test(url.pathname)) return;
-
   if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).then(response => {
@@ -116,7 +109,6 @@ self.addEventListener("fetch", event => {
     );
     return;
   }
-
   // Cache the lightweight application shell, not large photos or videos.
   if (["style", "script", "worker"].includes(request.destination) ||
       ICONS.includes(url.pathname)) {

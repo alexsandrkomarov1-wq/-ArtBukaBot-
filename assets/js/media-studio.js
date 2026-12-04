@@ -1,9 +1,7 @@
 (() => {
   "use strict";
-
   const root = document.querySelector("[data-ai-media-lab]");
   if (!root) return;
-
   const fileInput = root.querySelector("[data-music-files]");
   const audio = root.querySelector("[data-music-audio]");
   const playlist = root.querySelector("[data-music-playlist]");
@@ -22,24 +20,20 @@
   const radioUrl = root.querySelector("[data-radio-url]");
   const radioConnect = root.querySelector("[data-radio-connect]");
   const radioStatus = root.querySelector("[data-radio-status]");
-
   let tracks = [];
   let index = -1;
   let activeUrl = null;
-
   const time = value => {
     if (!Number.isFinite(value) || value < 0) return "0:00";
     const seconds = Math.floor(value);
     return Math.floor(seconds / 60) + ":" + String(seconds % 60).padStart(2, "0");
   };
-
   function releaseTracks() {
     tracks.forEach(track => URL.revokeObjectURL(track.url));
     tracks = [];
     index = -1;
     activeUrl = null;
   }
-
   function renderPlaylist() {
     playlist.replaceChildren();
     if (!tracks.length) {
@@ -59,7 +53,6 @@
       playlist.append(button);
     });
   }
-
   async function loadTrack(nextIndex, autoplay) {
     if (!tracks.length || nextIndex < 0 || nextIndex >= tracks.length) return;
     index = nextIndex;
@@ -79,7 +72,6 @@
       play.textContent = "▶ Воспроизвести";
     }
   }
-
   fileInput.addEventListener("change", () => {
     const files = Array.from(fileInput.files || []).filter(file => file.type.startsWith("audio/") || /\.(mp3|m4a|aac|wav|ogg|flac)$/i.test(file.name));
     if (!files.length) {
@@ -93,7 +85,6 @@
     void loadTrack(0, false);
     musicStatus.textContent = "Добавлено файлов: " + tracks.length + ". Это локальный список, не постоянная архивная запись.";
   });
-
   play.addEventListener("click", async () => {
     if (!tracks.length) {
       fileInput.click();
@@ -112,7 +103,6 @@
       play.textContent = "▶ Воспроизвести";
     }
   });
-
   previous.addEventListener("click", () => void loadTrack(Math.max(0, index - 1), true));
   next.addEventListener("click", () => void loadTrack((index + 1) % tracks.length, true));
   audio.addEventListener("play", () => { play.textContent = "Ⅱ Пауза"; });
@@ -134,7 +124,6 @@
   });
   volume.addEventListener("input", () => { audio.volume = Number(volume.value) / 100; });
   audio.volume = Number(volume.value) / 100;
-
   async function findStations() {
     radioFind.disabled = true;
     radioStatus.textContent = "Ищем открытые интернет-радиостанции…";
@@ -170,7 +159,6 @@
       radioFind.disabled = false;
     }
   }
-
   async function playStation(url, name) {
     try {
       const parsed = new URL(url);
@@ -184,7 +172,6 @@
       radioStatus.textContent = "Не удалось запустить станцию: " + error.message + ". Поток может быть недоступен или блокироваться сетью.";
     }
   }
-
   radioFind.addEventListener("click", () => void findStations());
   radioConnect.addEventListener("click", () => {
     const url = radioUrl.value.trim();

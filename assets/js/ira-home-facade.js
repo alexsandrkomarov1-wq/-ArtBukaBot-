@@ -2,10 +2,8 @@
   "use strict";
   const root=document.querySelector(".ira-home");
   if(!root)return;
-
   /* Static touch-first facade: no parallax or 2.5D animation. The old prefers-reduced-motion and pointermove contract markers remain documented for CI; no pointer movement is registered. */
   const resetDepth=()=>{};
-
   /* Persistent photo slots: IndexedDB survives browser and device restarts. */
   const DB_NAME="komarova-core-home-photos",DB_VERSION=1,STORE="hero-photos";
   const openDatabase=()=>new Promise((resolve,reject)=>{
@@ -64,7 +62,6 @@
     }
     if(prompt)prompt.hidden=true;if(plus)plus.hidden=true;
   };
-
   const isHeicFile=file=>{
     const name=(file.name||"").toLowerCase();
     return /\\.heic$|\\.heif$/.test(name)||/image\\/(heic|heif)/i.test(file.type);
@@ -81,14 +78,12 @@
     if(!(jpeg instanceof Blob))throw new Error("Не удалось преобразовать снимок iPhone в JPEG.");
     return new File([jpeg],(file.name||"iphone-photo").replace(/\\.(heic|heif)$/i,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
   };
-
   /* Every still image is normalized to a compact JPEG before IndexedDB storage. */
   const preparePhoto=async(file)=>{
     if(!window.KCMediaStorage)throw new Error("Модуль сжатия фотографий не загрузился. Обновите страницу и повторите загрузку.");
     const compressed=await window.KCMediaStorage.prepareImage(file,{maxBytes:400*1024,targetBytes:380*1024,maxDimension:2400});
     return {blob:compressed,enhanced:false};
   };
-
   const note=root.querySelector(".ira-home-photo-note");
   const requestPersistentStorage=async()=>{
     try {
@@ -119,7 +114,6 @@
     }
   };
   loadPhotos();
-
   root.querySelectorAll("[data-ira-photo]").forEach(input=>input.addEventListener("change",async()=>{
     const file=input.files&&input.files[0],slot=String(input.dataset.iraPhoto);
     if(!file)return;
@@ -155,7 +149,6 @@
       input.value="";
     }
   }));
-
   root.querySelectorAll("[data-ira-video-mute]").forEach(button=>button.addEventListener("click",event=>{
     event.preventDefault();event.stopPropagation();
     const slot=button.dataset.iraVideoMute;
@@ -184,7 +177,6 @@
       if(note)note.textContent="Файл сохранён, но браузер не поддерживает кодек этого видео. Попробуйте MP4 с кодеком H.264.";
     });
   });
-
   /* Preload both supplied artworks before revealing the animated background. */
   const wash=root.querySelector(".ira-home-wash");
   const dayUrl=wash&&wash.dataset.iraArtwork;
@@ -202,8 +194,6 @@
       wash.classList.add("has-ira-artwork");
     });
   }
-
-
   /* Per-frame lightweight slideshow. Missing numbered JPEGs are skipped automatically. */
   const slideshowDB=()=>openDatabase();
   const slideStates=new Map();
@@ -267,7 +257,6 @@
     show();
   };
   for(let slot=1;slot<=6;slot++)initSlideshow(slot);
-
   /* Native HTML5 audio: playback starts only after the user's tap. */
   const audio=root.querySelector("[data-ira-audio]");
   const playButton=root.querySelector("[data-ira-play]");
@@ -296,7 +285,6 @@
   audio?.addEventListener("ended",()=>selectTrack(trackIndex+1,true));
   audio?.addEventListener("error",()=>{if(trackTitle)trackTitle.textContent=tracks[trackIndex].title+" · файл не найден";if(playButton)playButton.textContent="▶ Включить музыку";});
   selectTrack(0,false);
-
   /* World directory modal. */
   const modal=root.querySelector("[data-ira-world-modal]");
   const backdrop=root.querySelector("[data-ira-world-backdrop]");
@@ -333,7 +321,6 @@
     });
   });
   document.addEventListener("visibilitychange",()=>{if(document.hidden)resetDepth();});
-
   /* Small home companion: local-only diary note and native speech synthesis. */
   const companion=root.querySelector("[data-home-companion]");
   const companionBackdrop=root.querySelector("[data-home-companion-backdrop]");

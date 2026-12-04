@@ -6,7 +6,7 @@
     const backdrop=document.querySelector("[data-kc-menu-backdrop]");
     const close=document.querySelector("[data-kc-menu-close]");
     const search=document.querySelector("[data-kc-menu-search]");
-    const items=[...document.querySelectorAll("[data-kc-menu-item]")];
+    const items=[...document.querySelectorAll(".kc-menu-item")];
     const empty=document.querySelector("[data-kc-menu-empty]");
     if(!drawer||!toggle||!backdrop||!close||!search)return;
     let previousFocus=null;
@@ -30,7 +30,6 @@
       document.body.classList.remove("kc-menu-lock","kc-menu-push");
       if(previousFocus&&previousFocus.focus)previousFocus.focus();
     }
-
     const webSearch=document.querySelector("[data-kc-menu-web-search]");
     const webSearchInput=document.querySelector("[data-kc-web-search-input]");
     const clockOpen=document.querySelector("[data-kc-clock-open]");
@@ -69,7 +68,6 @@
       if(referrer&&new URL(referrer,location.href).origin===location.origin)history.back();
       else location.href=(document.documentElement.dataset.baseurl||"")+"/";
     }));
-
     toggle.addEventListener("click",open);
     close.addEventListener("click",shut);
     backdrop.addEventListener("click",shut);
