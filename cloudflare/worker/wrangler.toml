@@ -10,6 +10,8 @@ AI_MODEL = "@cf/zai-org/glm-4.7-flash"
 # Configure these as Worker secrets in Cloudflare, never in this file:
 # GOOGLE_OAUTH_CLIENT_ID
 # ALLOWED_EMAILS (comma-separated verified family Google addresses)
+# TELEGRAM_BOT_TOKEN
+# TELEGRAM_CHAT_ID (fixed destination chat ID)
 
 [ai]
 binding = "AI"
