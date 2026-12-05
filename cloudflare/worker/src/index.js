@@ -1,3 +1,4 @@
+import { sendTelegramText, sendTelegramFile } from "./telegram.js";
 /**
  * KOMAROVA_CORE — stateless Cloudflare Worker bridge.
  * No file persistence, background jobs, broad Drive access, or secret logging.
@@ -183,6 +184,12 @@ export default {
       const identity = await requireIdentity(request, env);
       if (request.method === "POST" && url.pathname === "/api/ai/chat") {
         return json(await chat(request, env), 200, headers);
+      }
+      if (request.method === "POST" && url.pathname === "/api/telegram/send") {
+        return json(await sendTelegramText(request, env), 200, headers);
+      }
+      if (request.method === "POST" && url.pathname === "/api/telegram/upload") {
+        return json(await sendTelegramFile(request, env), 200, headers);
       }
       if (url.pathname.startsWith("/api/drive/")) {
         const driveToken = await driveTokenFor(identity, request);
