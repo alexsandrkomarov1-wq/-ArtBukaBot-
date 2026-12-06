@@ -3,6 +3,9 @@ description: "Публичная семейная витрина: история
 lang: ru
 url: ""
 baseurl: "/-ArtBukaBot-"
+# Set these only after deploying the Worker and configuring Google Identity.
+ai_worker_url: ""
+google_oauth_client_id: ""
 markdown: kramdown
 theme: minima
 plugins:
