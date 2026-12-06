@@ -1,4 +1,4 @@
-# KOMAROVA_CORE — безсерверная связка сайта, ИИ и Google Диска
+# KOMAROVA_CORE — безсерверная связка сайта, ИИ и Telegram
 
 **Решение владельца от 2 декабря 2026 года.** Этот документ заменяет прежнее предложение об обязательном VPS для пользовательского сайта и лёгких запросов.
 
@@ -7,7 +7,7 @@
 - **GitHub Pages** — публичный интерфейс, меню, тексты, CSS/JS, лёгкие 2.5D/3D-сцены.
 - **Cloudflare Worker** — небольшой HTTPS-посредник, который работает только при запросе. Он не хранит семейные файлы и не запускает модель.
 - **Cloudflare Workers AI** — внешняя управляемая модель ИИ на стороне Cloudflare. Worker вызывает модель через binding `AI`; отдельный ключ Gemini/OpenAI не нужен.
-- **Google Drive** — семейное хранилище оригиналов и материалов. Worker передаёт запросы к Drive API, не превращаясь в файловый сервер.
+- **Telegram** — канал выдачи результатов и файлов напрямую в выбранный чат. Google Drive не является обязательным звеном и остаётся только необязательным адаптером.
 
 Render и VPS не выбираются для этого этапа. Старый FastAPI backend сохраняется в репозитории как отдельный исторический/будущий контур, но не является обязательным для публичного интерфейса и первого AI/Drive bridge.
 
@@ -39,14 +39,14 @@ Render и VPS не выбираются для этого этапа. Стары
 | `POST /api/ai/chat` | Текстовый запрос к Cloudflare Workers AI | Реализован; требует Google login и AI binding, отдельный ключ модели не нужен |
 | `GET /api/drive/files?parentId=...` | Список файлов выбранной папки | Реализован; требует Google Drive OAuth |
 | `POST /api/drive/folders` | Создать папку, не плодя повторов | Реализован; требует Google Drive OAuth |
-| `POST /api/drive/upload` | Загрузка файла до 10 MiB | Реализован; требует Google Drive OAuth |
+| `POST /api/drive/upload` | Необязательная загрузка файла в Drive | Реализован; требует Google Drive OAuth |\n| `POST /api/telegram/send` | Отправка текста прямо в Telegram | Реализован в исходнике; требует Telegram bot token и chat ID |\n| `POST /api/telegram/upload` | Отправка файла прямо в Telegram, до 10 MiB | Реализован в исходнике; требует Telegram bot token и chat ID |
 
 ## Что пока не подключено
 
 - Cloudflare account и Worker deployment.
 - Google OAuth Web Client ID и список разрешённых семейных email.
 - AI binding Workers AI.
-- Drive OAuth consent/scope и реальное подключение папки семейного архива.
+- Telegram bot token и chat ID в Cloudflare Worker Secrets/Variables, запуск бота пользователем и сквозная проверка доставки.
 - Интерфейс входа, выдачи Drive-разрешения и помощника на сайте.
 - Сквозная проверка на реальном аккаунте и телефоне.
 
@@ -57,7 +57,7 @@ Render и VPS не выбираются для этого этапа. Стары
 1. Создать/выбрать Cloudflare аккаунт на бесплатном Workers Free плане.
 2. Создать API Token с минимальными правами Workers Scripts: Edit и Account Settings: Read для нужного аккаунта. Не выдавать Global API Key.
 3. Добавить GitHub repository secrets `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`, а также repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` только после готовности аккаунта и секретов. Без этой переменной публикация Worker пропускается.
-4. В Cloudflare Worker Secrets добавить `GOOGLE_OAUTH_CLIENT_ID` и `ALLOWED_EMAILS`. Отдельный ключ ИИ не требуется: модель подключается через AI binding в wrangler.toml.
+4. В Cloudflare Worker Secrets добавить `GOOGLE_OAUTH_CLIENT_ID`, `ALLOWED_EMAILS` и `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID` в Cloudflare Worker Secrets. Не помещать токен бота в GitHub, код сайта или URL. Отдельный ключ ИИ не требуется: модель подключается через AI binding в wrangler.toml.
 5. Выполнить deploy через GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml`.
 6. В Google Cloud Console создать OAuth client типа Web application и добавить origin GitHub Pages в Authorized JavaScript origins. Для Drive включить Google Drive API и запросить только `drive.file`.
 7. После настройки записать публичный Worker URL в конфигурацию сайта. Сам URL не является секретом.
