@@ -56,7 +56,7 @@ Render и VPS не выбираются для этого этапа. Стары
 
 1. Создать/выбрать Cloudflare аккаунт на бесплатном Workers Free плане.
 2. Создать API Token с минимальными правами Workers Scripts: Edit и Account Settings: Read для нужного аккаунта. Не выдавать Global API Key.
-3. Добавить GitHub repository secrets `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID`, а также repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` только после готовности аккаунта и секретов. Без этой переменной публикация Worker пропускается.
+3. Отдельно добавить GitHub repository secrets `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID` в Settings → Secrets and variables → Actions. Значения не добавлять в файлы репозитория. Workflow проверяет наличие обоих секретов и явно завершает запуск ошибкой, если хотя бы одного не хватает; при наличии обоих выполняет публикацию Worker. Переменная `CLOUDFLARE_DEPLOY_ENABLED` не требуется.
 4. В Cloudflare Worker Secrets добавить `GOOGLE_OAUTH_CLIENT_ID`, `ALLOWED_EMAILS` и `TELEGRAM_BOT_TOKEN` и `TELEGRAM_CHAT_ID` в Cloudflare Worker Secrets. Не помещать токен бота в GitHub, код сайта или URL. Отдельный ключ ИИ не требуется: модель подключается через AI binding в wrangler.toml.
 5. Выполнить deploy через GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml`.
 6. В Google Cloud Console создать OAuth client типа Web application и добавить origin GitHub Pages в Authorized JavaScript origins. Для Drive включить Google Drive API и запросить только `drive.file`.
