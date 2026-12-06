@@ -15,7 +15,7 @@ The Worker uses Cloudflare Workers AI through the built-in AI binding. No separa
 
 ## Cloudflare Worker runtime secrets
 
-Configure runtime secrets in the Cloudflare dashboard for the `komarova-core-bridge` Worker, or use Wrangler:
+Configure runtime secrets in the Cloudflare dashboard for the `artbukabot` Worker, or use Wrangler:
 
 ```powershell
 wrangler secret put GOOGLE_OAUTH_CLIENT_ID
