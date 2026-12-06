@@ -8,7 +8,7 @@ python-multipart>=0.0.34,<1.0
 Pillow>=13.0.0,<14.0
 pillow-heif>=0.18,<2.0
 psycopg[binary]>=3.2,<4
-boto3>=1.44.15,<2
+boto3>=1.44.18,<2
 google-api-python-client>=2.202.0,<3
 google-auth>=2.35,<3
 timezonefinder>=9.2.0,<10.0; python_version >= "3.12"
