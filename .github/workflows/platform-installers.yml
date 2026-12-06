@@ -1,7 +1,7 @@
 name: KOMAROVA_CORE platform installers
 on:
   push:
-    branches: [core-backend-foundation]
+    branches: [main, core-backend-foundation]
     paths:
       - "mobile/**"
       - "desktop/**"
@@ -17,6 +17,8 @@ on:
       - "_layouts/**"
       - "_includes/**"
       - "_config.yml"
+  pull_request:
+    branches: [main, core-backend-foundation]
   workflow_dispatch:
 permissions:
   contents: read
@@ -49,6 +51,11 @@ jobs:
         run: |
           bundle exec jekyll build --destination _site
           python3 scripts/check_offline_pwa.py _site
+      - name: Run repository contract checks
+        run: |
+          python3 scripts/check_walks_sync_bus.py
+          python3 scripts/check_site_clean_celebration.py _site
+          python3 scripts/check_serverless_bridge.py
       - name: Build local Android web bundle
         run: |
           bundle exec jekyll build --baseurl "" --destination _site_mobile
