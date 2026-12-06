@@ -9,7 +9,13 @@
     const status = root.querySelector("[data-robo-status]");
     const input = root.querySelector("[data-robo-input]");
     const send = root.querySelector("[data-robo-send]");
+    const signIn = root.querySelector("[data-robo-ai-signin]");
     if (!launch || !panel || !close || !status || !input || !send) return;
+
+    const aiEndpoint = (root.dataset.aiEndpoint || "").replace(/\\/+$/, "");
+    const googleClientId = (root.dataset.googleClientId || "").trim();
+    let googleIdToken = "";
+    let aiRequestPending = false;
 
     const base = (document.documentElement.dataset.baseurl || "").replace(/\/+$/, "");
     const routes = {
@@ -91,9 +97,78 @@
       if (/привет|здравств/.test(command)) {
         say("Привет! Я могу открыть разделы сайта или найти информацию через Google и Яндекс."); return;
       }
-      say("Пока доступны переходы по сайту и внешний поиск. Для поиска введите запрос и выберите Google, Яндекс или Chrome/браузер.");
+      askAI(command);
     };
 
+    async function askAI(message) {
+      if (!aiEndpoint) {
+        say("Облачный ИИ пока не настроен. После подключения Worker и Google-входа появится возможность задавать вопросы.");
+        return;
+      }
+      if (!googleClientId) {
+        say("Для безопасного входа в ИИ ещё не настроен Google OAuth Client ID.");
+        return;
+      }
+      if (!googleIdToken) {
+        say("Сначала войдите через Google в блоке ниже. Токен хранится только в памяти этой вкладки.");
+        return;
+      }
+      if (aiRequestPending) return;
+      aiRequestPending = true;
+      send.disabled = true;
+      say("Обращаюсь к облачному помощнику…");
+      try {
+        const response = await fetch(aiEndpoint + "/api/ai/chat", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + googleIdToken, "Content-Type": "application/json" },
+          body: JSON.stringify({ message })
+        });
+        const payload = await response.json().catch(() => ({}));
+        if (!response.ok) throw new Error(payload.error || "Сервис ИИ ответил с ошибкой (" + response.status + ").");
+        if (typeof payload.answer !== "string" || !payload.answer.trim()) throw new Error("ИИ вернул пустой ответ.");
+        say(payload.answer.trim());
+      } catch (error) {
+        say(error instanceof Error ? error.message : "Не удалось связаться с облачным помощником.");
+      } finally {
+        aiRequestPending = false;
+        send.disabled = false;
+      }
+    }
+
+    function setupGoogleSignIn() {
+      if (!signIn) return;
+      if (!aiEndpoint) {
+        signIn.textContent = "Облачный помощник пока не подключён.";
+        return;
+      }
+      if (!googleClientId) {
+        signIn.textContent = "Вход Google ещё не настроен администратором.";
+        return;
+      }
+      signIn.textContent = "Загружаем безопасный вход Google…";
+      const script = document.createElement("script");
+      script.src = "https://accounts.google.com/gsi/client";
+      script.async = true;
+      script.defer = true;
+      script.onload = () => {
+        if (!window.google?.accounts?.id) {
+          signIn.textContent = "Не удалось загрузить безопасный вход Google.";
+          return;
+        }
+        window.google.accounts.id.initialize({
+          client_id: googleClientId,
+          callback: credential => {
+            googleIdToken = credential && credential.credential ? credential.credential : "";
+            say(googleIdToken ? "Вход выполнен. Можно задавать вопросы облачному ИИ." : "Google не выдал токен входа.");
+          }
+        });
+        window.google.accounts.id.renderButton(signIn, { theme: "outline", size: "large", text: "signin_with", shape: "pill" });
+      };
+      script.onerror = () => { signIn.textContent = "Не удалось загрузить Google Identity Services."; };
+      document.head.appendChild(script);
+    }
+
+    setupGoogleSignIn();
     launch.addEventListener("click", () => panel.hidden ? open() : shut());
     close.addEventListener("click", shut);
     root.querySelectorAll("[data-robo-command]").forEach(button =>
