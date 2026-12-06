@@ -12,7 +12,7 @@
     const signIn = root.querySelector("[data-robo-ai-signin]");
     if (!launch || !panel || !close || !status || !input || !send) return;
 
-    const aiEndpoint = (root.dataset.aiEndpoint || "").replace(/\\/+$/, "");
+    const aiEndpoint = (root.dataset.aiEndpoint || "").replace(/\/+$/, "");
     const googleClientId = (root.dataset.googleClientId || "").trim();
     let googleIdToken = "";
     let aiRequestPending = false;
