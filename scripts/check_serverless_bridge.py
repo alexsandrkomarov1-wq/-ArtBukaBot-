@@ -9,6 +9,8 @@ for route in [
     'url.pathname === "/api/drive/files"',
     'url.pathname === "/api/drive/folders"',
     'url.pathname === "/api/drive/upload"',
+    'url.pathname === "/api/telegram/send"',
+    'url.pathname === "/api/telegram/upload"',
 ]:
     assert route in WORKER, f"Missing Worker route: {route}"
 assert "oauth2/v3/certs" in WORKER
@@ -18,6 +20,10 @@ assert "allowedEmails(env).includes(String(claims.email).toLowerCase())" in WORK
 assert "env.AI.run" in WORKER and "Cloudflare Workers AI" in WORKER
 assert "drive.file" in DOC
 assert "MAX_UPLOAD_BYTES = 10 * 1024 * 1024" in WORKER
+TELEGRAM = (ROOT / "cloudflare/worker/src/telegram.js").read_text(encoding="utf-8")
+assert "TELEGRAM_BOT_TOKEN" in TELEGRAM and "TELEGRAM_CHAT_ID" in TELEGRAM
+assert "sendMessage" in TELEGRAM and "sendDocument" in TELEGRAM
+assert "MAX_TELEGRAM_UPLOAD_BYTES = 10 * 1024 * 1024" in TELEGRAM
 assert "ALLOWED_ORIGINS" in WORKER and "Access-Control-Allow-Origin" in WORKER
 assert 'Access-Control-Allow-Origin", "*"' not in WORKER
 assert "Cache-Control" in WORKER and "no-store" in WORKER
@@ -26,4 +32,4 @@ assert "binding = \"AI\"" in CONFIG
 assert "GOOGLE_OAUTH_CLIENT_ID" in CONFIG
 assert "ALLOWED_EMAILS" in CONFIG
 assert "wrangler-action@v4" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
-print("Serverless bridge contract passed: Google identity allowlist, Cloudflare AI binding, scoped Drive proxy and exact-origin CORS.")
+print("Serverless bridge contract passed: Google identity allowlist, Cloudflare AI binding, optional Drive adapter, Telegram text/file export and exact-origin CORS.")
