@@ -1,6 +1,6 @@
 # Cloudflare Worker — KOMAROVA_CORE bridge
 
-This is a stateless request relay. It stores no family files and runs no model locally.
+This is a stateless request relay. It stores no family files and runs no model locally. The public site assistant sends text to `/api/ai/chat` only after Google Identity sign-in; the Worker validates the ID token against `GOOGLE_OAUTH_CLIENT_ID` and the server-side `ALLOWED_EMAILS` allowlist.
 
 ## Local validation
 
@@ -11,7 +11,7 @@ npm install --global wrangler
 wrangler dev
 ```
 
-The Worker uses Cloudflare Workers AI through the built-in AI binding. No separate Gemini/OpenAI API key is needed. The AI feature remains unavailable until Google login is configured and the Worker is deployed.
+The Worker uses Cloudflare Workers AI through the built-in AI binding. No separate Gemini/OpenAI API key is needed. The AI feature remains unavailable until Google login is configured, the Worker is deployed, and the site settings `ai_worker_url` and `google_oauth_client_id` are populated in `_config.yml`.
 
 ## Required Cloudflare Worker secrets
 
