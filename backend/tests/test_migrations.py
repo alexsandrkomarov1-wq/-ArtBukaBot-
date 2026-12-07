@@ -147,7 +147,7 @@ def test_legacy_48_bit_person_id_survives_identifier_width_migration(tmp_path):
             version = connection.execute(text("SELECT version_num FROM alembic_version")).scalar_one()
         assert row.person_id == "P-1234567890AB"
         assert row.display_name == "Legacy person"
-        assert version == "0011_google_drive_oauth"
+        assert version == "0012_media_processing_jobs"
     finally:
         engine.dispose()
 
@@ -254,6 +254,6 @@ def test_full_legacy_identity_graph_survives_identifier_width_migration(tmp_path
             version = connection.execute(
                 text("SELECT version_num FROM alembic_version")
             ).scalar_one()
-            assert version == "0011_google_drive_oauth"
+            assert version == "0012_media_processing_jobs"
     finally:
         engine.dispose()
