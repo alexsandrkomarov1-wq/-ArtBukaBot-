@@ -167,10 +167,9 @@ The worker retries transient failures with bounded exponential backoff and stops
 ### Ubuntu ARM64 private-host setup
 1. Review `docs/compute-environment-oci.md` and confirm the VM is explicitly marked Always Free before provisioning.
 2. Copy the reviewed release to `/opt/komarova-core` on the private host.
-3. Run `sudo bash backend/deploy/install-media-runtime.sh` to install FFmpeg/FFprobe, ClamAV and the dedicated service account.
-4. Create a Python virtual environment and install `requirements.txt`; Pillow and pillow-heif are already declared there.
-5. Configure `/etc/komarova-core/backend.env` with the database URL, JWT secret, persistent media root and exact CORS origin. Keep the file root-owned and readable only by the service group. Never commit or paste secrets into chat.
-6. Apply migrations once with `python -m backend.app.migrate`.
-7. Install `backend/deploy/komarova-api.service` and `backend/deploy/komarova-media-worker.service` into `/etc/systemd/system/`, then enable both units.
-8. Verify `ffmpeg -version`, `ffprobe -version`, `clamdscan --version`, API health, a harmless test upload, queue completion, preview authorization, and unchanged original SHA-256 before connecting the public frontend.
+3. Run `sudo bash backend/deploy/install-media-runtime.sh` from the copied release. It installs FFmpeg/FFprobe, ClamAV, Python dependencies, the service account and both systemd unit files.
+4. Configure `/etc/komarova-core/backend.env` with the database URL, JWT secret, persistent media root and exact CORS origin. Keep the file root-owned and readable only by the service group. Never commit or paste secrets into chat.
+5. Apply migrations once with `python -m backend.app.migrate`.
+6. Start both supervised services with `sudo systemctl enable --now komarova-api komarova-media-worker`.
+7. Verify `ffmpeg -version`, `ffprobe -version`, `clamdscan --version`, API health, a harmless test upload, queue completion, preview authorization, and unchanged original SHA-256 before connecting the public frontend.
 This repository change does not provision an OCI VM, create an account, change billing, or configure production credentials. Those actions require the owner's secure OCI session. Do not upload real family media until HTTPS, persistent storage, backup/restore and the private API are verified.
