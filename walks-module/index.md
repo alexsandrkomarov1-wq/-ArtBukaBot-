@@ -5,12 +5,34 @@ permalink: /walks-module/
 description: Автономный семейный гид, ежедневник и локальный архив прогулок.
 ---
 <link rel="stylesheet" href="{{ '/walks-module/ui/walks-module.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/family-cloud.css' | relative_url }}?v=20261208-family-cloud-1">
 <main class="wm-shell" data-wm>
 <header class="wm-hero"><a href="{{ '/walk/' | relative_url }}">← Классическая экскурсия</a><p class="wm-kicker">СЕМЕЙНЫЙ МАРШРУТ · ОФЛАЙН-ПЕРВЫЙ</p><h1>Городской гид <em>пешком</em></h1><p>Шесть остановок, короткие рассказы, семейный ежедневник и личный архив. Локальные функции работают без сети. Внешние подключения закрыты, пока владелец сам их не разрешит.</p><p class="wm-status" data-wm-status role="status">Запускаем локальный режим…</p></header>
 <div class="wm-layout"><section class="wm-main">
 <section class="wm-card" id="wm-stops"><h2>Шесть остановок Петербурга</h2><div class="wm-stops" data-wm-stops></div><div class="wm-player"><h3 data-wm-audio-title>Дворцовая площадь</h3><p data-wm-audio-text>Выберите остановку, чтобы прочитать рассказ или прослушать системную озвучку.</p><div class="wm-actions"><button type="button" data-wm-speak>▶ Слушать</button><button type="button" data-wm-pause>Пауза</button><button type="button" data-wm-stop>Остановить</button></div><p data-wm-audio-status role="status">Речь создаётся средствами браузера.</p></div></section>
 <section class="wm-card" id="wm-map"><h2>Карта и маршрут</h2><p>Карта загружается только после нажатия. При блокировке домена остановки остаются доступны локально.</p><label>Слой карты <select data-wm-map-layer><option value="osm">Схема (OpenStreetMap)</option><option value="esri">Спутник (Esri World Imagery)</option><option value="3d">3D-перспектива (наклон)</option></select></label><label>Перспектива <select data-wm-map-view><option value="flat">Обычный вид</option><option value="tilt">Наклон</option></select></label><button type="button" data-wm-map>Показать карту</button><button type="button" data-wm-gps-start>Начать GPS-экскурсию</button><button type="button" data-wm-gps-stop disabled>Остановить GPS</button><button type="button" data-wm-hermitage>Виртуальный тур Эрмитажа</button><div data-wm-hermitage-frame hidden><iframe title="Виртуальный тур Государственного Эрмитажа" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin" data-wm-hermitage-iframe></iframe><p data-wm-hermitage-fallback hidden>Панорама не разрешает встроенный просмотр или не ответила. Продолжайте экскурсию по шести локальным остановкам.</p><button type="button" data-wm-hermitage-close>Вернуться к карте</button></div><div data-wm-map-frame hidden><iframe title="Карта маршрута" loading="lazy" referrerpolicy="no-referrer" sandbox="allow-scripts allow-same-origin" data-wm-map-iframe></iframe><button type="button" data-wm-map-close>Закрыть карту</button></div><button type="button" data-wm-wakelock>Не выключать экран</button><button type="button" data-wm-wake-release>Обычный режим экрана</button><p data-wm-map-status role="status">Внешняя карта выключена.</p></section>
 <section class="wm-card" id="wm-planner"><h2>Ежедневник и календарь</h2><label>Дата <input type="date" data-wm-date></label><label>План и напоминания <textarea rows="4" maxlength="3000" data-wm-plan></textarea></label><button type="button" data-wm-plan-save>Сохранить на устройстве</button><button type="button" data-wm-report>Экспорт отчёта</button><button type="button" data-wm-ics>Экспорт календаря .ics</button><button type="button" data-wm-json>Резервная копия .json</button><p data-wm-plan-status role="status">Записи локальные.</p></section>
+<section class="family-cloud" data-family-cloud data-api-url="https://artbukabot.alexsandr-komarov1.workers.dev" data-google-client-id="{{ site.family_cloud_google_client_id | default: '' }}" aria-labelledby="walk-cloud-title">
+<p class="eyebrow">СЕМЕЙНЫЕ ПРОГУЛКИ · ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ</p>
+<h2 id="walk-cloud-title">Прогулки и маршруты семьи</h2>
+<p>Сохраняйте маршруты, остановки, описания и даты в общем семейном облаке. Записи доступны разрешённым семейным аккаунтам на телефоне и компьютере.</p>
+<div class="fc-auth-row"><div data-fc-signin aria-label="Войти через Google"></div><button type="button" data-fc-signout hidden>Выйти</button></div>
+<div data-fc-private hidden>
+<div class="fc-upload-form">
+<label>Название прогулки <input type="text" maxlength="120" data-wc-title placeholder="Например, Прогулка по старому городу"></label>
+<label>Город <input type="text" maxlength="100" data-wc-city placeholder="Город"></label>
+<label>Дата <input type="date" data-wc-date></label>
+<label>Описание <textarea rows="3" maxlength="4000" data-wc-description placeholder="Что увидели и запомнили"></textarea></label>
+<label>Остановки маршрута, по одной на строку <textarea rows="4" data-wc-stops placeholder="Площадь
+Музей
+Набережная"></textarea></label>
+<div class="fc-upload-row"><button type="button" data-wc-save>Сохранить прогулку в облако</button><button type="button" data-wc-refresh>Обновить список</button></div>
+</div>
+<p data-wc-status role="status" aria-live="polite">Список семейных прогулок ещё не загружен.</p>
+<div data-wc-list aria-live="polite"></div>
+</div>
+<p data-fc-status role="status" aria-live="polite">Проверяем подключение семейного облака…</p>
+</section>
 <section class="wm-card" id="wm-media"><h2>Личный архив прогулок</h2><label>Фото, аудио и видео <input type="file" accept="image/*,audio/*,video/*" multiple data-wm-files></label><button type="button" data-wm-media-save>Сохранить локально</button><button type="button" data-wm-media-refresh>Обновить архив</button><p data-wm-meter>0 МБ из 1024 МБ</p><div data-wm-media-list></div><p data-wm-media-status role="status">Ничего не отправляется наружу.</p></section>
 </section>
 <aside class="wm-side">
@@ -36,3 +58,4 @@ description: Автономный семейный гид, ежедневник 
 <script src="{{ '/walks-module/social-feed/social.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/cloud-mail/cloud.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/app.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/family-cloud.js' | relative_url }}?v=20261208-family-cloud-1" defer></script>
