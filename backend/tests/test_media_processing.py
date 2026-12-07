@@ -20,6 +20,20 @@ def test_photo_derivative_rotates_resizes_and_preserves_original(tmp_path):
     with Image.open(output) as optimized:
         assert optimized.format == "WEBP"
         assert optimized.size == (960, 1920)
+def test_heic_photo_derivative_decodes_resizes_and_preserves_original(tmp_path):
+    from pillow_heif import from_pillow
+    source = tmp_path / "source.heic"
+    output = tmp_path / "optimized.webp"
+    from_pillow(Image.new("RGB", (2400, 1200), "navy")).save(source, quality=80)
+    original_hash = hashlib.sha256(source.read_bytes()).hexdigest()
+    result = normalize_photo(source, output, scanner_state="clean")
+    assert result["source_dimensions"] == [2400, 1200]
+    assert result["output_dimensions"] == [1920, 960]
+    assert result["format"] == "webp"
+    assert hashlib.sha256(source.read_bytes()).hexdigest() == original_hash
+    with Image.open(output) as optimized:
+        assert optimized.format == "WEBP"
+        assert optimized.size == (1920, 960)
 def test_photo_processing_refuses_unclean_source(tmp_path):
     with pytest.raises(ValueError):
         normalize_photo(tmp_path / "source.jpg", tmp_path / "optimized.webp", scanner_state="quarantined")
