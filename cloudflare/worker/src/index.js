@@ -176,7 +176,7 @@ export default {
     }
     if (origin && !allowedOrigins(env).includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "komarova-core-bridge", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), googleClientId: env.GOOGLE_OAUTH_CLIENT_ID || "", telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), archiveConfigured: Boolean(env.FAMILY_ARCHIVE) }, 200, headers);
+      return json({ ok: true, service: "artbukabot", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), googleClientId: env.GOOGLE_OAUTH_CLIENT_ID || "", telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), archiveConfigured: Boolean(env.FAMILY_ARCHIVE) }, 200, headers);
     }
     try {
       if (!["GET", "POST", "PUT"].includes(request.method)) {
@@ -203,7 +203,7 @@ export default {
       return json({ error: "Not found" }, 404, headers);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Request failed";
-      const status = /not configured|not connected|unavailable/i.test(message) ? 503 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
+      const status = /not configured|not connected|unavailable|не подключено|недоступен/i.test(message) ? 503 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
       return json({ error: message }, status, headers);
     }
   },
