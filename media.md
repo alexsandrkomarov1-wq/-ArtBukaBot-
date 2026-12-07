@@ -5,6 +5,7 @@ permalink: /media/
 description: Закрытый семейный архив фотографий, видео, аудио и документов KOMAROVA_CORE
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
+<link rel="stylesheet" href="{{ '/assets/css/family-cloud.css' | relative_url }}?v=20261208-family-cloud-1">
 
 </section>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/7.jpg' | relative_url }}|{{ '/assets/media/photos/8.jpg' | relative_url }}|{{ '/assets/media/photos/9.jpg' | relative_url }}|{{ '/assets/media/photos/10.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}|{{ '/assets/media/photos/12.jpg' | relative_url }}|{{ '/assets/media/photos/13.jpg' | relative_url }}|{{ '/assets/media/photos/15.jpg' | relative_url }}|{{ '/assets/media/photos/17.jpg' | relative_url }}|{{ '/assets/media/photos/18.jpg' | relative_url }}|{{ '/assets/media/photos/19.jpg' | relative_url }}|{{ '/assets/media/photos/20.jpg' | relative_url }}|{{ '/assets/media/photos/21.jpg' | relative_url }}|{{ '/assets/media/photos/22.jpg' | relative_url }}">
@@ -24,18 +25,24 @@ description: Закрытый семейный архив фотографий, 
   <button type="button" class="archive-player-view" data-archive-open-viewer>Просмотр файлов</button>
 </div>
 <nav class="archive-footer-links" aria-label="Быстрые ссылки"><a href="{{ '/' | relative_url }}">Главная</a><a href="{{ '/generations/' | relative_url }}">Поколения</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/' | relative_url }}#kc-books-home">Книги</a><a href="{{ '/family-board/' | relative_url }}">География</a></nav>
-<section class="cloud-archive" id="archive-storage" aria-labelledby="archive-storage-title">
-  <div class="media-library-heading">
-    <div><p class="eyebrow">СЕМЕЙНОЕ ОБЛАЧНОЕ ХРАНИЛИЩЕ</p><h2 id="archive-storage-title">Google Диск</h2></div>
-    <span class="media-status">Общий семейный архив</span>
+<section class="family-cloud" id="archive-storage" data-family-cloud data-api-url="https://artbukabot.alexsandr-komarov1.workers.dev" data-google-client-id="{{ site.family_cloud_google_client_id | default: '' }}" aria-labelledby="archive-storage-title">
+  <p class="eyebrow">ЗАКРЫТОЕ СЕМЕЙНОЕ ОБЛАКО</p>
+  <h2 id="archive-storage-title">Фото и видео семьи</h2>
+  <p>Оригиналы загружаются в приватное облачное хранилище. Доступ получают только семейные аккаунты, включённые владельцем в список доступа. Файлы не публикуются в GitHub.</p>
+  <div class="fc-auth-row"><div data-fc-signin aria-label="Войти через Google"></div><button type="button" data-fc-signout hidden>Выйти</button><button type="button" data-fc-refresh data-fc-private hidden>Обновить архив</button></div>
+  <div data-fc-private hidden>
+    <div class="fc-upload-form">
+      <label>Фото и видео <input type="file" accept="image/*,video/*,audio/*" multiple data-fc-file></label>
+      <label>Название (необязательно) <input type="text" maxlength="180" placeholder="Название семейного момента" data-fc-title></label>
+      <label>Раздел <select data-fc-category><option value="family-portrait">Семейные портреты</option><option value="architecture-cities">Архитектура и города</option><option value="generations-memory">Память поколений</option><option value="travel">Путешествия</option><option value="books-stories">Книги и истории</option><option value="festive-moments">Праздничные моменты</option></select></label>
+      <label>Дата съёмки <input type="date" data-fc-date></label>
+      <div class="fc-upload-row"><button type="button" data-fc-upload>Загрузить в облако</button></div>
+    </div>
+    <h3>Семейная медиатека</h3>
+    <div data-fc-items aria-live="polite"><p>Загружаем список материалов…</p></div>
+    <div class="fc-preview" data-fc-preview hidden></div>
   </div>
-  <p>Всё в одном Google Диске. Главный семейный архив живёт в нашем общем облаке. Общий архив на Google Диске пока открывается отдельно. Этот сайт пока не загружает туда файлы и не создаёт второе хранилище. Исходные материалы остаются на своих местах.</p>
-  <div class="media-entry-actions">
-    <a class="media-button" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Открыть Google Диск ↗</a>
-    <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
-    <a class="media-button" href="#media-local-vault">Локальные альбомы</a>
-  </div>
-  <p class="media-storage-explainer">Выберите файлы на телефоне или компьютере, чтобы посмотреть их здесь. Общий архив Google Диска открывается отдельно. Прямая загрузка появится позже, а исходные файлы пока не перемещаются и не перезаписываются.</p>
+  <p data-fc-status role="status" aria-live="polite">Проверяем подключение семейного облака…</p>
 </section>
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">
   <div class="media-library-heading">
@@ -203,7 +210,7 @@ description: Закрытый семейный архив фотографий, 
     <article><span class="media-state media-state-partial">ЧАСТИЧНО</span><h3>Веб-камера телефона</h3><p>Камера открывается средствами телефона и браузера. Работа зависит от разрешений устройства и требует проверки на самом телефоне.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Нативный Android</h3><p>Съёмка прямо из отдельного приложения и автоматическая отправка снимков в семейный архив пока недоступны.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Windows Sync</h3><p>Автоматическое обновление семейной медиатеки между компьютером и другими устройствами пока недоступно.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Общий доступ для всей семьи ещё не включён. Сейчас подборки видны только в браузере этого устройства.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Общий семейный вход выполняется через Google; список разрешённых аккаунтов задаётся на сервере. Облачный архив станет доступен после настройки OAuth и публикации Worker.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Полноценный экспорт видео</h3><p>Сохранение готового обработанного видео ещё не работает.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Отдельный видеоредактор</h3><p>Монтаж видео с сохранением исходника и созданием отдельной готовой копии пока недоступен.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск фотографий</h3><p>Поиск снимков по описанию ещё не включён.</p></article>
@@ -215,13 +222,13 @@ description: Закрытый семейный архив фотографий, 
     <section class="media-limitations">
   <h2>Правила хранения и защиты</h2>
   <ul>
-    <li>Google Диск выбран как семейное облако. Прямая загрузка с сайта пока не включена, поэтому файлы не перемещаются и не перезаписываются.</li>
+    <li>Семейные оригиналы должны храниться в закрытом Cloudflare R2. Загрузка доступна только после включения Worker, R2 bucket и семейной авторизации.</li>
     <li>Существующие файлы Google Диска не перемещаются, не удаляются и не перезаписываются.</li>
     <li>Локальный просмотр файлов работает после выбора пользователем на устройстве. Сохранённые подборки остаются в этом браузере и не являются облачной резервной копией.</li>
     <li>Защита исходников: когда появится прямая загрузка и обработка, оригиналы будут храниться отдельно от уменьшенных копий для просмотра. Сейчас эта функция ещё не включена.</li>
-    <li>Не вводите пароль Google или другие пароли в формы этого сайта. Для открытия семейного архива используйте только официальный Google Диск.</li>
+    <li>Пароль Google сайт не запрашивает. Авторизация выполняется официальной кнопкой Google Identity, а сервер проверяет разрешённый семейный аккаунт.</li>
     <li>Камера запускается только после нажатия кнопки и доступна в пределах разрешений браузера и устройства.</li>
-    <li>AI-обработка фотографий и видео, автоматическая загрузка, общий семейный доступ четырёх участников и двусторонняя синхронизация Windows пока не подключены.</li>
+    <li>Загрузка в облако выполняется только после входа и явного нажатия кнопки. Автоматическая отправка файлов с устройства без согласия не производится.</li>
     <li>Платные ресурсы и внешние сервисы не активируются автоматически.</li>
   </ul>
 </section>
@@ -234,3 +241,5 @@ description: Закрытый семейный архив фотографий, 
 <script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
 <script src="{{ '/assets/js/kc-gallery-25d-ux.js' | relative_url }}?v=20261203-gallery-ux-1" defer></script>
+
+<script src="{{ '/assets/js/family-cloud.js' | relative_url }}?v=20261208-family-cloud-1" defer></script>
