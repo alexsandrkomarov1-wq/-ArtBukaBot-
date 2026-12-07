@@ -1,0 +1,21 @@
+[Unit]
+Description=KOMAROVA_CORE private media processing worker
+After=network-online.target clamav-daemon.service
+Wants=network-online.target
+[Service]
+Type=simple
+User=komarova
+Group=komarova
+WorkingDirectory=/opt/komarova-core
+EnvironmentFile=/etc/komarova-core/backend.env
+Environment=CORE_MEDIA_ROOT=/var/lib/komarova-core/media
+ExecStart=/opt/komarova-core/.venv/bin/python -m backend.app.media_worker
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/komarova-core/media
+[Install]
+WantedBy=multi-user.target

@@ -1,7 +1,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 import secrets
-from sqlalchemy import DateTime, ForeignKey, String, Text, BigInteger, UniqueConstraint, CheckConstraint, Float
+from sqlalchemy import DateTime, ForeignKey, String, Text, BigInteger, UniqueConstraint, CheckConstraint, Float, Integer
 from sqlalchemy.orm import Mapped, mapped_column
 from .database import Base
 
@@ -264,3 +264,16 @@ class GoogleDriveAccount(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+
+class MediaProcessingJob(Base):
+    __tablename__ = "media_processing_jobs"
+    job_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("MJ"))
+    archive_item_id: Mapped[str] = mapped_column(ForeignKey("archive_items.archive_item_id"), nullable=False, unique=True)
+    source_blob_id: Mapped[str] = mapped_column(ForeignKey("stored_blobs.blob_id"), nullable=False, index=True)
+    state: Mapped[str] = mapped_column(String(24), nullable=False, default="queued", index=True)
+    attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    next_attempt_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, index=True)
+    lease_until: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
+    last_error_code: Mapped[str | None] = mapped_column(String(100), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now, onupdate=utc_now)
