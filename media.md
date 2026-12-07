@@ -28,11 +28,11 @@ description: Закрытый семейный архив фотографий, 
 <section class="family-cloud" id="archive-storage" data-family-cloud data-api-url="https://artbukabot.alexsandr-komarov1.workers.dev" data-google-client-id="{{ site.family_cloud_google_client_id | default: '' }}" aria-labelledby="archive-storage-title">
   <p class="eyebrow">ЗАКРЫТОЕ СЕМЕЙНОЕ ОБЛАКО</p>
   <h2 id="archive-storage-title">Фото и видео семьи</h2>
-  <p>Оригиналы загружаются в приватное облачное хранилище. Доступ получают только семейные аккаунты, включённые владельцем в список доступа. Файлы не публикуются в GitHub.</p>
+  <p>Выберите несколько фотографий и видео или целую папку. Оригиналы загружаются в приватное облачное хранилище; доступ получают только семейные аккаунты из списка владельца. Google здесь используется только для входа, не для хранения файлов.</p>
   <div class="fc-auth-row"><div data-fc-signin aria-label="Войти через Google"></div><button type="button" data-fc-signout hidden>Выйти</button><button type="button" data-fc-refresh data-fc-private hidden>Обновить архив</button></div>
   <div data-fc-private hidden>
     <div class="fc-upload-form">
-      <label>Фото и видео <input type="file" accept="image/*,video/*,audio/*" multiple data-fc-file></label>
+      <label>Фото и видео <input type="file" accept="image/*,video/*,audio/*" multiple webkitdirectory directory data-fc-file></label>
       <label>Название (необязательно) <input type="text" maxlength="180" placeholder="Название семейного момента" data-fc-title></label>
       <label>Раздел <select data-fc-category><option value="family-portrait">Семейные портреты</option><option value="architecture-cities">Архитектура и города</option><option value="generations-memory">Память поколений</option><option value="travel">Путешествия</option><option value="books-stories">Книги и истории</option><option value="festive-moments">Праздничные моменты</option></select></label>
       <label>Дата съёмки <input type="date" data-fc-date></label>
