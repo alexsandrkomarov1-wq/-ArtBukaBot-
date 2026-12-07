@@ -9,8 +9,11 @@ WALKS=(ROOT/"walks-module/index.md").read_text(encoding="utf-8")
 CLIENT=(ROOT/"assets/js/family-cloud.js").read_text(encoding="utf-8")
 assert 'import { handleFamilyCloud } from "./family-cloud.js"' in WORKER
 assert "handleFamilyCloud(request, env, url, identity, headers)" in WORKER
-for route in ('/api/archive/items','/api/archive/upload','/api/archive/content/','/api/walks'):
+assert '"GET", "POST", "PUT"' in WORKER
+assert '"Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS"' in WORKER
+for route in ('/api/archive/items','/api/archive/upload','/api/walks'):
     assert route in ARCHIVE, f"Missing family cloud route: {route}"
+assert 'contentMatch' in ARCHIVE, 'Missing authenticated media streaming route'
 for token in ("FAMILY_ARCHIVE","bucket.put(","bucket.list(","bucket.get(","Accept-Ranges","Content-Range","ALLOWED_EMAILS"):
     assert token in ARCHIVE or token in WORKER, f"Missing R2/auth contract: {token}"
 assert 'name = "artbukabot"' in CONFIG
