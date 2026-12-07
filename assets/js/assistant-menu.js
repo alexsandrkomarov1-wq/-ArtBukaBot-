@@ -10,6 +10,15 @@
     const empty=document.querySelector("[data-kc-menu-empty]");
     if(!drawer||!toggle||!backdrop||!close||!search)return;
     let previousFocus=null;
+    const currentPath=location.pathname.replace(/\\/+$/,"")||"/";
+    drawer.querySelectorAll("a[href]").forEach(link=>{
+      try{
+        const target=new URL(link.href,location.href);
+        const targetPath=target.pathname.replace(/\\/+$/,"")||"/";
+        if(target.origin===location.origin&&targetPath===currentPath)link.setAttribute("aria-current","page");
+        else link.removeAttribute("aria-current");
+      }catch(error){link.removeAttribute("aria-current");}
+    });
     const isPush=()=>window.matchMedia("(min-width: 1000px)").matches;
     function open(){
       previousFocus=document.activeElement;
