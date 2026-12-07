@@ -17,12 +17,14 @@ assert 'contentMatch' in ARCHIVE, 'Missing authenticated media streaming route'
 for token in ("FAMILY_ARCHIVE","bucket.put(","bucket.list(","bucket.get(","Accept-Ranges","Content-Range","ALLOWED_EMAILS"):
     assert token in ARCHIVE or token in WORKER, f"Missing R2/auth contract: {token}"
 assert 'name = "artbukabot"' in CONFIG
+assert "[[r2_buckets]]" in CONFIG
 assert 'binding = "FAMILY_ARCHIVE"' in CONFIG
 assert 'bucket_name = "komarova-core-family-archive"' in CONFIG
 assert "data-family-cloud" in MEDIA and "data-fc-upload" in MEDIA
 assert "drive.google.com" not in MEDIA, "The active archive UI must not send users to Google Drive"
 assert "data-family-cloud" in WALKS and "data-wc-save" in WALKS
 assert "google.accounts.id.initialize" in CLIENT and "sessionStorage" in CLIENT
+assert "googleClientId" in WORKER
 assert "wrangler r2 bucket create komarova-core-family-archive" in DEPLOY
 assert "GOOGLE_OAUTH_CLIENT_ID" in DEPLOY and "ALLOWED_EMAILS" in DEPLOY
 assert (ROOT/"assets/css/family-cloud.css").is_file()
