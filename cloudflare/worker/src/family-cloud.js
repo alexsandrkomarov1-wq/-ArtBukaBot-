@@ -38,7 +38,7 @@ export async function handleFamilyCloud(request,env,url,identity,headers={}) {
     if(walkId&&!ID_RE.test(walkId)) return json({error:"Некорректный идентификатор прогулки."},400,headers);
     const key="media/"+id;
     const createdAt=new Date().toISOString();
-    await bucket.put(key,request.body,{httpMetadata:{contentType,cacheControl:"private, no-store"},customMetadata:{id,filename,title,category,contentType,uploadedBy:identity.email,capturedAt,walkId,createdAt}});
+    await bucket.put(key,request.body,{httpMetadata:{contentType,cacheControl:"private, no-store"},customMetadata:{id,filename,title,category,contentType,uploadedBy:identity.email,capturedAt,walkId,createdAt},storageClass:"Standard"});
     return json({item:{id,name:filename,title,category,contentType,size,uploadedBy:identity.email,capturedAt:capturedAt||null,walkId:walkId||null,createdAt}},201,headers);
   }
   const contentMatch=/^\\/api\\/archive\\/content\\/([0-9a-f-]{36})$/i.exec(path);
@@ -79,7 +79,7 @@ export async function handleFamilyCloud(request,env,url,identity,headers={}) {
     const prior=existing?await existing.json():{};
     const clean=validateWalk(body);
     const record={id,...clean,createdAt:prior.createdAt||new Date().toISOString(),createdBy:prior.createdBy||identity.email,updatedAt:new Date().toISOString(),updatedBy:identity.email};
-    await bucket.put(key,JSON.stringify(record),{httpMetadata:{contentType:"application/json; charset=utf-8",cacheControl:"private, no-store"},customMetadata:{id,kind:"walk",updatedBy:identity.email,updatedAt:record.updatedAt}});
+    await bucket.put(key,JSON.stringify(record),{httpMetadata:{contentType:"application/json; charset=utf-8",cacheControl:"private, no-store"},customMetadata:{id,kind:"walk",updatedBy:identity.email,updatedAt:record.updatedAt},storageClass:"Standard"});
     return json({walk:record},request.method==="POST"?201:200,headers);
   }
   return null;
