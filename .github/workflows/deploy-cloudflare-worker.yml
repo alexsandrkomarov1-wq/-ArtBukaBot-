@@ -4,14 +4,6 @@ on:
   push:
     branches:
       - core-backend-foundation
-    paths:
-      - "cloudflare/worker/**"
-      - ".github/workflows/deploy-cloudflare-worker.yml"
-      - "_config.yml"
-      - "*.md"
-      - "assets/**"
-      - "_layouts/**"
-      - "_includes/**"
 jobs:
   deploy:
     if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}
