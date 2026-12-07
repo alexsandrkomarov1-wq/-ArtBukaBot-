@@ -1,4 +1,5 @@
 import { sendTelegramText, sendTelegramFile } from "./telegram.js";
+import { handleFamilyCloud } from "./family-cloud.js";
 /**
  * KOMAROVA_CORE — stateless Cloudflare Worker bridge.
  * No file persistence, background jobs, broad Drive access, or secret logging.
@@ -22,7 +23,7 @@ function json(data, status = 200, headers = {}) {
 }
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token", "Access-Control-Max-Age": "600" };
+  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token, Range", "Access-Control-Expose-Headers": "Accept-Ranges, Content-Range, Content-Length, ETag", "Access-Control-Max-Age": "600" };
   if (allowedOrigins(env).includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
@@ -175,13 +176,15 @@ export default {
     }
     if (origin && !allowedOrigins(env).includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "komarova-core-bridge", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
+      return json({ ok: true, service: "komarova-core-bridge", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), archiveConfigured: Boolean(env.FAMILY_ARCHIVE) }, 200, headers);
     }
     try {
       if (request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files")) {
         return json({ error: "Not found" }, 404, headers);
       }
       const identity = await requireIdentity(request, env);
+      const familyCloudResponse = await handleFamilyCloud(request, env, url, identity, headers);
+      if (familyCloudResponse) return familyCloudResponse;
       if (request.method === "POST" && url.pathname === "/api/ai/chat") {
         return json(await chat(request, env), 200, headers);
       }
