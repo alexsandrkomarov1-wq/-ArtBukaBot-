@@ -25,6 +25,11 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+      - name: Require production credentials
+        if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == '' || env.GOOGLE_OAUTH_CLIENT_ID == '' || env.ALLOWED_EMAILS == ''
+        run: |
+          echo "Cloudflare token/account ID and Google OAuth client ID/family allowlist are required; refusing an incomplete production deploy." >&2
+          exit 1
       - name: Ensure private family archive bucket
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
