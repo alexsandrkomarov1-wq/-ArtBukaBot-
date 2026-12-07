@@ -33,8 +33,8 @@ jobs:
       - name: Ensure private family archive bucket
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
-          if ! npx wrangler r2 bucket list --config wrangler.toml | grep -Fq "komarova-core-family-archive"; then
-            npx wrangler r2 bucket create komarova-core-family-archive --config wrangler.toml
+          if ! npx --yes wrangler@4 r2 bucket list --config wrangler.toml | grep -Fq "komarova-core-family-archive"; then
+            npx --yes wrangler@4 r2 bucket create komarova-core-family-archive --config wrangler.toml
           fi
       - name: Deploy Worker
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
@@ -46,7 +46,7 @@ jobs:
           workingDirectory: cloudflare/worker
       - name: Store optional Telegram token
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.TELEGRAM_BOT_TOKEN != ''
-        run: printf '%s' "$TELEGRAM_BOT_TOKEN" | npx wrangler secret put TELEGRAM_BOT_TOKEN --config wrangler.toml
+        run: printf '%s' "$TELEGRAM_BOT_TOKEN" | npx --yes wrangler@4 secret put TELEGRAM_BOT_TOKEN --config wrangler.toml
       - name: Store optional Supabase URL
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.SUPABASE_URL != ''
         run: printf '%s' "$SUPABASE_URL" | npx wrangler secret put SUPABASE_URL --config wrangler.toml
