@@ -38,7 +38,7 @@
 ## Настройка и публикация
 1. Cloudflare Worker должен называться `artbukabot`; production URL: `https://artbukabot.alexsandr-komarov1.workers.dev`.
 2. В Cloudflare должен существовать приватный R2 bucket `komarova-core-family-archive`. Workflow пытается создать bucket при наличии действующих Cloudflare API credentials.
-3. В GitHub repository secrets должны быть настроены `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_OAUTH_CLIENT_ID` и `ALLOWED_EMAILS`. Repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` разрешает автоматическую публикацию Worker.
+3. Cloudflare API token должен иметь минимальные права Workers Scripts: Edit, Account Settings: Read и R2 Storage: Edit; в GitHub repository secrets должны быть настроены `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_OAUTH_CLIENT_ID` и `ALLOWED_EMAILS`. Repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` разрешает автоматическую публикацию Worker.
 4. Google OAuth Web Client должен разрешать JavaScript origin `https://alexsandrkomarov1-wq.github.io`.
 5. `ALLOWED_EMAILS` — четыре подтверждённых семейных Google-адреса через запятую. Не добавлять адреса по догадке.
 6. После deploy проверить `/health`, вход каждого семейного аккаунта, отказ неизвестному адресу, загрузку тестового фото и видео, воспроизведение, открытие на другом устройстве и сохранность оригинала.
