@@ -1,9 +1,9 @@
 import { sendTelegramText, sendTelegramFile } from "./telegram.js";
 import { handleFamilyCloud } from "./family-cloud.js";
 /**
- * KOMAROVA_CORE — stateless Cloudflare Worker bridge.
- * No file persistence, background jobs, broad Drive access, or secret logging.
- * This bridge never stores family files; Drive bytes pass through the request only.
+ * KOMAROVA_CORE — authenticated, continuously reachable family cloud API.
+ * Family originals persist in private R2; this Worker streams media and walk records.
+ * AI, Drive and Telegram are optional adapters; secrets are never logged.
  */
 const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs";
