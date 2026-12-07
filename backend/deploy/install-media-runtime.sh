@@ -12,8 +12,18 @@ fi
 usermod -aG clamav komarova
 install -d -o komarova -g komarova -m 0750 /opt/komarova-core /var/lib/komarova-core/media
 install -d -o root -g komarova -m 0750 /etc/komarova-core
+if [[ ! -f /opt/komarova-core/requirements.txt ]]; then
+  echo "Copy the reviewed repository release to /opt/komarova-core before running this installer." >&2
+  exit 1
+fi
+python3 -m venv /opt/komarova-core/.venv
+/opt/komarova-core/.venv/bin/python -m pip install --upgrade pip setuptools wheel
+/opt/komarova-core/.venv/bin/python -m pip install -r /opt/komarova-core/requirements.txt
+install -m 0644 /opt/komarova-core/backend/deploy/komarova-api.service /etc/systemd/system/komarova-api.service
+install -m 0644 /opt/komarova-core/backend/deploy/komarova-media-worker.service /etc/systemd/system/komarova-media-worker.service
+systemctl daemon-reload
 systemctl enable --now clamav-freshclam clamav-daemon
-echo "Installed FFmpeg/FFprobe and ClamAV. Copy the reviewed backend release to /opt/komarova-core, create a venv, install requirements.txt, configure secrets in /etc/komarova-core/backend.env, then install the systemd units."
+echo "Installed Python dependencies, FFmpeg/FFprobe, ClamAV and systemd units. Configure /etc/komarova-core/backend.env, apply migrations, then start komarova-api and komarova-media-worker."
 echo "Do not put real media, credentials, or the database URL in the Git checkout."
 ffmpeg -version | head -n 1
 ffprobe -version | head -n 1
