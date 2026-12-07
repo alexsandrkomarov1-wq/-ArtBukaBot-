@@ -118,10 +118,10 @@ def _process(factory, storage: PrivateMediaStorage, media_root: Path, job_id: st
             output_suffix = ".webp" if item_type == "photo" else ".mp4"
             output_path = work / ("derivative" + output_suffix)
             if item_type == "photo":
-                metadata = normalize_photo(source_path, output_path, scanner_state="clean")
+                metadata = normalize_photo(source_path, output_path, scanner_state="clean", source_tag=source_sha)
                 output_mime = "image/webp"
             else:
-                metadata = normalize_video(source_path, output_path, scanner_state="clean")
+                metadata = normalize_video(source_path, output_path, scanner_state="clean", source_tag=source_sha)
                 output_mime = "video/mp4"
             output_sha, output_size = _hash_file(output_path)
             if output_sha == source_sha:
