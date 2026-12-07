@@ -9,6 +9,7 @@ DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends python
 if ! id komarova >/dev/null 2>&1; then
   useradd --system --home /opt/komarova-core --shell /usr/sbin/nologin komarova
 fi
+usermod -aG clamav komarova
 install -d -o komarova -g komarova -m 0750 /opt/komarova-core /var/lib/komarova-core/media
 install -d -o root -g komarova -m 0750 /etc/komarova-core
 systemctl enable --now clamav-freshclam clamav-daemon
