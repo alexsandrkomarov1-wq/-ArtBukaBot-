@@ -45,7 +45,7 @@ try {
   Write-Host ""
   Write-Host "Скопируйте только текст ответа сюда. Токен скрипт не сохраняет." -ForegroundColor Green
 } catch {
-  Write-Host ("Ошибка: " + $_.Exception.Message) -ForegroundColor Red
+  Write-Host "Ошибка подключения. Проверьте интернет, токен и текст сообщения выше. Токен не выводится." -ForegroundColor Red
 } finally {
   $token = $null
   $base = $null
