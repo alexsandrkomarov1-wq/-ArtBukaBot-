@@ -52,7 +52,6 @@
   roots.forEach(root=>{
     if(!state.apiUrl)state.apiUrl=(root.dataset.apiUrl||"").replace(/\/$/,"");
     if(!state.clientId)state.clientId=root.dataset.googleClientId||"";
-    root.querySelector("[data-fc-signin]")?.addEventListener("click",()=>void signIn(root));
     root.querySelector("[data-fc-signout]")?.addEventListener("click",()=>signOut(root));
     root.querySelector("[data-fc-refresh]")?.addEventListener("click",()=>void refreshMedia(root));
     root.querySelector("[data-fc-upload]")?.addEventListener("click",async()=>{const input=root.querySelector("[data-fc-file]");const file=input?.files?.[0];if(!file)return setStatus(root,"Сначала выберите фото или видео.",true);const button=root.querySelector("[data-fc-upload]");button.disabled=true;setStatus(root,"Передаём оригинал в семейное облако…");try{await upload(file,{title:root.querySelector("[data-fc-title]")?.value.trim(),category:root.querySelector("[data-fc-category]")?.value,capturedAt:root.querySelector("[data-fc-date]")?.value});input.value="";if(root.querySelector("[data-fc-title]"))root.querySelector("[data-fc-title]").value="";await refreshMedia(root);setStatus(root,"Файл сохранён в облаке. Оригинал проверен ответом хранилища.");}catch(error){setStatus(root,error.message,true);}finally{button.disabled=false;}});
@@ -60,6 +59,8 @@
     root.querySelector("[data-wc-save]")?.addEventListener("click",async()=>{const title=root.querySelector("[data-wc-title]")?.value.trim();const city=root.querySelector("[data-wc-city]")?.value.trim();const description=root.querySelector("[data-wc-description]")?.value.trim();const date=root.querySelector("[data-wc-date]")?.value;const stopsText=root.querySelector("[data-wc-stops]")?.value||"";const stops=stopsText.split("\n").map(line=>line.trim()).filter(Boolean).slice(0,40).map((line,index)=>({id:String(index+1),title:line,description:""}));try{const result=await api("/api/walks",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({title,city,description,date,stops,mediaIds:[]})});text(root.querySelector("[data-wc-status]"),"Прогулка сохранена в семейном облаке: "+result.walk.title+".");await refreshWalks(root);}catch(error){text(root.querySelector("[data-wc-status]"),error.message);}});
     updateAuth(root);
   });
+  if(state.clientId)void loadGoogle().catch(error=>roots.forEach(root=>setStatus(root,error.message,true)));
+  else roots.forEach(root=>setStatus(root,"Семейный вход ещё не настроен: ожидается Google OAuth Client ID.",true));
   window.FamilyCloud={api,upload,mediaBlob,refreshMedia,refreshWalks,get token(){return state.token;},get configured(){return Boolean(state.apiUrl&&state.clientId);}};
   if(state.token)roots.forEach(root=>{if(root.querySelector("[data-fc-items]"))void refreshMedia(root);if(root.querySelector("[data-wc-list]"))void refreshWalks(root);});
 })();
