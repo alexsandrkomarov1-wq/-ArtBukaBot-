@@ -9,7 +9,7 @@ MAX_EDGE = 1920
 def _require_clean(scanner_state: str) -> None:
     if scanner_state != "clean":
         raise ValueError("Media processing is allowed only after a clean malware scan")
-def normalize_photo(source: str | Path, destination: str | Path, scanner_state: str = "clean", quality: int = 82) -> dict[str, Any]:
+def normalize_photo(source: str | Path, destination: str | Path, scanner_state: str = "clean", quality: int = 82, source_tag: str = "") -> dict[str, Any]:
     _require_clean(scanner_state)
     from PIL import Image, ImageOps, __version__ as pillow_version
     try:
@@ -36,12 +36,17 @@ def normalize_photo(source: str | Path, destination: str | Path, scanner_state: 
         oriented.thumbnail((MAX_EDGE, MAX_EDGE), Image.Resampling.LANCZOS)
         if oriented.mode not in ("RGB", "RGBA"):
             oriented = oriented.convert("RGBA" if "A" in oriented.getbands() else "RGB")
-        oriented.save(output_path, format="WEBP", quality=quality, method=5)
+        xmp = None
+        if source_tag:
+            if len(source_tag) != 64 or any(ch not in "0123456789abcdef" for ch in source_tag.lower()):
+                raise ValueError("Source tag must be a SHA-256 hex digest")
+            xmp = ('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" dc:source="' + source_tag + '"/></rdf:RDF></x:xmpmeta>').encode("utf-8")
+        oriented.save(output_path, format="WEBP", quality=quality, method=5, xmp=xmp)
         output_size = [int(oriented.width), int(oriented.height)]
     return {"source_dimensions": source_size, "output_dimensions": output_size, "format": "webp", "engine": f"Pillow/{pillow_version}", "quality": quality, "max_edge": MAX_EDGE}
 def _run(command: list[str], timeout: int) -> subprocess.CompletedProcess:
     return subprocess.run(command, check=False, capture_output=True, text=True, timeout=timeout, shell=False)
-def normalize_video(source: str | Path, destination: str | Path, scanner_state: str = "clean", ffmpeg_binary: str | None = None, ffprobe_binary: str | None = None, timeout: int = 3600) -> dict[str, Any]:
+def normalize_video(source: str | Path, destination: str | Path, scanner_state: str = "clean", ffmpeg_binary: str | None = None, ffprobe_binary: str | None = None, timeout: int = 3600, source_tag: str = "") -> dict[str, Any]:
     _require_clean(scanner_state)
     ffmpeg = ffmpeg_binary or shutil.which(os.getenv("CORE_FFMPEG_BINARY", "ffmpeg"))
     ffprobe = ffprobe_binary or shutil.which(os.getenv("CORE_FFPROBE_BINARY", "ffprobe"))
@@ -63,7 +68,13 @@ def normalize_video(source: str | Path, destination: str | Path, scanner_state: 
     except (ValueError, KeyError, TypeError, json.JSONDecodeError) as exc:
         raise ValueError("Video metadata is invalid") from exc
     scale = "scale='if(gte(iw,ih),min(1920,iw),-2)':'if(gte(iw,ih),-2,min(1920,ih))'"
-    result = _run([ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source_path), "-map", "0:v:0", "-map", "0:a?", "-vf", scale, "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-threads", "2", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-map_metadata", "-1", "-max_muxing_queue_size", "1024", str(output_path)], timeout=timeout)
+    if source_tag and (len(source_tag) != 64 or any(ch not in "0123456789abcdef" for ch in source_tag.lower())):
+        raise ValueError("Source tag must be a SHA-256 hex digest")
+    command = [ffmpeg, "-nostdin", "-hide_banner", "-loglevel", "error", "-y", "-i", str(source_path), "-map", "0:v:0", "-map", "0:a?", "-vf", scale, "-c:v", "libx264", "-preset", "veryfast", "-crf", "27", "-threads", "2", "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", "-map_metadata", "-1", "-max_muxing_queue_size", "1024"]
+    if source_tag:
+        command.extend(["-metadata", "comment=KOMAROVA_CORE_SOURCE_" + source_tag])
+    command.append(str(output_path))
+    result = _run(command, timeout=timeout)
     if result.returncode != 0 or not output_path.is_file() or output_path.stat().st_size == 0:
         output_path.unlink(missing_ok=True)
         raise RuntimeError("FFmpeg failed to create a valid MP4 derivative")
