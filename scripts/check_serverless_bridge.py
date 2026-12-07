@@ -19,6 +19,7 @@ assert "env.AI.run" in WORKER and "Cloudflare Workers AI" in WORKER
 assert "MAX_UPLOAD_BYTES = 95 * 1024 * 1024" in ARCHIVE
 assert "MAX_ARCHIVE_BYTES = 9 * 1024 * 1024 * 1024" in ARCHIVE
 assert "bucket.put(" in ARCHIVE and "bucket.list(" in ARCHIVE and "bucket.get(" in ARCHIVE
+assert 'storageClass:"Standard"' in ARCHIVE
 assert "Accept-Ranges" in ARCHIVE and "Content-Range" in ARCHIVE
 assert "Family originals persist in private R2" in WORKER
 assert "[[r2_buckets]]" in CONFIG and 'binding = "FAMILY_ARCHIVE"' in CONFIG
