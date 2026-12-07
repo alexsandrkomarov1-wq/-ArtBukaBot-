@@ -39,6 +39,19 @@ def _materialize(storage: PrivateMediaStorage, blob: StoredBlob, destination: Pa
         os.fsync(output.fileno())
     if size != expected_size or size != blob.size_bytes or digest.hexdigest() != blob.sha256:
         raise RuntimeError("source_integrity_check_failed")
+def _store_verified(storage: PrivateMediaStorage, key: str, source: Path, content_type: str, expected_sha: str, expected_size: int) -> None:
+    try:
+        chunks, stored_size, _ = storage.open_stream(key)
+    except Exception:
+        storage.put_file_verified(key, source, content_type, expected_sha256=expected_sha, expected_size=expected_size)
+        return
+    digest = hashlib.sha256()
+    actual_size = 0
+    for chunk in chunks:
+        digest.update(chunk)
+        actual_size += len(chunk)
+    if stored_size != expected_size or actual_size != expected_size or digest.hexdigest() != expected_sha:
+        raise RuntimeError("existing_derivative_object_integrity_mismatch")
 def _scan(path: Path) -> str:
     scanner = shutil.which(os.getenv("CORE_CLAMDSCAN_BINARY", "clamdscan"))
     if not scanner:
@@ -127,7 +140,7 @@ def _process(factory, storage: PrivateMediaStorage, media_root: Path, job_id: st
             if output_sha == source_sha:
                 raise RuntimeError("derivative_matches_original")
             derivative_key = f"derivatives/{output_sha[:2]}/{output_sha}{output_suffix}"
-            storage.put_file_verified(derivative_key, output_path, output_mime, expected_sha256=output_sha, expected_size=output_size)
+            _store_verified(storage, derivative_key, output_path, output_mime, output_sha, output_size)
             with factory() as db:
                 job = db.get(MediaProcessingJob, job_id)
                 item = db.get(ArchiveItem, job.archive_item_id)
