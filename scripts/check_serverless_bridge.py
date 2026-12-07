@@ -29,7 +29,7 @@ assert "sendMessage" in TELEGRAM and "sendDocument" in TELEGRAM
 assert "ALLOWED_ORIGINS" in WORKER and "Access-Control-Allow-Origin" in WORKER
 assert 'Access-Control-Allow-Origin", "*"' not in WORKER
 assert "Cache-Control" in WORKER and "no-store" in WORKER
-assert "family files" in DOC.lower() or "семейные оригиналы" in DOC.lower()
+assert "family files" in DOC.lower() or "семейные файлы" in DOC.lower()
 assert "binding = \"AI\"" in CONFIG
 assert "wrangler-action@v4" in DEPLOY
 assert "GOOGLE_OAUTH_CLIENT_ID" in DEPLOY and "ALLOWED_EMAILS" in DEPLOY
