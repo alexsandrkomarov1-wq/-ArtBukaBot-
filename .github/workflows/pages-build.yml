@@ -70,6 +70,8 @@ jobs:
           node --check assets/js/media-atmosphere.js
           node --check assets/js/media-studio.js
           node --check assets/js/family-cloud.js
+          node --check cloudflare/worker/src/index.js
+          node --check cloudflare/worker/src/family-cloud.js
           node --check assets/js/cloud-archive.js
           node --check assets/js/supabase-archive.js
           node --check assets/js/pwa-install.js
