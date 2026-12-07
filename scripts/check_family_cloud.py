@@ -20,10 +20,11 @@ assert 'name = "artbukabot"' in CONFIG
 assert "[[r2_buckets]]" in CONFIG
 assert 'binding = "FAMILY_ARCHIVE"' in CONFIG
 assert 'bucket_name = "komarova-core-family-archive"' in CONFIG
-assert "data-family-cloud" in MEDIA and "data-fc-upload" in MEDIA
+assert "data-family-cloud" in MEDIA and "data-fc-upload" in MEDIA and "data-fc-migrate-gallery" in MEDIA
 assert "drive.google.com" not in MEDIA, "The active archive UI must not send users to Google Drive"
 assert "data-family-cloud" in WALKS and "data-wc-save" in WALKS
 assert "google.accounts.id.initialize" in CLIENT and "sessionStorage" in CLIENT
+assert "data-fc-migrate-gallery" in CLIENT and "gallery.dataset.galleryPhotos" in CLIENT
 assert "googleClientId" in WORKER and "archiveConfigured" in WORKER
 assert 'storageClass:"Standard"' in ARCHIVE
 assert "Require production credentials" in DEPLOY
