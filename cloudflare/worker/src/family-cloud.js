@@ -47,10 +47,12 @@ export async function handleFamilyCloud(request,env,url,identity,headers={}) {
     const key="media/"+id;
     const head=await bucket.head(key); if(!head) return json({error:"Файл не найден."},404,headers);
     const rangeHeader=request.headers.get("Range");
-    const range=parseRange(rangeHeader,head.size);
-    if(rangeHeader&&!range) return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+head.size,...headers}});
+    let range=parseRange(rangeHeader,head.size);
+    const ifRange=request.headers.get("If-Range");
+    if(range&&ifRange){const date=Date.parse(ifRange);const etagMatches=ifRange===head.httpEtag||ifRange===head.etag;const dateMatches=Number.isFinite(date)&&head.uploaded instanceof Date&&head.uploaded.getTime()<=date;if(!etagMatches&&!dateMatches)range=null;}
+    if(rangeHeader&&!range&&(!ifRange||ifRange===head.httpEtag||ifRange===head.etag)) return new Response(null,{status:416,headers:{"Content-Range":"bytes */"+head.size,...headers}});
     const object=await bucket.get(key,range?{range}:undefined); if(!object) return json({error:"Файл не найден."},404,headers);
-    const responseHeaders={"Content-Type":object.httpMetadata?.contentType||head.customMetadata?.contentType||"application/octet-stream","Content-Length":String(range?range.length:head.size),"Accept-Ranges":"bytes","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff",...headers};
+    const responseHeaders={"Content-Type":object.httpMetadata?.contentType||head.customMetadata?.contentType||"application/octet-stream","Content-Length":String(range?range.length:head.size),"Accept-Ranges":"bytes","Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff","ETag":head.httpEtag||head.etag,"Last-Modified":head.uploaded?.toUTCString?.()||"",...headers};
     if(range) responseHeaders["Content-Range"]="bytes "+range.offset+"-"+(range.offset+range.length-1)+"/"+head.size;
     return new Response(object.body,{status:range?206:200,headers:responseHeaders});
   }
