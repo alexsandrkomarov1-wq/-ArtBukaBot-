@@ -1,0 +1,43 @@
+name: Family cloud validation
+on:
+  push:
+    branches:
+      - feat/family-cloud-storage-walks
+    paths:
+      - "cloudflare/worker/**"
+      - "assets/js/family-cloud.js"
+      - "assets/css/family-cloud.css"
+      - "media.md"
+      - "walks-module/**"
+      - "scripts/check_family_cloud.py"
+      - "scripts/check_serverless_bridge.py"
+      - ".github/workflows/family-cloud-validation.yml"
+  pull_request:
+    branches:
+      - core-backend-foundation
+    paths:
+      - "cloudflare/worker/**"
+      - "assets/js/family-cloud.js"
+      - "assets/css/family-cloud.css"
+      - "media.md"
+      - "walks-module/**"
+      - "scripts/check_family_cloud.py"
+      - "scripts/check_serverless_bridge.py"
+      - ".github/workflows/family-cloud-validation.yml"
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v7
+      - name: Check family cloud contracts
+        run: |
+          python3 scripts/check_family_cloud.py
+          python3 scripts/check_serverless_bridge.py
+      - name: Check JavaScript syntax
+        run: |
+          node --check assets/js/family-cloud.js
+          node --check cloudflare/worker/src/index.js
+          node --check cloudflare/worker/src/family-cloud.js
