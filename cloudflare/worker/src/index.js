@@ -23,7 +23,7 @@ function json(data, status = 200, headers = {}) {
 }
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token, Range", "Access-Control-Expose-Headers": "Accept-Ranges, Content-Range, Content-Length, ETag", "Access-Control-Max-Age": "600" };
+  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token, Range", "Access-Control-Expose-Headers": "Accept-Ranges, Content-Range, Content-Length, ETag", "Access-Control-Max-Age": "600" };
   if (allowedOrigins(env).includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
