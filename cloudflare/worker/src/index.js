@@ -203,7 +203,7 @@ export default {
       return json({ error: "Not found" }, 404, headers);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Request failed";
-      const status = /sign-in|required|permission required|not authorized|invalid or expired|does not match|not configured/i.test(message) ? 401 : 400;
+      const status = /not configured|not connected|unavailable/i.test(message) ? 503 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
       return json({ error: message }, status, headers);
     }
   },
