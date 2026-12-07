@@ -41,7 +41,10 @@ def normalize_photo(source: str | Path, destination: str | Path, scanner_state: 
             if len(source_tag) != 64 or any(ch not in "0123456789abcdef" for ch in source_tag.lower()):
                 raise ValueError("Source tag must be a SHA-256 hex digest")
             xmp = ('<x:xmpmeta xmlns:x="adobe:ns:meta/"><rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#"><rdf:Description xmlns:dc="http://purl.org/dc/elements/1.1/" dc:source="' + source_tag + '"/></rdf:RDF></x:xmpmeta>').encode("utf-8")
-        oriented.save(output_path, format="WEBP", quality=quality, method=5, xmp=xmp)
+        save_options = {"format": "WEBP", "quality": quality, "method": 5}
+        if xmp is not None:
+            save_options["xmp"] = xmp
+        oriented.save(output_path, **save_options)
         output_size = [int(oriented.width), int(oriented.height)]
     return {"source_dimensions": source_size, "output_dimensions": output_size, "format": "webp", "engine": f"Pillow/{pillow_version}", "quality": quality, "max_edge": MAX_EDGE}
 def _run(command: list[str], timeout: int) -> subprocess.CompletedProcess:
