@@ -24,7 +24,9 @@ assert "data-family-cloud" in MEDIA and "data-fc-upload" in MEDIA
 assert "drive.google.com" not in MEDIA, "The active archive UI must not send users to Google Drive"
 assert "data-family-cloud" in WALKS and "data-wc-save" in WALKS
 assert "google.accounts.id.initialize" in CLIENT and "sessionStorage" in CLIENT
-assert "googleClientId" in WORKER
+assert "googleClientId" in WORKER and "archiveConfigured" in WORKER
+assert 'storageClass:"Standard"' in ARCHIVE
+assert "Require production credentials" in DEPLOY
 assert "wrangler r2 bucket create komarova-core-family-archive" in DEPLOY
 assert "GOOGLE_OAUTH_CLIENT_ID" in DEPLOY and "ALLOWED_EMAILS" in DEPLOY
 assert (ROOT/"assets/css/family-cloud.css").is_file()
