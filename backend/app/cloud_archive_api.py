@@ -48,7 +48,7 @@ def _detect_media(header: bytes, extension: str) -> tuple[str, str]:
         detected = ("photo", "image/tiff")
     elif len(header) >= 12 and header[4:8] == b"ftyp":
         brand = header[8:12]
-        if brand in {b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1"}:
+        if brand in {b"heic", b"heix", b"hevc", b"hevx", b"heif", b"heim", b"heis", b"hevm", b"hevs", b"mif1", b"msf1"}:
             detected = ("photo", "image/heic")
         elif extension in VIDEO_EXTENSIONS:
             detected = ("video", "video/quicktime" if extension == ".mov" else "video/mp4")
