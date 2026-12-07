@@ -1,4 +1,4 @@
-name = "komarova-core-bridge"
+name = "artbukabot"
 main = "src/index.js"
 compatibility_date = "2026-12-02"
 workers_dev = true

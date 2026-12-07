@@ -22,7 +22,7 @@ function json(data, status = 200, headers = {}) {
 }
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token", "Access-Control-Max-Age": "600" };
+  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token", "Access-Control-Max-Age": "86400" };
   if (allowedOrigins(env).includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
@@ -175,7 +175,7 @@ export default {
     }
     if (origin && !allowedOrigins(env).includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "komarova-core-bridge", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
+      return json({ ok: true, service: "artbukabot", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
     }
     try {
       if (request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files")) {
