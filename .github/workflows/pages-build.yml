@@ -81,7 +81,9 @@ jobs:
           node --check assets/js/server-control-actions.js
           node --check neon/functions/aistatus/index.mjs
       - name: Check private family cloud contract
-        run: python3 scripts/check_family_cloud.py
+        run: |
+          python3 scripts/check_family_cloud.py
+          python3 scripts/check_serverless_bridge.py
       - name: Check WalksSyncBus module contract
         run: python3 scripts/check_walks_sync_bus.py
       - name: Compile API and app install scripts
