@@ -26,6 +26,7 @@ description: Автономный семейный гид, ежедневник 
 <label>Остановки маршрута, по одной на строку <textarea rows="4" data-wc-stops placeholder="Площадь
 Музей
 Набережная"></textarea></label>
+<label>Фото и видео этой прогулки <input type="file" accept="image/*,video/*" multiple data-wc-files></label>
 <div class="fc-upload-row"><button type="button" data-wc-save>Сохранить прогулку в облако</button><button type="button" data-wc-refresh>Обновить список</button></div>
 </div>
 <p data-wc-status role="status" aria-live="polite">Список семейных прогулок ещё не загружен.</p>
