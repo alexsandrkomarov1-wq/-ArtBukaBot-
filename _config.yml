@@ -3,6 +3,7 @@ description: "Публичная семейная витрина: история
 lang: ru
 url: ""
 baseurl: "/-ArtBukaBot-"
+family_cloud_google_client_id: ""
 markdown: kramdown
 theme: minima
 plugins:
