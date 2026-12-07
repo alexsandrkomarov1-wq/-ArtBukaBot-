@@ -1,4 +1,5 @@
 const MAX_UPLOAD_BYTES = 95 * 1024 * 1024;
+const MAX_ARCHIVE_BYTES = 9 * 1024 * 1024 * 1024;
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[4][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function json(data,status=200,headers={}) { return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}}); }
 function safeFilename(value) { const name=String(value||"").normalize("NFKC").replace(/[\\/\\0-\\x1f\\x7f]/g,"_").trim().slice(0,180); return name||"family-file"; }
@@ -24,6 +25,10 @@ export async function handleFamilyCloud(request,env,url,identity,headers={}) {
     if(!Number.isSafeInteger(size)||size<=0||size>MAX_UPLOAD_BYTES) return json({error:"Файл должен быть от 1 байта до 95 МБ."},413,headers);
     if(!(contentType.startsWith("image/")||contentType.startsWith("video/")||contentType.startsWith("audio/"))) return json({error:"Разрешены фотографии, видео и аудио."},415,headers);
     if(!request.body) return json({error:"В запросе нет файла."},400,headers);
+    const usage=await bucket.list({prefix:"media/",limit:1000});
+    if(usage.truncated) return json({error:"Достигнут предел безопасной проверки архива. Новая загрузка остановлена, чтобы не выйти за бесплатный объём."},507,headers);
+    const usedBytes=usage.objects.reduce((total,item)=>total+item.size,0);
+    if(usedBytes+size>MAX_ARCHIVE_BYTES) return json({error:"Лимит семейного облака 9 ГБ достигнут. Файл не загружен; платное расширение не включается."},507,headers);
     const id=crypto.randomUUID();
     const filename=safeFilename(url.searchParams.get("filename"));
     const title=String(url.searchParams.get("title")||filename).trim().slice(0,180);
