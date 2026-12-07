@@ -36,7 +36,7 @@ description: Закрытый семейный архив фотографий, 
       <label>Название (необязательно) <input type="text" maxlength="180" placeholder="Название семейного момента" data-fc-title></label>
       <label>Раздел <select data-fc-category><option value="family-portrait">Семейные портреты</option><option value="architecture-cities">Архитектура и города</option><option value="generations-memory">Память поколений</option><option value="travel">Путешествия</option><option value="books-stories">Книги и истории</option><option value="festive-moments">Праздничные моменты</option></select></label>
       <label>Дата съёмки <input type="date" data-fc-date></label>
-      <div class="fc-upload-row"><button type="button" data-fc-upload>Загрузить в облако</button></div>
+      <div class="fc-upload-row"><button type="button" data-fc-upload>Загрузить выбранные файлы</button><button type="button" data-fc-migrate-gallery>Перенести опубликованные семейные фото</button></div>
     </div>
     <h3>Семейная медиатека</h3>
     <div data-fc-items aria-live="polite"><p>Загружаем список материалов…</p></div>
