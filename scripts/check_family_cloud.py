@@ -1,0 +1,26 @@
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+WORKER=(ROOT/"cloudflare/worker/src/index.js").read_text(encoding="utf-8")
+ARCHIVE=(ROOT/"cloudflare/worker/src/family-cloud.js").read_text(encoding="utf-8")
+CONFIG=(ROOT/"cloudflare/worker/wrangler.toml").read_text(encoding="utf-8")
+DEPLOY=(ROOT/".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
+MEDIA=(ROOT/"media.md").read_text(encoding="utf-8")
+WALKS=(ROOT/"walks-module/index.md").read_text(encoding="utf-8")
+CLIENT=(ROOT/"assets/js/family-cloud.js").read_text(encoding="utf-8")
+assert 'import { handleFamilyCloud } from "./family-cloud.js"' in WORKER
+assert "handleFamilyCloud(request, env, url, identity, headers)" in WORKER
+for route in ('/api/archive/items','/api/archive/upload','/api/archive/content/','/api/walks'):
+    assert route in ARCHIVE, f"Missing family cloud route: {route}"
+for token in ("FAMILY_ARCHIVE","bucket.put(","bucket.list(","bucket.get(","Accept-Ranges","Content-Range","ALLOWED_EMAILS"):
+    assert token in ARCHIVE or token in WORKER, f"Missing R2/auth contract: {token}"
+assert 'name = "artbukabot"' in CONFIG
+assert 'binding = "FAMILY_ARCHIVE"' in CONFIG
+assert 'bucket_name = "komarova-core-family-archive"' in CONFIG
+assert "data-family-cloud" in MEDIA and "data-fc-upload" in MEDIA
+assert "drive.google.com" not in MEDIA, "The active archive UI must not send users to Google Drive"
+assert "data-family-cloud" in WALKS and "data-wc-save" in WALKS
+assert "google.accounts.id.initialize" in CLIENT and "sessionStorage" in CLIENT
+assert "wrangler r2 bucket create komarova-core-family-archive" in DEPLOY
+assert "GOOGLE_OAUTH_CLIENT_ID" in DEPLOY and "ALLOWED_EMAILS" in DEPLOY
+assert (ROOT/"assets/css/family-cloud.css").is_file()
+print("Family cloud contract: OK")
