@@ -25,3 +25,5 @@ The browser-local viewer relies on native browser decoders. Browsers normally ho
 - Malformed media must fail closed. EXIF GPS and timestamps remain private.
 - Tests must cover all eight EXIF orientations, original-byte preservation, HEIC/HEIF, video 90/180/270 degree rotation, missing binaries, corrupt media, timeouts and output verification.
 - No preview/download route may serve quarantined content.
+- Deployment artifacts: `backend/deploy/install-media-runtime.sh`, `komarova-api.service`, and `komarova-media-worker.service`.
+- The private OCI host is not provisioned yet; these code paths have not passed a real server end-to-end test.
