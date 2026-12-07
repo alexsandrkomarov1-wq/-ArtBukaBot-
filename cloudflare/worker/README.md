@@ -11,7 +11,7 @@ All API routes require a verified Google ID token and an email in the server-sid
 1. Keep the Worker name `artbukabot`; its production URL is `https://artbukabot.alexsandr-komarov1.workers.dev`.
 2. Create the private R2 bucket named `komarova-core-family-archive`. The deployment workflow attempts to create it if it does not exist.
 3. In Cloudflare, enable the Workers Free plan and R2 Standard storage. Do not select Infrequent Access and do not enable a paid Workers plan.
-4. Configure the GitHub repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` and secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_OAUTH_CLIENT_ID`, and `ALLOWED_EMAILS`.
+4. Create a Cloudflare API token with minimum permissions Workers Scripts: Edit, Account Settings: Read, and R2 Storage: Edit. Configure the GitHub repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` and secrets `CLOUDFLARE_API_TOKEN`, `CLOUDFLARE_ACCOUNT_ID`, `GOOGLE_OAUTH_CLIENT_ID`, and `ALLOWED_EMAILS`.
 5. Add the same public Google OAuth Web Client ID to `family_cloud_google_client_id` in `_config.yml`. It is a public client identifier, not a password. Add the GitHub Pages origin `https://alexsandrkomarov1-wq.github.io` to its authorized JavaScript origins.
 6. Put the four verified family Google addresses in `ALLOWED_EMAILS`, comma-separated. Never place passwords, API tokens, or the allowlist in browser JavaScript.
 ## Local validation
