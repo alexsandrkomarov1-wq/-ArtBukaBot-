@@ -179,7 +179,7 @@ export default {
       return json({ ok: true, service: "komarova-core-bridge", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), archiveConfigured: Boolean(env.FAMILY_ARCHIVE) }, 200, headers);
     }
     try {
-      if (request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files")) {
+      if (!["GET", "POST", "PUT"].includes(request.method)) {
         return json({ error: "Not found" }, 404, headers);
       }
       const identity = await requireIdentity(request, env);
