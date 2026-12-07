@@ -7,6 +7,11 @@ on:
     paths:
       - "cloudflare/worker/**"
       - ".github/workflows/deploy-cloudflare-worker.yml"
+      - "_config.yml"
+      - "*.md"
+      - "assets/**"
+      - "_layouts/**"
+      - "_includes/**"
 jobs:
   deploy:
     if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}
@@ -15,8 +20,6 @@ jobs:
       TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
       GOOGLE_OAUTH_CLIENT_ID: ${{ secrets.GOOGLE_OAUTH_CLIENT_ID }}
       ALLOWED_EMAILS: ${{ secrets.ALLOWED_EMAILS }}
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
       CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     defaults:
@@ -30,32 +33,30 @@ jobs:
         run: |
           echo "Cloudflare token/account ID and Google OAuth client ID/family allowlist are required; refusing an incomplete production deploy." >&2
           exit 1
+      - name: Set up Ruby and build the public site for the Worker root
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Build Jekyll site without the GitHub Pages subpath
+        run: bundle exec jekyll build --baseurl "" --destination ./_site
+        working-directory: .
       - name: Ensure private family archive bucket
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
           if ! npx --yes wrangler@4 r2 bucket list --config wrangler.toml | grep -Fq "komarova-core-family-archive"; then
             npx --yes wrangler@4 r2 bucket create komarova-core-family-archive --config wrangler.toml
           fi
-      - name: Deploy Worker
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+      - name: Store Google OAuth client ID
+        run: printf '%s' "$GOOGLE_OAUTH_CLIENT_ID" | npx --yes wrangler@4 secret put GOOGLE_OAUTH_CLIENT_ID --config wrangler.toml
+      - name: Store family email allowlist
+        run: printf '%s' "$ALLOWED_EMAILS" | npx --yes wrangler@4 secret put ALLOWED_EMAILS --config wrangler.toml
+      - name: Store optional Telegram token
+        if: env.TELEGRAM_BOT_TOKEN != ''
+        run: printf '%s' "$TELEGRAM_BOT_TOKEN" | npx --yes wrangler@4 secret put TELEGRAM_BOT_TOKEN --config wrangler.toml
+      - name: Deploy website, API and R2 binding together
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           workingDirectory: cloudflare/worker
-      - name: Store optional Telegram token
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.TELEGRAM_BOT_TOKEN != ''
-        run: printf '%s' "$TELEGRAM_BOT_TOKEN" | npx --yes wrangler@4 secret put TELEGRAM_BOT_TOKEN --config wrangler.toml
-      - name: Store optional Supabase URL
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.SUPABASE_URL != ''
-        run: printf '%s' "$SUPABASE_URL" | npx wrangler secret put SUPABASE_URL --config wrangler.toml
-      - name: Store optional Supabase anonymous key
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.SUPABASE_ANON_KEY != ''
-        run: printf '%s' "$SUPABASE_ANON_KEY" | npx wrangler secret put SUPABASE_ANON_KEY --config wrangler.toml
-      - name: Store Google OAuth client ID
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.GOOGLE_OAUTH_CLIENT_ID != ''
-        run: printf '%s' "$GOOGLE_OAUTH_CLIENT_ID" | npx wrangler secret put GOOGLE_OAUTH_CLIENT_ID --config wrangler.toml
-      - name: Store family email allowlist
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.ALLOWED_EMAILS != ''
-        run: printf '%s' "$ALLOWED_EMAILS" | npx wrangler secret put ALLOWED_EMAILS --config wrangler.toml
