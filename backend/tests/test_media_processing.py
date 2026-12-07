@@ -31,3 +31,12 @@ def test_video_processing_fails_closed_when_ffmpeg_is_missing(tmp_path, monkeypa
     monkeypatch.setattr(processing.shutil, "which", lambda _: None)
     with pytest.raises(RuntimeError):
         normalize_video(tmp_path / "source.mov", tmp_path / "optimized.mp4", scanner_state="clean")
+
+def test_photo_derivative_contains_source_provenance(tmp_path):
+    source = tmp_path / "source.png"
+    first = tmp_path / "first.webp"
+    second = tmp_path / "second.webp"
+    Image.new("RGB", (80, 60), "navy").save(source)
+    normalize_photo(source, first, scanner_state="clean", source_tag="a" * 64)
+    normalize_photo(source, second, scanner_state="clean", source_tag="b" * 64)
+    assert hashlib.sha256(first.read_bytes()).hexdigest() != hashlib.sha256(second.read_bytes()).hexdigest()
