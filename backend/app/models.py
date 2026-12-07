@@ -268,7 +268,7 @@ class GoogleDriveAccount(Base):
 class MediaProcessingJob(Base):
     __tablename__ = "media_processing_jobs"
     job_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("MJ"))
-    archive_item_id: Mapped[str] = mapped_column(ForeignKey("archive_items.archive_item_id"), nullable=False, unique=True, index=True)
+    archive_item_id: Mapped[str] = mapped_column(ForeignKey("archive_items.archive_item_id"), nullable=False, unique=True)
     source_blob_id: Mapped[str] = mapped_column(ForeignKey("stored_blobs.blob_id"), nullable=False, index=True)
     state: Mapped[str] = mapped_column(String(24), nullable=False, default="queued", index=True)
     attempt_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
