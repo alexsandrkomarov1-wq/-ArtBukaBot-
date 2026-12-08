@@ -5,6 +5,7 @@ permalink: /media/
 description: Закрытый семейный архив фотографий, видео, аудио и документов KOMAROVA_CORE
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
+<link rel="stylesheet" href="{{ '/assets/css/media-studio-light.css' | relative_url }}?v=20261209-media-studio-1">
 
 </section>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/7.jpg' | relative_url }}|{{ '/assets/media/photos/8.jpg' | relative_url }}|{{ '/assets/media/photos/9.jpg' | relative_url }}|{{ '/assets/media/photos/10.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}|{{ '/assets/media/photos/12.jpg' | relative_url }}|{{ '/assets/media/photos/13.jpg' | relative_url }}|{{ '/assets/media/photos/15.jpg' | relative_url }}|{{ '/assets/media/photos/17.jpg' | relative_url }}|{{ '/assets/media/photos/18.jpg' | relative_url }}|{{ '/assets/media/photos/19.jpg' | relative_url }}|{{ '/assets/media/photos/20.jpg' | relative_url }}|{{ '/assets/media/photos/21.jpg' | relative_url }}|{{ '/assets/media/photos/22.jpg' | relative_url }}">
@@ -124,6 +125,34 @@ description: Закрытый семейный архив фотографий, 
         <button type="button" id="media-share" class="media-photo-action" disabled>Поделиться</button>
         <button type="button" id="media-add-to-vault" class="media-photo-action" disabled>＋ В подборку</button>
       </div>
+      <section class="media-edit-tools" id="media-edit-tools" hidden aria-label="Лёгкий редактор фото и видео">
+      <div class="media-edit-heading"><div><p class="eyebrow">ЛЁГКАЯ МЕДИА-МАСТЕРСКАЯ</p><h3>Редактирование копии</h3></div><span>Оригинал остаётся без изменений</span></div>
+      <div id="media-photo-tools" class="media-edit-panel" hidden>
+        <label>Яркость <output id="media-brightness-value">100%</output><input id="media-brightness" type="range" min="50" max="150" value="100"></label>
+        <label>Контраст <output id="media-contrast-value">100%</output><input id="media-contrast" type="range" min="50" max="150" value="100"></label>
+        <label>Насыщенность <output id="media-saturation-value">100%</output><input id="media-saturation" type="range" min="0" max="200" value="100"></label>
+        <div class="media-edit-actions">
+          <button type="button" class="media-button" id="media-rotate-left">↶ Повернуть</button>
+          <button type="button" class="media-button" id="media-flip-horizontal">↔ Отразить</button>
+          <button type="button" class="media-button" id="media-photo-reset">Сбросить</button>
+          <button type="button" class="media-open-button" id="media-photo-export">Сохранить копию</button>
+        </div>
+        <p class="media-edit-note">Экспорт ограничивает длинную сторону копии 2048 пикселями, чтобы не перегружать память устройства.</p>
+      </div>
+      <div id="media-video-tools" class="media-edit-panel" hidden>
+        <label>Яркость видео <output id="media-video-brightness-value">100%</output><input id="media-video-brightness" type="range" min="50" max="150" value="100"></label>
+        <label>Контраст видео <output id="media-video-contrast-value">100%</output><input id="media-video-contrast" type="range" min="50" max="150" value="100"></label>
+        <div class="media-edit-actions">
+          <button type="button" class="media-button" id="media-video-mark-in">Отметить начало</button>
+          <button type="button" class="media-button" id="media-video-mark-out">Отметить конец</button>
+          <button type="button" class="media-button" id="media-video-play-range">▶ Просмотреть фрагмент</button>
+          <button type="button" class="media-button" id="media-video-reset">Сбросить</button>
+        </div>
+        <p class="media-edit-note" id="media-video-range-status">Фрагмент: весь ролик. Просмотр фрагмента не перекодирует исходное видео.</p>
+        <button type="button" class="media-button" id="media-video-save-recipe">Сохранить план монтажа</button>
+        <p class="media-edit-note">Экспорт обрезанного видео потребует серверного FFmpeg-worker. Браузер не будет выполнять тяжёлое перекодирование на телефоне или слабом ПК.</p>
+      </div>
+    </section>
       <div id="media-filmstrip" class="media-filmstrip" aria-label="Миниатюры фотографий рядом с выбранной" hidden></div>
     </div>
     <div class="media-controls">
@@ -264,6 +293,7 @@ description: Закрытый семейный архив фотографий, 
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-preview-playback-2" defer></script>
+<script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
 <script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
 <script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
