@@ -2,9 +2,9 @@ const MAX_UPLOAD_BYTES = 95 * 1024 * 1024;
 const MAX_ARCHIVE_BYTES = 9 * 1024 * 1024 * 1024;
 const ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[4][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 function json(data,status=200,headers={}) { return new Response(JSON.stringify(data),{status,headers:{"Content-Type":"application/json; charset=utf-8","Cache-Control":"no-store",...headers}}); }
-function safeFilename(value) { const name=String(value||"").normalize("NFKC").replace(/[\\/\\0-\\x1f\\x7f]/g,"_").trim().slice(0,180); return name||"family-file"; }
+function safeFilename(value) { const name=String(value||"").normalize("NFKC").replace(/[\\/\u0000-\u001f\u007f]/g,"_").trim().slice(0,180); return name||"family-file"; }
 function archiveBinding(env) { if(!env.FAMILY_ARCHIVE) throw new Error("Семейное облачное хранилище ещё не подключено."); return env.FAMILY_ARCHIVE; }
-function parseRange(value,size) { if(!value) return null; const match=/^bytes=(\\d*)-(\\d*)$/.exec(value.trim()); if(!match) return null; let start,end; if(match[1]==="") { const suffix=Number(match[2]); if(!Number.isSafeInteger(suffix)||suffix<=0) return null; start=Math.max(0,size-suffix); end=size-1; } else { start=Number(match[1]); end=match[2]===""?size-1:Number(match[2]); } if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start>=size) return null; end=Math.min(end,size-1); return {offset:start,length:end-start+1}; }
+function parseRange(value,size) { if(!value) return null; const match=/^bytes=(\d*)-(\d*)$/.exec(value.trim()); if(!match) return null; let start,end; if(match[1]==="") { const suffix=Number(match[2]); if(!Number.isSafeInteger(suffix)||suffix<=0) return null; start=Math.max(0,size-suffix); end=size-1; } else { start=Number(match[1]); end=match[2]===""?size-1:Number(match[2]); } if(!Number.isSafeInteger(start)||!Number.isSafeInteger(end)||start<0||end<start||start>=size) return null; end=Math.min(end,size-1); return {offset:start,length:end-start+1}; }
 function publicMedia(object) { const meta=object.customMetadata||{}; return {id:meta.id||object.key.split("/").pop(),name:meta.filename||"Файл",title:meta.title||meta.filename||"Файл",category:meta.category||"family",contentType:meta.contentType||object.httpMetadata?.contentType||"application/octet-stream",size:object.size,uploadedBy:meta.uploadedBy||"",capturedAt:meta.capturedAt||null,walkId:meta.walkId||null,createdAt:meta.createdAt||object.uploaded?.toISOString?.()||null,etag:object.etag}; }
 function validateWalk(value) { if(!value||typeof value!=="object"||Array.isArray(value)) throw new Error("Некорректная запись прогулки."); const title=String(value.title||"").trim().slice(0,120); if(!title) throw new Error("Укажите название прогулки."); const city=String(value.city||"").trim().slice(0,100); const description=String(value.description||"").trim().slice(0,4000); const date=String(value.date||"").slice(0,32); const stops=Array.isArray(value.stops)?value.stops.slice(0,40).map((stop,index)=>({id:String(stop.id||index).slice(0,80),title:String(stop.title||"").trim().slice(0,120),description:String(stop.description||"").trim().slice(0,1200),latitude:stop.latitude!==null&&stop.latitude!==undefined&&Number.isFinite(Number(stop.latitude))?Number(stop.latitude):null,longitude:stop.longitude!==null&&stop.longitude!==undefined&&Number.isFinite(Number(stop.longitude))?Number(stop.longitude):null,mediaIds:Array.isArray(stop.mediaIds)?stop.mediaIds.filter(id=>ID_RE.test(String(id))).slice(0,30):[]})):[]; const mediaIds=Array.isArray(value.mediaIds)?value.mediaIds.filter(id=>ID_RE.test(String(id))).slice(0,100):[]; return {title,city,description,date,stops,mediaIds}; }
 export async function handleFamilyCloud(request,env,url,identity,headers={}) {
@@ -41,7 +41,7 @@ export async function handleFamilyCloud(request,env,url,identity,headers={}) {
     await bucket.put(key,request.body,{httpMetadata:{contentType,cacheControl:"private, no-store"},customMetadata:{id,filename,title,category,contentType,uploadedBy:identity.email,capturedAt,walkId,createdAt},storageClass:"Standard"});
     return json({item:{id,name:filename,title,category,contentType,size,uploadedBy:identity.email,capturedAt:capturedAt||null,walkId:walkId||null,createdAt}},201,headers);
   }
-  const contentMatch=/^\\/api\\/archive\\/content\\/([0-9a-f-]{36})$/i.exec(path);
+  const contentMatch=/^\/api\/archive\/content\/([0-9a-f-]{36})$/i.exec(path);
   if(request.method==="GET"&&contentMatch) {
     const id=contentMatch[1]; if(!ID_RE.test(id)) return json({error:"Некорректный идентификатор файла."},400,headers);
     const key="media/"+id;
@@ -63,7 +63,7 @@ export async function handleFamilyCloud(request,env,url,identity,headers={}) {
     walks.sort((a,b)=>String(b.updatedAt||b.createdAt||"").localeCompare(String(a.updatedAt||a.createdAt||"")));
     return json({walks},200,headers);
   }
-  const walkMatch=/^\\/api\\/walks\\/([0-9a-f-]{36})$/i.exec(path);
+  const walkMatch=/^\/api\/walks\/([0-9a-f-]{36})$/i.exec(path);
   if(request.method==="GET"&&walkMatch) {
     const id=walkMatch[1]; if(!ID_RE.test(id)) return json({error:"Некорректный идентификатор прогулки."},400,headers);
     const object=await bucket.get("walks/"+id+".json"); if(!object) return json({error:"Прогулка не найдена."},404,headers);
