@@ -77,3 +77,10 @@
 - Причина выбора: Supabase Free может приостанавливать проекты после недели низкой активности; R2 + Workers Free не требуют поддерживать отдельный VPS-процесс и предоставляют постоянные HTTPS endpoints в пределах квот.
 - Статус: код добавлен в `feat/family-cloud-storage-walks`; до создания/проверки R2 bucket, OAuth secrets, Worker deploy и сквозной проверки не считать сервис production-ready.
 - Доказательства: `docs/serverless-bridge-architecture.md`, `cloudflare/worker/src/family-cloud.js`, `assets/js/family-cloud.js`, `walks-module/index.md`.
+
+## 2026-12-08 — поправка по выбору семейного хранилища и входа
+
+- Google Drive не выбран для семейных оригиналов; активный целевой провайдер в коде — приватный Cloudflare R2. Старые Drive endpoints считать legacy-адаптером, не подключать их к активной медиатеке.
+- Текущий Google Identity вход в R2-прототип не подходит как единственная опора для Иры: доступность на её китайской сети не проверена. До включения загрузки добавить не зависящий от Google семейный вход и проверить его на реальном устройстве.
+- PR #129 оставлен Draft: CI исходников не заменяет проверку Cloudflare account, R2 bucket, Worker deployment, upload/read-back и cross-device access.
+- Не загружать настоящие семейные оригиналы и не объявлять семейное облако production до завершения перечисленных проверок.
