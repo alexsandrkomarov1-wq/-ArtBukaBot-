@@ -24,7 +24,10 @@ assert "data-family-cloud" in MEDIA and "data-fc-upload" in MEDIA and "data-fc-m
 assert "drive.google.com" not in MEDIA, "The active archive UI must not send users to Google Drive"
 assert "data-family-cloud" in WALKS and "data-wc-save" in WALKS
 assert "google.accounts.id.initialize" in CLIENT and "sessionStorage" in CLIENT
-assert "data-fc-migrate-gallery" in CLIENT and "gallery.dataset.galleryPhotos" in CLIENT
+assert "data-fc-migrate-gallery" in CLIENT and "gallery?.dataset.galleryPhotos" in CLIENT
+assert r"const match=/^bytes=(\d*)-(\d*)$/" in ARCHIVE
+assert r"const contentMatch=/^\/api\/archive\/content\/" in ARCHIVE
+assert r"const walkMatch=/^\/api\/walks\/" in ARCHIVE
 assert "googleClientId" in WORKER and "archiveConfigured" in WORKER
 assert 'storageClass:"Standard"' in ARCHIVE
 assert "Require production credentials" in DEPLOY
