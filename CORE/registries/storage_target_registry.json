@@ -24,7 +24,9 @@
       "last_successful_operation": null,
       "allowed_operations": [],
       "private_archive_access": "DENY_UNTIL_WORKER_R2_AUTH_AND_READBACK_VERIFIED",
-      "last_verified": null
+      "last_verified": null,
+      "remote_folder_name": "KOMAROVA_CORE",
+      "remote_folder_id": null
     },
     {
       "storage_target_id": "KCORE-STORAGE-ONEDRIVE-0001",
