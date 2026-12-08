@@ -1,0 +1,43 @@
+{
+  "schema_version": 1,
+  "project": "KOMAROVA_CORE",
+  "status": "architecture_target_not_release_manifest",
+  "platforms": {
+    "windows": {
+      "client": "existing-electron-mvp",
+      "status": "local_mvp_only",
+      "architectures": ["x64"],
+      "network_sync": "not_implemented",
+      "requirements": ["preserve_originals", "bounded_memory", "resumable_sync_before_enablement"]
+    },
+    "linux": {
+      "client": "shared-ui-with-platform-adapter",
+      "status": "planned_not_packaged",
+      "architectures": ["x64"],
+      "network_sync": "not_implemented",
+      "requirements": ["separate_packaging", "filesystem_case_sensitivity_tests", "permissions_tests"]
+    },
+    "android": {
+      "client": "native-kotlin",
+      "status": "planned_no_native_app_confirmed",
+      "architectures": ["arm64-v8a"],
+      "network_sync": "not_implemented",
+      "requirements": ["storage_access_framework", "workmanager_bounded_sync", "thermal_aware_pause", "runtime_permissions"]
+    }
+  },
+  "shared_contract": {
+    "local_mode": true,
+    "online_mode": "disabled_until_private_backend_is_deployed_and_verified",
+    "sync_protocol": "operation_id_idempotent_resumable_upload",
+    "database_replication": "never_copy_live_sqlite_database_files",
+    "originals": "immutable",
+    "derivatives": "separate_material_id_linked_to_original",
+    "heavy_ai": "server_gpu_only",
+    "gpu_unavailable": "queue_job_do_not_fallback_to_client",
+    "three_d": "user_initiated_lazy_load_with_2d_fallback",
+    "geolocation": "explicit_permission_and_visibility_controls",
+    "audio": "stream_or_on_demand",
+    "thermal_unknown": "report_unknown_do_not_invent_temperature",
+    "paid_infrastructure": "requires_explicit_owner_approval"
+  }
+}
