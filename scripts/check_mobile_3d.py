@@ -37,9 +37,9 @@ assert "href=\"{{ '/travel/' | relative_url }}\"" in home, "Home travel tile mus
 assert "prefers-reduced-motion" in facade and "pointermove" in facade
 
 scripts = [
-    ("travel.md", r'<script>([\\s\\S]*?)</script>', "travel-inline.js"),
-    ("world-3d/index.md", r'<script type="module">([\\s\\S]*?)</script>', "city-inline.mjs"),
-    ("observatory.md", r'<script>([\\s\\S]*?)</script>', "observatory-inline.js"),
+    ("travel.md", r'<script>([\s\S]*?)</script>', "travel-inline.js"),
+    ("world-3d/index.md", r'<script type="module">([\s\S]*?)</script>', "city-inline.mjs"),
+    ("observatory.md", r'<script>([\s\S]*?)</script>', "observatory-inline.js"),
 ]
 with tempfile.TemporaryDirectory() as tmp:
     for source, pattern, filename in scripts:
