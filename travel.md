@@ -20,6 +20,12 @@ description: Лёгкий интерактивный 3D-глобус с горо
 #kc-travel .travel-grid small{opacity:.76;margin-top:4px}
 #kc-travel .travel-note{font-size:.86rem;opacity:.76}
 @media(max-width:600px){#kc-travel .travel-stage{height:58vh;min-height:390px}#kc-travel .travel-hud{display:block}#kc-travel .travel-controls{margin-top:8px}#kc-travel button{padding:9px 11px;font-size:.86rem}}
+
+#kc-travel .travel-grid{display:grid!important;visibility:visible!important;opacity:1!important;position:relative!important;z-index:20!important;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))!important;gap:12px!important;width:100%!important;min-height:120px!important;margin:18px 0!important;padding:0!important}
+#kc-travel .travel-grid button{display:flex!important;visibility:visible!important;opacity:1!important;flex-direction:column!important;align-items:flex-start!important;justify-content:center!important;min-height:84px!important;width:100%!important;padding:15px!important;text-align:left!important;white-space:normal!important;border-radius:14px!important;background:#203e52!important;color:#fff!important;border:1px solid #b9d1d7!important}
+#kc-travel .travel-grid strong,#kc-travel .travel-grid small{display:block!important;visibility:visible!important;color:inherit!important;white-space:normal!important}
+#kc-travel .travel-grid small{margin-top:5px!important;line-height:1.45!important;opacity:.92!important}
+
 </style>
 <section id="kc-travel">
 <p class="eyebrow">KOMAROVA_CORE · ПУТЕШЕСТВИЯ И ГОРОДА</p>
