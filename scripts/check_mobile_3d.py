@@ -24,8 +24,11 @@ assert "var(--kc-frame-ratio" in city_ux_css
 assert not any(not line.strip() for line in city_ux.splitlines()), "New 2.5D JavaScript must not contain blank lines"
 assert not any(not line.strip() for line in city_ux_css.splitlines()), "New UX CSS must not contain blank lines"
 
-for token in ("/travel/", "Включить 3D-глобус", "deviceMemory", "saveData", "visibilitychange", "powerPreference:'low-power'", "Облегчённый обзор"):
+for token in ("/travel/", "Интерактивный глобус", "pointermove", "prefers-reduced-motion", "ResizeObserver", "Включить вращение", "Города и точки маршрута"):
     assert token in travel, f"Travel globe requirement missing: {token}"
+for token in ("new THREE.", "three.module.js", "powerPreference"):
+    assert token not in travel, f"Travel page must not depend on external WebGL libraries: {token}"
+
 for token in ("Объёмное небо", "new THREE.WebGLRenderer", "deviceMemory", "saveData", "visibilitychange", "Лёгкое звёздное небо"):
     assert token in observatory, f"Observatory WebGL requirement missing: {token}"
 for token in ("prefers-reduced-motion", "deviceMemory", "saveData", "frameAverage", "visibilitychange", "renderer.setPixelRatio"):
@@ -34,9 +37,9 @@ assert "href=\"{{ '/travel/' | relative_url }}\"" in home, "Home travel tile mus
 assert "prefers-reduced-motion" in facade and "pointermove" in facade
 
 scripts = [
-    ("travel.md", r'<script type="module">([\s\S]*?)</script>', "travel-inline.mjs"),
-    ("world-3d/index.md", r'<script type="module">([\s\S]*?)</script>', "city-inline.mjs"),
-    ("observatory.md", r'<script>([\s\S]*?)</script>', "observatory-inline.js"),
+    ("travel.md", r'<script>([\\s\\S]*?)</script>', "travel-inline.js"),
+    ("world-3d/index.md", r'<script type="module">([\\s\\S]*?)</script>', "city-inline.mjs"),
+    ("observatory.md", r'<script>([\\s\\S]*?)</script>', "observatory-inline.js"),
 ]
 with tempfile.TemporaryDirectory() as tmp:
     for source, pattern, filename in scripts:
