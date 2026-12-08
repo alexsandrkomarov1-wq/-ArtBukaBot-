@@ -10,6 +10,7 @@ BUS=(ROOT/"walks-module/sync-bus.js").read_text(encoding="utf-8")
 assert "data-fb-map-mode=\"2d\"" in FAMILY and "data-fb-map-mode=\"3d\"" in FAMILY and "fb-map-3d" in FAMILY
 assert "World_Imagery/MapServer/tile/{z}/{y}/{x}" in FAMILY_JS and "maplibre-gl" in FAMILY_JS
 assert "PLACE-DATUM-KRONSTADT-000" in FAMILY_JS and "heightMeters:0" in FAMILY_JS
+assert "Не является началом маршрута и не привязывает геолокацию пользователя." in FAMILY_JS
 assert "2.5D-обзор" in CITY and "360°-тур" in CITY and "spb-canvas-fallback" in CITY
 assert "World_Imagery/MapServer/tile/" in MAP and "route:stop-selected" in MAP and "drawRouteOverlay" in MAP
 assert "route:stop-selected" in AUDIO and "coordinates:{lat:Number(item[2]),lon:Number(item[3])}" in AUDIO
