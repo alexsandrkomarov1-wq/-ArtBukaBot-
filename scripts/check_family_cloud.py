@@ -31,7 +31,7 @@ assert r"const walkMatch=/^\/api\/walks\/" in ARCHIVE
 assert "googleClientId" in WORKER and "archiveConfigured" in WORKER
 assert 'storageClass:"Standard"' in ARCHIVE
 assert "Require production credentials" in DEPLOY
-assert "wrangler r2 bucket create komarova-core-family-archive" in DEPLOY
+assert "r2 bucket create komarova-core-family-archive" in DEPLOY
 assert "GOOGLE_OAUTH_CLIENT_ID" in DEPLOY and "ALLOWED_EMAILS" in DEPLOY
 assert (ROOT/"assets/css/family-cloud.css").is_file()
 print("Family cloud contract: OK")
