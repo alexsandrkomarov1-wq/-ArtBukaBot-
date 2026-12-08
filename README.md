@@ -62,6 +62,13 @@ KOMAROVA_CORE создаётся для долговременного сохр�
 - [Supabase organization membership and access](docs/supabase-organization-access.md)
 - [Supabase ↔ GitHub integration record](docs/supabase-github-integration.md)
 
+## Архитектурные документы
+
+- [Ресурсная эффективность и совместимость слабых устройств](docs/technology-evolution-resource-efficiency.md)
+- [Архитектура клиентов Windows / Android / Linux](docs/cross-platform-client-architecture.md)
+- [Машиночитаемый статус платформ](CORE/registries/platform_client_manifest.json)
+- [Масштабируемое семейное хранилище и его ограничения](docs/scalable-family-cloud-storage.md)
+
 ## Технологии и статус
 
 В репозитории находятся Python/FastAPI backend foundation, модели и миграции данных, архивные и резервные механизмы, адаптеры облачного хранения, frontend-модули и автоматические тесты. Наличие кода не означает, что соответствующая служба уже развёрнута и работает в production.
