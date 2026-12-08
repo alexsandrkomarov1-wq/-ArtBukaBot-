@@ -142,8 +142,8 @@ description: Проверяемое состояние модулей KOMAROVA_C
 <article class="status-card">
   <div class="status-card-heading"><span class="status-pill status-yellow">КОД В РАЗРАБОТКЕ · НЕ PRODUCTION</span><span class="status-index">14</span></div>
   <h2>Семейное облако · фото, видео и прогулки</h2>
-  <p>В отдельной ветке добавлены постоянно доступный HTTPS API Worker, приватный Cloudflare R2 bucket, потоковая загрузка оригиналов, семейный вход через Google, общий список материалов и облачная синхронизация прогулок с фото и видео.</p>
-  <p class="status-evidence">Реальный сервис ещё не подтверждён: R2 bucket и Worker deployment не проверены, Google OAuth Client ID и список четырёх семейных адресов не настроены, тестовые загрузка и чтение не выполнены. Не загружайте семейные оригиналы до сквозной проверки.</p>
+  <p>В draft PR #129 добавлены код Worker/R2, потоковые маршруты семейного архива и сохранение прогулок с медиа. Cloudflare R2 выбран в коде; Google Drive исключён из активного хранилища. Семейный интерфейс уже связан с API-прототипом, но не с подтверждённым production-сервисом.</p>
+  <p class="status-evidence">Статус: PR #129 остаётся Draft. R2 bucket, Worker deployment, секреты, реальная загрузка и обратное чтение не подтверждены. Вход пока использует Google Identity и не проверен на сети Иры в Китае; до реализации альтернативного входа и проверки на её устройстве облако для неё недоступным не считать. Не загружайте семейные оригиналы.</p>
   <p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/tree/feat/family-cloud-storage-walks">Ветка реализации</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/feat/family-cloud-storage-walks/docs/serverless-bridge-architecture.md">Архитектура и критерии запуска</a></p>
 </article>
 
@@ -160,8 +160,8 @@ description: Проверяемое состояние модулей KOMAROVA_C
 
 <article class="status-card">
   <div class="status-card-heading"><span class="status-pill status-yellow">ЖЁЛТЫЙ · ИСХОДНИК ГОТОВИТСЯ К ПОДКЛЮЧЕНИЮ</span><span class="status-index">16</span></div>
-  <h2>Облачный посредник · ИИ и Google Диск</h2>
-  <p>Добавлен stateless Cloudflare Worker: проверка Google-аккаунта, текстовые запросы к Cloudflare Workers AI, список файлов, создание папок и загрузка небольших файлов в Google Drive. Модель вызывается через закрытый AI binding Cloudflare; отдельный ключ ИИ не нужен.</p>
-  <p class="status-evidence">Пока не развёрнут: отсутствуют Cloudflare secrets, Google OAuth Client ID и список разрешённых семейных аккаунтов. Бесплатная квота Workers AI ещё не проверена на реальном аккаунте. Интерфейс сайта ещё не подключён. Удаление и перезапись файлов запрещены; крупные видео пока не поддерживаются.</p>
+  <h2>Облачный посредник · AI и legacy-интеграции</h2>
+  <p>Stateless Cloudflare Worker содержит endpoint для текстового AI через встроенный binding Workers AI. Старые маршруты Google Drive сохранены как невыбранный legacy-адаптер и не используются для семейных оригиналов. Основной путь семейного архива — Cloudflare R2, но он пока не развёрнут.</p>
+  <p class="status-evidence">Cloudflare secrets, доступ к аккаунту и runtime-вызов AI не проверены. Google Identity не считается подходящим единственным входом для Иры в Китае. Никакие платные ресурсы не включать; не объявлять AI или архив подключёнными до сквозного теста.</p>
   <p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/core-backend-foundation/docs/serverless-bridge-architecture.md">Архитектура и порядок запуска</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/tree/core-backend-foundation/cloudflare/worker">Исходник Worker</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions">Проверки и публикации</a></p>
 </article>
