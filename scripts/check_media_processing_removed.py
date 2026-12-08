@@ -34,3 +34,8 @@ for path in (
     assert not (root / path).exists(), f"Retired processing component remains: {path}"
 
 print("AI enhancement remains retired; private Pillow/FFmpeg normalization is queued after malware scanning.")
+
+archive_client = (root / "assets/js/supabase-archive.js").read_text(encoding="utf-8")
+assert "parsed.origin !== expectedOrigin" in archive_client
+assert 'parsed.pathname.startsWith("/storage/v1/object/sign/")' in archive_client
+assert 'parsed.protocol !== "https:"' in archive_client
