@@ -158,7 +158,7 @@
     const box=$("[data-fb-place-detail]");box.replaceChildren();
     const kicker=document.createElement("p");kicker.className="fb-kicker";kicker.textContent="КАРТОЧКА МЕСТА · "+place.id;
     const title=document.createElement("h3");title.textContent=place.name;
-    const info=document.createElement("p");info.textContent=place.category+" · "+(place.city||"место из открытой карты")+". "+(place.demo?"Демонстрационная точка.":"Найдено в OpenStreetMap.");
+    const info=document.createElement("p");const placeNote=place.datum==="BSV-77"?"Постоянный геодезический эталон высот 0,000 м. Не является началом маршрута и не привязывает геолокацию пользователя.":place.demo?"Демонстрационная точка.":"Найдено в OpenStreetMap.";info.textContent=place.category+" · "+(place.city||"место из открытой карты")+". "+placeNote;
     const label=document.createElement("label");label.className="fb-status-label";label.textContent="Отметка для выбранного участника";
     const select=document.createElement("select");select.className="fb-status-select";
     [["new","Ещё не отмечено"],["visited","Были"],["wishlist","Хотим посетить"],["planned","Предложено / запланировано"]].forEach(([value,text])=>{const option=document.createElement("option");option.value=value;option.textContent=text;select.append(option);});
