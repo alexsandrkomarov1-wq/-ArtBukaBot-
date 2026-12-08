@@ -309,12 +309,12 @@ The current backend implements a deliberately narrow subset of this model:
 | ArchiveItem | `archive_items` | Permanent ARCHIVE-ID, photo/video type, title, uploader and quarantine state |
 | EntityLink | `archive_entity_links` | Confirmed links to existing PERSON-ID only |
 | UploadBatch / UploadItem | Not implemented | Multi-file transactional batch and per-file retry states remain future work |
-| MediaDerivative | Not implemented | No thumbnails, transcoding or AI-generated derivatives |
+| MediaDerivative | `materials` derivative records plus hidden derived archive items | WebP/MP4 derivatives with separate SHA-256 and source MATERIAL-ID; worker deployment still pending |
 | PublicationApproval | Not implemented | No public publishing or public media URL |
 
 The private API accepts photo/video uploads only. It streams the request into a private local quarantine area, validates a basic signature allowlist, computes SHA-256, rejects exact duplicate bytes, and commits the registry metadata with an audit event. The original is not transformed. The API returns metadata, never a filesystem path or storage object key.
 
-All received files remain quarantined because antivirus/malware scanning and isolated media processing are not yet configured. No preview, playback, download, public publication or automatic archive promotion is provided by this backend slice. A successful HTTP upload means only that the file was received into private quarantine and registered, not that it passed a security scan or became a preserved archive master.
+Each successful upload now creates a durable processing job in the same database transaction. The separate worker verifies the original bytes, runs ClamAV, then creates a WebP or H.264/AAC MP4 derivative. Until the worker completes successfully, the original remains quarantined and unavailable. Clean originals and verified derivatives are private; authenticated preview delivery is provided by the API. This is implemented in the development branch but is not operational until a private persistent host, ClamAV, FFmpeg, database migration and supervised worker are deployed and tested.
 
 The current local filesystem adapter is a development adapter. Configure `CORE_MEDIA_ROOT` to a private persistent volume outside the repository. Do not use ephemeral container storage for family records. A future object-storage adapter must preserve the same blob IDs, checksums, immutable-original rules and authorization contract.
 
@@ -328,4 +328,4 @@ The development worker utilities create derivatives only after an explicit clean
 - Videos: FFprobe reads display-matrix/rotate metadata; FFmpeg default autorotation is retained while transcoding to H.264/AAC MP4, limited to a 1920-pixel long edge. FFprobe verifies that the output has no remaining rotation metadata.
 - The original file is never overwritten. The utility returns source and output dimensions, original orientation and output format for later derivative registration.
 
-This is not yet an operational pipeline: uploads remain quarantined; no malware scanner, worker queue, derivative registry, preview endpoint or private host is connected. The browser-local media viewer still relies on native decoders and can report unsupported formats.
+The development branch now connects upload intake to a durable processing queue and a separate ClamAV/Pillow/FFmpeg worker. The API exposes processing state and an authenticated derivative preview endpoint. This is code-complete only at the development level: no OCI host is provisioned, so no production worker is running and real family uploads must remain disabled until deployment and end-to-end verification.
