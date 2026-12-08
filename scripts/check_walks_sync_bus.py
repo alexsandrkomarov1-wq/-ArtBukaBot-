@@ -22,7 +22,8 @@ for path in MODULE.rglob("*"):
         continue
     source=path.read_text(encoding="utf-8")
     assert not re.search(r"\n[ \t]*\n",source),f"Blank line found: {path.relative_to(ROOT)}"
-    assert "http://" not in source,f"Insecure URL found: {path.relative_to(ROOT)}"
+    network_source=source.replace("http://www.w3.org/2000/svg","")
+    assert "http://" not in network_source,f"Insecure URL found: {path.relative_to(ROOT)}"
     if path.suffix==".js":
         subprocess.run(["node","--check",str(path)],check=True,cwd=ROOT)
 assert "data-wm-map-layer" in index and "tile.openstreetmap.org" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
