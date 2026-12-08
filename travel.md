@@ -14,10 +14,13 @@ description: Лёгкий интерактивный 3D-глобус с горо
 #kc-travel button:hover,#kc-travel button[aria-pressed=true]{background:#587e8c}
 #kc-travel .travel-controls{display:flex;flex-wrap:wrap;gap:7px}
 #kc-travel .travel-status{position:absolute;z-index:2;left:14px;bottom:14px;padding:9px 12px;border-radius:12px;background:#0c1c2bdc;color:#fff;font-size:.8rem;max-width:calc(100% - 28px)}
-#kc-travel .travel-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:16px 0}
-#kc-travel .travel-grid button{text-align:left;border-radius:14px;padding:13px}
-#kc-travel .travel-grid strong,#kc-travel .travel-grid small{display:block}
-#kc-travel .travel-grid small{opacity:.76;margin-top:4px}
+#kc-travel .travel-grid{display:grid!important;visibility:visible!important;opacity:1!important;position:relative;z-index:4;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:12px;margin:18px 0;padding:0}
+#kc-travel .travel-grid button{display:flex!important;flex-direction:column;align-items:flex-start;justify-content:center;min-height:84px;width:100%;text-align:left;border-radius:14px;padding:15px;background:#203e52;color:#fff;border:1px solid #b9d1d7}
+#kc-travel .travel-grid button[aria-pressed=true]{background:#587e8c;border-color:#ffe19a;box-shadow:0 0 0 2px #ffe19a inset}
+#kc-travel .travel-grid strong,#kc-travel .travel-grid small{display:block;color:inherit}
+#kc-travel .travel-grid strong{font-size:1rem}
+#kc-travel .travel-grid small{opacity:.88;margin-top:5px;line-height:1.45}
+#kc-travel h2+ .travel-grid{min-height:120px}
 #kc-travel .travel-note{font-size:.86rem;opacity:.76}
 @media(max-width:600px){#kc-travel .travel-stage{height:58vh;min-height:390px}#kc-travel .travel-hud{display:block}#kc-travel .travel-controls{margin-top:8px}#kc-travel button{padding:9px 11px;font-size:.86rem}}
 </style>
