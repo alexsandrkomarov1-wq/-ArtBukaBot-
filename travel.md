@@ -54,7 +54,7 @@ const root=document.getElementById('kc-travel');if(root){
   {name:'Владивосток',lat:43.1155,lon:131.8855},{name:'Тбилиси',lat:41.7151,lon:44.8271}
  ];
  const status=root.querySelector('#kc-travel-status'),start=root.querySelector('#kc-travel-start'),pause=root.querySelector('#kc-travel-pause');
- let THREE=null,renderer=null,scene=null,camera=null,globe=null,raf=0,frameLoop=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,lastX=0,lastY=0,selected=0,quality=0,cityMarkers=[];
+ let THREE=null,renderer=null,scene=null,camera=null,globe=null,raf=0,frameLoop=null,paused=matchMedia('(prefers-reduced-motion: reduce)').matches,drag=false,lastX=0,lastY=0,selected=0,quality=0,cityMarkers=[],fallbackRotation=0,fallbackDragging=false,fallbackLastX=0;
  const setStatus=t=>status.textContent=t;
  function fallback(){
   const r=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.25);canvas.width=Math.max(1,r.width*dpr);canvas.height=Math.max(1,r.height*dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
@@ -62,11 +62,14 @@ const root=document.getElementById('kc-travel');if(root){
   ctx.clearRect(0,0,w,h);const glow=ctx.createRadialGradient(x-R*.3,y-R*.35,3,x,y,R*1.5);glow.addColorStop(0,'#477f98');glow.addColorStop(1,'#0c203a');ctx.fillStyle=glow;ctx.fillRect(0,0,w,h);
   ctx.fillStyle='#4e91a5';ctx.beginPath();ctx.arc(x,y,R,0,Math.PI*2);ctx.fill();ctx.strokeStyle='rgba(224,242,244,.35)';ctx.lineWidth=1;
   for(let i=1;i<5;i++){ctx.beginPath();ctx.ellipse(x,y,R,R*i/5,0,0,Math.PI*2);ctx.stroke();}for(let i=0;i<6;i++){ctx.beginPath();ctx.ellipse(x,y,R*Math.cos(i*Math.PI/6),R,0,0,Math.PI*2);ctx.stroke();}
-  const project=(lat,lon)=>{const phi=lat*Math.PI/180,lam=(lon-20)*Math.PI/180;return{x:x+R*Math.cos(phi)*Math.sin(lam),y:y-R*Math.sin(phi)}};
+  const project=(lat,lon)=>{const phi=lat*Math.PI/180,lam=(lon-20)*Math.PI/180+fallbackRotation;return{x:x+R*Math.cos(phi)*Math.sin(lam),y:y-R*Math.sin(phi)}};
   ctx.strokeStyle='rgba(244,205,132,.8)';ctx.setLineDash([4,5]);ctx.beginPath();const a=project(cities[0].lat,cities[0].lon),b=project(cities[1].lat,cities[1].lon);ctx.moveTo(a.x,a.y);ctx.quadraticCurveTo(x,y-R*1.2,b.x,b.y);ctx.stroke();ctx.setLineDash([]);
   cities.forEach((p,i)=>{const q=project(p.lat,p.lon);ctx.fillStyle=i===selected?'#ffe19a':'#fff';ctx.beginPath();ctx.arc(q.x,q.y,i===selected?6:4,0,Math.PI*2);ctx.fill();});
   ctx.fillStyle='rgba(255,255,255,.8)';ctx.font='12px system-ui';ctx.textAlign='center';ctx.fillText(cities[selected].name,x,y+R+24);
  }
+ canvas.addEventListener('pointerdown',e=>{if(renderer)return;fallbackDragging=true;fallbackLastX=e.clientX;canvas.setPointerCapture(e.pointerId);});
+ canvas.addEventListener('pointermove',e=>{if(!fallbackDragging||renderer)return;fallbackRotation+=(e.clientX-fallbackLastX)*.012;fallbackLastX=e.clientX;fallback();});
+ ['pointerup','pointercancel','lostpointercapture'].forEach(type=>canvas.addEventListener(type,()=>fallbackDragging=false));
  function point(lat,lon,r=2.02){const p=lat*Math.PI/180,l=lon*Math.PI/180;return new THREE.Vector3(-r*Math.cos(p)*Math.cos(l),r*Math.sin(p),r*Math.cos(p)*Math.sin(l));}
  function addRoute(a,b,material){const p1=point(cities[a].lat,cities[a].lon),p2=point(cities[b].lat,cities[b].lon),mid=p1.clone().add(p2).normalize().multiplyScalar(2.45),curve=new THREE.QuadraticBezierCurve3(p1,mid,p2),line=new THREE.Line(new THREE.BufferGeometry().setFromPoints(curve.getPoints(32)),material);globe.add(line);}
  async function start3d(){
@@ -88,20 +91,20 @@ const root=document.getElementById('kc-travel');if(root){
    cityMarkers=[];cities.forEach((p,i)=>{const marker=new THREE.Mesh(new THREE.SphereGeometry(i===selected?0.075:0.05,8,6),new THREE.MeshBasicMaterial({color:i===selected?0xffe19a:0xffffff}));marker.position.copy(point(p.lat,p.lon,2.045));marker.userData.city=i;globe.add(marker);cityMarkers.push(marker);});
    const starsCount=low?250:500,positions=new Float32Array(starsCount*3);for(let i=0;i<starsCount;i++){const v=new THREE.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize().multiplyScalar(4+Math.random()*8);positions.set([v.x,v.y,v.z],i*3);}
    const starGeo=new THREE.BufferGeometry();starGeo.setAttribute('position',new THREE.BufferAttribute(positions,3));scene.add(new THREE.Points(starGeo,new THREE.PointsMaterial({color:0xffffff,size:.025,transparent:true,opacity:.8})));
-   let last=0,avg=16;const frame=t=>{if(document.hidden||paused)return;raf=requestAnimationFrame(frame);if(t-last<(low?42:30))return;const dt=t-last;last=t;avg=avg*.94+dt*.06;if(avg>40&&quality===0){quality=1;renderer.setPixelRatio(Math.min(devicePixelRatio||1,.55));renderer.setSize(webglCanvas.clientWidth,webglCanvas.clientHeight,false);setStatus('Автоэкономия включена: графика облегчена.');}if(!paused&&!drag)globe.rotation.y+=.00018*dt;renderer.render(scene,camera);};frameLoop=frame;raf=requestAnimationFrame(frame);
+   let last=0,avg=16;const frame=t=>{if(document.hidden||paused)return;raf=requestAnimationFrame(frame);if(t-last<(low?42:30))return;const dt=t-last;last=t;avg=avg*.94+dt*.06;if(avg>40&&quality===0){quality=1;renderer.setPixelRatio(Math.min(devicePixelRatio||1,.55));renderer.setSize(webglCanvas.clientWidth,webglCanvas.clientHeight,false);setStatus('Автоэкономия включена: графика облегчена.');}if(!paused&&!drag)globe.rotation.y+=.00018*dt;renderer.render(scene,camera);};frameLoop=frame;renderer.render(scene,camera);raf=requestAnimationFrame(frame);
    webglCanvas.addEventListener('pointerdown',e=>{drag=true;lastX=e.clientX;lastY=e.clientY;webglCanvas.setPointerCapture(e.pointerId);});
    webglCanvas.addEventListener('pointermove',e=>{if(!drag)return;globe.rotation.y+=(e.clientX-lastX)*.006;globe.rotation.x=Math.max(-.8,Math.min(.8,globe.rotation.x+(e.clientY-lastY)*.004));lastX=e.clientX;lastY=e.clientY;});
    ['pointerup','pointercancel','lostpointercapture'].forEach(type=>webglCanvas.addEventListener(type,()=>drag=false));
    webglCanvas.addEventListener('wheel',e=>{e.preventDefault();camera.position.z=Math.max(4.8,Math.min(10,camera.position.z+e.deltaY*.004));},{passive:false});
    if('ResizeObserver'in window)new ResizeObserver(()=>{const w=webglCanvas.clientWidth,h=webglCanvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}).observe(webglCanvas);
    document.addEventListener('visibilitychange',()=>{if(document.hidden){cancelAnimationFrame(raf);raf=0;}else if(!paused&&renderer&&frameLoop){raf=requestAnimationFrame(frameLoop);}});
-   canvas.style.display='none';webglCanvas.style.display='block';start.hidden=true;pause.hidden=false;setStatus('3D-глобус включён · перетаскивай для поворота, прокручивай для приближения.');
+   canvas.style.display='none';webglCanvas.style.display='block';start.hidden=true;pause.hidden=false;pause.textContent=paused?'Продолжить вращение':'Остановить вращение';pause.setAttribute('aria-pressed',String(paused));setStatus(paused?'3D-глобус открыт · вращение остановлено настройкой уменьшения анимации.':'3D-глобус включён · перетаскивай для поворота, прокручивай для приближения.');
   }catch(error){console.warn('3D globe unavailable, keep lightweight fallback',error);if(renderer){renderer.dispose();renderer=null;}webglCanvas.style.display='none';canvas.style.display='block';setStatus('3D недоступен в этом браузере. Облегчённая карта городов продолжает работать.');start.disabled=false;}
  }
  root.querySelector('#kc-travel-start').addEventListener('click',start3d);
  pause.addEventListener('click',()=>{paused=!paused;pause.textContent=paused?'Продолжить вращение':'Остановить вращение';pause.setAttribute('aria-pressed',String(paused));if(paused){cancelAnimationFrame(raf);raf=0;}else if(renderer&&!document.hidden&&frameLoop){raf=requestAnimationFrame(frameLoop);}});
- root.querySelector('#kc-travel-home').addEventListener('click',()=>{if(globe){globe.rotation.set(0,0,0);camera.position.set(0,0,7.2);if(renderer)renderer.render(scene,camera)}else fallback();});
- root.querySelectorAll('[data-travel-city]').forEach(button=>button.addEventListener('click',()=>{selected=Number(button.dataset.travelCity);root.querySelectorAll('[data-travel-city]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));if(cityMarkers.length){cityMarkers.forEach((marker,i)=>{marker.material.color.setHex(i===selected?0xffe19a:0xffffff);marker.scale.setScalar(i===selected?1.35:1);});if(renderer)renderer.render(scene,camera);}setStatus('Выбран город: '+cities[selected].name+'. Точка отмечена на глобусе.');if(!renderer)fallback();}));
+ root.querySelector('#kc-travel-home').addEventListener('click',()=>{fallbackRotation=0;if(globe){globe.rotation.set(0,0,0);camera.position.set(0,0,7.2);if(renderer)renderer.render(scene,camera)}else fallback();});
+ root.querySelectorAll('[data-travel-city]').forEach(button=>button.addEventListener('click',()=>{selected=Number(button.dataset.travelCity);root.querySelectorAll('[data-travel-city]').forEach(item=>item.setAttribute('aria-pressed',String(item===button)));if(cityMarkers.length){cityMarkers.forEach((marker,i)=>{marker.material.color.setHex(i===selected?0xffe19a:0xffffff);marker.scale.setScalar(i===selected?1.35:1);});if(globe){globe.rotation.y=Math.PI/2-cities[selected].lon*Math.PI/180;globe.rotation.x=-cities[selected].lat*Math.PI/180;}if(renderer)renderer.render(scene,camera);}setStatus('Выбран город: '+cities[selected].name+'. Точка отмечена на глобусе.');if(!renderer){fallbackRotation=-(cities[selected].lon-20)*Math.PI/180;fallback();}}));
  if(ctx)fallback();
 }
 </script>
