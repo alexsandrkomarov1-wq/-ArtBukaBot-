@@ -18,8 +18,18 @@ class Base(DeclarativeBase):
     pass
 
 
+def normalize_database_url(database_url: str | None = None) -> str:
+    """Normalize PostgreSQL URLs to the installed psycopg 3 driver."""
+    raw = (database_url or os.getenv("DATABASE_URL", "sqlite:///./komarova_core.db")).strip()
+    if raw.startswith("postgres://"):
+        return "postgresql+psycopg://" + raw[len("postgres://"):]
+    if raw.startswith("postgresql://"):
+        return "postgresql+psycopg://" + raw[len("postgresql://"):]
+    return raw
+
+
 def build_engine(database_url: str | None = None) -> Engine:
-    url = database_url or os.getenv("DATABASE_URL", "sqlite:///./komarova_core.db")
+    url = normalize_database_url(database_url)
     options: dict = {"pool_pre_ping": True}
     if url.startswith("sqlite"):
         options["connect_args"] = {"check_same_thread": False}
