@@ -19,16 +19,16 @@ assert "URL.revokeObjectURL" in script
 assert "video.load()" in script
 assert "requestFullscreen()" in script
 assert "setInterval" in script
-assert "Этот сайт пока не загружает туда файлы" in page
-assert "Прямая загрузка появится позже" in page
+assert "БЕЗ ЗАГРУЗКИ В ОБЛАКО" in page
+assert "Оригиналы загружаются в приватное облачное хранилище" in page
 assert 'for="media-file-input"' in page
 assert 'id="archive-storage"' in page
 assert 'id="local-media-workspace"' in page and 'id="media-local-vault"' in page
-assert "Google Диск" in page and "https://drive.google.com/drive/my-drive" in page
-assert "Общий архив на Google Диске пока открывается отдельно" in page
+assert "Google здесь используется только для входа, не для хранения файлов." in page
+assert "data-family-cloud" in page and "data-fc-upload" in page and "data-fc-migrate-gallery" in page
 for token in ("cloud-login-form", "cloud-password", "cloud-upload-form", "supabase-archive.js", "archive_items", "komarova_core_private"):
     assert token not in page, f"Inactive Supabase archive control must not be exposed: {token}"
-assert "Не вводите пароль Google" in page
+assert "data-fc-signin" in page and "cloud-password" not in page
 assert "не загружены на сервер" in script
 assert "/media/" in layout and "Семейный альбом" in layout
 assert 'id="media-share"' in page and 'id="media-add-to-vault"' in page
@@ -47,6 +47,6 @@ assert "media-voice-input.js" in page
 assert "media-interactions.css" in layout
 assert "data-pwa-help" in page
 assert "installHelp" in (root / "assets/js/pwa-install.js").read_text(encoding="utf-8")
-assert "Автоматической синхронизации с Google Диском, телефоном или компьютером пока нет" in page
+assert "Google Диск" not in page and "drive.google.com" not in page
 assert "IndexedDB" not in page
 print("Media viewer contract checks passed.")
