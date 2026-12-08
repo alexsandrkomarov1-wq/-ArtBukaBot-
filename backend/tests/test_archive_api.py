@@ -56,6 +56,10 @@ def test_private_upload_registers_original_hash_and_quarantine_state(tmp_path):
         )
         assert response.status_code == 201, response.text
         item = response.json()
+        processing = client.get(f"/api/v1/archive/items/{item['archive_item_id']}/processing", headers=auth(token))
+        assert processing.status_code == 200
+        assert processing.json()["state"] == "queued"
+        assert processing.json()["derivative_ready"] is False
         assert item["archive_item_id"].startswith("AR-")
         assert len(item["archive_item_id"]) == 35
         assert item["item_type"] == "photo"

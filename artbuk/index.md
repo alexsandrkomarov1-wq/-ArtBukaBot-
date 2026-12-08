@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Мастерская АртБука
-description: Личное творческое пространство Артёма: мастерская идей, текстов, архитектуры и проектов.
+description: "Личное творческое пространство Артёма: мастерская идей, текстов, архитектуры и проектов."
 ---
 <section class="kc-atelier-hero" aria-labelledby="kc-atelier-title">
   <div>

@@ -159,3 +159,17 @@ backend.app.media_processing contains post-scan derivative utilities:
 - normalize_video(..., scanner_state="clean") uses FFprobe and FFmpeg to autorotate and transcode to H.264/AAC MP4.
 
 Both utilities refuse quarantined input and never overwrite the original. They are not called by the upload endpoint or a worker yet. FFmpeg/FFprobe must be installed on the private worker. Do not expose derivatives until a scanner, derivative registry, checksum persistence and authorized preview route are implemented.
+
+## Automatic private media processing (queued worker)
+Every successful photo/video intake now creates a durable `media_processing_jobs` row in the same database transaction. The upload request remains lightweight: the original is streamed unchanged into private quarantine and the API returns without decoding or transcoding it.
+The separate worker runs `python -m backend.app.media_worker`. It re-reads and verifies the original SHA-256, scans with ClamAV, then creates a separate WebP photo derivative (EXIF orientation applied, maximum edge 1920 px) or H.264/AAC MP4 derivative (FFmpeg autorotation, maximum edge 1920 px). The original blob and its checksum are never modified. The derivative is registered as a separate blob and MATERIAL linked to the original; derivative records are hidden from the normal archive listing. The authenticated API exposes job state at `GET /api/v1/archive/items/{archive_item_id}/processing` and the optimized copy at `GET /api/v1/archive/items/{archive_item_id}/preview`.
+The worker retries transient failures with bounded exponential backoff and stops after `CORE_MEDIA_WORKER_MAX_ATTEMPTS` attempts. If ClamAV or FFmpeg is unavailable, the source remains quarantined and no derivative is exposed. The worker must be run as a separate supervised service; enabling the API alone does not start background processing.
+### Ubuntu ARM64 private-host setup
+1. Review `docs/compute-environment-oci.md` and confirm the VM is explicitly marked Always Free before provisioning.
+2. Copy the reviewed release to `/opt/komarova-core` on the private host.
+3. Run `sudo bash backend/deploy/install-media-runtime.sh` from the copied release. It installs FFmpeg/FFprobe, ClamAV, Python dependencies, the service account and both systemd unit files.
+4. Configure `/etc/komarova-core/backend.env` with the database URL, JWT secret, persistent media root and exact CORS origin. Keep the file root-owned and readable only by the service group. Never commit or paste secrets into chat.
+5. Apply migrations once with `python -m backend.app.migrate`.
+6. Start both supervised services with `sudo systemctl enable --now komarova-api komarova-media-worker`.
+7. Verify `ffmpeg -version`, `ffprobe -version`, `clamdscan --version`, API health, a harmless test upload, queue completion, preview authorization, and unchanged original SHA-256 before connecting the public frontend.
+This repository change does not provision an OCI VM, create an account, change billing, or configure production credentials. Those actions require the owner's secure OCI session. Do not upload real family media until HTTPS, persistent storage, backup/restore and the private API are verified.

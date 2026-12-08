@@ -101,8 +101,14 @@ permalink: /family-board/
     <span><i class="fb-dot fb-dot-planned"></i>Предложено / запланировано</span>
     <span><i class="fb-dot fb-dot-new"></i>Ещё не отмечено</span>
   </div>
+  <div class="fb-map-mode-switch" role="group" aria-label="Режим отображения карты">
+    <button class="fb-map-mode is-active" type="button" data-fb-map-mode="2d" aria-pressed="true">2D · лёгкий режим</button>
+    <button class="fb-map-mode" type="button" data-fb-map-mode="3d" aria-pressed="false">3D · по запросу</button>
+    <span class="fb-map-mode-note">3D загружается только после нажатия; спутниковый слой выбирается в 2D-карте</span>
+  </div>
   <div class="fb-map-layout">
-    <div id="fb-map" class="fb-map" role="application" aria-label="Интерактивная карта семейных мест"></div>
+    <div id="fb-map" class="fb-map" role="application" aria-label="Интерактивная 2D-карта семейных мест"></div>
+    <div id="fb-map-3d" class="fb-map fb-map-3d" role="application" aria-label="Интерактивная 3D-карта семейных мест" hidden></div>
     <aside class="fb-place-side">
       <div class="fb-place-side-head"><div><span class="fb-kicker">МЕСТА В ОБЛАСТИ КАРТЫ</span><h3>Список открытий</h3></div><button type="button" class="fb-icon-button" data-fb-refresh aria-label="Найти места рядом" title="Найти места рядом">↻</button></div>
       <p class="fb-side-help" data-fb-map-status>Показаны демонстрационные места Санкт-Петербурга. Нажмите на маркер или выберите место из списка.</p>
@@ -112,7 +118,7 @@ permalink: /family-board/
   <div class="fb-place-detail" data-fb-place-detail aria-live="polite">
     <p class="fb-kicker">КАРТОЧКА МЕСТА</p><h3>Выберите точку на карте</h3><p>Здесь появятся заметки, история посещений и действия для выбранного места.</p>
   </div>
-  <p class="fb-map-footnote">Карта и поиск используют OpenStreetMap. Список мест загружается из открытой карты по запросу; доступность зависит от работы картографического сервиса. Демонстрационные отметки не подтверждают реальные посещения. Закрытые адреса и постоянная геолокация не используются.</p>
+  <p class="fb-map-footnote">Схема и поиск используют OpenStreetMap; спутниковый слой Esri включается отдельно. 3D загружается только по запросу. Демонстрационные отметки не подтверждают реальные посещения. Закрытые адреса и постоянная геолокация не используются.</p>
 </section>
 
 <section class="fb-next-steps">

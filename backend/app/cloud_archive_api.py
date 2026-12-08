@@ -16,7 +16,7 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import archive_api as legacy_archive_api
-from .models import ArchiveEntityLink, ArchiveItem, AuditEvent, Material, Person, StoredBlob, User, new_id
+from .models import ArchiveEntityLink, ArchiveItem, AuditEvent, Material, MediaProcessingJob, Person, StoredBlob, User, new_id, utc_now
 from .schemas import ArchiveItemRead, ArchiveLinkCreate, ArchiveLinkRead
 from .storage import PrivateMediaStorage
 from .google_drive_outbox import enqueue_google_drive_replica
@@ -48,7 +48,7 @@ def _detect_media(header: bytes, extension: str) -> tuple[str, str]:
         detected = ("photo", "image/tiff")
     elif len(header) >= 12 and header[4:8] == b"ftyp":
         brand = header[8:12]
-        if brand in {b"heic", b"heix", b"hevc", b"hevx", b"mif1", b"msf1"}:
+        if brand in {b"heic", b"heix", b"hevc", b"hevx", b"heif", b"heim", b"heis", b"hevm", b"hevs", b"mif1", b"msf1"}:
             detected = ("photo", "image/heic")
         elif extension in VIDEO_EXTENSIONS:
             detected = ("video", "video/quicktime" if extension == ".mov" else "video/mp4")
@@ -176,6 +176,12 @@ def build_archive_router(get_db, require_roles, storage_root: Path) -> APIRouter
                 material_role="original", output_sha256=sha256,
             )
             db.add(material)
+            db.add(MediaProcessingJob(
+                archive_item_id=item.archive_item_id,
+                source_blob_id=blob.blob_id,
+                state="queued",
+                next_attempt_at=utc_now(),
+            ))
             if linked_person is not None:
                 link = ArchiveEntityLink(
                     archive_item_id=item.archive_item_id, target_entity_type="person",
@@ -336,6 +342,68 @@ def build_archive_router(get_db, require_roles, storage_root: Path) -> APIRouter
         if row is None:
             raise HTTPException(status_code=404, detail="Archive item not found")
         return _item_payload(row[0], row[1], row[2])
+
+    @router.get("/items/{archive_item_id}/processing")
+    def media_processing_status(
+        archive_item_id: str,
+        db: Session = Depends(get_db),
+        _: User = Depends(require_roles("owner", "moderator", "family_member")),
+    ):
+        item = db.get(ArchiveItem, archive_item_id)
+        if item is None or item.record_status == "derived":
+            raise HTTPException(status_code=404, detail="Archive item not found")
+        job = db.scalar(select(MediaProcessingJob).where(MediaProcessingJob.archive_item_id == archive_item_id))
+        if job is None:
+            raise HTTPException(status_code=404, detail="Processing job not found")
+        return {
+            "archive_item_id": archive_item_id,
+            "state": job.state,
+            "attempt_count": job.attempt_count,
+            "last_error_code": job.last_error_code,
+            "derivative_ready": job.state == "completed",
+        }
+
+    @router.get("/items/{archive_item_id}/preview")
+    def view_archive_derivative(
+        archive_item_id: str,
+        db: Session = Depends(get_db),
+        _: User = Depends(require_roles("owner", "moderator", "family_member")),
+    ):
+        source = db.get(ArchiveItem, archive_item_id)
+        if source is None or source.record_status != "available":
+            raise HTTPException(status_code=423, detail="Original media is not verified and available")
+        source_material = db.scalar(select(Material).where(Material.archive_item_id == archive_item_id))
+        if source_material is None:
+            raise HTTPException(status_code=404, detail="Original material not found")
+        row = db.execute(
+            select(ArchiveItem, StoredBlob)
+            .join(Material, Material.archive_item_id == ArchiveItem.archive_item_id)
+            .join(StoredBlob, ArchiveItem.original_blob_id == StoredBlob.blob_id)
+            .where(
+                Material.original_material_id == source_material.material_id,
+                Material.material_role == "derivative",
+                StoredBlob.storage_state == "verified",
+                ArchiveItem.record_status == "derived",
+            )
+            .order_by(ArchiveItem.created_at.desc())
+        ).first()
+        if row is None:
+            raise HTTPException(status_code=404, detail="Optimized media copy is not ready")
+        derivative_item, blob = row
+        try:
+            chunks, length, stored_type = storage.open_stream(blob.storage_object_key)
+        except Exception:
+            raise HTTPException(status_code=404, detail="Stored derivative is unavailable")
+        filename = quote(blob.original_filename, safe="")
+        return StreamingResponse(
+            chunks, media_type=stored_type or blob.detected_mime_type,
+            headers={
+                "Content-Length": str(length),
+                "Content-Disposition": f"inline; filename*=UTF-8''{filename}",
+                "Cache-Control": "private, no-store",
+                "X-Content-Type-Options": "nosniff",
+            },
+        )
 
     @router.get("/items/{archive_item_id}/content")
     def view_archive_item(
