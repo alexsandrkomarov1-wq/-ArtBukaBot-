@@ -4,9 +4,6 @@ on:
   push:
     branches:
       - core-backend-foundation
-  pull_request:
-    branches:
-      - core-backend-foundation
 permissions:
   contents: read
 concurrency:
