@@ -3,6 +3,9 @@ on:
   push:
     branches:
       - main
+  pull_request:
+    branches:
+      - main
 permissions:
   contents: read
 concurrency:
@@ -76,6 +79,8 @@ jobs:
           node --check neon/functions/aistatus/index.mjs
       - name: Check WalksSyncBus module contract
         run: python3 scripts/check_walks_sync_bus.py
+      - name: Verify city maps, route binding and fixed height datum
+        run: python3 scripts/check_route_map_datum.py
       - name: Compile API and app install scripts
         run: python3 -m py_compile backend/app/cloud_archive_api.py scripts/generate_pwa_icons.py scripts/check_pwa_install.py desktop/windows/generate_brand_icon.py
       - name: Verify AI photo and video processing is retired
