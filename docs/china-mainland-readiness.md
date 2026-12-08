@@ -7,7 +7,8 @@
 - Launcher artwork uses the initials **ИК** and the existing navy/teal/gold family identity.
 
 ## Mainland China constraints
-- Do not require Google Play, Google sign-in, Google Maps, Google Fonts, YouTube, or other Google-hosted dependencies. Google services are not a reliable mainland-China dependency.
+- The current family-cloud prototype still uses Google Identity for sign-in and has not been tested on Ira's mainland-China network. Do not treat the archive as accessible to her; implement a non-Google family login and test it on her actual device before enabling uploads.
+- Do not require Google Play, Google Maps, Google Fonts, YouTube, or other Google-hosted dependencies for core site browsing.
 - GitHub and GitHub Pages connectivity can vary by ISP, route, and time. The current public site is not guaranteed reachable from every mainland network.
 - PWA installation is browser/OS-specific. Android vendor browsers differ; HarmonyOS NEXT is not Android and must not be promised a native Android/PWA install path. iOS installation instructions use Safari.
 - The current web UI is still predominantly Russian. The `/zh-cn/` page and install guide provide Simplified Chinese guidance only; this is not a full application translation.
