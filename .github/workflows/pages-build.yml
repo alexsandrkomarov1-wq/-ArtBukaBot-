@@ -1,5 +1,6 @@
 name: GitHub Pages build and deploy
 on:
+  workflow_dispatch:
   push:
     branches:
       - core-backend-foundation
