@@ -9,7 +9,8 @@ for path in [ROOT/"_layouts/default.html",*sorted(MODULE.rglob("*"))]:
     source=path.read_text(encoding="utf-8")
     rel=path.relative_to(ROOT).as_posix()
     assert not re.search(r"\n[ \t]*\n",source),f"Blank line found: {rel}"
-    assert "http://" not in source,f"Insecure URL found: {rel}"
+    network_source=source.replace("http://www.w3.org/2000/svg","")
+    assert "http://" not in network_source,f"Insecure URL found: {rel}"
     assert "data-kc-menu-item" not in source,f"Legacy menu attribute found: {rel}"
 menu_css=(ROOT/"assets/css/site-clean-celebration.css").read_text(encoding="utf-8")
 pages_workflow=(ROOT/".github/workflows/pages-build.yml").read_text(encoding="utf-8")
