@@ -22,8 +22,14 @@ assert "media-vault.js" in media_page and "media-library.js" in media_page
 assert media_page.index("media-vault.js") < media_page.index("media-library.js"), "Vault must capture FileList before the session viewer clears the input"
 assert "indexedDB.open" in vault_js and "createObjectStore" in vault_js
 assert "Сохранено локальных копий" in vault_js
-assert "Google Диск" in cloud_page and "Этот сайт пока не загружает туда файлы" in cloud_page
-assert "Прямая загрузка появится только после проверки доступа" in cloud_page
+assert "Cloudflare R2" in cloud_page and "Google Диск" not in cloud_page
+assert "ВЫБРАНО В КОДЕ · НЕ ПРОВЕРЕНО" in cloud_page
+assert "подключение аккаунта, bucket, секреты авторизации и обратное чтение ещё не проверены" in cloud_page
+assert "drive.google.com" not in cloud_page
 assert registry["project_cloud_verification"]["uploads_allowed"] is False
+assert registry["cloudflare_r2_verification"]["uploads_allowed"] is False
+assert registry["cloudflare_r2_verification"]["bucket_verified"] is False
+assert any(x["provider"] == "Cloudflare R2" and x["status"] == "IMPLEMENTED_IN_CODE_NOT_DEPLOYED" for x in registry["targets"])
+assert next(x for x in registry["targets"] if x["provider"] == "Google Drive")["status"] == "NOT_SELECTED_BY_OWNER"
 assert registry["project_cloud_verification"]["bucket_and_table_verified"] is False
 print("Media, music and cloud workspace checks passed.")
