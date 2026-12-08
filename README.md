@@ -68,6 +68,7 @@ KOMAROVA_CORE создаётся для долговременного сохр�
 - [Архитектура клиентов Windows / Android / Linux](docs/cross-platform-client-architecture.md)
 - [Машиночитаемый статус платформ](CORE/registries/platform_client_manifest.json)
 - [Масштабируемое семейное хранилище и его ограничения](docs/scalable-family-cloud-storage.md)
+- [Smart TV и голосовые помощники: целевая архитектура](docs/smart-tv-voice-assistant-architecture.md)
 
 ## Технологии и статус
 
