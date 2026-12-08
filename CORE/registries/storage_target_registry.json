@@ -14,6 +14,19 @@
   },
   "targets": [
     {
+      "storage_target_id": "KCORE-STORAGE-CLOUDFLARE-R2-0001",
+      "provider": "Cloudflare R2",
+      "status": "IMPLEMENTED_IN_CODE_NOT_DEPLOYED",
+      "account_ref": null,
+      "bucket_name": "komarova-core-family-archive",
+      "region": null,
+      "auth_status": "NOT_VERIFIED_IN_CLOUDFLARE_ACCOUNT",
+      "last_successful_operation": null,
+      "allowed_operations": [],
+      "private_archive_access": "DENY_UNTIL_WORKER_R2_AUTH_AND_READBACK_VERIFIED",
+      "last_verified": null
+    },
+    {
       "storage_target_id": "KCORE-STORAGE-ONEDRIVE-0001",
       "provider": "Microsoft OneDrive",
       "status": "DESIGNED",
@@ -30,7 +43,7 @@
     {
       "storage_target_id": "KCORE-STORAGE-GDRIVE-0001",
       "provider": "Google Drive",
-      "status": "TEMPORARY_PENDING_OWNER_CONFIRMATION",
+      "status": "NOT_SELECTED_BY_OWNER",
       "account_ref": null,
       "remote_folder_id": null,
       "remote_folder_name": "KOMAROVA_CORE",
@@ -127,7 +140,7 @@
       "last_verified": null
     }
   ],
-  "note": "This is a binding registry schema, not evidence that any provider is connected or that a remote folder exists. Google Drive remains temporary. No account-specific folder IDs are invented. Tencent COS Beijing is a technical pilot candidate only; no account, bucket, or credentials have been verified.",
+  "note": "This registry is a design and verification record, not proof that any provider is connected. Cloudflare R2 is selected in project code but is not deployed or account-verified. No uploads are allowed until Worker authentication, private bucket access and read-back verification pass. Google Drive is not selected. No account IDs, credentials or private folder IDs are invented.",
   "project_cloud_verification": {
     "checked_at": "2026-11-30",
     "status": "ACCESS_NOT_VERIFIED",
@@ -139,5 +152,17 @@
     "bucket_and_table_verified": false,
     "uploads_allowed": false,
     "note": "Project references conflict. Owner must confirm the canonical Supabase project and grant read-only inspection before any archive upload or schema change."
+  },
+  "cloudflare_r2_verification": {
+    "checked_at": "2026-12-08",
+    "status": "CODE_PRESENT_NOT_DEPLOYED",
+    "worker_name": "artbukabot",
+    "bucket_name": "komarova-core-family-archive",
+    "bucket_verified": false,
+    "secrets_verified": false,
+    "authentication_verified": false,
+    "upload_readback_verified": false,
+    "uploads_allowed": false,
+    "note": "GitHub branch checks pass. Cloudflare account settings and runtime deployment are not accessible in this session; no live storage test is claimed."
   }
 }
