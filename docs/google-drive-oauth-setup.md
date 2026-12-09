@@ -1,3 +1,5 @@
+> **Status note (2026-12-10):** This document describes the separate legacy FastAPI OAuth design for read-only Drive metadata and quota. It is **not** the active `/media/` connection. The active page uses Google Identity Services in the browser, Worker secrets `GOOGLE_OAUTH_CLIENT_ID` and `ALLOWED_EMAILS`, and the narrow `drive.file` scope for app-managed folder uploads. Do not follow this document to configure the current Worker flow.
+
 # Google Drive OAuth setup
 
 This integration starts with read-only Google Drive account metadata and quota access. It does not read file contents, upload, modify, or delete files.
