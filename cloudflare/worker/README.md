@@ -1,6 +1,6 @@
 # Cloudflare Worker — KOMAROVA_CORE bridge
 
-This directory contains the Worker source and deployment configuration. The current Worker is not deployed with this family-archive implementation. Source routes use the AI binding and a private R2 binding; no public bucket URL is exposed.
+This directory contains the Worker source and deployment configuration. The current Worker is not deployed. It is a stateless HTTPS bridge for approved AI and legacy Drive routes; it has no persistent family-file storage binding and no public bucket URL.
 
 ## Local validation
 
