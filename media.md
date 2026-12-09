@@ -7,7 +7,7 @@ description: Закрытый семейный архив фотографий, 
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-studio-light.css' | relative_url }}?v=20261209-media-studio-1">
 
-</section>
+<h1>Семейный альбом</h1>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/7.jpg' | relative_url }}|{{ '/assets/media/photos/8.jpg' | relative_url }}|{{ '/assets/media/photos/9.jpg' | relative_url }}|{{ '/assets/media/photos/10.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}|{{ '/assets/media/photos/12.jpg' | relative_url }}|{{ '/assets/media/photos/13.jpg' | relative_url }}|{{ '/assets/media/photos/15.jpg' | relative_url }}|{{ '/assets/media/photos/17.jpg' | relative_url }}|{{ '/assets/media/photos/18.jpg' | relative_url }}|{{ '/assets/media/photos/19.jpg' | relative_url }}|{{ '/assets/media/photos/20.jpg' | relative_url }}|{{ '/assets/media/photos/21.jpg' | relative_url }}|{{ '/assets/media/photos/22.jpg' | relative_url }}">
   <div class="archive-gallery-heading"><div><p class="eyebrow">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="repository-photo-gallery-title">Моменты нашей жизни</h2></div><span class="archive-gallery-count">20 фотографий</span></div>
   <div class="archive-gallery-stage">
@@ -104,7 +104,7 @@ description: Закрытый семейный архив фотографий, 
       <p>Фото, видео и аудио открываются в браузере. Документы можно открыть в отдельной вкладке, если формат поддерживается.</p>
     </div>
     <div class="media-stage media-cinema-stage" id="media-stage" hidden>
-      <img id="media-image" alt="" hidden>
+      <img id="media-image" alt="Предпросмотр выбранного изображения" hidden>
       <video id="media-video" controls playsinline preload="metadata" hidden></video>
       <div id="media-video-speed-controls" class="media-video-speed-controls" role="group" aria-label="Скорость воспроизведения видео" hidden>
         <span>Скорость видео</span>
@@ -119,7 +119,7 @@ description: Закрытый семейный архив фотографий, 
       <div id="media-document" class="media-document-preview" hidden><p>Предпросмотр документа</p><a id="media-document-open" target="_blank" rel="noopener noreferrer">Открыть документ в новой вкладке</a></div>
       <div class="media-caption">
         <div><strong id="media-current-name"></strong><span id="media-current-meta"></span></div>
-        <a id="media-download" class="media-download" href="#" download>Скачать файл</a>
+        <a id="media-download" class="media-download" download hidden>Скачать файл</a>
       </div>
       <div class="media-photo-actions" aria-label="Действия с выбранным материалом">
         <button type="button" id="media-share" class="media-photo-action" disabled>Поделиться</button>
