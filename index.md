@@ -31,6 +31,7 @@ description: Парадная виртуальная обложка семейн
     <h1 id="ira-home-title">С днём рождения, Ира</h1>
     <p class="ira-museum-subtitle">Твой мир открытий, красоты и семейных историй</p>
   </main>
+  <div class="mini-install-row"><button type="button" data-pwa-install>Установить семейное приложение</button><span data-pwa-status role="status" aria-live="polite">Добавь семейный мир на главный экран.</span><div class="pwa-install-help" data-pwa-help hidden><strong>Как добавить сайт:</strong><ol><li>На Android или Windows открой меню браузера и выбери «Установить приложение».</li><li>На iPhone открой Safari, нажми «Поделиться», затем «На экран Домой».</li></ol></div></div>
   <section class="ira-museum-featured-photos" aria-label="Четыре главные фотографии семейного альбома">
     <button type="button" class="ira-museum-featured-photo" data-album-open aria-label="Открыть семейный альбом, фотография 1"><img src="{{ '/assets/media/photos/1.jpg' | relative_url }}" alt="Главная семейная фотография 1" loading="eager" decoding="async"></button>
     <button type="button" class="ira-museum-featured-photo" data-album-open aria-label="Открыть семейный альбом, фотография 2"><img src="{{ '/assets/media/photos/2.jpg' | relative_url }}" alt="Главная семейная фотография 2" loading="eager" decoding="async"></button>
