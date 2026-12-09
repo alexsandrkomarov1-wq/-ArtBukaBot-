@@ -6,7 +6,7 @@ Worker `artbukabot` is deployed at `https://artbukabot.alexsandr-komarov1.worker
 
 The family media page is `/media/`. Its Google Drive panel uses the official Google Identity Services browser library and the Worker Drive API:
 
-- `GET /api/drive/config` reports whether the OAuth client ID and account allowlist are configured. The client ID is public; no secret values are returned.
+- `GET /api/drive/config` reports whether the OAuth client ID is configured. The client ID is public; no secret values are returned.
 - Google sign-in returns an ID token, checked by the Worker against `GOOGLE_OAUTH_CLIENT_ID`.
 - A separate user action grants the narrow `drive.file` scope.
 - `POST /api/drive/folders` creates or finds the app-managed `KOMAROVA_CORE` folder.
@@ -17,11 +17,10 @@ The media page reuses the device file picker. Uploads happen only after the owne
 
 ## OAuth configuration still required
 
-The latest production smoke test confirms that `/media/`, the Drive JavaScript asset, and `/api/drive/config` are live. It reports `configured: false`, so Google OAuth is not yet enabled in the Worker. Until these two Worker secrets are set, the page correctly shows that Drive setup is incomplete:
+The latest production smoke test confirms that `/media/`, the Drive JavaScript asset, and `/api/drive/config` are live. It reports `configured: false`, so Google OAuth is not yet enabled in the Worker. Until the Google OAuth Client ID is configured, the page correctly shows that Drive setup is incomplete:
 
 ```powershell
 wrangler secret put GOOGLE_OAUTH_CLIENT_ID
-wrangler secret put ALLOWED_EMAILS
 ```
 
 Create a Google OAuth 2.0 Client ID for a **Web application** and add these exact Authorized JavaScript origins:
