@@ -47,7 +47,7 @@ def main():
             ("button-names",all(p.controls) if p.controls else True),
             ("no-placeholder-links",not re.search(r"""href=[\"'](?:#|javascript:void\\(0\\))[\"']""",raw,re.I)),
             ("no-http-assets",not re.search(r"""(?:src|href)=[\"']http://""",raw,re.I)),
-            ("has-page-content",len(re.sub(r"<[^>]+>"," ",raw)).strip()>80),
+            ("has-page-content",len(re.sub(r"<[^>]+>"," ",raw).strip())>80),
         ]
         score=sum(ok for _,ok in checks)
         total+=1
