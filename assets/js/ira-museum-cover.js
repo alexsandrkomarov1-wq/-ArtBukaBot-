@@ -37,12 +37,12 @@
 
   const modal=root.querySelector("[data-album-modal]");
   const backdrop=root.querySelector("[data-album-backdrop]");
-  const openButton=root.querySelector("[data-album-open]");
+  const openButtons=root.querySelectorAll("[data-album-open]");
   const closeButton=root.querySelector("[data-album-close]");
   let focusReturn=null;
   const open=()=>{focusReturn=document.activeElement;modal.hidden=false;backdrop.hidden=false;document.body.style.overflow="hidden";closeButton?.focus();};
   const close=()=>{modal.hidden=true;backdrop.hidden=true;document.body.style.overflow="";focusReturn?.focus?.();};
-  openButton?.addEventListener("click",open);
+  openButtons.forEach(button=>button.addEventListener("click",open));
   closeButton?.addEventListener("click",close);
   backdrop?.addEventListener("click",close);
   document.addEventListener("keydown",event=>{if(!modal||modal.hidden)return;if(event.key==="Escape")close();});
