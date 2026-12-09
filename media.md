@@ -9,6 +9,7 @@ description: Семейный альбом фотографий, видео, а�
 <link rel="stylesheet" href="{{ '/assets/css/media-google-drive.css' | relative_url }}?v=20261210-drive-3">
 
 <h1>Семейный альбом</h1>
+<div class="mini-install-row"><button type="button" data-pwa-install>Установить семейное приложение</button><span data-pwa-status role="status" aria-live="polite">На телефоне можно добавить сайт на главный экран.</span></div>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/7.jpg' | relative_url }}|{{ '/assets/media/photos/8.jpg' | relative_url }}|{{ '/assets/media/photos/9.jpg' | relative_url }}|{{ '/assets/media/photos/10.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}|{{ '/assets/media/photos/12.jpg' | relative_url }}|{{ '/assets/media/photos/13.jpg' | relative_url }}|{{ '/assets/media/photos/15.jpg' | relative_url }}|{{ '/assets/media/photos/17.jpg' | relative_url }}|{{ '/assets/media/photos/18.jpg' | relative_url }}|{{ '/assets/media/photos/19.jpg' | relative_url }}|{{ '/assets/media/photos/20.jpg' | relative_url }}|{{ '/assets/media/photos/21.jpg' | relative_url }}|{{ '/assets/media/photos/22.jpg' | relative_url }}">
   <div class="archive-gallery-heading"><div><p class="eyebrow">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="repository-photo-gallery-title">Моменты нашей жизни</h2></div><span class="archive-gallery-count">20 фотографий</span></div>
   <div class="archive-gallery-stage">
@@ -194,7 +195,7 @@ description: Семейный альбом фотографий, видео, а�
     <div><p class="eyebrow">ЛИЧНАЯ БИБЛИОТЕКА · ЭТО УСТРОЙСТВО</p><h2 id="media-vault-title">Сохранённые альбомы</h2></div>
     <span class="media-status">На этом устройстве</span>
   </div>
-  <p>Подборки на этом устройстве. Выберите фото или видео, придумайте название альбома и сохраните его здесь. Подборка останется в этом браузере. Автоматической синхронизации с Google Диском, телефоном или компьютером пока нет.</p>
+  <p>Выберите фото или видео, придумайте название альбома и сохраните свою подборку.</p>
   <div class="media-vault-controls">
     <label>Название альбома
       <input id="media-vault-album" type="text" maxlength="100" placeholder="Например, Лето 2026">
@@ -206,7 +207,7 @@ description: Семейный альбом фотографий, видео, а�
     <button type="button" class="media-button media-voice-button" data-voice-target="media-vault-search" data-voice-status="vault-voice-status">🎙 Голосовой поиск</button>
     <p id="vault-voice-status" class="media-status" role="status" aria-live="polite">Скажите название файла или альбома.</p>
   </div>
-  <p class="media-storage-explainer"><strong>Где хранятся подборки:</strong> только в этом браузере на данном устройстве. Они не появляются автоматически в галерее телефона или на других устройствах и не заменяют семейный архив Google Диска. Чтобы отправить снимок, нажмите «Поделиться» или скачайте файл.</p>
+  <p class="media-storage-explainer">Сохраняй подборки в этом браузере или отправляй выбранный снимок через «Поделиться».</p>
   <p id="media-vault-status" class="media-vault-status" role="status" aria-live="polite">Сначала выбери файлы в блоке «Быстрый просмотр с устройства».</p>
   <div id="media-vault-list" class="media-list" aria-live="polite"><p class="media-list-empty">Локальная библиотека пока пуста.</p></div>
 </section>
@@ -256,62 +257,14 @@ description: Семейный альбом фотографий, видео, а�
     <div class="media-list" data-tour-audio-queue aria-live="polite"></div>
     <p class="tour-audio-status" data-tour-audio-status role="status" aria-live="polite">Плеер готов. Воспроизведение запускается вручную.</p>
   </div>
-  <p class="tour-audio-privacy">Конфиденциальность: плеер не запрашивает геолокацию, не отслеживает движение и не отправляет личные архивы сторонним сервисам. Список воспроизведения хранится только в памяти текущей страницы и очищается при её закрытии. Ссылки на каталоги открываются на сайтах их владельцев.</p>
+  
 </section>
-<details class="media-technical-details">
-  <summary>Технические детали и установка</summary>
-  <div class="media-technical-content">
-    <section class="media-install-details" aria-label="Установка приложения">
-      <h2>Установка на Android (Samsung)</h2>
-      <button type="button" data-pwa-install>Установить приложение</button>
-      <p data-pwa-status role="status" aria-live="polite">Проверяем доступность установки…</p>
-      <div class="pwa-install-help" data-pwa-help hidden><strong>Как установить на Android и Windows</strong><ol><li>Откройте страницу в Chrome или Edge.</li><li>Откройте меню браузера и выберите «Установить приложение» или «Установить этот сайт как приложение».</li><li>Подтвердите установку. Если браузер не показывает команду, продолжайте пользоваться сайтом как обычной страницей.</li></ol></div>
-      <ol>
-        <li>Открой эту страницу именно в Chrome, не во встроенном окне мессенджера.</li>
-        <li>Нажми меню Chrome ⋮ в правом верхнем углу.</li>
-        <li>Выбери «Установить приложение» или «Добавить на главный экран».</li>
-        <li>Подтверди добавление. Значок CORE MEDIA появится среди приложений или на главном экране.</li>
-      </ol>
-      <p>Если такого пункта нет, обнови страницу и проверь, что адрес начинается с HTTPS. Это веб-приложение PWA, не APK.</p>
-    </section>
-      <p class="tour-audio-privacy"><strong>Ограничение интеграции:</strong> обычную страницу экскурсии нельзя автоматически превратить в аудиопоток. Встроенный плеер принимает только прямые ссылки на аудиофайлы. Если сервис защищает контент или требует своё приложение, экскурсия откроется на сайте/в приложении провайдера. Автоматическое продолжение экскурсии по местоположению и загрузка маршрута для прогулки без интернета пока недоступны.</p>
-    <section id="media-platform-status" class="media-platform-status" aria-labelledby="media-platform-status-title">
-  <p class="eyebrow">ВОЗМОЖНОСТИ ПРИЛОЖЕНИЯ</p>
-  <h2 id="media-platform-status-title">Состояние платформы</h2>
-  <div class="media-platform-status-grid">
-    <article><span class="media-state media-state-partial">ЧАСТИЧНО</span><h3>Веб-камера телефона</h3><p>Камера открывается средствами телефона и браузера. Работа зависит от разрешений устройства и требует проверки на самом телефоне.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Нативный Android</h3><p>Съёмка прямо из отдельного приложения и автоматическая отправка снимков в семейный архив пока недоступны.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Windows Sync</h3><p>Автоматическое обновление семейной медиатеки между компьютером и другими устройствами пока недоступно.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Семейный доступ к папке KOMAROVA_CORE настраивается средствами Google Drive. Портал не меняет права существующих файлов.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Полноценный экспорт видео</h3><p>Сохранение готового обработанного видео ещё не работает.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Отдельный видеоредактор</h3><p>Монтаж видео с сохранением исходника и созданием отдельной готовой копии пока недоступен.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск фотографий</h3><p>Поиск снимков по описанию ещё не включён.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск видео</h3><p>Поиск сцен, таймкодов и речи в видеозаписях ещё не подключён.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Google Assistant</h3><p>Управление архивом голосом через Google Assistant пока не подключено.</p></article>
-  </div>
-  <p class="media-platform-status-note">Статусы показывают фактическую готовность модулей. Неподключённые возможности не маскируются кнопками, которые ничего не делают.</p>
-</section>
-    <section class="media-limitations">
-  <h2>Правила хранения и защиты</h2>
-  <ul>
-    <li>Google Диск подключается через официальный вход Google. При загрузке сайт создаёт отдельные копии файлов в папке KOMAROVA_CORE; исходники не перемещаются, не удаляются и не перезаписываются.</li>
-    <li>Локальный просмотр файлов работает после выбора пользователем на устройстве. Сохранённые подборки остаются в этом браузере и не являются облачной резервной копией.</li>
-    <li>Загрузка в Google Drive создаёт отдельную копию выбранного файла. Локальный оригинал и существующие файлы на Диске не перемещаются и не перезаписываются.</li>
-    <li>Не вводите пароль Google или другие пароли в формы этого сайта. Для открытия семейного архива используйте только официальный Google Диск.</li>
-    <li>Камера запускается только после нажатия кнопки и доступна в пределах разрешений браузера и устройства.</li>
-    <li>Автоматическая фоновая синхронизация между устройствами пока не включена. Загрузка в Google Drive выполняется по явному действию владельца.</li>
-    <li>Платные ресурсы и внешние сервисы не активируются автоматически.</li>
-  </ul>
-</section>
-  </div>
-</details>
+
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
 <script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261210-drive-1" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-preview-playback-2" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
-<script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
-<script src="{{ '/assets/js/media-voice-input.js' | relative_url }}?v=20261201-voice-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
 <script src="{{ '/assets/js/kc-gallery-25d-ux.js' | relative_url }}?v=20261203-gallery-ux-1" defer></script>
