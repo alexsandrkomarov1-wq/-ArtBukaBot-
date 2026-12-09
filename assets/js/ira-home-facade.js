@@ -64,11 +64,11 @@
   };
   const isHeicFile=file=>{
     const name=(file.name||"").toLowerCase();
-    return /\\.heic$|\\.heif$/.test(name)||/image\\/(heic|heif)/i.test(file.type);
+    return /\.(heic|heif)$/i.test(name)||/^image\/(heic|heif)$/i.test(file.type);
   };
   const isVideoFile=file=>{
     const name=(file.name||"").toLowerCase();
-    return file.type.startsWith("video/")||/\\.(mov|mp4|m4v|webm|quicktime)$/.test(name);
+    return file.type.startsWith("video/")||/\.(mov|mp4|m4v|webm|quicktime)$/i.test(name);
   };
   const convertHeic=async(file)=>{
     if(!isHeicFile(file))return file;
@@ -76,7 +76,7 @@
     const converted=await window.heic2any({blob:file,toType:"image/jpeg",quality:.94});
     const jpeg=Array.isArray(converted)?converted[0]:converted;
     if(!(jpeg instanceof Blob))throw new Error("Не удалось преобразовать снимок iPhone в JPEG.");
-    return new File([jpeg],(file.name||"iphone-photo").replace(/\\.(heic|heif)$/i,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
+    return new File([jpeg],(file.name||"iphone-photo").replace(/\.(heic|heif)$/i,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
   };
   /* Every still image is normalized to a compact JPEG before IndexedDB storage. */
   const preparePhoto=async(file)=>{
@@ -128,7 +128,8 @@
         setPreview(slot,file,"video");
         if(note)note.textContent="Видео сохранено в памяти этого браузера на устройстве. Для роликов iPhone может понадобиться поддержка кодека браузером.";
       }else if(file.type.startsWith("image/")||isHeicFile(file)){
-        const prepared=await preparePhoto(file);
+        const normalized=await convertHeic(file);
+        const prepared=await preparePhoto(normalized);
         await putPhoto({
           slot,blob:prepared.blob,
           mimeType:prepared.blob.type||"image/jpeg",kind:"image",
