@@ -35,7 +35,7 @@ Automatic deployment from `main` requires these two repository-level GitHub Acti
 
 Add both in GitHub → repository Settings → Secrets and variables → Actions → New repository secret. These are deployment credentials for GitHub Actions; they are not the Telegram or Google runtime secrets above.
 
-No IP key is required. No `CLOUDFLARE_DEPLOY_ENABLED` repository variable is required by the current workflow. Once both GitHub secrets exist, rerun the failed `Deploy Cloudflare Worker` workflow or push a change under `cloudflare/worker/` to deploy.
+No IP key is required. The workflow deploys only from `main` and requires both GitHub Actions secrets. It no longer depends on the obsolete `CLOUDFLARE_DEPLOY_ENABLED` variable. Runtime Google/Telegram secrets remain configured separately in the Cloudflare Worker dashboard and are not overwritten by the deployment workflow. Once both GitHub secrets exist, a change under `cloudflare/worker/` on `main` starts deployment.
 
 Manual deployment from a trusted local machine is also possible with Wrangler after authenticating to the intended Cloudflare account:
 
