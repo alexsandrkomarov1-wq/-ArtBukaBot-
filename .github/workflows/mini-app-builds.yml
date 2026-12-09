@@ -1,0 +1,134 @@
+name: MINI app builds
+on:
+  push:
+    branches: [mini]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: komarova-mini-app-builds
+  cancel-in-progress: true
+jobs:
+  site:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build responsive family website
+        run: |
+          python -m pip install Pillow
+          python scripts/generate_pwa_icons.py
+          bundle install
+          bundle exec jekyll build --baseurl ""
+          test -s _site/index.html
+          test -s _site/media/index.html
+          test -s _site/travel/index.html
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mini-site
+          path: _site/
+          if-no-files-found: error
+          retention-days: 3
+  desktop:
+    needs: site
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            target: win
+          - os: ubuntu-latest
+            target: linux
+          - os: macos-latest
+            target: mac
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mini-site
+          path: _site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Prepare app website and icon
+        shell: bash
+        run: |
+          python -m pip install Pillow
+          mkdir -p desktop/site
+          cp -R _site/. desktop/site/
+          cd desktop
+          python windows/generate_brand_icon.py
+      - name: Prepare macOS icon
+        if: runner.os == 'macOS'
+        shell: bash
+        run: |
+          mkdir -p desktop/build/icon.iconset
+          for size in 16 32 64 128 256 512; do sips -z $size $size desktop/build/icon.png --out desktop/build/icon.iconset/icon_${size}x${size}.png >/dev/null; done
+          sips -z 32 32 desktop/build/icon.png --out desktop/build/icon.iconset/icon_16x16@2x.png >/dev/null
+          sips -z 64 64 desktop/build/icon.png --out desktop/build/icon.iconset/icon_32x32@2x.png >/dev/null
+          sips -z 256 256 desktop/build/icon.png --out desktop/build/icon.iconset/icon_128x128@2x.png >/dev/null
+          sips -z 512 512 desktop/build/icon.png --out desktop/build/icon.iconset/icon_256x256@2x.png >/dev/null
+          sips -z 512 512 desktop/build/icon.png --out desktop/build/icon.iconset/icon_512x512@2x.png >/dev/null
+          iconutil -c icns desktop/build/icon.iconset -o desktop/build/icon.icns
+      - name: Install Linux packaging dependency
+        if: runner.os == 'Linux'
+        run: sudo apt-get update && sudo apt-get install -y libfuse2
+      - name: Install desktop dependencies
+        working-directory: desktop
+        run: npm install
+      - name: Build desktop installer
+        working-directory: desktop
+        run: npm run dist:${{ matrix.target }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KOMAROVA_CORE-${{ matrix.target }}
+          path: desktop/dist/*
+          if-no-files-found: error
+          retention-days: 30
+  android:
+    needs: site
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: mini-site
+          path: _site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: android-actions/setup-android@v3
+      - name: Prepare mobile website
+        run: |
+          mkdir -p mobile/www
+          cp -R _site/. mobile/www/
+      - name: Install Capacitor and generate Android project
+        working-directory: mobile
+        run: |
+          npm install
+          npx cap add android
+          npx cap sync android
+      - name: Build installable Android APK
+        working-directory: mobile/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleDebug
+      - uses: actions/upload-artifact@v4
+        with:
+          name: KOMAROVA_CORE-Android-APK
+          path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 30
