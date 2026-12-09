@@ -59,8 +59,8 @@ def main() -> int:
         errors.append("the main drawer must expose exactly five user-facing sections")
     if "data-family-helper" not in content or content.count("data-family-helper-action=") != 4:
         errors.append("the family helper popup must expose all four local actions")
-    if "Для администратора" not in content:
-        errors.append("the compact administrator drawer is missing")
+    if "data-kc-admin" in content or "Для администратора" in content:
+        errors.append("administrator and technical panels must stay out of the family-facing site")
     if content.count("data-birthday-track=") != 3:
         errors.append("the birthday facade must expose exactly three original melodies")
     expected_slots = ["1", "2", "3", "4", "5", "6"]
