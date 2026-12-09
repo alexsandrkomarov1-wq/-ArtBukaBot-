@@ -12,6 +12,7 @@ from sqlalchemy import select, or_
 from backend.app.database import build_engine, build_session_factory
 from backend.app.models import ArchiveItem, AuditEvent, Material, MediaProcessingJob, StoredBlob, new_id, utc_now
 from backend.app.storage import PrivateMediaStorage
+from backend.app.google_drive_outbox import enqueue_google_drive_replica
 from backend.app.media_processing import normalize_photo, normalize_video
 POLL_SECONDS = max(2, int(os.getenv("CORE_MEDIA_WORKER_POLL_SECONDS", "10")))
 MAX_ATTEMPTS = max(1, int(os.getenv("CORE_MEDIA_WORKER_MAX_ATTEMPTS", "5")))
@@ -156,6 +157,7 @@ def _process(factory, storage: PrivateMediaStorage, media_root: Path, job_id: st
                 db.add(derivative_material)
                 source_blob.storage_state = "verified"
                 item.record_status = "available"
+                enqueue_google_drive_replica(db, source_blob)
                 job.state = "completed"
                 job.last_error_code = None
                 job.lease_until = None
