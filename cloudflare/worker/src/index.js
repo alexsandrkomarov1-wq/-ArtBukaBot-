@@ -153,17 +153,6 @@ async function uploadFile(request, token) {
   if (!response.ok) throw new Error("Google Drive upload failed (" + response.status + ")");
   return response.json();
 }
-async function chat(request, env) {
-  if (!env.AI || typeof env.AI.run !== "function") throw new Error("Cloudflare Workers AI is not configured");
-  const body = await request.json();
-  const message = typeof body.message === "string" ? body.message.trim() : "";
-  if (!message || message.length > 8000) throw new Error("Message must contain 1–8000 characters");
-  const model = env.AI_MODEL || "@cf/zai-org/glm-4.7-flash";
-  const result = await env.AI.run(model, { messages: [{ role: "system", content: "Ты помощник семейного творческого пространства KOMAROVA_CORE. Отвечай бережно, кратко и по-русски, если пользователь пишет по-русски. Не утверждай, что выполнял действия с файлами, если это не подтверждено." }, { role: "user", content: message }] });
-  const answer = result && (result.response || result.output_text || result.result);
-  if (typeof answer !== "string" || !answer.trim()) throw new Error("AI returned an empty response");
-  return { answer: answer.trim(), model };
-}
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -178,16 +167,13 @@ export default {
       return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "" }, 200, headers);
     }
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "artbukabot", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
+      return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
     }
     try {
       if (request.method !== "POST" && !(request.method === "GET" && (url.pathname === "/api/drive/files"))) {
         return json({ error: "Not found" }, 404, headers);
       }
       const identity = await requireIdentity(request, env);
-      if (request.method === "POST" && url.pathname === "/api/ai/chat") {
-        return json(await chat(request, env), 200, headers);
-      }
       if (request.method === "POST" && url.pathname === "/api/telegram/send") {
         return json(await sendTelegramText(request, env), 200, headers);
       }
