@@ -40,11 +40,11 @@ def main():
     for page in pages:
         raw=page.read_text(encoding="utf-8",errors="replace")
         p=Audit(); p.feed(raw)
-        checks=[
+        buttons=re.findall("<button[^>]*>.*?</button>",raw,re.I|re.S)\n        button_names=all(bool(re.sub("<[^>]+>","",b).strip()) or bool(re.search("aria-label=|title=|value=",b,re.I)) for b in buttons)\n        checks=[
             ("lang",p.lang),("charset",p.charset),("viewport",p.viewport),
             ("title",p.title),("h1",p.h1),
             ("images-alt",all(p.images) if p.images else True),
-            ("button-names",all(p.controls) if p.controls else True),
+            ("button-names",button_names),
             ("no-placeholder-links",not re.search(r"""href=[\"'](?:#|javascript:void\\(0\\))[\"']""",raw,re.I)),
             ("no-http-assets",not re.search(r"""(?:src|href)=[\"']http://""",raw,re.I)),
             ("has-page-content",len(re.sub(r"<[^>]+>"," ",raw).strip())>80),
