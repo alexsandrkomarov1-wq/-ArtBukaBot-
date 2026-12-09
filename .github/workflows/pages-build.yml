@@ -67,6 +67,7 @@ jobs:
           node --check assets/js/media-studio-light.js
           node --check assets/js/media-archive-gallery.js
           node --check assets/js/media-vault.js
+          node --check assets/js/media-google-drive.js
           node --check assets/js/music-workspace.js
           node --check assets/js/site-guide.js
           node --check assets/js/places-gallery.js
