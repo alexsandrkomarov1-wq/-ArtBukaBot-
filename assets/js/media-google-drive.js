@@ -153,6 +153,7 @@
         ui.uploadButton.disabled = true;
         let uploaded = 0;
         let skipped = 0;
+        let failure = "";
         for (const file of files) {
           if (file.size > 10 * 1024 * 1024) {
             skipped += 1;
@@ -167,14 +168,15 @@
             uploaded += 1;
             setStatus("Загружено в Google Drive: " + uploaded + " из " + files.length + ". Последний файл: " + result.file.name);
           } catch (error) {
-            setStatus("Не удалось загрузить «" + file.name + "»: " + error.message, true);
+            failure = "Не удалось загрузить «" + file.name + "»: " + error.message + ". Добавлено до ошибки: " + uploaded + ".";
             break;
           }
         }
         session.pendingFiles = [];
         ui.uploadButton.disabled = true;
         await refreshFiles();
-        if (uploaded || skipped) setStatus("Загрузка завершена. Добавлено копий: " + uploaded + "; пропущено из-за лимита 10 МБ: " + skipped + ". Исходники на устройстве не изменены.");
+        if (failure) setStatus(failure, true);
+        else if (uploaded || skipped) setStatus("Загрузка завершена. Добавлено копий: " + uploaded + "; пропущено из-за лимита 10 МБ: " + skipped + ". Исходники на устройстве не изменены.");
       });
       setConnected("Ожидает входа");
       setStatus("Настройки OAuth найдены. Нажмите кнопку Google для входа, затем отдельно разрешите доступ к Google Диску. Для сохранения используется папка портала KOMAROVA_CORE; весь личный Диск не сканируется.");
