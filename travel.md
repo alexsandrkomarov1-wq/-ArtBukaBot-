@@ -31,6 +31,10 @@ description: Интерактивный глобус, шесть городов 
 #kc-travel .travel-place h3{margin:0;color:#30283b;font-size:1.08rem}
 #kc-travel .travel-place p{margin:0;color:#625b6b;font-size:.9rem;line-height:1.5}
 #kc-travel .travel-place a{align-self:flex-start;margin-top:auto;color:#4b6175;font-size:.85rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#kc-travel .travel-map-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:8px}
+#kc-travel .travel-map-links a{display:inline-flex;align-items:center;min-height:36px;margin:0;padding:7px 10px;border:1px solid #d5ccdc;border-radius:999px;background:#fff;color:#4b5265;font-size:.78rem;font-weight:700;text-decoration:none}
+#kc-travel .travel-map-links a:focus-visible{outline:3px solid #9a83b1;outline-offset:2px}
+#kc-travel .travel-map-links a:hover{background:#f0eaf7}
 #kc-travel .travel-empty{padding:18px;border:1px dashed #c9c0d5;border-radius:14px;color:#625b6b;background:#fff}
 
 #kc-travel .travel-fallback{padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.75);color:#292337}
@@ -127,7 +131,7 @@ function renderPlaces(index){
 const destination=destinations[index];
 if(!destination||!placesGrid)return;
 if(placesCaption)placesCaption.textContent=destination.city+' · '+destination.caption;
-placesGrid.innerHTML=destination.places.map((place,i)=>'<article class="travel-place"><small>МЕСТО '+String(i+1).padStart(2,'0')+'</small><h3>'+place[0]+'</h3><p>'+place[1]+'</p><a href="https://www.openstreetmap.org/?mlat='+place[2]+'&mlon='+place[3]+'#map=16/'+place[2]+'/'+place[3]+'" target="_blank" rel="noopener">Посмотреть на карте ↗</a></article>').join('');
+placesGrid.innerHTML=destination.places.map((place,i)=>{const query=encodeURIComponent(place[0]+' '+destination.city);const point=place[2]+','+place[3];return '<article class="travel-place"><small>МЕСТО '+String(i+1).padStart(2,'0')+'</small><h3>'+place[0]+'</h3><p>'+place[1]+'</p><div class="travel-map-links" aria-label="Карты для '+place[0]+'"><a href="https://maps.apple.com/?q='+query+'" target="_blank" rel="noopener">Apple Maps</a><a href="https://www.google.com/maps/search/?api=1&query='+query+'" target="_blank" rel="noopener">Google Maps</a><a href="https://uri.amap.com/search?keyword='+query+'" target="_blank" rel="noopener">高德地图 · Amap</a><a href="https://map.baidu.com/search/'+query+'" target="_blank" rel="noopener">百度地图 · Baidu</a><a href="https://www.openstreetmap.org/?mlat='+place[2]+'&mlon='+place[3]+'#map=16/'+point+'" target="_blank" rel="noopener">OpenStreetMap</a></div></article>';}).join('');
 }
 const routes=[[0,1],[0,2],[0,3],[0,4],[1,3],[2,3],[3,4],[3,5]];
 let rotation=-20*Math.PI/180,tilt=0,zoom=1,selected=0,spinning=false,dragging=false,lastX=0,lastY=0,raf=0,lastFrame=0,width=0,height=0,dpr=1;
