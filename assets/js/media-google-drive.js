@@ -6,11 +6,19 @@
     signIn: byId("kc-drive-google-signin"), authorize: byId("kc-drive-authorize"),
     folder: byId("kc-drive-folder"), refresh: byId("kc-drive-refresh"),
     status: byId("kc-drive-status"), state: document.querySelector("[data-drive-connection-state]"),
-    files: byId("kc-drive-files"), upload: byId("kc-drive-upload"),
+    upload: byId("kc-drive-upload"),
     uploadButton: byId("kc-drive-upload-button"), list: byId("kc-drive-file-list")
   };
   if (!ui.signIn || !ui.status) return;
   const session = { idToken: "", accessToken: "", folderId: "", tokenClient: null, pendingFiles: [] };
+  [document.getElementById("media-file-input"), document.getElementById("media-folder-input")].forEach((input) => {
+    if (!input) return;
+    input.addEventListener("change", () => {
+      session.pendingFiles = Array.from(input.files || []);
+      ui.uploadButton.disabled = !session.folderId || !session.pendingFiles.length;
+      if (session.pendingFiles.length) setStatus("Выбрано файлов для Google Drive: " + session.pendingFiles.length + ". Можно загрузить отдельные копии в папку KOMAROVA_CORE.");
+    });
+  });
   const setStatus = (message, error = false) => {
     ui.status.textContent = message;
     ui.status.dataset.state = error ? "error" : "ok";
@@ -139,14 +147,6 @@
       ui.authorize.addEventListener("click", authorizeDrive);
       ui.folder.addEventListener("click", connectFolder);
       ui.refresh.addEventListener("click", refreshFiles);
-      [document.getElementById("media-file-input"), document.getElementById("media-folder-input")].forEach((input) => {
-        if (!input) return;
-        input.addEventListener("change", () => {
-          session.pendingFiles = Array.from(input.files || []);
-          ui.uploadButton.disabled = !session.folderId || !session.pendingFiles.length;
-          if (session.pendingFiles.length) setStatus("Выбрано файлов для Google Drive: " + session.pendingFiles.length + ". Можно загрузить отдельные копии в папку KOMAROVA_CORE.");
-        });
-      });
       ui.uploadButton.addEventListener("click", async () => {
         const files = session.pendingFiles.slice();
         if (!files.length || !session.folderId) return;
