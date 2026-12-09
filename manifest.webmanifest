@@ -1,11 +1,13 @@
+---
+---
 {
-  "id": "/-ArtBukaBot-/",
+  "id": "{{ '/' | relative_url }}",
   "name": "Ира Комарова · Семейный мир",
   "short_name": "Ира Комарова",
   "description": "Нежное семейное пространство для фотографий, историй и воспоминаний Иры Комаровой",
   "lang": "ru",
-  "start_url": "/-ArtBukaBot-/?source=installed-app",
-  "scope": "/-ArtBukaBot-/",
+  "start_url": "{{ '/?source=installed-app' | relative_url }}",
+  "scope": "{{ '/' | relative_url }}",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#faf6fb",
@@ -18,19 +20,19 @@
   "prefer_related_applications": false,
   "icons": [
     {
-      "src": "/-ArtBukaBot-/assets/icons/ira-komarova-192.png",
+      "src": "{{ '/assets/icons/ira-komarova-192.png' | relative_url }}",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/-ArtBukaBot-/assets/icons/ira-komarova-512.png",
+      "src": "{{ '/assets/icons/ira-komarova-512.png' | relative_url }}",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/-ArtBukaBot-/assets/icons/ira-komarova.svg",
+      "src": "{{ '/assets/icons/ira-komarova.svg' | relative_url }}",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any"
