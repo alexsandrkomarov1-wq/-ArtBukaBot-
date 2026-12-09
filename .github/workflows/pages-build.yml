@@ -3,11 +3,9 @@ on:
   push:
     branches:
       - main
-      - mini
   pull_request:
     branches:
       - main
-      - mini
 permissions:
   contents: read
 concurrency:
