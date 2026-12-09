@@ -67,6 +67,7 @@ jobs:
         run: |
           set -euo pipefail
           echo "Checking homepage content against the current birthday portal"
+          echo "Worker release checks: homepage, map, museums, audio guide, media page and Google Drive OAuth API"
           BASE="https://artbukabot.alexsandr-komarov1.workers.dev"
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/" -o /tmp/kc-home.html
           grep -q 'С днём рождения, Ира' /tmp/kc-home.html
