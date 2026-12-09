@@ -8,7 +8,7 @@
     "start": "electron .",
     "icons:generate": "python windows/generate_brand_icon.py",
     "dist:win": "npm run icons:generate && electron-builder --win nsis",
-    "dist:linux": "npm run icons:generate && electron-builder --linux AppImage deb",
+    "dist:linux": "npm run icons:generate && electron-builder --linux AppImage",
     "dist:mac": "npm run icons:generate && electron-builder --mac dmg"
   },
   "devDependencies": {
@@ -50,8 +50,7 @@
       "icon": "build/icon.png",
       "category": "Utility",
       "target": [
-        "AppImage",
-        "deb"
+        "AppImage"
       ],
       "artifactName": "ira-komarova-${arch}.${ext}"
     },
@@ -64,5 +63,6 @@
       "category": "public.app-category.lifestyle"
     }
   },
-  "productName": "Ira Komarova KOMAROVA_CORE"
+  "productName": "Ira Komarova KOMAROVA_CORE",
+  "homepage": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-"
 }
