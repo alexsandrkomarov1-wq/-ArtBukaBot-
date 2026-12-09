@@ -105,14 +105,7 @@ description: Семейный альбом фотографий, видео, а�
     </div>
   </div>
   <nav id="media-folder-tree" class="media-folder-tree" aria-label="Папки выбранного устройства" hidden></nav>
-  <div class="media-assistant-bar" aria-label="Поиск и голосовое управление медиаплеером">
-    <label for="media-session-search">Поиск в выбранных фото, видео и папках</label>
-    <div class="media-assistant-controls">
-      <input id="media-session-search" type="search" placeholder="Например: семейный праздник, 2024, отпуск" autocomplete="off">
-      <button type="button" id="media-assistant-voice" class="media-voice-button">🎙 Голосовая команда</button>
-    </div>
-    <p id="media-assistant-status" class="media-status" role="status" aria-live="polite">Голосовые команды управляют выбранными файлами: «найди отпуск», «покажи видео», «следующее», «пауза», «на весь экран». Для поиска сначала выбери файлы или папку.</p>
-  </div>
+  <div class="media-search-row"><label for="media-session-search">Найти фото или видео</label><input id="media-session-search" type="search" placeholder="Название, место или год" autocomplete="off"></div>
   <p id="media-status" class="media-status" role="status" aria-live="polite">Выберите файлы или папку на устройстве. Они откроются здесь и не будут отправлены в облако.</p>
   <div class="media-viewer media-cinema-viewer" id="media-viewer">
     <div class="media-empty" id="media-empty">
@@ -204,8 +197,6 @@ description: Семейный альбом фотографий, видео, а�
     <label>Поиск по альбомам и файлам
       <input id="media-vault-search" type="search" placeholder="Название или альбом">
     </label>
-    <button type="button" class="media-button media-voice-button" data-voice-target="media-vault-search" data-voice-status="vault-voice-status">🎙 Голосовой поиск</button>
-    <p id="vault-voice-status" class="media-status" role="status" aria-live="polite">Скажите название файла или альбома.</p>
   </div>
   <p class="media-storage-explainer">Сохраняй подборки в этом браузере или отправляй выбранный снимок через «Поделиться».</p>
   <p id="media-vault-status" class="media-vault-status" role="status" aria-live="polite">Сначала выбери файлы в блоке «Быстрый просмотр с устройства».</p>
