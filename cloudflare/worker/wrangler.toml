@@ -15,4 +15,4 @@ binding = "AI"
 
 [[r2_buckets]]
 binding = "FAMILY_ARCHIVE"
-bucket_name = "komarova_core_privat"
+bucket_name = "komarova-core-private"
