@@ -6,6 +6,9 @@ MODULE=ROOT/"walks-module"
 MODULES={"privacy":"privacy/privacy.js","core":"core/core.js","planner":"planner/planner.js","bots":"bots/bots.js","bots-library":"bots-library/library.js","maps":"maps/maps.js","audio":"audio/audio.js","media":"media/media.js","social-feed":"social-feed/social.js","cloud-mail":"cloud-mail/cloud.js","ui":"ui/ui.js"}
 index=(MODULE/"index.md").read_text(encoding="utf-8")
 bus=(MODULE/"sync-bus.js").read_text(encoding="utf-8")
+app=(MODULE/"app.js").read_text(encoding="utf-8")
+assert "{{" not in app and "}}" not in app,"Liquid template syntax must not appear in a static JavaScript file"
+assert 'new URL("sw.js",moduleBase)' in app and "scope:moduleBase.pathname" in app,"Service Worker URL and scope must follow the deployed module path"
 assert "window.WalksSyncBus=" in bus,"WalksSyncBus global API is missing"
 assert "AbortController" in bus and "3000" in bus and "openUntil" in bus,"Shared request timeout/circuit breaker is missing"
 for field in ("occurredAt","date:","profile:","coordinates:","externalAllowed","horizontalDatum","zeroPoint","БСВ-77","не является началом маршрута"):
@@ -18,7 +21,7 @@ for name,path in MODULES.items():
     assert f'register("{name}")' in source,f"{name} is not registered with WalksSyncBus"
     assert "data-kc-menu-item" not in source,f"Forbidden main-menu attribute found in {path}"
 for path in MODULE.rglob("*"):
-    if not path.is_file() or path.suffix==".bak": 
+    if not path.is_file() or path.suffix==".bak":
         continue
     source=path.read_text(encoding="utf-8")
     assert not re.search(r"\n[ \t]*\n",source),f"Blank line found: {path.relative_to(ROOT)}"
@@ -37,4 +40,4 @@ assert "BEGIN:VCALENDAR" in (MODULE/"planner/planner.js").read_text(encoding="ut
 assert "canDecode" in (MODULE/"media/compressor.js").read_text(encoding="utf-8")
 assert "indexedDB" in (MODULE/"media/media.js").read_text(encoding="utf-8")
 assert "data-wm-hermitage-fallback" in index
-print("WalksSyncBus contract passed: all 11 modules registered, event envelope verified, no blank lines, no data-kc-menu-item, no insecure URLs, Node syntax and feature contracts passed.")
+print("WalksSyncBus contract passed: all 11 modules registered, event envelope verified, no blank lines, no data-kc-menu-item, no insecure URLs, no Liquid in static app.js, Service Worker path contract, Node syntax and feature contracts passed.")
