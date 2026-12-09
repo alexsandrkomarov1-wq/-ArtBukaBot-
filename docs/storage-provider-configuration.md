@@ -199,7 +199,7 @@ A GitHub Actions success for the static Pages workflow is not evidence of cloud 
 
 1. Implement a provider-neutral storage-location interface around the existing `StoredBlob` and archive intake. Preserve the current local adapter and all existing IDs.
 2. Add provider connection records and encrypted token handling without committing secrets.
-3. Implement and test Microsoft OneDrive, Google Drive, and Yandex Disk adapters one by one.
+3. Implement an external provider adapter only after explicit owner selection. Google Drive is not selected by the latest owner decision (PR #135); existing Drive files remain untouched.
 4. Add the account connection UI and per-provider pause/status controls.
 5. Implement portable export and restore across providers.
 6. Only then mark any provider as verified or operational.
