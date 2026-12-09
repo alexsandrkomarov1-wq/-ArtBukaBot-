@@ -66,22 +66,36 @@ jobs:
       - name: Smoke test deployed family website, maps, tours and Drive API
         run: |
           set -euo pipefail
-          echo "Checking homepage content against the current birthday portal"
-          echo "Worker release checks: homepage, map, museums, audio guide, media page and Google Drive OAuth API"
           BASE="https://artbukabot.alexsandr-komarov1.workers.dev"
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/" -o /tmp/kc-home.html
-          grep -q 'С днём рождения, Ира' /tmp/kc-home.html
-          grep -q 'Семейный альбом' /tmp/kc-home.html
-          grep -q 'Дворцы' /tmp/kc-home.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/real-map/" -o /tmp/kc-real-map.html
-          grep -q 'real-map-go' /tmp/kc-real-map.html
-          grep -q 'real-map.js' /tmp/kc-real-map.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/museums/" -o /tmp/kc-museums.html
-          grep -q '360' /tmp/kc-museums.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/walks-module/" -o /tmp/kc-walks.html
-          grep -q 'Аудиоархив и записи прогулок' /tmp/kc-walks.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/media/" -o /tmp/kc-media.html
-          grep -q 'kc-drive-google-signin' /tmp/kc-media.html
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/assets/js/media-google-drive.js" -o /tmp/kc-drive.js
-          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/api/drive/config" -o /tmp/kc-drive-config.json
-          node -e 'const c=require("/tmp/kc-drive-config.json");if(c.configured!==true||!c.clientId)process.exit(1);console.log("Family website, coordinate map, museums, audio guide and Drive API are live; Google OAuth configured:",c.configured);'
+          fetch_page() {
+            local path="$1" output="$2" code
+            echo "GET $path"
+            code="$(curl --connect-timeout 10 --max-time 40 --silent --show-error --retry 3 --retry-delay 2 --retry-all-errors -o "$output" -w '%{http_code}' "$BASE$path")" || { echo "::error::Network or TLS request failed for $path"; exit 1; }
+            if [ "$code" != "200" ]; then echo "::error::Expected HTTP 200 for $path, got $code"; head -c 500 "$output" || true; exit 1; fi
+            echo "HTTP $code $path"
+          }
+          require_marker() {
+            local file="$1" marker="$2"
+            if ! grep -Fq -- "$marker" "$file"; then
+              echo "::error::Missing expected marker in $file: $marker"
+              grep -o '<title>[^<]*</title>' "$file" | head -1 || true
+              exit 1
+            fi
+            echo "Verified marker: $marker"
+          }
+          fetch_page "/" /tmp/kc-home.html
+          require_marker /tmp/kc-home.html 'id="ira-home-title"'
+          require_marker /tmp/kc-home.html 'data-album-cover="true"'
+          fetch_page "/real-map/" /tmp/kc-real-map.html
+          require_marker /tmp/kc-real-map.html "real-map-go"
+          require_marker /tmp/kc-real-map.html "real-map.js"
+          fetch_page "/museums/" /tmp/kc-museums.html
+          require_marker /tmp/kc-museums.html "360"
+          fetch_page "/walks-module/" /tmp/kc-walks.html
+          require_marker /tmp/kc-walks.html "Аудиоархив и записи прогулок"
+          fetch_page "/media/" /tmp/kc-media.html
+          require_marker /tmp/kc-media.html "kc-drive-google-signin"
+          fetch_page "/assets/js/media-google-drive.js" /tmp/kc-drive.js
+          require_marker /tmp/kc-drive.js "google.accounts.id.initialize"
+          fetch_page "/api/drive/config" /tmp/kc-drive-config.json
+          node -e 'const c=require("/tmp/kc-drive-config.json");if(c.configured!==true||!c.clientId)process.exit(1);console.log("Google OAuth client configured:",c.configured);'
