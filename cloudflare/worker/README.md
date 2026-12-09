@@ -1,6 +1,37 @@
-# Cloudflare Worker — KOMAROVA_CORE bridge
+# Cloudflare Worker — KOMAROVA_CORE
 
-This directory contains the Worker source and deployment configuration. The current Worker is not deployed. It is a stateless HTTPS bridge for approved AI and legacy Drive routes; it has no persistent family-file storage binding and no public bucket URL.
+Worker `artbukabot` is deployed at `https://artbukabot.alexsandr-komarov1.workers.dev`. It serves the site assets, including `/media/`, and provides the HTTPS API. GitHub Actions deploys the Worker from `main`; no additional hosting is used.
+
+## Active media and Google Drive flow
+
+The family media page is `/media/`. Its Google Drive panel uses the official Google Identity Services browser library and the Worker Drive API:
+
+- `GET /api/drive/config` reports whether the OAuth client ID and account allowlist are configured. The client ID is public; no secret values are returned.
+- Google sign-in returns an ID token, checked by the Worker against `GOOGLE_OAUTH_CLIENT_ID` and `ALLOWED_EMAILS`.
+- A separate user action grants the narrow `drive.file` scope.
+- `POST /api/drive/folders` creates or finds the app-managed `KOMAROVA_CORE` folder.
+- `GET /api/drive/files` lists files in that folder.
+- `POST /api/drive/upload` uploads a separate copy of each selected file, up to 10 MiB per file.
+
+The media page reuses the device file picker. Uploads happen only after the owner presses the upload button. Originals on the device and existing Drive files are not moved, deleted, or overwritten. The current `drive.file` scope does not scan the whole Drive or automatically expose folders created outside this app; the portal works with its app-managed folder. Background synchronization is not enabled.
+
+## OAuth configuration still required
+
+The latest production smoke test confirms that `/media/`, the Drive JavaScript asset, and `/api/drive/config` are live. It reports `configured: false`, so Google OAuth is not yet enabled in the Worker. Until these two Worker secrets are set, the page correctly shows that Drive setup is incomplete:
+
+```powershell
+wrangler secret put GOOGLE_OAUTH_CLIENT_ID
+wrangler secret put ALLOWED_EMAILS
+```
+
+Create a Google OAuth 2.0 Client ID for a **Web application** and add these exact Authorized JavaScript origins:
+
+- `https://artbukabot.alexsandr-komarov1.workers.dev`
+- `https://alexsandrkomarov1-wq.github.io`
+
+Set `ALLOWED_EMAILS` to the verified Google account addresses allowed to use the family Drive panel, comma-separated if there is more than one. Do not send these values in chat, commit them, or put them in frontend code. The OAuth Client ID is not a password, but it belongs in the Worker configuration so the page can read it from `/api/drive/config`.
+
+The Worker does not contain a Google Client Secret for this browser token flow. The browser receives only short-lived Google tokens; the Worker verifies the ID token and checks the Drive access token's account identity before calling Drive API.
 
 ## Local validation
 
@@ -11,41 +42,17 @@ npm install --global wrangler
 wrangler dev
 ```
 
-The Worker source currently contains a legacy Google-token identity check. It is not approved as production family authentication because it is not reliable for the family member in mainland China. Do not deploy the private archive until the owner selects and verifies Cloudflare Access or a Worker-managed passcode/session design. Workers AI requires its binding and a live health check.
+## Hosting and storage constraints
 
-## Cloudflare Worker runtime secrets
+- GitHub Pages remains the static publication and backup.
+- Cloudflare Worker serves the live site and API.
+- R2 is not enabled and must not be added.
+- The Worker has no persistent filesystem or private archive database. Google Drive is the selected external file destination for explicit copy uploads.
+- No Render, Netlify, VPS, new Supabase project, or other hosting is part of the current deployment.
+- Do not store Google tokens, allowlists, OAuth secrets, or Telegram credentials in source control or public build artifacts.
 
-The following commands describe legacy source requirements only. Do not provision Google login secrets as a production identity system until the family authentication decision is resolved.
+## GitHub Actions deployment credential
 
-```powershell
-wrangler secret put GOOGLE_OAUTH_CLIENT_ID
-wrangler secret put ALLOWED_EMAILS
-wrangler secret put TELEGRAM_BOT_TOKEN
-wrangler secret put TELEGRAM_CHAT_ID
-```
+The only secret required to deploy the Worker is `CLOUDFLARE_API_TOKEN`, with Workers Scripts edit permission for the configured Cloudflare account. The workflow validates it, builds the site, verifies `_site/media/index.html` and the Drive assets, runs Worker syntax checks, deploys, and then smoke-tests the live media page and Drive config endpoint.
 
-Set `ALLOWED_EMAILS` to comma-separated, verified Google account addresses. Keep all secret values out of source control, GitHub workflow files, and chat.
-
-## File storage without R2
-
-R2 is not enabled in the configured Cloudflare account, so this Worker has no R2 binding and no archive upload/list/download routes. The Worker is an HTTPS bridge only; it does not provide a persistent filesystem. Family originals belong in the separately hosted KOMAROVA_CORE FastAPI backend on a persistent private disk or mounted volume. The backend's primary storage and optional local-volume replica are configured with `CORE_MEDIA_ROOT`, `CORE_VOLUME_SYNC_ENABLED=true`, and `CORE_VOLUME_ROOT`. The replication process must run on the same persistent host/network and verify read-back SHA-256. Do not send family originals to this Worker or treat browser IndexedDB as cloud storage.
-
-The existing Google Drive connection is retained as an additional provider; no existing Drive files are moved or deleted. Drive routes remain legacy source and require a separately approved, verified authentication flow before production use.
-
-## GitHub Actions deployment credentials
-
-Worker deployment is disabled by default and has no automatic push trigger. After the family authentication design, persistent backend storage, upload/read-back, SHA-256 integrity and second-device tests are complete, the owner may set the repository variable `KCORE_FAMILY_CLOUD_READY=true` and manually run the workflow. The only required deployment secret is:
-
-- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with Workers Scripts edit for the configured account.
-
-The non-secret account ID is pinned in `wrangler.toml` from the account dashboard. Do not store it as a secret.
-
-Add `CLOUDFLARE_API_TOKEN` in GitHub → repository Settings → Secrets and variables → Actions → New repository secret. It is a deployment credential, not a Google or Telegram runtime secret.
-
-No IP key is required. The workflow is manual-only and remains gated by the repository variable `KCORE_FAMILY_CLOUD_READY=true`. Do not enable that variable until the selected family authentication method, persistent backend storage, quota accounting, upload/read-back, SHA-256 integrity and second-device checks are complete. It does not deploy on ordinary pushes and never creates storage resources automatically. Runtime secrets remain separate from deployment credentials.
-
-Manual deployment from a trusted local machine is also possible with Wrangler after authenticating to the intended Cloudflare account:
-
-```powershell
-wrangler deploy
-```
+Add or update it in GitHub → repository Settings → Secrets and variables → Actions. Runtime Google secrets above are separate from this deployment credential.
