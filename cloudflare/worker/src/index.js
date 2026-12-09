@@ -14,6 +14,10 @@ function allowedOrigins(env) {
   return (env.ALLOWED_ORIGINS || "https://alexsandrkomarov1-wq.github.io")
     .split(",").map((v) => v.trim()).filter(Boolean);
 }
+function allowedEmails(env) {
+  return String(env.ALLOWED_EMAILS || "").split(",")
+    .map((value) => value.trim().toLowerCase()).filter(Boolean);
+}
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -66,7 +70,9 @@ async function verifyGoogleIdToken(token, env) {
       !claims.email || claims.email_verified !== true) {
     throw new Error("Google identity is not authorized");
   }
-  return { email: String(claims.email).toLowerCase(), subject: claims.sub };
+  const email = String(claims.email).trim().toLowerCase();
+  if (!allowedEmails(env).includes(email)) throw new Error("Google account is not on the family allowlist");
+  return { email, subject: claims.sub };
 }
 function bearer(request) {
   const value = request.headers.get("Authorization") || "";
