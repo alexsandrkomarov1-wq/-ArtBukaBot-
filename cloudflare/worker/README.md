@@ -28,9 +28,9 @@ Set `ALLOWED_EMAILS` to comma-separated, verified Google account addresses. Keep
 
 ## Private R2 archive API
 
-The Worker binds the private bucket `komarova-core-family-archive` as `FAMILY_ARCHIVE`. The bucket name uses hyphens because Cloudflare R2 bucket names reject underscores. R2 is not yet enabled in the configured Cloudflare account: the API returned code 10042 (`Please enable R2 through the Cloudflare Dashboard`). Enable R2 in the dashboard first. Create and verify the bucket as a separate owner-approved operation. The workflow never creates storage resources automatically. Keep it private; do not enable public access. The API accepts binary uploads up to 10 MiB and verifies the stored object by reading it back and comparing size and SHA-256 before reporting success.
+The Worker configuration expects the selected private bucket `komarova-core-family-archive` as `FAMILY_ARCHIVE`. R2 is not enabled in the configured Cloudflare account: the API returned code 10042 (`Please enable R2 through the Cloudflare Dashboard`), and the bucket does not exist. Enabling R2 and creating the bucket are separate owner-controlled steps. The workflow never creates storage resources automatically. The upload/list/download routes exist in source only; they are not production-ready until family authentication and bucket privacy are verified. The source upload handler caps files at 10 MiB and checks read-back size and SHA-256.
 
-Authenticated routes:
+Source routes (not available in production until the identity and R2 gates are cleared):
 
 - `POST /api/archive/upload?filename=...` with the raw file body and its MIME `Content-Type`.
 - `GET /api/archive/list` to list authorized archive objects.
@@ -48,7 +48,7 @@ The non-secret account ID is pinned in `wrangler.toml` from the account dashboar
 
 Add `CLOUDFLARE_API_TOKEN` in GitHub → repository Settings → Secrets and variables → Actions → New repository secret. It is a deployment credential, not a Google or Telegram runtime secret.
 
-No IP key is required. The workflow is manual-only and remains gated by the repository variable `KCORE_FAMILY_CLOUD_READY=true`. Do not enable that variable until the selected family authentication method, R2 bucket privacy, upload/read-back, SHA-256 integrity and second-device checks are complete. It no longer depends on the obsolete `CLOUDFLARE_DEPLOY_ENABLED` variable. Runtime Google/Telegram secrets remain configured separately in the Cloudflare Worker dashboard and are not overwritten by the deployment workflow. Once both GitHub secrets exist, a change under `cloudflare/worker/` on `main` starts deployment.
+No IP key is required. The workflow is manual-only and remains gated by the repository variable `KCORE_FAMILY_CLOUD_READY=true`. Do not enable that variable until the selected family authentication method, R2 bucket privacy, quota accounting, upload/read-back, SHA-256 integrity and second-device checks are complete. It does not deploy on ordinary pushes and never creates storage resources automatically. Runtime secrets remain separate from deployment credentials.
 
 Manual deployment from a trusted local machine is also possible with Wrangler after authenticating to the intended Cloudflare account:
 
