@@ -15,7 +15,7 @@ for token in ('id="music-files"', 'id="music-save-files"', 'id="music-track-list
     assert token in music_page, f"Missing music workspace control: {token}"
 for token in ("indexedDB.open", "createObjectStore", "audio.play()", "crypto.randomUUID"):
     assert token in music_js, f"Missing local music library behavior: {token}"
-assert "не отправляется в облако" in music_page
+assert "Твоя музыкальная библиотека хранится на этом устройстве." in music_page
 assert 'href="{{ \'/music/\' | relative_url }}"' in desktop
 assert 'id="media-vault-save"' in media_page and 'id="media-vault-list"' in media_page
 assert "media-vault.js" in media_page and "media-library.js" in media_page
