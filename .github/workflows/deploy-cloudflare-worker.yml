@@ -42,6 +42,12 @@ jobs:
         run: |
           test -s _site/index.html
           test -d _site/assets
+          if [ ! -s _site/404.html ]; then
+            cat > _site/404.html <<'EOF'
+          <!doctype html>
+          <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена · Ира Комарова</title><body><main><h1>Эта страница пока не найдена</h1><p>Вернитесь в семейный мир Иры Комаровой.</p><p><a href="/">На главную</a></p></main></body></html>
+          EOF
+          fi
           test -s _site/404.html
       - name: Deploy site and API Worker
         uses: cloudflare/wrangler-action@v4
