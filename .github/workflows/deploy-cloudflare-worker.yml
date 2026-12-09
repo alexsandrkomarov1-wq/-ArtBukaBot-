@@ -22,6 +22,9 @@ jobs:
         run: |
           echo "::error::Cloudflare deployment stopped: configure CLOUDFLARE_API_TOKEN in repository Actions secrets."
           exit 1
+      - name: Create private R2 bucket if it does not exist
+        continue-on-error: true
+        run: npx wrangler r2 bucket create komarova-core-private
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v4
         with:
