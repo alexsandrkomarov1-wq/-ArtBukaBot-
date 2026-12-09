@@ -1,4 +1,5 @@
 name = "artbukabot"
+account_id = "fb0ee8b14e454637254366c7f8a8228d"
 main = "src/index.js"
 compatibility_date = "2026-12-02"
 workers_dev = true
