@@ -58,7 +58,7 @@ description: Интерактивный глобус, шесть городов 
 <button class="travel-action" id="kc-travel-zoom-in" type="button" aria-label="Увеличить глобус">+</button>
 <p class="travel-status" id="kc-travel-status" role="status" aria-live="polite">Глобус готов. Выбери город или перетащи изображение.</p>
 </div>
-<div class="travel-toolbar"><a class="travel-action" data-city-map-link target="_blank" rel="noopener" href="{{ '/real-map/?lat=39.9042&amp;lon=116.4074&amp;zoom=13&amp;city=Пекин' | relative_url }}">Открыть настоящую карту выбранного города ↗</a><a class="travel-action" href="{{ '/museums/' | relative_url }}">Музеи и виртуальные экскурсии ↗</a><a class="travel-action" href="{{ '/walks-module/#wm-stops' | relative_url }}">Городской гид и аудиоархив ↗</a></div>
+<div class="travel-toolbar"><a class="travel-action" data-city-map-link target="_blank" rel="noopener" href="{{ '/real-map/?lat=39.9042&amp;lon=116.4074&amp;zoom=13&amp;city=Пекин' | relative_url }}">Открыть настоящую карту выбранного города ↗</a><a class="travel-action" href="{{ '/museums/' | relative_url }}">Музеи и виртуальные экскурсии ↗</a><a class="travel-action" href="{{ '/map/' | relative_url }}">Музеи мира на карте ↗</a><a class="travel-action" href="{{ '/walks-module/#wm-stops' | relative_url }}">Городской гид и аудиоархив ↗</a></div>
 <h2>Города и точки маршрута</h2>
 <div class="travel-grid" id="kc-travel-cities" aria-label="Выбор города">
 <button class="travel-city" type="button" data-city="0" aria-pressed="true"><strong>Пекин</strong><small>Китай · город будущего и древняя история</small></button>
