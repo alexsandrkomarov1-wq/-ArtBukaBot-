@@ -257,34 +257,104 @@
     show();
   };
   for(let slot=1;slot<=6;slot++)initSlideshow(slot);
-  /* Native HTML5 audio: playback starts only after the user's tap. */
-  const audio=root.querySelector("[data-ira-audio]");
+  /* Three original, lightweight browser-generated melodies. Playback starts only after a user tap. */
   const playButton=root.querySelector("[data-ira-play]");
+  const birthdayPlay=root.querySelector("[data-birthday-play]");
   const nextButton=root.querySelector("[data-ira-next]");
+  const birthdayNext=root.querySelector("[data-birthday-next]");
+  const birthdayPrev=root.querySelector("[data-birthday-prev]");
   const trackTitle=root.querySelector("[data-ira-track-title]");
-  const tracks=[1,2,3].map(number=>({title:"Мелодия "+number,src:(document.documentElement.dataset.baseurl||"")+"/assets/music/track"+number+".mp3"}));
-  let trackIndex=0;
-  const selectTrack=(index,autoplay)=>{
-    trackIndex=(index+tracks.length)%tracks.length;
-    const track=tracks[trackIndex];
-    audio.src=track.src;
-    if(trackTitle)trackTitle.textContent=track.title;
-    if(playButton)playButton.textContent="▶ Включить музыку";
-    if(autoplay){
-      const promise=audio.play();
-      if(promise&&promise.then)promise.then(()=>{if(playButton)playButton.textContent="Ⅱ Пауза";}).catch(()=>{if(trackTitle)trackTitle.textContent=track.title+" · файл пока не найден";});
+  const birthdayTitle=root.querySelector("[data-birthday-track-name]");
+  const trackButtons=[...root.querySelectorAll("[data-birthday-track]")];
+  const tracks=[
+    {title:"Лавандовый вечер",bpm:78,notes:[62,66,69,71,69,66,64,62,66,69,74,73,71,69,66,64],bass:[50,54,57,55]},
+    {title:"Сад после дождя",bpm:84,notes:[67,69,71,74,76,74,71,69,67,71,74,79,76,74,71,69],bass:[55,59,62,57]},
+    {title:"Тёплый свет дома",bpm:72,notes:[60,64,67,72,71,67,64,62,60,64,69,72,74,72,67,64],bass:[48,52,55,53]}
+  ];
+  let trackIndex=0,context=null,master=null,scheduler=0,nextPhraseAt=0;
+  const frequency=midi=>440*Math.pow(2,(midi-69)/12);
+  const setPlaybackLabel=playing=>{
+    const label=playing?"Ⅱ Пауза":"▶ Слушать";
+    if(playButton)playButton.textContent=playing?"Ⅱ Пауза":"Музыка ▶";
+    if(birthdayPlay)birthdayPlay.textContent=label;
+  };
+  const updateTrack=()=>{
+    const title=tracks[trackIndex].title;
+    if(trackTitle)trackTitle.textContent=title+" · оригинальная мелодия";
+    if(birthdayTitle)birthdayTitle.textContent=title;
+    trackButtons.forEach((button,index)=>button.setAttribute("aria-pressed",String(index===trackIndex)));
+  };
+  const stopPlayback=()=>{
+    if(scheduler){window.clearInterval(scheduler);scheduler=0;}
+    const current=context;context=null;master=null;nextPhraseAt=0;
+    if(current)current.close().catch(()=>{});
+    setPlaybackLabel(false);
+  };
+  const playNote=(midi,start,duration,volume,wave)=>{
+    const oscillator=context.createOscillator(),gain=context.createGain();
+    oscillator.type=wave||"sine";
+    oscillator.frequency.setValueAtTime(frequency(midi),start);
+    gain.gain.setValueAtTime(.0001,start);
+    gain.gain.exponentialRampToValueAtTime(volume,start+.035);
+    gain.gain.exponentialRampToValueAtTime(.0001,start+duration);
+    oscillator.connect(gain);gain.connect(master);
+    oscillator.start(start);oscillator.stop(start+duration+.025);
+  };
+  const schedulePhrase=start=>{
+    const track=tracks[trackIndex],beat=60/track.bpm,duration=beat*16;
+    track.notes.forEach((note,index)=>{
+      const at=start+index*beat;
+      playNote(note,at,beat*.82,.045,"sine");
+      if(index%2===0)playNote(note+12,at,beat*.55,.012,"triangle");
+    });
+    track.bass.forEach((note,index)=>playNote(note,start+index*beat*4,beat*3.6,.025,"sine"));
+    return start+duration;
+  };
+  const startPlayback=async()=>{
+    if(!window.AudioContext&&!window.webkitAudioContext){
+      if(trackTitle)trackTitle.textContent="Встроенное воспроизведение не поддерживается этим браузером.";
+      return;
+    }
+    try{
+      if(!context){
+        const Audio=window.AudioContext||window.webkitAudioContext;
+        context=new Audio();
+        master=context.createGain();master.gain.value=.72;master.connect(context.destination);
+        nextPhraseAt=context.currentTime+.08;
+        nextPhraseAt=schedulePhrase(nextPhraseAt);
+        scheduler=window.setInterval(()=>{
+          if(!context||context.state!=="running")return;
+          while(nextPhraseAt<context.currentTime+2)nextPhraseAt=schedulePhrase(nextPhraseAt);
+        },180);
+      }
+      await context.resume();
+      setPlaybackLabel(true);
+    }catch(error){
+      stopPlayback();
+      if(trackTitle)trackTitle.textContent="Не удалось включить звук. Проверьте разрешение браузера.";
     }
   };
-  playButton?.addEventListener("click",()=>{
-    if(audio.paused){
-      if(!audio.src)selectTrack(trackIndex,false);
-      audio.play().then(()=>{playButton.textContent="Ⅱ Пауза";}).catch(()=>{if(trackTitle)trackTitle.textContent=tracks[trackIndex].title+" · добавьте MP3 в assets/music/";});
-    }else{audio.pause();playButton.textContent="▶ Включить музыку";}
-  });
+  const togglePlayback=()=>{
+    if(context&&context.state==="running"){
+      context.suspend().then(()=>setPlaybackLabel(false)).catch(()=>stopPlayback());
+    }else if(context&&context.state==="suspended"){
+      context.resume().then(()=>setPlaybackLabel(true)).catch(()=>stopPlayback());
+    }else startPlayback();
+  };
+  const selectTrack=(index,autoplay)=>{
+    stopPlayback();
+    trackIndex=(index+tracks.length)%tracks.length;
+    updateTrack();
+    if(autoplay)startPlayback();
+  };
+  playButton?.addEventListener("click",togglePlayback);
+  birthdayPlay?.addEventListener("click",togglePlayback);
   nextButton?.addEventListener("click",()=>selectTrack(trackIndex+1,true));
-  audio?.addEventListener("ended",()=>selectTrack(trackIndex+1,true));
-  audio?.addEventListener("error",()=>{if(trackTitle)trackTitle.textContent=tracks[trackIndex].title+" · файл не найден";if(playButton)playButton.textContent="▶ Включить музыку";});
-  selectTrack(0,false);
+  birthdayNext?.addEventListener("click",()=>selectTrack(trackIndex+1,true));
+  birthdayPrev?.addEventListener("click",()=>selectTrack(trackIndex-1,true));
+  trackButtons.forEach(button=>button.addEventListener("click",()=>selectTrack(Number(button.dataset.birthdayTrack),true)));
+  window.addEventListener("pagehide",stopPlayback,{once:true});
+  updateTrack();
   /* World directory modal. */
   const modal=root.querySelector("[data-ira-world-modal]");
   const backdrop=root.querySelector("[data-ira-world-backdrop]");
