@@ -1,0 +1,102 @@
+(() => {
+  "use strict";
+  const root = document.querySelector("[data-fathers-readiness]");
+  if (!root) return;
+  const find = (selector) => root.querySelector(selector);
+  const mode = find("[data-readiness-vpn]");
+  const refresh = find("[data-readiness-refresh]");
+  const current = find("[data-readiness-current]");
+  let samples = {};
+  try { samples = JSON.parse(localStorage.getItem("kc-readiness-network-samples") || "{}"); } catch (_) {}
+  const ua = (navigator.userAgent || "").toLowerCase();
+  let browser = "Не определён";
+  let row = "";
+  if (ua.includes("edg/")) { browser = "Edge"; row = "edge-windows"; }
+  else if (ua.includes("samsungbrowser")) { browser = "Samsung Internet"; row = "samsung-internet"; }
+  else if (ua.includes("firefox")) { browser = "Firefox"; row = "firefox"; }
+  else if (ua.includes("chrome") && ua.includes("android")) { browser = "Chrome Android"; row = "chrome-android"; }
+  else if (ua.includes("chrome") && ua.includes("windows")) { browser = "Chrome Windows"; row = "chrome-windows"; }
+  else if (ua.includes("safari") && (ua.includes("iphone") || ua.includes("ipad"))) { browser = "Safari iPhone/iPad"; row = "safari-ios"; }
+  else if (ua.includes("safari") && ua.includes("macintosh")) { browser = "Safari Mac"; row = "safari-mac"; }
+  function mark(selector, state, value) {
+    const node = find(selector);
+    if (!node) return;
+    node.textContent = value;
+    node.dataset.state = state;
+  }
+  function renderSamples() {
+    ["without-vpn", "with-vpn"].forEach((key) => {
+      const sample = samples[key];
+      mark("[data-readiness-" + key + "]", sample ? (sample.ok ? "pass" : "fail") : "unknown", sample ? (sample.ok ? "+" : "−") : "?");
+      const reason = find("[data-readiness-" + key + "-reason]");
+      if (reason) reason.textContent = sample ? "Проверено: " + new Date(sample.at).toLocaleString() + ". " + sample.reason : "Отдельный прогон не выполнен.";
+    });
+  }
+  async function probe(url) {
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 4500);
+    try {
+      await fetch(url, { method: "GET", mode: "no-cors", cache: "no-store", signal: controller.signal });
+      return true;
+    } catch (_) { return false; }
+    finally { clearTimeout(timeout); }
+  }
+  async function run() {
+    if (refresh) refresh.disabled = true;
+    if (current) current.textContent = "Проверка текущей сети и сайтов облачных провайдеров…";
+    const online = navigator.onLine !== false;
+    const siteOk = online && await probe(location.origin + "/");
+    mark("[data-readiness-current-state]", siteOk ? "pass" : "fail", siteOk ? "+" : "−");
+    const reason = find("[data-readiness-current-reason]");
+    if (reason) reason.textContent = siteOk ? "Главный домен отвечает из текущей сети; API и остальные страницы проверяются отдельно." : "Нет ответа от домена портала или браузер заблокировал запрос.";
+    if (mode && mode.value !== "unknown") {
+      samples[mode.value] = { ok: siteOk, at: new Date().toISOString(), reason: siteOk ? "Домен портала отвечает." : "Домен портала не ответил." };
+      try { localStorage.setItem("kc-readiness-network-samples", JSON.stringify(samples)); } catch (_) {}
+    }
+    renderSamples();
+    const providers = Array.from(root.querySelectorAll("[data-cloud-probe]"));
+    await Promise.all(providers.map(async (tr) => {
+      const ok = await probe(tr.dataset.cloudProbe);
+      const cell = tr.querySelector("[data-cloud-state]");
+      if (cell) {
+        cell.textContent = ok ? "+ Домен отвечает" : "− Нет ответа";
+        cell.dataset.state = ok ? "pass" : "fail";
+        cell.title = ok ? "Проверена только сетевая доступность сайта провайдера." : "Тайм-аут, DNS, TLS или блокировка. Точная причина браузеру неизвестна.";
+      }
+    }));
+    const features = [
+      ["IndexedDB", "indexedDB" in window],
+      ["Service Worker", "serviceWorker" in navigator],
+      ["File API", "File" in window && "FileReader" in window],
+      ["WebGL", (() => { try { return !!document.createElement("canvas").getContext("webgl"); } catch (_) { return false; } })()]
+    ];
+    if (row) {
+      const tr = root.querySelector('[data-browser-row="' + row + '"]');
+      if (tr) {
+        const status = tr.querySelector("td:nth-child(2)");
+        const detail = tr.querySelector("td:nth-child(3)");
+        if (status) { status.textContent = "+"; status.dataset.state = "pass"; }
+        if (detail) detail.textContent = "Текущий браузер определён автоматически; базовые API " + features.filter((x) => x[1]).length + "/" + features.length + " доступны. Полный интерфейс ещё не прогнан.";
+      }
+    }
+    const browserInfo = find("[data-readiness-browser]");
+    if (browserInfo) browserInfo.textContent = "Текущий браузер: " + browser + ". Базовые API: " + features.map((x) => x[0] + " " + (x[1] ? "+" : "−")).join(" · ") + ".";
+    if (current) current.textContent = "Последняя проверка: " + new Date().toLocaleString() + ". Режим сети: " + (mode.value === "with-vpn" ? "VPN" : mode.value === "without-vpn" ? "без VPN" : "не указан") + ".";
+    if (refresh) refresh.disabled = false;
+  }
+  renderSamples();
+  mark("[data-readiness-russia]", "unknown", "?");
+  mark("[data-readiness-china]", "unknown", "?");
+  mark("[data-readiness-world]", "unknown", "?");
+  if (refresh) refresh.addEventListener("click", run);
+  if (mode) mode.addEventListener("change", run);
+  window.addEventListener("online", run);
+  window.addEventListener("offline", () => {
+    mark("[data-readiness-current-state]", "fail", "−");
+    const reason = find("[data-readiness-current-reason]");
+    if (reason) reason.textContent = "Устройство сообщает об отсутствии сети.";
+  });
+  const details = root.closest("details");
+  if (details) details.addEventListener("toggle", () => { if (details.open) run(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden && details && details.open) run(); });
+})();
