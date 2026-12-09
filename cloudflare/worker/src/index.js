@@ -46,11 +46,8 @@ async function googleKeys() {
   googleKeysExpiry = Date.now() + Math.min(match ? Number(match[1]) : 3600, 3600) * 1000;
   return googleKeysCache;
 }
-function allowedEmails(env) {
-  return (env.ALLOWED_EMAILS || "").split(",").map((v) => v.trim().toLowerCase()).filter(Boolean);
-}
 async function verifyGoogleIdToken(token, env) {
-  if (!env.GOOGLE_OAUTH_CLIENT_ID || !allowedEmails(env).length) throw new Error("Google login is not configured");
+  if (!env.GOOGLE_OAUTH_CLIENT_ID) throw new Error("Google login is not configured");
   const parts = token.split(".");
   if (parts.length !== 3) throw new Error("Invalid Google identity token");
   const header = decodeJsonPart(parts[0]);
@@ -66,8 +63,7 @@ async function verifyGoogleIdToken(token, env) {
   if (!valid || !["accounts.google.com", "https://accounts.google.com"].includes(claims.iss) ||
       !audienceMatches ||
       !claims.exp || claims.exp <= now || (claims.iat && claims.iat > now + 60) ||
-      !claims.email || claims.email_verified !== true ||
-      !allowedEmails(env).includes(String(claims.email).toLowerCase())) {
+      !claims.email || claims.email_verified !== true) {
     throw new Error("Google identity is not authorized");
   }
   return { email: String(claims.email).toLowerCase(), subject: claims.sub };
@@ -164,7 +160,7 @@ export default {
     }
     if (origin && !allowedOrigins(env).includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     if (request.method === "GET" && url.pathname === "/api/drive/config") {
-      return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "" }, 200, headers);
+      return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "" }, 200, headers);
     }
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
