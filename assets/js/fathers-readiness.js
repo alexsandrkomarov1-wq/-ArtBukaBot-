@@ -54,6 +54,39 @@
       try { localStorage.setItem("kc-readiness-network-samples", JSON.stringify(samples)); } catch (_) {}
     }
     renderSamples();
+    const endpoints = Array.from(root.querySelectorAll("[data-core-endpoint]"));
+    await Promise.all(endpoints.map(async (tr) => {
+      const kind = tr.dataset.coreEndpoint;
+      const url = tr.dataset.coreEndpointUrl;
+      const cell = tr.querySelector("[data-core-endpoint-state]");
+      const detail = tr.querySelector("[data-core-endpoint-reason]");
+      let ok = false;
+      let message = "Проверка не выполнена.";
+      if (kind === "health") {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 6000);
+        try {
+          const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+          const payload = await response.json();
+          ok = response.ok && payload.ok === true;
+          message = ok
+            ? "Worker отвечает. AI: " + (payload.aiConfigured ? "настроен" : "не настроен") + "; семейный вход Google: " + (payload.googleConfigured ? "настроен" : "не настроен") + "; Telegram: " + (payload.telegramConfigured ? "настроен" : "не настроен") + "."
+            : "Worker вернул HTTP " + response.status + " или неподтверждённый health-ответ.";
+        } catch (_) {
+          message = "Нет подтверждённого ответа API. Возможны TLS, DNS, CORS или сетевое ограничение.";
+        } finally { clearTimeout(timeout); }
+      } else {
+        ok = await probe(url);
+        message = ok
+          ? (kind === "pages" ? "GitHub Pages отвечает. Это резервная статическая копия; API и приватный архив на ней не размещены." : "Публичная страница отвечает из текущей сети.")
+          : "Страница не ответила за отведённое время. Регион и причина сбоя не определяются.";
+      }
+      if (cell) {
+        cell.textContent = ok ? "+ Доступен" : "− Нет ответа";
+        cell.dataset.state = ok ? "pass" : "fail";
+      }
+      if (detail) detail.textContent = message;
+    }));
     const providers = Array.from(root.querySelectorAll("[data-cloud-probe]"));
     await Promise.all(providers.map(async (tr) => {
       const ok = await probe(tr.dataset.cloudProbe);
