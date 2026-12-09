@@ -41,7 +41,8 @@ def main():
         raw=page.read_text(encoding="utf-8",errors="replace")
         p=Audit(); p.feed(raw)
         buttons=re.findall("<button[^>]*>.*?</button>",raw,re.I|re.S)
-        button_names=all(bool(re.sub("<[^>]+>","",b).strip()) or bool(re.search("aria-label=|title=|value=",b,re.I)) for b in buttons)\n        checks=[
+        button_names=all(bool(re.sub("<[^>]+>","",b).strip()) or bool(re.search("aria-label=|title=|value=",b,re.I)) for b in buttons)
+        checks=[
             ("lang",p.lang),("charset",p.charset),("viewport",p.viewport),
             ("title",p.title),("h1",p.h1),
             ("images-alt",all(p.images) if p.images else True),
