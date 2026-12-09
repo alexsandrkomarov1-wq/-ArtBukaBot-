@@ -37,7 +37,5 @@ assert "Cache-Control" in WORKER and "no-store" in WORKER
 assert "family files" in WORKER
 assert "GOOGLE_OAUTH_CLIENT_ID" in CONFIG
 assert "wrangler-action@v4" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
-assert "function allowedEmails(env)" in WORKER
-assert "env.ALLOWED_EMAILS" in WORKER
-assert "allowedEmails(env).includes(email)" in WORKER
-assert "Google account is not on the family allowlist" in WORKER
+assert "googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID)" in WORKER
+assert "allowedEmails(env)" not in WORKER
