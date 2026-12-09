@@ -32,7 +32,7 @@ jobs:
           destination: ./_site
       - name: Check mobile 2.5D and 3D runtime
         run: python3 scripts/check_mobile_3d.py ./_site
-      - name: Enforce 80 percent quality on every generated page
+      - name: Enforce 98 percent quality on every generated page
         run: python3 scripts/check_site_quality.py ./_site
       - name: Validate installable PWA identity
         run: python3 scripts/check_pwa_install.py ./_site
