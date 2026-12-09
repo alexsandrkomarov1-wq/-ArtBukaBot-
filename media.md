@@ -6,6 +6,7 @@ description: Семейный альбом фотографий, видео, а�
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-studio-light.css' | relative_url }}?v=20261209-media-studio-1">
+<link rel="stylesheet" href="{{ '/assets/css/media-google-drive.css' | relative_url }}?v=20261210-drive-1">
 
 <h1>Семейный альбом</h1>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/7.jpg' | relative_url }}|{{ '/assets/media/photos/8.jpg' | relative_url }}|{{ '/assets/media/photos/9.jpg' | relative_url }}|{{ '/assets/media/photos/10.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}|{{ '/assets/media/photos/12.jpg' | relative_url }}|{{ '/assets/media/photos/13.jpg' | relative_url }}|{{ '/assets/media/photos/15.jpg' | relative_url }}|{{ '/assets/media/photos/17.jpg' | relative_url }}|{{ '/assets/media/photos/18.jpg' | relative_url }}|{{ '/assets/media/photos/19.jpg' | relative_url }}|{{ '/assets/media/photos/20.jpg' | relative_url }}|{{ '/assets/media/photos/21.jpg' | relative_url }}|{{ '/assets/media/photos/22.jpg' | relative_url }}">
@@ -70,7 +71,23 @@ description: Семейный альбом фотографий, видео, а�
     <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
     <a class="media-button" href="#media-local-vault">Локальные альбомы</a>
   </div>
-  <p class="media-storage-explainer">Выберите файлы на телефоне или компьютере, чтобы посмотреть их здесь. Общий архив Google Диска открывается отдельно. Прямая загрузка появится позже, а исходные файлы пока не перемещаются и не перезаписываются.</p>
+  <div class="kc-drive-panel" id="kc-drive-panel" aria-labelledby="kc-drive-title">
+    <div class="kc-drive-panel__heading"><div><h3 id="kc-drive-title">Связать семейный альбом с Google Диском</h3><p>Вход выполняется через Google. Пароль на этом сайте не вводится.</p></div><span class="media-status" data-drive-connection-state>Не подключён</span></div>
+    <div class="kc-drive-panel__actions">
+      <div id="kc-drive-google-signin" aria-label="Вход через Google"></div>
+      <button class="media-button" type="button" id="kc-drive-authorize" disabled>Разрешить доступ к Google Диску</button>
+      <button class="media-button" type="button" id="kc-drive-folder" disabled>Подключить папку KOMAROVA_CORE</button>
+      <button class="media-button" type="button" id="kc-drive-refresh" disabled>Обновить список</button>
+    </div>
+    <p id="kc-drive-status" class="media-storage-explainer" role="status" aria-live="polite">Проверяем настройки подключения…</p>
+    <div class="kc-drive-upload" id="kc-drive-upload" hidden>
+      <label for="kc-drive-files">Добавить копии файлов в Google Диск (до 10 МБ каждый)</label>
+      <input id="kc-drive-files" type="file" multiple accept="image/*,video/*,audio/*,.pdf,.heic,.heif,.mov,.mp4">
+      <button class="media-button" type="button" id="kc-drive-upload-button" disabled>Загрузить выбранные файлы</button>
+    </div>
+    <div id="kc-drive-file-list" class="kc-drive-file-list" aria-live="polite"><p class="media-list-empty">После подключения папки здесь появятся её файлы.</p></div>
+  </div>
+  <p class="media-storage-explainer">Локальные альбомы сохраняются в браузере этого устройства. Загрузка в Google Диск создаёт отдельную копию и не перемещает, не удаляет и не перезаписывает исходный файл.</p>
 </section>
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">
   <div class="media-library-heading">
@@ -291,7 +308,9 @@ description: Семейный альбом фотографий, видео, а�
   </div>
 </details>
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
+<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
+<script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261210-drive-1" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-preview-playback-2" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
 <script src="{{ '/assets/js/media-assistant.js' | relative_url }}?v=20261201-voice-commands-1" defer></script>
