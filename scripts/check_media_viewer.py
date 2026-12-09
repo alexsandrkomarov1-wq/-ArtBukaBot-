@@ -14,7 +14,7 @@ assert 'media-google-drive.js' in page and 'Создать папку KOMAROVA_C
 assert 'for="media-file-input"' in page and 'id="archive-storage"' in page
 assert 'id="local-media-workspace"' in page and 'id="media-local-vault"' in page
 assert 'Google Диск' in page and 'https://drive.google.com/drive/my-drive' in page
-assert 'Загрузка в Google Drive создаёт отдельную копию выбранного файла' in page
+assert 'Загрузка в Google Диск создаёт отдельную копию' in page
 for token in ('cloud-login-form', 'cloud-password', 'cloud-upload-form', 'supabase-archive.js', 'archive_items', 'komarova_core_private', 'media-assistant.js', 'media-voice-input.js', 'Поиск в выбранных фото', 'AI-поиск'):
     assert token not in page, f'Obsolete or paid feature must not be exposed: {token}'
 assert 'Не вводите пароль Google' in page
