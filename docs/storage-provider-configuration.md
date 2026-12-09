@@ -33,7 +33,7 @@ The initial provider set is:
 | Provider key | Service | Role | Initial status |
 |---|---|---|---|
 | `microsoft_onedrive` | Microsoft OneDrive | Optional external copy of family archive objects | Designed; not connected |
-| `google_drive` | Google Drive | Optional external copy of family archive objects | Designed; not connected |
+| `google_drive` | Google Drive | Existing user files remain untouched; not selected as a production provider by the latest owner decision (PR #135) | Not selected |
 | `yandex_disk` | Yandex Disk | Optional external copy of family archive objects | Designed; not connected |\n| `cloudflare_r2` | Cloudflare R2 (S3 API) | Optional private object replica; not the authoritative registry | Adapter configuration added; account/bucket authorization and read-back test pending |
 | `local_private` | Private local/server storage | Development and staging storage adapter; not a durable production guarantee | Implemented in current archive intake, deployment-dependent |
 | `supabase_storage` | Supabase Storage + PostgreSQL metadata | Candidate private media target for the current web archive | Client and SQL schema prepared; project credentials, RLS, upload/read-back and restore tests still pending |
