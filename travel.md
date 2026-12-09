@@ -58,6 +58,7 @@ description: Интерактивный глобус, шесть городов 
 <button class="travel-action" id="kc-travel-zoom-in" type="button" aria-label="Увеличить глобус">+</button>
 <p class="travel-status" id="kc-travel-status" role="status" aria-live="polite">Глобус готов. Выбери город или перетащи изображение.</p>
 </div>
+<div class="travel-toolbar"><a class="travel-action" data-city-map-link target="_blank" rel="noopener" href="{{ '/map/?lat=39.9042&amp;lon=116.4074&amp;zoom=13&amp;city=Пекин' | relative_url }}">Открыть настоящую карту выбранного города ↗</a><a class="travel-action" href="{{ '/museums/' | relative_url }}">Музеи и виртуальные экскурсии ↗</a><a class="travel-action" href="{{ '/walks-module/#wm-stops' | relative_url }}">Городской гид и аудиоархив ↗</a></div>
 <h2>Города и точки маршрута</h2>
 <div class="travel-grid" id="kc-travel-cities" aria-label="Выбор города">
 <button class="travel-city" type="button" data-city="0" aria-pressed="true"><strong>Пекин</strong><small>Китай · город будущего и древняя история</small></button>
@@ -244,5 +245,18 @@ if('ResizeObserver'in window){new ResizeObserver(resize).observe(canvas.parentEl
 document.addEventListener('visibilitychange',()=>{if(document.hidden){if(raf)cancelAnimationFrame(raf);raf=0;}else if(spinning){lastFrame=0;raf=requestAnimationFrame(animate);}});
 resize();
 selectCity(0);
+})();
+</script>
+
+<script>
+(() => {
+  const root=document.getElementById("kc-travel");
+  const link=root&&root.querySelector("[data-city-map-link]");
+  if(!link)return;
+  const cities=[{name:"Пекин",lat:39.9042,lon:116.4074},{name:"Венеция",lat:45.4408,lon:12.3155},{name:"Москва",lat:55.7558,lon:37.6173},{name:"Санкт-Петербург",lat:59.9343,lon:30.3351},{name:"Владивосток",lat:43.1155,lon:131.8855},{name:"Тбилиси",lat:41.7151,lon:44.8271}];
+  const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,"");
+  const update=index=>{const c=cities[index]||cities[0];link.href=base+"/map/?lat="+c.lat+"&lon="+c.lon+"&zoom=13&city="+encodeURIComponent(c.name);link.textContent="Открыть настоящую карту · "+c.name+" ↗";};
+  root.querySelectorAll("[data-city]").forEach(button=>button.addEventListener("click",()=>update(Number(button.dataset.city))));
+  update(0);
 })();
 </script>
