@@ -57,15 +57,15 @@
 | Возможность | Состояние исходника | Что требуется для production |
 |---|---|---|
 | Публичный сайт GitHub Pages | Реализован; последняя известная сборка проходила, но текущая доступность страницы должна быть проверена после коммита | Повторная сборка, проверка HTTP и мобильной страницы |
-| Cloudflare Worker `artbukabot` | Есть исходник `/health`, Google allowlist, AI, Drive и Telegram маршруты | Реальная публикация Worker и health-check |
-| R2 | Python S3/R2 adapter существует в backend; Worker R2 binding и семейные API в текущем Worker не реализованы | Проверить бакет, минимальный токен, API, upload/read-back/SHA-256 |
+| Cloudflare Worker `artbukabot` | Исходник содержит `/health`, legacy Google identity, AI, Drive, Telegram и R2 archive routes; Worker не развёрнут с текущим кодом | Выбрать production auth, включить R2, создать приватный bucket отдельно, затем live deploy/health-check |
+| R2 | Worker binding и приватные upload/list/download routes есть в исходнике; upload ограничен 10 MiB и проверяет read-back/SHA-256. R2 account disabled, bucket absent, Worker не развёрнут | Включить R2 отдельно, создать выбранный private bucket по явному действию владельца, затем проверить auth, quota, upload/read-back и второй device |
 | Google Drive | Не выбран владельцем как production-провайдер (PR #135); существующие файлы не затрагиваются | Отдельное решение владельца, если потребуется повторное подключение |
 | Семейный альбом | Есть локальные браузерные функции и IndexedDB | Реальная авторизованная облачная загрузка/просмотр/восстановление |
-| Авторизация | Google ID token реализован в Worker | Подтвердить OAuth client, allowlist и доступность для семьи |
+| Авторизация | Google ID token остался в legacy исходнике и не принят как production-схема для семьи | Выбрать Cloudflare Access на подходящем hostname либо Worker-managed passcodes с Durable Object/KV, throttling и короткими сессиями |
 | AI | Worker route и AI binding описаны в конфигурации | Проверить live binding и квоту без включения платного тарифа |
 | Telegram | Worker routes присутствуют | Подтвердить bot token/chat ID и тестовую доставку |
 
-Статус `реализован в исходнике` не означает, что сервис развёрнут, авторизован или прошёл сквозной тест.
+Статус `реализован в исходнике` не означает, что сервис развёрнут, авторизован или прошёл сквозной тест. Текущий реестр PR #135 требует сохранять `uploads_allowed=false` до выбора и проверки семейной авторизации, приватного bucket, квоты и второго устройства.
 
 ## 7. Текущие Worker API
 
@@ -78,7 +78,7 @@
 | `POST /api/drive/upload` | Загрузка в Drive, лимит 10 MiB | Реализован в исходнике; требует OAuth |
 | `POST /api/telegram/send` | Отправка текста | Реализован в исходнике; требует секретов |
 | `POST /api/telegram/upload` | Отправка файла до 10 MiB | Реализован в исходнике; требует секретов |
-| `/api/archive/*` | Будущие приватные операции R2 | Не реализованы |
+| `POST /api/archive/upload`, `GET /api/archive/list`, `GET /api/archive/{object-id}` | Приватные операции R2 с read-back SHA-256 в исходнике | Source only; не production, пока auth и R2 не активированы |
 
 ## 8. Безопасный запуск
 
