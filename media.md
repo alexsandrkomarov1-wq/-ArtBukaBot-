@@ -2,7 +2,7 @@
 layout: default
 title: Архив фото и видео
 permalink: /media/
-description: Закрытый семейный архив фотографий, видео, аудио и документов KOMAROVA_CORE
+description: Семейный альбом фотографий, видео, аудио и документов KOMAROVA_CORE
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-studio-light.css' | relative_url }}?v=20261209-media-studio-1">
