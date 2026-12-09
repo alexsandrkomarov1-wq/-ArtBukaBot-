@@ -65,7 +65,7 @@ description: Семейный альбом фотографий, видео, а�
     <div><p class="eyebrow">СЕМЕЙНОЕ ОБЛАЧНОЕ ХРАНИЛИЩЕ</p><h2 id="archive-storage-title">Google Диск</h2></div>
     <span class="media-status">Общий семейный архив</span>
   </div>
-  <p>Всё в одном Google Диске. Главный семейный архив живёт в нашем общем облаке. Общий архив на Google Диске пока открывается отдельно. Этот сайт пока не загружает туда файлы и не создаёт второе хранилище. Исходные материалы остаются на своих местах.</p>
+  <p>Google Drive подключается прямо к семейному альбому. После входа и разрешения сайт создаёт папку KOMAROVA_CORE и позволяет загружать в неё отдельные копии фотографий, видео и документов. Исходные файлы на устройстве не перемещаются и не удаляются.</p>
   <div class="media-entry-actions">
     <a class="media-button" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Открыть Google Диск ↗</a>
     <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
@@ -76,7 +76,7 @@ description: Семейный альбом фотографий, видео, а�
     <div class="kc-drive-panel__actions">
       <div id="kc-drive-google-signin" aria-label="Вход через Google"></div>
       <button class="media-button" type="button" id="kc-drive-authorize" disabled>Разрешить доступ к Google Диску</button>
-      <button class="media-button" type="button" id="kc-drive-folder" disabled>Подключить папку KOMAROVA_CORE</button>
+      <button class="media-button" type="button" id="kc-drive-folder" disabled>Создать папку KOMAROVA_CORE</button>
       <button class="media-button" type="button" id="kc-drive-refresh" disabled>Обновить список</button>
     </div>
     <p id="kc-drive-status" class="media-storage-explainer" role="status" aria-live="polite">Проверяем настройки подключения…</p>
@@ -283,7 +283,7 @@ description: Семейный альбом фотографий, видео, а�
     <article><span class="media-state media-state-partial">ЧАСТИЧНО</span><h3>Веб-камера телефона</h3><p>Камера открывается средствами телефона и браузера. Работа зависит от разрешений устройства и требует проверки на самом телефоне.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Нативный Android</h3><p>Съёмка прямо из отдельного приложения и автоматическая отправка снимков в семейный архив пока недоступны.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Windows Sync</h3><p>Автоматическое обновление семейной медиатеки между компьютером и другими устройствами пока недоступно.</p></article>
-    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Общий доступ для всей семьи ещё не включён. Сейчас подборки видны только в браузере этого устройства.</p></article>
+    <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Семейный доступ</h3><p>Семейный доступ к папке KOMAROVA_CORE настраивается средствами Google Drive. Портал не меняет права существующих файлов.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Полноценный экспорт видео</h3><p>Сохранение готового обработанного видео ещё не работает.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>Отдельный видеоредактор</h3><p>Монтаж видео с сохранением исходника и созданием отдельной готовой копии пока недоступен.</p></article>
     <article><span class="media-state media-state-pending">НЕ ПОДКЛЮЧЕНО</span><h3>AI-поиск фотографий</h3><p>Поиск снимков по описанию ещё не включён.</p></article>
