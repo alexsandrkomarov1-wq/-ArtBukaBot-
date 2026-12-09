@@ -63,7 +63,7 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           command: deploy --config wrangler.toml
           workingDirectory: cloudflare/worker
-      - name: Smoke test deployed family website, maps, tours and Drive API
+      - name: Smoke test deployed website and report Drive OAuth readiness separately
         run: |
           set -euo pipefail
           BASE="https://artbukabot.alexsandr-komarov1.workers.dev"
