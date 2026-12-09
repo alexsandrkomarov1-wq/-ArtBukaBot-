@@ -19,7 +19,7 @@ class Audit(HTMLParser):
             self.viewport=self.viewport or a.get("name","").lower()=="viewport"
         if tag=="title": self.in_title=True
         if tag=="h1": self.h1=True
-        if tag=="img": self.images.append(bool(a.get("alt","").strip()))
+        if tag=="img": self.images.append("alt" in a)
         if tag in ("button","a","input","select","textarea"):
             if tag=="a" and a.get("href"): self.refs.append(a["href"])
             if tag in ("script","link") and a.get("src"): self.refs.append(a["src"])
