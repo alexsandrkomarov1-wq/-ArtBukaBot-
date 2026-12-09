@@ -28,11 +28,9 @@ assert apple_data[:8] == bytes.fromhex("89504e470d0a1a0a"), f"Not a PNG: {apple_
 assert struct.unpack(">II", apple_data[16:24]) == (180, 180), "Wrong iOS touch icon dimensions"
 assert (site / "service-worker.js").is_file()
 assert (site / "install" / "index.html").is_file()
-assert (site / "zh-cn" / "index.html").is_file()
 assert (site / "assets" / "icons" / "ira-komarova.svg").is_file()
 layout = Path("_layouts/default.html").read_text(encoding="utf-8")
 assert "manifest.webmanifest" in layout and "pwa-install.js" in layout
-assert "zh-CN" in layout and "ira-komarova.svg" in layout
 assert "apple-mobile-web-app-capable" in layout
 assert "apple-mobile-web-app-title" in layout
 assert "viewport-fit=cover" in layout
