@@ -16,6 +16,9 @@
 <h3>Сеть и регионы</h3>
 <table class="kc-readiness__table"><thead><tr><th>Среда</th><th>Статус</th><th>Причина</th></tr></thead><tbody>
 <tr><td>Текущая сеть</td><td data-readiness-current-state>?</td><td data-readiness-current-reason>Ожидает проверки.</td></tr>
+<tr data-core-endpoint="page" data-core-endpoint-url="https://artbukabot.alexsandr-komarov1.workers.dev/"><td>Основной сайт · Cloudflare Workers</td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
+<tr data-core-endpoint="health" data-core-endpoint-url="https://artbukabot.alexsandr-komarov1.workers.dev/health"><td>API · Cloudflare Worker</td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
+<tr data-core-endpoint="pages" data-core-endpoint-url="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/"><td><a href="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/" target="_blank" rel="noopener">Резервная публикация · GitHub Pages</a></td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
 <tr><td>Без VPN</td><td data-readiness-without-vpn>?</td><td data-readiness-without-vpn-reason>Отдельный прогон не выполнен.</td></tr>
 <tr><td>С VPN</td><td data-readiness-with-vpn>?</td><td data-readiness-with-vpn-reason>Отдельный прогон не выполнен.</td></tr>
 <tr><td>Россия</td><td data-readiness-russia>?</td><td>Нет удалённого контрольного узла в России.</td></tr>
@@ -34,11 +37,11 @@
 </tbody></table>
 <p data-readiness-browser>Браузер ещё не определён.</p>
 <h3>Облачные диски и хранилища</h3>
-<p>Список основных международных, российских и китайских сервисов. Зелёный статус означает только ответ сайта провайдера из текущей сети. Авторизация и передача семейных файлов не выполняются.</p>
+<p>Список облачных провайдеров для отдельной проверки. Зелёный статус означает только ответ сайта из текущей сети. Авторизация и передача семейных файлов не выполняются. R2 не используется.</p>
 <table class="kc-readiness__table"><thead><tr><th>Провайдер</th><th>Регион</th><th>Сайт</th><th>Архив KOMAROVA_CORE</th></tr></thead><tbody>
 <tr data-cloud-probe="https://drive.google.com/"><td>Google Drive</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён; файл не загружался.</td></tr>
-<tr data-cloud-probe="https://www.cloudflare.com/"><td>Cloudflare R2</td><td>Глобальное объектное хранилище</td><td data-cloud-state>?</td><td>Worker опубликован; бакет R2 не подключён и не проверен.</td></tr>
-<tr data-cloud-probe="https://supabase.com/"><td>Supabase Storage</td><td>Зависит от региона проекта</td><td data-cloud-state>?</td><td>Проект и регион не подтверждены; загрузка запрещена.</td></tr>
+
+
 <tr data-cloud-probe="https://onedrive.live.com/"><td>Microsoft OneDrive</td><td>Международный</td><td data-cloud-state>?</td><td>OAuth не проверен.</td></tr>
 <tr data-cloud-probe="https://www.dropbox.com/"><td>Dropbox</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
 <tr data-cloud-probe="https://www.icloud.com/"><td>iCloud Drive</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
