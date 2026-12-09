@@ -162,6 +162,7 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/drive/config") {
       return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "" }, 200, headers);
     }
+    if (request.method === "GET" && url.pathname === "/api/telegram/status") { return json({ service: "telegram-bridge", configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), outbound: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
     }
