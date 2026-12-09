@@ -3,7 +3,7 @@
 **Status:** provider reference specification, reconciled 9 December 2026  
 **Date:** 23 November 2026 (requirements baseline)  
 **Target branch:** `main`  
-**Implementation status:** adapter code exists for local/S3-compatible storage; live R2 authorization, transfer, read-back and restore are not confirmed.
+**Implementation status:** private local storage and an additional mounted-volume replica adapter are implemented in source; no public backend host or live replication run is yet confirmed.
 
 > Current priority: private Cloudflare R2 as the intended primary object store, with Google Drive not selected for production by the latest owner decision (PR #135). Existing Drive files must not be deleted or moved. The selected R2 bucket name is `komarova-core-family-archive`, but its existence and account binding are not verified. Do not treat this document or the Python adapter as proof of a connected cloud. Do not remove Google Drive, import files automatically, or enable paid services without owner approval.
 
@@ -28,15 +28,16 @@ The archive must remain usable if any one cloud account, vendor, subscription, o
 
 ## 3. Configured provider set
 
-The initial provider set is:
+The provider set is:
 
 | Provider key | Service | Role | Initial status |
 |---|---|---|---|
 | `microsoft_onedrive` | Microsoft OneDrive | Optional external copy of family archive objects | Designed; not connected |
-| `google_drive` | Google Drive | Existing user files remain untouched; not selected as a production provider by the latest owner decision (PR #135) | Not selected |
+| `google_drive` | Google Drive | Existing additional family storage; preserve existing files and connection | Existing connector path; live sync status must be verified |
 | `yandex_disk` | Yandex Disk | Optional external copy of family archive objects | Designed; not connected |
 | `cloudflare_r2` | Cloudflare R2 (S3 API) | Selected primary private object store; not the authoritative metadata registry | Selected but not deployed; R2 disabled in the account, bucket absent, uploads prohibited |
-| `local_private` | Private local/server storage | Development and staging storage adapter; not a durable production guarantee | Implemented in current archive intake, deployment-dependent |
+| `local_private` | Private local/server storage | Primary private originals on a persistent server disk or mounted volume | Implemented in archive intake; live host not yet verified |
+| `local-volume` | Second local or virtual mounted volume | Optional verified replica of the same immutable originals | Adapter and durable queue implemented; runtime not yet verified |
 | `supabase_storage` | Supabase Storage + PostgreSQL metadata | Candidate private media target for the current web archive | Client and SQL schema prepared; project credentials, RLS, upload/read-back and restore tests still pending |
 
 Microsoft Outlook/Hotmail, Gmail, and Yandex Mail are mail services, not file-storage destinations. Mail integration is a separate connector with separate consent and scopes. This reference configuration describes OneDrive, Google Drive, and Yandex Disk adapters; Google Drive is not selected for production by the latest owner decision.
@@ -197,9 +198,9 @@ A GitHub Actions success for the static Pages workflow is not evidence of cloud 
 
 ## 12. Next implementation sequence
 
-1. Implement a provider-neutral storage-location interface around the existing `StoredBlob` and archive intake. Preserve the current local adapter and all existing IDs.
+1. Keep the existing `StoredBlob` identity and local primary adapter. The `local-volume` replica adapter is now implemented and must be exercised on a real second mounted volume.
 2. Add provider connection records and encrypted token handling without committing secrets.
-3. Implement an external provider adapter only after explicit owner selection. Google Drive is not selected by the latest owner decision (PR #135); existing Drive files remain untouched.
+3. Preserve the existing Google Drive connection and files. Any additional external provider must be separately authorized and tested.
 4. Add the account connection UI and per-provider pause/status controls.
 5. Implement portable export and restore across providers.
 6. Only then mark any provider as verified or operational.
@@ -255,3 +256,15 @@ Alibaba Cloud OSS remains a documented alternative, not the first pilot. Its cur
 8. Keep the storage provider status `PILOT` until every test is evidenced. Never display "family archive connected" before then.
 
 No cross-border replica is enabled by default. Any additional location or transfer of personal data must be reviewed separately for family consent, data minimization, and applicable China data-protection requirements.
+
+
+## 14. Local and virtual volume configuration
+
+Primary storage uses `CORE_STORAGE_BACKEND=local-private` and `CORE_MEDIA_ROOT` set to a persistent private directory. The directory may reside on an internal disk, an external disk, or a virtual disk mounted into the backend host. Do not point it to the repository, a public web root, or an ephemeral container filesystem.
+
+Optional second-copy settings:
+
+- `CORE_VOLUME_SYNC_ENABLED=true`
+- `CORE_VOLUME_ROOT=<existing mounted directory on a second volume>`
+
+Run the durable worker separately with `python -m backend.app.cloud_replication`. It reads the primary object, writes an immutable copy to the second volume, reads that copy back, and compares exact size and SHA-256 before marking the replica available. If the second volume is missing or inaccessible, the copy is not marked successful. The server process must have the same mounted path and database configuration. This adapter does not expose a drive directly to the internet; a continuously running FastAPI host, HTTPS, authentication, and persistent database are still required for a real remote-accessible private cloud.
