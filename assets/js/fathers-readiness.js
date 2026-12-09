@@ -82,7 +82,7 @@
           : "Сетевой запрос не завершился за отведённое время. Регион и причина сбоя не определяются.";
       }
       if (cell) {
-        cell.textContent = ok ? "+ Сеть доступна" : "− Нет ответа";
+        cell.textContent = ok ? (kind === "health" ? "+ API подтвердил health" : "+ Запрос завершён") : "− Нет ответа";
         cell.dataset.state = ok ? "pass" : "fail";
       }
       if (detail) detail.textContent = message;
@@ -92,9 +92,9 @@
       const ok = await probe(tr.dataset.cloudProbe);
       const cell = tr.querySelector("[data-cloud-state]");
       if (cell) {
-        cell.textContent = ok ? "+ Сеть доступна" : "− Нет ответа";
+        cell.textContent = ok ? "+ Запрос завершён" : "− Нет ответа";
         cell.dataset.state = ok ? "pass" : "fail";
-        cell.title = ok ? "Завершился сетевой запрос. HTTP-код, авторизация и доступность файлов не проверены." : "Тайм-аут, DNS, TLS или блокировка. Точная причина браузеру неизвестна.";
+        cell.title = ok ? "Браузер завершил запрос. HTTP-код, авторизация и доступность семейных файлов не проверены." : "Запрос не завершился. Возможны тайм-аут, DNS, TLS или блокировка; точная причина браузеру неизвестна.";
       }
     }));
     const features = [
