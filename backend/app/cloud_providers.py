@@ -306,10 +306,95 @@ class YandexDiskProvider:
         return _download(href, destination)
 
 
+
+
+class LocalVolumeProvider:
+    """Immutable replica on a second locally mounted or virtual filesystem volume."""
+    name = "local-volume"
+
+    def __init__(self) -> None:
+        configured = os.getenv("CORE_VOLUME_ROOT", "").strip()
+        if not configured:
+            raise CloudProviderError("local_volume_root_missing")
+        self.root = Path(configured).expanduser()
+        if not self.root.exists() or not self.root.is_dir():
+            raise CloudProviderError("local_volume_unavailable")
+        self.root = self.root.resolve()
+        if not os.access(self.root, os.R_OK | os.W_OK | os.X_OK):
+            raise CloudProviderError("local_volume_permissions")
+
+    def quota(self) -> dict[str, int | None]:
+        usage = __import__("shutil").disk_usage(self.root)
+        return {
+            "total_bytes": usage.total,
+            "used_bytes": usage.used,
+            "remaining_bytes": usage.free,
+        }
+
+    def _object_path(self, remote_id: str) -> Path:
+        candidate = (self.root / remote_id).resolve()
+        if candidate == self.root or self.root not in candidate.parents:
+            raise CloudProviderError("local_volume_invalid_object_id")
+        return candidate
+
+    def upload(self, source: Path, *, blob_id: str, filename: str,
+               size_bytes: int, force_new: bool = False) -> str:
+        safe_name = _remote_object_name(blob_id, filename, force_new=force_new)
+        relative = f"objects/{safe_name}"
+        destination = self._object_path(relative)
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        if destination.exists():
+            return relative
+        descriptor, temporary_name = tempfile.mkstemp(
+            prefix=".komarova-replica-", dir=destination.parent
+        )
+        temporary = Path(temporary_name)
+        try:
+            digest = hashlib.sha256()
+            written = 0
+            with os.fdopen(descriptor, "wb") as output, source.open("rb") as input_stream:
+                while True:
+                    chunk = input_stream.read(1024 * 1024)
+                    if not chunk:
+                        break
+                    output.write(chunk)
+                    digest.update(chunk)
+                    written += len(chunk)
+                output.flush()
+                os.fsync(output.fileno())
+            if written != size_bytes:
+                raise CloudProviderError("local_volume_source_size_mismatch")
+            try:
+                os.link(temporary, destination)
+            except FileExistsError:
+                pass
+            return relative
+        finally:
+            temporary.unlink(missing_ok=True)
+
+    def download(self, remote_id: str, destination: Path) -> tuple[int, str]:
+        source = self._object_path(remote_id)
+        if not source.is_file():
+            raise CloudProviderError("local_volume_object_missing")
+        digest = hashlib.sha256()
+        size = 0
+        with source.open("rb") as input_stream, destination.open("wb") as output:
+            while True:
+                chunk = input_stream.read(1024 * 1024)
+                if not chunk:
+                    break
+                output.write(chunk)
+                digest.update(chunk)
+                size += len(chunk)
+        return size, digest.hexdigest()
+
+
 def build_provider(name: str):
     normalized = name.strip().lower()
     if normalized == "onedrive":
         return OneDriveProvider()
     if normalized in {"yandex", "yandex-disk"}:
         return YandexDiskProvider()
+    if normalized == "local-volume":
+        return LocalVolumeProvider()
     raise CloudProviderError(f"unsupported_provider:{normalized}")
