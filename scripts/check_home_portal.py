@@ -8,6 +8,7 @@ class HomeParser(HTMLParser):
         super().__init__()
         self.cards: list[tuple[str, str | None]] = []
         self.network_popovers = 0
+        self.album_openers = 0
         self.photo_slots: list[str] = []
         self.video_slots: list[str] = []
         self.mute_slots: list[str] = []
@@ -19,6 +20,8 @@ class HomeParser(HTMLParser):
             self.cards.append((tag, values.get("href")))
         if "data-core-network-popover" in values:
             self.network_popovers += 1
+        if "data-album-open" in values:
+            self.album_openers += 1
         if tag == "input" and "data-ira-photo" in values:
             self.photo_slots.append(values["data-ira-photo"] or "")
         if tag == "video" and "data-ira-video-preview" in values:
@@ -44,6 +47,11 @@ def main() -> int:
             errors.append(f"workspace card {index} is not a working link")
     if "data-ira-world-modal" not in content:
         errors.append("birthday world directory modal is missing")
+    if parser.album_openers < 5:
+        errors.append(f"all five homepage album entry points must be present, found {parser.album_openers}")
+    cover_script = (Path(__file__).resolve().parents[1] / "assets/js/ira-museum-cover.js").read_text(encoding="utf-8")
+    if 'querySelectorAll("[data-album-open]")' not in cover_script or "openButtons.forEach(button=>button.addEventListener(\"click\",open))" not in cover_script:
+        errors.append("every homepage album entry point must open the family gallery")
     if re.search(r'class="[^"]*(?:core-network-home|server-control-home)', content):
         errors.append("oversized network panels are still present on the homepage")
     menu_markup = content.partition('<nav class="kc-menu-list"')[2].partition("</nav>")[0]
