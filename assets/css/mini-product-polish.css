@@ -21,7 +21,7 @@ body[data-kc-theme="lavender"] :is(button,a,input,select,textarea):focus-visible
 .kc-menu-close{min-width:44px!important;min-height:44px!important}
 .kc-menu-backdrop[hidden]{display:none!important}
 .kc-robo,#site-guide,.kc-menu-network,.kc-readiness,.kc-technical-fold{display:none!important}
-.kc-admin-details{margin:12px auto!important}
+.kc-admin-details{display:none!important}
 .ira-museum-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
 .ira-museum-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .ira-museum-button{min-height:44px;padding:10px 14px;white-space:normal;line-height:1.35}
