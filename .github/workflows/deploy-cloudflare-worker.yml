@@ -42,6 +42,9 @@ jobs:
         run: |
           test -s _site/index.html
           test -d _site/assets
+          test -s _site/media/index.html
+          test -s _site/assets/js/media-google-drive.js
+          test -s _site/assets/css/media-google-drive.css
           if [ ! -s _site/404.html ]; then
             cat > _site/404.html <<'EOF'
           <!doctype html>
