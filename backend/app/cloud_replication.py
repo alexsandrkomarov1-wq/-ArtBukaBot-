@@ -1,4 +1,4 @@
-"""Durable OneDrive and Yandex Disk replication worker.
+"""Durable local-volume, OneDrive and Yandex Disk replication worker.
 
 Each provider is processed independently. A failed provider never blocks another.
 A replica becomes available only after a full read-back SHA-256 and size check.
@@ -145,6 +145,8 @@ def main() -> None:
         enabled.append("onedrive")
     if os.getenv("YANDEX_DISK_SYNC_ENABLED", "false").strip().lower() == "true":
         enabled.append("yandex-disk")
+    if os.getenv("CORE_VOLUME_SYNC_ENABLED", "false").strip().lower() == "true":
+        enabled.append("local-volume")
     if not enabled:
         raise SystemExit("No cloud replication providers are enabled; no files were changed.")
     engine = build_engine()
