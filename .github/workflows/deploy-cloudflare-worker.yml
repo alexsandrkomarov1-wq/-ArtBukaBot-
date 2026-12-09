@@ -1,5 +1,8 @@
 name: Deploy KOMAROVA_CORE to Cloudflare
 on:
+  push:
+    branches:
+      - main
   workflow_dispatch:
 permissions:
   contents: read
