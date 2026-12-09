@@ -9,6 +9,7 @@ import hashlib
 import http.client
 import json
 import os
+import shutil
 import tempfile
 import time
 import uuid
@@ -324,7 +325,7 @@ class LocalVolumeProvider:
             raise CloudProviderError("local_volume_permissions")
 
     def quota(self) -> dict[str, int | None]:
-        usage = __import__("shutil").disk_usage(self.root)
+        usage = shutil.disk_usage(self.root)
         return {
             "total_bytes": usage.total,
             "used_bytes": usage.used,
@@ -350,7 +351,6 @@ class LocalVolumeProvider:
         )
         temporary = Path(temporary_name)
         try:
-            digest = hashlib.sha256()
             written = 0
             with os.fdopen(descriptor, "wb") as output, source.open("rb") as input_stream:
                 while True:
@@ -358,14 +358,16 @@ class LocalVolumeProvider:
                     if not chunk:
                         break
                     output.write(chunk)
-                    digest.update(chunk)
                     written += len(chunk)
                 output.flush()
                 os.fsync(output.fileno())
             if written != size_bytes:
                 raise CloudProviderError("local_volume_source_size_mismatch")
             try:
-                os.link(temporary, destination)
+                with temporary.open("rb") as input_stream, destination.open("xb") as output:
+                    shutil.copyfileobj(input_stream, output, length=1024 * 1024)
+                    output.flush()
+                    os.fsync(output.fileno())
             except FileExistsError:
                 pass
             return relative
