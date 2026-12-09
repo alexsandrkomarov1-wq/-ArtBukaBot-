@@ -5,7 +5,7 @@
 **Target branch:** `main`  
 **Implementation status:** adapter code exists for local/S3-compatible storage; live R2 authorization, transfer, read-back and restore are not confirmed.
 
-> Current priority: private Cloudflare R2 as the intended primary object store, with Google Drive retained as an optional additional provider. The preferred R2 bucket name is `komarova_core_privat`, but its existence and account binding are not verified. Do not treat this document or the Python adapter as proof of a connected cloud. Do not remove Google Drive, import files automatically, or enable paid services without owner approval.
+> Current priority: private Cloudflare R2 as the intended primary object store, with Google Drive not selected for production by the latest owner decision (PR #135). Existing Drive files must not be deleted or moved. The selected R2 bucket name is `komarova-core-family-archive`, but its existence and account binding are not verified. Do not treat this document or the Python adapter as proof of a connected cloud. Do not remove Google Drive, import files automatically, or enable paid services without owner approval.
 
 ## 1. Purpose
 
