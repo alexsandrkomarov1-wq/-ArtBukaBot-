@@ -29,6 +29,7 @@ exclude:
   - cloudflare
   - tests
   - .devcontainer
+  - netlify.toml
   - CONTRIBUTING.md
   - ai-control.md
   - changes.md
