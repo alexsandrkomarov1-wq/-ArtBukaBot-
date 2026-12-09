@@ -49,6 +49,7 @@ jobs:
           node --check assets/js/ira-books-home.js
           node --check assets/js/tasks-workspace.js
           node --check assets/js/network-status-popover.js
+          node --check assets/js/fathers-readiness.js
           node --check assets/js/museum-notebook.js
           node --check assets/js/museum-portal.js
           node --check assets/js/walking-guide.js
