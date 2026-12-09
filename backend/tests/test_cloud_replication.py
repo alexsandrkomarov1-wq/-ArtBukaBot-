@@ -85,3 +85,51 @@ def test_primary_copy_rejects_hash_mismatch(tmp_path):
     )
     with pytest.raises(CloudProviderError, match="primary_blob_integrity_mismatch"):
         _copy_primary(FakeStorage(payload), blob, tmp_path / "source.bin")
+
+
+
+def test_enqueue_local_volume_replica_only_when_enabled_and_mounted(tmp_path, monkeypatch):
+    monkeypatch.setenv("GOOGLE_DRIVE_SYNC_ENABLED", "false")
+    monkeypatch.setenv("ONEDRIVE_SYNC_ENABLED", "false")
+    monkeypatch.setenv("YANDEX_DISK_SYNC_ENABLED", "false")
+    monkeypatch.setenv("CORE_VOLUME_SYNC_ENABLED", "true")
+    monkeypatch.setenv("CORE_VOLUME_ROOT", str(tmp_path))
+    db = CollectingSession()
+    blob = SimpleNamespace(blob_id="BL-VOLUME", sha256="c" * 64, size_bytes=7)
+
+    enqueue_google_drive_replica(db, blob)
+
+    assert len(db.rows) == 1
+    assert isinstance(db.rows[0], CloudReplica)
+    assert db.rows[0].provider == "local-volume"
+
+
+def test_local_volume_provider_uploads_and_reads_back_verified_copy(tmp_path, monkeypatch):
+    from backend.app.cloud_providers import LocalVolumeProvider
+
+    monkeypatch.setenv("CORE_VOLUME_ROOT", str(tmp_path / "mounted"))
+    (tmp_path / "mounted").mkdir()
+    provider = LocalVolumeProvider()
+    source = tmp_path / "source.bin"
+    payload = b"family archive volume replica"
+    source.write_bytes(payload)
+
+    remote_id = provider.upload(
+        source, blob_id="BL-TEST", filename="family.bin",
+        size_bytes=len(payload),
+    )
+    readback = tmp_path / "readback.bin"
+    size, digest = provider.download(remote_id, readback)
+
+    assert readback.read_bytes() == payload
+    assert size == len(payload)
+    assert digest == hashlib.sha256(payload).hexdigest()
+    assert provider.quota()["remaining_bytes"] >= 0
+
+
+def test_local_volume_provider_fails_closed_when_volume_is_missing(tmp_path, monkeypatch):
+    from backend.app.cloud_providers import LocalVolumeProvider
+
+    monkeypatch.setenv("CORE_VOLUME_ROOT", str(tmp_path / "not-mounted"))
+    with pytest.raises(CloudProviderError, match="local_volume_unavailable"):
+        LocalVolumeProvider()
