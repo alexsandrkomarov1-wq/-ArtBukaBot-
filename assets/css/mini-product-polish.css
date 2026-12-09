@@ -1,4 +1,9 @@
 /* MINI: readable family product shell, touch-safe controls, no technical overlays. */
+.mini-install-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px;margin:12px auto 24px;padding:12px 16px;border:1px solid var(--mini-line);border-radius:14px;background:#fffdf9}
+.mini-install-row button{min-height:46px;padding:10px 18px;border:1px solid var(--mini-accent);border-radius:999px;background:#eee7f0;color:var(--mini-ink);font-weight:650;cursor:pointer}
+.mini-install-row button[hidden]{display:none!important}
+.mini-install-row span{max-width:620px;color:var(--mini-muted);font-size:14px;line-height:1.5}
+@media(max-width:600px){.mini-install-row{align-items:stretch;flex-direction:column;text-align:center}.mini-install-row button{width:100%}}
 :root{color-scheme:light;--mini-ink:#29242b;--mini-muted:#655d63;--mini-line:#e7dfd6;--mini-paper:#faf7f2;--mini-accent:#8c789f}
 html{min-height:100%;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
 body[data-kc-theme="lavender"]{font-size:16px;line-height:1.6;color:var(--mini-ink);background:var(--mini-paper)}
