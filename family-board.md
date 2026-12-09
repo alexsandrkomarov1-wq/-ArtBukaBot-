@@ -123,7 +123,6 @@ permalink: /family-board/
 
 <section class="fb-next-steps">
   <div><p class="eyebrow">СЛЕДУЮЩИЙ ЭТАП</p><h2>Семейная история в одном месте</h2><p>Позже семейные заметки можно будет связывать с близкими, поездками и памятными датами, чтобы находить общие истории.</p></div>
-  <a href="{{ '/status/' | relative_url }}">Состояние реализации ↗</a>
 </section>
 
 <link rel="stylesheet" href="{{ '/assets/css/family-album-sources.css' | relative_url }}?v=20261203-1">
