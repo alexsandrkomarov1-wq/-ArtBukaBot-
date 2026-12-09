@@ -11,7 +11,6 @@ description: Личная музыкальная библиотека KOMAROVA_C
     <p>Собирай аудиофайлы, создавай подборки и слушай их в одном месте. Файлы сохраняются в локальную библиотеку этого браузера. Облачная синхронизация пока не подключена.</p>
     <nav class="music-shortcuts" aria-label="Музыкальные разделы">
       <a href="{{ '/media/' | relative_url }}">Фотостудия и медиатека</a>
-      <a href="{{ '/cloud-network/' | relative_url }}">Состояние облака</a>
       <a href="{{ '/' | relative_url }}">Мой мир</a>
     </nav>
   </header>
@@ -30,7 +29,7 @@ description: Личная музыкальная библиотека KOMAROVA_C
       </label>
       <button id="music-save-files" type="button" disabled>Сохранить в библиотеку</button>
     </div>
-    <p id="music-import-status" class="music-status" role="status" aria-live="polite">Файлы остаются на этом устройстве. Ничего не отправляется в облако.</p>
+    <p id="music-import-status" class="music-status" role="status" aria-live="polite">Твоя музыкальная библиотека хранится на этом устройстве.</p>
   </section>
 
   <section class="music-library-panel" aria-labelledby="music-library-title">
@@ -70,6 +69,6 @@ description: Личная музыкальная библиотека KOMAROVA_C
     <label class="music-volume">Громкость <input id="music-volume" type="range" min="0" max="100" value="70"></label>
     <p id="music-player-status" class="music-status" role="status" aria-live="polite">Воспроизведение запускается вручную.</p>
   </section>
-  <p class="music-privacy-note">Важно: это локальная библиотека, а не резервная копия. Очистка данных браузера или потеря устройства может удалить сохранённые здесь файлы. Для семейного облачного архива требуется подтверждённое приватное хранилище.</p>
+  
 </section>
 <script src="{{ '/assets/js/music-workspace.js' | relative_url }}?v=20261130-music-workspace-1" defer></script>
