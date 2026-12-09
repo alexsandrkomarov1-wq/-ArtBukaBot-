@@ -14,6 +14,13 @@ for route in [
     'url.pathname === "/api/telegram/upload"',
 ]:
     assert route in WORKER, f"Missing Worker route: {route}"
+MEDIA = (ROOT / "media.md").read_text(encoding="utf-8")
+DRIVE_UI = (ROOT / "assets/js/media-google-drive.js").read_text(encoding="utf-8")
+assert 'url.pathname === "/api/drive/config"' in WORKER
+assert 'id="kc-drive-google-signin"' in MEDIA and 'id="kc-drive-upload-button"' in MEDIA
+assert "accounts.google.com/gsi/client" in MEDIA and "media-google-drive.js" in MEDIA
+for token in ("google.accounts.id.initialize", "google.accounts.oauth2.initTokenClient", "drive.file", "/api/drive/folders", "/api/drive/files", "/api/drive/upload", "10 * 1024 * 1024"):
+    assert token in DRIVE_UI or token in WORKER, f"Google Drive UI/API contract missing: {token}"
 assert "oauth2/v3/certs" in WORKER
 assert "openidconnect.googleapis.com/v1/userinfo" in WORKER
 assert "crypto.subtle.verify" in WORKER and "claims.aud === env.GOOGLE_OAUTH_CLIENT_ID" in WORKER
