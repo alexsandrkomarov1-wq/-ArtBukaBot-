@@ -204,7 +204,7 @@ async function readArchiveObject(key, env, cors = {}) {
   if (!env.FAMILY_ARCHIVE || typeof env.FAMILY_ARCHIVE.get !== "function") throw new Error("Private R2 archive is not configured");
   if (!key.startsWith("family/") || key.includes("..") || key.length > 1024) throw new Error("Invalid archive object ID");
   const object = await env.FAMILY_ARCHIVE.get(key);
-  if (!object) return json({ error: "Archive item not found" }, 404, { "Cache-Control": "no-store" });
+  if (!object) return json({ error: "Archive item not found" }, 404, { ...cors, "Cache-Control": "no-store" });
   const filename = object.customMetadata && object.customMetadata.filename || key.split("/").pop();
   const encodedName = encodeURIComponent(filename).replace(/[!'()*]/g, (character) => "%" + character.charCodeAt(0).toString(16).toUpperCase());
   return new Response(object.body, {
