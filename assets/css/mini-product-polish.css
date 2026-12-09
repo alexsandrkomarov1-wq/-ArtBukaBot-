@@ -72,3 +72,5 @@ body[data-kc-theme="lavender"] :is(button,a,input,select,textarea):focus-visible
   .ira-album-gallery{grid-template-columns:1fr}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ira-museum-featured-photo,.kc-menu-drawer{transition:none!important}}
+
+.kc-menu-subitems{display:grid;gap:6px;margin:10px 0 12px;padding:8px 0 0 14px;border-top:1px solid var(--mini-line)}.kc-menu-subitem{min-height:44px!important}
