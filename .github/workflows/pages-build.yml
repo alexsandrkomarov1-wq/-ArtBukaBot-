@@ -116,7 +116,7 @@ jobs:
         with:
           path: ./_site
   deploy:
-    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    if: github.event_name == 'push' && github.ref == 'refs/heads/mini'
     needs: build
     runs-on: ubuntu-latest
     permissions:
