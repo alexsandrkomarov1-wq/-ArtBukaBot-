@@ -19,6 +19,27 @@ exclude:
   - vendor
   - README.md
   - desktop
+  - mobile
+  - docs
+  - backend
+  - scripts
+  - ops
+  - config
+  - neon
+  - cloudflare
+  - tests
+  - .devcontainer
+  - CONTRIBUTING.md
+  - ai-control.md
+  - changes.md
+  - china-mainland.md
+  - cloud-network.md
+  - health.md
+  - install-app.md
+  - server-control.md
+  - status.md
+  - tasks.md
+  - tv.md
   - .github
   - .git
   - .bundle
