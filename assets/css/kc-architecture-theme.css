@@ -1,96 +1,21 @@
-/* KOMAROVA_CORE — единая архитектурно-лавандовая тема
-   Лёгкий CSS: без библиотек, WebGL и постоянных вычислений. */
-:root{
-  --kc-bg-base:#efeaf6;
-  --kc-glass-surface:rgba(253,251,255,.88);
-  --kc-glass-strong:rgba(253,252,255,.94);
-  --kc-glass-border:rgba(134,111,181,.24);
-  --kc-accent:#7f66b3;
-  --kc-accent-soft:rgba(127,102,179,.14);
-  --kc-text-primary:#261f33;
-  --kc-text-secondary:#584e6b;
-  --kc-shadow:0 12px 32px rgba(45,36,64,.08);
-  color-scheme:light;
-}
-html{min-height:100%;background:var(--kc-bg-base)}
-body[data-kc-theme="lavender"]{
-  min-height:100vh;
-  position:relative;
-  isolation:isolate;
-  background:var(--kc-bg-base);
-  color:var(--kc-text-primary);
-}
-.kc-architecture-backdrop{
-  position:fixed;inset:0;z-index:-1;overflow:hidden;
-  pointer-events:none;background:
-    radial-gradient(ellipse at 16% 12%,rgba(211,194,228,.12),transparent 48%),
-    radial-gradient(ellipse at 84% 24%,rgba(238,218,232,.10),transparent 43%),
-    radial-gradient(ellipse at 48% 92%,rgba(222,214,237,.12),transparent 55%),
-    linear-gradient(135deg,rgba(233,226,241,.08),rgba(247,243,250,.06) 52%,rgba(238,231,245,.08));
-}
-.kc-architecture-backdrop__frame{
-  position:absolute;inset:-18px;background-position:center;background-size:cover;
-  background-repeat:no-repeat;opacity:0;filter:blur(0px) saturate(1.08);
-  transform:scale(1.015);transition:opacity 1.8s ease;
-}
+/* KOMAROVA_CORE: restrained architectural paper theme. Lightweight, no WebGL or glass surfaces. */
+:root{--kc-bg-base:#faf7f2;--kc-paper:#faf7f2;--kc-paper-raised:#fffdf9;--kc-accent:#8c789f;--kc-accent-soft:#eee7f0;--kc-gold:#b59a69;--kc-text-primary:#29242b;--kc-text-secondary:#655d63;--kc-border:#e7dfd6;--kc-shadow:0 12px 32px rgba(55,43,35,.07);color-scheme:light}
+html{min-height:100%;background:var(--kc-paper)}
+body[data-kc-theme="lavender"]{min-height:100vh;position:relative;isolation:isolate;background:var(--kc-paper)!important;color:var(--kc-text-primary);font-family:Georgia,"Times New Roman",serif}
+.kc-architecture-backdrop{position:fixed;inset:0;z-index:-1;overflow:hidden;pointer-events:none;background:radial-gradient(ellipse at 14% 10%,rgba(190,169,202,.13),transparent 44%),radial-gradient(ellipse at 86% 22%,rgba(211,190,145,.10),transparent 42%),linear-gradient(180deg,#faf7f2 0%,#f8f4ef 58%,#faf7f2 100%)}
+.kc-architecture-backdrop__frame{filter:blur(0px);opacity:0;transition:opacity 1.8s ease}
 .kc-architecture-backdrop__frame.is-visible{opacity:.68}
-.kc-architecture-backdrop__veil{
-  position:absolute;inset:0;
-  background:linear-gradient(180deg,rgba(247,244,252,.20),rgba(242,237,250,.20) 52%,rgba(238,231,248,.20));
-}
-body[data-kc-theme="lavender"]>.site-header,
-body[data-kc-theme="lavender"]>.page-content,
-body[data-kc-theme="lavender"]>.kc-menu-root,
-body[data-kc-theme="lavender"]>footer{
-  position:relative;z-index:1;
-}
-body[data-kc-theme="lavender"] .site-header{
-  background:rgba(250,247,253,.78);border-color:var(--kc-glass-border);
-  -webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);
-}
+.kc-architecture-backdrop__veil{background:transparent!important}
+body[data-kc-theme="lavender"]>.site-header,body[data-kc-theme="lavender"]>.page-content,body[data-kc-theme="lavender"]>.kc-menu-root,body[data-kc-theme="lavender"]>footer{position:relative;z-index:1}
+body[data-kc-theme="lavender"] .site-header{background:rgba(250,247,242,.96)!important;border-color:var(--kc-border)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
 body[data-kc-theme="lavender"] .page-content{color:var(--kc-text-primary)}
-body[data-kc-theme="lavender"] :is(.card,.panel,.content-card,.workspace-card,.feature-card,
-  .kc-menu-drawer,.kc-menu-network-panel,.ira-world-modal,.ira-world-card,[data-kc-surface]){
-  background-color:var(--kc-glass-surface);border-color:var(--kc-glass-border);
-  color:#261f33;box-shadow:var(--kc-shadow);
-  -webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px);
-}
-body[data-kc-theme="lavender"] :is(.modal,.drawer,[role="dialog"],[data-kc-modal]){
-  background-color:var(--kc-glass-strong);border-color:var(--kc-glass-border);
-  color:var(--kc-text-primary);
-}
-body[data-kc-theme="lavender"] :is(h1,h2,h3,h4,h5,h6,strong,b){
-  color:var(--kc-text-primary);
-}
-body[data-kc-theme="lavender"] :is(p,li,label,small,.muted,.text-secondary){
-  color:var(--kc-text-secondary);
-}
-/* Не перекрашиваем все span: внутри кнопок и иконок могут быть собственные цвета. */
-body[data-kc-theme="lavender"] :is(input,select,textarea){
-  color:var(--kc-text-primary);background:rgba(255,255,255,.82);
-  border:1px solid var(--kc-glass-border);border-radius:12px;
-}
-body[data-kc-theme="lavender"] :is(button,[role="button"],a.btn,a.button){
-  transition:background-color .2s ease,border-color .2s ease,color .2s ease,transform .2s ease;
-}
-body[data-kc-theme="lavender"] :is(button:not(.ira-home-open):not(.kc-menu-toggle):not(.kc-menu-close):not(.ira-world-close),
-  [role="button"],a.btn,a.button){
-  border-color:var(--kc-glass-border);
-  border-radius:999px;
-}
-body[data-kc-theme="lavender"] :is(button:not(.ira-home-open):not(.kc-menu-toggle):not(.kc-menu-close):not(.ira-world-close),
-  [role="button"],a.btn,a.button):hover{
-  border-color:rgba(127,102,179,.42);
-}
-body[data-kc-theme="lavender"] :is([class*="badge"],[class*="status"],[class*="tag"]){
-  border-color:rgba(127,102,179,.2);
-}
-/* Фото, видео, карты и графические холсты сохраняют собственные поверхности и размеры. */
-body[data-kc-theme="lavender"] :is(video,canvas,iframe,.map,.mapboxgl-map,.leaflet-container,
-  .media-player,.video-player,.photo-viewer,.image-viewer){
-  background-color:transparent;
-}
-@media(prefers-reduced-motion:reduce){
-  .kc-architecture-backdrop__frame{transition:none}
-  body[data-kc-theme="lavender"] *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
-}
+body[data-kc-theme="lavender"] :is(.card,.panel,.content-card,.workspace-card,.feature-card,.kc-menu-drawer,.kc-menu-network-panel,.ira-world-modal,.ira-world-card,[data-kc-surface]){background:var(--kc-paper-raised)!important;border:1px solid var(--kc-border)!important;color:var(--kc-text-primary);box-shadow:var(--kc-shadow);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body[data-kc-theme="lavender"] :is(.modal,.drawer,[role="dialog"],[data-kc-modal]){background:var(--kc-paper-raised)!important;border-color:var(--kc-border)!important;color:var(--kc-text-primary);-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+body[data-kc-theme="lavender"] :is(h1,h2,h3,h4,h5,h6,strong,b){color:var(--kc-text-primary)}
+body[data-kc-theme="lavender"] :is(p,li,label,small,.muted,.text-secondary){color:var(--kc-text-secondary)}
+body[data-kc-theme="lavender"] :is(input,select,textarea){color:var(--kc-text-primary);background:#fffdf9;border:1px solid var(--kc-border);border-radius:8px}
+body[data-kc-theme="lavender"] :is(button,[role="button"],a.btn,a.button){transition:background-color .18s ease,border-color .18s ease,color .18s ease}
+body[data-kc-theme="lavender"] :is(video,canvas,iframe,.map,.mapboxgl-map,.leaflet-container,.media-player,.video-player,.photo-viewer,.image-viewer){background-color:transparent}
+.ira-museum-featured-photo img,.ira-photo-frame img,.ira-album-gallery img{object-fit:cover;object-position:center 15%}
+.ira-museum-featured-photo{border:1px solid var(--kc-border);box-shadow:var(--kc-shadow)}
+@media(prefers-reduced-motion:reduce){.kc-architecture-backdrop__frame{transition:none}body[data-kc-theme="lavender"] *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}

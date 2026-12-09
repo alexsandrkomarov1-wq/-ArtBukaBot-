@@ -153,6 +153,72 @@ async function uploadFile(request, token) {
   if (!response.ok) throw new Error("Google Drive upload failed (" + response.status + ")");
   return response.json();
 }
+const MAX_ARCHIVE_UPLOAD_BYTES = 10 * 1024 * 1024;
+async function uploadArchive(request, url, env, identity) {
+  if (!env.FAMILY_ARCHIVE || typeof env.FAMILY_ARCHIVE.put !== "function") throw new Error("Private R2 archive is not configured");
+  const name = safeName(url.searchParams.get("filename") || "");
+  const contentType = (request.headers.get("Content-Type") || "application/octet-stream").split(";")[0].trim().slice(0, 160);
+  const declaredLength = Number(request.headers.get("Content-Length") || 0);
+  if (!declaredLength || declaredLength > MAX_ARCHIVE_UPLOAD_BYTES) throw new Error("Archive upload must be 1 byte to 10 MiB");
+  const bytes = await request.arrayBuffer();
+  if (bytes.byteLength !== declaredLength || bytes.byteLength > MAX_ARCHIVE_UPLOAD_BYTES) throw new Error("Archive upload size mismatch or limit exceeded");
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  const sha256 = Array.from(new Uint8Array(digest), (value) => value.toString(16).padStart(2, "0")).join("");
+  const key = "family/" + crypto.randomUUID() + "/" + name;
+  const uploadedAt = new Date().toISOString();
+  await env.FAMILY_ARCHIVE.put(key, bytes, {
+    httpMetadata: { contentType },
+    customMetadata: { filename: name, sha256, uploadedAt, uploadedBy: identity.email, size: String(bytes.byteLength) },
+  });
+  const stored = await env.FAMILY_ARCHIVE.get(key);
+  if (!stored) throw new Error("R2 read-back failed");
+  const readBack = await stored.arrayBuffer();
+  const readDigest = await crypto.subtle.digest("SHA-256", readBack);
+  const readHash = Array.from(new Uint8Array(readDigest), (value) => value.toString(16).padStart(2, "0")).join("");
+  if (readBack.byteLength !== bytes.byteLength || readHash !== sha256) {
+    await env.FAMILY_ARCHIVE.delete(key);
+    throw new Error("R2 read-back integrity check failed");
+  }
+  return { id: key, filename: name, size: bytes.byteLength, contentType, sha256, uploadedAt };
+}
+async function listArchive(url, env) {
+  if (!env.FAMILY_ARCHIVE || typeof env.FAMILY_ARCHIVE.list !== "function") throw new Error("Private R2 archive is not configured");
+  const limit = Math.max(1, Math.min(Number(url.searchParams.get("limit") || 50), 100));
+  const options = { prefix: "family/", limit, include: ["customMetadata", "httpMetadata"] };
+  const cursor = url.searchParams.get("cursor");
+  if (cursor) options.cursor = cursor.slice(0, 2048);
+  const result = await env.FAMILY_ARCHIVE.list(options);
+  return {
+    items: (result.objects || []).map((item) => ({
+      id: item.key,
+      filename: item.customMetadata && item.customMetadata.filename || item.key.split("/").pop(),
+      size: item.size,
+      contentType: item.httpMetadata && item.httpMetadata.contentType || "application/octet-stream",
+      sha256: item.customMetadata && item.customMetadata.sha256 || null,
+      uploadedAt: item.customMetadata && item.customMetadata.uploadedAt || item.uploaded,
+    })),
+    cursor: result.truncated ? result.cursor : null,
+  };
+}
+async function readArchiveObject(key, env, cors = {}) {
+  if (!env.FAMILY_ARCHIVE || typeof env.FAMILY_ARCHIVE.get !== "function") throw new Error("Private R2 archive is not configured");
+  if (!key.startsWith("family/") || key.includes("..") || key.length > 1024) throw new Error("Invalid archive object ID");
+  const object = await env.FAMILY_ARCHIVE.get(key);
+  if (!object) return json({ error: "Archive item not found" }, 404, { ...cors, "Cache-Control": "no-store" });
+  const filename = object.customMetadata && object.customMetadata.filename || key.split("/").pop();
+  const encodedName = encodeURIComponent(filename).replace(/[!'()*]/g, (character) => "%" + character.charCodeAt(0).toString(16).toUpperCase());
+  return new Response(object.body, {
+    status: 200,
+    headers: {
+      ...cors,
+      "Content-Type": object.httpMetadata && object.httpMetadata.contentType || "application/octet-stream",
+      "Content-Length": String(object.size),
+      "Content-Disposition": "attachment; filename*=UTF-8''" + encodedName,
+      "Cache-Control": "private, no-store",
+      "ETag": object.httpEtag,
+    },
+  });
+}
 async function chat(request, env) {
   if (!env.AI || typeof env.AI.run !== "function") throw new Error("Cloudflare Workers AI is not configured");
   const body = await request.json();
@@ -175,13 +241,23 @@ export default {
     }
     if (origin && !allowedOrigins(env).includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "artbukabot", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
+      return json({ ok: true, service: "artbukabot", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), archiveConfigured: Boolean(env.FAMILY_ARCHIVE) }, 200, headers);
     }
     try {
-      if (request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files")) {
+      if (request.method !== "POST" && !(request.method === "GET" && (url.pathname === "/api/drive/files" || url.pathname === "/api/archive/list" || url.pathname.startsWith("/api/archive/")))) {
         return json({ error: "Not found" }, 404, headers);
       }
       const identity = await requireIdentity(request, env);
+      if (request.method === "POST" && url.pathname === "/api/archive/upload") {
+        return json(await uploadArchive(request, url, env, identity), 201, headers);
+      }
+      if (request.method === "GET" && url.pathname === "/api/archive/list") {
+        return json(await listArchive(url, env), 200, headers);
+      }
+      if (request.method === "GET" && url.pathname.startsWith("/api/archive/")) {
+        const key = decodeURIComponent(url.pathname.slice("/api/archive/".length));
+        return readArchiveObject(key, env, headers);
+      }
       if (request.method === "POST" && url.pathname === "/api/ai/chat") {
         return json(await chat(request, env), 200, headers);
       }

@@ -77,3 +77,30 @@ body:has(.media-clean-gallery) .page-content{max-width:1400px!important;padding:
 @media(max-width:760px){.site-header .header-inner{min-height:58px;padding-inline:14px}.site-header .brand{font-size:15px}.kc-menu-toggle{top:10px!important;right:10px!important;padding:10px 12px!important}.kc-menu-drawer{width:min(420px,94vw)!important;padding:18px 15px!important;border-radius:20px 0 0 20px!important}.kc-admin-details{width:calc(100% - 20px)}body:has(.ira-museum-cover) .ira-museum-header{width:calc(100% - 24px)!important}.ira-museum-featured-photos{grid-template-columns:repeat(2,minmax(0,1fr))!important}.ira-birthday-player{align-items:flex-start;flex-direction:column;padding:12px}.ira-birthday-player__tracks,.ira-birthday-player__controls{width:100%}.ira-birthday-player__tracks button,.ira-birthday-player__controls button{flex:1}.media-clean-gallery__stage{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(125px,.62fr) minmax(230px,1.4fr);min-height:0;gap:8px}.media-clean-gallery__frame--main{grid-column:1/-1;grid-row:2}.media-clean-gallery__frame--side{grid-row:1}.media-clean-gallery__frame{min-height:0;border-radius:14px}.media-clean-gallery__frame img{min-height:0;height:100%}.media-clean-gallery__bar{width:100%;border-radius:16px}.media-clean-gallery__bar button,.media-clean-gallery__bar label{flex:1;padding:7px 8px}}
 @media(max-width:390px){.ira-birthday-player__title strong{font-size:15px}.media-clean-gallery__heading h1{font-size:28px}.media-clean-gallery__stage{grid-template-rows:112px minmax(210px,1.4fr)}.media-clean-gallery__bar button,.media-clean-gallery__bar label{font-size:10px;padding:7px 6px}}
 @media(prefers-reduced-motion:reduce){.kc-menu-drawer,.media-clean-gallery__frame img{transition:none!important}.media-clean-gallery__frame.is-turning img{transform:none;opacity:1}}
+/* Ira birthday facade: warm architectural paper, readable type and restrained controls. */
+body:has(.ira-museum-cover){background:#faf7f2!important;color:#342b3b!important}
+body:has(.ira-museum-cover) .ira-museum-cover{--gold:#a88952;--ivory:#342b3b;background:#faf7f2!important;color:#342b3b!important}
+body:has(.ira-museum-cover) .ira-museum-panorama{background:#eee7dc!important}
+body:has(.ira-museum-cover) .ira-museum-panorama__shade{background:linear-gradient(180deg,rgba(250,247,242,.50),rgba(250,247,242,.34) 34%,rgba(250,247,242,.78) 100%),linear-gradient(90deg,rgba(250,247,242,.20),transparent 48%,rgba(250,247,242,.16))}
+body:has(.ira-museum-cover) .ira-museum-header{border-bottom-color:rgba(168,137,82,.34)!important}
+body:has(.ira-museum-cover) .ira-museum-brand{color:#44394b!important;text-shadow:none!important}
+body:has(.ira-museum-cover) .ira-museum-brand span{color:#a88952!important}
+body:has(.ira-museum-cover) .ira-museum-dedication{margin:clamp(18px,4vh,42px) auto!important;padding:12px 0!important;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+body:has(.ira-museum-cover) .ira-museum-dedication .ira-museum-date{color:#94794c!important;text-shadow:none!important}
+body:has(.ira-museum-cover) .ira-museum-dedication h1{color:#382e40!important;text-shadow:none!important}
+body:has(.ira-museum-cover) .ira-museum-dedication .ira-museum-subtitle{color:#685d6b!important;text-shadow:none!important}
+body:has(.ira-museum-cover) .ira-museum-featured-photos{display:grid!important;grid-template-columns:repeat(4,minmax(0,1fr))!important;gap:12px!important;width:min(860px,calc(100% - 34px))!important;margin:8px auto 16px!important}
+body:has(.ira-museum-cover) .ira-museum-featured-photo{display:block!important;min-width:0!important;overflow:hidden!important;padding:5px!important;border:1px solid #e1d5c1!important;border-radius:4px!important;background:#fffdf8!important;box-shadow:0 8px 24px rgba(67,52,66,.09)!important}
+body:has(.ira-museum-cover) .ira-museum-featured-photo img{display:block!important;width:100%!important;aspect-ratio:4/3!important;object-fit:cover!important;object-position:center 15%!important}
+body:has(.ira-museum-cover) .ira-birthday-player{display:flex!important;gap:12px!important;border:1px solid #e5dac8!important;border-radius:8px!important;background:rgba(255,253,248,.96)!important;color:#44394b!important;box-shadow:0 8px 24px rgba(67,52,66,.07)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+body:has(.ira-museum-cover) .ira-birthday-player__title p{color:#92794f!important}
+body:has(.ira-museum-cover) .ira-birthday-player__title strong{color:#44394b!important}
+body:has(.ira-museum-cover) .ira-birthday-player button{border:1px solid #d9c9ae!important;border-radius:4px!important;background:#faf7f2!important;color:#51465a!important}
+body:has(.ira-museum-cover) .ira-birthday-player button[aria-pressed="true"],body:has(.ira-museum-cover) .ira-birthday-player__controls button:first-child{background:#eee5d5!important;color:#46384b!important;border-color:#bca476!important}
+@media(max-width:760px){
+ body:has(.ira-museum-cover) .ira-museum-featured-photos{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}
+ body:has(.ira-museum-cover) .ira-birthday-player{align-items:flex-start!important;flex-direction:column!important}
+ body:has(.ira-museum-cover) .ira-birthday-player__tracks,body:has(.ira-museum-cover) .ira-birthday-player__controls{width:100%!important}
+ body:has(.ira-museum-cover) .ira-birthday-player__tracks button,body:has(.ira-museum-cover) .ira-birthday-player__controls button{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){body:has(.ira-museum-cover) .ira-museum-panorama__image.is-active{animation:none!important;transform:none!important}}

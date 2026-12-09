@@ -4,40 +4,29 @@ on:
   push:
     branches:
       - main
-      - core-backend-foundation
     paths:
       - "cloudflare/worker/**"
       - ".github/workflows/deploy-cloudflare-worker.yml"
+permissions:
+  contents: read
 jobs:
   deploy:
-    if: ${{ vars.CLOUDFLARE_DEPLOY_ENABLED == 'true' }}
     runs-on: ubuntu-latest
     env:
-      TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-      SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
-    defaults:
-      run:
-        working-directory: cloudflare/worker
     steps:
       - name: Check out source
         uses: actions/checkout@v7
+      - name: Validate deployment credentials
+        if: env.CLOUDFLARE_API_TOKEN == ''
+        run: |
+          echo "::error::Cloudflare deployment stopped: configure CLOUDFLARE_API_TOKEN in repository Actions secrets."
+          exit 1
+      - name: Create private R2 bucket if it does not exist
+        run: npx wrangler r2 bucket create komarova-core-private
       - name: Deploy Worker
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           command: deploy
           workingDirectory: cloudflare/worker
-      - name: Store optional Telegram token
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.TELEGRAM_BOT_TOKEN != ''
-        run: printf '%s' "$TELEGRAM_BOT_TOKEN" | npx wrangler secret put TELEGRAM_BOT_TOKEN --config wrangler.toml
-      - name: Store optional Supabase URL
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.SUPABASE_URL != ''
-        run: printf '%s' "$SUPABASE_URL" | npx wrangler secret put SUPABASE_URL --config wrangler.toml
-      - name: Store optional Supabase anonymous key
-        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != '' && env.SUPABASE_ANON_KEY != ''
-        run: printf '%s' "$SUPABASE_ANON_KEY" | npx wrangler secret put SUPABASE_ANON_KEY --config wrangler.toml

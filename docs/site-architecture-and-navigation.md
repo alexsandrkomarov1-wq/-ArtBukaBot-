@@ -1,8 +1,12 @@
 # KOMAROVA_CORE — site architecture, navigation and relationship map
 
-**Status:** architecture specification, 23 November 2026  
-**Target branch:** core-backend-foundation  
-**Implementation status:** designed, not yet implemented.
+**Status:** reference specification, reconciled 9 December 2026  
+**Target branch:** `main`  
+**Implementation status:** mixed; existing pages and local browser features are implemented, private cloud workflows remain incomplete.
+
+> **Current owner decision:** KOMAROVA_CORE is one personal family website, not two separately hosted products. GitHub Pages serves the curated family presentation; private archive actions are integrated into the same site and must call the authenticated Worker API. This document's term “private application” means protected functions/routes within the same site, not a second website, separate brand, or new hosting project. The five primary sections are: Главная открытка, Семейный альбом, Путешествия и города, Книги и истории, Музыка. Administration stays separate from family navigation. Target publication is `main`. No new branch, PR, Supabase project, VPS or paid service is implied by this specification.
+
+The detailed entity and permission model below remains a requirements reference. It does not certify that the corresponding backend, routes, database, or cloud archive are already deployed.
 
 ## 1. Product decision
 
