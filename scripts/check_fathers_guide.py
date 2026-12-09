@@ -2,13 +2,14 @@ from pathlib import Path
 import sys
 root = Path(__file__).resolve().parents[1]
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else Path("_site")
-required = ["От папы · Памятка по возможностям портала", "Главная открытка и галерея", "Книги и истории", "Музыкальный проигрыватель", "Личный архив и приватность", "Установка на экран телефона", "Примечание о проекте", "Play/Pause", "кнопка «+»", "126 часов", "3 декабря 2026 года", "Две открытые технические задачи"]
+required = ["От папы · Памятка по возможностям портала", "Главная открытка и галерея", "Книги и истории", "Музыкальный проигрыватель", "Личный архив и приватность", "Установка на экран телефона", "Примечание о проекте", "Play/Pause", "кнопка «+»", "126 часов", "3 декабря 2026 года", "Две открытые технические задачи", "Паспорт готовности портала", "Материковый Китай", "Baidu Netdisk", "Google Drive"]
 pages = [site / "index.html", site / "media" / "index.html"]
 for path in pages:
     assert path.is_file(), f"Generated page is missing: {path}"
     html = path.read_text(encoding="utf-8")
     for phrase in required:
         assert phrase in html, f"{path}: missing guide content: {phrase}"
+    assert "fathers-readiness.js" in html, f"{path}: readiness diagnostics script is not linked"
     assert "kc-fathers-guide.css" in html, f"{path}: guide stylesheet is not linked"
 layout = (root / "_layouts" / "default.html").read_text(encoding="utf-8")
 footer_start = layout.find('<footer class="site-footer">')
