@@ -8,6 +8,57 @@
 <section><h2>Личный архив и приватность</h2><p>Фотографии, добавленные в личные окна главной открытки, и заметки, сохранённые в «Голосе дома», остаются в памяти браузера на твоём телефоне или компьютере. Они не публикуются в общем доступе и автоматически не переносятся на другие устройства.</p></section>
 <section><h2>Установка на экран телефона</h2><p>Открой портал в браузере, зайди в его меню и выбери «Добавить на главный экран». На iPhone и iPad это можно сделать через Safari и меню «Поделиться». Появится отдельный значок для быстрого открытия портала.</p></section>
 <section><h2>Примечание о проекте</h2><p>Портал создан за 5 дней: 126 часов непрерывной сборки к 3 декабря 2026 года. Две открытые технические задачи развития архива относятся только к будущему расширению хранилища и не влияют на работу нынешней витрины.</p></section>
+<section class="kc-readiness" data-fathers-readiness>
+<h2>Паспорт готовности портала</h2>
+<p>Автоматическая проверка текущей сети, браузерных возможностей и доступности сайтов облачных провайдеров. Проверка домена не равна авторизации, загрузке или чтению семейного файла.</p>
+<div class="kc-readiness__toolbar"><label for="kc-readiness-vpn">Текущий режим:</label><select id="kc-readiness-vpn" data-readiness-vpn><option value="without-vpn">Без VPN</option><option value="with-vpn">С VPN</option><option value="unknown">Не знаю</option></select><button type="button" data-readiness-refresh>Проверить сейчас</button></div>
+<p data-readiness-current aria-live="polite">Проверка ещё не запускалась.</p>
+<h3>Сеть и регионы</h3>
+<table class="kc-readiness__table"><thead><tr><th>Среда</th><th>Статус</th><th>Причина</th></tr></thead><tbody>
+<tr><td>Текущая сеть</td><td data-readiness-current-state>?</td><td data-readiness-current-reason>Ожидает проверки.</td></tr>
+<tr><td>Без VPN</td><td data-readiness-without-vpn>?</td><td data-readiness-without-vpn-reason>Отдельный прогон не выполнен.</td></tr>
+<tr><td>С VPN</td><td data-readiness-with-vpn>?</td><td data-readiness-with-vpn-reason>Отдельный прогон не выполнен.</td></tr>
+<tr><td>Россия</td><td data-readiness-russia>?</td><td>Нет удалённого контрольного узла в России.</td></tr>
+<tr><td>Материковый Китай</td><td data-readiness-china>?</td><td>Нет удалённого контрольного узла в Китае.</td></tr>
+<tr><td>Другие регионы</td><td data-readiness-world>?</td><td>Нет независимых региональных контрольных узлов.</td></tr>
+</tbody></table>
+<h3>Браузеры</h3>
+<table class="kc-readiness__table"><thead><tr><th>Браузер</th><th>Статус</th><th>Причина</th></tr></thead><tbody>
+<tr data-browser-row="safari-ios"><td>Safari iPhone/iPad</td><td>?</td><td>Нужен запуск на устройстве Apple.</td></tr>
+<tr data-browser-row="safari-mac"><td>Safari Mac</td><td>?</td><td>Нужен запуск на macOS.</td></tr>
+<tr data-browser-row="chrome-windows"><td>Chrome Windows</td><td>?</td><td>Нужен запуск в этом браузере.</td></tr>
+<tr data-browser-row="edge-windows"><td>Edge Windows</td><td>?</td><td>Нужен запуск в этом браузере.</td></tr>
+<tr data-browser-row="chrome-android"><td>Chrome Android</td><td>?</td><td>Нужен запуск на Android.</td></tr>
+<tr data-browser-row="samsung-internet"><td>Samsung Internet</td><td>?</td><td>Нужен запуск на Samsung.</td></tr>
+<tr data-browser-row="firefox"><td>Firefox</td><td>?</td><td>Нужен отдельный запуск.</td></tr>
+</tbody></table>
+<p data-readiness-browser>Браузер ещё не определён.</p>
+<h3>Облачные диски и хранилища</h3>
+<p>Список основных международных, российских и китайских сервисов. Зелёный статус означает только ответ сайта провайдера из текущей сети. Авторизация и передача семейных файлов не выполняются.</p>
+<table class="kc-readiness__table"><thead><tr><th>Провайдер</th><th>Регион</th><th>Сайт</th><th>Архив KOMAROVA_CORE</th></tr></thead><tbody>
+<tr data-cloud-probe="https://drive.google.com/"><td>Google Drive</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён; файл не загружался.</td></tr>
+<tr data-cloud-probe="https://onedrive.live.com/"><td>Microsoft OneDrive</td><td>Международный</td><td data-cloud-state>?</td><td>OAuth не проверен.</td></tr>
+<tr data-cloud-probe="https://www.dropbox.com/"><td>Dropbox</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
+<tr data-cloud-probe="https://www.icloud.com/"><td>iCloud Drive</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
+<tr data-cloud-probe="https://disk.yandex.ru/"><td>Яндекс Диск</td><td>Россия</td><td data-cloud-state>?</td><td>OAuth не проверен.</td></tr>
+<tr data-cloud-probe="https://cloud.mail.ru/"><td>Облако Mail.ru</td><td>Россия</td><td data-cloud-state>?</td><td>Не подключено.</td></tr>
+<tr data-cloud-probe="https://cloud.vk.com/"><td>VK Cloud</td><td>Россия</td><td data-cloud-state>?</td><td>Бакет не проверен.</td></tr>
+<tr data-cloud-probe="https://mega.nz/"><td>MEGA</td><td>Международный</td><td data-cloud-state>?</td><td>API не проверен.</td></tr>
+<tr data-cloud-probe="https://www.pcloud.com/"><td>pCloud</td><td>Европа / США</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
+<tr data-cloud-probe="https://www.terabox.com/"><td>TeraBox</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
+<tr data-cloud-probe="https://pan.baidu.com/"><td>Baidu Netdisk</td><td>Китай</td><td data-cloud-state>?</td><td>Китайский аккаунт не проверен.</td></tr>
+<tr data-cloud-probe="https://www.alipan.com/"><td>Alibaba Drive</td><td>Китай</td><td data-cloud-state>?</td><td>Китайский аккаунт не проверен.</td></tr>
+<tr data-cloud-probe="https://www.aliyun.com/product/oss"><td>Alibaba Cloud OSS</td><td>Китай</td><td data-cloud-state>?</td><td>Бакет не создан.</td></tr>
+<tr data-cloud-probe="https://cloud.tencent.com/product/cos"><td>Tencent Cloud COS</td><td>Китай</td><td data-cloud-state>?</td><td>Кандидат; не подключён.</td></tr>
+<tr data-cloud-probe="https://www.huaweicloud.com/intl/en-us/product/obs.html"><td>Huawei Cloud OBS</td><td>Китай</td><td data-cloud-state>?</td><td>Бакет не проверен.</td></tr>
+<tr data-cloud-probe="https://pan.quark.cn/"><td>Quark Netdisk</td><td>Китай</td><td data-cloud-state>?</td><td>Аккаунт не проверен.</td></tr>
+<tr data-cloud-probe="https://cloud.189.cn/"><td>China Telecom Tianyi</td><td>Китай</td><td data-cloud-state>?</td><td>Аккаунт не проверен.</td></tr>
+<tr data-cloud-probe="https://yun.139.com/"><td>China Mobile Cloud</td><td>Китай</td><td data-cloud-state>?</td><td>Аккаунт не проверен.</td></tr>
+<tr data-cloud-probe="https://www.123pan.com/"><td>123pan</td><td>Китай</td><td data-cloud-state>?</td><td>Аккаунт не проверен.</td></tr>
+</tbody></table>
+<p>Режим VPN отмечается вручную: браузер не умеет надёжно отличить VPN от обычного маршрута. Россия и Китай останутся «?» до реального теста из этих регионов. Каталог основных сервисов не является полным списком всех провайдеров.</p>
+<p>Файлы допускаются в архив только после авторизации владельца, приватной загрузки, чтения обратно, совпадения SHA-256 и проверки со второго устройства.</p>
+</section>
 <p class="kc-fathers-guide__sign">С любовью, папа.</p>
 </div>
 </details>
