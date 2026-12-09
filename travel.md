@@ -21,6 +21,18 @@ description: Интерактивный глобус, шесть городов 
 #kc-travel .travel-city small{display:block;color:#615b6c;line-height:1.4}
 #kc-travel .travel-city[aria-pressed=true]{border:2px solid #8a719f!important;background:#f0eaf7!important;box-shadow:0 5px 18px rgba(75,54,94,.12)}
 #kc-travel .travel-note{font-size:.88rem;line-height:1.6;opacity:.82}
+#kc-travel .travel-places{margin:28px 0 20px}
+#kc-travel .travel-places-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:8px;margin-bottom:12px}
+#kc-travel .travel-places-head h2{margin:0}
+#kc-travel .travel-places-head p{margin:0;color:#655d70;font-size:.9rem}
+#kc-travel .travel-place-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px}
+#kc-travel .travel-place{display:flex;flex-direction:column;gap:8px;min-height:170px;padding:17px;border:1px solid rgba(115,96,132,.2);border-radius:16px;background:linear-gradient(145deg,#fffdfa,#f4f0f7);box-shadow:0 7px 22px rgba(45,38,58,.06)}
+#kc-travel .travel-place small{color:#8a719f;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#kc-travel .travel-place h3{margin:0;color:#30283b;font-size:1.08rem}
+#kc-travel .travel-place p{margin:0;color:#625b6b;font-size:.9rem;line-height:1.5}
+#kc-travel .travel-place a{align-self:flex-start;margin-top:auto;color:#4b6175;font-size:.85rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
+#kc-travel .travel-empty{padding:18px;border:1px dashed #c9c0d5;border-radius:14px;color:#625b6b;background:#fff}
+
 #kc-travel .travel-fallback{padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.75);color:#292337}
 @media(max-width:600px){#kc-travel .travel-stage{height:420px;min-height:340px}#kc-travel .travel-toolbar{align-items:stretch}#kc-travel .travel-action{flex:1 1 auto}#kc-travel .travel-status{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){#kc-travel *{scroll-behavior:auto!important;transition:none!important}}
@@ -51,6 +63,10 @@ description: Интерактивный глобус, шесть городов 
 <button class="travel-city" type="button" data-city="4" aria-pressed="false"><strong>Владивосток</strong><small>Россия · Тихий океан</small></button>
 <button class="travel-city" type="button" data-city="5" aria-pressed="false"><strong>Тбилиси</strong><small>Грузия · старые улицы и балконы</small></button>
 </div>
+<section class="travel-places" aria-live="polite" aria-labelledby="kc-travel-places-title">
+<div class="travel-places-head"><h2 id="kc-travel-places-title">Что посетить в выбранном городе</h2><p id="kc-travel-places-caption">Пекин · главные места для первой поездки</p></div>
+<div class="travel-place-grid" id="kc-travel-places-grid"><p class="travel-empty">Загружаем достопримечательности…</p></div>
+</section>
 <p class="travel-note">Глобус и линии показывают условные демонстрационные точки и связи, а не подтверждённые поездки и не навигацию. Для построения реальных маршрутов, расстояний и дорожной обстановки потребуется отдельный картографический сервис. Геолокация не запрашивается.</p>
 <noscript><div class="travel-fallback">Интерактивный глобус требует JavaScript. Названия городов и их описания выше доступны без него.</div></noscript>
 </section>
@@ -72,6 +88,47 @@ const cities=[
 {name:'Владивосток',lat:43.1155,lon:131.8855},
 {name:'Тбилиси',lat:41.7151,lon:44.8271}
 ];
+const destinations=[
+{city:'Пекин',caption:'Китай · императорская история и традиционная архитектура',places:[
+['Запретный город','Бывший императорский дворцовый комплекс с парадными воротами, дворами и залами.','39.9163','116.3972'],
+['Великая Китайская стена · Мутяньюй','Один из самых известных и хорошо оборудованных для посещения участков Великой стены.','40.4319','116.5704'],
+['Храм Неба','Ансамбль алтарей и павильонов, связанный с императорскими обрядами.','39.8822','116.4066'],
+['Летний дворец','Озёрно-парковая резиденция с мостами, павильонами и холмами.','39.9999','116.2755']]},
+{city:'Венеция',caption:'Италия · площади, каналы и дворцы',places:[
+['Площадь Сан-Марко','Главная историческая площадь города, окружённая аркадами и знаменитыми зданиями.','45.4345','12.3397'],
+['Базилика Сан-Марко','Собор с византийскими мозаиками и богатым интерьером.','45.4345','12.3397'],
+['Дворец дожей','Готическая резиденция правителей Венецианской республики.','45.4337','12.3403'],
+['Мост Риальто','Знаменитый каменный мост через Большой канал.','45.4380','12.3359']]},
+{city:'Москва',caption:'Россия · Кремль, площади и художественные коллекции',places:[
+['Красная площадь','Историческое сердце Москвы рядом с Кремлём и собором Василия Блаженного.','55.7539','37.6208'],
+['Московский Кремль','Крепостной ансамбль, соборы, дворцы и музеи в центре столицы.','55.7520','37.6175'],
+['Собор Василия Блаженного','Архитектурный символ Москвы с многоцветными куполами.','55.7525','37.6231'],
+['Государственная Третьяковская галерея','Одна из главных коллекций русского искусства.','55.7415','37.6208']]},
+{city:'Санкт-Петербург',caption:'Россия · дворцы, соборы и набережные Невы',places:[
+['Дворцовая площадь','Парадная площадь перед Зимним дворцом и Александровской колонной.','59.9398','30.3146'],
+['Государственный Эрмитаж','Музейный комплекс с коллекциями мирового искусства в исторических дворцах.','59.9398','30.3146'],
+['Петропавловская крепость','Историческое ядро города на Заячьем острове, собор и музейные пространства.','59.9500','30.3167'],
+['Спас на Крови','Храм с мозаичным убранством на канале Грибоедова.','59.9407','30.3286'],
+['Исаакиевский собор','Монументальный собор с колоннадой и панорамой центра города.','59.9341','30.3061']]},
+{city:'Владивосток',caption:'Россия · бухты, мосты и морские виды',places:[
+['Золотой мост','Вантовый мост через бухту Золотой Рог, один из символов города.','43.1056','131.9002'],
+['Русский мост','Мост на остров Русский с панорамами пролива Босфор Восточный.','43.0634','131.8986'],
+['Смотровая площадка на сопке Орлиное гнездо','Одна из известных обзорных точек над центром и бухтой.','43.1186','131.8869'],
+['Токаревский маяк','Маяк у входа в бухту Золотой Рог и популярная морская прогулочная точка.','43.0762','131.8423']]},
+{city:'Тбилиси',caption:'Грузия · старый город, крепость и серные бани',places:[
+['Крепость Нарикала','Историческая крепость над старым городом с панорамными видами.','41.6879','44.8083'],
+['Старый Тбилиси','Улицы с резными балконами, внутренними двориками и исторической застройкой.','41.6927','44.8015'],
+['Мост Мира','Современный пешеходный мост через Куру рядом с парком Рике.','41.6934','44.8083'],
+['Серные бани Абанотубани','Исторический квартал бань с характерными купольными крышами.','41.6888','44.8115']]}
+];
+const placesGrid=root.querySelector('#kc-travel-places-grid');
+const placesCaption=root.querySelector('#kc-travel-places-caption');
+function renderPlaces(index){
+const destination=destinations[index];
+if(!destination||!placesGrid)return;
+if(placesCaption)placesCaption.textContent=destination.city+' · '+destination.caption;
+placesGrid.innerHTML=destination.places.map((place,i)=>'<article class="travel-place"><small>МЕСТО '+String(i+1).padStart(2,'0')+'</small><h3>'+place[0]+'</h3><p>'+place[1]+'</p><a href="https://www.openstreetmap.org/?mlat='+place[2]+'&mlon='+place[3]+'#map=16/'+place[2]+'/'+place[3]+'" target="_blank" rel="noopener">Посмотреть на карте ↗</a></article>').join('');
+}
 const routes=[[0,1],[0,2],[0,3],[0,4],[1,3],[2,3],[3,4],[3,5]];
 let rotation=-20*Math.PI/180,tilt=0,zoom=1,selected=0,spinning=false,dragging=false,lastX=0,lastY=0,raf=0,lastFrame=0,width=0,height=0,dpr=1;
 const reduced=window.matchMedia&&window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -148,6 +205,7 @@ ctx.fillText(cities[selected].name,cx,Math.min(height-18,cy+r+25));
 function selectCity(index){
 if(!Number.isInteger(index)||index<0||index>=cities.length)return;
 selected=index;
+renderPlaces(index);
 root.querySelectorAll('[data-city]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.city)===selected)));
 draw();
 say('Выбран город: '+cities[selected].name+'. Его точка выделена на глобусе.');
