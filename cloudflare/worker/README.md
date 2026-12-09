@@ -1,6 +1,6 @@
 # Cloudflare Worker — KOMAROVA_CORE bridge
 
-This Worker serves authenticated family API requests. It uses Cloudflare Workers AI through the AI binding and a private R2 binding for family originals. It does not expose a public bucket URL.
+This directory contains the Worker source and deployment configuration. The current Worker is not deployed with this family-archive implementation. Source routes use the AI binding and a private R2 binding; no public bucket URL is exposed.
 
 ## Local validation
 
