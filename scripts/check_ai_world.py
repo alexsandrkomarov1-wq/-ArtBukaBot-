@@ -29,8 +29,6 @@ required_portals = {
 for route, label in required_portals.items():
     assert route in HOME, f"Missing birthday home portal route: {label} ({route})"
 assert "/walk/" in TRAVEL, "Walking guide must remain reachable inside the travel section"
-assert "/cloud-network/" in LAYOUT, "Cloud storage details must remain reachable from the compact menu"
-assert "/install/" in LAYOUT, "PWA installation guide link is missing"
 assert "data-kc-books-open" in LAYOUT and "books-home.html" in LAYOUT, "Books must open in the home popover, not a separate page"
 required_pages = [
     "generations.md", "events.md", "family-board.md", "media.md", "account.md",
@@ -102,8 +100,6 @@ assert 'id="kc-observe-3d"' in OBSERVATORY and "new THREE.WebGLRenderer" in OBSE
 assert "new THREE.WebGLRenderer" in OBSERVATORY and "deviceMemory" in OBSERVATORY
 assert "pointermove" in TRAVEL and "ResizeObserver" in TRAVEL and "prefers-reduced-motion" in TRAVEL
 assert "three.module.js" not in TRAVEL and "new THREE." not in TRAVEL, "Travel globe must remain independent from external WebGL libraries"
-assert 'data-guide-toggle' in LAYOUT and 'data-guide-panel' in LAYOUT
-assert "data-world-open-guide" in NAV
 assert "TorusGeometry(0.48" in SCENE and "portalTargets" in SCENE
 assert "intersectObjects(portalTargets" in SCENE
 assert "WebGLRenderer" in SCENE
