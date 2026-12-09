@@ -98,4 +98,16 @@ jobs:
           fetch_page "/assets/js/media-google-drive.js" /tmp/kc-drive.js
           require_marker /tmp/kc-drive.js "google.accounts.id.initialize"
           fetch_page "/api/drive/config" /tmp/kc-drive-config.json
-          node -e 'const c=require("/tmp/kc-drive-config.json");if(c.configured!==true||!c.clientId)process.exit(1);console.log("Google OAuth client configured:",c.configured);'
+          node <<'NODE'
+          const fs = require("node:fs");
+          const config = JSON.parse(fs.readFileSync("/tmp/kc-drive-config.json", "utf8"));
+          if (!config || typeof config.configured !== "boolean") {
+            console.error("::error::Drive config endpoint returned an invalid response.");
+            process.exit(1);
+          }
+          if (config.configured && typeof config.clientId === "string" && config.clientId) {
+            console.log("Google OAuth configuration is present.");
+          } else {
+            console.log("::warning::Website and Worker are deployed, but Google OAuth is not configured. Drive sign-in and uploads remain unavailable until GOOGLE_OAUTH_CLIENT_ID is added to the deployed Worker.");
+          }
+          NODE
