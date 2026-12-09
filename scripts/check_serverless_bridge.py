@@ -26,7 +26,7 @@ assert "MAX_ARCHIVE_UPLOAD_BYTES = 10 * 1024 * 1024" in WORKER
 assert "env.FAMILY_ARCHIVE.put" in WORKER and "env.FAMILY_ARCHIVE.get" in WORKER
 assert "R2 read-back integrity check failed" in WORKER
 assert "binding = \"FAMILY_ARCHIVE\"" in CONFIG
-assert "bucket_name = \"komarova-core-private\"" in CONFIG
+assert "bucket_name = \"komarova-core-family-archive\"" in CONFIG
 TELEGRAM = (ROOT / "cloudflare/worker/src/telegram.js").read_text(encoding="utf-8")
 assert "TELEGRAM_BOT_TOKEN" in TELEGRAM and "TELEGRAM_CHAT_ID" in TELEGRAM
 assert "sendMessage" in TELEGRAM and "sendDocument" in TELEGRAM
