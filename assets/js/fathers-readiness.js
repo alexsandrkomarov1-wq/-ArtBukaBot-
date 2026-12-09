@@ -97,6 +97,12 @@
     if (reason) reason.textContent = "Устройство сообщает об отсутствии сети.";
   });
   const details = root.closest("details");
-  if (details) details.addEventListener("toggle", () => { if (details.open) run(); });
+  let refreshTimer = null;
+  const syncRefreshTimer = () => {
+    if (details && details.open && !refreshTimer) refreshTimer = setInterval(run, 300000);
+    if ((!details || !details.open) && refreshTimer) { clearInterval(refreshTimer); refreshTimer = null; }
+  };
+  if (details) details.addEventListener("toggle", () => { if (details.open) run(); syncRefreshTimer(); });
+  syncRefreshTimer();
   document.addEventListener("visibilitychange", () => { if (!document.hidden && details && details.open) run(); });
 })();
