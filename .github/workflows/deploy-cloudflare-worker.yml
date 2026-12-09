@@ -1,16 +1,9 @@
 name: Deploy Cloudflare Worker
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - main
-    paths:
-      - "cloudflare/worker/**"
-      - ".github/workflows/deploy-cloudflare-worker.yml"
-permissions:
-  contents: read
 jobs:
   deploy:
+    if: ${{ vars.KCORE_FAMILY_CLOUD_READY == 'true' }}
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
@@ -22,8 +15,6 @@ jobs:
         run: |
           echo "::error::Cloudflare deployment stopped: configure CLOUDFLARE_API_TOKEN in repository Actions secrets."
           exit 1
-      - name: Create private R2 bucket if it does not exist
-        run: npx wrangler r2 bucket create komarova-core-private
       - name: Deploy Worker
         uses: cloudflare/wrangler-action@v4
         with:
