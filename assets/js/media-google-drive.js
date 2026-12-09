@@ -115,7 +115,7 @@
       const config = await request("/api/drive/config");
       if (!config.configured || !config.clientId) {
         setConnected("Настройка не завершена");
-        setStatus("В Cloudflare Worker не заданы GOOGLE_OAUTH_CLIENT_ID и ALLOWED_EMAILS. Интерфейс готов, но подключение Google пока остановлено до настройки OAuth.", true);
+        setStatus("В Cloudflare Worker ещё не задан Google Client ID. Подключение Google включится после настройки входа.", true);
         return;
       }
       await waitForGoogle();
