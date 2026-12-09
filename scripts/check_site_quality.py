@@ -53,12 +53,12 @@ def main():
         ]
         score=sum(ok for _,ok in checks)
         total+=1
-        if score/len(checks)<0.8:
+        if score/len(checks)<0.98:
             failures.append((page.relative_to(root).as_posix(),score,len(checks),[name for name,ok in checks if not ok]))
-    print(f"Static page quality: {total-len(failures)}/{total} pages at or above 80%.")
+    print(f"Static page quality: {total-len(failures)}/{total} pages at or above 98%.")
     for path,score,maximum,missing in failures:
         print(f"FAIL {path}: {score}/{maximum}; missing: {', '.join(missing)}")
     if failures: return 1
-    print("PASS: every generated page meets the 80% static quality threshold.")
+    print("PASS: every generated page meets the 98% static quality threshold.")
     return 0
 if __name__=="__main__": raise SystemExit(main())
