@@ -1,24 +1,42 @@
-const {app,BrowserWindow,dialog,ipcMain,shell,safeStorage}=require("electron");
-const fs=require("node:fs"),path=require("node:path"),crypto=require("node:crypto");
-const {pipeline}=require("node:stream/promises");
-const EXT=new Set([".jpg",".jpeg",".png",".gif",".webp",".tif",".tiff",".heic",".heif",".mp4",".mov",".m4v",".avi",".mkv",".3gp",".mp3",".wav",".m4a",".aac",".ogg",".pdf",".doc",".docx",".odt",".txt",".rtf"]);
-const MAX_FILES=20000,MAX_BYTES=20*1024*1024*1024;let win;
-function createWindow(){win=new BrowserWindow({width:1440,height:940,minWidth:1040,minHeight:700,backgroundColor:"#10151c",title:"Ира Комарова · KOMAROVA_CORE",icon:path.join(__dirname,"assets","app-icon.ico"),webPreferences:{preload:path.join(__dirname,"preload.cjs"),contextIsolation:true,nodeIntegration:false,sandbox:true}});win.loadFile(path.join(__dirname,"index.html"))}
-const err=e=>e&&e.message?e.message:"Не удалось выполнить операцию";
-function telegramStorePath(){return path.join(app.getPath("userData"),"telegram-connectors.bin")}
-async function readTelegramStore(){const file=telegramStorePath();try{const encrypted=await fs.promises.readFile(file);if(!safeStorage.isEncryptionAvailable())throw Error("Защищённое хранилище Windows недоступно");const data=JSON.parse(safeStorage.decryptString(encrypted));return Array.isArray(data)?data:[]}catch(e){if(e.code==="ENOENT")return[];throw Error("Не удалось прочитать защищённые настройки Telegram")}}
-async function writeTelegramStore(items){if(!safeStorage.isEncryptionAvailable())throw Error("Windows не предоставляет защищённое хранилище. Токен не сохранён.");const file=telegramStorePath(),tmp=file+".tmp",encrypted=safeStorage.encryptString(JSON.stringify(items));await fs.promises.mkdir(path.dirname(file),{recursive:true});await fs.promises.writeFile(tmp,encrypted);await fs.promises.rename(tmp,file)}
-async function telegramApi(token,method,payload){const response=await fetch("https://api.telegram.org/bot"+token+"/"+method,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload||{}),signal:AbortSignal.timeout(12000)});const result=await response.json().catch(()=>({}));if(!response.ok||result.ok!==true)throw Error("Telegram API отклонил запрос ("+response.status+")");return result.result}
-ipcMain.handle("telegram:list",async()=>{try{return{ok:true,secureStorage:safeStorage.isEncryptionAvailable(),bots:(await readTelegramStore()).map(x=>({id:x.id,label:x.label,username:x.username,botId:x.botId,connectedAt:x.connectedAt,lastCheck:x.lastCheck,webhookActive:Boolean(x.webhookUrl),pendingUpdates:x.pendingUpdates||0}))}}catch(e){return{ok:false,error:err(e),bots:[]}}});
-ipcMain.handle("telegram:save",async(_e,p)=>{try{if(!p||typeof p.token!=="string"||!/^[0-9]{5,15}:[A-Za-z0-9_-]{20,}$/.test(p.token)||p.token.length>256)throw Error("Проверьте формат токена Telegram");if(!safeStorage.isEncryptionAvailable())throw Error("Защищённое хранилище Windows недоступно. Токен не сохранён.");const label=String(p.label||"Telegram-бот").trim().slice(0,80)||"Telegram-бот";const me=await telegramApi(p.token,"getMe",{});if(!me||!me.is_bot||!me.id||!me.username)throw Error("Telegram не подтвердил, что это бот");const webhook=await telegramApi(p.token,"getWebhookInfo",{});const items=await readTelegramStore();const duplicate=items.find(x=>x.botId===me.id);const record={id:duplicate?duplicate.id:crypto.randomUUID(),label,username:me.username,botId:me.id,token:p.token,connectedAt:duplicate?duplicate.connectedAt:new Date().toISOString(),lastCheck:new Date().toISOString(),webhookUrl:webhook.url||"",pendingUpdates:Number(webhook.pending_update_count)||0};const next=duplicate?items.map(x=>x.botId===me.id?record:x):[...items,record];if(next.length>10)throw Error("Достигнут лимит 10 подключённых ботов");await writeTelegramStore(next);return{ok:true,bot:{id:record.id,label:record.label,username:record.username,botId:record.botId,webhookActive:Boolean(record.webhookUrl),pendingUpdates:record.pendingUpdates},notice:record.webhookUrl?"У бота уже настроен webhook. Режим работы не менялся.":"Токен проверен. Получение обновлений и настройки бота не менялись."}}catch(e){return{ok:false,error:err(e)}}});
-ipcMain.handle("telegram:send-test",async(_e,p)=>{try{const items=await readTelegramStore(),bot=items.find(x=>x.id===p?.id);if(!bot)throw Error("Подключённый бот не найден");const chatId=String(p.chatId||"").trim();if(!/^-?[0-9]{1,20}$/.test(chatId))throw Error("Укажите числовой chat ID канала или группы");const result=await telegramApi(bot.token,"sendMessage",{chat_id:chatId,text:"Проверка связи KOMAROVA_CORE. Бот подключён; рабочие команды пока не запускались."});return{ok:true,messageId:result.message_id,chatId:String(result.chat?.id||chatId)}}catch(e){return{ok:false,error:err(e)}}});
-ipcMain.handle("telegram:remove",async(_e,id)=>{try{const items=await readTelegramStore(),next=items.filter(x=>x.id!==id);if(next.length===items.length)throw Error("Подключение не найдено");await writeTelegramStore(next);return{ok:true}}catch(e){return{ok:false,error:err(e)}}});
-ipcMain.handle("folder:choose",async()=>{const r=await dialog.showOpenDialog(win,{properties:["openDirectory"]});return r.canceled?null:r.filePaths[0]});
-ipcMain.handle("archive:choose",async()=>{const r=await dialog.showOpenDialog(win,{properties:["openDirectory","createDirectory"]});return r.canceled?null:r.filePaths[0]});
-ipcMain.handle("folder:scan",async(_e,p)=>{try{if(typeof p!=="string"||!path.isAbsolute(p))throw Error("Сначала выберите папку");const root=await fs.promises.realpath(p),queue=[root],files=[];while(queue.length&&files.length<MAX_FILES){const dir=queue.shift(),entries=await fs.promises.readdir(dir,{withFileTypes:true});for(const x of entries){if(files.length>=MAX_FILES)break;const full=path.join(dir,x.name);if(x.isSymbolicLink())continue;if(x.isDirectory()){queue.push(full);continue}if(!x.isFile()||!EXT.has(path.extname(x.name).toLowerCase()))continue;const st=await fs.promises.stat(full);if(st.size<=MAX_BYTES)files.push({path:full,name:x.name,extension:path.extname(x.name).toLowerCase(),size:st.size,modifiedAt:st.mtime.toISOString()})}}return{ok:true,root,files,truncated:queue.length>0||files.length>=MAX_FILES}}catch(e){return{ok:false,error:err(e)}}});
-async function hashFile(p){const h=crypto.createHash("sha256");await pipeline(fs.createReadStream(p),h);return h.digest("hex")}
-ipcMain.handle("archive:import",async(_e,p)=>{try{if(!p||typeof p.archivePath!=="string"||!path.isAbsolute(p.archivePath)||!Array.isArray(p.files)||p.files.length>MAX_FILES)throw Error("Некорректные параметры импорта");const root=await fs.promises.realpath(p.archivePath),objects=path.join(root,"KOMAROVA_CORE_ARCHIVE","objects"),manifestPath=path.join(root,"KOMAROVA_CORE_ARCHIVE","manifest.json");await fs.promises.mkdir(objects,{recursive:true});let manifest={schemaVersion:1,archive:"KOMAROVA_CORE",records:[]};try{manifest=JSON.parse(await fs.promises.readFile(manifestPath,"utf8"))}catch(e){if(e.code!=="ENOENT")throw Error("Реестр повреждён. Импорт остановлен, оригиналы не затронуты.")}if(!Array.isArray(manifest.records))throw Error("Некорректная структура реестра");const known=new Set(manifest.records.map(x=>x.sha256)),imported=[],duplicates=[],errors=[];for(const item of p.files){try{if(!item||typeof item.path!=="string"||!path.isAbsolute(item.path))throw Error("Некорректный путь");const src=await fs.promises.realpath(item.path),st=await fs.promises.stat(src);if(!st.isFile()||st.size>MAX_BYTES)throw Error("Файл не подходит для импорта");const sha=await hashFile(src);if(known.has(sha)){duplicates.push(path.basename(src));continue}const ext=path.extname(src).toLowerCase(),dir=path.join(objects,sha.slice(0,2));await fs.promises.mkdir(dir,{recursive:true});const dest=path.join(dir,sha+ext),tmp=dest+".partial";await fs.promises.copyFile(src,tmp,fs.constants.COPYFILE_EXCL);if(await hashFile(tmp)!==sha){await fs.promises.rm(tmp,{force:true});throw Error("Контрольная сумма копии не совпала")}await fs.promises.rename(tmp,dest);const record={archiveId:crypto.randomUUID(),sha256:sha,originalName:path.basename(src),sourcePath:src,storedRelativePath:path.relative(root,dest),extension:ext,size:st.size,modifiedAt:st.mtime.toISOString(),importedAt:new Date().toISOString(),ownerPersonId:null,status:"local-original"};manifest.records.push(record);known.add(sha);imported.push(record)}catch(e){errors.push({name:item&&item.name||"Файл",error:err(e)})}}const tmpManifest=manifestPath+".tmp";await fs.promises.writeFile(tmpManifest,JSON.stringify(manifest,null,2),"utf8");await fs.promises.rename(tmpManifest,manifestPath);return{ok:true,imported:imported.length,duplicates:duplicates.length,errors,manifestPath}}catch(e){return{ok:false,error:err(e)}}});
-ipcMain.handle("archive:open",async(_e,p)=>{if(typeof p!=="string"||!path.isAbsolute(p))return false;return(await shell.openPath(p))===""});
-ipcMain.handle("media:open",async(_e,p)=>{try{if(typeof p!=="string"||!path.isAbsolute(p))throw Error("Некорректный путь к файлу");const file=await fs.promises.realpath(p),st=await fs.promises.stat(file),ext=path.extname(file).toLowerCase();const media=new Set([".jpg",".jpeg",".png",".gif",".webp",".tif",".tiff",".heic",".heif",".mp4",".mov",".m4v",".avi",".mkv",".3gp",".mp3",".wav",".m4a",".aac",".ogg"]);if(!st.isFile()||!media.has(ext))throw Error("Этот формат нельзя открыть через медиаплеер");const result=await shell.openPath(file);return{ok:result==="",error:result||null}}catch(e){return{ok:false,error:err(e)}}});
-app.whenReady().then(()=>{createWindow();app.on("activate",()=>{if(BrowserWindow.getAllWindows().length===0)createWindow()})});
-app.on("window-all-closed",()=>{if(process.platform!=="darwin")app.quit()});
+const { app, BrowserWindow } = require("electron");
+const http = require("node:http");
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "site");
+const mime = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".webmanifest":"application/manifest+json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".webp":"image/webp", ".gif":"image/gif", ".ico":"image/x-icon", ".woff":"font/woff", ".woff2":"font/woff2", ".ttf":"font/ttf", ".mp3":"audio/mpeg", ".m4a":"audio/mp4", ".ogg":"audio/ogg", ".wav":"audio/wav", ".mp4":"video/mp4", ".webm":"video/webm", ".pdf":"application/pdf" };
+let server, windowRef;
+function send(res, status, message) { res.writeHead(status, { "Content-Type":"text/plain; charset=utf-8", "X-Content-Type-Options":"nosniff" }); res.end(message); }
+function serve(req, res) {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, "http://localhost").pathname); } catch (_) { return send(res, 400, "Bad request"); }
+  let target = path.resolve(root, "." + pathname);
+  const relative = path.relative(root, target);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) return send(res, 403, "Forbidden");
+  fs.stat(target, (error, stat) => {
+    if (error) return send(res, 404, "Not found");
+    if (stat.isDirectory()) target = path.join(target, "index.html");
+    fs.stat(target, (fileError, fileStat) => {
+      if (fileError || !fileStat.isFile()) return send(res, 404, "Not found");
+      const ext = path.extname(target).toLowerCase();
+      res.writeHead(200, { "Content-Type": mime[ext] || "application/octet-stream", "X-Content-Type-Options":"nosniff", "Cross-Origin-Opener-Policy":"same-origin-allow-popups", "Cache-Control": ext === ".html" ? "no-cache" : "public, max-age=3600" });
+      fs.createReadStream(target).pipe(res);
+    });
+  });
+}
+function startServer() {
+  return new Promise((resolve, reject) => {
+    if (!fs.existsSync(path.join(root, "index.html"))) return reject(new Error("Сборка сайта не найдена. Повторите установку приложения."));
+    server = http.createServer(serve);
+    server.once("error", reject);
+    server.listen(0, "127.0.0.1", () => resolve(server.address().port));
+  });
+}
+async function createWindow(port) {
+  windowRef = new BrowserWindow({ width: 1280, height: 860, minWidth: 360, minHeight: 560, show: false, autoHideMenuBar: true, backgroundColor: "#faf7f2", title: "Ира Комарова · Семейный мир", webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  windowRef.once("ready-to-show", () => windowRef.show());
+  windowRef.on("closed", () => { windowRef = null; });
+  await windowRef.loadURL("http://127.0.0.1:" + port + "/");
+}
+app.whenReady().then(async () => { app.setName("Ира Комарова"); const port = await startServer(); await createWindow(port); app.on("activate", () => { if (!windowRef) createWindow(port); }); }).catch(error => { console.error(error); app.quit(); });
+app.on("window-all-closed", () => { if (server) server.close(); if (process.platform !== "darwin") app.quit(); });
+app.on("before-quit", () => { if (server) server.close(); });
