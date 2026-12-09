@@ -28,6 +28,11 @@ def enqueue_google_drive_replica(db, blob) -> None:
     if os.getenv("YANDEX_DISK_SYNC_ENABLED", "false").strip().lower() == "true":
         if os.getenv("YANDEX_DISK_ACCESS_TOKEN", "").strip():
             targets.append("yandex-disk")
+    if os.getenv("CORE_VOLUME_SYNC_ENABLED", "false").strip().lower() == "true":
+        volume_root = os.getenv("CORE_VOLUME_ROOT", "").strip()
+        if volume_root and os.path.isdir(volume_root) and os.access(volume_root, os.R_OK | os.W_OK | os.X_OK):
+            targets.append("local-volume")
+
     for provider in targets:
         db.add(CloudReplica(
             blob_id=blob.blob_id, provider=provider,
