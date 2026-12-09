@@ -71,7 +71,7 @@
     try {
       const data = await request("/api/drive/files?parentId=" + encodeURIComponent(session.folderId));
       renderFiles(data.files || []);
-      setStatus("Google Диск подключён. В папке KOMAROVA_CORE найдено файлов: " + (data.files || []).length + ".");
+      setStatus("Google Диск подключён. В папке KOMAROVA_CORE доступно файлов, добавленных через портал: " + (data.files || []).length + ".");
     } catch (error) {
       setStatus(error.message, true);
     } finally {
@@ -133,7 +133,7 @@
           session.accessToken = response.access_token;
           ui.folder.disabled = false;
           setConnected("Разрешение Google Drive получено");
-          setStatus("Доступ к Google Диску разрешён. Нажмите «Подключить папку KOMAROVA_CORE».");
+          setStatus("Доступ к Google Диску разрешён. Нажмите «Создать папку KOMAROVA_CORE».");
         }
       });
       ui.authorize.addEventListener("click", authorizeDrive);
@@ -145,8 +145,10 @@
         if (!files.length || !session.folderId) return;
         ui.uploadButton.disabled = true;
         let uploaded = 0;
+        let skipped = 0;
         for (const file of files) {
           if (file.size > 10 * 1024 * 1024) {
+            skipped += 1;
             setStatus("Файл «" + file.name + "» больше лимита 10 МБ. Остальные файлы продолжают загружаться.", true);
             continue;
           }
@@ -165,10 +167,10 @@
         ui.files.value = "";
         ui.uploadButton.disabled = true;
         await refreshFiles();
-        if (uploaded) setStatus("Загрузка завершена. В Google Drive добавлено копий: " + uploaded + ". Исходники на устройстве не изменены.");
+        if (uploaded || skipped) setStatus("Загрузка завершена. Добавлено копий: " + uploaded + "; пропущено из-за лимита 10 МБ: " + skipped + ". Исходники на устройстве не изменены.");
       });
       setConnected("Ожидает входа");
-      setStatus("Настройки OAuth найдены. Нажмите кнопку Google для входа, затем отдельно разрешите доступ к Google Диску.");
+      setStatus("Настройки OAuth найдены. Нажмите кнопку Google для входа, затем отдельно разрешите доступ к Google Диску. Для сохранения используется папка портала KOMAROVA_CORE; весь личный Диск не сканируется.");
     } catch (error) {
       setConnected("Не настроен");
       setStatus(error.message, true);
