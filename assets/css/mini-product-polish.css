@@ -1,0 +1,69 @@
+/* MINI: readable family product shell, touch-safe controls, no technical overlays. */
+:root{color-scheme:light;--mini-ink:#29242b;--mini-muted:#655d63;--mini-line:#e7dfd6;--mini-paper:#faf7f2;--mini-accent:#8c789f}
+html{min-height:100%;scroll-behavior:smooth;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body[data-kc-theme="lavender"]{font-size:16px;line-height:1.6;color:var(--mini-ink);background:var(--mini-paper)}
+body[data-kc-theme="lavender"] .page-content{box-sizing:border-box;width:min(100%,1320px);margin-inline:auto;padding-inline:clamp(16px,3.5vw,44px)}
+body[data-kc-theme="lavender"] :is(p,li,label,figcaption){font-size:clamp(15px,1rem,17px);line-height:1.65}
+body[data-kc-theme="lavender"] :is(button,[role="button"],a.btn,a.button,input,select,textarea){font:inherit}
+body[data-kc-theme="lavender"] :is(button,[role="button"],a.btn,a.button){min-height:44px;touch-action:manipulation}
+body[data-kc-theme="lavender"] :is(input,select,textarea){min-height:44px;box-sizing:border-box;font-size:16px;padding:10px 12px}
+body[data-kc-theme="lavender"] :is(button,a,input,select,textarea):focus-visible{outline:3px solid rgba(140,120,159,.55);outline-offset:3px}
+.site-header .header-inner{min-height:66px;padding-right:140px;box-sizing:border-box}
+.site-header .brand{font-size:clamp(16px,2vw,20px)}
+.kc-menu-toggle{position:fixed!important;z-index:1402!important;top:max(12px,env(safe-area-inset-top))!important;right:14px!important;left:auto!important;transform:none!important;writing-mode:horizontal-tb!important;min-height:46px!important;padding:11px 15px!important;border-radius:999px!important}
+.kc-menu-drawer{padding-top:max(22px,env(safe-area-inset-top))!important;padding-bottom:calc(22px + env(safe-area-inset-bottom))!important;box-sizing:border-box}
+.kc-menu-item{min-height:52px!important}
+.kc-menu-close{min-width:44px!important;min-height:44px!important}
+.kc-menu-backdrop[hidden]{display:none!important}
+.kc-robo,#site-guide,.kc-menu-network,.kc-readiness,.kc-technical-fold{display:none!important}
+.kc-admin-details{margin:12px auto!important}
+.ira-museum-header{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}
+.ira-museum-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+.ira-museum-button{min-height:44px;padding:10px 14px;white-space:normal;line-height:1.35}
+.ira-museum-dedication{padding-inline:clamp(14px,3vw,34px)}
+.ira-museum-dedication h1{font-size:clamp(36px,6vw,72px);line-height:1.08;overflow-wrap:anywhere}
+.ira-museum-subtitle{max-width:42rem;margin-inline:auto}
+.ira-museum-featured-photos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(8px,1.4vw,18px)}
+.ira-museum-featured-photo{display:block;min-width:0;min-height:0;overflow:hidden;border-radius:12px}
+.ira-museum-featured-photo img{display:block;width:100%;height:clamp(150px,22vw,290px);object-fit:cover;object-position:center 15%}
+.ira-museum-medallions{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr));gap:14px}
+.ira-birthday-player{max-width:900px;margin:26px auto;padding:clamp(16px,3vw,26px)}
+.ira-birthday-player button{min-height:44px;padding:10px 14px;line-height:1.35}
+.ira-album-modal{box-sizing:border-box;max-height:92dvh;overflow:auto;padding:clamp(14px,3vw,26px);padding-bottom:calc(20px + env(safe-area-inset-bottom))}
+.ira-album-modal button{min-width:44px;min-height:44px}
+.kc-fathers-guide{max-width:1000px;margin:16px auto;padding:12px 16px;border:1px solid var(--mini-line);border-radius:14px;background:#fffdf9;color:var(--mini-ink)}
+.kc-fathers-guide>summary{min-height:44px;display:flex;align-items:center;cursor:pointer;font-size:16px;font-weight:650}
+.kc-fathers-guide__body{padding:10px 2px 6px}
+.kc-fathers-guide__body h2{font-size:clamp(18px,2vw,22px)}
+.kc-fathers-guide__sign{margin-top:20px;font-family:Georgia,serif;font-size:18px!important}
+@media(max-width:760px){
+  body[data-kc-theme="lavender"] .page-content{padding-inline:14px}
+  .site-header .header-inner{min-height:62px;padding-right:126px}
+  .kc-menu-toggle{right:10px!important;top:max(10px,env(safe-area-inset-top))!important;padding:10px 12px!important;font-size:12px!important}
+  .ira-museum-header{padding-top:64px;align-items:stretch}
+  .ira-museum-brand{font-size:15px}
+  .ira-museum-actions{width:100%;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .ira-museum-button{width:100%;min-width:0;min-height:48px;box-sizing:border-box;font-size:14px}
+  .ira-museum-dedication{padding:26px 12px 18px}
+  .ira-museum-dedication h1{font-size:clamp(34px,9vw,54px);letter-spacing:-.03em}
+  .ira-museum-featured-photos{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .ira-museum-featured-photo img{height:clamp(150px,42vw,230px)}
+  .ira-museum-medallions{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ira-museum-medallion{min-width:0;min-height:130px}
+  .ira-birthday-player{margin:18px 0;padding:14px}
+  .ira-birthday-player__tracks{display:grid;grid-template-columns:1fr;gap:8px}
+  .ira-birthday-player__tracks button{width:100%;text-align:left}
+  .ira-album-modal{inset:4px!important;width:calc(100% - 8px)!important;max-width:none!important;border-radius:16px!important}
+  .ira-album-gallery{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .ira-album-modal__head{gap:10px;align-items:flex-start}
+  .ira-album-modal__head h2{font-size:clamp(22px,6vw,30px)}
+  .kc-fathers-guide{margin:14px 0}
+}
+@media(max-width:420px){
+  .ira-museum-actions{grid-template-columns:1fr 1fr}
+  .ira-museum-button{font-size:13px;padding:9px 8px}
+  .ira-museum-medallions{gap:8px}
+  .ira-museum-medallion{min-height:116px}
+  .ira-album-gallery{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ira-museum-featured-photo,.kc-menu-drawer{transition:none!important}}
