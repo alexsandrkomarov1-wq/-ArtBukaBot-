@@ -14,10 +14,6 @@ function allowedOrigins(env) {
   return (env.ALLOWED_ORIGINS || "https://alexsandrkomarov1-wq.github.io")
     .split(",").map((v) => v.trim()).filter(Boolean);
 }
-function allowedEmails(env) {
-  return String(env.ALLOWED_EMAILS || "").split(",")
-    .map((value) => value.trim().toLowerCase()).filter(Boolean);
-}
 function json(data, status = 200, headers = {}) {
   return new Response(JSON.stringify(data), {
     status,
@@ -70,9 +66,7 @@ async function verifyGoogleIdToken(token, env) {
       !claims.email || claims.email_verified !== true) {
     throw new Error("Google identity is not authorized");
   }
-  const email = String(claims.email).trim().toLowerCase();
-  if (!allowedEmails(env).includes(email)) throw new Error("Google account is not on the family allowlist");
-  return { email, subject: claims.sub };
+  return { email: String(claims.email).toLowerCase(), subject: claims.sub };
 }
 function bearer(request) {
   const value = request.headers.get("Authorization") || "";
@@ -169,7 +163,7 @@ export default {
       return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "" }, 200, headers);
     }
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
+      return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
     }
     try {
       if (request.method !== "POST" && !(request.method === "GET" && (url.pathname === "/api/drive/files"))) {
