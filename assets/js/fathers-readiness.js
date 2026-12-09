@@ -48,9 +48,9 @@
     const siteOk = online && await probe(location.origin + "/");
     mark("[data-readiness-current-state]", siteOk ? "pass" : "fail", siteOk ? "+" : "−");
     const reason = find("[data-readiness-current-reason]");
-    if (reason) reason.textContent = siteOk ? "Главный домен отвечает из текущей сети; API и остальные страницы проверяются отдельно." : "Нет ответа от домена портала или браузер заблокировал запрос.";
+    if (reason) reason.textContent = siteOk ? "Сетевой запрос к домену завершился. Из-за no-cors браузер не раскрывает HTTP-код и содержимое страницы." : "Сетевой запрос не завершился. Возможны DNS, TLS или сетевое ограничение.";
     if (mode && mode.value !== "unknown") {
-      samples[mode.value] = { ok: siteOk, at: new Date().toISOString(), reason: siteOk ? "Домен портала отвечает." : "Домен портала не ответил." };
+      samples[mode.value] = { ok: siteOk, at: new Date().toISOString(), reason: siteOk ? "Сетевой запрос завершился; HTTP-код не проверен." : "Сетевой запрос не завершился." };
       try { localStorage.setItem("kc-readiness-network-samples", JSON.stringify(samples)); } catch (_) {}
     }
     renderSamples();
@@ -70,7 +70,7 @@
           const payload = await response.json();
           ok = response.ok && payload.ok === true;
           message = ok
-            ? "Worker отвечает. AI: " + (payload.aiConfigured ? "настроен" : "не настроен") + "; семейный вход Google: " + (payload.googleConfigured ? "настроен" : "не настроен") + "; Telegram: " + (payload.telegramConfigured ? "настроен" : "не настроен") + "."
+            ? "Worker API подтвердил health. AI: " + (payload.aiConfigured ? "настроен" : "не настроен") + "; семейный вход Google: " + (payload.googleConfigured ? "настроен" : "не настроен") + "; Telegram: " + (payload.telegramConfigured ? "настроен" : "не настроен") + "."
             : "Worker вернул HTTP " + response.status + " или неподтверждённый health-ответ.";
         } catch (_) {
           message = "Нет подтверждённого ответа API. Возможны TLS, DNS, CORS или сетевое ограничение.";
@@ -78,11 +78,11 @@
       } else {
         ok = await probe(url);
         message = ok
-          ? (kind === "pages" ? "GitHub Pages отвечает. Это резервная статическая копия; API и приватный архив на ней не размещены." : "Публичная страница отвечает из текущей сети.")
-          : "Страница не ответила за отведённое время. Регион и причина сбоя не определяются.";
+          ? (kind === "pages" ? "Сетевой запрос к GitHub Pages завершился. HTTP-код, содержимое и работа API этим способом не подтверждаются; это только статическая резервная копия." : "Сетевой запрос к публичной странице завершился. HTTP-код и корректность содержимого этим способом не подтверждаются.")
+          : "Сетевой запрос не завершился за отведённое время. Регион и причина сбоя не определяются.";
       }
       if (cell) {
-        cell.textContent = ok ? "+ Доступен" : "− Нет ответа";
+        cell.textContent = ok ? "+ Сеть доступна" : "− Нет ответа";
         cell.dataset.state = ok ? "pass" : "fail";
       }
       if (detail) detail.textContent = message;
@@ -92,9 +92,9 @@
       const ok = await probe(tr.dataset.cloudProbe);
       const cell = tr.querySelector("[data-cloud-state]");
       if (cell) {
-        cell.textContent = ok ? "+ Домен отвечает" : "− Нет ответа";
+        cell.textContent = ok ? "+ Сеть доступна" : "− Нет ответа";
         cell.dataset.state = ok ? "pass" : "fail";
-        cell.title = ok ? "Проверена только сетевая доступность сайта провайдера." : "Тайм-аут, DNS, TLS или блокировка. Точная причина браузеру неизвестна.";
+        cell.title = ok ? "Завершился сетевой запрос. HTTP-код, авторизация и доступность файлов не проверены." : "Тайм-аут, DNS, TLS или блокировка. Точная причина браузеру неизвестна.";
       }
     }));
     const features = [
