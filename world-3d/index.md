@@ -100,7 +100,7 @@ body:has(#spb-app) #spb-map,body:has(#spb-app) #spb-canvas,body:has(#spb-app) #s
 </div>
 <div class="spb-top">
  <div class="spb-brand"><b>KOMAROVA_CORE / CITY EXPLORER</b><strong>Санкт-Петербург</strong></div>
- <div class="spb-tools">
+ <div class="spb-tools"><a href="{{ '/real-map/' | relative_url }}" style="display:inline-flex;align-items:center;padding:8px 11px;border:1px solid rgba(112,88,143,.28);border-radius:999px;background:rgba(251,249,254,.96);color:#30263b;text-decoration:none;font-size:.78rem">Настоящая карта ↗</a>
   <div id="spb-view-switch" aria-label="Режим просмотра">
    <button id="spb-view-map" type="button" aria-pressed="true">3D-карта</button>
    <button id="spb-view-2-5d" type="button" aria-pressed="false">2.5D-обзор</button>
