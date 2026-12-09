@@ -75,8 +75,9 @@
       if (tr) {
         const status = tr.querySelector("td:nth-child(2)");
         const detail = tr.querySelector("td:nth-child(3)");
-        if (status) { status.textContent = "?"; status.dataset.state = "unknown"; }
-        if (detail) detail.textContent = "Браузер определён автоматически; базовые API " + features.filter((x) => x[1]).length + "/" + features.length + " доступны. Совместимость интерфейса не подтверждена.";
+        const available = features.filter((x) => x[1]).length;
+        if (status) { status.textContent = "API " + available + "/" + features.length; status.dataset.state = available === features.length ? "pass" : "partial"; }
+        if (detail) detail.textContent = "Браузер определён автоматически. Проверены IndexedDB, Service Worker, File API и WebGL. Полный интерфейсный прогон этим тестом не подтверждается.";
       }
     }
     const browserInfo = find("[data-readiness-browser]");
