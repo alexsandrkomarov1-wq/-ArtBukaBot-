@@ -24,7 +24,8 @@
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 5000);
     try {
-      const response = await fetch(url, { cache: "no-store", signal: controller.signal });
+      const response = await fetch(url, { cache: "no-store", mode: url.includes("github.io") ? "no-cors" : "cors", signal: controller.signal });
+      if (response.type === "opaque") return { ok: true, opaque: true, status: null, payload: null };
       return { ok: response.ok, status: response.status, payload: response.headers.get("content-type")?.includes("application/json") ? await response.json() : null };
     } catch (error) {
       return { ok: false, error: error && error.name === "AbortError" ? "Тайм-аут" : "Нет ответа или CORS" };
@@ -49,11 +50,11 @@
         ok = !!(result.payload && result.payload.configured && result.payload.clientId);
         message = ok ? "OAuth Client ID и список разрешённых аккаунтов заданы. Фактический вход и загрузку нужно проверить в блоке Google Drive." : "Worker API доступен, но OAuth Client ID или список разрешённых аккаунтов не настроены.";
       } else if (kind === "pages" && ok) {
-        message = "GitHub Pages отвечает HTTP " + result.status + ". Это статическая копия, без синхронизации Google Drive.";
+        message = result.opaque ? "Сетевой запрос к GitHub Pages завершился. Браузер не раскрывает HTTP-код; содержимое и работа API этим способом не подтверждаются. Это только статическая копия." : "GitHub Pages отвечает HTTP " + result.status + ". Это статическая копия, без синхронизации Google Drive.";
       } else if (kind === "page" && ok) {
         message = "Текущая страница отвечает HTTP " + result.status + ".";
       }
-      mark(state, ok ? "pass" : "fail", ok ? "+ Работает" : "− Не подтверждено");
+      mark(state, result.opaque ? "partial" : ok ? "pass" : "fail", result.opaque ? "~ Запрос завершён" : ok ? "+ Работает" : "− Не подтверждено");
       if (detail) detail.textContent = message;
     }));
     const features = [
