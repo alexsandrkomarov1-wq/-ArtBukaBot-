@@ -306,9 +306,24 @@
       "private_archive_access": "DENY_UNTIL_OWNER_PERMISSION_NOTICE_AND_CONFIRMATION",
       "last_verified": null,
       "note": "Catalog candidate only. No account authorization, API operation, upload, read-back or regional reachability test has been performed."
+    },
+    {
+      "storage_target_id": "KCORE-STORAGE-SUPABASE-0001",
+      "provider": "Supabase Storage",
+      "status": "BLOCKED",
+      "region": null,
+      "account_ref": null,
+      "remote_folder_id": null,
+      "remote_folder_name": "KOMAROVA_CORE",
+      "auth_status": "PROJECT_REFERENCE_CONFLICT_NOT_VERIFIED",
+      "last_successful_operation": null,
+      "allowed_operations": [],
+      "private_archive_access": "DENY_UNTIL_CANONICAL_PROJECT_AUTH_AND_READBACK_VERIFIED",
+      "last_verified": null,
+      "note": "Two different Supabase project references exist in the repository. Canonical project and region must be confirmed before any archive access or upload."
     }
   ],
-  "note": "Registry of candidate storage targets and their verification state. It is not proof of connectivity. Google Drive is selected as the preferred personal copy but is not connected. Cloudflare R2 and all listed providers remain unavailable for private archive uploads until authorization, private access, upload/read-back, SHA-256 integrity and second-device verification pass. Provider list is a maintained major-provider catalog, not an exhaustive list of every regional service. No credentials or private folder IDs are invented.",
+  "note": "Registry of candidate storage targets and their verification state. It is not proof of connectivity. Google Drive is selected as the preferred personal copy but is not connected. Cloudflare R2 and all listed providers remain unavailable for private archive uploads until authorization, private access, upload/read-back, SHA-256 integrity and second-device verification pass. Provider list is a maintained major-provider catalog, not an exhaustive list of every regional service. No credentials or private folder IDs are invented. Supabase Storage is listed as blocked because the canonical project and region are unresolved.",
   "project_cloud_verification": {
     "checked_at": "2026-11-30",
     "status": "ACCESS_NOT_VERIFIED",
