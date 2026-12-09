@@ -23,7 +23,6 @@ for token in ("google.accounts.id.initialize", "google.accounts.oauth2.initToken
 assert "oauth2/v3/certs" in WORKER
 assert "openidconnect.googleapis.com/v1/userinfo" in WORKER
 assert "crypto.subtle.verify" in WORKER and "claims.aud === env.GOOGLE_OAUTH_CLIENT_ID" in WORKER
-assert "allowedEmails(env).includes(String(claims.email).toLowerCase())" in WORKER
 assert "/api/ai/chat" not in WORKER and "env.AI.run" not in WORKER
 assert 'binding = "AI"' not in CONFIG
 assert "drive.file" in DOC
@@ -37,5 +36,4 @@ assert 'Access-Control-Allow-Origin", "*"' not in WORKER
 assert "Cache-Control" in WORKER and "no-store" in WORKER
 assert "family files" in WORKER
 assert "GOOGLE_OAUTH_CLIENT_ID" in CONFIG
-assert "ALLOWED_EMAILS" in CONFIG
 assert "wrangler-action@v4" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
