@@ -1,6 +1,6 @@
 # Cloudflare Worker — KOMAROVA_CORE bridge
 
-This is a stateless request relay. It stores no family files and runs no model locally.
+This Worker serves authenticated family API requests. It uses Cloudflare Workers AI through the AI binding and a private R2 binding for family originals. It does not expose a public bucket URL.
 
 ## Local validation
 
@@ -11,7 +11,7 @@ npm install --global wrangler
 wrangler dev
 ```
 
-The Worker uses Cloudflare Workers AI through the built-in AI binding. No separate Gemini/OpenAI API key is needed. The AI feature remains unavailable until Google login is configured and the Worker is deployed.
+The Worker uses Cloudflare Workers AI through the built-in AI binding. No separate Gemini/OpenAI API key is needed. AI and private archive routes remain unavailable until Google login, runtime secrets, the R2 bucket binding, and Worker deployment are verified.
 
 ## Cloudflare Worker runtime secrets
 
@@ -25,6 +25,18 @@ wrangler secret put TELEGRAM_CHAT_ID
 ```
 
 Set `ALLOWED_EMAILS` to comma-separated, verified Google account addresses. Keep all secret values out of source control, GitHub workflow files, and chat.
+
+## Private R2 archive API
+
+The Worker binds the private bucket `komarova_core_privat` as `FAMILY_ARCHIVE`. The bucket must already exist in the same Cloudflare account before deployment. Keep it private; do not enable public access. The API accepts binary uploads up to 10 MiB and verifies the stored object by reading it back and comparing size and SHA-256 before reporting success.
+
+Authenticated routes:
+
+- `POST /api/archive/upload?filename=...` with the raw file body and its MIME `Content-Type`.
+- `GET /api/archive/list` to list authorized archive objects.
+- `GET /api/archive/{object-id}` to download an authorized object.
+
+There is intentionally no delete route. A missing bucket, missing binding, missing credentials, or failed integrity check must never be treated as a successful upload. Test with synthetic files before adding family originals.
 
 ## GitHub Actions deployment credentials
 
