@@ -28,6 +28,8 @@ jobs:
           test -s _site/index.html
           test -s _site/media/index.html
           test -s _site/travel/index.html
+          python -m json.tool _site/manifest.webmanifest >/dev/null
+          python -m json.tool mobile/capacitor.config.json >/dev/null
       - uses: actions/upload-artifact@v4
         with:
           name: mini-site
@@ -72,12 +74,12 @@ jobs:
         shell: bash
         run: |
           mkdir -p desktop/build/icon.iconset
-          for size in 16 32 64 128 256 512; do sips -z $size $size desktop/build/icon.png --out desktop/build/icon.iconset/icon_${size}x${size}.png >/dev/null; done
+          for size in 16 32 128 256 512; do sips -z $size $size desktop/build/icon.png --out desktop/build/icon.iconset/icon_${size}x${size}.png >/dev/null; done
           sips -z 32 32 desktop/build/icon.png --out desktop/build/icon.iconset/icon_16x16@2x.png >/dev/null
           sips -z 64 64 desktop/build/icon.png --out desktop/build/icon.iconset/icon_32x32@2x.png >/dev/null
           sips -z 256 256 desktop/build/icon.png --out desktop/build/icon.iconset/icon_128x128@2x.png >/dev/null
           sips -z 512 512 desktop/build/icon.png --out desktop/build/icon.iconset/icon_256x256@2x.png >/dev/null
-          sips -z 512 512 desktop/build/icon.png --out desktop/build/icon.iconset/icon_512x512@2x.png >/dev/null
+          sips -z 1024 1024 desktop/build/icon.png --out desktop/build/icon.iconset/icon_512x512@2x.png >/dev/null
           iconutil -c icns desktop/build/icon.iconset -o desktop/build/icon.icns
       - name: Install Linux packaging dependency
         if: runner.os == 'Linux'
@@ -85,6 +87,9 @@ jobs:
       - name: Install desktop dependencies
         working-directory: desktop
         run: npm install
+      - name: Validate desktop entry point
+        working-directory: desktop
+        run: node --check main.cjs
       - name: Build desktop installer
         working-directory: desktop
         run: npm run dist:${{ matrix.target }}
