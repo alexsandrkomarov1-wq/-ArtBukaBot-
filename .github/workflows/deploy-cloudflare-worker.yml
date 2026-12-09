@@ -6,6 +6,9 @@ on:
   workflow_dispatch:
 permissions:
   contents: read
+concurrency:
+  group: komarova-core-cloudflare-production
+  cancel-in-progress: true
 jobs:
   deploy:
     runs-on: ubuntu-latest
@@ -45,6 +48,8 @@ jobs:
           test -s _site/media/index.html
           test -s _site/assets/js/media-google-drive.js
           test -s _site/assets/css/media-google-drive.css
+          node --check src/index.js
+          node --check src/telegram.js
           if [ ! -s _site/404.html ]; then
             cat > _site/404.html <<'EOF'
           <!doctype html>
