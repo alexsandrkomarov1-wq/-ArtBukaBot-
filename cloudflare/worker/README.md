@@ -28,7 +28,7 @@ Set `ALLOWED_EMAILS` to comma-separated, verified Google account addresses. Keep
 
 ## Private R2 archive API
 
-The Worker binds the private bucket `komarova_core_privat` as `FAMILY_ARCHIVE`. The bucket must already exist in the same Cloudflare account before deployment. Keep it private; do not enable public access. The API accepts binary uploads up to 10 MiB and verifies the stored object by reading it back and comparing size and SHA-256 before reporting success.
+The Worker binds the private bucket `komarova-core-private` as `FAMILY_ARCHIVE`. The bucket name uses hyphens because Cloudflare R2 bucket names reject underscores. The bucket must already exist in the same Cloudflare account before deployment. Keep it private; do not enable public access. The API accepts binary uploads up to 10 MiB and verifies the stored object by reading it back and comparing size and SHA-256 before reporting success.
 
 Authenticated routes:
 
