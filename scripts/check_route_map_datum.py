@@ -7,6 +7,7 @@ WALKS=(ROOT/"walks-module/index.md").read_text(encoding="utf-8")
 MAP=(ROOT/"walks-module/maps/maps.js").read_text(encoding="utf-8")
 AUDIO=(ROOT/"walks-module/audio/audio.js").read_text(encoding="utf-8")
 BUS=(ROOT/"walks-module/sync-bus.js").read_text(encoding="utf-8")
+REAL_MAP=(ROOT/"assets/js/real-map.js").read_text(encoding="utf-8")
 assert "data-fb-map-mode=\"2d\"" in FAMILY and "data-fb-map-mode=\"3d\"" in FAMILY and "fb-map-3d" in FAMILY
 assert "World_Imagery/MapServer/tile/{z}/{y}/{x}" in FAMILY_JS and "maplibre-gl" in FAMILY_JS
 assert "PLACE-DATUM-KRONSTADT-000" in FAMILY_JS and "heightMeters:0" in FAMILY_JS
@@ -16,4 +17,7 @@ assert "World_Imagery/MapServer/tile/" in MAP and "route:stop-selected" in MAP a
 assert "route:stop-selected" in AUDIO and "coordinates:{lat:Number(item[2]),lon:Number(item[3])}" in AUDIO
 assert "Нуль Кронштадтского футштока" in BUS and "БСВ-77" in BUS and "не является началом маршрута или привязкой пользователя" in BUS
 assert "verticalReference" not in BUS and "heightAboveKronstadtM" not in BUS
+assert "Нуль Кронштадтского футштока" in REAL_MAP and "59.98926,29.76240" in REAL_MAP
+assert "datum.openPopup()" in REAL_MAP and "Постоянный высотный эталон" in REAL_MAP
+assert "routeStops" not in REAL_MAP or "stops.map(s=>[s[1],s[2]])" in REAL_MAP
 print("Route/map/datum checks passed: 2.5D city explorer, optional 3D, satellite imagery, selected-stop route overlay and independent Kronstadt height datum.")
