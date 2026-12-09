@@ -1,23 +1,48 @@
-name: Deploy Cloudflare Worker
+name: Deploy KOMAROVA_CORE to Cloudflare
 on:
   workflow_dispatch:
+permissions:
+  contents: read
 jobs:
   deploy:
-    if: ${{ vars.KCORE_FAMILY_CLOUD_READY == 'true' }}
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
-      - name: Check out source
+      - name: Check out main
         uses: actions/checkout@v7
+        with:
+          ref: main
       - name: Validate deployment credentials
-        if: env.CLOUDFLARE_API_TOKEN == ''
         run: |
-          echo "::error::Cloudflare deployment stopped: configure CLOUDFLARE_API_TOKEN in repository Actions secrets."
-          exit 1
-      - name: Deploy Worker
+          if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
+            echo "::error::Cloudflare deployment stopped: add CLOUDFLARE_API_TOKEN to repository Actions secrets."
+            exit 1
+          fi
+      - name: Set up Python for site assets
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Generate branded PWA icons
+        run: |
+          python -m pip install Pillow
+          python scripts/generate_pwa_icons.py
+      - name: Set up Ruby and install Jekyll dependencies
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+      - name: Install dependencies
+        run: bundle install
+      - name: Build site for workers.dev root
+        run: bundle exec jekyll build --baseurl ""
+      - name: Verify generated homepage and assets
+        run: |
+          test -s _site/index.html
+          test -d _site/assets
+          test -s _site/404.html
+      - name: Deploy site and API Worker
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          command: deploy
+          command: deploy --config wrangler.toml
           workingDirectory: cloudflare/worker
