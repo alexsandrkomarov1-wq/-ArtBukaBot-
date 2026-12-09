@@ -5,7 +5,6 @@ CONFIG = (ROOT / "cloudflare/worker/wrangler.toml").read_text(encoding="utf-8")
 DOC = (ROOT / "docs/serverless-bridge-architecture.md").read_text(encoding="utf-8")
 for route in [
     'url.pathname === "/health"',
-    'url.pathname === "/api/ai/chat"',
     'url.pathname === "/api/drive/config"',
     'url.pathname === "/api/drive/files"',
     'url.pathname === "/api/drive/folders"',
@@ -25,7 +24,8 @@ assert "oauth2/v3/certs" in WORKER
 assert "openidconnect.googleapis.com/v1/userinfo" in WORKER
 assert "crypto.subtle.verify" in WORKER and "claims.aud === env.GOOGLE_OAUTH_CLIENT_ID" in WORKER
 assert "allowedEmails(env).includes(String(claims.email).toLowerCase())" in WORKER
-assert "env.AI.run" in WORKER and "Cloudflare Workers AI" in WORKER
+assert "/api/ai/chat" not in WORKER and "env.AI.run" not in WORKER
+assert 'binding = "AI"' not in CONFIG
 assert "drive.file" in DOC
 assert "MAX_UPLOAD_BYTES = 10 * 1024 * 1024" in WORKER
 TELEGRAM = (ROOT / "cloudflare/worker/src/telegram.js").read_text(encoding="utf-8")
