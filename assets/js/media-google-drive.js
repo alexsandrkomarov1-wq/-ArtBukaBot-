@@ -10,7 +10,7 @@
     uploadButton: byId("kc-drive-upload-button"), list: byId("kc-drive-file-list")
   };
   if (!ui.signIn || !ui.status) return;
-  const session = { idToken: "", accessToken: "", folderId: "", tokenClient: null };
+  const session = { idToken: "", accessToken: "", folderId: "", tokenClient: null, pendingFiles: [] };
   const setStatus = (message, error = false) => {
     ui.status.textContent = message;
     ui.status.dataset.state = error ? "error" : "ok";
@@ -89,7 +89,7 @@
       ui.folder.dataset.folderId = session.folderId;
       ui.upload.hidden = false;
       ui.refresh.disabled = false;
-      ui.uploadButton.disabled = !ui.files.files.length;
+      ui.uploadButton.disabled = !session.pendingFiles.length;
       setConnected("Google Drive подключён");
       setStatus((data.existing ? "Найдена папка" : "Создана папка") + " KOMAROVA_CORE. Исходные файлы не затронуты.");
       await refreshFiles();
@@ -139,9 +139,16 @@
       ui.authorize.addEventListener("click", authorizeDrive);
       ui.folder.addEventListener("click", connectFolder);
       ui.refresh.addEventListener("click", refreshFiles);
-      ui.files.addEventListener("change", () => { ui.uploadButton.disabled = !ui.files.files.length; });
+      [document.getElementById("media-file-input"), document.getElementById("media-folder-input")].forEach((input) => {
+        if (!input) return;
+        input.addEventListener("change", () => {
+          session.pendingFiles = Array.from(input.files || []);
+          ui.uploadButton.disabled = !session.folderId || !session.pendingFiles.length;
+          if (session.pendingFiles.length) setStatus("Выбрано файлов для Google Drive: " + session.pendingFiles.length + ". Можно загрузить отдельные копии в папку KOMAROVA_CORE.");
+        });
+      });
       ui.uploadButton.addEventListener("click", async () => {
-        const files = Array.from(ui.files.files || []);
+        const files = session.pendingFiles.slice();
         if (!files.length || !session.folderId) return;
         ui.uploadButton.disabled = true;
         let uploaded = 0;
@@ -164,7 +171,7 @@
             break;
           }
         }
-        ui.files.value = "";
+        session.pendingFiles = [];
         ui.uploadButton.disabled = true;
         await refreshFiles();
         if (uploaded || skipped) setStatus("Загрузка завершена. Добавлено копий: " + uploaded + "; пропущено из-за лимита 10 МБ: " + skipped + ". Исходники на устройстве не изменены.");
