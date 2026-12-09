@@ -81,9 +81,9 @@ jobs:
           grep -q 'kc-drive-google-signin' /tmp/kc-media.html
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/assets/js/media-google-drive.js" -o /tmp/kc-drive.js
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/api/drive/config" -o /tmp/kc-drive-config.json
-          node -e 'const c=require("/tmp/kc-drive-config.json");if(typeof c.configured!=="boolean")process.exit(1);console.log("Family website, coordinate map, museums, audio guide and Drive API are live; Google OAuth configured:",c.configured);'
+          node -e 'const c=require("/tmp/kc-drive-config.json");if(c.configured!==true||!c.clientId)process.exit(1);console.log("Family website, coordinate map, museums, audio guide and Drive API are live; Google OAuth configured:",c.configured);'
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "https://artbukabot.alexsandr-komarov1.workers.dev/media/" -o /tmp/kc-media.html
           grep -q 'kc-drive-google-signin' /tmp/kc-media.html
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "https://artbukabot.alexsandr-komarov1.workers.dev/assets/js/media-google-drive.js" -o /tmp/kc-drive.js
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "https://artbukabot.alexsandr-komarov1.workers.dev/api/drive/config" -o /tmp/kc-drive-config.json
-          node -e 'const c=require("/tmp/kc-drive-config.json");if(typeof c.configured!=="boolean")process.exit(1);console.log("Media page and Drive API are live; Google OAuth configured:",c.configured);'
+          node -e 'const c=require("/tmp/kc-drive-config.json");if(c.configured!==true||!c.clientId)process.exit(1);console.log("Media page and Drive API are live; Google OAuth configured:",c.configured);'
