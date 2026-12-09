@@ -1,3 +1,5 @@
+> **Status note (2026-12-10):** This is a historical design for background replication from the separate FastAPI archive. It is not deployed, is not the active `/media/` Google Drive integration, and does not authorize creating a second backend or switching branches. The live Worker integration performs explicit user-triggered copy uploads into an app-managed Drive folder; automatic background sync remains off.
+
 # KOMAROVA_CORE — Google Drive automatic replication
 
 **Target branch:** `core-backend-foundation`  
