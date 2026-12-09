@@ -1,0 +1,62 @@
+from __future__ import annotations
+import re
+import sys
+from html.parser import HTMLParser
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
+
+class Audit(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.lang=False; self.charset=False; self.viewport=False; self.title=False
+        self.h1=False; self.images=[]; self.controls=[]; self.refs=[]; self.ids=set()
+        self.in_title=False
+    def handle_starttag(self, tag, attrs):
+        a=dict(attrs)
+        if tag=="html": self.lang=bool(a.get("lang"))
+        if tag=="meta":
+            self.charset=self.charset or "charset" in a
+            self.viewport=self.viewport or a.get("name","").lower()=="viewport"
+        if tag=="title": self.in_title=True
+        if tag=="h1": self.h1=True
+        if tag=="img": self.images.append(bool(a.get("alt","").strip()))
+        if tag in ("button","a","input","select","textarea"):
+            if tag=="a" and a.get("href"): self.refs.append(a["href"])
+            if tag in ("script","link") and a.get("src"): self.refs.append(a["src"])
+            if tag=="button": self.controls.append(bool(a.get("aria-label") or a.get("title") or a.get("value")))
+        if tag=="script" and a.get("src"): self.refs.append(a["src"])
+        if tag=="link" and a.get("href") and a.get("rel","").lower() in ("stylesheet","manifest","icon"): self.refs.append(a["href"])
+        if a.get("id"): self.ids.add(a["id"])
+    def handle_endtag(self, tag):
+        if tag=="title": self.in_title=False
+    def handle_data(self, data):
+        if self.in_title and data.strip(): self.title=True
+
+def main():
+    root=Path(sys.argv[1] if len(sys.argv)>1 else "_site").resolve()
+    pages=sorted(root.rglob("*.html"))
+    if not pages: print("FAIL: no generated HTML pages"); return 1
+    failures=[]; total=0
+    for page in pages:
+        raw=page.read_text(encoding="utf-8",errors="replace")
+        p=Audit(); p.feed(raw)
+        checks=[
+            ("lang",p.lang),("charset",p.charset),("viewport",p.viewport),
+            ("title",p.title),("h1",p.h1),
+            ("images-alt",all(p.images) if p.images else True),
+            ("button-names",all(p.controls) if p.controls else True),
+            ("no-placeholder-links",not re.search(r'href=["\\'](?:#|javascript:void\\(0\\))["\\']',raw,re.I)),
+            ("no-http-assets",not re.search(r'(?:src|href)=["\\']http://',raw,re.I)),
+            ("has-page-content",len(re.sub(r"<[^>]+>"," ",raw)).strip()>80),
+        ]
+        score=sum(ok for _,ok in checks)
+        total+=1
+        if score/len(checks)<0.8:
+            failures.append((page.relative_to(root).as_posix(),score,len(checks),[name for name,ok in checks if not ok]))
+    print(f"Static page quality: {total-len(failures)}/{total} pages at or above 80%.")
+    for path,score,maximum,missing in failures:
+        print(f"FAIL {path}: {score}/{maximum}; missing: {', '.join(missing)}")
+    if failures: return 1
+    print("PASS: every generated page meets the 80% static quality threshold.")
+    return 0
+if __name__=="__main__": raise SystemExit(main())
