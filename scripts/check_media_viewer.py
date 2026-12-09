@@ -19,13 +19,13 @@ assert "URL.revokeObjectURL" in script
 assert "video.load()" in script
 assert "requestFullscreen()" in script
 assert "setInterval" in script
-assert "Этот сайт пока не загружает туда файлы" in page
-assert "Прямая загрузка появится позже" in page
+assert "Google Drive подключается прямо к семейному альбому" in page
+assert "media-google-drive.js" in page and "Создать папку KOMAROVA_CORE" in page
 assert 'for="media-file-input"' in page
 assert 'id="archive-storage"' in page
 assert 'id="local-media-workspace"' in page and 'id="media-local-vault"' in page
 assert "Google Диск" in page and "https://drive.google.com/drive/my-drive" in page
-assert "Общий архив на Google Диске пока открывается отдельно" in page
+assert "Загрузка в Google Drive создаёт отдельную копию выбранного файла" in page
 for token in ("cloud-login-form", "cloud-password", "cloud-upload-form", "supabase-archive.js", "archive_items", "komarova_core_private"):
     assert token not in page, f"Inactive Supabase archive control must not be exposed: {token}"
 assert "Не вводите пароль Google" in page
