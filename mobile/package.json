@@ -9,5 +9,10 @@
   },
   "devDependencies": {
     "@capacitor/cli": "^7.4.3"
+  },
+  "scripts": {
+    "android:add": "cap add android",
+    "android:sync": "cap sync android",
+    "android:debug": "cd android && ./gradlew assembleDebug"
   }
 }
