@@ -1,21 +1,29 @@
+---
+---
 {
-  "id": "/-ArtBukaBot-/media/",
+  "id": "{{ '/media/' | relative_url }}",
   "name": "KOMAROVA_CORE MEDIA",
   "short_name": "CORE MEDIA",
   "description": "Семейный архив фото, видео, аудио и документов KOMAROVA_CORE",
   "lang": "ru",
-  "start_url": "/-ArtBukaBot-/media/?source=installed-app#media-platform-status",
-  "scope": "/-ArtBukaBot-/",
+  "start_url": "{{ '/media/?source=installed-app#media-platform-status' | relative_url }}",
+  "scope": "{{ '/' | relative_url }}",
   "display": "standalone",
   "orientation": "any",
   "background_color": "#101d2b",
   "theme_color": "#142b3b",
-  "categories": ["photo", "productivity", "utilities"],
+  "categories": [
+    "photo",
+    "productivity",
+    "utilities"
+  ],
   "prefer_related_applications": false,
-  "icons": [{
-    "src": "/-ArtBukaBot-/assets/icons/komarova-core-media.svg",
-    "sizes": "any",
-    "type": "image/svg+xml",
-    "purpose": "any maskable"
-  }]
+  "icons": [
+    {
+      "src": "{{ '/assets/icons/komarova-core-media.svg' | relative_url }}",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
 }
