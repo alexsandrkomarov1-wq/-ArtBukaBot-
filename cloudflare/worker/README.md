@@ -40,14 +40,15 @@ There is intentionally no delete route. A missing bucket, missing binding, missi
 
 ## GitHub Actions deployment credentials
 
-Automatic deployment from `main` requires these two repository-level GitHub Actions secrets:
+Automatic deployment from `main` requires one repository-level GitHub Actions secret:
 
-- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with the minimum required Workers Scripts edit permission for the target account.
-- `CLOUDFLARE_ACCOUNT_ID`: the Cloudflare account ID for that same account.
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with Workers Scripts edit and R2 bucket read access for the configured account.
+
+The non-secret account ID is pinned in `wrangler.toml` from the account dashboard. Do not store it as a secret.
 
 Add both in GitHub → repository Settings → Secrets and variables → Actions → New repository secret. These are deployment credentials for GitHub Actions; they are not the Telegram or Google runtime secrets above.
 
-No IP key is required. The workflow deploys only from `main` and requires both GitHub Actions secrets. It no longer depends on the obsolete `CLOUDFLARE_DEPLOY_ENABLED` variable. Runtime Google/Telegram secrets remain configured separately in the Cloudflare Worker dashboard and are not overwritten by the deployment workflow. Once both GitHub secrets exist, a change under `cloudflare/worker/` on `main` starts deployment.
+No IP key is required. The workflow deploys only from `main` and requires `CLOUDFLARE_API_TOKEN`. It no longer depends on the obsolete `CLOUDFLARE_DEPLOY_ENABLED` variable. Runtime Google/Telegram secrets remain configured separately in the Cloudflare Worker dashboard and are not overwritten by the deployment workflow. Once both GitHub secrets exist, a change under `cloudflare/worker/` on `main` starts deployment.
 
 Manual deployment from a trusted local machine is also possible with Wrangler after authenticating to the intended Cloudflare account:
 
