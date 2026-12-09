@@ -5,7 +5,7 @@
 **Target branch:** `main`  
 **Implementation status:** private local storage and an additional mounted-volume replica adapter are implemented in source; no public backend host or live replication run is yet confirmed.
 
-> Current priority: private Cloudflare R2 as the intended primary object store, with Google Drive not selected for production by the latest owner decision (PR #135). Existing Drive files must not be deleted or moved. The selected R2 bucket name is `komarova-core-family-archive`, but its existence and account binding are not verified. Do not treat this document or the Python adapter as proof of a connected cloud. Do not remove Google Drive, import files automatically, or enable paid services without owner approval.
+> Current priority: a persistent private local/server volume can serve as the primary storage, with an optional second mounted or virtual volume as a verified replica. Google Drive remains an existing additional family storage location and must not be disconnected, deleted, moved, or migrated. Cloudflare R2 is optional and currently unavailable in the account. Do not treat source code as proof of a live cloud deployment or enable paid services without owner approval.
 
 ## 1. Purpose
 
@@ -40,7 +40,7 @@ The provider set is:
 | `local-volume` | Second local or virtual mounted volume | Optional verified replica of the same immutable originals | Adapter and durable queue implemented; runtime not yet verified |
 | `supabase_storage` | Supabase Storage + PostgreSQL metadata | Candidate private media target for the current web archive | Client and SQL schema prepared; project credentials, RLS, upload/read-back and restore tests still pending |
 
-Microsoft Outlook/Hotmail, Gmail, and Yandex Mail are mail services, not file-storage destinations. Mail integration is a separate connector with separate consent and scopes. This reference configuration describes OneDrive, Google Drive, and Yandex Disk adapters; Google Drive is not selected for production by the latest owner decision.
+Microsoft Outlook/Hotmail, Gmail, and Yandex Mail are mail services, not file-storage destinations. Mail integration is a separate connector with separate consent and scopes. This reference configuration describes optional OneDrive, Google Drive, and Yandex Disk adapters. The existing Google Drive account and files are retained as additional storage.
 
 ## 4. Logical storage layout
 
