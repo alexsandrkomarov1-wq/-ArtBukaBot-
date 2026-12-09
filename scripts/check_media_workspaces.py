@@ -23,7 +23,8 @@ assert media_page.index("media-vault.js") < media_page.index("media-library.js")
 assert "indexedDB.open" in vault_js and "createObjectStore" in vault_js
 assert "Сохранено локальных копий" in vault_js
 assert "Google Диск" in cloud_page and "Портал создаёт папку KOMAROVA_CORE" in cloud_page
-assert "media-google-drive.js" in media_page and "drive.file" in media_page
+drive_js = (root / "assets/js/media-google-drive.js").read_text(encoding="utf-8")
+assert "media-google-drive.js" in media_page and "drive.file" in drive_js
 assert "Этот сайт пока не загружает туда файлы" not in cloud_page
 assert registry["project_cloud_verification"]["uploads_allowed"] is False
 assert registry["project_cloud_verification"]["bucket_and_table_verified"] is False
