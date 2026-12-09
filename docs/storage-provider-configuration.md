@@ -38,7 +38,7 @@ The initial provider set is:
 | `local_private` | Private local/server storage | Development and staging storage adapter; not a durable production guarantee | Implemented in current archive intake, deployment-dependent |
 | `supabase_storage` | Supabase Storage + PostgreSQL metadata | Candidate private media target for the current web archive | Client and SQL schema prepared; project credentials, RLS, upload/read-back and restore tests still pending |
 
-Microsoft Outlook/Hotmail, Gmail, and Yandex Mail are mail services, not file-storage destinations. Mail integration is a separate connector with separate consent and scopes. This storage configuration covers OneDrive, Google Drive, and Yandex Disk only.
+Microsoft Outlook/Hotmail, Gmail, and Yandex Mail are mail services, not file-storage destinations. Mail integration is a separate connector with separate consent and scopes. This reference configuration describes OneDrive, Google Drive, and Yandex Disk adapters; Google Drive is not selected for production by the latest owner decision.
 
 ## 4. Logical storage layout
 
