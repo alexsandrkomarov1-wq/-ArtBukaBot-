@@ -81,8 +81,7 @@ description: Семейный альбом фотографий, видео, а�
     </div>
     <p id="kc-drive-status" class="media-storage-explainer" role="status" aria-live="polite">Проверяем настройки подключения…</p>
     <div class="kc-drive-upload" id="kc-drive-upload" hidden>
-      <label for="kc-drive-files">Добавить копии файлов в Google Диск (до 10 МБ каждый)</label>
-      <input id="kc-drive-files" type="file" multiple accept="image/*,video/*,audio/*,.pdf,.heic,.heif,.mov,.mp4">
+      <p>Сначала выберите фото, видео или документы в блоке «Быстрый просмотр с устройства». Затем загрузите выбранные оригиналы в Google Drive (до 10 МБ каждый).</p>
       <button class="media-button" type="button" id="kc-drive-upload-button" disabled>Загрузить выбранные файлы</button>
     </div>
     <div id="kc-drive-file-list" class="kc-drive-file-list" aria-live="polite"><p class="media-list-empty">После подключения папки здесь появятся её файлы.</p></div>
