@@ -5,29 +5,23 @@
 <section><h2>Главная открытка и галерея</h2><p>Листай памятные фотографии свайпом на телефоне или стрелками на компьютере. Кадр автоматически подстраивается под окно, сохраняя пропорции снимка.</p></section>
 <section><h2>Книги и истории</h2><p>Нажми «Книги и истории» в выдвижном меню. Откроется лавандовая панель с рассказами, «Алисой в стране чудес» и открытой полкой чтения.</p></section>
 <section><h2>Музыкальный проигрыватель</h2><p>Плеер работает средствами браузера устройства. Он воспроизводит поддерживаемые аудиофайлы, управляет паузой, громкостью и переходом между композициями. Локально добавленные файлы остаются в библиотеке этого браузера и сами по себе не синхронизируются с другими устройствами.</p></section>
-<section><h2>Личный архив и приватность</h2><p>Фотографии, добавленные в личные окна главной открытки, и заметки, сохранённые в «Голосе дома», остаются в памяти браузера на твоём телефоне или компьютере. Они не публикуются в общем доступе и автоматически не переносятся на другие устройства.</p></section>
+<section><h2>Семейный архив и синхронизация</h2><p>Семейный альбом открывается на сайте. Google Drive подключается через официальный вход Google: после разрешения можно создать или подключить папку KOMAROVA_CORE, просматривать её файлы и загружать новые копии. Исходные файлы на устройстве не перемещаются и не удаляются.</p></section>
 <section><h2>Установка на экран телефона</h2><p>Открой портал в браузере, зайди в его меню и выбери «Добавить на главный экран». На iPhone и iPad это можно сделать через Safari и меню «Поделиться». Появится отдельный значок для быстрого открытия портала.</p></section>
 <section><h2>Примечание о проекте</h2><p>Портал продолжает развиваться. Ниже автоматически показывается текущий результат проверки браузера, сети и доступности облачных провайдеров. Зелёный статус сайта хранилища не означает, что семейный архив подключён: для этого отдельно нужны авторизация, загрузка, чтение файла обратно и проверка контрольной суммы.</p></section>
 <section class="kc-readiness" data-fathers-readiness>
 <h2>Паспорт готовности портала</h2>
-<p>Автоматическая проверка текущей сети, браузерных возможностей и доступности сайтов облачных провайдеров. Проверка домена не равна авторизации, загрузке или чтению семейного файла.</p>
-<p>Важно для владельца: репозиторий GitHub сейчас публичный. 20 фотографий из assets/media/photos входят в публичную сборку сайта и доступны по прямым адресам. Это не закрытое облачное хранилище. Google Drive пока открывается отдельно, автоматическая синхронизация не включена. Не размещайте здесь материалы, которые должны оставаться конфиденциальными, пока приватное хранилище не подключено и не проверено.</p>
-<div class="kc-readiness__toolbar"><label for="kc-readiness-vpn">Текущий режим:</label><select id="kc-readiness-vpn" data-readiness-vpn><option value="unknown" selected>Не знаю</option><option value="without-vpn">Без VPN</option><option value="with-vpn">С VPN</option></select><button type="button" data-readiness-refresh>Проверить сейчас</button></div>
+<p>Проверка сайта, API и возможностей текущего браузера. Подключение Google Drive подтверждается отдельно входом и реальной загрузкой файла.</p>
+<div class="kc-readiness__toolbar"><button type="button" data-readiness-refresh>Проверить сейчас</button></div>
 <p data-readiness-current aria-live="polite">Проверка ещё не запускалась.</p>
-<h3>Сеть и регионы</h3>
-<table class="kc-readiness__table"><thead><tr><th>Среда</th><th>Статус</th><th>Причина</th></tr></thead><tbody>
-<tr><td>Текущая сеть</td><td data-readiness-current-state>?</td><td data-readiness-current-reason>Ожидает проверки.</td></tr>
-<tr data-core-endpoint="page" data-core-endpoint-url="https://artbukabot.alexsandr-komarov1.workers.dev/"><td>Основной сайт · Cloudflare Workers</td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
-<tr data-core-endpoint="health" data-core-endpoint-url="https://artbukabot.alexsandr-komarov1.workers.dev/health"><td>API · Cloudflare Worker</td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
-<tr data-core-endpoint="pages" data-core-endpoint-url="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/"><td><a href="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/" target="_blank" rel="noopener">Резервная публикация · GitHub Pages</a></td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
-<tr><td>Без VPN</td><td data-readiness-without-vpn>?</td><td data-readiness-without-vpn-reason>Отдельный прогон не выполнен.</td></tr>
-<tr><td>С VPN</td><td data-readiness-with-vpn>?</td><td data-readiness-with-vpn-reason>Отдельный прогон не выполнен.</td></tr>
-<tr><td>Россия</td><td data-readiness-russia>?</td><td>Нет удалённого контрольного узла в России.</td></tr>
-<tr><td>Материковый Китай</td><td data-readiness-china>?</td><td>Нет удалённого контрольного узла в Китае.</td></tr>
-<tr><td>Другие регионы</td><td data-readiness-world>?</td><td>Нет независимых региональных контрольных узлов.</td></tr>
+<h3>Публикация и API</h3>
+<table class="kc-readiness__table"><thead><tr><th>Компонент</th><th>Статус</th><th>Пояснение</th></tr></thead><tbody>
+<tr data-core-endpoint="page"><td>Текущая страница сайта</td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
+<tr data-core-endpoint="health" data-core-endpoint-url="https://artbukabot.alexsandr-komarov1.workers.dev/health"><td>Cloudflare Worker API</td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
+<tr data-core-endpoint="drive" data-core-endpoint-url="https://artbukabot.alexsandr-komarov1.workers.dev/api/drive/config"><td>Настройки Google Drive</td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
+<tr data-core-endpoint="pages" data-core-endpoint-url="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/"><td>Статическая копия GitHub Pages</td><td data-core-endpoint-state>?</td><td data-core-endpoint-reason>Ожидает проверки.</td></tr>
 </tbody></table>
-<h3>Браузеры</h3>
-<table class="kc-readiness__table"><thead><tr><th>Браузер</th><th>Статус</th><th>Причина</th></tr></thead><tbody>
+<h3>Текущий браузер</h3>
+<table class="kc-readiness__table"><thead><tr><th>Браузер</th><th>Статус</th><th>Пояснение</th></tr></thead><tbody>
 <tr data-browser-row="safari-ios"><td>Safari iPhone/iPad</td><td>?</td><td>Нужен запуск на устройстве Apple.</td></tr>
 <tr data-browser-row="safari-mac"><td>Safari Mac</td><td>?</td><td>Нужен запуск на macOS.</td></tr>
 <tr data-browser-row="chrome-windows"><td>Chrome Windows</td><td>?</td><td>Нужен запуск в этом браузере.</td></tr>
@@ -37,33 +31,7 @@
 <tr data-browser-row="firefox"><td>Firefox</td><td>?</td><td>Нужен отдельный запуск.</td></tr>
 </tbody></table>
 <p data-readiness-browser>Браузер ещё не определён.</p>
-<h3>Облачные диски и хранилища</h3>
-<p>Список облачных провайдеров для отдельной проверки. Зелёный статус означает только ответ сайта из текущей сети. Авторизация и передача семейных файлов не выполняются. R2 не используется.</p>
-<table class="kc-readiness__table"><thead><tr><th>Провайдер</th><th>Регион</th><th>Сайт</th><th>Архив KOMAROVA_CORE</th></tr></thead><tbody>
-<tr data-cloud-probe="https://drive.google.com/"><td>Google Drive</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён; файл не загружался.</td></tr>
-
-
-<tr data-cloud-probe="https://onedrive.live.com/"><td>Microsoft OneDrive</td><td>Международный</td><td data-cloud-state>?</td><td>OAuth не проверен.</td></tr>
-<tr data-cloud-probe="https://www.dropbox.com/"><td>Dropbox</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
-<tr data-cloud-probe="https://www.icloud.com/"><td>iCloud Drive</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
-<tr data-cloud-probe="https://disk.yandex.ru/"><td>Яндекс Диск</td><td>Россия</td><td data-cloud-state>?</td><td>OAuth не проверен.</td></tr>
-<tr data-cloud-probe="https://cloud.mail.ru/"><td>Облако Mail.ru</td><td>Россия</td><td data-cloud-state>?</td><td>Не подключено.</td></tr>
-<tr data-cloud-probe="https://cloud.vk.com/"><td>VK Cloud</td><td>Россия</td><td data-cloud-state>?</td><td>Бакет не проверен.</td></tr>
-<tr data-cloud-probe="https://mega.nz/"><td>MEGA</td><td>Международный</td><td data-cloud-state>?</td><td>API не проверен.</td></tr>
-<tr data-cloud-probe="https://www.pcloud.com/"><td>pCloud</td><td>Европа / США</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
-<tr data-cloud-probe="https://www.terabox.com/"><td>TeraBox</td><td>Международный</td><td data-cloud-state>?</td><td>Не подключён.</td></tr>
-<tr data-cloud-probe="https://pan.baidu.com/"><td>Baidu Netdisk</td><td>Китай</td><td data-cloud-state>?</td><td>Китайский аккаунт не проверен.</td></tr>
-<tr data-cloud-probe="https://www.alipan.com/"><td>Alibaba Drive</td><td>Китай</td><td data-cloud-state>?</td><td>Китайский аккаунт не проверен.</td></tr>
-<tr data-cloud-probe="https://www.aliyun.com/product/oss"><td>Alibaba Cloud OSS</td><td>Китай</td><td data-cloud-state>?</td><td>Бакет не создан.</td></tr>
-<tr data-cloud-probe="https://cloud.tencent.com/product/cos"><td>Tencent Cloud COS</td><td>Китай</td><td data-cloud-state>?</td><td>Кандидат; не подключён.</td></tr>
-<tr data-cloud-probe="https://www.huaweicloud.com/intl/en-us/product/obs.html"><td>Huawei Cloud OBS</td><td>Китай</td><td data-cloud-state>?</td><td>Бакет не проверен.</td></tr>
-<tr data-cloud-probe="https://pan.quark.cn/"><td>Quark Netdisk</td><td>Китай</td><td data-cloud-state>?</td><td>Аккаунт не проверен.</td></tr>
-<tr data-cloud-probe="https://cloud.189.cn/"><td>China Telecom Tianyi</td><td>Китай</td><td data-cloud-state>?</td><td>Аккаунт не проверен.</td></tr>
-<tr data-cloud-probe="https://yun.139.com/"><td>China Mobile Cloud</td><td>Китай</td><td data-cloud-state>?</td><td>Аккаунт не проверен.</td></tr>
-<tr data-cloud-probe="https://www.123pan.com/"><td>123pan</td><td>Китай</td><td data-cloud-state>?</td><td>Аккаунт не проверен.</td></tr>
-</tbody></table>
-<p>Режим VPN отмечается вручную: браузер не умеет надёжно отличить VPN от обычного маршрута. Россия и Китай останутся «?» до реального теста из этих регионов. Каталог основных сервисов не является полным списком всех провайдеров.</p>
-<p>Файлы допускаются в архив только после авторизации владельца, приватной загрузки, чтения обратно, совпадения SHA-256 и проверки со второго устройства.</p>
+<p>Сборка и публикация проверяются отдельно в GitHub Actions. Успешная сборка сама по себе не подтверждает вход Google или загрузку файла на Диск.</p>
 </section>
 <p class="kc-fathers-guide__sign">С любовью, папа.</p>
 </div>
