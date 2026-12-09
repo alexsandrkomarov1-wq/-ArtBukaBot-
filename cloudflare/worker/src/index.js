@@ -174,6 +174,9 @@ export default {
       return new Response(null, { status: 204, headers });
     }
     if (origin && !allowedOrigins(env).includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
+    if (request.method === "GET" && url.pathname === "/api/drive/config") {
+      return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "" }, 200, headers);
+    }
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "artbukabot", aiConfigured: Boolean(env.AI), googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && allowedEmails(env).length), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
     }
