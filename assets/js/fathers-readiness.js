@@ -75,8 +75,8 @@
       if (tr) {
         const status = tr.querySelector("td:nth-child(2)");
         const detail = tr.querySelector("td:nth-child(3)");
-        if (status) { status.textContent = "+"; status.dataset.state = "pass"; }
-        if (detail) detail.textContent = "Текущий браузер определён автоматически; базовые API " + features.filter((x) => x[1]).length + "/" + features.length + " доступны. Полный интерфейс ещё не прогнан.";
+        if (status) { status.textContent = "?"; status.dataset.state = "unknown"; }
+        if (detail) detail.textContent = "Браузер определён автоматически; базовые API " + features.filter((x) => x[1]).length + "/" + features.length + " доступны. Совместимость интерфейса не подтверждена.";
       }
     }
     const browserInfo = find("[data-readiness-browser]");
