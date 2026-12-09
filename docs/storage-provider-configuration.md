@@ -1,9 +1,11 @@
 # KOMAROVA_CORE — cloud and archive storage configuration
 
-**Status:** approved storage requirements and provider design  
-**Date:** 23 November 2026  
-**Target branch:** `core-backend-foundation`  
-**Implementation status:** designed; live provider authorization, transfer, and restore are not yet implemented.
+**Status:** provider reference specification, reconciled 9 December 2026  
+**Date:** 23 November 2026 (requirements baseline)  
+**Target branch:** `main`  
+**Implementation status:** adapter code exists for local/S3-compatible storage; live R2 authorization, transfer, read-back and restore are not confirmed.
+
+> Current priority: private Cloudflare R2 as the intended primary object store, with Google Drive retained as an optional additional provider. The preferred R2 bucket name is `komarova_core_privat`, but its existence and account binding are not verified. Do not treat this document or the Python adapter as proof of a connected cloud. Do not remove Google Drive, import files automatically, or enable paid services without owner approval.
 
 ## 1. Purpose
 
