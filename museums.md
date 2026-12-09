@@ -20,7 +20,7 @@ description: Каталог музеев Санкт-Петербурга, офи
 <section class="museum-workspace" data-museum-workspace>
   <a href="{{ '/' | relative_url }}">← На главную</a>
   <header class="museum-hero"><p class="ira-kicker">ГОРОД · ИСКУССТВО · ОТКРЫТИЯ</p><h1>Музеи <em>и панорамы.</em></h1><p>Здесь не пустой список. Выбирай музей, открывай официальный виртуальный тур, рассматривай город в формате 360° или переходи к интерактивной 3D-карте Санкт-Петербурга.</p>
-    <div class="museum-actions"><a class="museum-action" href="{{ '/world-3d/' | relative_url }}">Открыть 3D-город</a><a class="museum-action" href="{{ '/walk/' | relative_url }}">Начать прогулку</a></div>
+    <div class="museum-actions"><a class="museum-action" href="{{ '/world-3d/' | relative_url }}">Открыть 3D-город</a><a class="museum-action" href="{{ '/walk/' | relative_url }}">Начать прогулку</a><a class="museum-action" href="{{ '/real-map/' | relative_url }}">Открыть настоящую карту</a></div>
   </header>
 
   <div class="museum-tabs" role="tablist" aria-label="Разделы музеев и панорам">
