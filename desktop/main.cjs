@@ -35,7 +35,7 @@ async function createWindow(port) {
   windowRef = new BrowserWindow({ width: 1280, height: 860, minWidth: 360, minHeight: 560, show: false, autoHideMenuBar: true, backgroundColor: "#faf7f2", title: "Ира Комарова · Семейный мир", webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
   windowRef.once("ready-to-show", () => windowRef.show());
   windowRef.on("closed", () => { windowRef = null; });
-  await windowRef.loadURL("http://localhost:" + port + "/");
+  await windowRef.loadURL("http://127.0.0.1:" + port + "/");
 }
 app.whenReady().then(async () => { app.setName("Ира Комарова"); const port = await startServer(); await createWindow(port); app.on("activate", () => { if (!windowRef) createWindow(port); }); }).catch(error => { console.error(error); app.quit(); });
 app.on("window-all-closed", () => { if (server) server.close(); if (process.platform !== "darwin") app.quit(); });
