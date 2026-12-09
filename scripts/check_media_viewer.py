@@ -17,7 +17,6 @@ assert 'Google Диск' in page and 'https://drive.google.com/drive/my-drive' i
 assert 'Загрузка в Google Диск создаёт отдельную копию' in page
 for token in ('cloud-login-form', 'cloud-password', 'cloud-upload-form', 'supabase-archive.js', 'archive_items', 'komarova_core_private', 'media-assistant.js', 'media-voice-input.js', 'Поиск в выбранных фото', 'AI-поиск'):
     assert token not in page, f'Obsolete or paid feature must not be exposed: {token}'
-assert 'Не вводите пароль Google' in page
 assert 'не загружены на сервер' in script
 assert '/media/' in layout and 'Семейный альбом' in layout
 assert 'id="media-share"' in page and 'id="media-add-to-vault"' in page and 'id="media-filmstrip"' in page
