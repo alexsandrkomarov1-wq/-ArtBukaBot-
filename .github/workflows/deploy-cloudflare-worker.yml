@@ -63,8 +63,25 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           command: deploy --config wrangler.toml
           workingDirectory: cloudflare/worker
-      - name: Smoke test deployed family media page and Drive API
+      - name: Smoke test deployed family website, maps, tours and Drive API
         run: |
+          BASE="https://artbukabot.alexsandr-komarov1.workers.dev"
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/" -o /tmp/kc-home.html
+          grep -q 'Твой мир' /tmp/kc-home.html
+          grep -q 'Музеи и экскурсии' /tmp/kc-home.html
+          grep -q 'Городской гид и аудиоархив' /tmp/kc-home.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/real-map/" -o /tmp/kc-real-map.html
+          grep -q 'real-map-go' /tmp/kc-real-map.html
+          grep -q 'real-map.js' /tmp/kc-real-map.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/museums/" -o /tmp/kc-museums.html
+          grep -q '360' /tmp/kc-museums.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/walks-module/" -o /tmp/kc-walks.html
+          grep -q 'Аудиоархив и записи прогулок' /tmp/kc-walks.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/media/" -o /tmp/kc-media.html
+          grep -q 'kc-drive-google-signin' /tmp/kc-media.html
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/assets/js/media-google-drive.js" -o /tmp/kc-drive.js
+          curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "$BASE/api/drive/config" -o /tmp/kc-drive-config.json
+          node -e 'const c=require("/tmp/kc-drive-config.json");if(typeof c.configured!=="boolean")process.exit(1);console.log("Family website, coordinate map, museums, audio guide and Drive API are live; Google OAuth configured:",c.configured);'
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "https://artbukabot.alexsandr-komarov1.workers.dev/media/" -o /tmp/kc-media.html
           grep -q 'kc-drive-google-signin' /tmp/kc-media.html
           curl --fail --silent --show-error --retry 5 --retry-delay 2 --retry-all-errors "https://artbukabot.alexsandr-komarov1.workers.dev/assets/js/media-google-drive.js" -o /tmp/kc-drive.js
