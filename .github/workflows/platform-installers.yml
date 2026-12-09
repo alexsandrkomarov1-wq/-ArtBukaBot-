@@ -1,24 +1,5 @@
 name: KOMAROVA_CORE platform installers
 on:
-  push:
-    branches: [main, core-backend-foundation]
-    paths:
-      - "mobile/**"
-      - "desktop/**"
-      - "service-worker.js"
-      - "offline.html"
-      - "docs/**"
-      - "CORE/**"
-      - "scripts/check_offline_pwa.py"
-      - ".github/workflows/platform-installers.yml"
-      - "install-app.md"
-      - "assets/**"
-      - "*.md"
-      - "_layouts/**"
-      - "_includes/**"
-      - "_config.yml"
-  pull_request:
-    branches: [main, core-backend-foundation]
   workflow_dispatch:
 permissions:
   contents: read
