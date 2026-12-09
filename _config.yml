@@ -35,7 +35,6 @@ exclude:
   - china-mainland.md
   - cloud-network.md
   - health.md
-  - install-app.md
   - server-control.md
   - status.md
   - tasks.md
