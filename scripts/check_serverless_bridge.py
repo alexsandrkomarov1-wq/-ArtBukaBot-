@@ -6,6 +6,7 @@ DOC = (ROOT / "docs/serverless-bridge-architecture.md").read_text(encoding="utf-
 for route in [
     'url.pathname === "/health"',
     'url.pathname === "/api/ai/chat"',
+    'url.pathname === "/api/drive/config"',
     'url.pathname === "/api/drive/files"',
     'url.pathname === "/api/drive/folders"',
     'url.pathname === "/api/drive/upload"',
