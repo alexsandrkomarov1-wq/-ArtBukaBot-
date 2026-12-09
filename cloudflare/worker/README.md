@@ -7,7 +7,7 @@ Worker `artbukabot` is deployed at `https://artbukabot.alexsandr-komarov1.worker
 The family media page is `/media/`. Its Google Drive panel uses the official Google Identity Services browser library and the Worker Drive API:
 
 - `GET /api/drive/config` reports whether the OAuth client ID and account allowlist are configured. The client ID is public; no secret values are returned.
-- Google sign-in returns an ID token, checked by the Worker against `GOOGLE_OAUTH_CLIENT_ID` and `ALLOWED_EMAILS`.
+- Google sign-in returns an ID token, checked by the Worker against `GOOGLE_OAUTH_CLIENT_ID`.
 - A separate user action grants the narrow `drive.file` scope.
 - `POST /api/drive/folders` creates or finds the app-managed `KOMAROVA_CORE` folder.
 - `GET /api/drive/files` lists files in that folder.
@@ -29,7 +29,7 @@ Create a Google OAuth 2.0 Client ID for a **Web application** and add these exac
 - `https://artbukabot.alexsandr-komarov1.workers.dev`
 - `https://alexsandrkomarov1-wq.github.io`
 
-Set `ALLOWED_EMAILS` to the verified Google account addresses allowed to use the family Drive panel, comma-separated if there is more than one. Do not send these values in chat, commit them, or put them in frontend code. The OAuth Client ID is not a password, but it belongs in the Worker configuration so the page can read it from `/api/drive/config`.
+Do not send these values in chat, commit them, or put them in frontend code. The OAuth Client ID is not a password, but it belongs in the Worker configuration so the page can read it from `/api/drive/config`.
 
 The Worker does not contain a Google Client Secret for this browser token flow. The browser receives only short-lived Google tokens; the Worker verifies the ID token and checks the Drive access token's account identity before calling Drive API.
 
