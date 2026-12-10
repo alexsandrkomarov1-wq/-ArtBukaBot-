@@ -66,7 +66,7 @@ description: Семейный альбом фотографий, видео, а�
     <div><p class="eyebrow">СЕМЕЙНОЕ ОБЛАЧНОЕ ХРАНИЛИЩЕ</p><h2 id="archive-storage-title">Google Диск</h2></div>
     <span class="media-status">Google Drive · подключение через вход</span>
   </div>
-  <p>Google Drive подключается прямо к семейному альбому. После настройки OAuth, входа и разрешения сайт создаёт папку KOMAROVA_CORE и позволяет загружать в неё отдельные копии фотографий, видео и документов. Исходные файлы на устройстве не перемещаются и не удаляются.</p>
+  <p>Google Drive подключается прямо к семейному альбому. После настройки OAuth, входа и разрешения сайт создаёт папки KOMAROVA_CORE/Полет в Китай и позволяет загружать туда отдельные копии фотографий, видео и документов. Исходные файлы на устройстве не перемещаются и не удаляются.</p>
   <div class="media-entry-actions">
     <a class="media-button" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Открыть Google Диск ↗</a>
     <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
@@ -77,12 +77,12 @@ description: Семейный альбом фотографий, видео, а�
     <div class="kc-drive-panel__actions">
       <div id="kc-drive-google-signin" aria-label="Вход через Google"></div>
       <button class="media-button" type="button" id="kc-drive-authorize" disabled>Разрешить доступ к Google Диску</button>
-      <button class="media-button" type="button" id="kc-drive-folder" disabled>Создать папку KOMAROVA_CORE</button>
+      <button class="media-button" type="button" id="kc-drive-folder" disabled>Создать папку «Полет в Китай»</button>
       <button class="media-button" type="button" id="kc-drive-refresh" disabled>Обновить список</button>
     </div>
     <p id="kc-drive-status" class="media-storage-explainer" role="status" aria-live="polite">Проверяем настройки подключения…</p>
     <div class="kc-drive-upload" id="kc-drive-upload" hidden>
-      <p>Сначала выберите фото, видео или документы в блоке «Быстрый просмотр с устройства». Затем загрузите выбранные оригиналы в Google Drive (до 10 МБ каждый).</p>
+      <p>Сначала выберите фото, видео или документы в блоке «Быстрый просмотр с устройства». Затем загрузите выбранные оригиналы в Google Drive, в папку «Полет в Китай» (до 10 МБ каждый).</p>
       <button class="media-button" type="button" id="kc-drive-upload-button" disabled>Загрузить выбранные файлы</button>
     </div>
     <div id="kc-drive-file-list" class="kc-drive-file-list" aria-live="polite"><p class="media-list-empty">После подключения папки здесь появятся её файлы.</p></div>
