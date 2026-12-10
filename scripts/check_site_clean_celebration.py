@@ -7,9 +7,9 @@ js=Path("assets/js/site-clean-celebration.js").read_text(encoding="utf-8")
 home=(root/"index.html").read_text(encoding="utf-8")
 media=(root/"media"/"index.html").read_text(encoding="utf-8")
 menu=layout.partition('<nav class="kc-menu-list"')[2].partition('</nav>')[0]
-assert menu and menu.count('class="kc-menu-item"')==5 and 'data-kc-menu-item' not in layout,"The shared menu must contain exactly five main destinations without legacy item hooks"
+assert menu and menu.count('class="kc-menu-item"')==6 and 'data-kc-menu-item' not in layout,"The shared menu must contain exactly six main destinations without legacy item hooks"
 assert 'data-family-helper' in layout and layout.count('data-family-helper-action=')==4,"The family helper popup must include its four local actions"
-assert "Для администратора" not in layout and "data-kc-admin" not in layout,"Administrator controls must not appear on the family-facing site"
+assert "Связь с Telegram" in menu and "/telegram/" in menu,"Telegram entry must remain a separate family-facing destination"\nassert "Для администратора" not in layout and "data-kc-admin" not in layout,"Administrator controls must not appear on the family-facing site"
 assert "С днём рождения, Ира" in home,"Missing birthday dedication"
 assert home.count("data-birthday-track=")==3,"The home player must offer exactly three original melodies"
 assert media.count('data-archive-frame="') == 3,"The family gallery must show three responsive archive windows"
@@ -22,4 +22,4 @@ assert "max-width:760px" in css and "prefers-reduced-motion" in css
 assert "AudioContext" in js and "data-clean-gallery" in js
 assert "\n\n" not in css and "\n\n" not in js,"New CSS and JS must not contain blank lines"
 assert "data-kc-menu-network" not in layout,"Technical network controls must not remain in the user menu"
-print("Clean celebration contract passed: five user sections, administrator drawer, birthday facade, three original melodies and responsive family gallery.")
+print("Clean celebration contract passed: six user destinations, administrator drawer, birthday facade, three original melodies and responsive family gallery.")
