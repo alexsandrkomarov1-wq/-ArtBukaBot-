@@ -16,7 +16,7 @@
     input.addEventListener("change", () => {
       session.pendingFiles = Array.from(input.files || []);
       ui.uploadButton.disabled = !session.folderId || !session.pendingFiles.length;
-      if (session.pendingFiles.length) setStatus("Выбрано файлов для Google Drive: " + session.pendingFiles.length + ". Можно загрузить отдельные копии в папку KOMAROVA_CORE.");
+      if (session.pendingFiles.length) setStatus("Выбрано файлов для Google Drive: " + session.pendingFiles.length + ". Можно загрузить отдельные копии в папку KOMAROVA_CORE/Полет в Китай.");
     });
   });
   const setStatus = (message, error = false) => {
@@ -93,13 +93,17 @@
         method: "POST",
         body: JSON.stringify({ name: "KOMAROVA_CORE", parentId: "root" })
       });
-      session.folderId = data.folder.id;
+      const flight = await request("/api/drive/folders", {
+        method: "POST",
+        body: JSON.stringify({ name: "Полет в Китай", parentId: data.folder.id })
+      });
+      session.folderId = flight.folder.id;
       ui.folder.dataset.folderId = session.folderId;
       ui.upload.hidden = false;
       ui.refresh.disabled = false;
       ui.uploadButton.disabled = !session.pendingFiles.length;
       setConnected("Google Drive подключён");
-      setStatus((data.existing ? "Найдена папка" : "Создана папка") + " KOMAROVA_CORE. Исходные файлы не затронуты.");
+      setStatus("Папка KOMAROVA_CORE/Полет в Китай готова" + (flight.existing ? " (найдена существующая)." : " (создана).") + " Исходные файлы не затронуты.");
       await refreshFiles();
     } catch (error) {
       setStatus(error.message, true);
@@ -141,7 +145,7 @@
           session.accessToken = response.access_token;
           ui.folder.disabled = false;
           setConnected("Разрешение Google Drive получено");
-          setStatus("Доступ к Google Диску разрешён. Нажмите «Создать папку KOMAROVA_CORE».");
+          setStatus("Доступ к Google Диску разрешён. Нажмите «Создать папку „Полет в Китай“».");
         }
       });
       ui.authorize.addEventListener("click", authorizeDrive);
