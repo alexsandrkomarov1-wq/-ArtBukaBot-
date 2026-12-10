@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "registry_id": "KOMAROVA_PLUGIN_SUPPORT_REGISTRY",
-  "updated": "2026-11-28",
+  "updated": "2026-12-11",
   "status_semantics": [
     "PLANNED",
     "RESEARCH",
@@ -237,9 +237,9 @@
         "OAuth app testing status and API quotas"
       ],
       "export_support": "YES",
-      "status": "NOT_CONNECTED",
-      "last_tested": null,
-      "notes": "Temporary test connection only; do not promote to permanent provider without owner confirmation."
+      "status": "TESTING",
+      "last_tested": "2026-12-10",
+      "notes": "2026-12-10: deployed Cloudflare Worker smoke test returned HTTP 200 from /api/drive/config and configured=true. This confirms OAuth configuration is present, not that family sign-in, folder listing, upload, download, or SHA-256 read-back works. Keep Google Drive available as a selected optional provider; do not mark LIVE_VERIFIED until a full authorized file round-trip passes."
     },
     {
       "id": "storage.yandex",
