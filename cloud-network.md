@@ -19,4 +19,23 @@ permalink: /cloud-network/
     <article class="cn-card"><span class="cn-state">НЕ ИСПОЛЬЗУЕТСЯ</span><h2>Supabase</h2><p>Не выбран как семейное хранилище и не подключён к действующей медиатеке. Старую форму входа убрали, чтобы не отправлять учётные данные в посторонний или неподтверждённый проект.</p></article>
   </div>
   <p class="cn-note"><strong>Правило подключения:</strong> вход выполняется через официальный Google Identity Services. Портал использует разрешение drive.file и загружает только файлы, выбранные пользователем. Исходники не перемещаются и не перезаписываются. Платные ресурсы и подписки без согласия не активируются.</p>
+
+  <section class="cn-card cn-resilience" data-region-resilience data-api-base="https://artbukabot.alexsandr-komarov1.workers.dev" aria-labelledby="cn-resilience-title">
+    <span class="cn-state">ПРОВЕРКА ИЗ ТЕКУЩЕЙ СЕТИ</span>
+    <h2 id="cn-resilience-title">Доступность сервисов</h2>
+    <p>Проверка не запрашивает геолокацию и не передаёт семейные данные. Результат относится только к сети, из которой сейчас открыт сайт.</p>
+    <div class="cn-resilience-grid">
+      <article data-region-check="site"><strong>Текущая публикация</strong><span data-region-value>ДОСТУПЕН</span><small data-region-detail>Страница уже загружена.</small></article>
+      <article data-region-check="worker"><strong>API и Worker</strong><span data-region-value>ПРОВЕРЯЕТСЯ</span><small data-region-detail>Ожидание ответа.</small></article>
+      <article data-region-check="drive"><strong>Google Drive</strong><span data-region-value>НЕ ПРОВЕРЕНО</span><small data-region-detail>Наличие настройки не доказывает полный цикл работы с файлами.</small></article>
+    </div>
+    <div class="cn-links">
+      <a href="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/" target="_blank" rel="noopener noreferrer">Резервная статическая публикация ↗</a>
+      <a href="https://artbukabot.alexsandr-komarov1.workers.dev/health" target="_blank" rel="noopener noreferrer">Проверить API напрямую ↗</a>
+    </div>
+    <p class="cn-note" data-region-summary aria-live="polite">Выполняется проверка API. Результат одного региона не доказывает доступность в остальных.</p>
+    <button type="button" class="media-button" data-region-refresh>Повторить проверку</button>
+  </section>
+  <script src="{{ '/assets/js/region-resilience.js' | relative_url }}" defer></script>
+
 </section>
