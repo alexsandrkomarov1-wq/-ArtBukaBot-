@@ -62,6 +62,8 @@ KOMAROVA_CORE создаётся для долговременного сохр�
 - [Supabase organization membership and access](docs/supabase-organization-access.md)
 - [Supabase ↔ GitHub integration record](docs/supabase-github-integration.md)
 
+- [Региональная устойчивость: Россия / Китай / Европа / США](docs/REGIONAL_RESILIENCE.md)
+
 ## Архитектурные документы
 
 - [Ресурсная эффективность и совместимость слабых устройств](docs/technology-evolution-resource-efficiency.md)
