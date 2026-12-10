@@ -72,6 +72,14 @@ description: Интерактивный глобус, шесть городов 
 <div class="travel-places-head"><h2 id="kc-travel-places-title">Что посетить в выбранном городе</h2><p id="kc-travel-places-caption">Пекин · главные места для первой поездки</p></div>
 <div class="travel-place-grid" id="kc-travel-places-grid"><p class="travel-empty">Загружаем достопримечательности…</p></div>
 </section>
+<section class="travel-places" id="china-flight-20261210" aria-labelledby="china-flight-title">
+<div class="travel-places-head"><div><p class="eyebrow">СЕМЕЙНЫЙ МАРШРУТ · KCORE-TRAVEL-CN-FLIGHT-20261210-01</p><h2 id="china-flight-title">Полёт в Китай</h2></div><p>Два момента из окна самолёта</p></div>
+<div class="travel-place-grid">
+<article class="travel-place"><small>Кадр 01 · заснеженные хребты</small><h3>Горы под золотой полосой заката</h3><p>Под облаками раскрываются белые горные гребни и глубокие синие долины. На горизонте небо подсвечено тонкой золотистой полосой.</p></article>
+<article class="travel-place"><small>Кадр 02 · крыло над горами</small><h3>Крыло навстречу новому маршруту</h3><p>На фоне розово-голубого неба крыло самолёта проходит над заснеженными склонами и извилистыми долинами.</p></article>
+</div>
+<p class="travel-note">Источник семейной истории: <a href="https://t.me/irina_wecanship/s/537" target="_blank" rel="noopener">открыть Telegram Story ↗</a>. Фотографии добавим в эту карточку после получения исходных файлов, чтобы не публиковать размытые копии экранных снимков.</p>
+</section>
 <p class="travel-note">Глобус и линии показывают условные демонстрационные точки и связи, а не подтверждённые поездки и не навигацию. Для построения реальных маршрутов, расстояний и дорожной обстановки потребуется отдельный картографический сервис. Геолокация не запрашивается.</p>
 <noscript><div class="travel-fallback">Интерактивный глобус требует JavaScript. Названия городов и их описания выше доступны без него.</div></noscript>
 </section>
