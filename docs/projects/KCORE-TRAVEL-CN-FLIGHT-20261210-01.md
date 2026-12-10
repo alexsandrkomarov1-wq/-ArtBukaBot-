@@ -3,7 +3,7 @@ title: "Полёт в Китай"
 project_id: "KCORE-TRAVEL-CN-FLIGHT-20261210-01"
 date: 2026-12-10
 category: travel
-status: main-branch-updated; deployment-check-pending; drive-oauth-pending
+status: production-publish-ready; drive-oauth-pending-client-id
 ---
 
 # Полёт в Китай
@@ -26,6 +26,6 @@ status: main-branch-updated; deployment-check-pending; drive-oauth-pending
 
 ## Статус хранения
 
-Два обрезанных JPEG сохранены в ChatGPT Library по пути `/KOMAROVA_CORE/Projects/KCORE-TRAVEL-CN-FLIGHT-20261210-01/`. На сайте предусмотрена загрузка копий в Google Drive через страницу `/media/`, в папку `KOMAROVA_CORE/Полет в Китай`. Фактическая загрузка в Google Drive ожидает настройки `GOOGLE_OAUTH_CLIENT_ID` в Cloudflare Worker и авторизации владельца аккаунта. Изменения перенесены в `main`. Запуск и завершение GitHub Pages/Cloudflare Actions нужно подтвердить отдельно. Последняя проверка Worker показала, что `GOOGLE_OAUTH_CLIENT_ID` пока не задан: вход Google и загрузка в Drive до добавления этого секрета не работают.
+Два обрезанных JPEG сохранены в ChatGPT Library по пути `/KOMAROVA_CORE/Projects/KCORE-TRAVEL-CN-FLIGHT-20261210-01/`. На сайте предусмотрена загрузка копий в Google Drive через страницу `/media/`, в папку `KOMAROVA_CORE/Полет в Китай`. Фактическая загрузка в Google Drive ожидает настройки `GOOGLE_OAUTH_CLIENT_ID` в Cloudflare Worker и авторизации владельца аккаунта. Изменения перенесены в `main` и синхронизированы с `mini`. Для запуска публикационных workflow используется обычное слияние в `main`. Последняя проверка Worker показала, что `GOOGLE_OAUTH_CLIENT_ID` пока не задан: вход Google и загрузка в Drive до добавления этого секрета не работают.
 
 Исходники получены из скриншотов Telegram Stories. Кадры обрезаны, увеличены в 3 раза и слегка обработаны. Увеличение не восстанавливает детали, отсутствующие в исходных пикселях.
