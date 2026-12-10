@@ -74,3 +74,12 @@ body[data-kc-theme="lavender"] :is(button,a,input,select,textarea):focus-visible
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.ira-museum-featured-photo,.kc-menu-drawer{transition:none!important}}
 
 .kc-menu-subitems{display:grid;gap:6px;margin:10px 0 12px;padding:8px 0 0 14px;border-top:1px solid var(--mini-line)}.kc-menu-subitem{min-height:44px!important}
+
+/* Mobile menu: compact panel and right-swipe dismissal. */
+@media(max-width:760px){
+  .kc-menu-drawer{width:min(310px,78vw)!important;max-width:78vw!important;inset:0 0 0 auto!important;padding-left:14px!important;padding-right:14px!important}
+  .kc-menu-list{gap:7px!important}
+  .kc-menu-item{min-height:48px!important;padding:10px 9px!important;gap:9px!important}
+  .kc-menu-copy strong{font-size:14px!important;line-height:1.25!important}
+  .kc-menu-head h2{font-size:25px!important}
+}
