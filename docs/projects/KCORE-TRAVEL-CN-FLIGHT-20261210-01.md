@@ -3,7 +3,7 @@ title: "Полёт в Китай"
 project_id: "KCORE-TRAVEL-CN-FLIGHT-20261210-01"
 date: 2026-12-10
 category: travel
-status: site-section-committed-to-mini-images-pending
+status: main-publication-pending-drive-oauth
 ---
 
 # Полёт в Китай
@@ -26,6 +26,6 @@ status: site-section-committed-to-mini-images-pending
 
 ## Статус хранения
 
-Карточка проекта и текстовый блок «Полёт в Китай» добавлены в `travel.md` в ветке `mini`. JPEG-файлы сохранены в ChatGPT Library по пути `/KOMAROVA_CORE/Projects/KCORE-TRAVEL-CN-FLIGHT-20261210-01/`, но ещё не загружены в GitHub. Поэтому в карточке сайта пока опубликованы описания и ссылка на Telegram Story, а сами фотографии появятся после добавления исходных файлов в каталог `assets/media/photos/travel/china-flight/`. Изменения пока не в `main` и не опубликованы на GitHub Pages.
+Два обрезанных JPEG сохранены в ChatGPT Library по пути `/KOMAROVA_CORE/Projects/KCORE-TRAVEL-CN-FLIGHT-20261210-01/`. На сайте предусмотрена загрузка копий в Google Drive через страницу `/media/`, в папку `KOMAROVA_CORE/Полет в Китай`. Фактическая загрузка в Google Drive ожидает настройки `GOOGLE_OAUTH_CLIENT_ID` в Cloudflare Worker и авторизации владельца аккаунта. Публикация сайта в `main` выполняется отдельным шагом.
 
 Исходники получены из скриншотов Telegram Stories. Кадры обрезаны, увеличены в 3 раза и слегка обработаны. Увеличение не восстанавливает детали, отсутствующие в исходных пикселях.
