@@ -71,6 +71,21 @@
     toggle.addEventListener("click",open);
     close.addEventListener("click",shut);
     backdrop.addEventListener("click",shut);
+    let swipeStart=null;
+    drawer.addEventListener("touchstart",event=>{
+      if(!window.matchMedia("(max-width:760px)").matches||event.touches.length!==1)return;
+      const touch=event.touches[0];
+      swipeStart={x:touch.clientX,y:touch.clientY};
+    },{passive:true});
+    drawer.addEventListener("touchend",event=>{
+      if(!swipeStart||!event.changedTouches.length)return;
+      const touch=event.changedTouches[0];
+      const dx=touch.clientX-swipeStart.x;
+      const dy=touch.clientY-swipeStart.y;
+      swipeStart=null;
+      if(dx>65&&Math.abs(dx)>Math.abs(dy)*1.25)shut();
+    },{passive:true});
+    drawer.addEventListener("touchcancel",()=>{swipeStart=null;},{passive:true});
     window.addEventListener("resize",()=>{
       if(!drawer.classList.contains("is-open"))return;
       document.body.classList.toggle("kc-menu-push",isPush());
