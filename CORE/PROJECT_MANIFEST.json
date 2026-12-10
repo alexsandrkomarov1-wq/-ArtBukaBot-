@@ -8,9 +8,9 @@
     "provider": "GitHub",
     "owner": "alexsandrkomarov1-wq",
     "repository": "-ArtBukaBot-",
-    "canonical_branch": "core-backend-foundation",
-    "forbidden_branch_for_project_writes": "main",
-    "repository_name_is_legacy_alias": true
+    "canonical_branch": "main",
+    "repository_name_is_legacy_alias": true,
+    "branch_policy_document": "docs/PROJECT_GOVERNANCE.md"
   },
   "components": {
     "core": "KOMAROVA_CORE",
