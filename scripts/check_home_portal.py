@@ -57,7 +57,9 @@ def main() -> int:
     menu_markup = content.partition('<nav class="kc-menu-list"')[2].partition("</nav>")[0]
     if not menu_markup or menu_markup.count('class="kc-menu-item"') != 6 or "data-kc-menu-item" in content:
         errors.append("the main drawer must expose exactly six user-facing destinations")
-    if "Связь с Telegram" not in menu_markup or "/telegram/" not in menu_markup:\n        errors.append("the Telegram destination must remain available in the family menu")\n    if "data-family-helper" not in content or content.count("data-family-helper-action=") != 4:
+    if "Связь с Telegram" not in menu_markup or "/telegram/" not in menu_markup:
+        errors.append("the Telegram destination must remain available in the family menu")
+    if "data-family-helper" not in content or content.count("data-family-helper-action=") != 4:
         errors.append("the family helper popup must expose all four local actions")
     if "data-kc-admin" in content or "Для администратора" in content:
         errors.append("administrator and technical panels must stay out of the family-facing site")
