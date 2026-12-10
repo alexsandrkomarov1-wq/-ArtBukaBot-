@@ -55,8 +55,10 @@ def main() -> int:
     if re.search(r'class="[^"]*(?:core-network-home|server-control-home)', content):
         errors.append("oversized network panels are still present on the homepage")
     menu_markup = content.partition('<nav class="kc-menu-list"')[2].partition("</nav>")[0]
-    if not menu_markup or menu_markup.count('class="kc-menu-item"') != 5 or "data-kc-menu-item" in content:
-        errors.append("the main drawer must expose exactly five user-facing sections")
+    if not menu_markup or menu_markup.count('class="kc-menu-item"') != 6 or "data-kc-menu-item" in content:
+        errors.append("the main drawer must expose exactly six user-facing destinations")
+    if "Связь с Telegram" not in menu_markup or "/telegram/" not in menu_markup:
+        errors.append("the Telegram destination must remain available in the family menu")
     if "data-family-helper" not in content or content.count("data-family-helper-action=") != 4:
         errors.append("the family helper popup must expose all four local actions")
     if "data-kc-admin" in content or "Для администратора" in content:
@@ -90,7 +92,7 @@ def main() -> int:
         for error in errors:
             print(f" - {error}")
         return 1
-    print(f"Homepage portal check passed: {len(parser.cards)} legacy world links, five clean menu sections, administrator drawer and three birthday melodies.")
+    print(f"Homepage portal check passed: {len(parser.cards)} legacy world links, six clean menu destinations, administrator drawer and three birthday melodies.")
     return 0
 if __name__ == "__main__":
     raise SystemExit(main())
