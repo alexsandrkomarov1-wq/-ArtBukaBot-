@@ -86,6 +86,11 @@ jobs:
           fetch_page "/" /tmp/kc-home.html
           require_marker /tmp/kc-home.html 'id="ira-home-title"'
           require_marker /tmp/kc-home.html 'data-album-cover="true"'
+          fetch_page "/travel/" /tmp/kc-travel.html
+          require_marker /tmp/kc-travel.html "Мир становится ближе"
+          require_marker /tmp/kc-travel.html "kc-travel-globe"
+          fetch_page "/status/" /tmp/kc-status.html
+          require_marker /tmp/kc-status.html "Состояние"
           fetch_page "/real-map/" /tmp/kc-real-map.html
           require_marker /tmp/kc-real-map.html "real-map-go"
           require_marker /tmp/kc-real-map.html "real-map.js"
