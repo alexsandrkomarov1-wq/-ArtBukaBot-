@@ -63,7 +63,7 @@ description: Интерактивный глобус, шесть городов 
 <p class="eyebrow">KOMAROVA_CORE · ПУТЕШЕСТВИЯ И ГОРОДА</p>
 <h1>Мир становится ближе</h1>
 <p class="kc-subsection-link"><a href="{{ '/walk/' | relative_url }}">Прогулки и аудиогид по городу ↗</a></p>
-<p class="travel-intro">Вращай глобус мышью или пальцем, выбирай город в списке и смотри, где он находится. Облегчённая графика работает сразу, без загрузки сторонних библиотек и тяжёлых 3D-моделей.</p>
+<p class="travel-intro">Выбирай город и открывай его самые красивые места.</p>
 <div class="travel-stage">
 <canvas id="kc-travel-globe" role="img" aria-label="Интерактивный схематичный глобус с шестью городами и демонстрационными линиями маршрутов">
 Твой браузер не поддерживает графику canvas. Список городов доступен ниже.
@@ -74,13 +74,12 @@ description: Интерактивный глобус, шесть городов 
 <button class="travel-action" id="kc-travel-home" type="button">Вернуть общий вид</button>
 <button class="travel-action" id="kc-travel-zoom-out" type="button" aria-label="Уменьшить глобус">−</button>
 <button class="travel-action" id="kc-travel-zoom-in" type="button" aria-label="Увеличить глобус">+</button>
-<p class="travel-status" id="kc-travel-status" role="status" aria-live="polite">Глобус готов. Выбери город или перетащи изображение.</p>
+<p class="travel-status" id="kc-travel-status" role="status" aria-live="polite">Выбери город на глобусе.</p>
 </div>
-<div class="travel-toolbar"><a class="travel-action" data-city-map-link target="_blank" rel="noopener" href="{{ '/real-map/?lat=39.9042&amp;lon=116.4074&amp;zoom=13&amp;city=Пекин' | relative_url }}">Открыть настоящую карту выбранного города ↗</a><a class="travel-action" href="{{ '/museums/' | relative_url }}">Музеи и виртуальные экскурсии ↗</a><a class="travel-action" href="{{ '/map/' | relative_url }}">Музеи мира на карте ↗</a><a class="travel-action" href="{{ '/walks-module/#wm-stops' | relative_url }}">Городской гид и аудиоархив ↗</a></div>
 <details class="travel-filter" aria-label="Фильтр страны, города, карты и геолокации">
 <summary>Выбрать страну и город · <strong id="kc-travel-filter-current">Пекин</strong></summary>
 <div class="travel-filter-panel">
-<div class="travel-filter-top"><h2>Города и точки маршрута</h2><p>Выбери страну и город. Ниже сразу появятся главные достопримечательности.</p></div>
+<div class="travel-filter-top"><h2>Города и точки маршрута</h2><p></p></div>
 <div class="travel-filter-controls">
 <label>Страна<select id="kc-travel-country"><option value="all">Все страны</option><option value="Китай">Китай</option><option value="Италия">Италия</option><option value="Россия">Россия</option><option value="Грузия">Грузия</option></select></label>
 <label>Город<select id="kc-travel-city-select" aria-label="Выбрать город"><option value="all">Все города выбранной страны</option><option value="0">Пекин</option><option value="1">Венеция</option><option value="2">Москва</option><option value="3">Санкт-Петербург</option><option value="4">Владивосток</option><option value="5">Тбилиси</option></select></label>
@@ -103,7 +102,7 @@ description: Интерактивный глобус, шесть городов 
 </div>
 <p class="travel-note">Два подготовленных кадра сохранены в проекте с идентификатором <strong>KCORE-TRAVEL-CN-FLIGHT-20261210-01</strong>. Для загрузки оригиналов и семейных копий открой <a href="{{ '/media/#kc-drive-panel' | relative_url }}">облачное хранилище Google Drive ↗</a>; целевая папка: <strong>KOMAROVA_CORE/Полет в Китай</strong>. Источник семейной истории: <a href="https://t.me/irina_wecanship/s/537" target="_blank" rel="noopener">открыть Telegram Story ↗</a>.</p>
 </section>
-<p class="travel-note">Глобус и линии показывают условные демонстрационные точки и связи, а не подтверждённые поездки и не навигацию. Для построения реальных маршрутов, расстояний и дорожной обстановки потребуется отдельный картографический сервис. Геолокация не запрашивается.</p>
+<p class="travel-note">Выбери место, чтобы рассмотреть его ближе. Для прогулки по улицам открой городской гид.</p>
 <noscript><div class="travel-fallback">Интерактивный глобус требует JavaScript. Названия городов и их описания выше доступны без него.</div></noscript>
 </section>
 <script>
