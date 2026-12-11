@@ -56,9 +56,9 @@ FAMILY_UI = (ROOT / "assets/js/family-cloud.js").read_text(encoding="utf-8")
 REGISTRY = (ROOT / "CORE/registries/storage_target_registry.json").read_text(encoding="utf-8")
 for token in ("handleFamilyCloud", "familyCloudPath", "archiveConfigured", "familyAccessConfigured"):
     assert token in WORKER, f"R2 Worker route/config contract missing: {token}"
-for token in ("FAMILY_ARCHIVE", "ALLOWED_EMAILS", "familyAllowed", "/api/archive/items", "/api/archive/upload", "/api/archive/content/", "/api/walks", "MAX_UPLOAD_BYTES", "MAX_ARCHIVE_BYTES", "bucket.head", "parseRange"):
+for token in ("FAMILY_ARCHIVE", "ALLOWED_EMAILS", "familyAllowed", "CF-Access-Jwt-Assertion", "CF_ACCESS_TEAM_DOMAIN", "CF_ACCESS_AUD", "/api/archive/items", "/api/archive/upload", "/api/archive/content/", "/api/walks", "MAX_UPLOAD_BYTES", "MAX_ARCHIVE_BYTES", "bucket.head", "parseRange"):
     assert token in FAMILY, f"Private R2 archive contract missing: {token}"
-for token in ("data-family-cloud", "window.KCGoogleIdentity", "kc-google-identity-changed", "/api/archive/upload", "/api/walks", "R2"):
+for token in ("data-family-cloud", "CF_ACCESS_LOGIN_URL", "credentials: \"include\"", "/api/archive/upload", "/api/walks", "R2"):
     assert token in FAMILY_UI, f"Family cloud browser contract missing: {token}"
 assert "sessionStorage" not in FAMILY_UI and "localStorage" not in FAMILY_UI, "Google ID tokens must remain in page memory only"
 assert "komarova_core_privat" in REGISTRY and "uploads_allowed" in REGISTRY and "false" in REGISTRY
