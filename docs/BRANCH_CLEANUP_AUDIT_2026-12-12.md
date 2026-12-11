@@ -108,7 +108,7 @@ Cloudflare Dashboard snapshot от владельца показывает по�
 
 ## G. Live refs and selective transfer update — 2026-12-12
 
-This section supersedes the earlier 38-branch snapshot above. A fresh GitHub refs/PR check found **30 branches total** at HEAD `9a0ed113fbcf804b329422c9ff37fcbfaae60e39`: `main`, 19 feature/fix branches and 10 Dependabot branches. There are 10 open Dependabot PRs (#139–#148); no feature/fix branch has an open PR. The ahead/behind counts are history differences, not proof that the full feature is missing from main.
+This section supersedes the earlier 38-branch snapshot above. A fresh GitHub refs/PR check found **30 branches total** at snapshot HEAD `9a0ed113fbcf804b329422c9ff37fcbfaae60e39`: `main`, 19 feature/fix branches and 10 Dependabot branches. There are 10 open Dependabot PRs (#139–#148); no feature/fix branch has an open PR. Since that refs snapshot, `main` advanced to `5745d35df2f0f2079f1ebbd852486f0b417f500e` with the selective R2 transfer and current storage/auth corrections; no branch refs were changed. The ahead/behind counts are history differences, not proof that the full feature is missing from main.
 
 ### Selective transfer from closed PR #129
 
