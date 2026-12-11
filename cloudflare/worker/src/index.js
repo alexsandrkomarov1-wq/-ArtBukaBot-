@@ -105,7 +105,7 @@ function safeName(value) {
 async function listFiles(url, token) {
   const parentId = url.searchParams.get("parentId");
   if (!parentId || parentId.length > 256) throw new Error("parentId is required");
-  const q = "'" + parentId.replace(/\/g, "\\\\").replace(/'/g, "\\'") + "' in parents and trashed = false";
+  const q = "'" + parentId.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "' in parents and trashed = false";
   const params = new URLSearchParams({ q, pageSize: "100", orderBy: "folder,name", fields: "files(id,name,mimeType,modifiedTime,size,webViewLink),nextPageToken" });
   const pageToken = url.searchParams.get("pageToken");
   if (pageToken) params.set("pageToken", pageToken.slice(0, 2048));
