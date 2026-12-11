@@ -47,15 +47,16 @@
       "provider": "Google Drive",
       "status": "SHARED_TEMPORARY_FOLDER_REFERENCE_CONFIRMED_ACCESS_NOT_VERIFIED",
       "account_ref": null,
-      "remote_folder_id": "1sesqZMXmvKybmDATLmP9RFppgg2zajpM",
-      "remote_folder_name": "IRA KOMAROVA",
+      "remote_folder_id": null,
+      "remote_folder_name": "KOMAROVA_CORE",
       "region": null,
       "auth_status": "CLIENT_ID_PRESENT_ACCOUNT_LOGIN_AND_DRIVE_SCOPE_NOT_VERIFIED",
       "last_successful_operation": null,
       "allowed_operations": [],
       "private_archive_access": "DENY_UNTIL_OWNER_PERMISSION_NOTICE_AND_CONFIRMATION",
       "last_verified": "2026-12-11",
-      "note": "Общая семейная папка для временного обмена. Каждый член семьи входит под собственным Google-аккаунтом; право записи для каждого аккаунта и выбор папки через Picker ещё проверяются. Личные Google Диски остаются отдельными."
+      "note": "Общая семейная папка IRA KOMAROVA используется для временного обмена. Папка и ссылка указаны в интерфейсе; folder ID намеренно не записан в реестр до проверки OAuth и прав записи каждого семейного аккаунта. Личные Google Диски остаются отдельными.",
+      "shared_folder_name": "IRA KOMAROVA"
     },
     {
       "storage_target_id": "KCORE-STORAGE-YANDEX-0001",
