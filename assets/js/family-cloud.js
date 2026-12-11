@@ -23,7 +23,7 @@
     const signIn = root.querySelector("[data-fc-signin]");
     if (signIn) {
       signIn.href = loginUrl() || "#";
-      signIn.hidden = state.authorized || !state.accessReady;
+      signIn.hidden = state.authorized || !state.configured || !state.accessReady;
     }
     const signOut = root.querySelector("[data-fc-signout]");
     if (signOut) signOut.hidden = !state.authorized;
