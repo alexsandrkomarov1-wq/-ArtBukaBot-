@@ -8,7 +8,7 @@ description: Проверяемое состояние ядра, публика�
 <p class="eyebrow">КОНТРОЛЬ ЯДРА · СНИМОК 11.12.2026 UTC</p>
 <h1>Состояние <span>системы.</span></h1>
 <p class="lead">Единая панель фактов. Сборка, публикация, доступность сети, подключение узлов и семейное хранилище учитываются отдельно.</p>
-<p><strong>Основная ветка:</strong> <code>main</code> · <strong>актуальная проверяемая линия:</strong> <code>main</code> · <strong>проверенный commit:</strong> <code>791f38cd7c54d9cc8dba9c4b1be12cdde69f96e5</code></p>
+<p><strong>Основная ветка:</strong> <code>main</code> · <strong>проверенный commit:</strong> <code>791f38cd7c54d9cc8dba9c4b1be12cdde69f96e5</code></p>
 </section>
 <section class="status-list" aria-label="Состояние системы">
 <article class="status-card">
@@ -22,7 +22,7 @@ description: Проверяемое состояние ядра, публика�
 <div class="status-card-heading"><span class="status-pill status-green">ТЕСТЫ УСПЕШНЫ</span><span class="status-index">02</span></div>
 <h2>Backend и проверки кода</h2>
 <p>Для commit <code>791f38c</code> завершились backend tests на Python 3.11 и 3.12. PowerShell 7.7.0 self-test завершился успешно.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755915012">Backend tests · success</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755915011">CORE registry validation · success</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755915011">PowerShell self-test · success</a></p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755915012">Backend tests · success</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755915011">PowerShell self-test · success</a></p>
 <p class="status-evidence">CI не означает, что backend развернут в постоянной среде или что реальная семейная загрузка прошла сквозной тест.</p>
 </article>
 <article class="status-card">
