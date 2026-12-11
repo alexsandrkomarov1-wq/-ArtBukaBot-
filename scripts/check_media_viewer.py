@@ -13,6 +13,9 @@ assert 'Google Drive подключается прямо к семейному �
 assert 'media-google-drive.js' in page and 'Выбрать папку «IRA KOMAROVA»' in page
 for token in ('PickerBuilder', 'setSelectFolderEnabled(true)', 'setDeveloperKey(config.pickerApiKey)', 'setOAuthToken(session.accessToken)', 'config.pickerApiKey'):
     assert token in (root / 'assets/js/media-google-drive.js').read_text(encoding='utf-8'), f'Google Picker folder selection missing: {token}'
+drive_script = (root / 'assets/js/media-google-drive.js').read_text(encoding='utf-8')
+for token in ('emailFromIdToken', 'session.email = emailFromIdToken(response.credential)', 'request.login_hint = session.email'):
+    assert token in drive_script, f'Google Drive account selection binding missing: {token}'
 assert 'for="media-file-input"' in page and 'id="archive-storage"' in page
 assert 'id="local-media-workspace"' in page and 'id="media-local-vault"' in page
 assert 'Google Диск' in page and 'https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link' in page
