@@ -75,3 +75,31 @@
 - Main stability audit: success.
 - Agent self-test: success.
 - GitHub Pages build and deploy workflow: failure. Это отдельная проблема публикации Pages; не считать её успехом только потому, что остальные проверки прошли.
+
+
+## C. Final disposition of the four branches previously held for review
+
+Rechecked against the current `main` tree on 2026-12-12. No full branch merge is appropriate. One narrow, compatible feature was adapted directly into the existing main implementation.
+
+| Branch | Final decision | Evidence / action |
+|---|---|---|
+| `feature/ira-komarova-china-adaptation` | DELETE CANDIDATE — no code transfer | `china-mainland.md` and `docs/china-mainland-readiness.md` are byte-identical to main. The old layout, install page, manifest and service worker would overwrite newer main navigation, PWA scope, cache and module runtime. The old SVG icon is not the selected current identity. |
+| `feature/multi-source-places-gallery` | DELETE CANDIDATE — no code transfer | Its Openverse/NASA additions are attached to the old landing-page composition. Current main has no active `data-places-gallery` markup; the script exits immediately when its root is absent. Porting the provider code now would add dormant external API calls and duplicate an inactive gallery, not deliver a live feature. |
+| `feature/mobile-camera-entry` | DELETE CANDIDATE — compatible UX adapted | The old branch couples capture to a Supabase archive form and upload flow that are not the current media architecture. Only the useful explicit camera capture controls were adapted into the existing `media.md` and `assets/js/media-library.js`: photo/video capture now enters the existing local preview flow. It requires the user to select files and does not upload automatically. No Supabase adapter, credentials, Worker or storage path was copied. |
+| `feature/private-media-access-and-recovery` | DELETE CANDIDATE — no code transfer | The 25 Nov status report describes the old FastAPI/local/S3 development architecture and explicitly labels production controls as not active. Current main already contains the updated family archive model, security/recovery baseline, provider configuration and serverless bridge status. Copying the old report would duplicate and contradict current evidence. |
+
+## D. Updated deletion disposition
+
+- All 37 non-main branches have now received a final disposition.
+- 33 branches were already listed in section A.
+- The four branches in section B are now moved into the deletion-candidate set above.
+- Final list: 37 deletion candidates; 0 branches still awaiting code review.
+- No branch has been deleted by this audit. Preserve `main`; remove old refs only after the owner confirms the final deletion step.
+
+## E. Main commits for the adapted camera capture
+
+- `8927d3b9d71f34ac43c7808508f127e48df860af` — adds explicit photo/video capture controls to the existing media page.
+- `926a9fd3e6172acfa336088894f5467d8117fbbd` — routes captured files through the existing local media viewer; no automatic cloud upload.
+- Latest checked `main` HEAD at audit update: `926a9fd3e6172acfa336088894f5467d8117fbbd`.
+
+The five CI workflows triggered by this latest HEAD were still running when this addendum was written. Their completion must be checked before declaring the capture change verified.
