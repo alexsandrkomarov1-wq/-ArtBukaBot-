@@ -25,13 +25,16 @@ The Dashboard's Ready state confirms that a Worker version was deployed. It does
 
 The root `Gemfile` declares the `github-pages` gem. A build command that runs only `bundle exec jekyll build` fails on a clean Cloudflare build image when the gem has not been installed. The shared build script `scripts/build-site.sh` now installs dependencies before invoking Jekyll and verifies the generated homepage and media page.
 
-**Cloudflare Workers Builds dashboard configuration:**
+**Cloudflare Workers Builds dashboard configuration for the existing Worker:**
 - Production branch: `main`
-- Build command: `bash scripts/build-site.sh`
-- Build output directory: `_site`
-- Ruby version: `3.4.11` (also pinned in root `.ruby-version`)
+- Root directory: `cloudflare/worker` (Wrangler config and Worker entry point live here)
+- Build command: `bash build-site.sh`
+- Keep the existing Deploy command and Worker name `artbukabot`.
+- Ruby version: `3.4.11` (pinned by the repository-root `.ruby-version`; if the dashboard overrides it, set `RUBY_VERSION=3.4.11` for Production and Preview).
 
-If the Cloudflare dashboard still contains the old command `bundle exec jekyll build`, it must be changed to the command above in the existing `artbukabot` build configuration. A Git commit cannot rewrite a build command stored separately in the Cloudflare dashboard. Do not create a second Worker or Pages project.
+The wrapper `cloudflare/worker/build-site.sh` calls the shared root script `scripts/build-site.sh`, which moves to the repository root, installs `Gemfile` dependencies, and builds `_site`. Wrangler then serves that directory through the existing `ASSETS` binding.
+
+If the Cloudflare dashboard still contains the old command `bundle exec jekyll build`, it must be changed to `bash build-site.sh` in the existing `artbukabot` build configuration. Workers Builds settings are stored in Cloudflare, not in `wrangler.toml`, so a Git commit cannot change this field. Do not create a second Worker or Pages project.
 
 The GitHub Actions Worker deployment and Netlify now call the same script. The GitHub Pages workflow continues to use the official Jekyll Pages action.
 
