@@ -106,11 +106,11 @@
       state.clientId = config.clientId || "";
     }
     if (!state.configured) {
-      roots.forEach(item => setStatus(item, "Cloudflare R2 ещё не привязан к Worker. Загрузка выключена; Google Drive остаётся отдельным временным хранилищем."));
+      roots.forEach(item => { const signIn = item.querySelector("[data-fc-signin]"); if (signIn) signIn.hidden = true; setStatus(item, "Cloudflare R2 ещё не привязан к Worker. Загрузка выключена; Google Drive остаётся отдельным временным хранилищем."); });
       return;
     }
     if (!state.accessReady) {
-      roots.forEach(item => setStatus(item, "Семейный список Google-аккаунтов ещё не настроен на сервере. Доступ закрыт."));
+      roots.forEach(item => { const signIn = item.querySelector("[data-fc-signin]"); if (signIn) signIn.hidden = true; setStatus(item, "Семейный список Google-аккаунтов ещё не настроен на сервере. Доступ закрыт."); });
       return;
     }
     if (useSharedIdentity()) {
