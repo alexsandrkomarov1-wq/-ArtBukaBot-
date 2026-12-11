@@ -19,3 +19,20 @@ body[data-kc-theme="lavender"] :is(video,canvas,iframe,.map,.mapboxgl-map,.leafl
 .ira-museum-featured-photo img,.ira-photo-frame img,.ira-album-gallery img{object-fit:cover;object-position:center 15%}
 .ira-museum-featured-photo{border:1px solid var(--kc-border);box-shadow:var(--kc-shadow)}
 @media(prefers-reduced-motion:reduce){.kc-architecture-backdrop__frame{transition:none}body[data-kc-theme="lavender"] *{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+
+/* Site-wide 2.5D architecture: layered paper, restrained depth, no always-on WebGL. */
+body[data-kc-theme="lavender"]{--kc-depth-shadow:0 18px 42px rgba(55,43,35,.10),0 3px 9px rgba(55,43,35,.05);--kc-depth-edge:inset 0 1px 0 rgba(255,255,255,.92),inset 0 -1px 0 rgba(181,154,105,.10)}
+body[data-kc-theme="lavender"] .page-content{position:relative;transform-style:preserve-3d;perspective:1500px}
+body[data-kc-theme="lavender"] .site-header{box-shadow:0 5px 18px rgba(55,43,35,.045);border-bottom:1px solid var(--kc-border)}
+body[data-kc-theme="lavender"] .site-footer{position:relative;border-top:1px solid var(--kc-border);background:linear-gradient(180deg,rgba(250,247,242,.88),#f5f0e9);box-shadow:0 -8px 26px rgba(55,43,35,.035)}
+body[data-kc-theme="lavender"] .page-content :is(.card,.panel,.content-card,.workspace-card,.feature-card,.status-card,.detail,.ira-album-modal,.server-control-status,.server-control-panel,.server-registry-node){border-radius:16px;box-shadow:var(--kc-depth-shadow),var(--kc-depth-edge);transform:translateZ(0);transform-style:preserve-3d}
+body[data-kc-theme="lavender"] .page-content :is(h1,.page-heading h1){text-shadow:0 1px 0 rgba(255,255,255,.9),0 5px 18px rgba(95,72,106,.08);letter-spacing:-.018em}
+body[data-kc-theme="lavender"] .page-content :is(h2,h3){text-shadow:0 1px 0 rgba(255,255,255,.75)}
+body[data-kc-theme="lavender"] .page-content :is(img,video){max-width:100%;height:auto}
+body[data-kc-theme="lavender"] .page-content :is(figure,.ira-museum-featured-photo,.ira-photo-frame,.media-stage,.map-frame){transform-style:preserve-3d}
+body[data-kc-theme="lavender"] .page-content :is(figure img,.ira-museum-featured-photo img,.ira-photo-frame img){box-shadow:0 10px 24px rgba(55,43,35,.10);backface-visibility:hidden}
+body[data-kc-theme="lavender"] :is(button,[role="button"],a.btn,a.button,.kc-menu-item,.ira-museum-medallion){transform:translateZ(0);box-shadow:0 2px 0 rgba(181,154,105,.10);transition:transform .18s ease,box-shadow .18s ease,background-color .18s ease,border-color .18s ease}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){body[data-kc-theme="lavender"] :is(button:not(:disabled),[role="button"],a.btn,a.button,.kc-menu-item,.ira-museum-medallion):hover{transform:translateY(-2px) translateZ(4px);box-shadow:0 8px 18px rgba(55,43,35,.09)}}
+body[data-kc-theme="lavender"] :is(button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible){outline:3px solid rgba(140,120,159,.38);outline-offset:3px}
+@media(max-width:700px){body[data-kc-theme="lavender"] .page-content{perspective:1000px}body[data-kc-theme="lavender"] .page-content :is(.card,.panel,.content-card,.workspace-card,.feature-card,.status-card,.detail,.server-control-status,.server-control-panel,.server-registry-node){box-shadow:0 10px 24px rgba(55,43,35,.075),var(--kc-depth-edge)}}
+@media(prefers-reduced-motion:reduce){body[data-kc-theme="lavender"] :is(button,[role="button"],a.btn,a.button,.kc-menu-item,.ira-museum-medallion){transform:none!important;transition:none!important}}
