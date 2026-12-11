@@ -11,7 +11,7 @@
     if(!drawer||!toggle||!backdrop||!close||!search)return;
     let previousFocus=null;
     const isPush=()=>window.matchMedia("(min-width: 1000px)").matches;
-    function open(){
+    function open(event){
       previousFocus=document.activeElement;
       drawer.classList.add("is-open");
       drawer.setAttribute("aria-hidden","false");
@@ -19,7 +19,7 @@
       toggle.setAttribute("aria-expanded","true");
       document.body.classList.remove("kc-menu-lock");
       document.body.classList.add("kc-menu-push");
-      close.focus();
+      if(!event||event.type!=="pointerenter")close.focus();
     }
     function shut(){
       if(typeof closeClock==="function")closeClock();
@@ -69,7 +69,7 @@
       else location.href=(document.documentElement.dataset.baseurl||"")+"/";
     }));
     toggle.addEventListener("click",open);
-    toggle.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")open();});
+    toggle.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")open(event);});
     drawer.addEventListener("pointerleave",event=>{if(event.pointerType==="mouse"&&!drawer.contains(document.activeElement))shut();});
     close.addEventListener("click",shut);
     backdrop.addEventListener("click",shut);
