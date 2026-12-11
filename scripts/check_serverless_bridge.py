@@ -46,7 +46,7 @@ assert "MAX_TELEGRAM_UPLOAD_BYTES = 10 * 1024 * 1024" in TELEGRAM
 assert "ALLOWED_ORIGINS" in WORKER and "Access-Control-Allow-Origin" in WORKER
 assert 'Access-Control-Allow-Origin", "*"' not in WORKER
 assert "Cache-Control" in WORKER and "no-store" in WORKER
-assert "family files" in WORKER
+assert "private family originals use R2" in WORKER and "fail closed" in WORKER
 assert "GOOGLE_OAUTH_CLIENT_ID" in CONFIG
 assert "wrangler-action@v4" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
 assert "googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID)" in WORKER
