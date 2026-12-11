@@ -3,7 +3,7 @@
 Worker `artbukabot` is the single existing Cloudflare Worker for the project:
 `https://artbukabot.alexsandr-komarov1.workers.dev`.
 
-It serves static site assets through the `ASSETS` binding and exposes the current stateless API bridge. It is not a private file server and does not provide a persistent filesystem.
+It serves static site assets through the `ASSETS` binding and exposes the Google Drive bridge. The source now also contains private R2 archive and family-walk routes, but those routes remain inactive until the `FAMILY_ARCHIVE` R2 binding and server-side `ALLOWED_EMAILS` family allowlist are configured.
 
 ## Current Cloudflare production evidence
 
@@ -42,10 +42,10 @@ The GitHub Actions Worker deployment and Netlify now call the same script. The G
 
 ### Health and configuration
 
-- `GET /health` — returns Worker health and whether Google/Telegram configuration values are present. It does not test family storage.
+- `GET /health` — returns Worker health plus booleans for Google, Telegram, R2 binding and family allowlist configuration. It does not perform an upload or verify object contents.
 - `GET /api/drive/config` — returns the public Google OAuth Client ID and the restricted, browser-visible Google Picker API key.
 
-To connect the owner's existing `Мой диск → KOMAROVA_CORE → IRA KOMAROVA` folder without broad Drive access, the media page uses Google Picker with the existing `drive.file` scope. Configure `GOOGLE_PICKER_API_KEY` as a Worker runtime variable (not a build variable or secret). In Google Cloud, enable the Google Picker API and restrict the API key to the site's HTTP referrer and the Picker API. The user selects the folder explicitly; uploads go directly into that selected folder. Do not replace `drive.file` with the broad `drive` scope. The key is public in the browser by design and must be restricted.
+To connect the shared family folder `IRA KOMAROVA` without broad Drive access, each family member signs in with their own Google account and selects the shared folder through Google Picker using the existing `drive.file` scope. Configure `GOOGLE_PICKER_API_KEY` as a Worker runtime variable (not a build variable or secret). In Google Cloud, enable the Google Picker API and restrict the API key to the site's HTTP referrer and the Picker API. Do not replace `drive.file` with the broad `drive` scope. The key is public in the browser by design and must be restricted. The shared folder reference is recorded in `CORE/registries/storage_target_registry.json`; write access for each family account still requires a real test.
 - `GET /api/telegram/status` — returns Telegram bridge configuration state.
 
 ### Google Drive
@@ -67,13 +67,14 @@ Routes:
 
 The Worker validates the Google ID token and separately checks the Drive access token through Google UserInfo. Requests without the required identity or Drive permission are rejected. The chunk endpoint buffers only the bounded chunk, not the complete video. The client chooses adaptive chunk sizes up to 8 MiB and keeps a local transfer ledger in browser IndexedDB.
 
-This is an explicit Google Drive copy workflow. It is not the unified private family archive, does not create archive registry records, does not perform server-side provider replication, and does not prove a full read-back/SHA-256 verification.
+Google Drive is the shared temporary exchange location. Personal Google Drives remain separate. This is an explicit copy workflow; it does not replace the persistent private R2 archive.
 
 ## Other browser-side media functions
 
 - `assets/js/media-library.js` — local file selection, camera intake and preview. It does not upload to the Worker.
 - `assets/js/media-vault.js` — saves a local copy in this browser's IndexedDB. It is not cloud storage and does not sync across devices.
-- `assets/js/media-google-drive.js` — the separate explicit Google Drive upload flow.
+- `assets/js/media-google-drive.js` — the explicit Google Drive upload flow and in-memory Google identity handoff.
+- `assets/js/family-cloud.js` — private R2 archive and family-walk browser client; ID tokens are kept in page memory, not browser storage.
 - Public gallery images under `assets/media/photos/` are static repository/site assets. They are not private archive objects.
 - The retired browser clients `assets/js/supabase-archive.js` and `assets/js/cloud-archive.js` have been removed from `main`; their unused form styles and workflow syntax checks were removed too. No Supabase/FastAPI browser upload client is loaded by the current media page.
 
@@ -81,9 +82,17 @@ Do not conflate local preview, browser IndexedDB, Google Drive upload, and the f
 
 ## Private archive status
 
-The current Worker source has no R2 binding, no `/api/archive/*` routes, no archive metadata database, and no private archive read/download API. The Dashboard snapshot does not show R2/KV/D1/Durable Object/Queue bindings. Do not claim that R2 or the private family archive is live.
+The current Worker source now includes `src/family-cloud.js` and routes for the private R2 archive and synchronized walks. The Cloudflare Dashboard snapshot still shows no R2 binding, so the routes return a not-configured response and uploads remain disabled. No archive metadata database is used; object metadata is stored with each R2 object.
 
-The target architecture is documented in `docs/private-archive-upload-dependencies.md`. The current authorization gate is documented in `docs/family-cloud-auth-readiness.md`. Until an owner-approved family identity, private storage binding, archive API, read-back and second-device tests are complete, the new private archive remains disabled (`uploads_allowed=false`). This does not disable the existing local browser functions or the separate Google Drive flow.
+The selected R2 bucket name is `komarova_core_privat`. The binding is intentionally not active in `wrangler.toml` until the bucket is confirmed in the Cloudflare account. Once confirmed, add:
+
+```toml
+[[r2_buckets]]
+binding = "FAMILY_ARCHIVE"
+bucket_name = "komarova_core_privat"
+```
+
+Configure `ALLOWED_EMAILS` as a Worker secret containing only the approved family Google addresses, comma-separated. The code fails closed if the allowlist is empty or the signed-in account is not listed. R2 routes: `GET /api/archive/items`, `POST /api/archive/upload`, `GET /api/archive/content/:id`, and `GET/POST/PUT /api/walks`. Current limits are 95 MiB per file and 9 GiB total; no paid upgrade or bucket creation is automated. Upload read-back currently verifies object presence and size through R2 metadata, not a full SHA-256 read-back. Until binding, allowlist, authenticated upload, content read-back and second-device tests pass, `uploads_allowed=false`.
 
 ## Deployment and secrets
 
@@ -93,6 +102,7 @@ Keep these values in Cloudflare Worker Secrets or GitHub Actions Secrets, never 
 - `GOOGLE_OAUTH_CLIENT_ID`
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHAT_ID`
+- `ALLOWED_EMAILS` (comma-separated verified family Google addresses; R2 family access only)
 - `CLOUDFLARE_API_TOKEN` (deployment workflow only)
 
 The Google OAuth Client ID is public configuration, not a password. Do not expose access tokens, bot tokens, or deployment tokens.
