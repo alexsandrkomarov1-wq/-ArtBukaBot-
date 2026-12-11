@@ -3,7 +3,7 @@
 Worker `artbukabot` is the single existing Cloudflare Worker for the project:
 `https://artbukabot.alexsandr-komarov1.workers.dev`.
 
-It serves static site assets through the `ASSETS` binding and exposes the Google Drive bridge. The source now also contains private R2 archive and family-walk routes, but those routes remain inactive until the `FAMILY_ARCHIVE` R2 binding and server-side `ALLOWED_EMAILS` family allowlist are configured.
+It serves static site assets through the `ASSETS` binding and exposes the Google Drive bridge. The source now also contains private R2 archive and family-walk routes, but those routes remain inactive until the `FAMILY_ARCHIVE` R2 binding, Cloudflare Access JWT validation settings and server-side `ALLOWED_EMAILS` family allowlist are configured.
 
 ## Current Cloudflare production evidence
 
@@ -92,7 +92,7 @@ binding = "FAMILY_ARCHIVE"
 bucket_name = "komarova_core_privat"
 ```
 
-Configure `ALLOWED_EMAILS` as a Worker secret containing only the approved family Google addresses, comma-separated. The code fails closed if the allowlist is empty or the signed-in account is not listed. R2 routes: `GET /api/archive/items`, `POST /api/archive/upload`, `GET /api/archive/content/:id`, and `GET/POST/PUT /api/walks`. Current limits are 95 MiB per file and 9 GiB total; no paid upgrade or bucket creation is automated. Upload read-back currently verifies object presence and size through R2 metadata, not a full SHA-256 read-back. Until binding, allowlist, authenticated upload, content read-back and second-device tests pass, `uploads_allowed=false`.
+Configure `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD` and `CF_ACCESS_LOGIN_URL` as Worker runtime variables, then protect the archive and walks API paths with a Cloudflare Access application using the approved email one-time PIN policy. Configure `ALLOWED_EMAILS` as a Worker secret containing only the approved family email addresses, comma-separated. The Worker validates `CF-Access-Jwt-Assertion` against the Access signing keys and fails closed if the Access configuration or allowlist is missing. Google Identity is not used to authorize R2; Google sign-in and `drive.file` remain a separate flow for temporary Drive copies. R2 routes: `GET /api/archive/items`, `POST /api/archive/upload`, `GET /api/archive/content/:id`, and `GET/POST/PUT /api/walks`. Current limits are 95 MiB per file and 9 GiB total; no paid upgrade or bucket creation is automated. Upload read-back currently verifies object presence and size through R2 metadata, not a full SHA-256 read-back. Until binding, allowlist, authenticated upload, content read-back and second-device tests pass, `uploads_allowed=false`.
 
 ## Deployment and secrets
 
@@ -102,7 +102,8 @@ Keep these values in Cloudflare Worker Secrets or GitHub Actions Secrets, never 
 - `GOOGLE_OAUTH_CLIENT_ID`
 - `TELEGRAM_BOT_TOKEN`
 - `TELEGRAM_CHAT_ID`
-- `ALLOWED_EMAILS` (comma-separated verified family Google addresses; R2 family access only)
+- `ALLOWED_EMAILS` (comma-separated approved family email addresses; R2 family access only)
+- `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `CF_ACCESS_LOGIN_URL` (Cloudflare Access runtime variables; do not configure until the Access application and hostname are approved)
 - `CLOUDFLARE_API_TOKEN` (deployment workflow only)
 
 The Google OAuth Client ID is public configuration, not a password. Do not expose access tokens, bot tokens, or deployment tokens.
