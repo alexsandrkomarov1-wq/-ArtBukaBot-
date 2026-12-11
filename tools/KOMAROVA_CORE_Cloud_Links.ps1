@@ -11,7 +11,7 @@ if ($PSVersionTable.PSVersion -ne $RequiredPowerShellVersion) {
 }
 
 $Sites = [ordered]@{
-    'Google Drive' = 'https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link'
+    'Google Drive' = 'https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link'
     'MEGA'         = 'https://mega.nz/'
     'pCloud'       = 'https://www.pcloud.com/'
     'Яндекс Диск'  = 'https://disk.yandex.ru/'
