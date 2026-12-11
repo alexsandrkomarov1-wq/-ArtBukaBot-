@@ -8,21 +8,21 @@ description: Проверяемое состояние ядра, публика�
 <p class="eyebrow">КОНТРОЛЬ ЯДРА · СНИМОК 11.12.2026 UTC</p>
 <h1>Состояние <span>системы.</span></h1>
 <p class="lead">Единая панель фактов. Сборка, публикация, доступность сети, подключение узлов и семейное хранилище учитываются отдельно.</p>
-<p><strong>Основная ветка:</strong> <code>main</code> · <strong>актуальная проверяемая линия:</strong> <code>main</code> · <strong>последний audit/update commit:</strong> <code>8280369b22e79c2568ab69f98eca19e464f70f51</code></p>
+<p><strong>Основная ветка:</strong> <code>main</code> · <strong>актуальная проверяемая линия:</strong> <code>main</code> · <strong>проверенный commit:</strong> <code>791f38cd7c54d9cc8dba9c4b1be12cdde69f96e5</code></p>
 </section>
 <section class="status-list" aria-label="Состояние системы">
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">ПРОВЕРКА CI УСПЕШНА</span><span class="status-index">01</span></div>
 <h2>Сборка и публикация сайта</h2>
-<p>Для commit <code>03017ce</code> завершились Jekyll build и публикация GitHub Pages. Проверены синтаксис общего <code>core-module-runtime.js</code>, наличие реестра <code>site_module_registry.json</code> в опубликованном артефакте, мобильный 2.5D/3D runtime, PWA и локальные ссылки.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272547">GitHub Pages build и deploy · success</a></p>
+<p>Для commit <code>791f38c</code> завершились Jekyll build и публикация GitHub Pages. Проверены синтаксис общего <code>core-module-runtime.js</code>, наличие реестра <code>site_module_registry.json</code> в опубликованном артефакте, мобильный 2.5D/3D runtime, PWA и локальные ссылки.</p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755914980">GitHub Pages build и deploy · success</a></p>
 <p class="status-evidence">Это подтверждает успешное выполнение pipeline, но не подтверждает доступность ссылки из России, Китая или каждой сети Нидерландов.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">ТЕСТЫ УСПЕШНЫ</span><span class="status-index">02</span></div>
 <h2>Backend и проверки кода</h2>
-<p>Для commit <code>03017ce</code> завершились backend tests на Python 3.11 и 3.12. PowerShell 7.7.0 self-test подтвердил локальный журнал и регистрацию единственной канонической ветки <code>main</code>. Структурная проверка CORE registry прошла для тех же 19 модулей.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272400">Backend tests · success</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272368">CORE registry validation · success</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272422">PowerShell self-test · success</a></p>
+<p>Для commit <code>791f38c</code> завершились backend tests на Python 3.11 и 3.12. PowerShell 7.7.0 self-test завершился успешно.</p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755915012">Backend tests · success</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755915011">CORE registry validation · success</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755915011">PowerShell self-test · success</a></p>
 <p class="status-evidence">CI не означает, что backend развернут в постоянной среде или что реальная семейная загрузка прошла сквозной тест.</p>
 </article>
 <article class="status-card">
@@ -35,8 +35,8 @@ description: Проверяемое состояние ядра, публика�
 <div class="status-card-heading"><span class="status-pill status-green">DEPLOY + SMOKE SUCCESS</span><span class="status-index">04</span></div>
 <h2>API и шлюз</h2>
 <p>Worker `artbukabot` обслуживает статические assets и API <code>/health</code>, <code>/api/drive/config</code>, Google Drive и Telegram. Google Drive upload переведён на resumable endpoints: <code>POST /api/drive/upload/start</code>, <code>PUT /api/drive/upload/chunk</code> (до 8 MiB на чанк), <code>POST /api/drive/upload/status</code>. Старый лимит 10 MiB на весь Drive-файл удалён. В <code>main</code> по-прежнему нет центрального control plane, <code>/api/ai/chat</code>, R2 binding, <code>/api/archive/*</code> или <code>/api/walks</code>. <code>/health</code> подтверждает ответ Worker, а не работу семейного хранилища. Метрика Workers Errors = 0 не исключает HTTP 401/404/400.</p>
-<p class="status-evidence">Защищённые API по-прежнему требуют Google ID token; Drive дополнительно требует отдельное разрешение Google Drive. Production smoke run #224 подтвердил HTTP 200 на сайте, media assets и `/api/drive/config`; `configured=true` и непустой Client ID. Это подтверждает конфигурацию OAuth, но не вход владельца, consent, реальную загрузку/чтение файла или работу в сетях России и Китая. PR #124 и #129 не развернуты.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272394">Cloudflare deploy + smoke tests · success</a></p>
+<p class="status-evidence">Защищённые API по-прежнему требуют Google ID token; Drive дополнительно требует отдельное разрешение Google Drive. Production deploy run #256 подтвердил HTTP 200 на основных страницах, `/media/`, Drive JS и `/api/drive/config`; OAuth Client ID присутствует. CORS preflight для PUT прошёл, unauthenticated chunk request получил HTTP 401. Это подтверждает доступность поддомена и контракт защищённого маршрута, но не вход владельца, consent, реальную загрузку/чтение файла или работу в сетях России и Китая. PR #124 и #129 не развернуты.</p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755914994">Cloudflare deploy + smoke tests · success</a></p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕ РАЗВЁРНУТЫ</span><span class="status-index">05</span></div>
@@ -59,7 +59,7 @@ description: Проверяемое состояние ядра, публика�
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕТ ЦЕНТРАЛЬНОГО СБОРА</span><span class="status-index">08</span></div>
 <h2>Аналитика и аудит</h2>
-<p>Общий browser event bus собирает события модулей и WalksSyncBus. В `KomCoreSystem` добавлен локальный append-only IndexedDB журнал сетевых передач Google Drive: attempted/confirmed/retried bytes и источник сведений о канале. Это учёт передачи приложения на одном устройстве, не измеритель тарификации ISP и не централизованный межрегиональный журнал. Централизованный append-only HEALTH_CHECK, AUDIT_LOG, latency, availability и route changes ещё не подключён.</p>
+<p>Общий browser event bus собирает события модулей и WalksSyncBus. В `KomCoreSystem` добавлен локальный append-only IndexedDB журнал сетевых передач Google Drive: attempted/confirmed/retried bytes, канал, источник определения и data-saver state. На странице `/media/` показывается сводка последних 1 000 записей. Это учёт передачи приложения на одном устройстве, не измеритель тарификации ISP и не централизованный межрегиональный журнал. Централизованный append-only HEALTH_CHECK, AUDIT_LOG, latency, availability и route changes ещё не подключён.</p>
 <p class="status-evidence">До развёртывания ядра не выдаём локальные browser checks за межрегиональную аналитику. Все системные события должны использовать UTC и сохранять источник и уровень подтверждения.</p>
 </article>
 <article class="status-card">
