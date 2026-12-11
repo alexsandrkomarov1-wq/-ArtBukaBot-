@@ -23,7 +23,10 @@ function json(data, status = 200, headers = {}) {
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
   const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token, X-Drive-Upload-Session, Content-Range, Range, If-Range", "Access-Control-Expose-Headers": "Accept-Ranges, Content-Range, Content-Length, ETag", "Access-Control-Max-Age": "600" };
-  if (allowedOrigins(env).includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
+  if (allowedOrigins(env).includes(origin)) {
+    headers["Access-Control-Allow-Origin"] = origin;
+    headers["Access-Control-Allow-Credentials"] = "true";
+  }
   return headers;
 }
 function b64urlToBytes(value) {
@@ -86,7 +89,7 @@ async function cloudflareAccessKeys(env) {
   const response = await fetch("https://" + team + "/cdn-cgi/access/certs", { headers: { "Accept": "application/json" } });
   if (!response.ok) throw new Error("Cloudflare Access signing keys unavailable");
   const body = await response.json();
-  accessKeysCache = body.public_certs || body.keys || [];
+  accessKeysCache = Array.isArray(body.keys) ? body.keys.filter(key => key.kty === "RSA" && key.alg === "RS256") : [];
   const cacheControl = response.headers.get("Cache-Control") || "";
   const match = cacheControl.match(/max-age=(\\d+)/i);
   accessKeysExpiry = Date.now() + Math.min(match ? Number(match[1]) : 3600, 3600) * 1000;
