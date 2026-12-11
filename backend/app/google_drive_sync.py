@@ -119,7 +119,10 @@ def process_one(session_factory, storage, service, folder_id: str) -> bool:
     with session_factory() as db:
         job = db.scalar(
             select(GoogleDriveOutbox)
-            .where(or_(\n                (GoogleDriveOutbox.state.in_(("pending", "retryable_error")) & (GoogleDriveOutbox.available_at <= now)),\n                (GoogleDriveOutbox.state == "uploading") & (GoogleDriveOutbox.lease_until < now),\n            ))
+            .where(or_(
+                (GoogleDriveOutbox.state.in_(("pending", "retryable_error")) & (GoogleDriveOutbox.available_at <= now)),
+                (GoogleDriveOutbox.state == "uploading") & (GoogleDriveOutbox.lease_until < now),
+            ))
             .order_by(GoogleDriveOutbox.available_at, GoogleDriveOutbox.created_at)
             .with_for_update(skip_locked=True).limit(1)
         )
