@@ -8,34 +8,34 @@ description: Проверяемое состояние ядра, публика�
 <p class="eyebrow">КОНТРОЛЬ ЯДРА · СНИМОК 11.12.2026 UTC</p>
 <h1>Состояние <span>системы.</span></h1>
 <p class="lead">Единая панель фактов. Сборка, публикация, доступность сети, подключение узлов и семейное хранилище учитываются отдельно.</p>
-<p><strong>Основная ветка:</strong> <code>main</code> · <strong>проверенный commit:</strong> <code>8e5d013978386aef3c955f4075addbdee3306efe</code></p>
+<p><strong>Основная ветка:</strong> <code>main</code> · <strong>проверенный commit:</strong> <code>96ef772bfea78d1d3e3e8a44b29ab75e2edcf291</code></p>
 </section>
 <section class="status-list" aria-label="Состояние системы">
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">ПРОВЕРКА CI УСПЕШНА</span><span class="status-index">01</span></div>
 <h2>Сборка и публикация сайта</h2>
-<p>GitHub Actions для commit <code>8e5d013</code> завершил Jekyll build, проверки страниц, мобильного 2.5D/3D runtime, PWA, локальных ссылок и публикацию GitHub Pages.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48606316865">GitHub Pages build и deploy · success</a></p>
+<p>Для commit <code>96ef772</code> завершились Jekyll build, проверки страниц, мобильного 2.5D/3D runtime, PWA, локальных ссылок и публикация GitHub Pages. Исключение <code>server-control.md</code> снято, поэтому страница узлов теперь входит в сборку.</p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48736827535">GitHub Pages build и deploy · success</a></p>
 <p class="status-evidence">Это подтверждает успешное выполнение pipeline, но не подтверждает доступность ссылки из России, Китая или каждой сети Нидерландов.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">ТЕСТЫ УСПЕШНЫ</span><span class="status-index">02</span></div>
 <h2>Backend и проверки кода</h2>
-<p>Для того же commit завершились backend tests на Python 3.11 и 3.12, синтаксические проверки JavaScript, контракт медиапросмотра и проверка Cloudflare bridge.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48606316741">Backend tests · success</a></p>
+<p>Для commit <code>96ef772</code> завершились backend tests на Python 3.11 и 3.12, синтаксические проверки JavaScript, контракт медиапросмотра и проверка Cloudflare bridge.</p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48736827497">Backend tests · success</a></p>
 <p class="status-evidence">CI не означает, что backend развернут в постоянной среде или что реальная семейная загрузка прошла сквозной тест.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-yellow">НЕ ПРОВЕРЕНО СНАРУЖИ</span><span class="status-index">03</span></div>
 <h2>Публичная ссылка</h2>
-<p>Действие GitHub Pages завершилось успешно. Независимый HTTP/TLS тест опубликованной ссылки из нескольких внешних сетей в этом аудите не выполнен.</p>
+<p>GitHub Pages deployment завершился успешно. Автоматическая проверка опубликованной страницы из региональных сетей России, Китая и Нидерландов ещё не выполнена.</p>
 <p class="status-evidence">Статус: deployment подтверждён GitHub Actions; доступность live URL и корректность всех страниц требуют отдельной сетевой проверки.</p>
 </article>
 <article class="status-card">
-<div class="status-card-heading"><span class="status-pill status-yellow">WORKER DEPLOY SUCCESS</span><span class="status-index">04</span></div>
+<div class="status-card-heading"><span class="status-pill status-green">DEPLOY + SMOKE SUCCESS</span><span class="status-index">04</span></div>
 <h2>API и шлюз</h2>
-<p>Workflow публикации Cloudflare Worker завершился успешно. Однако успешная публикация не доказывает доступность API, выполнение OAuth, работу маршрутизатора или доступность из России и Китая.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48606316979">Cloudflare deployment · success</a></p>
+<p>Worker развернут, smoke tests подтвердили HTTP 200 для главной, <code>/travel/</code>, <code>/status/</code>, карты, музеев, прогулок, медиараздела и Drive config. Это проверка из CI runner, а не из сетей России и Китая.</p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48736827383">Cloudflare deploy + smoke tests · success</a></p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕ РАЗВЁРНУТЫ</span><span class="status-index">05</span></div>
@@ -63,7 +63,7 @@ description: Проверяемое состояние ядра, публика�
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">ТРЕБУЕТ ОЧИСТКИ</span><span class="status-index">09</span></div>
 <h2>Git-структура</h2>
-<p>В репозитории обнаружено 77 веток и 136 закрытых PR-записей; открытых PR в просмотренных страницах нет. <code>core-backend-foundation</code> не опережает <code>main</code> и отстаёт от него на 489 коммитов. Старую ветку нельзя использовать как рабочую основу.</p>
+<p>В последнем аудите обнаружено 77 веток и 136 PR-записей; открытых PR в просмотренных страницах не было. <code>core-backend-foundation</code> не опережает <code>main</code> и отстаёт от него на 489 коммитов. Старую ветку нельзя использовать как рабочую основу.</p>
 <p class="status-evidence">В этой сессии ветки не удалялись: доступный GitHub-интерфейс подтверждает административные права на репозиторий, но не предоставляет операцию удаления refs. Неиспользуемые ветки требуют отдельного безопасного удаления после проверки уникальных коммитов и резервных точек.</p>
 </article>
 </section>
