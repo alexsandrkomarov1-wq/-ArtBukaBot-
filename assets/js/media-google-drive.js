@@ -25,6 +25,42 @@
   networkLabel.append("Канал передачи · ", networkSelect);
   networkLabel.className = "kc-drive-network-channel";
   ui.status.insertAdjacentElement("afterend", networkLabel);
+  const ledgerPanel = document.createElement("p");
+  ledgerPanel.className = "kc-drive-transfer-ledger";
+  ledgerPanel.setAttribute("role", "status");
+  ledgerPanel.setAttribute("aria-live", "polite");
+  const ledgerRefresh = document.createElement("button");
+  ledgerRefresh.type = "button";
+  ledgerRefresh.textContent = "Обновить учёт передачи";
+  ledgerLabel = document.createElement("span");
+  ledgerLabel.append(ledgerRefresh);
+  networkLabel.insertAdjacentElement("afterend", ledgerPanel);
+  ledgerPanel.insertAdjacentElement("afterend", ledgerLabel);
+  const formatBytes = value => value >= MiB ? (value / MiB).toFixed(2) + " MiB" : (value / 1024).toFixed(1) + " KiB";
+  const renderTransferLedger = async () => {
+    const api = window.KomCoreSystem;
+    if (!api || typeof api.listTransfers !== "function") {
+      ledgerPanel.textContent = "Локальный учёт передачи пока недоступен в этом браузере.";
+      return;
+    }
+    try {
+      const records = await api.listTransfers(1000);
+      const totals = records.filter(item => item.direction === "upload").reduce((sum, item) => {
+        sum.attempted += item.bytes_attempted || 0;
+        sum.confirmed += item.bytes_confirmed || 0;
+        sum.retried += item.bytes_retried || 0;
+        return sum;
+      }, { attempted: 0, confirmed: 0, retried: 0 });
+      ledgerPanel.textContent = "Локальный журнал на этом устройстве · записей: " + records.length +
+        " · попытки: " + formatBytes(totals.attempted) +
+        " · подтверждено Drive: " + formatBytes(totals.confirmed) +
+        " · повторы/неподтверждённое: " + formatBytes(totals.retried) +
+        ". Это не счётчик тарификации оператора.";
+    } catch (error) {
+      ledgerPanel.textContent = "Не удалось прочитать локальный журнал: " + error.message;
+    }
+  };
+  ledgerRefresh.addEventListener("click", renderTransferLedger);
   const connectionInfo = () => {
     const info = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
     const manual = networkSelect.value !== "auto";
@@ -169,6 +205,7 @@
         started_at_utc: state.startedAtUtc, ended_at_utc: new Date().toISOString(),
         status, source: "media-google-drive-resumable"
       });
+      await renderTransferLedger();
     } catch (error) {
       console.warn("KOMAROVA_CORE transfer ledger unavailable:", error.message);
     }
@@ -329,5 +366,6 @@
       if (session.pendingFiles.length) setStatus("Выбрано файлов: " + session.pendingFiles.length + ". Передача будет идти частями; общий предел 10 МБ снят.");
     });
   });
+  renderTransferLedger();
   initialize();
 })();
