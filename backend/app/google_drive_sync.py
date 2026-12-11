@@ -39,6 +39,26 @@ def _service():
     return build("drive", "v3", credentials=credentials, cache_discovery=False)
 
 
+def health_check(service, folder_id: str) -> dict[str, str]:
+    """Verify the configured app-managed Drive folder without creating or changing it."""
+    if not folder_id:
+        raise RuntimeError("google_drive_folder_id_missing")
+    try:
+        folder = service.files().get(
+            fileId=folder_id, fields="id,name,mimeType,trashed"
+        ).execute()
+    except Exception as exc:
+        raise RuntimeError("google_drive_folder_unavailable") from exc
+    if (
+        not isinstance(folder, dict)
+        or folder.get("id") != folder_id
+        or folder.get("mimeType") != "application/vnd.google-apps.folder"
+        or folder.get("trashed") is True
+    ):
+        raise RuntimeError("google_drive_target_not_available_folder")
+    return {"status": "ok", "backend": "google-drive", "folder_id": folder_id}
+
+
 def _copy_source(storage, blob: StoredBlob, target: Path) -> None:
     chunks, size, _ = storage.open_stream(blob.storage_object_key)
     digest = hashlib.sha256()
@@ -179,6 +199,7 @@ def main():
     session_factory = build_session_factory(engine)
     storage = PrivateMediaStorage(Path(os.getenv("CORE_MEDIA_ROOT", "./private_media")))
     service = _service()
+    health_check(service, folder_id)
     try:
         while True:
             if not process_one(session_factory, storage, service, folder_id):
