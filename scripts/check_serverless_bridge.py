@@ -34,6 +34,7 @@ assert "MAX_UPLOAD_BYTES" not in WORKER
 assert "Upload exceeds 10 MiB limit" not in WORKER
 assert "file.size > 10 * 1024 * 1024" not in DRIVE_UI
 assert "bytes_attempted" in DRIVE_UI and "bytes_confirmed" in DRIVE_UI
+assert "drive_upload_completed" in DRIVE_UI and "verified_by_drive_completion" not in DRIVE_UI
 CORE = (ROOT / "assets/js/core-module-runtime.js").read_text(encoding="utf-8")
 assert "recordTransfer" in CORE and "kcore-network-transfer-ledger" in CORE
 assert "bytes_retried" in CORE and "channel_source" in CORE
