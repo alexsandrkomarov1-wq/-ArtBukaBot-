@@ -2,10 +2,10 @@ name: KOMAROVA_CORE agent self-test
 on:
   push:
     branches:
-      - core-backend-foundation
+      - main
   pull_request:
     branches:
-      - core-backend-foundation
+      - main
   workflow_dispatch:
 permissions:
   contents: read
@@ -13,7 +13,7 @@ jobs:
   powershell-self-test:
     runs-on: windows-latest
     steps:
-      - name: Checkout working branch
+      - name: Checkout canonical main branch
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.pull_request.head.ref || github.ref_name }}

@@ -2,7 +2,7 @@ name: KOMAROVA_CORE registry validation
 on:
   push:
     branches:
-      - core-backend-foundation
+      - main
     paths:
       - "CORE/registries/**"
       - "CORE/tools/validate_registries.py"
