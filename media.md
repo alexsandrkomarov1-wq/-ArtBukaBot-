@@ -93,8 +93,8 @@ description: Семейный альбом фотографий, видео, а�
 <section class="family-cloud" id="family-r2-archive" data-family-cloud data-api-url="https://artbukabot.alexsandr-komarov1.workers.dev" aria-labelledby="family-r2-title">
   <p class="eyebrow">ПОСТОЯННОЕ СЕМЕЙНОЕ ХРАНИЛИЩЕ</p>
   <h2 id="family-r2-title">Семейный архив Cloudflare R2</h2>
-  <p>R2 предназначен для постоянного семейного архива оригиналов. Google Drive остаётся отдельной общей точкой временного обмена. Для R2 используется выбранный выше Google-аккаунт; разрешение на доступ к Google Drive для загрузки в R2 не требуется.</p>
-  <div class="fc-auth-row"><p data-fc-auth-note hidden>Сначала войдите через Google в блоке выше. Каждый член семьи использует собственный аккаунт.</p><button type="button" data-fc-signout hidden>Выйти из семейного облака</button></div>
+  <p>R2 предназначен для постоянного семейного архива оригиналов. Google Drive остаётся отдельной общей точкой временного обмена. Вход в R2 выполняется отдельно через Cloudflare Access с одноразовым кодом на разрешённую семейную почту. Google-вход выше используется только для временной общей папки Google Drive.</p>
+  <div class="fc-auth-row"><a class="media-button" data-fc-signin hidden>Войти в семейное облако</a><button type="button" class="media-button" data-fc-signout hidden>Выйти из семейного облака</button></div>
   <div data-fc-private hidden>
     <div class="fc-upload-form">
       <label>Фото, видео или аудио <input type="file" accept="image/*,video/*,audio/*" multiple data-fc-file></label>
