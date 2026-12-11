@@ -8,7 +8,9 @@ for route in [
     'url.pathname === "/api/drive/config"',
     'url.pathname === "/api/drive/files"',
     'url.pathname === "/api/drive/folders"',
-    'url.pathname === "/api/drive/upload"',
+    'url.pathname === "/api/drive/upload/start"',
+    'url.pathname === "/api/drive/upload/chunk"',
+    'url.pathname === "/api/drive/upload/status"',
     'url.pathname === "/api/telegram/send"',
     'url.pathname === "/api/telegram/upload"',
 ]:
@@ -18,7 +20,7 @@ DRIVE_UI = (ROOT / "assets/js/media-google-drive.js").read_text(encoding="utf-8"
 assert 'url.pathname === "/api/drive/config"' in WORKER
 assert 'id="kc-drive-google-signin"' in MEDIA and 'id="kc-drive-upload-button"' in MEDIA
 assert "accounts.google.com/gsi/client" in MEDIA and "media-google-drive.js" in MEDIA
-for token in ("google.accounts.id.initialize", "google.accounts.oauth2.initTokenClient", "drive.file", "/api/drive/folders", "/api/drive/files", "/api/drive/upload", "10 * 1024 * 1024"):
+for token in ("google.accounts.id.initialize", "google.accounts.oauth2.initTokenClient", "drive.file", "/api/drive/folders", "/api/drive/files", "/api/drive/upload/start", "/api/drive/upload/chunk", "/api/drive/upload/status", "Content-Range", "file.slice(start, end"):
     assert token in DRIVE_UI or token in WORKER, f"Google Drive UI/API contract missing: {token}"
 assert "oauth2/v3/certs" in WORKER
 assert "openidconnect.googleapis.com/v1/userinfo" in WORKER
@@ -26,7 +28,14 @@ assert "crypto.subtle.verify" in WORKER and "claims.aud === env.GOOGLE_OAUTH_CLI
 assert "/api/ai/chat" not in WORKER and "env.AI.run" not in WORKER
 assert 'binding = "AI"' not in CONFIG
 assert "drive.file" in DOC
-assert "MAX_UPLOAD_BYTES = 10 * 1024 * 1024" in WORKER
+assert "MAX_DRIVE_CHUNK_BYTES = 8 * 1024 * 1024" in WORKER
+assert "MAX_UPLOAD_BYTES" not in WORKER
+assert "Upload exceeds 10 MiB limit" not in WORKER
+assert "file.size > 10 * 1024 * 1024" not in DRIVE_UI
+assert "bytes_attempted" in DRIVE_UI and "bytes_confirmed" in DRIVE_UI
+CORE = (ROOT / "assets/js/core-module-runtime.js").read_text(encoding="utf-8")
+assert "recordTransfer" in CORE and "kcore-network-transfer-ledger" in CORE
+assert "bytes_retried" in CORE and "channel_source" in CORE
 TELEGRAM = (ROOT / "cloudflare/worker/src/telegram.js").read_text(encoding="utf-8")
 assert "TELEGRAM_BOT_TOKEN" in TELEGRAM and "TELEGRAM_CHAT_ID" in TELEGRAM
 assert "sendMessage" in TELEGRAM and "sendDocument" in TELEGRAM
