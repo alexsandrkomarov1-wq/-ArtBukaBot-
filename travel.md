@@ -229,7 +229,7 @@ function selectCity(index){
 if(!Number.isInteger(index)||index<0||index>=cities.length)return;
 selected=index;
 renderPlaces(index);
-const citySelect=root.querySelector('#kc-travel-city-select');if(citySelect)citySelect.value=String(selected);
+const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];if(citySelect)citySelect.value=String(selected);if(countrySelect)countrySelect.value=countryByCity[selected]||'all';
 draw();
 say('Выбран город: '+cities[selected].name+'. Его точка выделена на глобусе.');
 }
@@ -249,7 +249,7 @@ if(spinning){lastFrame=0;raf=requestAnimationFrame(animate);say('Глобус м
 else{if(raf)cancelAnimationFrame(raf);raf=0;say('Вращение остановлено.');}
 }
 if(!ctx){say('Canvas недоступен в этом браузере. Список городов остаётся доступен.');return;}
-const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];if(citySelect)citySelect.addEventListener('change',()=>selectCity(Number(citySelect.value)));if(countrySelect)countrySelect.addEventListener('change',()=>{const country=countrySelect.value;if(country==='all')return;const first=countryByCity.findIndex(value=>value===country);if(first>=0&&citySelect){citySelect.value=String(first);selectCity(first);}});
+const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];if(citySelect)citySelect.addEventListener('change',()=>selectCity(Number(citySelect.value)));if(countrySelect)countrySelect.addEventListener('change',()=>{const country=countrySelect.value;const options=Array.from(citySelect.options);options.forEach((option,index)=>{option.hidden=country!=='all'&&countryByCity[index]!==country;});const next=country==='all'?0:countryByCity.findIndex(value=>value===country);if(next>=0&&citySelect){citySelect.value=String(next);selectCity(next);}});
 spinButton.addEventListener('click',startSpin);
 root.querySelector('#kc-travel-home').addEventListener('click',()=>{stopSpin();rotation=-20*Math.PI/180;tilt=0;zoom=1;selectCity(0);say('Общий вид восстановлен.');});
 root.querySelector('#kc-travel-zoom-in').addEventListener('click',()=>{zoom=Math.min(1.45,zoom+.1);draw();say('Масштаб увеличен.');});
