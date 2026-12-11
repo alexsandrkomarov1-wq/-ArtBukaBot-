@@ -73,7 +73,7 @@ description: Интерактивный глобус, шесть городов 
 <details class="travel-filter" aria-label="Фильтр страны, города, карты и геолокации">
 <summary>Выбрать страну и город · <strong id="kc-travel-filter-current">Пекин</strong></summary>
 <div class="travel-filter-panel">
-<div class="travel-filter-top"><h2>Куда отправимся?</h2><p>Выбери страну и город. Ниже сразу появятся главные достопримечательности.</p></div>
+<div class="travel-filter-top"><h2>Города и точки маршрута</h2><p>Выбери страну и город. Ниже сразу появятся главные достопримечательности.</p></div>
 <div class="travel-filter-controls">
 <label>Страна<select id="kc-travel-country"><option value="all">Все страны</option><option value="Китай">Китай</option><option value="Италия">Италия</option><option value="Россия">Россия</option><option value="Грузия">Грузия</option></select></label>
 <label>Город<select id="kc-travel-city-select" aria-label="Выбрать город"><option value="0">Пекин</option><option value="1">Венеция</option><option value="2">Москва</option><option value="3">Санкт-Петербург</option><option value="4">Владивосток</option><option value="5">Тбилиси</option></select></label>
