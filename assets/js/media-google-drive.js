@@ -164,7 +164,7 @@
       await ledger({
         transfer_id: state.transferId, direction: "upload", provider: "google_drive",
         channel: channel.channel, channel_source: channel.channel_source,
-        effective_type: channel.effective_type, bytes_attempted: state.bytesAttempted,
+        effective_type: channel.effective_type, save_data: channel.save_data, bytes_attempted: state.bytesAttempted,
         bytes_confirmed: state.nextOffset, bytes_retried: Math.max(0, state.bytesAttempted - state.nextOffset),
         started_at_utc: state.startedAtUtc, ended_at_utc: new Date().toISOString(),
         status, source: "media-google-drive-resumable"
