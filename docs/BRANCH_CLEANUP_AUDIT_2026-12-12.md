@@ -50,32 +50,16 @@
 | `fix/windows-brand-icon-assets-path` | PR #49 объединён в core, затем core перенесён в main. |
 | `preview/cloud-first-media-2026-11-30` | Старый preview с прежней главной страницей и AI-enhancement flow; текущая главная и медиастудия заменены. |
 
-## B. Не удалять до точечной последней сверки
+## B. Финальное решение по четырём ранее отложенным веткам
 
-Эти четыре ветки содержат незамёрженные или отличающиеся материалы. Их не следует объединять целиком. Сначала нужно решить, есть ли в них отдельный фрагмент, который требуется адаптировать к новому ядру.
-
-| Ветка | Что проверить перед удалением |
-|---|---|
-| `feature/ira-komarova-china-adaptation` | Закрытый незамёрженный PR #132. `china-mainland.md` уже совпадает с main, но нужно закончить сверку остальных файлов ветки с текущими версиями. |
-| `feature/multi-source-places-gallery` | PR #24 не объединён. Ветка добавляет Openverse/NASA к Wikimedia Commons; main сейчас использует более узкую Commons-реализацию. Проверить лицензии, API-зависимости и необходимость дополнительных источников. |
-| `feature/mobile-camera-entry` | PR #45 не объединён. Ветка использует старый Supabase upload path; проверить, можно ли отдельно сохранить только UX захвата камеры без старого storage/backend adapter. |
-| `feature/private-media-access-and-recovery` | PR #17 не объединён. Документ аудита от 25.11.2026 описывает прежнюю архитектуру. Проверить только факты, которые ещё не отражены в актуальном security/recovery baseline. |
+Все четыре ветки повторно проверены. Итоговые решения и основания приведены в разделе C. Ни одна из них не требует полного merge; только камера была точечно адаптирована к существующему локальному медиапросмотру в main.
 
 ## Правила финального удаления
-1. Сверить четыре ветки из раздела B и перенести только подтверждённые полезные фрагменты прямо в `main`, адаптируя их под текущее ядро.
+1. Все 37 старых веток имеют индивидуальное решение и включены в итоговый список кандидатов на удаление.
 2. Не переносить старые Worker/API реализации, не создавать второй Worker и не переключать основной архив на Google Drive или Neon Object Storage.
-3. R2 остаётся основным хранилищем; Google Drive — дополнительная реплика; оригиналы не удалять автоматически.
-4. После переноса повторить сравнение всех веток с актуальным HEAD main и проверить PR/deployment references.
-5. Удалять только старые ветки из этого списка. `main` сохранить единственной веткой.
-
-## CI на проверенном HEAD
-Для HEAD `499a2c5f` GitHub Actions показал:
-- Cloudflare Worker deploy: success.
-- Backend tests: success.
-- Main stability audit: success.
-- Agent self-test: success.
-- GitHub Pages build and deploy workflow: failure. Это отдельная проблема публикации Pages; не считать её успехом только потому, что остальные проверки прошли.
-
+3. Не удалять оригиналы, архивы или данные провайдеров при удалении веток.
+4. Перед удалением проверить, что нет открытых PR и что `main` содержит все принятые изменения. Открытых PR на момент аудита: 0.
+5. Сохранить `main` как единственную ветку. Удаление старых refs выполнять только после отдельного подтверждения владельца.
 
 ## C. Final disposition of the four branches previously held for review
 
@@ -100,6 +84,7 @@ Rechecked against the current `main` tree on 2026-12-12. No full branch merge is
 
 - `8927d3b9d71f34ac43c7808508f127e48df860af` — adds explicit photo/video capture controls to the existing media page.
 - `926a9fd3e6172acfa336088894f5467d8117fbbd` — routes captured files through the existing local media viewer; no automatic cloud upload.
-- Latest checked `main` HEAD at audit update: `926a9fd3e6172acfa336088894f5467d8117fbbd`.
+- Camera implementation commit: `926a9fd3e6172acfa336088894f5467d8117fbbd`.
+- Audit document commit: `511422a2a88d3560d86ef7d9c8c9933aad8a9094`.
 
-The five CI workflows triggered by this latest HEAD were still running when this addendum was written. Their completion must be checked before declaring the capture change verified.
+At the last check, agent self-test was successful; backend tests, stability audit and Cloudflare deploy were still running; GitHub Pages build/deploy had been cancelled by a newer push. The camera change is committed but not yet fully CI-verified.
