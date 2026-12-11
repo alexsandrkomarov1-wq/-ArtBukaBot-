@@ -20,10 +20,10 @@
       "account_ref": null,
       "bucket_name": "komarova_core_privat",
       "region": null,
-      "auth_status": "NOT_CONFIGURED",
+      "auth_status": "CLOUDFLARE_ACCESS_EMAIL_OTP_NOT_CONFIGURED",
       "last_successful_operation": null,
       "allowed_operations": [],
-      "private_archive_access": "DENY_UNTIL_R2_BINDING_FAMILY_ALLOWLIST_UPLOAD_READBACK_AND_SECOND_DEVICE_VERIFIED",
+      "private_archive_access": "DENY_UNTIL_R2_BINDING_CLOUDFLARE_ACCESS_JWT_FAMILY_ALLOWLIST_UPLOAD_READBACK_AND_SECOND_DEVICE_VERIFIED",
       "last_verified": null,
       "remote_folder_name": "KOMAROVA_CORE",
       "remote_folder_id": null
@@ -348,6 +348,8 @@
     "upload_readback_verified": false,
     "second_device_verified": false,
     "uploads_allowed": false,
-    "note": "R2 API source and browser UI are present in main. The R2 binding and ALLOWED_EMAILS secret are not configured in the Cloudflare Worker. No live upload or second-device test is claimed."
+    "note": "R2 API source and browser UI are present in main. The R2 binding, Cloudflare Access application/JWT variables and ALLOWED_EMAILS secret are not configured in the Cloudflare Worker. No live upload or second-device test is claimed.",
+    "access_application_configured": false,
+    "access_jwt_validation_configured": false
   }
 }
