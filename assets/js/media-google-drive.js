@@ -184,7 +184,7 @@
       if (saved.complete) {
         clearTransfer(key);
         state.nextOffset = file.size;
-        await saveTransfer(state, "verified_by_drive_completion", channel);
+        await saveTransfer(state, "drive_upload_completed", channel);
         return saved.file;
       }
       if (saved.expired) {
@@ -215,7 +215,7 @@
           if (result.complete) {
             state.nextOffset = file.size;
             clearTransfer(key);
-            await saveTransfer(state, "verified_by_drive_completion", channel);
+            await saveTransfer(state, "drive_upload_completed", channel);
             return result.file;
           }
           if (!Number.isSafeInteger(result.nextOffset) || result.nextOffset < start || result.nextOffset > end) {
@@ -232,7 +232,7 @@
           if (status.complete) {
             state.nextOffset = file.size;
             clearTransfer(key);
-            await saveTransfer(state, "verified_by_drive_completion", channel);
+            await saveTransfer(state, "drive_upload_completed", channel);
             return status.file;
           }
           if (status.expired) throw new Error("Сессия Google Drive истекла. Повторно выберите файл для новой передачи.");
