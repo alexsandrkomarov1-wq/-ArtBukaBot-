@@ -11,17 +11,17 @@ The family media page is `/media/`. Its Google Drive panel uses the official Goo
 - A separate user action grants the narrow `drive.file` scope.
 - `POST /api/drive/folders` creates or finds the app-managed `KOMAROVA_CORE` folder.
 - `GET /api/drive/files` lists files in that folder.
-- `POST /api/drive/upload` uploads a separate copy of each selected file, up to 10 MiB per file.
+- `POST /api/drive/upload/start` creates a Google Drive resumable upload session.
+- `PUT /api/drive/upload/chunk` proxies one bounded chunk (maximum 8 MiB) to Google Drive.
+- `POST /api/drive/upload/status` checks the accepted byte range after interruption so the client can resume.
 
-The media page reuses the device file picker. Uploads happen only after the owner presses the upload button. Originals on the device and existing Drive files are not moved, deleted, or overwritten. The current `drive.file` scope does not scan the whole Drive or automatically expose folders created outside this app; the portal works with its app-managed folder. Background synchronization is not enabled.
+The media page reuses the device file picker. Uploads happen only after the owner presses the upload button. Files are sliced into 8 MiB chunks; the complete video is not loaded into Worker memory. The old 10 MiB total-file cap is removed. Google Drive controls account quota and provider-side file limits. The client tracks attempted, confirmed and retried chunk bytes in a local append-only IndexedDB ledger, with Wi-Fi/cellular classification only when the browser reports it or the owner selects it. This is application-level accounting, not an ISP billing meter. Originals on the device and existing Drive files are not moved, deleted, or overwritten. The current `drive.file` scope does not scan the whole Drive or automatically expose folders created outside this app; the portal works with its app-managed folder. Background synchronization is not enabled.
 
 ## OAuth configuration still required
 
-The latest production smoke test confirms that `/media/`, the Drive JavaScript asset, and `/api/drive/config` are live. It reports `configured: false`, so Google OAuth is not yet enabled in the Worker. Until the Google OAuth Client ID is configured, the page correctly shows that Drive setup is incomplete:
+The production smoke test for Worker version `77619b25-ba6f-455e-a997-1fc63a9d771e` confirmed HTTP 200 for `/media/`, the Drive JavaScript asset, and `/api/drive/config`; the endpoint returned `configured: true` and a non-empty public Client ID. This confirms OAuth configuration presence only. It does not prove that the owner completed Google sign-in/consent or that a file upload and read-back succeeded.
 
-```powershell
-wrangler secret put GOOGLE_OAUTH_CLIENT_ID
-```
+The Google Client ID is configured in the deployed Worker; do not overwrite secrets as part of this code change.
 
 Create a Google OAuth 2.0 Client ID for a **Web application** and add these exact Authorized JavaScript origins:
 
