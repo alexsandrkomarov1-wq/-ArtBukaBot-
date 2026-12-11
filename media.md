@@ -258,7 +258,7 @@ description: Семейный альбом фотографий, видео, а�
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
-<script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261212-ira-folder-picker-1" defer></script>
+<script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261212-ira-folder-picker-2" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261212-mobile-capture-1" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
