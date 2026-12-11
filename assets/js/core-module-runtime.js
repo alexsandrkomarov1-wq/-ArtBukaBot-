@@ -2,7 +2,7 @@
   "use strict";
   if (window.KomCoreSystem) return;
   const PROJECT_UID = "KCORE-7F3A6B2E-2026-0001";
-  const base = (document.documentElement.dataset.baseurl || "").replace(/\\/+$/, "");
+  const base = (document.documentElement.dataset.baseurl || "").replace(/\/+$/, "");
   const normalize = value => {
     let path = String(value || "/");
     if (base && path.startsWith(base)) path = path.slice(base.length) || "/";
