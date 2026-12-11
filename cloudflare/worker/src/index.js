@@ -97,7 +97,7 @@ async function driveFetch(path, token, init = {}) {
   return body ? JSON.parse(body) : {};
 }
 function safeName(value) {
-  if (typeof value !== "string" || !value.trim() || value.length > 180 || /[\\/\\0-\\x1f]/.test(value)) {
+  if (typeof value !== "string" || !value.trim() || value.length > 180 || /[\/\\0-\\x1f]/.test(value)) {
     throw new Error("A valid file or folder name is required");
   }
   return value.trim();
@@ -105,7 +105,7 @@ function safeName(value) {
 async function listFiles(url, token) {
   const parentId = url.searchParams.get("parentId");
   if (!parentId || parentId.length > 256) throw new Error("parentId is required");
-  const q = "'" + parentId.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "' in parents and trashed = false";
+  const q = "'" + parentId.replace(/\/g, "\\\\").replace(/'/g, "\\'") + "' in parents and trashed = false";
   const params = new URLSearchParams({ q, pageSize: "100", orderBy: "folder,name", fields: "files(id,name,mimeType,modifiedTime,size,webViewLink),nextPageToken" });
   const pageToken = url.searchParams.get("pageToken");
   if (pageToken) params.set("pageToken", pageToken.slice(0, 2048));
@@ -136,7 +136,7 @@ function driveUploadSessionUrl(value) {
   return parsed.toString();
 }
 function driveNextOffset(range) {
-  const match = /^bytes=0-(\\d+)$/.exec(String(range || ""));
+  const match = /^bytes=0-(\d+)$/.exec(String(range || ""));
   return match ? Number(match[1]) + 1 : 0;
 }
 async function createDriveUploadSession(request, token) {
@@ -168,7 +168,7 @@ async function createDriveUploadSession(request, token) {
 async function uploadDriveChunk(request, token) {
   const uploadUrl = driveUploadSessionUrl(request.headers.get("X-Drive-Upload-Session") || "");
   const range = request.headers.get("Content-Range") || "";
-  const match = /^bytes (\\d+)-(\\d+)\\/(\\d+)$/.exec(range);
+  const match = /^bytes (\d+)-(\d+)\/(\d+)$/.exec(range);
   if (!match) throw new Error("A valid Content-Range header is required");
   const start = Number(match[1]), end = Number(match[2]), total = Number(match[3]);
   const expected = end - start + 1;
