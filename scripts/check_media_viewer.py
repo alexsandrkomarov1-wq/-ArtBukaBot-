@@ -15,9 +15,9 @@ for token in ('PickerBuilder', 'setSelectFolderEnabled(true)', 'setDeveloperKey(
     assert token in (root / 'assets/js/media-google-drive.js').read_text(encoding='utf-8'), f'Google Picker folder selection missing: {token}'
 drive_script = (root / 'assets/js/media-google-drive.js').read_text(encoding='utf-8')
 family_script = (root / 'assets/js/family-cloud.js').read_text(encoding='utf-8')
-assert 'id="family-r2-archive"' in page and 'Семейный архив Cloudflare R2' in page
+assert 'id="family-r2-archive"' in page and 'Семейный архив Cloudflare R2' in page and 'Cloudflare Access' in page
 assert 'data-fc-upload' in page and 'data-fc-items' in page and 'family-cloud.js' in page
-assert 'window.KCGoogleIdentity' in drive_script and 'kc-google-identity-changed' in drive_script
+assert 'google.accounts.id.initialize' in drive_script and 'drive.file' in drive_script
 assert 'sessionStorage' not in family_script and 'localStorage' not in family_script
 for token in ('emailFromIdToken', 'session.email = emailFromIdToken(response.credential)', 'request.login_hint = session.email'):
     assert token in drive_script, f'Google Drive account selection binding missing: {token}'
