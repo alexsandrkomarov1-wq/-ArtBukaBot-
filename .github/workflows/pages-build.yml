@@ -78,8 +78,6 @@ jobs:
           node --check assets/js/family-board-map.js
           node --check assets/js/media-atmosphere.js
           node --check assets/js/media-studio.js
-          node --check assets/js/cloud-archive.js
-          node --check assets/js/supabase-archive.js
           node --check assets/js/pwa-install.js
           node --check assets/js/public-resource-catalog.js
           node --check assets/js/server-discovery.js
