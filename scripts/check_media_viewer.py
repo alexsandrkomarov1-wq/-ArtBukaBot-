@@ -10,7 +10,9 @@ for element_id in required_ids:
 for token in ('URL.createObjectURL', 'URL.revokeObjectURL', 'video.load()', 'requestFullscreen()', 'setInterval', 'navigator.share', 'renderFilmstrip'):
     assert token in script, f'Media viewer behavior missing: {token}'
 assert 'Google Drive подключается прямо к семейному альбому' in page
-assert 'media-google-drive.js' in page and 'Создать папку «Полет в Китай»' in page and 'KOMAROVA_CORE/Полет в Китай' in page
+assert 'media-google-drive.js' in page and 'Выбрать папку «IRA KOMAROVA»' in page
+for token in ('PickerBuilder', 'setSelectFolderEnabled(true)', 'setDeveloperKey(config.pickerApiKey)', 'setOAuthToken(session.accessToken)', 'config.pickerApiKey'):
+    assert token in (root / 'assets/js/media-google-drive.js').read_text(encoding='utf-8'), f'Google Picker folder selection missing: {token}'
 assert 'for="media-file-input"' in page and 'id="archive-storage"' in page
 assert 'id="local-media-workspace"' in page and 'id="media-local-vault"' in page
 assert 'Google Диск' in page and 'https://drive.google.com/drive/my-drive' in page
