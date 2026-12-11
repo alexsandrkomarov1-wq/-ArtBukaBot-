@@ -40,17 +40,21 @@ description: Интерактивный глобус, шесть городов 
 #kc-travel .travel-map-links a:hover{background:#f0eaf7}
 #kc-travel .travel-empty{padding:18px;border:1px dashed #c9c0d5;border-radius:14px;color:#625b6b;background:#fff}
 
-#kc-travel .travel-filter{position:relative;display:block;margin:18px 0;z-index:5}
-#kc-travel .travel-filter>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid #c9c0d5;border-radius:999px;background:linear-gradient(145deg,#fffdfa,#f4f0f7);color:#30283b;cursor:pointer;font-weight:650;box-shadow:0 5px 16px rgba(45,38,58,.06)}
+#kc-travel .travel-filter{position:relative;display:block;margin:12px 0 18px;z-index:2}
+#kc-travel .travel-filter>summary{display:inline-flex;align-items:center;gap:8px;min-height:42px;padding:8px 14px;border:1px solid rgba(201,192,213,.72);border-radius:999px;background:rgba(255,253,250,.72);color:#51465d;cursor:pointer;font-weight:600;box-shadow:0 3px 12px rgba(45,38,58,.035);transition:background .2s ease,border-color .2s ease}
 #kc-travel .travel-filter>summary strong{color:#765d91}
-#kc-travel .travel-filter-panel{position:absolute;top:calc(100% + 8px);left:0;display:grid;gap:12px;width:min(560px,calc(100vw - 42px));max-height:min(70vh,560px);overflow:auto;padding:17px;border:1px solid rgba(115,96,132,.25);border-radius:18px;background:linear-gradient(145deg,#fffdfa,#f4f0f7);box-shadow:0 18px 48px rgba(24,35,55,.2)}
-#kc-travel .travel-filter-top h2{margin:0 0 4px}#kc-travel .travel-filter-top p{margin:0;color:#655d70;font-size:.9rem}
+#kc-travel .travel-filter>summary:hover,#kc-travel .travel-filter>summary:focus-visible{background:#fff;border-color:#b9a9ca}
+#kc-travel .travel-filter-panel{display:grid;gap:12px;width:min(100%,760px);box-sizing:border-box;margin-top:10px;padding:16px 0 8px;border-top:1px solid rgba(115,96,132,.16);animation:kc-filter-reveal .22s ease both}
+#kc-travel .travel-filter:not([open]) .travel-filter-panel{display:none}
+#kc-travel .travel-filter-top h2{margin:0 0 4px;font-size:1.05rem}
 #kc-travel .travel-filter-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
 #kc-travel .travel-filter-controls label{display:grid;flex:1 1 190px;gap:5px;color:#625b6b;font-size:.82rem;font-weight:650}
 #kc-travel .travel-filter-controls select{width:100%;min-height:44px;padding:9px 12px;border:1px solid #c9c0d5;border-radius:12px;background:#fff;color:#30283b;font:inherit}
-#kc-travel .travel-filter-more summary{cursor:pointer;color:#4b6175;font-weight:700}
-#kc-travel .travel-filter-more[open]{display:grid;gap:10px}
+#kc-travel .travel-filter-more{display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding-top:5px}
+#kc-travel .travel-filter-more h3{margin:0 8px 0 0;font-size:.9rem;font-weight:600}
 #kc-travel .travel-filter-more .travel-action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
+@keyframes kc-filter-reveal{from{opacity:0;transform:translateY(-5px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){#kc-travel .travel-filter-panel{padding-top:12px}#kc-travel .travel-filter-controls{display:grid;grid-template-columns:1fr;width:100%}#kc-travel .travel-filter-controls label{min-width:0}#kc-travel .travel-filter-more{display:grid;grid-template-columns:1fr 1fr}#kc-travel .travel-filter-more h3{grid-column:1/-1}}
 #kc-travel .travel-fallback{padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.75);color:#292337}
 @media(max-width:600px){#kc-travel .travel-stage{height:420px;min-height:340px}#kc-travel .travel-toolbar{align-items:stretch}#kc-travel .travel-action{flex:1 1 auto}#kc-travel .travel-status{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){#kc-travel *{scroll-behavior:auto!important;transition:none!important}}
