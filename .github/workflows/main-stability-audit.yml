@@ -3,7 +3,7 @@ on:
   pull_request:
     branches: [main]
   push:
-    branches: [audit/main-dependabot-stability-2026-12-04]
+    branches: [main]
 permissions:
   contents: read
   actions: read
