@@ -45,17 +45,17 @@
     {
       "storage_target_id": "KCORE-STORAGE-GDRIVE-0001",
       "provider": "Google Drive",
-      "status": "SELECTED_NOT_CONNECTED",
+      "status": "OAUTH_CONFIG_PRESENT_NOT_AUTHENTICATED",
       "account_ref": null,
       "remote_folder_id": null,
       "remote_folder_name": "KOMAROVA_CORE",
       "region": null,
-      "auth_status": "NOT_CONFIGURED",
+      "auth_status": "CLIENT_ID_PRESENT_ACCOUNT_LOGIN_AND_DRIVE_SCOPE_NOT_VERIFIED",
       "last_successful_operation": null,
       "allowed_operations": [],
       "private_archive_access": "DENY_UNTIL_OWNER_PERMISSION_NOTICE_AND_CONFIRMATION",
-      "last_verified": null,
-      "note": "Owner requires Google Drive as a preferred personal copy. OAuth, private folder authorization, upload, read-back and second-device verification are not complete."
+      "last_verified": "2026-12-11",
+      "note": "Worker GET /api/drive/config returned configured=true and a non-empty OAuth clientId on 2026-12-11. Owner sign-in, Drive scope consent, private folder authorization, upload, read-back, SHA-256 and second-device restore are not yet verified."
     },
     {
       "storage_target_id": "KCORE-STORAGE-YANDEX-0001",
