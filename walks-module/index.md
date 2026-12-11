@@ -15,8 +15,8 @@ description: Автономный семейный гид, ежедневник 
 <section class="family-cloud" data-family-cloud data-api-url="https://artbukabot.alexsandr-komarov1.workers.dev" aria-labelledby="walk-cloud-title">
   <p class="eyebrow">СЕМЕЙНЫЕ ПРОГУЛКИ · ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ</p>
   <h2 id="walk-cloud-title">Прогулки и маршруты семьи</h2>
-  <p>Сохраняйте маршруты, остановки, описания и даты в общем семейном облаке. Запись станет доступна вошедшим участникам семейного списка на телефоне и компьютере.</p>
-  <div class="fc-auth-row"><div data-fc-signin aria-label="Войти через Google"></div><button type="button" data-fc-signout hidden>Выйти</button></div>
+  <p>Сохраняйте маршруты, остановки, описания и даты в общем семейном облаке. Вход защищён Cloudflare Access с одноразовым кодом на разрешённую семейную почту. После входа маршруты доступны участникам семейного списка на телефоне и компьютере.</p>
+  <div class="fc-auth-row"><a class="media-button" data-fc-signin hidden>Войти в семейное облако</a><button type="button" class="media-button" data-fc-signout hidden>Выйти</button></div>
   <div data-fc-private hidden>
     <div class="fc-upload-form">
       <label>Название прогулки <input type="text" maxlength="120" data-wc-title placeholder="Например, Прогулка по старому городу"></label>
