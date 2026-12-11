@@ -1,7 +1,5 @@
 name: MINI app builds
 on:
-  push:
-    branches: [mini]
   workflow_dispatch:
 permissions:
   contents: read
