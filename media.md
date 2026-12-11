@@ -7,6 +7,7 @@ description: Семейный альбом фотографий, видео, а�
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-studio-light.css' | relative_url }}?v=20261209-media-studio-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-google-drive.css' | relative_url }}?v=20261210-drive-3">
+<link rel="stylesheet" href="{{ '/assets/css/family-cloud.css' | relative_url }}?v=20261212-family-cloud-1">
 
 <h1>Семейный альбом</h1>
 <div class="mini-install-row"><button type="button" data-pwa-install>Установить семейное приложение</button><span data-pwa-status role="status" aria-live="polite">На телефоне можно добавить сайт на главный экран.</span><div class="pwa-install-help" data-pwa-help hidden><strong>Как добавить сайт:</strong><ol><li>На Android или Windows открой меню браузера и выбери «Установить приложение».</li><li>На iPhone открой Safari, нажми «Поделиться», затем «На экран Домой».</li></ol></div></div>
@@ -88,6 +89,26 @@ description: Семейный альбом фотографий, видео, а�
     <div id="kc-drive-file-list" class="kc-drive-file-list" aria-live="polite"><p class="media-list-empty">После подключения папки здесь появятся её файлы.</p></div>
   </div>
   <p class="media-storage-explainer">Локальные альбомы сохраняются в браузере этого устройства. Загрузка в Google Диск создаёт отдельную копию и не перемещает, не удаляет и не перезаписывает исходный файл.</p>
+</section>
+<section class="family-cloud" id="family-r2-archive" data-family-cloud data-api-url="https://artbukabot.alexsandr-komarov1.workers.dev" aria-labelledby="family-r2-title">
+  <p class="eyebrow">ПОСТОЯННОЕ СЕМЕЙНОЕ ХРАНИЛИЩЕ</p>
+  <h2 id="family-r2-title">Семейный архив Cloudflare R2</h2>
+  <p>R2 предназначен для постоянного семейного архива оригиналов. Google Drive остаётся отдельной общей точкой временного обмена. Для R2 используется выбранный выше Google-аккаунт; разрешение на доступ к Google Drive для загрузки в R2 не требуется.</p>
+  <div class="fc-auth-row"><p data-fc-auth-note hidden>Сначала войдите через Google в блоке выше. Каждый член семьи использует собственный аккаунт.</p><button type="button" data-fc-signout hidden>Выйти из семейного облака</button></div>
+  <div data-fc-private hidden>
+    <div class="fc-upload-form">
+      <label>Фото, видео или аудио <input type="file" accept="image/*,video/*,audio/*" multiple data-fc-file></label>
+      <label>Название (необязательно) <input type="text" maxlength="180" placeholder="Название семейного момента" data-fc-title></label>
+      <label>Раздел <select data-fc-category><option value="family-portrait">Семейные портреты</option><option value="architecture-cities">Архитектура и города</option><option value="generations-memory">Память поколений</option><option value="travel">Путешествия</option><option value="books-stories">Книги и истории</option><option value="festive-moments">Праздничные моменты</option></select></label>
+      <label>Дата съёмки <input type="date" data-fc-date></label>
+      <div class="fc-upload-row"><button type="button" data-fc-upload>Сохранить оригиналы в R2</button><button type="button" data-fc-refresh>Обновить семейный архив</button></div>
+    </div>
+    <p>Лимит текущей реализации: 95 МБ на файл и 9 ГБ общего архива. Загрузка запускается только вручную. Исходники на устройстве и в Google Drive не удаляются.</p>
+    <h3>Материалы семьи</h3>
+    <div data-fc-items aria-live="polite"><p>Список архива появится после подключения R2.</p></div>
+    <div class="fc-preview" data-fc-preview hidden></div>
+  </div>
+  <p data-fc-status role="status" aria-live="polite">Проверяем подключение R2…</p>
 </section>
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">
   <div class="media-library-heading">
@@ -259,6 +280,7 @@ description: Семейный альбом фотографий, видео, а�
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
 <script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261212-ira-folder-picker-2" defer></script>
+<script src="{{ '/assets/js/family-cloud.js' | relative_url }}?v=20261212-family-cloud-1" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261212-mobile-capture-1" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
