@@ -68,7 +68,7 @@ description: Семейный альбом фотографий, видео, а�
   </div>
   <p>Google Drive подключается прямо к семейному альбому. Общая семейная папка «IRA KOMAROVA» служит общей точкой сбора и временного обмена фотографиями, видео и документами. У каждого члена семьи остаётся собственный Google Диск. После входа и выбора общей папки сайт загружает в неё отдельные копии только по явному действию пользователя. Исходные файлы на устройствах не перемещаются и не удаляются.</p>
   <div class="media-entry-actions">
-    <a class="media-button" href="https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link" target="_blank" rel="noopener noreferrer">Открыть общую папку IRA KOMAROVA ↗</a>
+    <a class="media-button" href="https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link" target="_blank" rel="noopener noreferrer">Открыть общую папку IRA KOMAROVA ↗</a>
     <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
     <a class="media-button" href="#media-local-vault">Локальные альбомы</a>
   </div>
