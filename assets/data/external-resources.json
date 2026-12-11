@@ -78,6 +78,36 @@
           "note": "Общий вход в Gmail; личные почтовые аккаунты членов семьи остаются отдельными."
         }
       ]
+    },
+    {
+      "id": "family-walk-tools",
+      "title": "Инструменты семейных прогулок",
+      "items": [
+        {
+          "id": "google-family-form-walks",
+          "name": "Google Forms · семейные записи и прогулки",
+          "category": "Семейная форма",
+          "url": "https://docs.google.com/forms/d/e/1FAIpQLSewSnZ5taGfAUUjiielrv1pfNfwAipmoLGhkY76vJcfGc0kyw/viewform?usp=publish-editor",
+          "status": "Общий документ Google Drive",
+          "note": "Открывает существующую форму. Сайт не меняет вопросы и ответы формы."
+        },
+        {
+          "id": "google-my-maps-family",
+          "name": "Google My Maps · общая карта и маршруты",
+          "category": "Семейная карта",
+          "url": "https://www.google.com/maps/d/edit?mid=1uTWDJixU5Lk3oTQy3TtdYRXhnj8ybsc&usp=drive_link",
+          "status": "Общий документ Google Drive",
+          "note": "Открывает существующую карту для просмотра и редактирования по разрешениям Google."
+        },
+        {
+          "id": "google-colab-family-routes",
+          "name": "Google Colab · обработка данных и маршрутов",
+          "category": "Инструмент обработки",
+          "url": "https://colab.research.google.com/drive/1Jld5wBYDt8vYo7qPBJd9ud75i__QvwYz",
+          "status": "Общий документ Google Drive",
+          "note": "Ноутбук запускается вручную; ссылка не создаёт постоянную фоновую синхронизацию."
+        }
+      ]
     }
   ]
 }
