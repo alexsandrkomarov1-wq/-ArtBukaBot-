@@ -52,6 +52,9 @@ jobs:
           test -s _site/assets/css/media-google-drive.css
           node --check cloudflare/worker/src/index.js
           node --check cloudflare/worker/src/telegram.js
+          node --check assets/js/media-google-drive.js
+          node --check assets/js/core-module-runtime.js
+          python3 scripts/check_serverless_bridge.py
           if [ ! -s _site/404.html ]; then
             cat > _site/404.html <<'EOF'
           <!doctype html>
@@ -131,3 +134,26 @@ jobs:
             console.log("::warning::Website and Worker are deployed, but Google OAuth is not configured. Drive sign-in and uploads remain unavailable until GOOGLE_OAUTH_CLIENT_ID is added to the deployed Worker.");
           }
           NODE
+          PREFLIGHT_HEADERS="$(mktemp)"
+          PREFLIGHT_CODE="$(curl --connect-timeout 10 --max-time 30 --silent --show-error -X OPTIONS \
+            -H "Origin: https://alexsandrkomarov1-wq.github.io" \
+            -H "Access-Control-Request-Method: PUT" \
+            -H "Access-Control-Request-Headers: authorization,content-type,x-google-drive-token,x-drive-upload-session,content-range" \
+            -D "$PREFLIGHT_HEADERS" -o /dev/null -w '%{http_code}' "$BASE/api/drive/upload/chunk")"
+          if [ "$PREFLIGHT_CODE" != "204" ] || ! grep -qi '^Access-Control-Allow-Methods:.*PUT' "$PREFLIGHT_HEADERS" || ! grep -qi '^Access-Control-Allow-Headers:.*X-Drive-Upload-Session' "$PREFLIGHT_HEADERS"; then
+            echo "::error::Resumable Drive upload CORS preflight failed."
+            cat "$PREFLIGHT_HEADERS"
+            exit 1
+          fi
+          echo "Verified resumable Drive CORS preflight for PUT."
+          UNAUTH_CODE="$(curl --connect-timeout 10 --max-time 30 --silent --show-error -X PUT \
+            -H "Origin: https://alexsandrkomarov1-wq.github.io" \
+            -H "Content-Range: bytes 0-0/1" \
+            -H "X-Drive-Upload-Session: https://www.googleapis.com/upload/drive/v3/files?upload_id=smoke" \
+            --data-binary 'x' -o /tmp/kc-drive-unauthorized.json -w '%{http_code}' "$BASE/api/drive/upload/chunk")"
+          if [ "$UNAUTH_CODE" != "401" ]; then
+            echo "::error::Resumable Drive chunk endpoint did not reject an unauthenticated request with HTTP 401 (got $UNAUTH_CODE)."
+            cat /tmp/kc-drive-unauthorized.json
+            exit 1
+          fi
+          echo "Verified resumable Drive chunk endpoint rejects unauthenticated requests."
