@@ -19,9 +19,21 @@ Owner-provided Cloudflare Dashboard snapshot, 12 December 2026:
 
 The Dashboard's Ready state confirms that a Worker version was deployed. It does not prove that the deployed version is byte-for-byte identical to the current `main` source, nor does it prove a successful family-file upload or read-back. The shown GitHub Build deployments for peer-network commits failed or were skipped; do not describe those runs as successful deployments. Logs and traces are currently unavailable because they are disabled.
 
-## Static assets
+## Static assets and build configuration
 
 `wrangler.toml` maps the generated `_site` directory to the Worker `ASSETS` binding. The binding serves the built website. It is not a storage binding for uploaded family originals.
+
+The root `Gemfile` declares the `github-pages` gem. A build command that runs only `bundle exec jekyll build` fails on a clean Cloudflare build image when the gem has not been installed. The shared build script `scripts/build-site.sh` now installs dependencies before invoking Jekyll and verifies the generated homepage and media page.
+
+**Cloudflare Workers Builds dashboard configuration:**
+- Production branch: `main`
+- Build command: `bash scripts/build-site.sh`
+- Build output directory: `_site`
+- Ruby version: `3.4.11` (also pinned in root `.ruby-version`)
+
+If the Cloudflare dashboard still contains the old command `bundle exec jekyll build`, it must be changed to the command above in the existing `artbukabot` build configuration. A Git commit cannot rewrite a build command stored separately in the Cloudflare dashboard. Do not create a second Worker or Pages project.
+
+The GitHub Actions Worker deployment and Netlify now call the same script. The GitHub Pages workflow continues to use the official Jekyll Pages action.
 
 ## Current API
 
