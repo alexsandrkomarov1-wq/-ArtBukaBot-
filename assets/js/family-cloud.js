@@ -2,95 +2,60 @@
   "use strict";
   const roots = Array.from(document.querySelectorAll("[data-family-cloud]"));
   if (!roots.length) return;
-  const state = { token: "", apiUrl: "", clientId: "", configured: false, accessReady: false, googleReady: false, sharedIdentity: false };
+  const state = { apiUrl: "", accessLoginUrl: "", configured: false, accessReady: false, authorized: false };
   const text = (node, value) => { if (node) node.textContent = value; };
   const setStatus = (root, value, error = false) => {
     const node = root.querySelector("[data-fc-status]");
     text(node, value);
     if (node) node.dataset.state = error ? "error" : "ok";
   };
-  const headers = extra => ({ ...(extra || {}), ...(state.token ? { Authorization: "Bearer " + state.token } : {}) });
-  async function api(path, options = {}) {
-    if (!state.token) throw new Error("Сначала войдите в семейный аккаунт Google.");
-    const response = await fetch(state.apiUrl + path, { ...options, headers: headers(options.headers), cache: "no-store" });
-    const payload = (response.headers.get("content-type") || "").includes("application/json") ? await response.json() : null;
-    if (response.status === 401) {
-      state.token = "";
-      updateAll();
-      throw new Error("Сеанс Google завершился. Войдите снова.");
+  function loginUrl() {
+    if (!state.accessLoginUrl) return "";
+    try {
+      const url = new URL(state.accessLoginUrl);
+      url.searchParams.set("redirect_url", window.location.href);
+      return url.toString();
+    } catch (_) {
+      return "";
     }
-    if (response.status === 403) throw new Error("Этот Google-аккаунт не включён в список семейного доступа.");
-    if (!response.ok) throw new Error(payload?.error || ("Ошибка семейного облака: HTTP " + response.status));
-    return payload;
   }
   function updateAuth(root) {
-    const signed = Boolean(state.token);
-    root.querySelectorAll("[data-fc-private]").forEach(node => { node.hidden = !signed || !state.configured; });
-    const signOut = root.querySelector("[data-fc-signout]");
-    if (signOut) signOut.hidden = !signed;
     const signIn = root.querySelector("[data-fc-signin]");
-    if (signIn) signIn.hidden = signed || state.sharedIdentity;
-    const note = root.querySelector("[data-fc-auth-note]");
-    if (note) note.hidden = !state.sharedIdentity || signed;
+    if (signIn) {
+      signIn.href = loginUrl() || "#";
+      signIn.hidden = state.authorized || !state.accessReady;
+    }
+    const signOut = root.querySelector("[data-fc-signout]");
+    if (signOut) signOut.hidden = !state.authorized;
+    root.querySelectorAll("[data-fc-private]").forEach(node => { node.hidden = !state.authorized || !state.configured; });
   }
   function updateAll() {
-    roots.forEach(root => {
-      updateAuth(root);
-      if (state.token && state.configured) {
-        if (root.querySelector("[data-fc-items]")) void refreshMedia(root);
-        if (root.querySelector("[data-wc-list]")) void refreshWalks(root);
-      }
-    });
+    roots.forEach(updateAuth);
   }
-  function useSharedIdentity() {
-    if (!window.KCGoogleIdentity) return false;
-    state.sharedIdentity = true;
-    const sync = () => {
-      state.token = window.KCGoogleIdentity.idToken || "";
+  async function api(path, options = {}) {
+    const response = await fetch(state.apiUrl + path, { ...options, credentials: "include", cache: "no-store" });
+    if (response.redirected || (response.url && response.url.includes("/cdn-cgi/access/login"))) {
+      state.authorized = false;
       updateAll();
-    };
-    window.addEventListener("kc-google-identity-changed", sync);
-    sync();
-    return true;
-  }
-  async function loadGoogleScript() {
-    if (window.google?.accounts?.id) return;
-    await new Promise((resolve, reject) => {
-      const existing = document.querySelector('script[src="https://accounts.google.com/gsi/client"]');
-      if (existing) {
-        existing.addEventListener("load", resolve, { once: true });
-        existing.addEventListener("error", () => reject(new Error("Не удалось загрузить Google Identity Services.")), { once: true });
-        if (window.google?.accounts?.id) resolve();
-        return;
-      }
-      const script = document.createElement("script");
-      script.src = "https://accounts.google.com/gsi/client";
-      script.async = true;
-      script.defer = true;
-      script.onload = resolve;
-      script.onerror = () => reject(new Error("Не удалось загрузить Google Identity Services."));
-      document.head.append(script);
-    });
-    if (!window.google?.accounts?.id) throw new Error("Сервис входа Google недоступен.");
-  }
-  async function initOwnGoogle(root) {
-    if (state.sharedIdentity || state.googleReady) return;
-    await loadGoogleScript();
-    if (!state.clientId) throw new Error("Google Client ID не настроен в Worker.");
-    window.google.accounts.id.initialize({
-      client_id: state.clientId,
-      callback: response => {
-        state.token = response?.credential || "";
-        updateAll();
-        roots.forEach(item => setStatus(item, state.token ? "Вход Google выполнен. Доступ проверяется сервером." : "Google не выдал токен входа.", !state.token));
-      }
-    });
-    state.googleReady = true;
-    roots.forEach(item => {
-      const target = item.querySelector("[data-fc-signin]");
-      if (target) window.google.accounts.id.renderButton(target, { theme: "outline", size: "large", text: "signin_with", shape: "pill", locale: "ru" });
-    });
-    setStatus(root, "Выберите личный Google-аккаунт для входа в семейное облако.");
+      throw new Error("Требуется вход через Cloudflare Access. Нажмите кнопку входа в семейное облако.");
+    }
+    const isJson = (response.headers.get("content-type") || "").includes("application/json");
+    const payload = isJson ? await response.json() : null;
+    if (response.status === 401) {
+      state.authorized = false;
+      updateAll();
+      throw new Error("Сеанс Cloudflare Access не подтверждён. Войдите в семейное облако.");
+    }
+    if (response.status === 403) {
+      state.authorized = false;
+      updateAll();
+      throw new Error("Этот адрес электронной почты не включён в семейный список доступа.");
+    }
+    if (!response.ok) throw new Error(payload?.error || ("Ошибка семейного облака: HTTP " + response.status));
+    if (!isJson) throw new Error("Worker вернул неожиданный ответ. Проверьте Cloudflare Access и адрес API.");
+    state.authorized = true;
+    updateAll();
+    return payload;
   }
   async function loadConfiguration(root) {
     state.apiUrl = (root.dataset.apiUrl || "").replace(/\/+$/, "");
@@ -99,26 +64,21 @@
     if (!response.ok) throw new Error("Семейный Worker пока не отвечает.");
     const health = await response.json();
     state.configured = Boolean(health.archiveConfigured);
-    state.accessReady = Boolean(health.familyAccessConfigured);
-    const configResponse = await fetch(state.apiUrl + "/api/drive/config", { cache: "no-store" });
-    if (configResponse.ok) {
-      const config = await configResponse.json();
-      state.clientId = config.clientId || "";
-    }
+    state.accessReady = Boolean(health.familyAccessConfigured && health.familyAccessLoginUrl);
+    state.accessLoginUrl = health.familyAccessLoginUrl || "";
+    updateAll();
     if (!state.configured) {
-      roots.forEach(item => { const signIn = item.querySelector("[data-fc-signin]"); if (signIn) signIn.hidden = true; setStatus(item, "Cloudflare R2 ещё не привязан к Worker. Загрузка выключена; Google Drive остаётся отдельным временным хранилищем."); });
+      roots.forEach(item => setStatus(item, "Cloudflare R2 ещё не привязан к Worker. Загрузка выключена; Google Drive остаётся отдельной временной точкой обмена."));
       return;
     }
     if (!state.accessReady) {
-      roots.forEach(item => { const signIn = item.querySelector("[data-fc-signin]"); if (signIn) signIn.hidden = true; setStatus(item, "Семейный список Google-аккаунтов ещё не настроен на сервере. Доступ закрыт."); });
+      roots.forEach(item => setStatus(item, "Вход Cloudflare Access ещё не настроен. Семейный архив закрыт; Google-вход для Drive не используется как вход в R2."));
       return;
     }
-    if (useSharedIdentity()) {
-      roots.forEach(item => setStatus(item, "R2 подключён. Используется Google-аккаунт из блока входа выше; разрешение Google Drive для R2 не требуется."));
-    } else {
-      await initOwnGoogle(root);
-    }
-    updateAll();
+    roots.forEach(item => {
+      if (item.querySelector("[data-fc-items]")) void refreshMedia(item);
+      if (item.querySelector("[data-wc-list]")) void refreshWalks(item);
+    });
   }
   async function upload(file, meta = {}) {
     const query = new URLSearchParams({
@@ -136,13 +96,13 @@
   }
   async function mediaBlob(id) {
     const response = await fetch(state.apiUrl + "/api/archive/content/" + encodeURIComponent(id), {
-      headers: headers(),
+      credentials: "include",
       cache: "no-store"
     });
-    if (response.status === 401 || response.status === 403) {
-      state.token = "";
+    if (response.redirected || response.status === 401 || response.status === 403) {
+      state.authorized = false;
       updateAll();
-      throw new Error(response.status === 403 ? "Этот аккаунт не включён в семейный список." : "Сеанс Google завершился. Войдите снова.");
+      throw new Error("Для чтения семейного оригинала требуется действующий вход Cloudflare Access.");
     }
     if (!response.ok) throw new Error("Не удалось открыть оригинал: HTTP " + response.status);
     return response.blob();
@@ -282,10 +242,9 @@
   }
   roots.forEach(root => {
     root.querySelector("[data-fc-signout]")?.addEventListener("click", () => {
-      state.token = "";
-      if (window.google?.accounts?.id) window.google.accounts.id.disableAutoSelect();
-      updateAll();
-      setStatus(root, "Вы вышли из семейного облака.");
+      const url = new URL("/cdn-cgi/access/logout", state.apiUrl);
+      url.searchParams.set("redirect_url", window.location.href);
+      window.location.href = url.toString();
     });
     root.querySelector("[data-fc-refresh]")?.addEventListener("click", () => void refreshMedia(root));
     root.querySelector("[data-fc-upload]")?.addEventListener("click", async () => {
