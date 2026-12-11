@@ -82,7 +82,7 @@ description: Семейный альбом фотографий, видео, а�
     </div>
     <p id="kc-drive-status" class="media-storage-explainer" role="status" aria-live="polite">Проверяем настройки подключения…</p>
     <div class="kc-drive-upload" id="kc-drive-upload" hidden>
-      <p>Сначала выберите фото, видео или документы в блоке «Быстрый просмотр с устройства». Затем загрузите выбранные оригиналы в Google Drive, в папку «Полет в Китай» (до 10 МБ каждый).</p>
+      <p>Сначала выберите фото, видео или документы в блоке «Быстрый просмотр с устройства». Затем загрузите выбранные оригиналы в Google Drive, в папку «Полет в Китай». Передача идёт частями с возможностью продолжения после обрыва; размер фрагмента — до 8 MiB, это не общий лимит размера файла. Доступный объём определяется квотой Google Drive и ограничениями аккаунта.</p>
       <button class="media-button" type="button" id="kc-drive-upload-button" disabled>Загрузить выбранные файлы</button>
     </div>
     <div id="kc-drive-file-list" class="kc-drive-file-list" aria-live="polite"><p class="media-list-empty">После подключения папки здесь появятся её файлы.</p></div>
