@@ -34,7 +34,7 @@
 
 ### 2. P0 — целостность и клиентская нагрузка при загрузке
 
-**Исторические доказательства:** ранее использовавшиеся [Supabase browser client](../assets/js/supabase-archive.js) и [FastAPI browser stub](../assets/js/cloud-archive.js) удалены из `main` 12.12.2026. Backend API `backend/app/cloud_archive_api.py` остаётся dormant source и не вызывается текущей страницей или Cloudflare Worker.
+**Исторические доказательства:** ранее использовавшиеся `assets/js/supabase-archive.js` и `assets/js/cloud-archive.js` удалены из `main` 12.12.2026. Backend API `backend/app/cloud_archive_api.py` остаётся dormant source и не вызывается текущей страницей или Cloudflare Worker.
 
 - Текущий браузерный Drive-клиент `assets/js/media-google-drive.js` передаёт файлы resumable-частями до 8 MiB.
 - Текущая цепочка не является единым приватным архивом: нет R2 binding, archive registry и подтверждённого полного read-back/SHA-256 после загрузки.
