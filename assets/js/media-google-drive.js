@@ -13,8 +13,6 @@
   };
   if (!ui.signIn || !ui.status || !ui.uploadButton) return;
   const session = { idToken: "", email: "", accessToken: "", folderId: "", tokenClient: null, pendingFiles: [] };
-  window.KCGoogleIdentity = Object.freeze({ get idToken() { return session.idToken; }, get email() { return session.email; } });
-  const notifyIdentity = () => window.dispatchEvent(new Event("kc-google-identity-changed"));
   const setStatus = (message, error = false) => {
     ui.status.textContent = message;
     ui.status.dataset.state = error ? "error" : "ok";
@@ -350,7 +348,6 @@
           if (!response.credential) return setStatus("Google не вернул подтверждение входа.", true);
           session.idToken = response.credential;
           session.email = emailFromIdToken(response.credential);
-          notifyIdentity();
           ui.authorize.disabled = false;
           setConnected(session.email ? "Аккаунт подтверждён: " + session.email : "Аккаунт подтверждён");
           setStatus("Аккаунт Google подтверждён. Доступ к Google Диску будет запрошен для этого же аккаунта.");
