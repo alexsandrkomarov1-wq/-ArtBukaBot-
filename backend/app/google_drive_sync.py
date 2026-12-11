@@ -198,9 +198,9 @@ def main():
     engine = build_engine()
     session_factory = build_session_factory(engine)
     storage = PrivateMediaStorage(Path(os.getenv("CORE_MEDIA_ROOT", "./private_media")))
-    service = _service()
-    health_check(service, folder_id)
     try:
+        service = _service()
+        health_check(service, folder_id)
         while True:
             if not process_one(session_factory, storage, service, folder_id):
                 time.sleep(10)
