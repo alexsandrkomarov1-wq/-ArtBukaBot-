@@ -82,21 +82,28 @@ async function requireIdentity(request, env) {
 }
 let accessKeysCache = [];
 let accessKeysExpiry = 0;
-async function cloudflareAccessKeys(env) {
-  const team = String(env.CF_ACCESS_TEAM_DOMAIN || "").replace(/^https?:\\/\\//, "").replace(/\\/+$/, "");
+async function cloudflareAccessKeys(env, refresh = false) {
+  let team = String(env.CF_ACCESS_TEAM_DOMAIN || "").trim();
+  if (team.startsWith("https://")) team = team.slice(8);
+  else if (team.startsWith("http://")) team = team.slice(7);
+  while (team.endsWith("/")) team = team.slice(0, -1);
   if (!team) throw new Error("Cloudflare Access family login is not configured");
-  if (accessKeysCache.length && Date.now() < accessKeysExpiry) return accessKeysCache;
+  if (!refresh && accessKeysCache.length && Date.now() < accessKeysExpiry) return accessKeysCache;
   const response = await fetch("https://" + team + "/cdn-cgi/access/certs", { headers: { "Accept": "application/json" } });
   if (!response.ok) throw new Error("Cloudflare Access signing keys unavailable");
   const body = await response.json();
   accessKeysCache = Array.isArray(body.keys) ? body.keys.filter(key => key.kty === "RSA" && key.alg === "RS256") : [];
   const cacheControl = response.headers.get("Cache-Control") || "";
-  const match = cacheControl.match(/max-age=(\\d+)/i);
-  accessKeysExpiry = Date.now() + Math.min(match ? Number(match[1]) : 3600, 3600) * 1000;
+  const maxAgePart = cacheControl.split(",").map(value => value.trim()).find(value => value.toLowerCase().startsWith("max-age="));
+  const maxAge = maxAgePart ? Number(maxAgePart.slice(8)) : 3600;
+  accessKeysExpiry = Date.now() + Math.min(Number.isFinite(maxAge) ? maxAge : 3600, 3600) * 1000;
   return accessKeysCache;
 }
 async function verifyCloudflareAccessToken(token, env) {
-  const team = String(env.CF_ACCESS_TEAM_DOMAIN || "").replace(/^https?:\\/\\//, "").replace(/\\/+$/, "");
+  let team = String(env.CF_ACCESS_TEAM_DOMAIN || "").trim();
+  if (team.startsWith("https://")) team = team.slice(8);
+  else if (team.startsWith("http://")) team = team.slice(7);
+  while (team.endsWith("/")) team = team.slice(0, -1);
   const audience = String(env.CF_ACCESS_AUD || "").trim();
   if (!team || !audience) throw new Error("Cloudflare Access family login is not configured");
   const parts = token.split(".");
@@ -104,8 +111,12 @@ async function verifyCloudflareAccessToken(token, env) {
   const header = decodeJsonPart(parts[0]);
   const claims = decodeJsonPart(parts[1]);
   if (header.alg !== "RS256" || !header.kid) throw new Error("Unsupported Cloudflare Access identity token");
-  const keys = await cloudflareAccessKeys(env);
-  const key = keys.find(item => item.kid === header.kid && item.kty === "RSA");
+  let keys = await cloudflareAccessKeys(env);
+  let key = keys.find(item => item.kid === header.kid && item.kty === "RSA");
+  if (!key) {
+    keys = await cloudflareAccessKeys(env, true);
+    key = keys.find(item => item.kid === header.kid && item.kty === "RSA");
+  }
   if (!key) throw new Error("Cloudflare Access signing key not found");
   const cryptoKey = await crypto.subtle.importKey("jwk", key, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
   const signed = new TextEncoder().encode(parts[0] + "." + parts[1]);
