@@ -1,12 +1,12 @@
 name: KOMAROVA_CORE Desktop Windows
 on:
   push:
-    branches: [main, core-backend-foundation]
+    branches: [main]
     paths:
       - "desktop/**"
       - ".github/workflows/desktop-windows.yml"
   pull_request:
-    branches: [main, core-backend-foundation]
+    branches: [main]
     paths:
       - "desktop/**"
       - ".github/workflows/desktop-windows.yml"
