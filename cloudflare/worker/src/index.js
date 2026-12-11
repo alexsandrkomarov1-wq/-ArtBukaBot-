@@ -77,6 +77,51 @@ async function requireIdentity(request, env) {
   if (!token) throw new Error("Google sign-in required");
   return verifyGoogleIdToken(token, env);
 }
+let accessKeysCache = [];
+let accessKeysExpiry = 0;
+async function cloudflareAccessKeys(env) {
+  const team = String(env.CF_ACCESS_TEAM_DOMAIN || "").replace(/^https?:\\/\\//, "").replace(/\\/+$/, "");
+  if (!team) throw new Error("Cloudflare Access family login is not configured");
+  if (accessKeysCache.length && Date.now() < accessKeysExpiry) return accessKeysCache;
+  const response = await fetch("https://" + team + "/cdn-cgi/access/certs", { headers: { "Accept": "application/json" } });
+  if (!response.ok) throw new Error("Cloudflare Access signing keys unavailable");
+  const body = await response.json();
+  accessKeysCache = body.public_certs || body.keys || [];
+  const cacheControl = response.headers.get("Cache-Control") || "";
+  const match = cacheControl.match(/max-age=(\\d+)/i);
+  accessKeysExpiry = Date.now() + Math.min(match ? Number(match[1]) : 3600, 3600) * 1000;
+  return accessKeysCache;
+}
+async function verifyCloudflareAccessToken(token, env) {
+  const team = String(env.CF_ACCESS_TEAM_DOMAIN || "").replace(/^https?:\\/\\//, "").replace(/\\/+$/, "");
+  const audience = String(env.CF_ACCESS_AUD || "").trim();
+  if (!team || !audience) throw new Error("Cloudflare Access family login is not configured");
+  const parts = token.split(".");
+  if (parts.length !== 3) throw new Error("Invalid Cloudflare Access identity token");
+  const header = decodeJsonPart(parts[0]);
+  const claims = decodeJsonPart(parts[1]);
+  if (header.alg !== "RS256" || !header.kid) throw new Error("Unsupported Cloudflare Access identity token");
+  const keys = await cloudflareAccessKeys(env);
+  const key = keys.find(item => item.kid === header.kid && item.kty === "RSA");
+  if (!key) throw new Error("Cloudflare Access signing key not found");
+  const cryptoKey = await crypto.subtle.importKey("jwk", key, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
+  const signed = new TextEncoder().encode(parts[0] + "." + parts[1]);
+  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cryptoKey, b64urlToBytes(parts[2]), signed);
+  const now = Math.floor(Date.now() / 1000);
+  const issuer = "https://" + team;
+  const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
+  if (!valid || claims.iss !== issuer || !audiences.includes(audience) ||
+      !claims.exp || claims.exp <= now || (claims.nbf && claims.nbf > now + 60) ||
+      !claims.email || typeof claims.email !== "string") {
+    throw new Error("Cloudflare Access identity is not authorized");
+  }
+  return { email: claims.email.toLowerCase(), subject: String(claims.sub || "") };
+}
+async function requireFamilyIdentity(request, env) {
+  const token = request.headers.get("CF-Access-Jwt-Assertion") || "";
+  if (!token || token.length > 16384) throw new Error("Cloudflare Access sign-in required");
+  return verifyCloudflareAccessToken(token, env);
+}
 async function driveTokenFor(identity, request) {
   const token = request.headers.get("X-Google-Drive-Token") || "";
   if (!token || token.length > 8192) throw new Error("Google Drive permission required");
@@ -257,14 +302,14 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/api/telegram/status") { return json({ service: "telegram-bridge", configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), outbound: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), archiveConfigured: Boolean(env.FAMILY_ARCHIVE), familyAccessConfigured: Boolean((env.ALLOWED_EMAILS || "").split(",").some(value => value.trim())), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
+      return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), archiveConfigured: Boolean(env.FAMILY_ARCHIVE), familyAccessConfigured: Boolean(env.CF_ACCESS_TEAM_DOMAIN && env.CF_ACCESS_AUD && env.CF_ACCESS_LOGIN_URL && (env.ALLOWED_EMAILS || "").split(",").some(value => value.trim())), familyAccessLoginUrl: env.CF_ACCESS_LOGIN_URL || "", telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
     }
     try {
       const familyCloudPath = url.pathname.startsWith("/api/archive/") || url.pathname.startsWith("/api/walks");
       if (!familyCloudPath && request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files") && !(request.method === "PUT" && url.pathname === "/api/drive/upload/chunk")) {
         return json({ error: "Not found" }, 404, headers);
       }
-      const identity = await requireIdentity(request, env);
+      const identity = familyCloudPath ? await requireFamilyIdentity(request, env) : await requireIdentity(request, env);
       if (familyCloudPath) {
         const familyResponse = await handleFamilyCloud(request, env, url, identity, headers);
         if (familyResponse) return familyResponse;
