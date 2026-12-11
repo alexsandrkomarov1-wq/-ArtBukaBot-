@@ -25,15 +25,15 @@
       const h = document.createElement("h3"); h.textContent = n.name;
       const state = document.createElement("p"); state.className = "server-registry-state"; state.textContent = labels[n.status] || n.status;
       const role = document.createElement("p"); role.textContent = "Назначение: " + (n.allowed_roles || []).join(", ");
-      const detail = document.createElement("p"); detail.textContent = "Подключение: " + (n.connection || "не проверено") + ". Постоянный процесс: " + (n.persistent_process === true ? "поддерживается при соблюдении условий" : n.persistent_process === false ? "не поддерживается" : "зависит от узла") + ".";
+      const detail = document.createElement("p"); detail.textContent = "Связь: " + (n.connection || "не проверено") + ". Тип участника: " + (n.kind || "не указан") + ".";
       card.append(h, state, role, detail);
       if (n.source) { const a = document.createElement("a"); a.href = n.source; a.target = "_blank"; a.rel = "noopener noreferrer"; a.textContent = "Официальная документация"; card.append(a); }
       list.append(card);
     });
-    status.textContent = "Записей в реестре: " + nodes.length + ". Показано: " + shown.length + ". Проверка каталога выполнена; живое подключение к серверам ещё не настроено.";
+    status.textContent = "Участников и ресурсов в реестре: " + nodes.length + ". Показано: " + shown.length + ". Каталог прочитан; активные peer-соединения и heartbeat проверяются отдельно и сейчас не подтверждены.";
   }
   async function load() {
-    status.textContent = "Читаю реестр разрешённых узлов…";
+    status.textContent = "Читаю реестр добровольных peer-узлов и внешних ресурсов…";
     refresh.disabled = true;
     try {
       const response = await fetch((document.documentElement.dataset.baseurl || "") + "/assets/data/server-node-registry.json", {cache: "no-store"});
