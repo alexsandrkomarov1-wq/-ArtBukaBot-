@@ -1,36 +1,56 @@
 (() => {
   "use strict";
   const API = "https://artbukabot.alexsandr-komarov1.workers.dev";
-  const byId = (id) => document.getElementById(id);
+  const CHUNK_SIZE = 8 * 1024 * 1024;
+  const byId = id => document.getElementById(id);
   const ui = {
     signIn: byId("kc-drive-google-signin"), authorize: byId("kc-drive-authorize"),
     folder: byId("kc-drive-folder"), refresh: byId("kc-drive-refresh"),
     status: byId("kc-drive-status"), state: document.querySelector("[data-drive-connection-state]"),
-    upload: byId("kc-drive-upload"),
-    uploadButton: byId("kc-drive-upload-button"), list: byId("kc-drive-file-list")
+    upload: byId("kc-drive-upload"), uploadButton: byId("kc-drive-upload-button"),
+    list: byId("kc-drive-file-list")
   };
-  if (!ui.signIn || !ui.status) return;
+  if (!ui.signIn || !ui.status || !ui.uploadButton) return;
   const session = { idToken: "", accessToken: "", folderId: "", tokenClient: null, pendingFiles: [] };
-  [document.getElementById("media-file-input"), document.getElementById("media-folder-input")].forEach((input) => {
-    if (!input) return;
-    input.addEventListener("change", () => {
-      session.pendingFiles = Array.from(input.files || []);
-      ui.uploadButton.disabled = !session.folderId || !session.pendingFiles.length;
-      if (session.pendingFiles.length) setStatus("Выбрано файлов для Google Drive: " + session.pendingFiles.length + ". Можно загрузить отдельные копии в папку KOMAROVA_CORE/Полет в Китай.");
-    });
-  });
   const setStatus = (message, error = false) => {
     ui.status.textContent = message;
     ui.status.dataset.state = error ? "error" : "ok";
   };
-  const setConnected = (value) => {
-    if (ui.state) ui.state.textContent = value;
+  const setConnected = value => { if (ui.state) ui.state.textContent = value; };
+  const networkSelect = document.createElement("select");
+  networkSelect.setAttribute("aria-label", "Канал передачи данных");
+  networkSelect.innerHTML = '<option value="auto">Канал: определить автоматически</option><option value="wifi">Wi-Fi</option><option value="cellular">Мобильная сеть</option><option value="ethernet">Проводная сеть</option><option value="unknown">Неизвестно</option>';
+  const networkLabel = document.createElement("label");
+  networkLabel.append("Канал передачи · ", networkSelect);
+  networkLabel.className = "kc-drive-network-channel";
+  ui.status.insertAdjacentElement("afterend", networkLabel);
+  const connectionInfo = () => {
+    const info = navigator.connection || navigator.mozConnection || navigator.webkitConnection || null;
+    const manual = networkSelect.value !== "auto";
+    const channel = manual ? networkSelect.value : (info && ["wifi", "cellular", "ethernet"].includes(info.type) ? info.type : "unknown");
+    return {
+      channel,
+      channel_source: manual ? "owner_selected" : info && info.type ? "browser_reported" : "unknown",
+      effective_type: info && info.effectiveType || null,
+      save_data: Boolean(info && info.saveData)
+    };
   };
+  const transferKey = file => "kcore-drive-upload:" + encodeURIComponent(file.name) + ":" + file.size + ":" + file.lastModified;
+  const readTransfer = key => {
+    try { return JSON.parse(sessionStorage.getItem(key) || "null"); } catch { return null; }
+  };
+  const writeTransfer = (key, value) => {
+    try { sessionStorage.setItem(key, JSON.stringify(value)); } catch {}
+  };
+  const clearTransfer = key => { try { sessionStorage.removeItem(key); } catch {} };
   const request = async (path, options = {}) => {
     const headers = new Headers(options.headers || {});
     if (session.idToken) headers.set("Authorization", "Bearer " + session.idToken);
     if (session.accessToken) headers.set("X-Google-Drive-Token", session.accessToken);
-    if (options.body && !(options.body instanceof FormData)) headers.set("Content-Type", "application/json");
+    const body = options.body;
+    if (body && !(body instanceof FormData) && !(body instanceof Blob) && !headers.has("Content-Type")) {
+      headers.set("Content-Type", "application/json");
+    }
     const response = await fetch(API + path, { ...options, headers, cache: "no-store" });
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Запрос к Google Drive завершился ошибкой (" + response.status + ").");
@@ -45,7 +65,7 @@
     };
     check();
   });
-  const renderFiles = (items) => {
+  const renderFiles = items => {
     ui.list.replaceChildren();
     if (!items.length) {
       const empty = document.createElement("p");
@@ -54,7 +74,7 @@
       ui.list.append(empty);
       return;
     }
-    items.forEach((item) => {
+    items.forEach(item => {
       const row = document.createElement("article");
       row.className = "kc-drive-file";
       const info = document.createElement("span");
@@ -110,6 +130,112 @@
       ui.folder.disabled = false;
     }
   };
+  const queryUpload = (uploadUrl, totalBytes) => request("/api/drive/upload/status", {
+    method: "POST", body: JSON.stringify({ uploadUrl, totalBytes })
+  });
+  const createUpload = async file => {
+    const result = await request("/api/drive/upload/start", {
+      method: "POST",
+      body: JSON.stringify({
+        name: file.name, parentId: session.folderId,
+        size: file.size, mimeType: file.type || "application/octet-stream"
+      })
+    });
+    return {
+      uploadUrl: result.uploadUrl, fileName: file.name, size: file.size,
+      lastModified: file.lastModified, nextOffset: 0, bytesAttempted: 0,
+      startedAtUtc: new Date().toISOString(), transferId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now())
+    };
+  };
+  const saveTransfer = async (state, status, channel) => {
+    const ledger = window.KomCoreSystem && window.KomCoreSystem.recordTransfer;
+    if (typeof ledger !== "function") return;
+    try {
+      await ledger({
+        transfer_id: state.transferId, direction: "upload", provider: "google_drive",
+        channel: channel.channel, channel_source: channel.channel_source,
+        effective_type: channel.effective_type, bytes_attempted: state.bytesAttempted,
+        bytes_confirmed: state.nextOffset, bytes_retried: Math.max(0, state.bytesAttempted - state.nextOffset),
+        started_at_utc: state.startedAtUtc, ended_at_utc: new Date().toISOString(),
+        status, source: "media-google-drive-resumable"
+      });
+    } catch (error) {
+      console.warn("KOMAROVA_CORE transfer ledger unavailable:", error.message);
+    }
+  };
+  const uploadDriveFile = async (file, channel) => {
+    const key = transferKey(file);
+    let state = readTransfer(key);
+    if (!state || state.fileName !== file.name || state.size !== file.size || state.lastModified !== file.lastModified) {
+      state = await createUpload(file);
+      writeTransfer(key, state);
+    } else {
+      const saved = await queryUpload(state.uploadUrl, file.size);
+      if (saved.complete) {
+        clearTransfer(key);
+        state.nextOffset = file.size;
+        return saved.file;
+      }
+      if (saved.expired) {
+        clearTransfer(key);
+        state = await createUpload(file);
+      } else {
+        state.nextOffset = saved.nextOffset || 0;
+      }
+      writeTransfer(key, state);
+    }
+    let retries = 0;
+    try {
+      while (state.nextOffset < file.size) {
+        const start = state.nextOffset;
+        const end = Math.min(start + CHUNK_SIZE, file.size);
+        const chunk = file.slice(start, end, file.type || "application/octet-stream");
+        state.bytesAttempted += chunk.size;
+        writeTransfer(key, state);
+        try {
+          const result = await request("/api/drive/upload/chunk", {
+            method: "PUT",
+            headers: {
+              "X-Drive-Upload-Session": state.uploadUrl,
+              "Content-Range": "bytes " + start + "-" + (end - 1) + "/" + file.size
+            },
+            body: chunk
+          });
+          if (result.complete) {
+            state.nextOffset = file.size;
+            clearTransfer(key);
+            await saveTransfer(state, "verified_by_drive_completion", channel);
+            return result.file;
+          }
+          if (!Number.isSafeInteger(result.nextOffset) || result.nextOffset < start || result.nextOffset > end) {
+            throw new Error("Google Drive вернул некорректное подтверждение диапазона.");
+          }
+          state.nextOffset = result.nextOffset;
+          retries = 0;
+          writeTransfer(key, state);
+          setStatus("Передача «" + file.name + "»: " + (state.nextOffset / 1048576).toFixed(1) + " / " + (file.size / 1048576).toFixed(1) + " МБ. Канал: " + channel.channel + ".");
+        } catch (error) {
+          retries += 1;
+          if (retries > 5) throw error;
+          const status = await queryUpload(state.uploadUrl, file.size);
+          if (status.complete) {
+            state.nextOffset = file.size;
+            clearTransfer(key);
+            await saveTransfer(state, "verified_by_drive_completion", channel);
+            return status.file;
+          }
+          if (status.expired) throw new Error("Сессия Google Drive истекла. Повторно выберите файл для новой передачи.");
+          state.nextOffset = status.nextOffset || 0;
+          writeTransfer(key, state);
+          await new Promise(resolve => window.setTimeout(resolve, Math.min(1000 * (2 ** (retries - 1)), 8000)));
+        }
+      }
+      throw new Error("Передача завершилась без подтверждения Google Drive.");
+    } catch (error) {
+      await saveTransfer(state, "interrupted", channel);
+      throw error;
+    }
+  };
   const authorizeDrive = () => {
     if (!session.idToken || !session.tokenClient) return;
     session.tokenClient.requestAccessToken({ prompt: "" });
@@ -125,7 +251,7 @@
       await waitForGoogle();
       google.accounts.id.initialize({
         client_id: config.clientId,
-        callback: (response) => {
+        callback: response => {
           if (!response.credential) return setStatus("Google не вернул подтверждение входа.", true);
           session.idToken = response.credential;
           ui.authorize.disabled = false;
@@ -137,7 +263,7 @@
       session.tokenClient = google.accounts.oauth2.initTokenClient({
         client_id: config.clientId,
         scope: "openid email profile https://www.googleapis.com/auth/drive.file",
-        callback: (response) => {
+        callback: response => {
           if (response.error || !response.access_token) {
             setStatus("Google не выдал разрешение на Google Диск: " + (response.error_description || response.error || "нет токена"), true);
             return;
@@ -154,40 +280,39 @@
       ui.uploadButton.addEventListener("click", async () => {
         const files = session.pendingFiles.slice();
         if (!files.length || !session.folderId) return;
+        const channel = connectionInfo();
+        if (channel.channel === "cellular" && !window.confirm("Передача пойдёт через мобильную сеть. Она может расходовать платный пакет данных или роуминг. Продолжить?")) return;
         ui.uploadButton.disabled = true;
         let uploaded = 0;
-        let skipped = 0;
-        let failure = "";
         for (const file of files) {
-          if (file.size > 10 * 1024 * 1024) {
-            skipped += 1;
-            setStatus("Файл «" + file.name + "» больше лимита 10 МБ. Остальные файлы продолжают загружаться.", true);
-            continue;
-          }
           try {
-            const form = new FormData();
-            form.append("file", file, file.name);
-            form.append("parentId", session.folderId);
-            const result = await request("/api/drive/upload", { method: "POST", body: form });
+            const result = await uploadDriveFile(file, channel);
             uploaded += 1;
-            setStatus("Загружено в Google Drive: " + uploaded + " из " + files.length + ". Последний файл: " + result.file.name);
+            setStatus("Сохранено в Google Drive: " + result.name + " (" + (file.size / 1048576).toFixed(1) + " МБ).");
           } catch (error) {
-            failure = "Не удалось загрузить «" + file.name + "»: " + error.message + ". Добавлено до ошибки: " + uploaded + ".";
+            setStatus("Не удалось завершить «" + file.name + "»: " + error.message + ". Подтверждённые части сохранены в сессии передачи; повторите выбор этого файла.", true);
             break;
           }
         }
         session.pendingFiles = [];
         ui.uploadButton.disabled = true;
         await refreshFiles();
-        if (failure) setStatus(failure, true);
-        else if (uploaded || skipped) setStatus("Загрузка завершена. Добавлено копий: " + uploaded + "; пропущено из-за лимита 10 МБ: " + skipped + ". Исходники на устройстве не изменены.");
+        if (uploaded === files.length && uploaded) setStatus("Загрузка завершена. Файлов сохранено: " + uploaded + ". Оригиналы на устройстве не изменены.");
       });
       setConnected("Ожидает входа");
-      setStatus("Настройки OAuth найдены. Нажмите кнопку Google для входа, затем отдельно разрешите доступ к Google Диску. Для сохранения используется папка портала KOMAROVA_CORE; весь личный Диск не сканируется.");
+      setStatus("Настройки OAuth найдены. Войдите в Google и отдельно разрешите Google Drive. Большие видео передаются частями с возобновлением после сетевого обрыва; исходники не перемещаются и не перезаписываются.");
     } catch (error) {
       setConnected("Не настроен");
       setStatus(error.message, true);
     }
   };
+  [byId("media-file-input"), byId("media-folder-input")].forEach(input => {
+    if (!input) return;
+    input.addEventListener("change", () => {
+      session.pendingFiles = Array.from(input.files || []);
+      ui.uploadButton.disabled = !session.folderId || !session.pendingFiles.length;
+      if (session.pendingFiles.length) setStatus("Выбрано файлов: " + session.pendingFiles.length + ". Передача будет идти частями; общий предел 10 МБ снят.");
+    });
+  });
   initialize();
 })();
