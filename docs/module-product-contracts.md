@@ -15,12 +15,15 @@ Implementation rules:
 - Maintain a tested compatibility matrix for current supported Chrome/Edge/Firefox/Safari and locally common browsers; use progressive enhancement and a simple HTML fallback.
 - Do not silently force a browser, install software, change DNS, or claim that a page can bypass a network restriction.
 - Detect embedded messenger browsers where possible and show a clear action to open the same canonical link in the user's installed external browser.
-- Keep the family URL stable. Bootstrap checks the current origin and preconfigured regional ingress endpoints, then reports measured DNS/TLS/HTTP/API results and the evidence timestamp in UTC.
-- Regional selection uses measured health, latency, policy and verified node registration. A country guess or IP geolocation is not proof of node location.
-- RU-NODE-01, NL-NODE-01 and CN-NODE-01 require owner-approved enrollment, NODE_UID, authenticated heartbeat and a protected tunnel. Do not scan or use third-party devices.
-- If an ingress is blocked or fails, report the failure class only when measured. Try only pre-registered alternatives. No software can promise that every fallback domain or protocol will remain reachable.
+- The network foundation is an open, consent-based peer network of people and owner-operated devices. Cloud, CDN, DNS, server and datacenter providers may be optional replaceable resources, never the mandatory root of trust or the business model.
+- Bootstrap/discovery sources only introduce peers to one another; use multiple independent sources and allow manual/local peer introduction. Existing peers must not depend on one bootstrap source to retain identity or established connections.
+- Each peer has a stable NODE_UID, cryptographic identity, signed heartbeat, owner-defined capabilities, quotas, expiry and revocation. Never scan or use third-party devices.
+- Direct encrypted peer connections are preferred when permitted. NAT traversal and explicitly approved relay peers are fallbacks; relays must not receive family content keys or plaintext.
+- Regional selection uses measured health, latency, policy and verified peer registration. A country guess or IP geolocation is not proof of node location.
+- RU/NL/CN identify regional participants and test locations, not three mandatory server centers. Enroll a node only after its owner authorizes it and its identity/heartbeat are verified.
+- If a path is blocked or fails, report only measured failure classes, preserve local work and try only pre-registered alternatives. No software can promise that every fallback domain or protocol will remain reachable.
 
-The system keeps KRONSTADT-ROOT as the fixed logical origin and POINT_UID as the identity of a point. It is not a physical server or a storage location. NODE_UID remains stable when a node's IP or provider changes. Internal events and AUDIT_LOG use UTC.
+The detailed peer model, discovery, routing, storage, trust and implementation gates are defined in [OPEN_PEER_NETWORK_ARCHITECTURE.md](OPEN_PEER_NETWORK_ARCHITECTURE.md). KRONSTADT-ROOT remains the fixed logical origin and POINT_UID identifies a logical point; neither is a physical server or storage location. NODE_UID remains stable when a peer's IP, provider or geography changes. Internal events and AUDIT_LOG use UTC.
 
 ## 2. Distinct geography modules
 
