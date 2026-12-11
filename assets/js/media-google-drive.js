@@ -1,7 +1,8 @@
 (() => {
   "use strict";
   const API = "https://artbukabot.alexsandr-komarov1.workers.dev";
-  const CHUNK_SIZE = 8 * 1024 * 1024;
+  const MiB = 1024 * 1024;
+  const chunkSizeFor = channel => channel.channel === "wifi" || channel.channel === "ethernet" ? 8 * MiB : channel.channel === "cellular" ? 1 * MiB : channel.effective_type === "slow-2g" || channel.effective_type === "2g" ? 256 * 1024 : channel.effective_type === "3g" ? 1 * MiB : 2 * MiB;
   const byId = id => document.getElementById(id);
   const ui = {
     signIn: byId("kc-drive-google-signin"), authorize: byId("kc-drive-authorize"),
@@ -196,10 +197,11 @@
       writeTransfer(key, state);
     }
     let retries = 0;
+    const chunkSize = chunkSizeFor(channel);
     try {
       while (state.nextOffset < file.size) {
         const start = state.nextOffset;
-        const end = Math.min(start + CHUNK_SIZE, file.size);
+        const end = Math.min(start + chunkSize, file.size);
         const chunk = file.slice(start, end, file.type || "application/octet-stream");
         state.bytesAttempted += chunk.size;
         writeTransfer(key, state);
@@ -293,6 +295,8 @@
         if (!files.length || !session.folderId) return;
         const channel = connectionInfo();
         if (channel.channel === "cellular" && !window.confirm("Передача пойдёт через мобильную сеть. Она может расходовать платный пакет данных или роуминг. Продолжить?")) return;
+        if (channel.channel === "unknown" && !window.confirm("Браузер не смог определить канал. Если сейчас используется мобильная сеть, передача может расходовать платный пакет или роуминг. Проверьте Wi-Fi или выберите канал вручную. Продолжить?")) return;
+        if (channel.save_data && !window.confirm("На устройстве включён режим экономии данных. Продолжить передачу?")) return;
         ui.uploadButton.disabled = true;
         let uploaded = 0;
         for (const file of files) {
