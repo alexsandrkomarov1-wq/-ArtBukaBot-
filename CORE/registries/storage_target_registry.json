@@ -16,14 +16,14 @@
     {
       "storage_target_id": "KCORE-STORAGE-CLOUDFLARE-R2-0001",
       "provider": "Cloudflare R2",
-      "status": "SELECTED_NOT_DEPLOYED",
+      "status": "SELECTED_NOT_BOUND",
       "account_ref": null,
-      "bucket_name": "komarova-core-family-archive",
+      "bucket_name": "komarova_core_privat",
       "region": null,
-      "auth_status": "NOT_VERIFIED_IN_CLOUDFLARE_ACCOUNT",
+      "auth_status": "NOT_CONFIGURED",
       "last_successful_operation": null,
       "allowed_operations": [],
-      "private_archive_access": "DENY_UNTIL_AUTH_UPLOAD_READBACK_AND_SECOND_DEVICE_VERIFIED",
+      "private_archive_access": "DENY_UNTIL_R2_BINDING_FAMILY_ALLOWLIST_UPLOAD_READBACK_AND_SECOND_DEVICE_VERIFIED",
       "last_verified": null,
       "remote_folder_name": "KOMAROVA_CORE",
       "remote_folder_id": null
@@ -45,17 +45,17 @@
     {
       "storage_target_id": "KCORE-STORAGE-GDRIVE-0001",
       "provider": "Google Drive",
-      "status": "OAUTH_CONFIG_PRESENT_NOT_AUTHENTICATED",
+      "status": "SHARED_TEMPORARY_FOLDER_REFERENCE_CONFIRMED_ACCESS_NOT_VERIFIED",
       "account_ref": null,
-      "remote_folder_id": null,
-      "remote_folder_name": "KOMAROVA_CORE",
+      "remote_folder_id": "1sesqZMXmvKybmDATLmP9RFppgg2zajpM",
+      "remote_folder_name": "IRA KOMAROVA",
       "region": null,
       "auth_status": "CLIENT_ID_PRESENT_ACCOUNT_LOGIN_AND_DRIVE_SCOPE_NOT_VERIFIED",
       "last_successful_operation": null,
       "allowed_operations": [],
       "private_archive_access": "DENY_UNTIL_OWNER_PERMISSION_NOTICE_AND_CONFIRMATION",
       "last_verified": "2026-12-11",
-      "note": "Worker GET /api/drive/config returned configured=true and a non-empty OAuth clientId on 2026-12-11. Owner sign-in, Drive scope consent, private folder authorization, upload, read-back, SHA-256 and second-device restore are not yet verified."
+      "note": "Общая семейная папка для временного обмена. Каждый член семьи входит под собственным Google-аккаунтом; право записи для каждого аккаунта и выбор папки через Picker ещё проверяются. Личные Google Диски остаются отдельными."
     },
     {
       "storage_target_id": "KCORE-STORAGE-YANDEX-0001",
@@ -323,7 +323,7 @@
       "note": "Two different Supabase project references exist in the repository. Canonical project and region must be confirmed before any archive access or upload."
     }
   ],
-  "note": "Registry of candidate storage targets and their verification state. It is not proof of connectivity. Google Drive is selected as the preferred personal copy but is not connected. Cloudflare R2 and all listed providers remain unavailable for private archive uploads until authorization, private access, upload/read-back, SHA-256 integrity and second-device verification pass. Provider list is a maintained major-provider catalog, not an exhaustive list of every regional service. No credentials or private folder IDs are invented. Supabase Storage is listed as blocked because the canonical project and region are unresolved.",
+  "note": "Реестр описывает целевую архитектуру и фактическую проверку, а не доказывает подключение. Cloudflare R2 выбран как постоянное семейное хранилище; код API перенесён в main, но binding FAMILY_ARCHIVE и серверный ALLOWED_EMAILS ещё не настроены, поэтому загрузки закрыты. Google Drive используется как общая временная точка обмена по ссылке; личные диски членов семьи остаются отдельными. Ни один исходник не удаляется автоматически. Никакие секреты и непроверенные права доступа не считаются настроенными.",
   "project_cloud_verification": {
     "checked_at": "2026-11-30",
     "status": "ACCESS_NOT_VERIFIED",
@@ -337,16 +337,17 @@
     "note": "Project references conflict. Owner must confirm the canonical Supabase project and grant read-only inspection before any archive upload or schema change."
   },
   "cloudflare_r2_verification": {
-    "checked_at": "2026-12-09",
-    "status": "SELECTED_NOT_DEPLOYED",
+    "checked_at": "2026-12-12",
+    "status": "CODE_PRESENT_NOT_BOUND",
     "worker_name": "artbukabot",
-    "bucket_name": "komarova-core-family-archive",
+    "bucket_name": "komarova_core_privat",
     "bucket_verified": false,
-    "secrets_verified": false,
+    "binding_configured": false,
+    "family_allowlist_configured": false,
     "authentication_verified": false,
     "upload_readback_verified": false,
     "second_device_verified": false,
     "uploads_allowed": false,
-    "note": "Selection is a project decision only. Cloudflare account access and live runtime checks have not been performed."
+    "note": "R2 API source and browser UI are present in main. The R2 binding and ALLOWED_EMAILS secret are not configured in the Cloudflare Worker. No live upload or second-device test is claimed."
   }
 }
