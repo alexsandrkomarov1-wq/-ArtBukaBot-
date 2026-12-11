@@ -117,6 +117,43 @@ def validate_storage_registry(data: dict) -> list[str]:
     return errors
 
 
+def validate_site_modules(data: dict, manifest: dict) -> list[str]:
+    errors: list[str] = []
+    modules = data.get("modules", [])
+    ids: set[str] = set()
+    paths: set[str] = set()
+    for index, item in enumerate(modules):
+        label = f"modules[{index}]"
+        module_id = item.get("module_id")
+        if not module_id or module_id in ids:
+            errors.append(f"{label}: missing or duplicate module_id {module_id!r}")
+        ids.add(module_id)
+        path = item.get("path")
+        if path is not None:
+            if not isinstance(path, str) or not path.startswith("/") or not path.endswith("/"):
+                errors.append(f"{label}: path must be null or a canonical absolute path ending in '/'")
+            elif path in paths:
+                errors.append(f"{label}: duplicate route path {path!r}")
+            else:
+                paths.add(path)
+        if not item.get("layer") or not item.get("runtime_state"):
+            errors.append(f"{label}: layer and runtime_state are required")
+        if not isinstance(item.get("shared_contracts"), list):
+            errors.append(f"{label}: shared_contracts must be a list")
+    for item in modules:
+        parent = item.get("parent_id")
+        if parent is not None and parent not in ids:
+            errors.append(f"module {item.get('module_id')!r}: unknown parent_id {parent!r}")
+    if data.get("project_uid") != manifest.get("project_uid"):
+        errors.append("site module registry project_uid does not match project manifest")
+    contract = data.get("runtime_contract", {})
+    if contract.get("event_scope") != "current_browser_document_only":
+        errors.append("site runtime event scope must remain explicitly local to the current browser document")
+    if contract.get("persistent_central_audit") is not False:
+        errors.append("site runtime must not claim a persistent central audit log")
+    return errors
+
+
 def main() -> int:
     sources = load_json(REGISTRY_DIR / "plugin_support_registry.json")
     models = load_json(REGISTRY_DIR / "ai_model_registry.json")
@@ -124,12 +161,14 @@ def main() -> int:
     mail = load_json(REGISTRY_DIR / "mail_account_registry.json")
     storage = load_json(REGISTRY_DIR / "storage_target_registry.json")
     manifest = load_json(ROOT / "CORE" / "PROJECT_MANIFEST.json")
+    site_modules = load_json(REGISTRY_DIR / "site_module_registry.json")
     errors = (
         validate_sources(sources)
         + validate_models(models)
         + validate_folder_registry(folders)
         + validate_mail_registry(mail)
         + validate_storage_registry(storage)
+        + validate_site_modules(site_modules, manifest)
     )
     if folders.get("project_uid") != manifest.get("project_uid"):
         errors.append("folder registry project_uid does not match project manifest")
@@ -145,6 +184,7 @@ def main() -> int:
     print(f"Folder registry: {len(folders.get('folders', []))} entries")
     print(f"Mail account slots: {len(mail.get('account_slots', []))}")
     print(f"Storage targets: {len(storage.get('targets', []))}")
+    print(f"Site modules: {len(site_modules.get('modules', []))}")
 
     if errors:
         print("VALIDATION: FAILED")

@@ -54,7 +54,7 @@ function Ensure-Store {
                 name = "KOMAROVA_CORE"
                 path = $defaultRoot
                 repository = "alexsandrkomarov1-wq/-ArtBukaBot-"
-                branch = "core-backend-foundation"
+                branch = "main"
                 site_url = "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/"
                 local_url = "http://127.0.0.1:8080/"
                 configured = $true
@@ -176,7 +176,7 @@ function Get-GitSnapshot([object]$Project) {
         head = [string]$head
         last_commit = [string]$last
         working_tree_changes = @($changes)
-        protected_branch = ([string]$branchName -eq "main")
+        canonical_branch = ([string]$branchName -eq "main")
     }
 }
 
@@ -203,7 +203,7 @@ PowerShell 7.7.0
   Локальные журналы не отправляются в облако автоматически.
 
 Защита:
-  - main никогда не используется для разработки.
+  - main — единственная каноническая и публикуемая ветка проекта. Этот центр только наблюдает за Git и не меняет ветки.
   - scan только читает Git; он не изменяет файлы и не отправляет изменения.
   - launch только открывает настроенные URL.
   - оригиналы, секреты, OAuth и Supabase не затрагиваются.
@@ -409,9 +409,9 @@ switch ($Command) {
             if ($snapshot.head -and $snapshot.head -ne $previousHead) {
                 Write-Event ([string]$p.project_id) "git_commit_observed" "Обнаружен HEAD: $($snapshot.head). Ветка: $($snapshot.branch). Это наблюдение, не учёт активного времени." "git-observer" @{ head=$snapshot.head; branch=$snapshot.branch; commit=$snapshot.last_commit }
             }
-            $status = if ($snapshot.protected_branch) { "ОШИБКА: локальная папка на main. Только чтение." } else { "ветка $($snapshot.branch)" }
+            $status = if ($snapshot.canonical_branch) { "каноническая ветка main · режим наблюдения" } else { "ветка $($snapshot.branch)" }
             Write-Host "$($p.project_id): $status; HEAD $($snapshot.head); незакоммиченных изменений: $(@($snapshot.working_tree_changes).Count)"
-            if ($snapshot.protected_branch) { Write-Event ([string]$p.project_id) "protected_branch_detected" "Обнаружена main. Скрипт ничего не менял." "git-observer" }
+            if ($snapshot.canonical_branch) { Write-Event ([string]$p.project_id) "canonical_branch_observed" "Обнаружена единственная каноническая ветка main; центр управления работает в режиме наблюдения." "git-observer" }
         }
     }
 }

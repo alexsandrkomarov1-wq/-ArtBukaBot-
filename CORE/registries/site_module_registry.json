@@ -1,0 +1,271 @@
+{
+  "schema_version": 1,
+  "registry_id": "KCORE-SITE-MODULE-REGISTRY-0001",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "updated_at": "2026-12-11",
+  "purpose": "One KOMAROVA_CORE system with nested user-facing modules; routes are not independent servers.",
+  "runtime_contract": {
+    "global_shell": "_layouts/default.html",
+    "runtime_script": "assets/js/core-module-runtime.js",
+    "event_scope": "current_browser_document_only",
+    "persistent_central_audit": false,
+    "project_uid": "KCORE-7F3A6B2E-2026-0001",
+    "event_timestamp": "UTC ISO-8601",
+    "privacy": "No coordinates, family records, credentials, tokens or user payloads are copied into the shared browser event bus.",
+    "backend_state": "No common authenticated production API or persistent cross-region event store is currently connected."
+  },
+  "modules": [
+    {
+      "module_id": "home",
+      "label": "Главная открытка",
+      "path": "/",
+      "parent_id": null,
+      "layer": "presentation",
+      "runtime_state": "STATIC_FAMILY_PORTAL",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "global navigation",
+        "site theme"
+      ],
+      "integrations": [
+        "Jekyll shared layout"
+      ],
+      "data_scope": "approved public presentation"
+    },
+    {
+      "module_id": "family-album",
+      "label": "Семейный альбом",
+      "path": "/media/",
+      "parent_id": "home",
+      "layer": "family-content",
+      "runtime_state": "LOCAL_UI_CLOUD_ADAPTER_UNVERIFIED",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "MATERIAL-ID target",
+        "immutable originals policy"
+      ],
+      "integrations": [
+        "browser media tools",
+        "Google Drive adapter",
+        "legacy Supabase adapter"
+      ],
+      "data_scope": "local browser plus unverified provider adapters"
+    },
+    {
+      "module_id": "timeline",
+      "label": "Время и память",
+      "path": "/events/",
+      "parent_id": "family-album",
+      "layer": "family-content",
+      "runtime_state": "ARCHIVE_NAVIGATION_WITH_MEDIA_LINKS",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "year folders",
+        "MATERIAL-ID target"
+      ],
+      "integrations": [
+        "media page navigation"
+      ],
+      "data_scope": "static page and links"
+    },
+    {
+      "module_id": "travel",
+      "label": "Путешествия и города",
+      "path": "/travel/",
+      "parent_id": "home",
+      "layer": "world-and-places",
+      "runtime_state": "INTERACTIVE_STATIC_TRAVEL_UI",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "POINT_UID target",
+        "route module links"
+      ],
+      "integrations": [
+        "lightweight canvas globe",
+        "city routes"
+      ],
+      "data_scope": "public route presentation"
+    },
+    {
+      "module_id": "walks",
+      "label": "Городской гид",
+      "path": "/walks-module/",
+      "parent_id": "travel",
+      "layer": "world-and-places",
+      "runtime_state": "LOCAL_FIRST_MODULE_SUITE",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "UTC event envelope",
+        "Kronstadt datum constant"
+      ],
+      "integrations": [
+        "WalksSyncBus",
+        "localStorage",
+        "IndexedDB",
+        "service worker"
+      ],
+      "data_scope": "local browser; external transfer gated by local permission"
+    },
+    {
+      "module_id": "museums",
+      "label": "Музеи и экскурсии",
+      "path": "/museums/",
+      "parent_id": "travel",
+      "layer": "world-and-places",
+      "runtime_state": "STATIC_CONTENT_AND_ON_DEMAND_EXTERNAL_PANORAMAS",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "place and route references"
+      ],
+      "integrations": [
+        "museum portal",
+        "on-demand panorama links"
+      ],
+      "data_scope": "public content and external resources"
+    },
+    {
+      "module_id": "music",
+      "label": "Музыкальная комната",
+      "path": "/music/",
+      "parent_id": "home",
+      "layer": "personal-workspaces",
+      "runtime_state": "LOCAL_BROWSER_LIBRARY_NO_CLOUD_SYNC",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "local collection identity"
+      ],
+      "integrations": [
+        "browser storage",
+        "HTML audio"
+      ],
+      "data_scope": "this browser only"
+    },
+    {
+      "module_id": "health",
+      "label": "Дневник здоровья",
+      "path": "/health/",
+      "parent_id": "home",
+      "layer": "personal-workspaces",
+      "runtime_state": "LOCAL_WORKSPACE_NOT_CENTRALLY_SYNCED",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "local record timestamps"
+      ],
+      "integrations": [
+        "page-specific health workspace"
+      ],
+      "data_scope": "sensitive local records; never copied to shared runtime events"
+    },
+    {
+      "module_id": "movement",
+      "label": "Студия движения",
+      "path": "/movement/",
+      "parent_id": "home",
+      "layer": "personal-workspaces",
+      "runtime_state": "LOCAL_WORKSPACE_NOT_CENTRALLY_SYNCED",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "local activity records"
+      ],
+      "integrations": [
+        "page-specific movement workspace"
+      ],
+      "data_scope": "local browser"
+    },
+    {
+      "module_id": "system-control",
+      "label": "Системный контур",
+      "path": null,
+      "parent_id": null,
+      "layer": "system-services",
+      "runtime_state": "VIRTUAL_PARENT_MODULE",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "NODE_UID",
+        "POINT_UID",
+        "ROUTE_POLICY",
+        "ACCESS_POLICY",
+        "HEALTH_CHECK",
+        "AUDIT_LOG"
+      ],
+      "integrations": [
+        "system status",
+        "node registry",
+        "provider registry"
+      ],
+      "data_scope": "system metadata only"
+    },
+    {
+      "module_id": "status",
+      "label": "Состояние системы",
+      "path": "/status/",
+      "parent_id": "system-control",
+      "layer": "system-services",
+      "runtime_state": "CI_AND_DECLARED_STATUS_SNAPSHOT",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "UTC",
+        "workflow evidence"
+      ],
+      "integrations": [
+        "GitHub Actions evidence"
+      ],
+      "data_scope": "public technical status"
+    },
+    {
+      "module_id": "connectivity",
+      "label": "Подключения и хранилища",
+      "path": "/cloud-network/",
+      "parent_id": "system-control",
+      "layer": "system-services",
+      "runtime_state": "CURRENT_NETWORK_HEALTH_PROBE_ONLY",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "HEALTH_CHECK",
+        "storage target registry"
+      ],
+      "integrations": [
+        "Cloudflare Worker health endpoint",
+        "OAuth config probe"
+      ],
+      "data_scope": "provider metadata; no secrets"
+    },
+    {
+      "module_id": "nodes",
+      "label": "Узлы и ресурсы",
+      "path": "/server-control/",
+      "parent_id": "connectivity",
+      "layer": "system-services",
+      "runtime_state": "PUBLIC_CATALOG_NO_LIVE_CONTROL_PLANE",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "NODE_UID",
+        "POINT_UID",
+        "ACCESS_POLICY"
+      ],
+      "integrations": [
+        "static node registry",
+        "public resource catalog"
+      ],
+      "data_scope": "public candidate metadata; no live enrolled nodes"
+    },
+    {
+      "module_id": "ai-control",
+      "label": "Центр управления ИИ",
+      "path": "/ai-control/",
+      "parent_id": "system-control",
+      "layer": "system-services",
+      "runtime_state": "POLICY_AND_STATUS_UI_NO_REMOTE_COMMAND_BUS",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "ACCESS_POLICY",
+        "AUDIT_LOG target"
+      ],
+      "integrations": [
+        "AI model registry",
+        "policy documents"
+      ],
+      "data_scope": "public capability and status metadata"
+    }
+  ]
+}

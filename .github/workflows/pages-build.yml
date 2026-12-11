@@ -49,6 +49,7 @@ jobs:
           node --check assets/js/ira-books-home.js
           node --check assets/js/tasks-workspace.js
           node --check assets/js/network-status-popover.js
+          node --check assets/js/core-module-runtime.js
           node --check assets/js/region-resilience.js
           node --check assets/js/fathers-readiness.js
           node --check assets/js/museum-notebook.js
@@ -108,6 +109,7 @@ jobs:
         run: |
           test -s ./_site/travel/index.html
           test -s ./_site/status/index.html
+          test -s ./_site/CORE/registries/site_module_registry.json
           python3 scripts/check_site_clean_celebration.py ./_site
           python3 scripts/check_pages_links.py ./_site
           python3 scripts/check_fathers_guide.py ./_site

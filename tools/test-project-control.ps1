@@ -15,6 +15,10 @@ $temp = Join-Path ([System.IO.Path]::GetTempPath()) ("komarova-control-test-" + 
 $env:KOMAROVA_CONTROL_HOME = $temp
 try {
     & $scriptPath init
+    $projects = Get-Content -LiteralPath (Join-Path $temp "projects.json") -Raw -Encoding utf8 | ConvertFrom-Json
+    $coreProject = @($projects | Where-Object { $_.project_id -eq "KOMAROVA_CORE" })[0]
+    if ($coreProject.branch -ne "main") { throw "Default KOMAROVA_CORE branch must be main, got '$($coreProject.branch)'." }
+    if ($coreProject.repository -ne "alexsandrkomarov1-wq/-ArtBukaBot-") { throw "Default repository identity changed." }
     & $scriptPath register -ProjectId TEST_PROJECT -Name "Тестовый проект" -Repo "test/example" -Branch "work" -SiteUrl "https://example.com/"
     & $scriptPath event -ProjectId TEST_PROJECT -Description "Проверка журнала" -Actor agent
     & $scriptPath task-start -ProjectId TEST_PROJECT -Task "Тестовая сессия" -Actor agent
