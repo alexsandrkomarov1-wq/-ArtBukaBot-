@@ -12,7 +12,7 @@
     list: byId("kc-drive-file-list")
   };
   if (!ui.signIn || !ui.status || !ui.uploadButton) return;
-  const session = { idToken: "", accessToken: "", folderId: "", tokenClient: null, pendingFiles: [] };
+  const session = { idToken: "", email: "", accessToken: "", folderId: "", tokenClient: null, pendingFiles: [] };
   const setStatus = (message, error = false) => {
     ui.status.textContent = message;
     ui.status.dataset.state = error ? "error" : "ok";
@@ -320,9 +320,18 @@
       throw error;
     }
   };
+  const emailFromIdToken = token => {
+    try {
+      const payload = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
+      const claims = JSON.parse(atob(payload.padEnd(Math.ceil(payload.length / 4) * 4, "=")));
+      return typeof claims.email === "string" ? claims.email : "";
+    } catch { return ""; }
+  };
   const authorizeDrive = () => {
     if (!session.idToken || !session.tokenClient) return;
-    session.tokenClient.requestAccessToken({ prompt: "" });
+    const request = { prompt: "" };
+    if (session.email) request.login_hint = session.email;
+    session.tokenClient.requestAccessToken(request);
   };
   const initialize = async () => {
     try {
@@ -338,9 +347,10 @@
         callback: response => {
           if (!response.credential) return setStatus("Google не вернул подтверждение входа.", true);
           session.idToken = response.credential;
+          session.email = emailFromIdToken(response.credential);
           ui.authorize.disabled = false;
-          setConnected("Аккаунт подтверждён");
-          setStatus("Аккаунт Google подтверждён. Следующий шаг: разрешить доступ к Google Диску.");
+          setConnected(session.email ? "Аккаунт подтверждён: " + session.email : "Аккаунт подтверждён");
+          setStatus("Аккаунт Google подтверждён. Доступ к Google Диску будет запрошен для этого же аккаунта.");
         }
       });
       google.accounts.id.renderButton(ui.signIn, { theme: "outline", size: "large", text: "signin_with", shape: "pill", locale: "ru" });
