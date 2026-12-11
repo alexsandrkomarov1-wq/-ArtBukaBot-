@@ -104,3 +104,66 @@ Cloudflare Dashboard snapshot от владельца показывает по�
 Код текущего Google Drive flow сохранён: Google ID token + отдельный `drive.file` access token, resumable upload до 8 MiB на chunk. Локальный просмотр и IndexedDB также сохранены. Новая приватная загрузка остаётся выключенной до подключения приватного storage, одобренной авторизации, archive API, read-back/SHA-256 и проверки второго устройства.
 
 Документационные изменения не включают новый Worker, новый сервер, R2 bucket, перенос семейных оригиналов или удаление веток.
+
+
+## G. Live refs and selective transfer update — 2026-12-12
+
+This section supersedes the earlier 38-branch snapshot above. A fresh GitHub refs/PR check found **30 branches total** at HEAD `9a0ed113fbcf804b329422c9ff37fcbfaae60e39`: `main`, 19 feature/fix branches and 10 Dependabot branches. There are 10 open Dependabot PRs (#139–#148); no feature/fix branch has an open PR. The ahead/behind counts are history differences, not proof that the full feature is missing from main.
+
+### Selective transfer from closed PR #129
+
+PR #129 was closed without merging. Its useful private R2 archive and family-walk API was selectively adapted to the current `main` architecture. The following now exist in main:
+
+- `cloudflare/worker/src/family-cloud.js` — private R2 media and family-walk routes, upload size/quota gates, range reads and R2 metadata size read-back.
+- `assets/js/family-cloud.js` and `assets/css/family-cloud.css` — browser interface for the family R2 archive and shared walk records.
+- `media.md` — a separate R2 archive panel alongside the shared temporary Google Drive panel.
+- `walks-module/index.md` — optional cloud synchronization for family walks.
+- `cloudflare/worker/src/index.js` — routes the archive API and validates Cloudflare Access JWTs.
+- `CORE/registries/storage_target_registry.json`, Worker README, authentication readiness notes and contract checks — record the target bucket and deployment gates.
+
+The old PR's bucket name, auto-create deployment workflow, Google Identity as R2 login, and replacement of Google Drive were **not** copied. The selected R2 bucket name is `komarova_core_privat`; the binding remains inactive. R2 authentication is designed for Cloudflare Access email one-time PIN, not Google Identity or a shared password. The Access application, team domain, AUD, login URL, family allowlist and R2 binding are not configured. The source code is present, but `uploads_allowed=false`; no live upload, SHA-256 read-back or second-device verification is claimed. Google Drive remains the shared temporary exchange folder `IRA KOMAROVA`; each family member's personal Drive remains separate.
+
+PR #124 was not merged. Its assistant/layout/config changes are outside the R2 archive transfer; the current main already contains the roaming-assistant runtime. No second Worker or new branch was created.
+
+### Current feature/fix branch deletion candidates
+
+All 19 feature/fix branches below have no open PR. Their unique commit counts do not by themselves mean their current functionality is missing from main. The review found that their code is either explicitly out of scope, superseded by newer main code, or tied to a retired architecture. They are candidates for deletion after this list is reviewed; none has been deleted by this update.
+
+| Branch | Disposition |
+|---|---|
+| `feature/ai-media-enhancer-experience` | DELETE CANDIDATE — AI photo/video processing is retired and must not be restored. |
+| `feature/ai-media-enhancer-homepage` | DELETE CANDIDATE — obsolete AI Media homepage. |
+| `feature/ai-media-enhancer-interactions` | DELETE CANDIDATE — obsolete AI Media interactions. |
+| `feature/ai-media-restoration-pipeline` | DELETE CANDIDATE — retired AI restoration pipeline. |
+| `feature/ai-media-scanner-motion` | DELETE CANDIDATE — retired AI scanner UI. |
+| `feature/ai-media-upload-diagnostics` | DELETE CANDIDATE — diagnostics for the retired AI Media uploader. |
+| `feature/artem-bulakov-app-launch-icons` | DELETE CANDIDATE — current PWA shell, manifest, install flow and selected family icons are already in main; old branch would replace newer identity/cache assets. |
+| `feature/google-drive-archive-storage` | DELETE CANDIDATE — legacy Drive-first archive adapter, incompatible OAuth helper and destructive file operations conflict with the current temporary-Drive / private-R2 design. |
+| `feature/mobile-camera-entry` | DELETE CANDIDATE — camera capture controls were adapted into the current local media viewer; old Supabase upload coupling was not copied. |
+| `feature/multi-source-places-gallery` | DELETE CANDIDATE — old landing-page gallery; current travel/city map architecture does not use this gallery. |
+| `feature/neon-ai-gateway-status-ui` | DELETE CANDIDATE — retired AI gateway status UI. |
+| `feature/neon-postgres-cloud-ready` | DELETE CANDIDATE — old Neon storage architecture; current target is Cloudflare Worker + private R2, with no Neon migration approved. |
+| `feature/private-media-access-and-recovery` | DELETE CANDIDATE — historical FastAPI/local/S3 status document, not a dependency of the current Worker. |
+| `feature/restore-ai-media-auto-processing` | DELETE CANDIDATE — retired automatic AI media processing. |
+| `feature/restore-ai-media-ui-and-modern-visuals` | DELETE CANDIDATE — retired AI Media UI. |
+| `feature/security-backup-foundation` | DELETE CANDIDATE — useful security/backup baseline is already represented by current main scripts and tests; branch-specific server cron setup is not part of the active Worker/R2 deployment. |
+| `fix/ai-media-auto-enhancement-instructions` | DELETE CANDIDATE — instructions for the retired AI enhancement flow. |
+| `fix/google-drive-oauth-csrf` | DELETE CANDIDATE — superseded by the current Google Identity + restricted `drive.file` Worker flow; do not transplant the old broad Drive OAuth backend. |
+| `fix/private-media-security-2026-11-24` | DELETE CANDIDATE — older private-media backend version; main has the later storage/API implementation and expanded tests. |
+
+### Dependabot branches — keep pending PR decision
+
+Do not delete these 10 branches while their PRs remain open. Merge only after required checks pass, or close the PRs first if the dependency updates are not wanted:
+
+- `dependabot/github_actions/actions/setup-java-6` — PR #139
+- `dependabot/github_actions/actions/setup-node-7` — PR #140
+- `dependabot/github_actions/android-actions/setup-android-4` — PR #141
+- `dependabot/github_actions/actions/setup-python-7` — PR #142
+- `dependabot/github_actions/actions/upload-artifact-7` — PR #143
+- `dependabot/pip/boto3-gte-1.44.21-and-lt-2` — PR #144
+- `dependabot/pip/uvicorn-gte-0.56.0-and-lt-1.0` — PR #145
+- `dependabot/pip/httpx-gte-0.29.0-and-lt-1.0` — PR #146
+- `dependabot/pip/google-auth-gte-2.63.4-and-lt-3` — PR #147
+- `dependabot/pip/google-api-python-client-gte-2.204.0-and-lt-3` — PR #148
+
+**Final current cleanup list:** 19 feature/fix deletion candidates; 10 Dependabot branches held until their PRs are merged or closed; preserve `main`. No branch deletion was performed.
