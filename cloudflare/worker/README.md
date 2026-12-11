@@ -19,7 +19,7 @@ The media page reuses the device file picker. Uploads happen only after the owne
 
 ## OAuth readiness and live verification
 
-The production smoke test for Worker version `77619b25-ba6f-455e-a997-1fc63a9d771e` confirmed HTTP 200 for `/media/`, the Drive JavaScript asset, and `/api/drive/config`; the endpoint returned `configured: true` and a non-empty public Client ID. This confirms OAuth configuration presence only. It does not prove that the owner completed Google sign-in/consent or that a file upload and read-back succeeded.
+The production smoke test (Cloudflare deploy run #256) confirmed HTTP 200 for `/media/`, the Drive JavaScript asset, and `/api/drive/config`; the endpoint returned `configured: true` and a non-empty public Client ID. The same run verified PUT CORS preflight and HTTP 401 for an unauthenticated chunk request. This confirms OAuth configuration and route security only. It does not prove that the owner completed Google sign-in/consent or that a file upload and read-back succeeded.
 
 The Google Client ID is configured in the deployed Worker; do not overwrite secrets as part of this code change.
 
