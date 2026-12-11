@@ -52,6 +52,7 @@
       channel: ["wifi", "cellular", "ethernet"].includes(data.channel) ? data.channel : "unknown",
       channel_source: ["owner_selected", "browser_reported"].includes(data.channel_source) ? data.channel_source : "unknown",
       effective_type: data.effective_type ? String(data.effective_type).slice(0, 20) : null,
+      save_data: Boolean(data.save_data),
       bytes_attempted: Math.max(0, Number(data.bytes_attempted) || 0),
       bytes_confirmed: Math.max(0, Number(data.bytes_confirmed) || 0),
       bytes_retried: Math.max(0, Number(data.bytes_retried) || 0),
