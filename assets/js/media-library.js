@@ -280,6 +280,26 @@
 
   input.addEventListener("change", () => { ingestFiles(input.files); input.value = ""; });
   if (ui.folderInput) ui.folderInput.addEventListener("change", () => { ingestFiles(ui.folderInput.files); ui.folderInput.value = ""; });
+  const bindCameraImport = (buttonId, inputId, expectedType) => {
+    const button = byId(buttonId);
+    const cameraInput = byId(inputId);
+    if (!button || !cameraInput) return;
+    button.addEventListener("click", () => cameraInput.click());
+    cameraInput.addEventListener("change", () => {
+      const file = cameraInput.files && cameraInput.files[0];
+      if (!file) return;
+      if (!file.type.startsWith(expectedType)) {
+        ui.status.textContent = "Камера вернула неподдерживаемый тип файла. Выберите " + (expectedType === "image/" ? "фото" : "видео") + ".";
+        cameraInput.value = "";
+        return;
+      }
+      ingestFiles([file]);
+      cameraInput.value = "";
+      ui.status.textContent = "Материал с камеры открыт для просмотра. Он остаётся на устройстве; сохранение в архив или облако не выполняется автоматически.";
+    });
+  };
+  bindCameraImport("media-camera-photo", "media-camera-photo-input", "image/");
+  bindCameraImport("media-camera-video", "media-camera-video-input", "video/");
 
   if (ui.search) ui.search.addEventListener("input", () => {
     searchTerm = ui.search.value.trim().toLocaleLowerCase("ru");
