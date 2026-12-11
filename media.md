@@ -97,6 +97,10 @@ description: Семейный альбом фотографий, видео, а�
   <div class="media-toolbar">
     <label class="media-open-button" for="media-file-input">＋ Выбрать файлы</label>
     <input id="media-file-input" class="media-file-input" type="file" accept="image/*,video/*,audio/*,.pdf,.txt,.rtf,.doc,.docx,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp" multiple>
+    <button type="button" class="media-button" id="media-camera-photo">Сделать фото</button>
+    <input id="media-camera-photo-input" class="media-file-input" type="file" accept="image/*" capture="environment">
+    <button type="button" class="media-button" id="media-camera-video">Записать видео</button>
+    <input id="media-camera-video-input" class="media-file-input" type="file" accept="video/*" capture="environment">
     <label class="media-button media-folder-picker" for="media-folder-input">▰ Открыть папку</label>
     <input id="media-folder-input" class="media-file-input" type="file" webkitdirectory directory multiple accept="image/*,video/*,audio/*,.pdf,.txt,.rtf,.doc,.docx,.odt,.xls,.xlsx,.ods,.ppt,.pptx,.odp">
     <div class="media-toolbar-actions">
@@ -255,7 +259,7 @@ description: Семейный альбом фотографий, видео, а�
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
 <script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261211-resumable-drive-2" defer></script>
-<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261202-preview-playback-2" defer></script>
+<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261212-mobile-capture-1" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
 <script src="{{ '/assets/js/kc-gallery-25d-ux.js' | relative_url }}?v=20261203-gallery-ux-1" defer></script>
