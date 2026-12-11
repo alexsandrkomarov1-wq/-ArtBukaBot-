@@ -70,7 +70,7 @@ Rechecked against the current `main` tree on 2026-12-12. No full branch merge is
 | `feature/ira-komarova-china-adaptation` | DELETE CANDIDATE — no code transfer | `china-mainland.md` and `docs/china-mainland-readiness.md` are byte-identical to main. The old layout, install page, manifest and service worker would overwrite newer main navigation, PWA scope, cache and module runtime. The old SVG icon is not the selected current identity. |
 | `feature/multi-source-places-gallery` | DELETE CANDIDATE — no code transfer | Its Openverse/NASA additions are attached to the old landing-page composition. Current main has no active `data-places-gallery` markup; the script exits immediately when its root is absent. Porting the provider code now would add dormant external API calls and duplicate an inactive gallery, not deliver a live feature. |
 | `feature/mobile-camera-entry` | DELETE CANDIDATE — compatible UX adapted | The old branch couples capture to a Supabase archive form and upload flow that are not the current media architecture. Only the useful explicit camera capture controls were adapted into the existing `media.md` and `assets/js/media-library.js`: photo/video capture now enters the existing local preview flow. It requires the user to select files and does not upload automatically. No Supabase adapter, credentials, Worker or storage path was copied. |
-| `feature/private-media-access-and-recovery` | DELETE CANDIDATE — no code transfer | The 25 Nov status report describes the old FastAPI/local/S3 development architecture and explicitly labels production controls as not active. Current main already contains the updated family archive model, security/recovery baseline, provider configuration and serverless bridge status. Copying the old report would duplicate and contradict current evidence. |
+| `feature/private-media-access-and-recovery` | DELETE CANDIDATE — no code transfer | Its 25 Nov report is a historical FastAPI/local/S3 development snapshot, not current production evidence. The branch is not a dependency of the deployed Worker. Current upload dependencies and Cloudflare Dashboard evidence are rewritten in `docs/private-archive-upload-dependencies.md`; the logical archive model is explicitly marked design-only. No old FastAPI/S3/Supabase upload path is copied into the current Worker. |
 
 ## D. Updated deletion disposition
 
@@ -88,3 +88,19 @@ Rechecked against the current `main` tree on 2026-12-12. No full branch merge is
 - Audit document commit: `511422a2a88d3560d86ef7d9c8c9933aad8a9094`.
 
 At the last check, agent self-test was successful; backend tests, stability audit and Cloudflare deploy were still running; GitHub Pages build/deploy had been cancelled by a newer push. The camera change is committed but not yet fully CI-verified.
+
+
+## F. Обновление документации приватного архива — 2026-12-12
+
+Устаревший статус старой ветки `feature/private-media-access-and-recovery` не используется как описание production. В `main` добавлен актуальный документ `docs/private-archive-upload-dependencies.md`, который разделяет локальный просмотр, IndexedDB, явную копию Google Drive и будущий приватный архив.
+
+Обновлены:
+- `cloudflare/worker/README.md` — реальная схема Worker, ручная версия Wrangler, ASSETS binding, ограничения API и загрузки;
+- `docs/family-archive-media-model.md` — логическая спецификация помечена как design-only, убрана зависимость от старой рабочей ветки;
+- `status.md` — отражены Dashboard Ready state, метрики, отсутствие подтверждённых R2/archive bindings, актуальные 38 веток и 37 deletion candidates.
+
+Cloudflare Dashboard snapshot от владельца показывает последнюю ручную версию `c475dead` со статусом Ready, 20 invocations за 24 часа, CPU 1 ms, Errors 0, выключенные Logs/Traces и только показанный ASSETS binding. Это не доказывает сквозную загрузку и не доказывает совпадение deployed version с текущим `main`. GitHub Build rows для peer-network commits были failed/skipped. R2, KV, D1, Durable Objects, Queues и единый приватный archive API не подтверждены.
+
+Код текущего Google Drive flow сохранён: Google ID token + отдельный `drive.file` access token, resumable upload до 8 MiB на chunk. Локальный просмотр и IndexedDB также сохранены. Новая приватная загрузка остаётся выключенной до подключения приватного storage, одобренной авторизации, archive API, read-back/SHA-256 и проверки второго устройства.
+
+Документационные изменения не включают новый Worker, новый сервер, R2 bucket, перенос семейных оригиналов или удаление веток.
