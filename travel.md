@@ -76,7 +76,7 @@ description: Интерактивный глобус, шесть городов 
 <div class="travel-filter-top"><h2>Города и точки маршрута</h2><p>Выбери страну и город. Ниже сразу появятся главные достопримечательности.</p></div>
 <div class="travel-filter-controls">
 <label>Страна<select id="kc-travel-country"><option value="all">Все страны</option><option value="Китай">Китай</option><option value="Италия">Италия</option><option value="Россия">Россия</option><option value="Грузия">Грузия</option></select></label>
-<label>Город<select id="kc-travel-city-select" aria-label="Выбрать город"><option value="0">Пекин</option><option value="1">Венеция</option><option value="2">Москва</option><option value="3">Санкт-Петербург</option><option value="4">Владивосток</option><option value="5">Тбилиси</option></select></label>
+<label>Город<select id="kc-travel-city-select" aria-label="Выбрать город"><option value="all">Все города выбранной страны</option><option value="0">Пекин</option><option value="1">Венеция</option><option value="2">Москва</option><option value="3">Санкт-Петербург</option><option value="4">Владивосток</option><option value="5">Тбилиси</option></select></label>
 </div>
 <div class="travel-filter-more"><h3>Геолокация и карты</h3>
 <div class="travel-filter-controls"><button class="travel-action" id="kc-travel-locate" type="button">Определить моё местоположение</button><a class="travel-action" data-city-map-link target="_blank" rel="noopener" href="{{ '/real-map/?lat=39.9042&amp;lon=116.4074&amp;zoom=13&amp;city=Пекин' | relative_url }}">Открыть карту выбранного города ↗</a></div>
@@ -152,11 +152,22 @@ const destinations=[
 ];
 const placesGrid=root.querySelector('#kc-travel-places-grid');
 const placesCaption=root.querySelector('#kc-travel-places-caption');
+const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];
+function renderPlaceCard(place,city,index){
+const query=encodeURIComponent(place[0]+' '+city),point=place[2]+','+place[3];
+return '<article class="travel-place"><small>'+city+' · МЕСТО '+String(index+1).padStart(2,'0')+'</small><h3>'+place[0]+'</h3><p>'+place[1]+'</p><div class="travel-map-links" aria-label="Карты для '+place[0]+'"><a href="https://maps.apple.com/?q='+query+'" target="_blank" rel="noopener">Apple Maps</a><a href="https://www.google.com/maps/search/?api=1&query='+query+'" target="_blank" rel="noopener">Google Maps</a><a href="https://uri.amap.com/search?keyword='+query+'" target="_blank" rel="noopener">高德地图 · Amap</a><a href="https://map.baidu.com/search/'+query+'" target="_blank" rel="noopener">百度地图 · Baidu</a><a href="https://www.openstreetmap.org/?mlat='+place[2]+'&mlon='+place[3]+'#map=16/'+point+'" target="_blank" rel="noopener">OpenStreetMap</a></div></article>';
+}
 function renderPlaces(index){
 const destination=destinations[index];
 if(!destination||!placesGrid)return;
 if(placesCaption)placesCaption.textContent=destination.city+' · '+destination.caption;
-placesGrid.innerHTML=destination.places.map((place,i)=>{const query=encodeURIComponent(place[0]+' '+destination.city);const point=place[2]+','+place[3];return '<article class="travel-place"><small>МЕСТО '+String(i+1).padStart(2,'0')+'</small><h3>'+place[0]+'</h3><p>'+place[1]+'</p><div class="travel-map-links" aria-label="Карты для '+place[0]+'"><a href="https://maps.apple.com/?q='+query+'" target="_blank" rel="noopener">Apple Maps</a><a href="https://www.google.com/maps/search/?api=1&query='+query+'" target="_blank" rel="noopener">Google Maps</a><a href="https://uri.amap.com/search?keyword='+query+'" target="_blank" rel="noopener">高德地图 · Amap</a><a href="https://map.baidu.com/search/'+query+'" target="_blank" rel="noopener">百度地图 · Baidu</a><a href="https://www.openstreetmap.org/?mlat='+place[2]+'&mlon='+place[3]+'#map=16/'+point+'" target="_blank" rel="noopener">OpenStreetMap</a></div></article>';}).join('');
+placesGrid.innerHTML=destination.places.map((place,i)=>renderPlaceCard(place,destination.city,i)).join('');
+}
+function renderCountryPlaces(country){
+const groups=destinations.map((destination,index)=>({destination,index})).filter(item=>countryByCity[item.index]===country);
+if(!groups.length||!placesGrid)return;
+if(placesCaption)placesCaption.textContent=country+' · главные достопримечательности городов';
+placesGrid.innerHTML=groups.map(({destination})=>destination.places.map((place,i)=>renderPlaceCard(place,destination.city,i)).join('')).join('');
 }
 const routes=[[0,1],[0,2],[0,3],[0,4],[1,3],[2,3],[3,4],[3,5]];
 let rotation=-20*Math.PI/180,tilt=0,zoom=1,selected=0,spinning=false,dragging=false,lastX=0,lastY=0,raf=0,lastFrame=0,width=0,height=0,dpr=1;
@@ -235,7 +246,7 @@ function selectCity(index){
 if(!Number.isInteger(index)||index<0||index>=cities.length)return;
 selected=index;
 renderPlaces(index);
-const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const currentCity=root.querySelector('#kc-travel-filter-current');const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];if(citySelect)citySelect.value=String(selected);if(countrySelect)countrySelect.value=countryByCity[selected]||'all';if(currentCity)currentCity.textContent=cities[selected].name;
+const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const currentCity=root.querySelector('#kc-travel-filter-current');if(citySelect)citySelect.value=String(selected);if(countrySelect)countrySelect.value=countryByCity[selected]||'all';if(currentCity)currentCity.textContent=cities[selected].name;
 draw();
 say('Выбран город: '+cities[selected].name+'. Его точка выделена на глобусе.');
 }
@@ -255,7 +266,7 @@ if(spinning){lastFrame=0;raf=requestAnimationFrame(animate);say('Глобус м
 else{if(raf)cancelAnimationFrame(raf);raf=0;say('Вращение остановлено.');}
 }
 if(!ctx){say('Canvas недоступен в этом браузере. Список городов остаётся доступен.');return;}
-const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];if(citySelect)citySelect.addEventListener('change',()=>selectCity(Number(citySelect.value)));if(countrySelect)countrySelect.addEventListener('change',()=>{const country=countrySelect.value;const options=Array.from(citySelect.options);options.forEach((option,index)=>{option.hidden=country!=='all'&&countryByCity[index]!==country;});const next=country==='all'?0:countryByCity.findIndex(value=>value===country);if(next>=0&&citySelect){citySelect.value=String(next);selectCity(next);}});
+const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const currentCity=root.querySelector('#kc-travel-filter-current');if(citySelect)citySelect.addEventListener('change',()=>{if(citySelect.value==='all'){const country=countrySelect.value;if(country!=='all'){const first=countryByCity.findIndex(value=>value===country);if(first>=0){selected=first;draw();renderCountryPlaces(country);if(currentCity)currentCity.textContent=country+' · все города';say('Показаны достопримечательности всех городов страны: '+country+'.');}}}else selectCity(Number(citySelect.value));});if(countrySelect)countrySelect.addEventListener('change',()=>{const country=countrySelect.value;const options=Array.from(citySelect.options);options.forEach((option,index)=>{if(option.value==='all'){option.hidden=country==='all';return;}option.hidden=country!=='all'&&countryByCity[index-1]!==country;});if(country==='all'){citySelect.value='0';selectCity(0);return;}const first=countryByCity.findIndex(value=>value===country);if(first>=0){selected=first;citySelect.value='all';renderCountryPlaces(country);draw();if(currentCity)currentCity.textContent=country+' · все города';say('Показаны достопримечательности всех городов страны: '+country+'.');}});
 spinButton.addEventListener('click',startSpin);
 root.querySelector('#kc-travel-home').addEventListener('click',()=>{stopSpin();rotation=-20*Math.PI/180;tilt=0;zoom=1;selectCity(0);say('Общий вид восстановлен.');});
 root.querySelector('#kc-travel-zoom-in').addEventListener('click',()=>{zoom=Math.min(1.45,zoom+.1);draw();say('Масштаб увеличен.');});
@@ -280,7 +291,7 @@ selectCity(0);
   const cities=[{name:"Пекин",lat:39.9042,lon:116.4074},{name:"Венеция",lat:45.4408,lon:12.3155},{name:"Москва",lat:55.7558,lon:37.6173},{name:"Санкт-Петербург",lat:59.9343,lon:30.3351},{name:"Владивосток",lat:43.1155,lon:131.8855},{name:"Тбилиси",lat:41.7151,lon:44.8271}];
   const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,"");
   const update=index=>{const c=cities[index]||cities[0];link.href=base+"/real-map/?lat="+c.lat+"&lon="+c.lon+"&zoom=13&city="+encodeURIComponent(c.name);link.textContent="Открыть настоящую карту · "+c.name+" ↗";};
-  const citySelect=root.querySelector("#kc-travel-city-select");if(citySelect)citySelect.addEventListener("change",()=>update(Number(citySelect.value)));
+  const citySelect=root.querySelector("#kc-travel-city-select");const countrySelect=root.querySelector("#kc-travel-country");if(citySelect)citySelect.addEventListener("change",()=>{if(citySelect.value!=="all")update(Number(citySelect.value));});if(countrySelect)countrySelect.addEventListener("change",()=>{const first={"Китай":0,"Италия":1,"Россия":2,"Грузия":5}[countrySelect.value];if(Number.isInteger(first))update(first);});
   const locate=root.querySelector("#kc-travel-locate");const locationStatus=root.querySelector("#kc-travel-location-status");if(locate)locate.addEventListener("click",()=>{if(!navigator.geolocation){if(locationStatus)locationStatus.textContent="Геолокация недоступна в этом браузере.";return;}if(locationStatus)locationStatus.textContent="Запрашиваем разрешение браузера…";navigator.geolocation.getCurrentPosition(position=>{const lat=position.coords.latitude.toFixed(6),lon=position.coords.longitude.toFixed(6);link.href=base+"/real-map/?lat="+lat+"&lon="+lon+"&zoom=15&city="+encodeURIComponent("Моё местоположение");link.textContent="Открыть карту от моего местоположения ↗";if(locationStatus)locationStatus.textContent="Координаты получены. Они не отправляются в семейный архив; карта откроется по отдельной ссылке.";},error=>{if(locationStatus)locationStatus.textContent=error.code===1?"Доступ к геолокации запрещён пользователем.":"Не удалось получить координаты: "+error.message;},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});});
   update(0);
 })();
