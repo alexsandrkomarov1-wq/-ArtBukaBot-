@@ -30,6 +30,9 @@ description: Интерактивный глобус, шесть городов 
 #kc-travel .travel-place small{color:#8a719f;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 #kc-travel .travel-place h3{margin:0;color:#30283b;font-size:1.08rem}
 #kc-travel .travel-place p{margin:0;color:#625b6b;font-size:.9rem;line-height:1.5}
+#kc-travel .travel-place-map-options{margin-top:auto;padding-top:8px}
+#kc-travel .travel-place-map-options summary{display:inline-flex;align-items:center;min-height:36px;padding:7px 11px;border:1px solid #d5ccdc;border-radius:999px;background:#fff;color:#4b5265;font-size:.78rem;font-weight:700;cursor:pointer}
+#kc-travel .travel-place-map-options[open] .travel-map-links{padding-top:8px}
 #kc-travel .travel-place a{align-self:flex-start;margin-top:auto;color:#4b6175;font-size:.85rem;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 #kc-travel .travel-map-links{display:flex;flex-wrap:wrap;gap:7px;margin-top:auto;padding-top:8px}
 #kc-travel .travel-map-links a{display:inline-flex;align-items:center;min-height:36px;margin:0;padding:7px 10px;border:1px solid #d5ccdc;border-radius:999px;background:#fff;color:#4b5265;font-size:.78rem;font-weight:700;text-decoration:none}
@@ -155,7 +158,7 @@ const placesCaption=root.querySelector('#kc-travel-places-caption');
 const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];
 function renderPlaceCard(place,city,index){
 const query=encodeURIComponent(place[0]+' '+city),point=place[2]+','+place[3];
-return '<article class="travel-place"><small>'+city+' · МЕСТО '+String(index+1).padStart(2,'0')+'</small><h3>'+place[0]+'</h3><p>'+place[1]+'</p><div class="travel-map-links" aria-label="Карты для '+place[0]+'"><a href="https://maps.apple.com/?q='+query+'" target="_blank" rel="noopener">Apple Maps</a><a href="https://www.google.com/maps/search/?api=1&query='+query+'" target="_blank" rel="noopener">Google Maps</a><a href="https://uri.amap.com/search?keyword='+query+'" target="_blank" rel="noopener">高德地图 · Amap</a><a href="https://map.baidu.com/search/'+query+'" target="_blank" rel="noopener">百度地图 · Baidu</a><a href="https://www.openstreetmap.org/?mlat='+place[2]+'&mlon='+place[3]+'#map=16/'+point+'" target="_blank" rel="noopener">OpenStreetMap</a></div></article>';
+return '<article class="travel-place"><small>'+city+' · МЕСТО '+String(index+1).padStart(2,'0')+'</small><h3>'+place[0]+'</h3><p>'+place[1]+'</p><details class="travel-place-map-options"><summary>Открыть в картографической системе</summary><div class="travel-map-links" aria-label="Карты для '+place[0]+'"><a href="https://maps.apple.com/?q='+query+'" target="_blank" rel="noopener">Apple Maps</a><a href="https://www.google.com/maps/search/?api=1&query='+query+'" target="_blank" rel="noopener">Google Maps</a><a href="https://uri.amap.com/search?keyword='+query+'" target="_blank" rel="noopener">高德地图 · Amap</a><a href="https://map.baidu.com/search/'+query+'" target="_blank" rel="noopener">百度地图 · Baidu</a><a href="https://www.openstreetmap.org/?mlat='+place[2]+'&mlon='+place[3]+'#map=16/'+point+'" target="_blank" rel="noopener">OpenStreetMap</a></div></details></article>';
 }
 function renderPlaces(index){
 const destination=destinations[index];
