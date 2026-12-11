@@ -883,11 +883,6 @@ body {
 .media-entry-actions .media-button { display:inline-flex; align-items:center; justify-content:center; padding:11px 15px; border:1px solid var(--line); background:var(--card); color:var(--ink); text-decoration:none; font-size:12px; font-weight:700; }
 .media-entry-actions .media-button:hover { border-color:var(--accent); color:var(--accent); }
 .cloud-archive { margin:42px 0; padding:28px; border:1px solid var(--line); background:var(--card); }
-.cloud-auth-form,.cloud-upload-form { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:16px; margin:22px 0; }
-.cloud-auth-form label,.cloud-upload-form label { display:flex; flex-direction:column; gap:7px; color:var(--ink-soft); font-size:12px; font-weight:700; }
-.cloud-auth-form input,.cloud-auth-form textarea,.cloud-upload-form input { width:100%; min-width:0; padding:12px; border:1px solid var(--line); border-radius:0; background:#fff; color:var(--ink); font:inherit; font-weight:400; }
-.cloud-auth-form textarea { resize:vertical; overflow-wrap:anywhere; }
-.cloud-auth-form button,.cloud-upload-form button { align-self:end; min-height:43px; }
 .storage-location-card { display:flex; flex-direction:column; gap:8px; margin:20px 0 0; padding:18px; border-left:3px solid var(--accent); background:var(--paper); }
 .storage-location-card strong { font-family:Georgia,serif; font-size:19px; font-weight:500; }
 .storage-location-card span { overflow-wrap:anywhere; font-size:13px; font-weight:700; }
@@ -901,7 +896,6 @@ body {
 .media-limitations li { margin:10px 0; line-height:1.65; }
 @media(max-width:720px) {
   .cloud-archive { padding:18px; margin:28px 0; }
-  .cloud-auth-form,.cloud-upload-form { grid-template-columns:1fr; }
   .media-entry-actions .media-button { flex:1 1 42%; }
   .cloud-toolbar,.cloud-preview-head { align-items:flex-start; flex-direction:column; }
 }
