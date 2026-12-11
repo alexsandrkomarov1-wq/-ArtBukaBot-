@@ -5,10 +5,10 @@ permalink: /status/
 description: Проверяемое состояние ядра, публикации, узлов, хранилища и аналитики KOMAROVA_CORE.
 ---
 <section class="page-heading">
-<p class="eyebrow">КОНТРОЛЬ ЯДРА · СНИМОК 11.12.2026 UTC</p>
+<p class="eyebrow">КОНТРОЛЬ ЯДРА · СНИМОК 12.12.2026 UTC</p>
 <h1>Состояние <span>системы.</span></h1>
 <p class="lead">Единая панель фактов. Сборка, публикация, доступность сети, подключение узлов и семейное хранилище учитываются отдельно.</p>
-<p><strong>Основная ветка:</strong> <code>main</code> · <strong>проверенный commit:</strong> <code>791f38cd7c54d9cc8dba9c4b1be12cdde69f96e5</code></p>
+<p><strong>Основная ветка:</strong> <code>main</code> · <strong>обновление статуса:</strong> <code>12.12.2026</code></p>
 </section>
 <section class="status-list" aria-label="Состояние системы">
 <article class="status-card">
@@ -32,11 +32,11 @@ description: Проверяемое состояние ядра, публика�
 <p class="status-evidence">Статус: deployment подтверждён GitHub Actions; доступность live URL и корректность всех страниц требуют отдельной сетевой проверки.</p>
 </article>
 <article class="status-card">
-<div class="status-card-heading"><span class="status-pill status-green">DEPLOY + SMOKE SUCCESS</span><span class="status-index">04</span></div>
-<h2>API и шлюз</h2>
-<p>Worker `artbukabot` обслуживает статические assets и API <code>/health</code>, <code>/api/drive/config</code>, Google Drive и Telegram. Google Drive upload переведён на resumable endpoints: <code>POST /api/drive/upload/start</code>, <code>PUT /api/drive/upload/chunk</code> (до 8 MiB на чанк), <code>POST /api/drive/upload/status</code>. Старый лимит 10 MiB на весь Drive-файл удалён. В <code>main</code> по-прежнему нет центрального control plane, <code>/api/ai/chat</code>, R2 binding, <code>/api/archive/*</code> или <code>/api/walks</code>. <code>/health</code> подтверждает ответ Worker, а не работу семейного хранилища. Метрика Workers Errors = 0 не исключает HTTP 401/404/400.</p>
-<p class="status-evidence">Защищённые API по-прежнему требуют Google ID token; Drive дополнительно требует отдельное разрешение Google Drive. Production deploy run #256 подтвердил HTTP 200 на основных страницах, `/media/`, Drive JS и `/api/drive/config`; OAuth Client ID присутствует. CORS preflight для PUT прошёл, unauthenticated chunk request получил HTTP 401. Это подтверждает доступность поддомена и контракт защищённого маршрута, но не вход владельца, consent, реальную загрузку/чтение файла или работу в сетях России и Китая. PR #124 и #129 не развернуты.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755914994">Cloudflare deploy + smoke tests · success</a></p>
+<div class="status-card-heading"><span class="status-pill status-yellow">WORKER READY · UPLOAD NOT VERIFIED</span><span class="status-index">04</span></div>
+<h2>Cloudflare Worker и API</h2>
+<p>Production Worker <code>artbukabot</code> доступен на <code>artbukabot.alexsandr-komarov1.workers.dev</code>. По снимку Cloudflare Dashboard от 12.12.2026 последняя показанная версия <code>c475dead</code> имеет статус Ready и опубликована вручную через Wrangler 11.12.2026 10:22:42 UTC. Подключён <code>ASSETS</code>; custom domains и routes не настроены. За последние 24 часа: 20 invocations, CPU time 1 ms, Errors 0. Workers Logs и Traces выключены.</p>
+<p>Исходник Worker содержит <code>/health</code>, <code>/api/drive/config</code>, Google Drive resumable routes и Telegram routes. Google Drive передаёт фрагменты до 8 MiB после Google ID token и отдельного Drive access token. В исходнике нет R2 binding, <code>/api/archive/*</code>, постоянного файлового хранилища или единого реестра семейного архива. GitHub Build rows для peer-network commits на панели показаны как failed/skipped; их нельзя считать успешным deploy.</p>
+<p class="status-evidence">Ready подтверждает публикацию версии Worker, но не совпадение её исходников с текущим <code>main</code> и не сквозную загрузку файла. Errors 0 не исключает HTTP 401/400/404. Снимок Dashboard не подтверждает R2, KV, D1, Durable Objects или Queues. Детали: <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/private-archive-upload-dependencies.md">актуальная схема зависимостей загрузки</a>.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕ РАЗВЁРНУТЫ</span><span class="status-index">05</span></div>
@@ -45,10 +45,11 @@ description: Проверяемое состояние ядра, публика�
 <p class="status-evidence">KRONSTADT-ROOT — постоянная логическая точка отсчёта, не сервер и не хранилище. POINT_UID — идентичность логической точки; NODE_UID — криптографическая идентичность участника, не IP-адрес.</p>
 </article>
 <article class="status-card">
-<div class="status-card-heading"><span class="status-pill status-red">НЕ ПОДКЛЮЧЕНО</span><span class="status-index">06</span></div>
-<h2>Семейное хранилище</h2>
-<p>В `main` нет R2 binding и семейных archive routes. Google Drive OAuth Client ID присутствует в Worker, но вход владельца и разрешение Drive не проверены; Google Identity остаётся требованием текущих защищённых маршрутов, а не утверждённой универсальной семейной авторизацией. Cloudflare Access email OTP не настроен. Ни один storage provider не получил статус LIVE_VERIFIED; uploads_allowed=false.</p>
-<p class="status-evidence">Отдельно: 20 фотографий семейной галереи уже сохранены в Git-репозитории в `assets/media/photos/` коммитом <code>5e18a51</code> от 02.12.2026. Это статические файлы публичного репозитория, а не приватная R2/Drive-копия. В локальном интерфейсе IndexedDB хранит файлы только в браузере; камера скачивает снимок на устройство.</p>
+<div class="status-card-heading"><span class="status-pill status-red">ПРИВАТНЫЙ АРХИВ НЕ ГОТОВ</span><span class="status-index">06</span></div>
+<h2>Семейное хранилище и заливка</h2>
+<p>Нужно различать три действующих браузерных пути: локальный просмотр через <code>media-library.js</code>, локальную копию в IndexedDB через <code>media-vault.js</code> и отдельную явную копию в Google Drive через <code>media-google-drive.js</code> и текущий Worker. Ни один из них не является единым приватным семейным архивом. Google Drive требует Google ID token и отдельное разрешение <code>drive.file</code>; реальная загрузка владельцем и обратное чтение с SHA-256 не подтверждены.</p>
+<p>R2 binding/bucket, семейные archive routes, постоянный реестр и одобренная семейная авторизация не подтверждены. Cloudflare Access email OTP не настроен. Для нового приватного архива сохраняется <code>uploads_allowed=false</code>. Существующий локальный и Google Drive flow не объявляются отключёнными.</p>
+<p class="status-evidence">Публичные фотографии в <code>assets/media/photos/</code> являются статическими материалами публичного репозитория, а не приватными архивными оригиналами. IndexedDB остаётся копией только на текущем устройстве/в профиле браузера. См. <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/private-archive-upload-dependencies.md">разбор зависимостей и безопасный план переработки</a>.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-yellow">ЧАСТИЧНО</span><span class="status-index">07</span></div>
@@ -63,10 +64,10 @@ description: Проверяемое состояние ядра, публика�
 <p class="status-evidence">До развёртывания ядра не выдаём локальные browser checks за межрегиональную аналитику. Все системные события должны использовать UTC и сохранять источник и уровень подтверждения.</p>
 </article>
 <article class="status-card">
-<div class="status-card-heading"><span class="status-pill status-red">ТРЕБУЕТ ОЧИСТКИ</span><span class="status-index">09</span></div>
+<div class="status-card-heading"><span class="status-pill status-yellow">37 КАНДИДАТОВ · НЕ УДАЛЕНЫ</span><span class="status-index">09</span></div>
 <h2>Git-структура</h2>
-<p>В репозитории 77 веток и 136 PR-записей; открытых PR нет. <code>main</code> — единственная каноническая и публикуемая ветка. Остальные 76 refs остаются архивными до индивидуальной проверки; <code>core-backend-foundation</code> отстаёт на 489 коммитов и не используется.</p>
-<p class="status-evidence">В этой сессии ветки не удалялись: доступные GitHub-действия не предоставляют операцию удаления refs. Неиспользуемые refs требуют отдельного безопасного удаления после проверки уникальных коммитов, PR, workflow/deployment-зависимостей и резервных точек.</p>
+<p>Последний аудит GitHub на 12.12.2026 зафиксировал 38 веток: <code>main</code> и 37 старых refs. Открытых PR: 0. Все 37 старых веток получили индивидуальное решение и внесены в список кандидатов на удаление; <code>main</code> остаётся единственной канонической веткой.</p>
+<p class="status-evidence">Ветки не удалялись. Перед фактической очисткой нужно повторно сверить live refs, открытые PR и HEAD <code>main</code>, затем удалить только подтверждённые старые refs. Аудит: <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/BRANCH_CLEANUP_AUDIT_2026-12-12.md">список 37 веток и основания</a>.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">РЕЕСТР И RUNTIME ПРОВЕРЕНЫ</span><span class="status-index">10</span></div>
