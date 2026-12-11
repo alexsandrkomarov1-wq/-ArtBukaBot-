@@ -4,7 +4,6 @@ import { sendTelegramText, sendTelegramFile } from "./telegram.js";
  * No file persistence, background jobs, broad Drive access, or secret logging.
  * This bridge never stores family files; Drive bytes pass through the request only.
  */
-const MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 const GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
@@ -22,7 +21,7 @@ function json(data, status = 200, headers = {}) {
 }
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token", "Access-Control-Max-Age": "600" };
+  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token, X-Drive-Upload-Session, Content-Range", "Access-Control-Max-Age": "600" };
   if (allowedOrigins(env).includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
@@ -126,28 +125,98 @@ async function createFolder(request, token) {
   });
   return { folder, existing: false };
 }
-async function uploadFile(request, token) {
-  const length = Number(request.headers.get("Content-Length") || 0);
-  if (length > MAX_UPLOAD_BYTES + 65536) throw new Error("Upload exceeds 10 MiB limit");
-  const form = await request.formData();
-  const file = form.get("file");
-  if (!(file instanceof File) || file.size <= 0 || file.size > MAX_UPLOAD_BYTES) throw new Error("A file up to 10 MiB is required");
-  const name = safeName(form.get("name") || file.name);
-  const parentId = String(form.get("parentId") || "");
+const MAX_DRIVE_CHUNK_BYTES = 8 * 1024 * 1024;
+function driveUploadSessionUrl(value) {
+  let parsed;
+  try { parsed = new URL(value); } catch { throw new Error("Invalid Google Drive upload session"); }
+  if (parsed.protocol !== "https:" || parsed.hostname !== "www.googleapis.com" ||
+      parsed.pathname !== "/upload/drive/v3/files" || !parsed.searchParams.has("upload_id")) {
+    throw new Error("Invalid Google Drive upload session");
+  }
+  return parsed.toString();
+}
+function driveNextOffset(range) {
+  const match = /^bytes=0-(\\d+)$/.exec(String(range || ""));
+  return match ? Number(match[1]) + 1 : 0;
+}
+async function createDriveUploadSession(request, token) {
+  const body = await request.json();
+  const name = safeName(body.name);
+  const parentId = typeof body.parentId === "string" ? body.parentId : "";
+  const size = Number(body.size);
+  const mimeType = typeof body.mimeType === "string" && body.mimeType.length <= 255
+    ? body.mimeType : "application/octet-stream";
   if (!parentId || parentId.length > 256) throw new Error("parentId is required");
-  const metadata = { name, parents: [parentId], mimeType: file.type || "application/octet-stream" };
-  const boundary = "kc-" + crypto.randomUUID();
-  const prefix = "--" + boundary + "\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n" + JSON.stringify(metadata) + "\r\n--" + boundary + "\r\nContent-Type: " + metadata.mimeType + "\r\n\r\n";
-  const suffix = "\r\n--" + boundary + "--";
-  const encoder = new TextEncoder();
-  const payload = new Uint8Array(encoder.encode(prefix).length + file.size + encoder.encode(suffix).length);
-  let offset = 0;
-  for (const chunk of [encoder.encode(prefix), new Uint8Array(await file.arrayBuffer()), encoder.encode(suffix)]) { payload.set(chunk, offset); offset += chunk.length; }
-  const response = await fetch(DRIVE_UPLOAD_API + "/files?uploadType=multipart&fields=id,name,mimeType,size,webViewLink", {
-    method: "POST", headers: { Authorization: "Bearer " + token, "Content-Type": "multipart/related; boundary=" + boundary }, body: payload,
+  if (!Number.isSafeInteger(size) || size <= 0) throw new Error("A positive file size is required");
+  const metadata = { name, parents: [parentId], mimeType };
+  const response = await fetch(DRIVE_UPLOAD_API + "/files?uploadType=resumable&fields=id,name,mimeType,size,webViewLink", {
+    method: "POST",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": "application/json; charset=UTF-8",
+      "X-Upload-Content-Type": mimeType,
+      "X-Upload-Content-Length": String(size),
+    },
+    body: JSON.stringify(metadata),
+    redirect: "manual",
   });
-  if (!response.ok) throw new Error("Google Drive upload failed (" + response.status + ")");
-  return response.json();
+  if (!response.ok) throw new Error("Google Drive upload session failed (" + response.status + ")");
+  const location = response.headers.get("Location");
+  if (!location) throw new Error("Google Drive did not return an upload session");
+  return { uploadUrl: driveUploadSessionUrl(location), chunkSize: MAX_DRIVE_CHUNK_BYTES, resumable: true };
+}
+async function uploadDriveChunk(request, token) {
+  const uploadUrl = driveUploadSessionUrl(request.headers.get("X-Drive-Upload-Session") || "");
+  const range = request.headers.get("Content-Range") || "";
+  const match = /^bytes (\\d+)-(\\d+)\\/(\\d+)$/.exec(range);
+  if (!match) throw new Error("A valid Content-Range header is required");
+  const start = Number(match[1]), end = Number(match[2]), total = Number(match[3]);
+  const expected = end - start + 1;
+  if (![start, end, total].every(Number.isSafeInteger) || start < 0 || end < start ||
+      end >= total || expected > MAX_DRIVE_CHUNK_BYTES) throw new Error("Invalid or oversized upload chunk");
+  const bytes = new Uint8Array(await request.arrayBuffer());
+  if (bytes.byteLength !== expected) throw new Error("Upload chunk length does not match Content-Range");
+  const mimeType = request.headers.get("Content-Type") || "application/octet-stream";
+  const response = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: {
+      Authorization: "Bearer " + token,
+      "Content-Type": mimeType,
+      "Content-Length": String(bytes.byteLength),
+      "Content-Range": range,
+    },
+    body: bytes,
+    redirect: "manual",
+  });
+  if (response.status === 308) {
+    const received = response.headers.get("Range") || "";
+    return { complete: false, nextOffset: driveNextOffset(received), range: received };
+  }
+  if (response.status === 200 || response.status === 201) {
+    return { complete: true, file: await response.json() };
+  }
+  throw new Error("Google Drive chunk upload failed (" + response.status + ")");
+}
+async function getDriveUploadStatus(request, token) {
+  const body = await request.json();
+  const uploadUrl = driveUploadSessionUrl(body.uploadUrl);
+  const total = Number(body.totalBytes);
+  if (!Number.isSafeInteger(total) || total <= 0) throw new Error("A valid total file size is required");
+  const response = await fetch(uploadUrl, {
+    method: "PUT",
+    headers: { Authorization: "Bearer " + token, "Content-Length": "0", "Content-Range": "bytes */" + total },
+    body: new Uint8Array(0),
+    redirect: "manual",
+  });
+  if (response.status === 308) {
+    const range = response.headers.get("Range") || "";
+    return { complete: false, nextOffset: driveNextOffset(range), range };
+  }
+  if (response.status === 200 || response.status === 201) {
+    return { complete: true, file: await response.json() };
+  }
+  if (response.status === 404 || response.status === 410) return { complete: false, expired: true, nextOffset: 0 };
+  throw new Error("Google Drive upload status failed (" + response.status + ")");
 }
 export default {
   async fetch(request, env) {
@@ -167,7 +236,7 @@ export default {
       return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
     }
     try {
-      if (request.method !== "POST" && !(request.method === "GET" && (url.pathname === "/api/drive/files"))) {
+      if (request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files") && !(request.method === "PUT" && url.pathname === "/api/drive/upload/chunk")) {
         return json({ error: "Not found" }, 404, headers);
       }
       const identity = await requireIdentity(request, env);
@@ -181,7 +250,9 @@ export default {
         const driveToken = await driveTokenFor(identity, request);
         if (request.method === "GET" && url.pathname === "/api/drive/files") return json(await listFiles(url, driveToken), 200, headers);
         if (request.method === "POST" && url.pathname === "/api/drive/folders") return json(await createFolder(request, driveToken), 200, headers);
-        if (request.method === "POST" && url.pathname === "/api/drive/upload") return json({ file: await uploadFile(request, driveToken) }, 201, headers);
+        if (request.method === "POST" && url.pathname === "/api/drive/upload/start") return json(await createDriveUploadSession(request, driveToken), 201, headers);
+        if (request.method === "PUT" && url.pathname === "/api/drive/upload/chunk") return json(await uploadDriveChunk(request, driveToken), 200, headers);
+        if (request.method === "POST" && url.pathname === "/api/drive/upload/status") return json(await getDriveUploadStatus(request, driveToken), 200, headers);
       }
       return json({ error: "Not found" }, 404, headers);
     } catch (error) {
