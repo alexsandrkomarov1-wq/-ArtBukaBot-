@@ -43,7 +43,9 @@ The GitHub Actions Worker deployment and Netlify now call the same script. The G
 ### Health and configuration
 
 - `GET /health` — returns Worker health and whether Google/Telegram configuration values are present. It does not test family storage.
-- `GET /api/drive/config` — returns the public Google OAuth Client ID configuration state.
+- `GET /api/drive/config` — returns the public Google OAuth Client ID and the restricted, browser-visible Google Picker API key.
+
+To connect the owner's existing `Мой диск → KOMAROVA_CORE → IRA KOMAROVA` folder without broad Drive access, the media page uses Google Picker with the existing `drive.file` scope. Configure `GOOGLE_PICKER_API_KEY` as a Worker runtime variable (not a build variable or secret). In Google Cloud, enable the Google Picker API and restrict the API key to the site's HTTP referrer and the Picker API. The user selects the folder explicitly; uploads go directly into that selected folder. Do not replace `drive.file` with the broad `drive` scope. The key is public in the browser by design and must be restricted.
 - `GET /api/telegram/status` — returns Telegram bridge configuration state.
 
 ### Google Drive
