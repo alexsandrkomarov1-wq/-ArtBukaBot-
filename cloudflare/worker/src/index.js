@@ -1,9 +1,9 @@
 import { sendTelegramText, sendTelegramFile } from "./telegram.js";
 import { handleFamilyCloud } from "./family-cloud.js";
 /**
- * KOMAROVA_CORE — stateless Cloudflare Worker bridge.
- * No file persistence, background jobs, broad Drive access, or secret logging.
- * This bridge never stores family files; Drive bytes pass through the request only.
+ * KOMAROVA_CORE — Cloudflare Worker bridge.
+ * Google Drive remains an explicit temporary-copy path; private family originals use R2 only when the FAMILY_ARCHIVE binding and ALLOWED_EMAILS allowlist are configured.
+ * Private archive routes fail closed when either requirement is missing. Secrets are never logged.
  */
 const GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
