@@ -1,36 +1,83 @@
 # Cloudflare Worker — KOMAROVA_CORE
 
-Worker `artbukabot` is deployed at `https://artbukabot.alexsandr-komarov1.workers.dev`. It serves the site assets, including `/media/`, and provides the HTTPS API. GitHub Actions deploys the Worker from `main`; no additional hosting is used.
+Worker `artbukabot` is the single existing Cloudflare Worker for the project:
+`https://artbukabot.alexsandr-komarov1.workers.dev`.
 
-## Active media and Google Drive flow
+It serves static site assets through the `ASSETS` binding and exposes the current stateless API bridge. It is not a private file server and does not provide a persistent filesystem.
 
-The family media page is `/media/`. Its Google Drive panel uses the official Google Identity Services browser library and the Worker Drive API:
+## Current Cloudflare production evidence
 
-- `GET /api/drive/config` reports whether the OAuth client ID is configured. The client ID is public; no secret values are returned.
-- Google sign-in returns an ID token, checked by the Worker against `GOOGLE_OAUTH_CLIENT_ID`.
-- A separate user action grants the narrow `drive.file` scope.
-- `POST /api/drive/folders` creates or finds the app-managed `KOMAROVA_CORE` folder.
-- `GET /api/drive/files` lists files in that folder.
-- `POST /api/drive/upload/start` creates a Google Drive resumable upload session.
-- `PUT /api/drive/upload/chunk` proxies one bounded chunk (maximum 8 MiB) to Google Drive.
-- `POST /api/drive/upload/status` checks the accepted byte range after interruption so the client can resume.
+Owner-provided Cloudflare Dashboard snapshot, 12 December 2026:
 
-The media page reuses the device file picker. Uploads happen only after the owner presses the upload button. Files are sliced into adaptive chunks: up to 8 MiB on Wi-Fi/Ethernet, 1 MiB on a browser-reported or owner-selected cellular connection, 2 MiB when the channel is unknown, and 256 KiB on slow 2G. Every chunk size is compatible with Google's 256 KiB alignment. The complete video is not loaded into Worker memory. The old 10 MiB total-file cap is removed. Google Drive controls account quota and provider-side file limits. The client tracks attempted, confirmed and retried chunk bytes in a local append-only IndexedDB ledger, with Wi-Fi/cellular classification only when the browser reports it or the owner selects it. This is application-level accounting, not an ISP billing meter. Originals on the device and existing Drive files are not moved, deleted, or overwritten. The current `drive.file` scope does not scan the whole Drive or automatically expose folders created outside this app; the portal works with its app-managed folder. Background synchronization is not enabled.
+- Environment: Production.
+- Latest listed version: `c475dead`, **Ready**, deployed manually with Wrangler on 11 December 2026 at 10:22:42 UTC.
+- Previous listed manual Wrangler version: `5d676cda`.
+- Last 24 hours: 20 invocations, CPU time 1 ms, Errors 0.
+- Workers Logs and Workers Traces: disabled.
+- Custom domains: none. Routes: none. The Worker uses its `workers.dev` hostname.
+- The dashboard shows the `ASSETS` binding. It does not show a configured R2, KV, D1, Durable Object, or Queue binding.
 
-## OAuth readiness and live verification
+The Dashboard's Ready state confirms that a Worker version was deployed. It does not prove that the deployed version is byte-for-byte identical to the current `main` source, nor does it prove a successful family-file upload or read-back. The shown GitHub Build deployments for peer-network commits failed or were skipped; do not describe those runs as successful deployments. Logs and traces are currently unavailable because they are disabled.
 
-The production smoke test (Cloudflare deploy run #256) confirmed HTTP 200 for `/media/`, the Drive JavaScript asset, and `/api/drive/config`; the endpoint returned `configured: true` and a non-empty public Client ID. The same run verified PUT CORS preflight and HTTP 401 for an unauthenticated chunk request. This confirms OAuth configuration and route security only. It does not prove that the owner completed Google sign-in/consent or that a file upload and read-back succeeded.
+## Static assets
 
-The Google Client ID is configured in the deployed Worker; do not overwrite secrets as part of this code change.
+`wrangler.toml` maps the generated `_site` directory to the Worker `ASSETS` binding. The binding serves the built website. It is not a storage binding for uploaded family originals.
 
-Create a Google OAuth 2.0 Client ID for a **Web application** and add these exact Authorized JavaScript origins:
+## Current API
 
-- `https://artbukabot.alexsandr-komarov1.workers.dev`
-- `https://alexsandrkomarov1-wq.github.io`
+### Health and configuration
 
-Do not send these values in chat, commit them, or put them in frontend code. The OAuth Client ID is not a password, but it belongs in the Worker configuration so the page can read it from `/api/drive/config`.
+- `GET /health` — returns Worker health and whether Google/Telegram configuration values are present. It does not test family storage.
+- `GET /api/drive/config` — returns the public Google OAuth Client ID configuration state.
+- `GET /api/telegram/status` — returns Telegram bridge configuration state.
 
-The Worker does not contain a Google Client Secret for this browser token flow. The browser receives only short-lived Google tokens; the Worker verifies the ID token and checks the Drive access token's account identity before calling Drive API.
+### Google Drive
+
+The active Drive client is `assets/js/media-google-drive.js`; the Worker routes are implemented in `src/index.js`.
+
+The browser flow requires:
+1. Google sign-in and an ID token.
+2. A separate user-granted Google Drive `drive.file` access token.
+3. Both tokens must represent the same verified Google account.
+4. The owner explicitly starts the upload.
+
+Routes:
+- `POST /api/drive/folders` — find or create an app-managed folder.
+- `GET /api/drive/files` — list files in that folder.
+- `POST /api/drive/upload/start` — create a Google Drive resumable upload session.
+- `PUT /api/drive/upload/chunk` — proxy one bounded chunk, maximum 8 MiB.
+- `POST /api/drive/upload/status` — query the accepted range and resume when possible.
+
+The Worker validates the Google ID token and separately checks the Drive access token through Google UserInfo. Requests without the required identity or Drive permission are rejected. The chunk endpoint buffers only the bounded chunk, not the complete video. The client chooses adaptive chunk sizes up to 8 MiB and keeps a local transfer ledger in browser IndexedDB.
+
+This is an explicit Google Drive copy workflow. It is not the unified private family archive, does not create archive registry records, does not perform server-side provider replication, and does not prove a full read-back/SHA-256 verification.
+
+## Other browser-side media functions
+
+- `assets/js/media-library.js` — local file selection, camera intake and preview. It does not upload to the Worker.
+- `assets/js/media-vault.js` — saves a local copy in this browser's IndexedDB. It is not cloud storage and does not sync across devices.
+- `assets/js/media-google-drive.js` — the separate explicit Google Drive upload flow.
+- Public gallery images under `assets/media/photos/` are static repository/site assets. They are not private archive objects.
+
+Do not conflate local preview, browser IndexedDB, Google Drive upload, and the future private archive API.
+
+## Private archive status
+
+The current Worker source has no R2 binding, no `/api/archive/*` routes, no archive metadata database, and no private archive read/download API. The Dashboard snapshot does not show R2/KV/D1/Durable Object/Queue bindings. Do not claim that R2 or the private family archive is live.
+
+The target architecture is documented in `docs/private-archive-upload-dependencies.md`. The current authorization gate is documented in `docs/family-cloud-auth-readiness.md`. Until an owner-approved family identity, private storage binding, archive API, read-back and second-device tests are complete, the new private archive remains disabled (`uploads_allowed=false`). This does not disable the existing local browser functions or the separate Google Drive flow.
+
+## Deployment and secrets
+
+The latest deployment shown in the owner-provided Dashboard snapshot was a manual Wrangler deployment. The GitHub workflow may build and deploy from `main` when its configured checks and credentials succeed, but a failed or skipped Build row is not a deployment. Verify the actual latest version in Cloudflare before describing a code change as live.
+
+Keep these values in Cloudflare Worker Secrets or GitHub Actions Secrets, never in source control:
+- `GOOGLE_OAUTH_CLIENT_ID`
+- `TELEGRAM_BOT_TOKEN`
+- `TELEGRAM_CHAT_ID`
+- `CLOUDFLARE_API_TOKEN` (deployment workflow only)
+
+The Google OAuth Client ID is public configuration, not a password. Do not expose access tokens, bot tokens, or deployment tokens.
 
 ## Local validation
 
@@ -41,17 +88,4 @@ npm install --global wrangler
 wrangler dev
 ```
 
-## Hosting and storage constraints
-
-- GitHub Pages remains the static publication and backup.
-- Cloudflare Worker serves the live site and API.
-- R2 is not enabled and must not be added.
-- The Worker has no persistent filesystem or private archive database. Google Drive is the selected external file destination for explicit copy uploads.
-- No Render, Netlify, VPS, new Supabase project, or other hosting is part of the current deployment.
-- Do not store Google tokens, allowlists, OAuth secrets, or Telegram credentials in source control or public build artifacts.
-
-## GitHub Actions deployment credential
-
-The only secret required to deploy the Worker is `CLOUDFLARE_API_TOKEN`, with Workers Scripts edit permission for the configured Cloudflare account. The workflow validates it, builds the site, verifies `_site/media/index.html` and the Drive assets, runs Worker syntax checks, deploys, and then smoke-tests the live media page and Drive config endpoint.
-
-Add or update it in GitHub → repository Settings → Secrets and variables → Actions. Runtime Google secrets above are separate from this deployment credential.
+Do not provision paid resources, create another Worker, create a second server, or enable public bucket access as part of routine validation.
