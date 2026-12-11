@@ -23,7 +23,7 @@
 
 Устаревшие браузерные клиенты Supabase Storage и FastAPI (`assets/js/supabase-archive.js`, `assets/js/cloud-archive.js`) удалены из `main`: они не подключались к текущей странице и реализовывали несовместимые старые схемы входа и загрузки. Удалены их неиспользуемые CSS-формы и проверки синтаксиса. Backend foundation не удалён, но не вызывается текущей страницей и не является API Worker.
 
-Сейчас в проекте существуют три разных механизма. Их нельзя называть одной «загрузкой в приватный архив».
+Сейчас в проекте существуют три работающих локальных/Drive механизма и четвёртый staged R2 API. Их нельзя называть одной «загрузкой в приватный архив». R2 source code присутствует, но не активен.
 
 ### A. Выбор файла и локальный просмотр
 
@@ -33,7 +33,7 @@
 
 `assets/js/media-vault.js` сохраняет выбранную копию в IndexedDB браузера (`komarova-core-photo-vault`). Данные остаются на этом устройстве и в этом профиле браузера. Очистка данных браузера, потеря устройства или смена профиля могут сделать копию недоступной. Это не облачная реплика и не семейный архив с синхронизацией.
 
-### C. Отдельная явная копия в Google Drive
+### C. Отдельная явная временная копия в общей папке Google Drive
 
 `media.md` подключает `assets/js/media-google-drive.js`, который обращается к существующему Worker:
 
@@ -47,12 +47,18 @@
 8. `PUT /api/drive/upload/chunk` передаёт ограниченный фрагмент, максимум 8 MiB.
 9. `POST /api/drive/upload/status` проверяет принятый диапазон и позволяет продолжить передачу.
 
-Worker `cloudflare/worker/src/index.js` проверяет Google ID token и отдельно проверяет Drive access token через Google UserInfo. Для Drive API нужны оба токена. Запрос без необходимой авторизации отклоняется. Передача выполняется только после явного действия пользователя; автоматической фоновой синхронизации нет.
+Worker `cloudflare/worker/src/index.js` проверяет Google ID token и отдельно проверяет Drive access token через Google UserInfo. Для Drive API нужны оба токена одного и того же аккаунта. Каждый член семьи входит под собственным Google-аккаунтом и выбирает общую папку `IRA KOMAROVA`; право записи для каждого аккаунта ещё требуется проверить. Google Drive — временная точка семейного обмена, личные диски остаются отдельными. Передача выполняется только после явного действия пользователя; автоматической фоновой синхронизации нет.
+
+### D. Staged API постоянного семейного архива R2
+
+Из закрытого PR #129 в `main` выборочно перенесены Worker routes и browser client. `cloudflare/worker/src/family-cloud.js` реализует список объектов, загрузку оригинала, range-read и записи семейных прогулок; `assets/js/family-cloud.js` показывает отдельную панель R2 на странице альбома и синхронизацию прогулок. ID-токены Google не используются для R2. R2 запросы требуют `CF-Access-Jwt-Assertion`, проверяемый Worker по JWK Cloudflare Access, issuer, audience, сроку действия и семейному allowlist.
+
+Код пока не работает как хранилище: Dashboard snapshot не показывает R2 binding, `FAMILY_ARCHIVE` не подключён, Cloudflare Access application/OTP policy и `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `CF_ACCESS_LOGIN_URL`, `ALLOWED_EMAILS` не настроены. В `wrangler.toml` R2 binding оставлен закомментированным, автоматическое создание bucket не добавлялось. Выбранное имя bucket — `komarova_core_privat`; его существование в Cloudflare не подтверждено. До настройки входа и binding UI сообщает, что загрузка выключена.
 
 ## 3. Что эта цепочка НЕ делает
 
-- Не записывает файл в Cloudflare R2.
-- Не использует R2 bucket, KV, D1, Durable Object или Queue.
+- Не выполняет действующую загрузку в Cloudflare R2: R2 API source есть, но binding и Access не настроены.
+- Не использует подтверждённый live R2 bucket, KV, D1, Durable Object или Queue.
 - Не создаёт ArchiveItem/PhotoAsset/StoredBlob в едином семейном реестре.
 - Не сохраняет приватный оригинал на постоянном диске Worker: у Worker нет постоянной файловой системы.
 - Не выполняет серверную репликацию между R2, Google Drive, MEGA или pCloud.
@@ -74,14 +80,14 @@ Worker `cloudflare/worker/src/index.js` проверяет Google ID token и о
 - автоматическое удаление или перемещение исходников после копирования;
 - Google Drive как единственное основное хранилище;
 - старые пользовательские сессии и OAuth tokens без повторной проверки;
-- старые маршруты `/api/archive/*`, если они отсутствуют в текущем Worker;
+- старые маршруты `/api/archive/*` из прежних веток без проверки: текущая реализация в `src/family-cloud.js` перенесена выборочно и gated Cloudflare Access; не копировать поверх неё старый FastAPI/Supabase/Google Identity flow;
 - утверждение, что наличие кнопки или успешного HTTP-ответа равно проверенному архивированию.
 
 ## 5. Целевая независимая схема приватного архива
 
 Целевая схема остаётся: сайт → один Worker API → приватное основное объектное хранилище и единый реестр → независимые дополнительные реплики.
 
-- **Основной объектный слой:** Cloudflare R2, только после создания/проверки приватного bucket и явного подключения binding.
+- **Основной объектный слой:** Cloudflare R2, выбранный bucket `komarova_core_privat`; binding остаётся выключенным до подтверждения bucket и настройки Cloudflare Access.
 - **Единый реестр:** постоянные ArchiveItem/Blob IDs, метаданные, связи, контроль доступа, статусы и аудит. Реестр не должен быть заменён списком объектов R2.
 - **Дополнительные копии:** Google Drive сохраняется как отдельный адаптер; MEGA и pCloud не считаются подключёнными до реализации и тестов.
 - **Проверка:** потоковая загрузка → запись метаданных → обратное чтение → сравнение точного размера и SHA-256 → статус available.
@@ -97,9 +103,11 @@ Worker `cloudflare/worker/src/index.js` проверяет Google ID token и о
 | Google Drive resumable API | Код присутствует в `main`; реальная загрузка владельцем и read-back не подтверждены этим снимком |
 | Локальный просмотр | Реализован в браузере |
 | IndexedDB vault | Локальная копия на одном устройстве, не облако |
+| R2 API source и browser UI | Присутствуют в `main`, gated и неактивны |
 | R2 binding и приватный bucket | Не подтверждены; считать не подключёнными |
-| Единый приватный архив API | В текущем Worker отсутствует |
-| Семейная авторизация без Google | Не настроена и не принята для production |
+| Cloudflare Access email OTP | Выбран для проверки, но application/policy/variables не настроены |
+| Семейная авторизация R2 | Worker валидирует Access JWT в коде; production login не настроен |
+| SHA-256 read-back и второй девайс | Не реализованы/не проверены; `uploads_allowed=false` |
 | MEGA / pCloud | Не подключены |
 | Автоматическая репликация | Не включена |
 
@@ -108,19 +116,21 @@ Worker `cloudflare/worker/src/index.js` проверяет Google ID token и о
 ## 7. Последовательность безопасной переработки
 
 1. Сохранить текущий Worker и Google Drive flow без удаления существующих файлов.
-2. Согласовать один API-контракт приватного архива и одну семейную схему авторизации.
-3. Подключить R2 к существующему Worker, не создавать второй Worker и не включать публичный доступ к bucket.
-4. Реализовать потоковую загрузку и устойчивый реестр, не меняя локальный просмотр.
-5. Добавить idempotency, карантин, MIME/size validation и потоковый SHA-256.
-6. Выполнить тестовую загрузку, полное обратное чтение и сверку SHA-256.
-7. Проверить доступ с второго устройства и отрицательные сценарии без авторизации.
+2. Создать и проверить Cloudflare Access application с email one-time PIN для точных путей API; проверить доступ из всех нужных сетей и устройств.
+3. Проверить существование приватного bucket `komarova_core_privat`, затем отдельно подключить binding `FAMILY_ARCHIVE` к существующему Worker; не создавать второй Worker и не включать публичный доступ.
+4. Настроить `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `CF_ACCESS_LOGIN_URL` и `ALLOWED_EMAILS`; проверить Access JWT, CORS preflight и credentialed requests с GitHub Pages.
+5. Доработать quota accounting с пагинацией или устойчивым usage index; текущая реализация fail-closed при более 1 000 объектах.
+6. Добавить content-based MIME validation, idempotency, карантин и потоковый SHA-256; текущий upload read-back проверяет наличие объекта и размер через R2 metadata, не SHA-256.
+7. Выполнить тестовую загрузку, полное обратное чтение и сверку SHA-256; проверить доступ со второго устройства и отрицательные сценарии без авторизации.
 8. Только после приёмки разрешить перенос семейных копий. Исходники на устройствах и в существующих облаках не удалять.
 
 ## 8. Источники текущего состояния в репозитории
 
 - `cloudflare/worker/README.md` — назначение Worker и активный Drive flow.
 - `cloudflare/worker/wrangler.toml` — `ASSETS` binding и конфигурация Worker.
-- `cloudflare/worker/src/index.js` — фактические маршруты и проверка Google tokens.
+- `cloudflare/worker/src/index.js` — маршрутизация, Google Drive identity и Cloudflare Access JWT validation.
+- `cloudflare/worker/src/family-cloud.js` — staged R2 archive and walks routes.
+- `assets/js/family-cloud.js`, `assets/css/family-cloud.css` — staged R2 browser client and UI.
 - `media.md`, `assets/js/media-library.js`, `assets/js/media-vault.js`, `assets/js/media-google-drive.js` — браузерные зависимости загрузки.
 - `docs/family-cloud-auth-readiness.md` — ограничения семейной авторизации и R2 gate.
 - `status.md` — сводное состояние; при расхождении приоритет у исходников и последней проверяемой панели Cloudflare.
