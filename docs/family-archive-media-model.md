@@ -1,11 +1,13 @@
 # KOMAROVA_CORE — family archive and media data model
 
-**Document status:** design specification, 23 November 2026  
+**Document status:** logical design specification; revised 12 December 2026  
 **Scope:** private intake and preservation of photographs and other family media  
-**Implementation status:** partial; authenticated photo/video quarantine intake and person links are implemented in the development backend, while the broader archive model remains unimplemented  
-**Target branch:** `core-backend-foundation`
+**Implementation status:** design only for the unified private archive. The current Production Worker does not expose family archive routes or R2 storage. The existing browser-local media tools and separate Google Drive copy flow are not the unified archive.  
+**Canonical branch:** `main`
 
-This document extends the approved product requirements and the approved private “Загрузка материалов” module. It does not replace the authoritative registry, existing PERSON-ID values, or the wider KOMAROVA_CORE architecture.
+> **Current implementation and dependency truth:** this document describes the target data model, not a deployed service. For the actual upload path, Cloudflare deployment evidence, browser dependencies, API routes, and migration rules, use [Private archive upload dependencies](private-archive-upload-dependencies.md). The older 23–25 November development-backend status must not be used as a statement of current production readiness.
+
+This document extends the approved product requirements. It does not replace the authoritative registry, existing PERSON-ID values, or the wider KOMAROVA_CORE architecture.
 
 ## 1. Purpose and boundaries
 
