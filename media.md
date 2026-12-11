@@ -77,7 +77,7 @@ description: Семейный альбом фотографий, видео, а�
     <div class="kc-drive-panel__actions">
       <div id="kc-drive-google-signin" aria-label="Вход через Google"></div>
       <button class="media-button" type="button" id="kc-drive-authorize" disabled>Разрешить доступ к Google Диску</button>
-      <button class="media-button" type="button" id="kc-drive-folder" disabled>Создать папку «Полет в Китай»</button>
+      <button class="media-button" type="button" id="kc-drive-folder" disabled>Выбрать папку «IRA KOMAROVA»</button>
       <button class="media-button" type="button" id="kc-drive-refresh" disabled>Обновить список</button>
     </div>
     <p id="kc-drive-status" class="media-storage-explainer" role="status" aria-live="polite">Проверяем настройки подключения…</p>
@@ -258,7 +258,7 @@ description: Семейный альбом фотографий, видео, а�
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
-<script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261211-resumable-drive-2" defer></script>
+<script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261212-ira-folder-picker-1" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261212-mobile-capture-1" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
