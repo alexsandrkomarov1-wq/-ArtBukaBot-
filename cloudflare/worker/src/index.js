@@ -1,4 +1,5 @@
 import { sendTelegramText, sendTelegramFile } from "./telegram.js";
+import { handleFamilyCloud } from "./family-cloud.js";
 /**
  * KOMAROVA_CORE — stateless Cloudflare Worker bridge.
  * No file persistence, background jobs, broad Drive access, or secret logging.
@@ -21,7 +22,7 @@ function json(data, status = 200, headers = {}) {
 }
 function corsHeaders(request, env) {
   const origin = request.headers.get("Origin") || "";
-  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token, X-Drive-Upload-Session, Content-Range", "Access-Control-Max-Age": "600" };
+  const headers = { "Vary": "Origin", "Access-Control-Allow-Methods": "GET, POST, PUT, OPTIONS", "Access-Control-Allow-Headers": "Authorization, Content-Type, X-Google-Drive-Token, X-Drive-Upload-Session, Content-Range, Range, If-Range", "Access-Control-Expose-Headers": "Accept-Ranges, Content-Range, Content-Length, ETag", "Access-Control-Max-Age": "600" };
   if (allowedOrigins(env).includes(origin)) headers["Access-Control-Allow-Origin"] = origin;
   return headers;
 }
@@ -256,13 +257,18 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/api/telegram/status") { return json({ service: "telegram-bridge", configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), outbound: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
+      return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), archiveConfigured: Boolean(env.FAMILY_ARCHIVE), familyAccessConfigured: Boolean((env.ALLOWED_EMAILS || "").split(",").some(value => value.trim())), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
     }
     try {
-      if (request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files") && !(request.method === "PUT" && url.pathname === "/api/drive/upload/chunk")) {
+      const familyCloudPath = url.pathname.startsWith("/api/archive/") || url.pathname.startsWith("/api/walks");
+      if (!familyCloudPath && request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files") && !(request.method === "PUT" && url.pathname === "/api/drive/upload/chunk")) {
         return json({ error: "Not found" }, 404, headers);
       }
       const identity = await requireIdentity(request, env);
+      if (familyCloudPath) {
+        const familyResponse = await handleFamilyCloud(request, env, url, identity, headers);
+        if (familyResponse) return familyResponse;
+      }
       if (request.method === "POST" && url.pathname === "/api/telegram/send") {
         return json(await sendTelegramText(request, env), 200, headers);
       }
@@ -280,7 +286,7 @@ export default {
       return json({ error: "Not found" }, 404, headers);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Request failed";
-      const status = /sign-in|required|permission required|not authorized|invalid or expired|does not match|not configured/i.test(message) ? 401 : 400;
+      const status = /family access denied/i.test(message) ? 403 : /not configured|not connected|unavailable|не подключено|недоступен/i.test(message) ? 503 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
       return json({ error: message }, status, headers);
     }
   },
