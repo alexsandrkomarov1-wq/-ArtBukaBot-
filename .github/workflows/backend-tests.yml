@@ -32,6 +32,6 @@ jobs:
       - name: Check media viewer contract
         run: python scripts/check_media_viewer.py
       - name: Check Cloudflare bridge syntax and security contract
-        run: node --check cloudflare/worker/src/index.js && python3 scripts/check_serverless_bridge.py
+        run: node --check cloudflare/worker/src/index.js && node --check cloudflare/worker/src/family-cloud.js && node --check assets/js/family-cloud.js && python3 scripts/check_serverless_bridge.py
       - name: Run backend tests
         run: pytest -q
