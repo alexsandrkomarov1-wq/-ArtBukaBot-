@@ -8,21 +8,21 @@ description: Проверяемое состояние ядра, публика�
 <p class="eyebrow">КОНТРОЛЬ ЯДРА · СНИМОК 11.12.2026 UTC</p>
 <h1>Состояние <span>системы.</span></h1>
 <p class="lead">Единая панель фактов. Сборка, публикация, доступность сети, подключение узлов и семейное хранилище учитываются отдельно.</p>
-<p><strong>Основная ветка:</strong> <code>main</code> · <strong>проверенный commit:</strong> <code>899996812a9d66754c1d16b42f68395d4d9071f1</code></p>
+<p><strong>Основная ветка:</strong> <code>main</code> · <strong>проверенный commit:</strong> <code>03017ceafaa3b9311768fc919a0b1ec325650eac</code></p>
 </section>
 <section class="status-list" aria-label="Состояние системы">
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">ПРОВЕРКА CI УСПЕШНА</span><span class="status-index">01</span></div>
 <h2>Сборка и публикация сайта</h2>
-<p>Для commit <code>8999968</code> завершились Jekyll build и публикация GitHub Pages. Проверены синтаксис общего <code>core-module-runtime.js</code>, наличие реестра <code>site_module_registry.json</code> в опубликованном артефакте, мобильный 2.5D/3D runtime, PWA и локальные ссылки.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48738894109">GitHub Pages build и deploy · success</a></p>
+<p>Для commit <code>03017ce</code> завершились Jekyll build и публикация GitHub Pages. Проверены синтаксис общего <code>core-module-runtime.js</code>, наличие реестра <code>site_module_registry.json</code> в опубликованном артефакте, мобильный 2.5D/3D runtime, PWA и локальные ссылки.</p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272547">GitHub Pages build и deploy · success</a></p>
 <p class="status-evidence">Это подтверждает успешное выполнение pipeline, но не подтверждает доступность ссылки из России, Китая или каждой сети Нидерландов.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">ТЕСТЫ УСПЕШНЫ</span><span class="status-index">02</span></div>
 <h2>Backend и проверки кода</h2>
-<p>Для commit <code>8999968</code> завершились backend tests на Python 3.11 и 3.12. PowerShell 7.7.0 self-test подтвердил локальный журнал и регистрацию единственной канонической ветки <code>main</code>. Структурная проверка CORE registry прошла для тех же 19 модулей.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48738893876">Backend tests · success</a></p>
+<p>Для commit <code>03017ce</code> завершились backend tests на Python 3.11 и 3.12. PowerShell 7.7.0 self-test подтвердил локальный журнал и регистрацию единственной канонической ветки <code>main</code>. Структурная проверка CORE registry прошла для тех же 19 модулей.</p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272400">Backend tests · success</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272368">CORE registry validation · success</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272422">PowerShell self-test · success</a></p>
 <p class="status-evidence">CI не означает, что backend развернут в постоянной среде или что реальная семейная загрузка прошла сквозной тест.</p>
 </article>
 <article class="status-card">
@@ -34,8 +34,8 @@ description: Проверяемое состояние ядра, публика�
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">DEPLOY + SMOKE SUCCESS</span><span class="status-index">04</span></div>
 <h2>API и шлюз</h2>
-<p>Worker развернут на commit <code>8999968</code>. Smoke tests подтвердили HTTP 200 для главной, <code>/travel/</code>, <code>/status/</code>, <code>/real-map/</code>, <code>/museums/</code>, <code>/walks-module/</code>, <code>/media/</code>, общего runtime и JSON-реестра из 19 модулей. <code>/api/drive/config</code> подтвердил наличие Google OAuth Client ID. Это проверка из CI runner, а не из сетей России и Китая; вход аккаунта и файловые операции не тестировались.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48738893846">Cloudflare deploy + smoke tests · success</a></p>
+<p>Worker развернут на commit <code>03017ce</code>. Smoke tests подтвердили HTTP 200 для главной, <code>/travel/</code>, <code>/status/</code>, <code>/real-map/</code>, <code>/museums/</code>, <code>/walks-module/</code>, <code>/media/</code>, общего runtime и JSON-реестра из 19 модулей. <code>/api/drive/config</code> подтвердил наличие Google OAuth Client ID. Это проверка из CI runner, а не из сетей России и Китая; вход аккаунта и файловые операции не тестировались.</p>
+<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272394">Cloudflare deploy + smoke tests · success</a></p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕ РАЗВЁРНУТЫ</span><span class="status-index">05</span></div>
