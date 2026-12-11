@@ -2,7 +2,7 @@
 
 **Document status:** logical design specification; revised 12 December 2026  
 **Scope:** private intake and preservation of photographs and other family media  
-**Implementation status:** design only for the unified private archive. The current Production Worker does not expose family archive routes or R2 storage. The existing browser-local media tools and separate Google Drive copy flow are not the unified archive.  
+**Implementation status:** logical data model remains design-only. The Worker now contains R2 archive and walks API source plus a browser client, but the `FAMILY_ARCHIVE` binding and Cloudflare Access family login are not configured. The routes are therefore inactive and no production upload is claimed. The existing browser-local media tools and separate Google Drive copy flow are not the unified archive.  
 **Canonical branch:** `main`
 
 > **Current implementation and dependency truth:** this document describes the target data model, not a deployed service. For the actual upload path, Cloudflare deployment evidence, browser dependencies, API routes, and migration rules, use [Private archive upload dependencies](private-archive-upload-dependencies.md). The older 23–25 November development-backend status must not be used as a statement of current production readiness.
