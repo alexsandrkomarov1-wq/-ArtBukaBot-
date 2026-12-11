@@ -66,9 +66,9 @@ description: Семейный альбом фотографий, видео, а�
     <div><p class="eyebrow">СЕМЕЙНОЕ ОБЛАЧНОЕ ХРАНИЛИЩЕ</p><h2 id="archive-storage-title">Google Диск</h2></div>
     <span class="media-status">Google Drive · подключение через вход</span>
   </div>
-  <p>Google Drive подключается прямо к семейному альбому. После настройки OAuth, входа и разрешения сайт создаёт папки KOMAROVA_CORE/Полет в Китай и позволяет загружать туда отдельные копии фотографий, видео и документов. Исходные файлы на устройстве не перемещаются и не удаляются.</p>
+  <p>Google Drive подключается прямо к семейному альбому. Общая семейная папка «IRA KOMAROVA» служит общей точкой сбора и временного обмена фотографиями, видео и документами. У каждого члена семьи остаётся собственный Google Диск. После входа и выбора общей папки сайт загружает в неё отдельные копии только по явному действию пользователя. Исходные файлы на устройствах не перемещаются и не удаляются.</p>
   <div class="media-entry-actions">
-    <a class="media-button" href="https://drive.google.com/drive/my-drive" target="_blank" rel="noopener noreferrer">Открыть Google Диск ↗</a>
+    <a class="media-button" href="https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link" target="_blank" rel="noopener noreferrer">Открыть общую папку IRA KOMAROVA ↗</a>
     <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
     <a class="media-button" href="#media-local-vault">Локальные альбомы</a>
   </div>
@@ -82,7 +82,7 @@ description: Семейный альбом фотографий, видео, а�
     </div>
     <p id="kc-drive-status" class="media-storage-explainer" role="status" aria-live="polite">Проверяем настройки подключения…</p>
     <div class="kc-drive-upload" id="kc-drive-upload" hidden>
-      <p>Сначала выберите фото, видео или документы в блоке «Быстрый просмотр с устройства». Затем загрузите выбранные оригиналы в Google Drive, в папку «Полет в Китай». Передача идёт частями с возможностью продолжения после обрыва; размер фрагмента — до 8 MiB, это не общий лимит размера файла. Доступный объём определяется квотой Google Drive и ограничениями аккаунта.</p>
+      <p>Сначала выберите фото, видео или документы в блоке «Быстрый просмотр с устройства». Затем загрузите выбранные оригиналы в Google Drive, в общую папку «IRA KOMAROVA». Передача идёт частями с возможностью продолжения после обрыва; размер фрагмента — до 8 MiB, это не общий лимит размера файла. Доступный объём определяется квотой Google Drive и ограничениями аккаунта.</p>
       <button class="media-button" type="button" id="kc-drive-upload-button" disabled>Загрузить выбранные файлы</button>
     </div>
     <div id="kc-drive-file-list" class="kc-drive-file-list" aria-live="polite"><p class="media-list-empty">После подключения папки здесь появятся её файлы.</p></div>
