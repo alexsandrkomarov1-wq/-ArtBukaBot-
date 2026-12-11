@@ -37,6 +37,14 @@ description: Интерактивный глобус, шесть городов 
 #kc-travel .travel-map-links a:hover{background:#f0eaf7}
 #kc-travel .travel-empty{padding:18px;border:1px dashed #c9c0d5;border-radius:14px;color:#625b6b;background:#fff}
 
+#kc-travel .travel-filter{display:grid;gap:12px;margin:18px 0;padding:16px 18px;border:1px solid rgba(115,96,132,.22);border-radius:18px;background:linear-gradient(145deg,#fffdfa,#f4f0f7);box-shadow:0 7px 22px rgba(45,38,58,.05)}
+#kc-travel .travel-filter-top h2{margin:0 0 4px}#kc-travel .travel-filter-top p{margin:0;color:#655d70;font-size:.9rem}
+#kc-travel .travel-filter-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
+#kc-travel .travel-filter-controls label{display:grid;flex:1 1 190px;gap:5px;color:#625b6b;font-size:.82rem;font-weight:650}
+#kc-travel .travel-filter-controls select{width:100%;min-height:44px;padding:9px 12px;border:1px solid #c9c0d5;border-radius:12px;background:#fff;color:#30283b;font:inherit}
+#kc-travel .travel-filter-more summary{cursor:pointer;color:#4b6175;font-weight:700}
+#kc-travel .travel-filter-more[open]{display:grid;gap:10px}
+#kc-travel .travel-filter-more .travel-action{display:inline-flex;align-items:center;justify-content:center;text-decoration:none}
 #kc-travel .travel-fallback{padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.75);color:#292337}
 @media(max-width:600px){#kc-travel .travel-stage{height:420px;min-height:340px}#kc-travel .travel-toolbar{align-items:stretch}#kc-travel .travel-action{flex:1 1 auto}#kc-travel .travel-status{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){#kc-travel *{scroll-behavior:auto!important;transition:none!important}}
@@ -59,15 +67,17 @@ description: Интерактивный глобус, шесть городов 
 <p class="travel-status" id="kc-travel-status" role="status" aria-live="polite">Глобус готов. Выбери город или перетащи изображение.</p>
 </div>
 <div class="travel-toolbar"><a class="travel-action" data-city-map-link target="_blank" rel="noopener" href="{{ '/real-map/?lat=39.9042&amp;lon=116.4074&amp;zoom=13&amp;city=Пекин' | relative_url }}">Открыть настоящую карту выбранного города ↗</a><a class="travel-action" href="{{ '/museums/' | relative_url }}">Музеи и виртуальные экскурсии ↗</a><a class="travel-action" href="{{ '/map/' | relative_url }}">Музеи мира на карте ↗</a><a class="travel-action" href="{{ '/walks-module/#wm-stops' | relative_url }}">Городской гид и аудиоархив ↗</a></div>
-<h2>Города и точки маршрута</h2>
-<div class="travel-grid" id="kc-travel-cities" aria-label="Выбор города">
-<button class="travel-city" type="button" data-city="0" aria-pressed="true"><strong>Пекин</strong><small>Китай · город будущего и древняя история</small></button>
-<button class="travel-city" type="button" data-city="1" aria-pressed="false"><strong>Венеция</strong><small>Италия · каналы и дворцы</small></button>
-<button class="travel-city" type="button" data-city="2" aria-pressed="false"><strong>Москва</strong><small>Россия · столица и архитектура</small></button>
-<button class="travel-city" type="button" data-city="3" aria-pressed="false"><strong>Санкт-Петербург</strong><small>Россия · город на Неве</small></button>
-<button class="travel-city" type="button" data-city="4" aria-pressed="false"><strong>Владивосток</strong><small>Россия · Тихий океан</small></button>
-<button class="travel-city" type="button" data-city="5" aria-pressed="false"><strong>Тбилиси</strong><small>Грузия · старые улицы и балконы</small></button>
+<section class="travel-filter" aria-label="Выбор страны, города и способа просмотра">
+<div class="travel-filter-top"><h2>Открыть город</h2><p>Выбери страну и город. Достопримечательности появятся ниже.</p></div>
+<div class="travel-filter-controls">
+<label>Страна<select id="kc-travel-country"><option value="all">Все страны</option><option value="Китай">Китай</option><option value="Италия">Италия</option><option value="Россия">Россия</option><option value="Грузия">Грузия</option></select></label>
+<label>Город<select id="kc-travel-city-select" aria-label="Выбрать город"><option value="0">Пекин</option><option value="1">Венеция</option><option value="2">Москва</option><option value="3">Санкт-Петербург</option><option value="4">Владивосток</option><option value="5">Тбилиси</option></select></label>
 </div>
+<details class="travel-filter-more"><summary>Геолокация и карта</summary>
+<div class="travel-filter-controls"><button class="travel-action" id="kc-travel-locate" type="button">Определить моё местоположение</button><a class="travel-action" data-city-map-link target="_blank" rel="noopener" href="{{ '/real-map/?lat=39.9042&amp;lon=116.4074&amp;zoom=13&amp;city=Пекин' | relative_url }}">Открыть карту выбранного города ↗</a></div>
+<p class="travel-note" id="kc-travel-location-status" role="status">Геолокация не запрашивается без нажатия. Координаты используются только для открытия карты.</p>
+</details>
+</section>
 <section class="travel-places" aria-live="polite" aria-labelledby="kc-travel-places-title">
 <div class="travel-places-head"><h2 id="kc-travel-places-title">Что посетить в выбранном городе</h2><p id="kc-travel-places-caption">Пекин · главные места для первой поездки</p></div>
 <div class="travel-place-grid" id="kc-travel-places-grid"><p class="travel-empty">Загружаем достопримечательности…</p></div>
@@ -219,7 +229,7 @@ function selectCity(index){
 if(!Number.isInteger(index)||index<0||index>=cities.length)return;
 selected=index;
 renderPlaces(index);
-root.querySelectorAll('[data-city]').forEach(button=>button.setAttribute('aria-pressed',String(Number(button.dataset.city)===selected)));
+const citySelect=root.querySelector('#kc-travel-city-select');if(citySelect)citySelect.value=String(selected);
 draw();
 say('Выбран город: '+cities[selected].name+'. Его точка выделена на глобусе.');
 }
@@ -239,7 +249,7 @@ if(spinning){lastFrame=0;raf=requestAnimationFrame(animate);say('Глобус м
 else{if(raf)cancelAnimationFrame(raf);raf=0;say('Вращение остановлено.');}
 }
 if(!ctx){say('Canvas недоступен в этом браузере. Список городов остаётся доступен.');return;}
-root.querySelectorAll('[data-city]').forEach(button=>button.addEventListener('click',()=>selectCity(Number(button.dataset.city))));
+const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];if(citySelect)citySelect.addEventListener('change',()=>selectCity(Number(citySelect.value)));if(countrySelect)countrySelect.addEventListener('change',()=>{const country=countrySelect.value;if(country==='all')return;const first=countryByCity.findIndex(value=>value===country);if(first>=0&&citySelect){citySelect.value=String(first);selectCity(first);}});
 spinButton.addEventListener('click',startSpin);
 root.querySelector('#kc-travel-home').addEventListener('click',()=>{stopSpin();rotation=-20*Math.PI/180;tilt=0;zoom=1;selectCity(0);say('Общий вид восстановлен.');});
 root.querySelector('#kc-travel-zoom-in').addEventListener('click',()=>{zoom=Math.min(1.45,zoom+.1);draw();say('Масштаб увеличен.');});
@@ -264,7 +274,8 @@ selectCity(0);
   const cities=[{name:"Пекин",lat:39.9042,lon:116.4074},{name:"Венеция",lat:45.4408,lon:12.3155},{name:"Москва",lat:55.7558,lon:37.6173},{name:"Санкт-Петербург",lat:59.9343,lon:30.3351},{name:"Владивосток",lat:43.1155,lon:131.8855},{name:"Тбилиси",lat:41.7151,lon:44.8271}];
   const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,"");
   const update=index=>{const c=cities[index]||cities[0];link.href=base+"/real-map/?lat="+c.lat+"&lon="+c.lon+"&zoom=13&city="+encodeURIComponent(c.name);link.textContent="Открыть настоящую карту · "+c.name+" ↗";};
-  root.querySelectorAll("[data-city]").forEach(button=>button.addEventListener("click",()=>update(Number(button.dataset.city))));
+  const citySelect=root.querySelector("#kc-travel-city-select");if(citySelect)citySelect.addEventListener("change",()=>update(Number(citySelect.value)));
+  const locate=root.querySelector("#kc-travel-locate");const locationStatus=root.querySelector("#kc-travel-location-status");if(locate)locate.addEventListener("click",()=>{if(!navigator.geolocation){if(locationStatus)locationStatus.textContent="Геолокация недоступна в этом браузере.";return;}if(locationStatus)locationStatus.textContent="Запрашиваем разрешение браузера…";navigator.geolocation.getCurrentPosition(position=>{const lat=position.coords.latitude.toFixed(6),lon=position.coords.longitude.toFixed(6);link.href=base+"/real-map/?lat="+lat+"&lon="+lon+"&zoom=15&city="+encodeURIComponent("Моё местоположение");link.textContent="Открыть карту от моего местоположения ↗";if(locationStatus)locationStatus.textContent="Координаты получены. Они не отправляются в семейный архив; карта откроется по отдельной ссылке.";},error=>{if(locationStatus)locationStatus.textContent=error.code===1?"Доступ к геолокации запрещён пользователем.":"Не удалось получить координаты: "+error.message;},{enableHighAccuracy:true,timeout:10000,maximumAge:60000});});
   update(0);
 })();
 </script>
