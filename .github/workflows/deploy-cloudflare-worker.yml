@@ -93,6 +93,19 @@ jobs:
           require_marker /tmp/kc-travel.html "kc-travel-globe"
           fetch_page "/status/" /tmp/kc-status.html
           require_marker /tmp/kc-status.html "Состояние"
+          fetch_page "/assets/js/core-module-runtime.js" /tmp/kc-core-runtime.js
+          require_marker /tmp/kc-core-runtime.js "window.KomCoreSystem"
+          fetch_page "/CORE/registries/site_module_registry.json" /tmp/kc-module-registry.json
+          node <<'NODE'
+          const fs = require("node:fs");
+          const registry = JSON.parse(fs.readFileSync("/tmp/kc-module-registry.json", "utf8"));
+          const ids = new Set((registry.modules || []).map(item => item.module_id));
+          for (const id of ["home", "family-album", "travel", "walks", "museums", "music", "status", "connectivity", "nodes"]) {
+            if (!ids.has(id)) throw new Error("Missing registered site module: " + id);
+          }
+          if (registry.project_uid !== "KCORE-7F3A6B2E-2026-0001") throw new Error("Wrong project UID in site module registry");
+          console.log("Verified shared site module registry: " + ids.size + " modules");
+          NODE
           fetch_page "/real-map/" /tmp/kc-real-map.html
           require_marker /tmp/kc-real-map.html "real-map-go"
           require_marker /tmp/kc-real-map.html "real-map.js"
