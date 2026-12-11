@@ -111,6 +111,22 @@
     };
     check();
   });
+  const waitForPicker = async () => {
+    if (!window.gapi) {
+      await new Promise((resolve, reject) => {
+        const script = document.createElement("script");
+        script.src = "https://apis.google.com/js/api.js";
+        script.async = true;
+        script.onload = resolve;
+        script.onerror = () => reject(new Error("Не загрузился Google Picker."));
+        document.head.append(script);
+      });
+    }
+    await new Promise((resolve, reject) => {
+      window.gapi.load("picker", { callback: resolve, onerror: reject, timeout: 10000, ontimeout: () => reject(new Error("Google Picker не ответил вовремя.")) });
+    });
+    if (!window.google || !google.picker) throw new Error("Google Picker недоступен.");
+  };
   const renderFiles = items => {
     ui.list.replaceChildren();
     if (!items.length) {
@@ -145,7 +161,7 @@
     try {
       const data = await request("/api/drive/files?parentId=" + encodeURIComponent(session.folderId));
       renderFiles(data.files || []);
-      setStatus("Google Диск подключён. В папке KOMAROVA_CORE доступно файлов, добавленных через портал: " + (data.files || []).length + ".");
+      setStatus("Google Диск подключён. В выбранной папке доступно файлов: " + (data.files || []).length + ".");
     } catch (error) {
       setStatus(error.message, true);
     } finally {
@@ -155,22 +171,40 @@
   const connectFolder = async () => {
     ui.folder.disabled = true;
     try {
-      const data = await request("/api/drive/folders", {
-        method: "POST",
-        body: JSON.stringify({ name: "KOMAROVA_CORE", parentId: "root" })
-      });
-      const flight = await request("/api/drive/folders", {
-        method: "POST",
-        body: JSON.stringify({ name: "Полет в Китай", parentId: data.folder.id })
-      });
-      session.folderId = flight.folder.id;
-      ui.folder.dataset.folderId = session.folderId;
-      ui.upload.hidden = false;
-      ui.refresh.disabled = false;
-      ui.uploadButton.disabled = !session.pendingFiles.length;
-      setConnected("Google Drive подключён");
-      setStatus("Папка KOMAROVA_CORE/Полет в Китай готова" + (flight.existing ? " (найдена существующая)." : " (создана).") + " Исходные файлы не затронуты.");
-      await refreshFiles();
+      if (!config.pickerApiKey) throw new Error("В Cloudflare Worker ещё не задан GOOGLE_PICKER_API_KEY. Папка не изменена.");
+      await waitForPicker();
+      const view = new google.picker.DocsView(google.picker.ViewId.FOLDERS)
+        .setIncludeFolders(true)
+        .setSelectFolderEnabled(true);
+      const picker = new google.picker.PickerBuilder()
+        .addView(view)
+        .setOAuthToken(session.accessToken)
+        .setDeveloperKey(config.pickerApiKey)
+        .setTitle("Выберите папку IRA KOMAROVA")
+        .setCallback(async data => {
+          if (data.action === google.picker.Action.CANCEL) {
+            ui.folder.disabled = false;
+            return;
+          }
+          if (data.action !== google.picker.Action.PICKED) return;
+          const selected = data.docs && data.docs[0];
+          if (!selected || !selected.id || (selected.mimeType && selected.mimeType !== "application/vnd.google-apps.folder")) {
+            ui.folder.disabled = false;
+            setStatus("Нужно выбрать папку Google Drive, а не отдельный файл.", true);
+            return;
+          }
+          session.folderId = selected.id;
+          ui.folder.dataset.folderId = session.folderId;
+          ui.upload.hidden = false;
+          ui.refresh.disabled = false;
+          ui.uploadButton.disabled = !session.pendingFiles.length;
+          setConnected("Google Drive подключён");
+          setStatus("Выбрана папка «" + (selected.name || "IRA KOMAROVA") + "». Файлы будут загружаться непосредственно в неё. Существующие материалы не затронуты.");
+          await refreshFiles();
+          ui.folder.disabled = false;
+        })
+        .build();
+      picker.setVisible(true);
     } catch (error) {
       setStatus(error.message, true);
       ui.folder.disabled = false;
@@ -319,9 +353,9 @@
             return;
           }
           session.accessToken = response.access_token;
-          ui.folder.disabled = false;
+          ui.folder.disabled = !config.pickerApiKey;
           setConnected("Разрешение Google Drive получено");
-          setStatus("Доступ к Google Диску разрешён. Нажмите «Создать папку „Полет в Китай“».");
+          setStatus(config.pickerApiKey ? "Доступ разрешён. Выберите папку IRA KOMAROVA." : "Доступ разрешён, но для выбора существующей папки требуется GOOGLE_PICKER_API_KEY в Cloudflare Worker.", !config.pickerApiKey);
         }
       });
       ui.authorize.addEventListener("click", authorizeDrive);
