@@ -40,9 +40,9 @@ description: Проверяемое состояние ядра, публика�
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕ РАЗВЁРНУТЫ</span><span class="status-index">05</span></div>
-<h2>Региональные узлы RU / NL / CN</h2>
-<p>В <code>assets/data/server-node-registry.json</code> семейный и добровольный узлы имеют статус <code>NOT_ENROLLED</code>; активных региональных узлов и подтверждённых heartbeat нет. Cloudflare Workers Free обозначен только как ограниченный serverless-кандидат, GitHub Pages — только как frontend.</p>
-<p class="status-evidence">KRONSTADT-ROOT остаётся логической исходной точкой, а не физическим сервером. POINT_UID и NODE_UID не подменяются IP-адресами.</p>
+<h2>Открытая распределённая сеть участников</h2>
+<p>Модель исправлена: основа — добровольные peer-узлы людей и принадлежащих им устройств, а не покупка/перепродажа чужой серверной инфраструктуры. Cloudflare Worker и GitHub Pages остаются заменяемыми внешними ресурсами для API/публикации, не корнем доверия. В реестре пока 0 зарегистрированных family/community/storage/relay peers; подписанных heartbeat и работающего overlay нет.</p>
+<p class="status-evidence">KRONSTADT-ROOT — постоянная логическая точка отсчёта, не сервер и не хранилище. POINT_UID — идентичность логической точки; NODE_UID — криптографическая идентичность участника, не IP-адрес.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕ ПОДКЛЮЧЕНО</span><span class="status-index">06</span></div>
@@ -79,9 +79,10 @@ description: Проверяемое состояние ядра, публика�
 <h2>Порядок завершения системы</h2>
 <ol>
 <li>Сохранить одну каноническую ветку <code>main</code> и безопасно проверить архивные refs перед очисткой.</li>
-<li>Довести общий control plane: bootstrap, API gateway, регистрацию узлов, авторизацию, HEALTH_CHECK и ROUTE_POLICY.</li>
-<li>Подключить разрешённые региональные узлы RU / NL / CN и подтвердить реальные сетевые маршруты из этих стран.</li>
-<li>Завершить Storage Router и пройти upload → read-back → SHA-256 → restore с проверкой на втором устройстве.</li>
+<li>Реализовать peer identity, добровольную регистрацию, подписанный heartbeat, capability manifest и отзыв NODE_UID.</li>
+<li>Создать независимое peer discovery/bootstrap, прямые зашифрованные соединения, NAT traversal и добровольный relay fallback.</li>
+<li>Реализовать измеряемые ROUTE_POLICY/HEALTH_CHECK и UTC AUDIT_LOG; проверить реальные пути из RU / NL / CN.</li>
+<li>Добавить зашифрованные реплики семейных данных с read-back, SHA-256 и восстановлением на втором устройстве.</li>
 <li>Подключить централизованный append-only AUDIT_LOG и межрегиональную аналитику с UTC.</li>
 <li>Завершить визуальную проверку лёгкой 2.5D-среды всех модулей на desktop и mobile.</li>
 </ol>
