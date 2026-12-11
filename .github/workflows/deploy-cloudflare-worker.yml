@@ -36,11 +36,9 @@ jobs:
       - name: Set up Ruby and install Jekyll dependencies
         uses: ruby/setup-ruby@v1
         with:
-          ruby-version: "3.3"
-      - name: Install dependencies
-        run: bundle install
-      - name: Build site for workers.dev root
-        run: bundle exec jekyll build --baseurl ""
+          ruby-version-file: .ruby-version
+      - name: Install dependencies and build site
+        run: JEKYLL_BASEURL="" bash scripts/build-site.sh
       - name: Verify generated homepage and assets
         run: |
           test -s _site/index.html
