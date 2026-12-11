@@ -111,7 +111,7 @@
 - `bytes_retried` — повторно переданные или не подтверждённые байты, вычисляемые как attempted минус confirmed;
 - `channel`: `wifi`, `cellular`, `ethernet` или `unknown`;
 - `channel_source`: `owner_selected`, `browser_reported` или `unknown`;
-- `effective_type`, `status`, `source`, `evidence`, `confidence`.
+- `effective_type`, `save_data`, `status`, `source`, `evidence`, `confidence`.
 
 Правила:
 1. Размер чанка и подтверждённый диапазон учитываются отдельно; повторный чанк не должен второй раз увеличивать уникальный подтверждённый объём.
