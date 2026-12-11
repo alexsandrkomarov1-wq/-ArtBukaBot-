@@ -39,12 +39,13 @@
 
 1. `GET /api/drive/config` — получить публичный OAuth Client ID.
 2. Google Identity Services в браузере — выполнить Google sign-in и получить ID token.
-3. Отдельное согласие на scope `drive.file` — получить Drive access token.
-4. `POST /api/drive/folders` — найти/создать app-managed папку.
-5. `GET /api/drive/files` — показать содержимое этой папки.
-6. По явному нажатию владельца: `POST /api/drive/upload/start` создаёт resumable upload session.
-7. `PUT /api/drive/upload/chunk` передаёт ограниченный фрагмент, максимум 8 MiB.
-8. `POST /api/drive/upload/status` проверяет принятый диапазон и позволяет продолжить передачу.
+3. Если Google требует дополнительное подтверждение личности или PIN/2FA, владелец завершает проверку только в официальном окне Google. Пока Google не завершил challenge, ID token/Drive access token не поступает в портал и следующий шаг загрузки не запускается. Приложение не запрашивает и не хранит PIN.
+4. Отдельное согласие на scope `drive.file` — получить Drive access token.
+5. `POST /api/drive/folders` — найти/создать app-managed папку.
+6. `GET /api/drive/files` — показать содержимое этой папки.
+7. По явному нажатию владельца: `POST /api/drive/upload/start` создаёт resumable upload session.
+8. `PUT /api/drive/upload/chunk` передаёт ограниченный фрагмент, максимум 8 MiB.
+9. `POST /api/drive/upload/status` проверяет принятый диапазон и позволяет продолжить передачу.
 
 Worker `cloudflare/worker/src/index.js` проверяет Google ID token и отдельно проверяет Drive access token через Google UserInfo. Для Drive API нужны оба токена. Запрос без необходимой авторизации отклоняется. Передача выполняется только после явного действия пользователя; автоматической фоновой синхронизации нет.
 
