@@ -8,7 +8,7 @@ description: Проверяемое состояние ядра, публика�
 <p class="eyebrow">КОНТРОЛЬ ЯДРА · СНИМОК 11.12.2026 UTC</p>
 <h1>Состояние <span>системы.</span></h1>
 <p class="lead">Единая панель фактов. Сборка, публикация, доступность сети, подключение узлов и семейное хранилище учитываются отдельно.</p>
-<p><strong>Основная ветка:</strong> <code>main</code> · <strong>проверенный commit:</strong> <code>03017ceafaa3b9311768fc919a0b1ec325650eac</code></p>
+<p><strong>Основная ветка:</strong> <code>main</code> · <strong>актуальная проверяемая линия:</strong> <code>main</code> · <strong>последний audit/update commit:</strong> <code>8280369b22e79c2568ab69f98eca19e464f70f51</code></p>
 </section>
 <section class="status-list" aria-label="Состояние системы">
 <article class="status-card">
@@ -34,8 +34,8 @@ description: Проверяемое состояние ядра, публика�
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">DEPLOY + SMOKE SUCCESS</span><span class="status-index">04</span></div>
 <h2>API и шлюз</h2>
-<p>Worker `artbukabot` обслуживает статические assets и ограниченный набор API: <code>/health</code>, <code>/api/drive/config</code>, Google Drive и Telegram. В текущем исходнике <code>main</code> нет центрального control plane, <code>/api/ai/chat</code>, R2 binding, <code>/api/archive/*</code> или <code>/api/walks</code>. <code>/health</code> подтверждает ответ Worker, а не работу семейного хранилища. Метрика Workers Errors = 0 не исключает HTTP 401/404/400.</p>
-<p class="status-evidence">Защищённые API требуют Google ID token; Drive дополнительно требует отдельное разрешение Google Drive. Это текущий блокирующий шлюз, а не подтверждение рабочего ядра. PR #124 и #129 не развернуты.</p>
+<p>Worker `artbukabot` обслуживает статические assets и API <code>/health</code>, <code>/api/drive/config</code>, Google Drive и Telegram. Google Drive upload переведён на resumable endpoints: <code>POST /api/drive/upload/start</code>, <code>PUT /api/drive/upload/chunk</code> (до 8 MiB на чанк), <code>POST /api/drive/upload/status</code>. Старый лимит 10 MiB на весь Drive-файл удалён. В <code>main</code> по-прежнему нет центрального control plane, <code>/api/ai/chat</code>, R2 binding, <code>/api/archive/*</code> или <code>/api/walks</code>. <code>/health</code> подтверждает ответ Worker, а не работу семейного хранилища. Метрика Workers Errors = 0 не исключает HTTP 401/404/400.</p>
+<p class="status-evidence">Защищённые API по-прежнему требуют Google ID token; Drive дополнительно требует отдельное разрешение Google Drive. Production smoke run #224 подтвердил HTTP 200 на сайте, media assets и `/api/drive/config`; `configured=true` и непустой Client ID. Это подтверждает конфигурацию OAuth, но не вход владельца, consent, реальную загрузку/чтение файла или работу в сетях России и Китая. PR #124 и #129 не развернуты.</p>
 <p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272394">Cloudflare deploy + smoke tests · success</a></p>
 </article>
 <article class="status-card">
@@ -47,7 +47,7 @@ description: Проверяемое состояние ядра, публика�
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕ ПОДКЛЮЧЕНО</span><span class="status-index">06</span></div>
 <h2>Семейное хранилище</h2>
-<p>В `main` нет R2 binding и семейных archive routes. Google Drive adapter существует, но вход и разрешение Drive не проверены; Google Identity не принят как обязательный production-вход для семьи. Cloudflare Access email OTP не настроен. Ни один storage provider не получил статус LIVE_VERIFIED; uploads_allowed=false.</p>
+<p>В `main` нет R2 binding и семейных archive routes. Google Drive OAuth Client ID присутствует в Worker, но вход владельца и разрешение Drive не проверены; Google Identity остаётся требованием текущих защищённых маршрутов, а не утверждённой универсальной семейной авторизацией. Cloudflare Access email OTP не настроен. Ни один storage provider не получил статус LIVE_VERIFIED; uploads_allowed=false.</p>
 <p class="status-evidence">Отдельно: 20 фотографий семейной галереи уже сохранены в Git-репозитории в `assets/media/photos/` коммитом <code>5e18a51</code> от 02.12.2026. Это статические файлы публичного репозитория, а не приватная R2/Drive-копия. В локальном интерфейсе IndexedDB хранит файлы только в браузере; камера скачивает снимок на устройство.</p>
 </article>
 <article class="status-card">
@@ -59,7 +59,7 @@ description: Проверяемое состояние ядра, публика�
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕТ ЦЕНТРАЛЬНОГО СБОРА</span><span class="status-index">08</span></div>
 <h2>Аналитика и аудит</h2>
-<p>Общий browser event bus теперь собирает события открытия модулей и безопасный тип событий WalksSyncBus в пределах текущего документа. Он не сохраняет их на сервере и не синхронизирует между устройствами. Централизованный append-only HEALTH_CHECK, AUDIT_LOG, latency, availability и route changes ещё не подключён.</p>
+<p>Общий browser event bus собирает события модулей и WalksSyncBus. В `KomCoreSystem` добавлен локальный append-only IndexedDB журнал сетевых передач Google Drive: attempted/confirmed/retried bytes и источник сведений о канале. Это учёт передачи приложения на одном устройстве, не измеритель тарификации ISP и не централизованный межрегиональный журнал. Централизованный append-only HEALTH_CHECK, AUDIT_LOG, latency, availability и route changes ещё не подключён.</p>
 <p class="status-evidence">До развёртывания ядра не выдаём локальные browser checks за межрегиональную аналитику. Все системные события должны использовать UTC и сохранять источник и уровень подтверждения.</p>
 </article>
 <article class="status-card">
