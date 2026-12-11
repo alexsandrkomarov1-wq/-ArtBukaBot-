@@ -34,7 +34,8 @@ description: Проверяемое состояние ядра, публика�
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">DEPLOY + SMOKE SUCCESS</span><span class="status-index">04</span></div>
 <h2>API и шлюз</h2>
-<p>Worker развернут на commit <code>03017ce</code>. Smoke tests подтвердили HTTP 200 для главной, <code>/travel/</code>, <code>/status/</code>, <code>/real-map/</code>, <code>/museums/</code>, <code>/walks-module/</code>, <code>/media/</code>, общего runtime и JSON-реестра из 19 модулей. <code>/api/drive/config</code> подтвердил наличие Google OAuth Client ID. Это проверка из CI runner, а не из сетей России и Китая; вход аккаунта и файловые операции не тестировались.</p>
+<p>Worker `artbukabot` обслуживает статические assets и ограниченный набор API: <code>/health</code>, <code>/api/drive/config</code>, Google Drive и Telegram. В текущем исходнике <code>main</code> нет центрального control plane, <code>/api/ai/chat</code>, R2 binding, <code>/api/archive/*</code> или <code>/api/walks</code>. <code>/health</code> подтверждает ответ Worker, а не работу семейного хранилища. Метрика Workers Errors = 0 не исключает HTTP 401/404/400.</p>
+<p class="status-evidence">Защищённые API требуют Google ID token; Drive дополнительно требует отдельное разрешение Google Drive. Это текущий блокирующий шлюз, а не подтверждение рабочего ядра. PR #124 и #129 не развернуты.</p>
 <p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48739272394">Cloudflare deploy + smoke tests · success</a></p>
 </article>
 <article class="status-card">
@@ -46,7 +47,8 @@ description: Проверяемое состояние ядра, публика�
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-red">НЕ ПОДКЛЮЧЕНО</span><span class="status-index">06</span></div>
 <h2>Семейное хранилище</h2>
-<p>Google OAuth Client ID теперь подтверждён ответом Worker config. Но вход владельца, разрешение Drive, приватная папка, upload, read-back, SHA-256, restore и проверка со второго устройства ещё не пройдены. Ни один storage provider пока не получил статус LIVE_VERIFIED; доступ к семейным оригиналам остаётся закрытым.</p>
+<p>В `main` нет R2 binding и семейных archive routes. Google Drive adapter существует, но вход и разрешение Drive не проверены; Google Identity не принят как обязательный production-вход для семьи. Cloudflare Access email OTP не настроен. Ни один storage provider не получил статус LIVE_VERIFIED; uploads_allowed=false.</p>
+<p class="status-evidence">Отдельно: 20 фотографий семейной галереи уже сохранены в Git-репозитории в `assets/media/photos/` коммитом <code>5e18a51</code> от 02.12.2026. Это статические файлы публичного репозитория, а не приватная R2/Drive-копия. В локальном интерфейсе IndexedDB хранит файлы только в браузере; камера скачивает снимок на устройство.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-yellow">ЧАСТИЧНО</span><span class="status-index">07</span></div>
