@@ -252,7 +252,7 @@ export default {
     }
     if (origin && !allowedOrigins(env).includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     if (request.method === "GET" && url.pathname === "/api/drive/config") {
-      return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "" }, 200, headers);
+      return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "", pickerApiKey: env.GOOGLE_PICKER_API_KEY || "" }, 200, headers);
     }
     if (request.method === "GET" && url.pathname === "/api/telegram/status") { return json({ service: "telegram-bridge", configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), outbound: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
     if (request.method === "GET" && url.pathname === "/health") {
