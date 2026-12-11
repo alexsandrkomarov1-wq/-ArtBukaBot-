@@ -70,7 +70,7 @@
     },
     {
       "module_id": "travel",
-      "label": "Путешествия и города",
+      "label": "Путешествия и планирование поездок",
       "path": "/travel/",
       "parent_id": "home",
       "layer": "world-and-places",
@@ -82,17 +82,18 @@
       ],
       "integrations": [
         "lightweight canvas globe",
-        "city routes"
+        "country and city discovery",
+        "journey planning references"
       ],
-      "data_scope": "public route presentation"
+      "data_scope": "public destination and journey presentation; not pedestrian turn-by-turn navigation"
     },
     {
       "module_id": "walks",
-      "label": "Городской гид",
+      "label": "Городская навигация и прогулки",
       "path": "/walks-module/",
-      "parent_id": "travel",
+      "parent_id": "home",
       "layer": "world-and-places",
-      "runtime_state": "LOCAL_FIRST_MODULE_SUITE",
+      "runtime_state": "LOCAL_FIRST_CITY_NAVIGATION_SUITE",
       "shared_contracts": [
         "PROJECT_UID",
         "UTC event envelope",
@@ -102,15 +103,17 @@
         "WalksSyncBus",
         "localStorage",
         "IndexedDB",
-        "service worker"
+        "service worker",
+        "2.5D default city view",
+        "on-demand 3D city view"
       ],
-      "data_scope": "local browser; external transfer gated by local permission"
+      "data_scope": "city navigation and pedestrian route state; separate from trip planning and museum tours"
     },
     {
       "module_id": "museums",
-      "label": "Музеи и экскурсии",
+      "label": "Музеи и культурные пространства",
       "path": "/museums/",
-      "parent_id": "travel",
+      "parent_id": "home",
       "layer": "world-and-places",
       "runtime_state": "STATIC_CONTENT_AND_ON_DEMAND_EXTERNAL_PANORAMAS",
       "shared_contracts": [
@@ -118,10 +121,11 @@
         "place and route references"
       ],
       "integrations": [
-        "museum portal",
-        "on-demand panorama links"
+        "museum catalog",
+        "on-demand panorama links",
+        "separate audio-guide module"
       ],
-      "data_scope": "public content and external resources"
+      "data_scope": "museum, monument and exhibition content; not pedestrian route navigation"
     },
     {
       "module_id": "music",
@@ -136,9 +140,10 @@
       ],
       "integrations": [
         "browser storage",
-        "HTML audio"
+        "HTML audio",
+        "mood collection player target"
       ],
-      "data_scope": "this browser only"
+      "data_scope": "this browser only; curated long-form catalog not yet verified"
     },
     {
       "module_id": "health",
@@ -152,9 +157,12 @@
         "local record timestamps"
       ],
       "integrations": [
-        "page-specific health workspace"
+        "manual measurement workspace",
+        "medication reminder target",
+        "clinician export target",
+        "HealthKit and Health Connect integration targets"
       ],
-      "data_scope": "sensitive local records; never copied to shared runtime events"
+      "data_scope": "sensitive local records; no medication schedule or wearable sync currently verified"
     },
     {
       "module_id": "movement",
@@ -168,9 +176,11 @@
         "local activity records"
       ],
       "integrations": [
-        "page-specific movement workspace"
+        "local timed routines",
+        "step and distance import target",
+        "yoga and mobility program target"
       ],
-      "data_scope": "local browser"
+      "data_scope": "local browser activity; wearable synchronization not verified"
     },
     {
       "module_id": "system-control",
@@ -271,7 +281,7 @@
       "module_id": "walk-classic",
       "label": "Классическая прогулка",
       "path": "/walk/",
-      "parent_id": "travel",
+      "parent_id": "walks",
       "layer": "world-and-places",
       "runtime_state": "STATIC_ROUTE_AND_AUDIO_UI",
       "shared_contracts": [
@@ -289,7 +299,7 @@
       "module_id": "world-3d",
       "label": "Городская карта 3D",
       "path": "/world-3d/",
-      "parent_id": "travel",
+      "parent_id": "walks",
       "layer": "world-and-places",
       "runtime_state": "ON_DEMAND_3D_CITY_EXPERIENCE",
       "shared_contracts": [
@@ -305,7 +315,7 @@
     },
     {
       "module_id": "books-stories",
-      "label": "Книги и истории",
+      "label": "Книжная библиотека и истории",
       "path": null,
       "parent_id": "home",
       "layer": "personal-workspaces",
@@ -317,9 +327,11 @@
       "integrations": [
         "books-home include",
         "writing-store",
-        "books-notes"
+        "books-notes",
+        "reading shelf",
+        "audiobook player target"
       ],
-      "data_scope": "browser-local notes and stories"
+      "data_scope": "browser-local books and stories until authenticated library sync is implemented"
     },
     {
       "module_id": "writing-studio",
@@ -354,6 +366,70 @@
         "Cloudflare Telegram bridge candidate"
       ],
       "data_scope": "no mailbox or chat content in public runtime"
+    },
+    {
+      "module_id": "travel-planning",
+      "label": "Планирование путешествий",
+      "path": null,
+      "parent_id": "travel",
+      "layer": "world-and-places",
+      "runtime_state": "TARGET_SEPARATE_FROM_CITY_NAVIGATION",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "JOURNEY-ID",
+        "PLACE-ID",
+        "ordered route stops"
+      ],
+      "integrations": [
+        "destination selection",
+        "city-to-city itinerary",
+        "journey records"
+      ],
+      "data_scope": "journey planning state; separate from pedestrian navigation"
+    },
+    {
+      "module_id": "museum-audio-guides",
+      "label": "Аудиоэкскурсии музеев",
+      "path": null,
+      "parent_id": "museums",
+      "layer": "cultural-guides",
+      "runtime_state": "TARGET_LONG_FORM_AUDIO_GUIDE_NOT_VERIFIED",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "museum guide ID",
+        "PLACE-ID",
+        "exhibit stop order",
+        "audio progress"
+      ],
+      "integrations": [
+        "chapter-based audio guide",
+        "transcript",
+        "resume position",
+        "language selection"
+      ],
+      "data_scope": "museum and landmark audio guide content"
+    },
+    {
+      "module_id": "audiobooks",
+      "label": "Аудиокниги и чтение вслух",
+      "path": null,
+      "parent_id": "books-stories",
+      "layer": "personal-workspaces",
+      "runtime_state": "TARGET_LONG_FORM_AUDIOBOOK_NOT_VERIFIED",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "BOOK-ID",
+        "chapter ID",
+        "playback position"
+      ],
+      "integrations": [
+        "long-form audio player",
+        "text-to-speech voice selection",
+        "chapter bookmarks",
+        "resume position"
+      ],
+      "data_scope": "personal library and rights-cleared audiobook sources"
     }
-  ]
+  ],
+  "product_contract": "docs/module-product-contracts.md"
 }
