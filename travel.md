@@ -37,7 +37,10 @@ description: Интерактивный глобус, шесть городов 
 #kc-travel .travel-map-links a:hover{background:#f0eaf7}
 #kc-travel .travel-empty{padding:18px;border:1px dashed #c9c0d5;border-radius:14px;color:#625b6b;background:#fff}
 
-#kc-travel .travel-filter{display:grid;gap:12px;margin:18px 0;padding:16px 18px;border:1px solid rgba(115,96,132,.22);border-radius:18px;background:linear-gradient(145deg,#fffdfa,#f4f0f7);box-shadow:0 7px 22px rgba(45,38,58,.05)}
+#kc-travel .travel-filter{position:relative;display:block;margin:18px 0;z-index:5}
+#kc-travel .travel-filter>summary{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:10px 16px;border:1px solid #c9c0d5;border-radius:999px;background:linear-gradient(145deg,#fffdfa,#f4f0f7);color:#30283b;cursor:pointer;font-weight:650;box-shadow:0 5px 16px rgba(45,38,58,.06)}
+#kc-travel .travel-filter>summary strong{color:#765d91}
+#kc-travel .travel-filter-panel{position:absolute;top:calc(100% + 8px);left:0;display:grid;gap:12px;width:min(560px,calc(100vw - 42px));max-height:min(70vh,560px);overflow:auto;padding:17px;border:1px solid rgba(115,96,132,.25);border-radius:18px;background:linear-gradient(145deg,#fffdfa,#f4f0f7);box-shadow:0 18px 48px rgba(24,35,55,.2)}
 #kc-travel .travel-filter-top h2{margin:0 0 4px}#kc-travel .travel-filter-top p{margin:0;color:#655d70;font-size:.9rem}
 #kc-travel .travel-filter-controls{display:flex;flex-wrap:wrap;align-items:end;gap:10px}
 #kc-travel .travel-filter-controls label{display:grid;flex:1 1 190px;gap:5px;color:#625b6b;font-size:.82rem;font-weight:650}
@@ -67,17 +70,20 @@ description: Интерактивный глобус, шесть городов 
 <p class="travel-status" id="kc-travel-status" role="status" aria-live="polite">Глобус готов. Выбери город или перетащи изображение.</p>
 </div>
 <div class="travel-toolbar"><a class="travel-action" data-city-map-link target="_blank" rel="noopener" href="{{ '/real-map/?lat=39.9042&amp;lon=116.4074&amp;zoom=13&amp;city=Пекин' | relative_url }}">Открыть настоящую карту выбранного города ↗</a><a class="travel-action" href="{{ '/museums/' | relative_url }}">Музеи и виртуальные экскурсии ↗</a><a class="travel-action" href="{{ '/map/' | relative_url }}">Музеи мира на карте ↗</a><a class="travel-action" href="{{ '/walks-module/#wm-stops' | relative_url }}">Городской гид и аудиоархив ↗</a></div>
-<section class="travel-filter" aria-label="Выбор страны, города и способа просмотра">
-<div class="travel-filter-top"><h2>Открыть город</h2><p>Выбери страну и город. Достопримечательности появятся ниже.</p></div>
+<details class="travel-filter" aria-label="Фильтр страны, города, карты и геолокации">
+<summary>Выбрать страну и город · <strong id="kc-travel-filter-current">Пекин</strong></summary>
+<div class="travel-filter-panel">
+<div class="travel-filter-top"><h2>Куда отправимся?</h2><p>Выбери страну и город. Ниже сразу появятся главные достопримечательности.</p></div>
 <div class="travel-filter-controls">
 <label>Страна<select id="kc-travel-country"><option value="all">Все страны</option><option value="Китай">Китай</option><option value="Италия">Италия</option><option value="Россия">Россия</option><option value="Грузия">Грузия</option></select></label>
 <label>Город<select id="kc-travel-city-select" aria-label="Выбрать город"><option value="0">Пекин</option><option value="1">Венеция</option><option value="2">Москва</option><option value="3">Санкт-Петербург</option><option value="4">Владивосток</option><option value="5">Тбилиси</option></select></label>
 </div>
-<details class="travel-filter-more"><summary>Геолокация и карта</summary>
+<div class="travel-filter-more"><h3>Геолокация и карты</h3>
 <div class="travel-filter-controls"><button class="travel-action" id="kc-travel-locate" type="button">Определить моё местоположение</button><a class="travel-action" data-city-map-link target="_blank" rel="noopener" href="{{ '/real-map/?lat=39.9042&amp;lon=116.4074&amp;zoom=13&amp;city=Пекин' | relative_url }}">Открыть карту выбранного города ↗</a></div>
 <p class="travel-note" id="kc-travel-location-status" role="status">Геолокация не запрашивается без нажатия. Координаты используются только для открытия карты.</p>
+</div>
+</div>
 </details>
-</section>
 <section class="travel-places" aria-live="polite" aria-labelledby="kc-travel-places-title">
 <div class="travel-places-head"><h2 id="kc-travel-places-title">Что посетить в выбранном городе</h2><p id="kc-travel-places-caption">Пекин · главные места для первой поездки</p></div>
 <div class="travel-place-grid" id="kc-travel-places-grid"><p class="travel-empty">Загружаем достопримечательности…</p></div>
@@ -229,7 +235,7 @@ function selectCity(index){
 if(!Number.isInteger(index)||index<0||index>=cities.length)return;
 selected=index;
 renderPlaces(index);
-const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];if(citySelect)citySelect.value=String(selected);if(countrySelect)countrySelect.value=countryByCity[selected]||'all';
+const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const currentCity=root.querySelector('#kc-travel-filter-current');const countryByCity=['Китай','Италия','Россия','Россия','Россия','Грузия'];if(citySelect)citySelect.value=String(selected);if(countrySelect)countrySelect.value=countryByCity[selected]||'all';if(currentCity)currentCity.textContent=cities[selected].name;
 draw();
 say('Выбран город: '+cities[selected].name+'. Его точка выделена на глобусе.');
 }
