@@ -70,8 +70,9 @@ This is an explicit Google Drive copy workflow. It is not the unified private fa
 - `assets/js/media-vault.js` — saves a local copy in this browser's IndexedDB. It is not cloud storage and does not sync across devices.
 - `assets/js/media-google-drive.js` — the separate explicit Google Drive upload flow.
 - Public gallery images under `assets/media/photos/` are static repository/site assets. They are not private archive objects.
+- The retired browser clients `assets/js/supabase-archive.js` and `assets/js/cloud-archive.js` have been removed from `main`; their unused form styles and workflow syntax checks were removed too. No Supabase/FastAPI browser upload client is loaded by the current media page.
 
-Do not conflate local preview, browser IndexedDB, Google Drive upload, and the future private archive API.
+Do not conflate local preview, browser IndexedDB, Google Drive upload, and the future private archive API. The dormant FastAPI backend foundation is not part of this Worker's active upload path.
 
 ## Private archive status
 
