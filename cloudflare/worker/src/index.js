@@ -165,6 +165,30 @@ async function createDriveUploadSession(request, token) {
   if (!location) throw new Error("Google Drive did not return an upload session");
   return { uploadUrl: driveUploadSessionUrl(location), chunkSize: MAX_DRIVE_CHUNK_BYTES, resumable: true };
 }
+async function readBoundedUploadChunk(request, expected) {
+  const declared = Number(request.headers.get("Content-Length") || 0);
+  if (declared && declared !== expected) throw new Error("Upload chunk length does not match Content-Range");
+  if (!request.body) throw new Error("Upload chunk body is missing");
+  const reader = request.body.getReader();
+  const bytes = new Uint8Array(expected);
+  let offset = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      if (offset + part.value.byteLength > expected) {
+        await reader.cancel();
+        throw new Error("Upload chunk exceeds its declared range");
+      }
+      bytes.set(part.value, offset);
+      offset += part.value.byteLength;
+    }
+  } finally {
+    reader.releaseLock();
+  }
+  if (offset !== expected) throw new Error("Upload chunk length does not match Content-Range");
+  return bytes;
+}
 async function uploadDriveChunk(request, token) {
   const uploadUrl = driveUploadSessionUrl(request.headers.get("X-Drive-Upload-Session") || "");
   const range = request.headers.get("Content-Range") || "";
@@ -174,8 +198,7 @@ async function uploadDriveChunk(request, token) {
   const expected = end - start + 1;
   if (![start, end, total].every(Number.isSafeInteger) || start < 0 || end < start ||
       end >= total || expected > MAX_DRIVE_CHUNK_BYTES) throw new Error("Invalid or oversized upload chunk");
-  const bytes = new Uint8Array(await request.arrayBuffer());
-  if (bytes.byteLength !== expected) throw new Error("Upload chunk length does not match Content-Range");
+  const bytes = await readBoundedUploadChunk(request, expected);
   const mimeType = request.headers.get("Content-Type") || "application/octet-stream";
   const response = await fetch(uploadUrl, {
     method: "PUT",
