@@ -29,6 +29,7 @@ assert "/api/ai/chat" not in WORKER and "env.AI.run" not in WORKER
 assert 'binding = "AI"' not in CONFIG
 assert "drive.file" in DOC
 assert "MAX_DRIVE_CHUNK_BYTES = 8 * 1024 * 1024" in WORKER
+assert "readBoundedUploadChunk" in WORKER and "request.arrayBuffer()" not in WORKER
 assert "MAX_UPLOAD_BYTES" not in WORKER
 assert "Upload exceeds 10 MiB limit" not in WORKER
 assert "file.size > 10 * 1024 * 1024" not in DRIVE_UI
