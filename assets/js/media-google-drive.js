@@ -32,7 +32,7 @@
   const ledgerRefresh = document.createElement("button");
   ledgerRefresh.type = "button";
   ledgerRefresh.textContent = "Обновить учёт передачи";
-  ledgerLabel = document.createElement("span");
+  const ledgerLabel = document.createElement("span");
   ledgerLabel.append(ledgerRefresh);
   networkLabel.insertAdjacentElement("afterend", ledgerPanel);
   ledgerPanel.insertAdjacentElement("afterend", ledgerLabel);
