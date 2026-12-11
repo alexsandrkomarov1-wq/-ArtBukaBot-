@@ -266,6 +266,94 @@
         "policy documents"
       ],
       "data_scope": "public capability and status metadata"
+    },
+    {
+      "module_id": "walk-classic",
+      "label": "Классическая прогулка",
+      "path": "/walk/",
+      "parent_id": "travel",
+      "layer": "world-and-places",
+      "runtime_state": "STATIC_ROUTE_AND_AUDIO_UI",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "PLACE-ID target",
+        "route stop order"
+      ],
+      "integrations": [
+        "browser map frame",
+        "audio guide"
+      ],
+      "data_scope": "public route presentation"
+    },
+    {
+      "module_id": "world-3d",
+      "label": "Городская карта 3D",
+      "path": "/world-3d/",
+      "parent_id": "travel",
+      "layer": "world-and-places",
+      "runtime_state": "ON_DEMAND_3D_CITY_EXPERIENCE",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "POINT_UID target",
+        "place references"
+      ],
+      "integrations": [
+        "city explorer",
+        "lightweight 3D renderer"
+      ],
+      "data_scope": "public city presentation"
+    },
+    {
+      "module_id": "books-stories",
+      "label": "Книги и истории",
+      "path": null,
+      "parent_id": "home",
+      "layer": "personal-workspaces",
+      "runtime_state": "HOME_OVERLAY_LOCAL_WORKSPACE",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "local story identity"
+      ],
+      "integrations": [
+        "books-home include",
+        "writing-store",
+        "books-notes"
+      ],
+      "data_scope": "browser-local notes and stories"
+    },
+    {
+      "module_id": "writing-studio",
+      "label": "Журналистика и истории",
+      "path": "/journalism/",
+      "parent_id": "books-stories",
+      "layer": "personal-workspaces",
+      "runtime_state": "LOCAL_WRITING_WORKSPACE",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "local story identity"
+      ],
+      "integrations": [
+        "journalism-studio",
+        "writing-store"
+      ],
+      "data_scope": "browser-local drafts"
+    },
+    {
+      "module_id": "telegram",
+      "label": "Связь с Telegram",
+      "path": "/telegram/",
+      "parent_id": "home",
+      "layer": "communications",
+      "runtime_state": "CONNECTOR_UI_EXTERNAL_LINKS_NOT_FULLY_AUTHORIZED",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "connector status target"
+      ],
+      "integrations": [
+        "Telegram page",
+        "Cloudflare Telegram bridge candidate"
+      ],
+      "data_scope": "no mailbox or chat content in public runtime"
     }
   ]
 }

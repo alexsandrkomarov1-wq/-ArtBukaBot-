@@ -10,32 +10,32 @@ KOMAROVA_CORE must remain recoverable while it evolves. A new feature is not all
 
 ## 2. Branch roles
 
-- `main`: protected reference branch; do not modify without explicit owner approval.
-- `core-backend-foundation`: active integration and GitHub Pages deployment branch.
-- `feature/*`: isolated work for a defined change; validate before promotion.
-- `backup/stable-YYYY-MM-DD`: immutable-by-convention checkpoint of the last verified working state. Never use it for feature development.
+- `main`: the only active working and deployment branch. All current changes, checks and releases use this branch; never force-push.
+- `backup/stable-YYYY-MM-DD` and other `backup/*` refs: archival recovery checkpoints only. Never use them for feature development.
+- `core-backend-foundation` and existing `feature/*` refs: historical/archival branches, not active integration or deployment targets.
+- No new feature, preview, or duplicate branches are created for routine work.
+- Existing branches are not bulk-deleted: inspect unique commits, PR references and deployment dependencies individually before any removal.
 
 The initial checkpoint branch `backup/stable-2026-11-23` points to commit `88001c897af387d69a2477f500a097666b32f0b7`, the verified state before the homepage family-gallery and Mars changes. The first promoted homepage release is `abcb245d9e93a3d0e037947aaf3cd52f8f6b30c9`.
 
 ## 3. Required change sequence
 
-1. Read the current active branch head and relevant files before editing.
-2. Confirm that the last known good commit is reachable and that a backup checkpoint branch exists.
-3. Create a focused `feature/*` branch from the active head.
-4. Make the smallest coherent change set. Do not mix unrelated refactors.
-5. Run static build, local-link checks, backend tests and any relevant functional browser checks against the exact candidate commit.
-6. Open a pull request for review/CI without merging to `main`. The PR is a verification mechanism; it does not authorize changing `main`.
-7. Promote only the tested commit to `core-backend-foundation` using a fast-forward update with an expected previous SHA. Do not force-push.
-8. Wait for the Pages deployment workflow to succeed, then inspect the actual published URL and exercise the changed user paths.
-9. Record the promoted commit, workflow run IDs, test outcomes and public verification result in the release log.
+1. Read the current `main` head, working-tree state and relevant files before editing.
+2. Confirm that the last known good commit remains reachable and a recovery checkpoint exists.
+3. Make the smallest coherent change directly on `main`; do not create a feature branch or a duplicate PR for routine work.
+4. Run static build, local-link checks, backend tests and the relevant functional contracts against the exact candidate commit.
+5. Wait for every applicable workflow on that commit. A skipped or still-running workflow is not a pass.
+6. Verify the resulting Pages and/or Worker deployment and inspect the actual changed routes.
+7. For region-dependent features, test from the target networks separately; a CI runner response is not a regional availability test.
+8. Record the commit, workflow run IDs, test outcomes, deployment status and any unverified capability in the append-only change register.
 
 ## 4. Rollback
 
 - Never delete or rewrite the backup checkpoint.
 - If a candidate fails before promotion, leave the active branch unchanged and fix the feature branch.
-- If a promoted change breaks production, stop further changes and restore the last known good state by a reviewed revert commit on `core-backend-foundation`; if a revert cannot be produced safely, restore the saved checkpoint through a reviewed fast-forward/recovery procedure. Keep the failed commits in history for diagnosis.
+- If a promoted change breaks production, stop further changes and restore the last known good state by a reviewed revert commit on `main`; if a revert cannot be produced safely, restore the saved checkpoint through a reviewed recovery procedure on `main`. Keep the failed commits in history for diagnosis.
 - After rollback, verify the published site and run the same checks again.
-- Do not change `main` as part of an emergency rollback unless the owner explicitly approves it.
+- Do not rewrite `main` or delete its history during an emergency rollback; use a new revert/recovery commit.
 
 ## 5. What counts as a release
 

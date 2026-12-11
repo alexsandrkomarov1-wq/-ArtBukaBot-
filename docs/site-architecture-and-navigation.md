@@ -369,7 +369,7 @@ Acceptance tests:
 
 ## 18. Release checkpoints, change history and rollback
 
-The release and rollback procedure is defined in [docs/release-and-rollback-policy.md](release-and-rollback-policy.md). Every production change must have a recoverable checkpoint, an isolated implementation branch, passing checks on the exact commit and a recorded deployment result. A successful static-site build does not certify private application capabilities.
+The release and rollback procedure is defined in [docs/release-and-rollback-policy.md](release-and-rollback-policy.md). Every production change must have a recoverable checkpoint, a small commit on the single canonical `main` branch, passing checks on the exact commit and a recorded deployment result. Do not create an isolated feature branch for routine project work. A successful static-site build does not certify private application capabilities.
 
 
 ## 19. Единая система модулей и фактические границы runtime · 11.12.2026
