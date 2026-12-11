@@ -76,7 +76,7 @@ description: Интерактивный глобус, шесть городов 
 <button class="travel-action" id="kc-travel-zoom-in" type="button" aria-label="Увеличить глобус">+</button>
 <p class="travel-status" id="kc-travel-status" role="status" aria-live="polite">Выбери город на глобусе.</p>
 </div>
-<details class="travel-filter" aria-label="Фильтр страны, города, карты и геолокации">
+<details class="travel-filter" data-kc-contextual data-kc-close-on-change aria-label="Выбор страны и города">
 <summary>Выбрать страну и город · <strong id="kc-travel-filter-current">Пекин</strong></summary>
 <div class="travel-filter-panel">
 <div class="travel-filter-top"><h2>Города и точки маршрута</h2><p></p></div>
@@ -273,7 +273,7 @@ else{if(raf)cancelAnimationFrame(raf);raf=0;say('Вращение останов
 }
 if(!ctx){say('Canvas недоступен в этом браузере. Список городов остаётся доступен.');return;}
 const citySelect=root.querySelector('#kc-travel-city-select');const countrySelect=root.querySelector('#kc-travel-country');const currentCity=root.querySelector('#kc-travel-filter-current');const filter=root.querySelector('.travel-filter');const placesSection=root.querySelector('.travel-places');const revealPlaces=()=>{if(placesSection)placesSection.scrollIntoView({behavior:'smooth',block:'start'});};
-if(filter&&window.matchMedia('(hover:hover)').matches){filter.addEventListener('pointerenter',event=>{if(event.pointerType==='mouse')filter.open=true;});filter.addEventListener('pointerleave',event=>{if(event.pointerType==='mouse'&&!filter.contains(document.activeElement))filter.open=false;});filter.addEventListener('focusin',()=>{filter.open=true;});filter.addEventListener('focusout',event=>{if(!filter.contains(event.relatedTarget))filter.open=false;});}
+
 if(citySelect)citySelect.addEventListener('change',()=>{if(citySelect.value==='all'){const country=countrySelect.value;if(country!=='all'){const first=countryByCity.findIndex(value=>value===country);if(first>=0){selected=first;draw();renderCountryPlaces(country);if(currentCity)currentCity.textContent=country+' · все города';if(filter)filter.open=false;revealPlaces();}}}else{selectCity(Number(citySelect.value));if(filter)filter.open=false;revealPlaces();}});
 if(countrySelect)countrySelect.addEventListener('change',()=>{const country=countrySelect.value;const options=Array.from(citySelect.options);options.forEach((option,index)=>{if(option.value==='all'){option.hidden=country==='all';return;}option.hidden=country!=='all'&&countryByCity[index-1]!==country;});if(country==='all'){citySelect.value='0';selectCity(0);if(filter)filter.open=false;revealPlaces();return;}const first=countryByCity.findIndex(value=>value===country);if(first>=0){selected=first;citySelect.value='all';renderCountryPlaces(country);draw();if(currentCity)currentCity.textContent=country+' · все города';if(filter)filter.open=false;revealPlaces();}});
 spinButton.addEventListener('click',startSpin);
