@@ -36,6 +36,15 @@
     };
   };
   const transferKey = file => "kcore-drive-upload:" + encodeURIComponent(file.name) + ":" + file.size + ":" + file.lastModified;
+  const fileFingerprint = async file => {
+    const first = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
+    const last = new Uint8Array(await file.slice(Math.max(0, file.size - 65536)).arrayBuffer());
+    const sample = new Uint8Array(first.length + last.length);
+    sample.set(first, 0);
+    sample.set(last, first.length);
+    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", sample));
+    return Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
+  };
   const readTransfer = key => {
     try { return JSON.parse(sessionStorage.getItem(key) || "null"); } catch { return null; }
   };
@@ -133,7 +142,7 @@
   const queryUpload = (uploadUrl, totalBytes) => request("/api/drive/upload/status", {
     method: "POST", body: JSON.stringify({ uploadUrl, totalBytes })
   });
-  const createUpload = async file => {
+  const createUpload = async (file, fingerprint) => {
     const result = await request("/api/drive/upload/start", {
       method: "POST",
       body: JSON.stringify({
@@ -143,7 +152,7 @@
     });
     return {
       uploadUrl: result.uploadUrl, fileName: file.name, size: file.size,
-      lastModified: file.lastModified, nextOffset: 0, bytesAttempted: 0,
+      lastModified: file.lastModified, fingerprint, nextOffset: 0, bytesAttempted: 0,
       startedAtUtc: new Date().toISOString(), transferId: crypto.randomUUID ? crypto.randomUUID() : String(Date.now())
     };
   };
@@ -165,20 +174,22 @@
   };
   const uploadDriveFile = async (file, channel) => {
     const key = transferKey(file);
+    const fingerprint = await fileFingerprint(file);
     let state = readTransfer(key);
-    if (!state || state.fileName !== file.name || state.size !== file.size || state.lastModified !== file.lastModified) {
-      state = await createUpload(file);
+    if (!state || state.fileName !== file.name || state.size !== file.size || state.lastModified !== file.lastModified || state.fingerprint !== fingerprint) {
+      state = await createUpload(file, fingerprint);
       writeTransfer(key, state);
     } else {
       const saved = await queryUpload(state.uploadUrl, file.size);
       if (saved.complete) {
         clearTransfer(key);
         state.nextOffset = file.size;
+        await saveTransfer(state, "verified_by_drive_completion", channel);
         return saved.file;
       }
       if (saved.expired) {
         clearTransfer(key);
-        state = await createUpload(file);
+        state = await createUpload(file, fingerprint);
       } else {
         state.nextOffset = saved.nextOffset || 0;
       }
