@@ -37,7 +37,6 @@ exclude:
   - cloud-network.md
   - health.md
   - server-control.md
-  - status.md
   - tv.md
   - .github
   - .git
