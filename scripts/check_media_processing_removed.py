@@ -35,7 +35,5 @@ for path in (
 
 print("AI enhancement remains retired; private Pillow/FFmpeg normalization is queued after malware scanning.")
 
-archive_client = (root / "assets/js/supabase-archive.js").read_text(encoding="utf-8")
-assert "parsed.origin !== expectedOrigin" in archive_client
-assert 'parsed.pathname.startsWith("/storage/v1/object/sign/")' in archive_client
-assert 'parsed.protocol !== "https:"' in archive_client
+assert not (root / "assets/js/supabase-archive.js").exists()
+assert not (root / "assets/js/cloud-archive.js").exists()
