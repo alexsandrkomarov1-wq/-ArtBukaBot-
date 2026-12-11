@@ -1,12 +1,14 @@
 [build]
-  command = "bundle exec jekyll build --baseurl ''"
+  command = "bash scripts/build-site.sh"
   publish = "_site"
 
 [build.environment]
   JEKYLL_ENV = "production"
+  JEKYLL_BASEURL = ""
+  RUBY_VERSION = "3.4.11"
 
 [context.branch-deploy]
-  command = "bundle exec jekyll build --baseurl ''"
+  command = "bash scripts/build-site.sh"
 
 [context.deploy-preview]
-  command = "bundle exec jekyll build --baseurl ''"
+  command = "bash scripts/build-site.sh"
