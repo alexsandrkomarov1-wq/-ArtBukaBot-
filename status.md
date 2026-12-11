@@ -12,11 +12,10 @@ description: Проверяемое состояние ядра, публика�
 </section>
 <section class="status-list" aria-label="Состояние системы">
 <article class="status-card">
-<div class="status-card-heading"><span class="status-pill status-green">ПРОВЕРКА CI УСПЕШНА</span><span class="status-index">01</span></div>
+<div class="status-card-heading"><span class="status-pill status-yellow">BUILD FIX COMMITTED · RETEST PENDING</span><span class="status-index">01</span></div>
 <h2>Сборка и публикация сайта</h2>
-<p>Для commit <code>791f38c</code> завершились Jekyll build и публикация GitHub Pages. Проверены синтаксис общего <code>core-module-runtime.js</code>, наличие реестра <code>site_module_registry.json</code> в опубликованном артефакте, мобильный 2.5D/3D runtime, PWA и локальные ссылки.</p>
-<p class="status-links"><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/48755914980">GitHub Pages build и deploy · success</a></p>
-<p class="status-evidence">Это подтверждает успешное выполнение pipeline, но не подтверждает доступность ссылки из России, Китая или каждой сети Нидерландов.</p>
+<p>В Cloudflare Workers Builds 11.12.2026 сборка остановилась до запуска Jekyll: команда <code>bundle exec jekyll build</code> не нашла gem <code>github-pages</code>. Это отсутствие установленной Ruby-зависимости, а не ошибка шаблонов сайта или Google OAuth. Исправление в <code>main</code>: единый <code>scripts/build-site.sh</code> выполняет <code>bundle install</code>, затем Jekyll build и проверяет результат; Ruby закреплён на <code>3.4.11</code>. GitHub Actions Worker deploy и Netlify используют тот же скрипт.</p>
+<p class="status-evidence">В существующей конфигурации Cloudflare Workers Builds нужно заменить build command на <code>bash scripts/build-site.sh</code> и output directory оставить <code>_site</code>. Пока команда в Dashboard не изменена и новый build не завершился успешно, публикация этим pipeline не подтверждена. Google 2FA/PIN — отдельный этап авторизации Drive и не причина этой ошибки.</p>
 </article>
 <article class="status-card">
 <div class="status-card-heading"><span class="status-pill status-green">ТЕСТЫ УСПЕШНЫ</span><span class="status-index">02</span></div>
