@@ -8,20 +8,12 @@
       "title": "Облачные кабинеты и хранилища",
       "items": [
         {
-          "id": "google-drive-u1",
-          "name": "Google Drive · аккаунт 2",
-          "category": "Облако · отдельный аккаунт",
-          "url": "https://drive.google.com/drive/u/1/home",
-          "status": "Ссылка на личный кабинет",
-          "note": "Отдельная учётная запись Google u/1. Не объединять с u/0."
-        },
-        {
-          "id": "terabox-ai",
-          "name": "TeraBox AI",
-          "category": "Облако / AI",
-          "url": "https://www.terabox.com/ai/index/russian",
-          "status": "Внешний сервис · API не подтверждён",
-          "note": "Открывается именно предоставленная AI-страница TeraBox."
+          "id": "google-drive-family",
+          "name": "Google Drive · общая семейная папка",
+          "category": "Общая семейная папка",
+          "url": "https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link",
+          "status": "Общая папка · доступ семьи по ссылке",
+          "note": "Общая точка сбора и временного обмена семейными фото и видео. Личные Google Диски членов семьи остаются отдельными."
         },
         {
           "id": "dropbox-home",
@@ -56,20 +48,12 @@
           "note": "Серверная синхронизация KOMAROVA_CORE не подтверждена."
         },
         {
-          "id": "mega-blog",
-          "name": "MEGA · блог",
-          "category": "Информация о сервисе",
-          "url": "https://blog.mega.io/?resilience=1",
-          "status": "Блог, не файловый кабинет",
-          "note": "Сохранён именно присланный адрес блога MEGA."
-        },
-        {
-          "id": "google-drive-u0",
-          "name": "Google Drive · аккаунт 1",
-          "category": "Облако · отдельный аккаунт",
-          "url": "https://drive.google.com/drive/u/0/home",
-          "status": "Ссылка на личный кабинет",
-          "note": "Отдельная учётная запись Google u/0. Не объединять с u/1."
+          "id": "mega-storage",
+          "name": "MEGA",
+          "category": "Облачный кабинет",
+          "url": "https://mega.nz/",
+          "status": "Внешний файловый кабинет · интеграция не подключена",
+          "note": "Можно открыть личное хранилище MEGA; автоматическая синхронизация с KOMAROVA_CORE не настроена."
         }
       ]
     },
@@ -86,12 +70,12 @@
           "note": "Используется как источник семейных материалов; автоматический импорт не подключён."
         },
         {
-          "id": "gmail-u1",
-          "name": "Gmail · аккаунт 2",
+          "id": "gmail",
+          "name": "Gmail",
           "category": "Почта · отдельный аккаунт",
-          "url": "https://mail.google.com/mail/u/1/#inbox",
+          "url": "https://mail.google.com/",
           "status": "Ссылка на почтовый ящик",
-          "note": "Отдельная учётная запись Gmail u/1."
+          "note": "Общий вход в Gmail; личные почтовые аккаунты членов семьи остаются отдельными."
         }
       ]
     }
