@@ -14,6 +14,7 @@ OBSERVATORY = (ROOT / "observatory.md").read_text(encoding="utf-8")
 required_portals = {
     "/travel/": "Путешествия",
     "/media/": "Медиатека",
+    "/media/#archive-storage": "Облачное хранилище",
     "/family-board/": "Семья",
     "/events/": "Календарь",
     "/journalism/": "Книги и истории",
