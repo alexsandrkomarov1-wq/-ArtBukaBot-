@@ -7,6 +7,15 @@ description: Семейный альбом фотографий, видео, а�
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-studio-light.css' | relative_url }}?v=20261209-media-studio-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-google-drive.css' | relative_url }}?v=20261210-drive-3">
+<style>
+.media-details{margin:18px 0;border:1px solid #e7dfd6;border-radius:16px;background:#fffdf9;overflow:hidden}
+.media-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;cursor:pointer;color:#29242b;font:600 16px/1.4 Georgia,serif}
+.media-details>summary::-webkit-details-marker{display:none}
+.media-details>summary::after{content:"＋";color:#b59a69;font:500 20px/1 Georgia,serif}
+.media-details[open]>summary::after{content:"−"}
+.media-details[open]>section,.media-details[open]>.archive-player{margin:0;padding:18px;border-top:1px solid #e7dfd6}
+@media(max-width:600px){.media-details>summary{padding:13px 14px}.media-details[open]>section,.media-details[open]>.archive-player{padding:12px}}
+</style>
 
 <h1>Семейный альбом</h1>
 <div class="mini-install-row"><button type="button" data-pwa-install>Установить семейное приложение</button><span data-pwa-status role="status" aria-live="polite">На телефоне можно добавить сайт на главный экран.</span><div class="pwa-install-help" data-pwa-help hidden><strong>Как добавить сайт:</strong><ol><li>На Android или Windows открой меню браузера и выбери «Установить приложение».</li><li>На iPhone открой Safari, нажми «Поделиться», затем «На экран Домой».</li></ol></div></div>
@@ -21,6 +30,7 @@ description: Семейный альбом фотографий, видео, а�
   <svg class="archive-filter-defs" aria-hidden="true" focusable="false"><filter id="archive-photo-sharpen" x="-5%" y="-5%" width="110%" height="110%"><feConvolveMatrix order="3" kernelMatrix="0 -0.12 0 -0.12 1.48 -0.12 0 -0.12 0" edgeMode="duplicate"/><feComponentTransfer><feFuncR type="gamma" amplitude="1" exponent="0.96" offset="0"/><feFuncG type="gamma" amplitude="1" exponent="0.96" offset="0"/><feFuncB type="gamma" amplitude="1" exponent="0.96" offset="0"/></feComponentTransfer></filter></svg>
 </section>
 
+<details class="media-details"><summary>Полная коллекция · 20 фотографий</summary>
 <section class="family-photo-complete" id="family-photo-complete" aria-labelledby="family-photo-complete-title">
   <div class="archive-gallery-heading"><div><p class="eyebrow">ПОЛНАЯ СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="family-photo-complete-title">Все 20 фотографий</h2></div><span class="archive-gallery-count">20 / 20</span></div>
   <div class="family-photo-grid">
@@ -54,13 +64,17 @@ description: Семейный альбом фотографий, видео, а�
 .family-photo-tile span{display:block!important;padding:10px 12px!important;font:600 13px/1.35 Georgia,serif!important}
 @media(max-width:600px){.family-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.family-photo-tile img{height:clamp(125px,38vw,190px)!important}}
 </style>
+</details>
+<details class="media-details"><summary>Плеер семейного альбома</summary>
 <div class="archive-player" role="region" aria-label="Компактный плеер семейного архива">
   <div class="archive-player-files"><span data-archive-files-slot></span><span data-archive-folder-slot></span></div>
   <div class="archive-player-gallery"><button type="button" data-archive-gallery-toggle aria-pressed="true">Ⅱ Пауза</button><button type="button" data-archive-gallery-prev aria-label="Предыдущий кадр">‹</button><button type="button" data-archive-gallery-next aria-label="Следующий кадр">›</button></div>
   <div class="archive-player-music"><label for="archive-music-file">♫ Музыка</label><input id="archive-music-file" type="file" accept="audio/*" hidden><audio data-archive-music controls preload="none"></audio></div>
   <button type="button" class="archive-player-view" data-archive-open-viewer>Просмотр файлов</button>
 </div>
+</details>
 <nav class="archive-footer-links" aria-label="Быстрые ссылки"><a href="{{ '/' | relative_url }}">Главная</a><a href="{{ '/generations/' | relative_url }}">Поколения</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/' | relative_url }}#kc-books-home">Книги</a><a href="{{ '/family-board/' | relative_url }}">География</a></nav>
+<details class="media-details"><summary>Облачное хранилище · Google Drive и MEGA</summary>
 <section class="cloud-archive" id="archive-storage" aria-labelledby="archive-storage-title">
   <div class="media-library-heading">
     <div><p class="eyebrow">СЕМЕЙНОЕ ОБЛАЧНОЕ ХРАНИЛИЩЕ</p><h2 id="archive-storage-title">Google Диск</h2></div>
@@ -69,6 +83,7 @@ description: Семейный альбом фотографий, видео, а�
   <p>Google Drive подключается прямо к семейному альбому. Общая семейная папка «IRA KOMAROVA» служит общей точкой сбора и временного обмена фотографиями, видео и документами. У каждого члена семьи остаётся собственный Google Диск. После входа и выбора общей папки сайт загружает в неё отдельные копии только по явному действию пользователя. Исходные файлы на устройствах не перемещаются и не удаляются.</p>
   <div class="media-entry-actions">
     <a class="media-button" href="https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link" target="_blank" rel="noopener noreferrer">Открыть общую папку IRA KOMAROVA ↗</a>
+    <a class="media-button" href="https://mega.nz/" target="_blank" rel="noopener noreferrer">Открыть MEGA ↗</a>
     <a class="media-button" href="#local-media-workspace">Выбрать файлы на устройстве</a>
     <a class="media-button" href="#media-local-vault">Локальные альбомы</a>
   </div>
@@ -89,6 +104,7 @@ description: Семейный альбом фотографий, видео, а�
   </div>
   <p class="media-storage-explainer">Локальные альбомы сохраняются в браузере этого устройства. Загрузка в Google Диск создаёт отдельную копию и не перемещает, не удаляет и не перезаписывает исходный файл.</p>
 </section>
+</details>
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">
   <div class="media-library-heading">
     <div><p class="eyebrow">БЕЗ ЗАГРУЗКИ В ОБЛАКО</p><h2>Быстрый просмотр с устройства</h2></div>
@@ -187,6 +203,7 @@ description: Семейный альбом фотографий, видео, а�
   </div>
   <div id="media-list" class="media-list" aria-live="polite"><p class="media-list-empty">Здесь появятся выбранные файлы.</p></div>
 </section>
+<details class="media-details"><summary>Сохранённые альбомы на этом устройстве</summary>
 <section class="media-local-vault" id="media-local-vault" aria-labelledby="media-vault-title">
   <div class="media-vault-heading">
     <div><p class="eyebrow">ЛИЧНАЯ БИБЛИОТЕКА · ЭТО УСТРОЙСТВО</p><h2 id="media-vault-title">Сохранённые альбомы</h2></div>
@@ -206,6 +223,8 @@ description: Семейный альбом фотографий, видео, а�
   <p id="media-vault-status" class="media-vault-status" role="status" aria-live="polite">Сначала выбери файлы в блоке «Быстрый просмотр с устройства».</p>
   <div id="media-vault-list" class="media-list" aria-live="polite"><p class="media-list-empty">Локальная библиотека пока пуста.</p></div>
 </section>
+</details>
+<details class="media-details"><summary>Аудиогиды и дополнительные плееры</summary>
 <section class="tour-audio-hub" id="tour-audio-guides" data-tour-audio-hub aria-labelledby="tour-audio-title">
   <p class="eyebrow">KOMAROVA_CORE · ПУТЕШЕСТВИЯ И ОТКРЫТИЯ</p>
   <h2 id="tour-audio-title">Аудиогиды и экскурсии</h2>
@@ -254,7 +273,7 @@ description: Семейный альбом фотографий, видео, а�
   </div>
   
 </section>
-
+</details>
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
