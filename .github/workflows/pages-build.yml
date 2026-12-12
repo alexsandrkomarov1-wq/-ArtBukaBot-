@@ -43,7 +43,6 @@ jobs:
           node --check assets/js/site-clean-celebration.js
           node --check assets/js/komarova-core-autonomous.js
           node --check assets/js/roaming-assistant.js
-          node --check assets/js/ira-home-facade.js
           node --check assets/js/writing-store.js
           node --check assets/js/books-notes.js
           node --check assets/js/ira-books-home.js
