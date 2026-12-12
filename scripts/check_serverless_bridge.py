@@ -4,6 +4,8 @@ ROOT = Path(__file__).resolve().parents[1]
 WORKER = (ROOT / "cloudflare/worker/src/index.js").read_text(encoding="utf-8")
 CONFIG = (ROOT / "cloudflare/worker/wrangler.toml").read_text(encoding="utf-8")
 DOC = (ROOT / "docs/serverless-bridge-architecture.md").read_text(encoding="utf-8")
+RESILIENCE = (ROOT / "docs/platform-resilience-and-conflict-policy.md").read_text(encoding="utf-8")
+MANIFEST = (ROOT / "CORE/registries/platform_client_manifest.json").read_text(encoding="utf-8")
 MEDIA = (ROOT / "media.md").read_text(encoding="utf-8")
 DRIVE_UI = (ROOT / "assets/js/media-google-drive.js").read_text(encoding="utf-8")
 TELEGRAM = (ROOT / "cloudflare/worker/src/telegram.js").read_text(encoding="utf-8")
@@ -57,3 +59,8 @@ assert "Cloudflare R2" in DOC and "выведен из целевой архит
 assert "Google Drive" in DOC and "R2" in DOC
 assert "/api/archive/" in WORKER and "Route retired" in WORKER
 assert "wrangler-action@v4" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
+
+for token in ("KCORE-RESILIENCE-001", "no_majority_overwrite", "offline_outbox", "QUARANTINED_PENDING_REVIEW", "google_drive_unavailable", "github_unavailable", "cloudflare_unavailable", "policy_document"):
+    assert token in MANIFEST, f"Resilience manifest contract missing: {token}"
+for token in ("каждая подключённая платформа", "DETECTED", "QUARANTINED_PENDING_REVIEW", "SHA-256", "outbox", "read-back", "авторизации"):
+    assert token in RESILIENCE, f"Resilience policy missing: {token}"
