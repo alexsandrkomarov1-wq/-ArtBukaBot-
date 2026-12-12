@@ -6,7 +6,7 @@ import sys
 site = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 manifest_path = site / "manifest.webmanifest"
 manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-assert manifest.get("name") == "Ира Комарова · Семейный мир"
+assert manifest.get("name") == "Мой мир · Ира Комарова"
 assert manifest.get("short_name") == "Ира Комарова"
 assert manifest.get("display") == "standalone"
 assert manifest.get("scope") == "/-ArtBukaBot-/"
@@ -40,28 +40,12 @@ assert "ira-soft-theme.css" in layout
 home = site / "index.html"
 assert home.is_file(), f"Missing personal world home page: {home}"
 home_html = home.read_text(encoding="utf-8")
-for phrase in (
-    "Города, архитектура и краски твоего мира, Ира",
-    "С днём рождения, Ира!",
-    "Путешествия и города",
-    "Фотостудия и видео",
-    "Семейный круг",
-    "Моё движение",
-    "Журналистика и истории",
-    "Открыть мой мир",
-):
-    assert phrase in home_html, f"Missing personal world home content: {phrase}"
-for slot in range(1, 5):
-    assert f'data-ira-photo-preview="{slot}"' in home_html, f"Missing homepage photo frame {slot}"
-assert 'data-ira-world-modal' in home_html and 'data-ira-world-open' in home_html
-assert "Атмосфера" in home_html
-facade_js = Path("assets/js/ira-home-facade.js").read_text(encoding="utf-8")
-facade_css = Path("assets/css/ira-home-facade.css").read_text(encoding="utf-8")
-assert "prefers-reduced-motion" in facade_js and "pointermove" in facade_js
-assert ".ira-museum-dedication" in facade_css and "backdrop-filter:blur(18px)" in facade_css
-layout = Path("_layouts/default.html").read_text(encoding="utf-8")
-assert "ira-home-facade.css" in layout and "ira-home-facade.js" in layout
-
+assert '<h1 id="kc-home-title">Мой мир</h1>' in home_html
+assert home_html.count('class="kc-home-card"') >= 8
+for destination in ("/travel/", "/media/", "/family-board/", "/events/", "/journalism/", "/music/", "/museums/", "/movement/", "/artbuk/"):
+    assert destination in home_html, f"Missing workspace destination: {destination}"
+for obsolete in ("С днём рождения, Ира", "3 декабря 2026", "data-birthday-player", "Главная открытка"):
+    assert obsolete not in home_html, f"Obsolete birthday homepage content remains: {obsolete}"
 
 media_manifest_path = site / "media.webmanifest"
 media_manifest = json.loads(media_manifest_path.read_text(encoding="utf-8"))
