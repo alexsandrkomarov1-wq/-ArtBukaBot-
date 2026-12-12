@@ -28,7 +28,7 @@ jobs:
           test -s _site/travel/index.html
           python -m json.tool _site/manifest.webmanifest >/dev/null
           python -m json.tool mobile/capacitor.config.json >/dev/null
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: mini-site
           path: _site/
@@ -91,7 +91,7 @@ jobs:
       - name: Build desktop installer
         working-directory: desktop
         run: npm run dist:${{ matrix.target }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-${{ matrix.target }}
           path: desktop/dist/*
@@ -133,7 +133,7 @@ jobs:
         run: |
           chmod +x ./gradlew
           ./gradlew assembleDebug
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-Android-APK
           path: mobile/android/app/build/outputs/apk/debug/app-debug.apk
