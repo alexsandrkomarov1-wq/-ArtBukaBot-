@@ -62,5 +62,5 @@ assert "wrangler-action@v4" in (ROOT / ".github/workflows/deploy-cloudflare-work
 
 for token in ("KCORE-RESILIENCE-001", "no_majority_overwrite", "offline_outbox", "QUARANTINED_PENDING_REVIEW", "google_drive_unavailable", "github_unavailable", "cloudflare_unavailable", "policy_document"):
     assert token in MANIFEST, f"Resilience manifest contract missing: {token}"
-for token in ("каждая подключённая платформа", "DETECTED", "QUARANTINED_PENDING_REVIEW", "SHA-256", "outbox", "read-back", "авторизации"):
+for token in ("Каждая подключённая платформа", "DETECTED", "QUARANTINED_PENDING_REVIEW", "SHA-256", "outbox", "read-back", "авторизации"):
     assert token in RESILIENCE, f"Resilience policy missing: {token}"
