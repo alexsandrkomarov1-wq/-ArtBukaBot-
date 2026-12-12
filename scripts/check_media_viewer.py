@@ -26,7 +26,10 @@ assert 'Загрузка в Google Диск создаёт отдельную к
 for token in ('cloud-login-form', 'cloud-password', 'cloud-upload-form', 'supabase-archive.js', 'archive_items', 'komarova_core_private', 'media-assistant.js', 'media-voice-input.js', 'Поиск в выбранных фото', 'AI-поиск'):
     assert token not in page, f'Obsolete or paid feature must not be exposed: {token}'
 assert 'не загружены на сервер' in script
-assert '/media/' in layout and 'Семейный альбом' in layout
+assert 'renderSequence' in script and 'if (!isCurrent()) return;' in script, 'Async previews must ignore stale selections'
+assert 'selectedIndex >= 0' in script, 'Filtering must select a valid visible item when the previous item is removed'
+assert 'URL.revokeObjectURL(item.textPreviewUrl)' in script, 'Text preview object URLs must be released'
+assert '/media/' in layout and 'Медиатека' in layout
 assert 'id="media-share"' in page and 'id="media-add-to-vault"' in page and 'id="media-filmstrip"' in page
 assert 'media-interactions.css' in layout
 assert 'data-pwa-help' in page and 'installHelp' in (root / 'assets/js/pwa-install.js').read_text(encoding='utf-8')
