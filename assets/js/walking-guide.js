@@ -15,6 +15,11 @@
   const narration=root.querySelector("[data-walk-narration]");
   const status=root.querySelector("[data-walk-status]");
   const mapLink=root.querySelector("[data-walk-map-link]");
+  const mapFrame=root.querySelector("[data-walk-map-frame]");
+  const mapOpen=root.querySelector("[data-walk-map-open]");
+  const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,"");
+  const mapUrl=base+"/walks-module/?embed=1&map=1#wm-map";
+  const syncMap=()=>mapFrame?.contentWindow?.postMessage({type:"walk-stop-select",index:selected},location.origin);
   const locateButton=root.querySelector("[data-walk-locate]");
   const fromHereLink=root.querySelector("[data-walk-from-here]");
   const gpsStart=root.querySelector("[data-walk-gps-start]");
@@ -27,11 +32,13 @@
     const stop=stops[index];
     title.textContent=stop.title;
     narration.textContent=stop.text;
-    mapLink.href="/-ArtBukaBot-/walks-module/#wm-map";
+    mapLink.href=mapUrl;
+    syncMap();
     fromHereLink.hidden=true;
     root.querySelectorAll("[data-walk-stop-card]").forEach((el,i)=>el.setAttribute("aria-current",String(i===index)));
     status.textContent="Остановка "+(index+1)+" из "+stops.length+" · "+stop.title;
   }
+  mapOpen?.addEventListener("click",()=>{mapOpen.hidden=true;mapFrame.hidden=false;if(mapFrame.dataset.loaded!=="true"){mapFrame.dataset.loaded="true";mapFrame.addEventListener("load",syncMap);mapFrame.src=mapUrl;}else syncMap();});
   root.querySelectorAll("[data-walk-select]").forEach(button=>button.addEventListener("click",()=>select(Number(button.dataset.walkSelect))));
   root.querySelector("[data-walk-play]").addEventListener("click",()=>{
     if(!("speechSynthesis" in window)){status.textContent="Системная озвучка недоступна. Прочитай текст остановки на экране.";return;}
@@ -108,7 +115,7 @@
     status.textContent="Запрашиваем разрешение на определение местоположения…";
     navigator.geolocation.getCurrentPosition(position=>{
       const stop=stops[selected];
-      fromHereLink.href="/-ArtBukaBot-/walks-module/#wm-map";
+      fromHereLink.href=mapUrl;
       fromHereLink.hidden=false;
       locateButton.disabled=false;
       status.textContent="Место определено локально. Персональная геопозиция не добавляется во внешнюю ссылку. Открой встроенный гид для карты.";
