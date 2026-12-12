@@ -56,7 +56,7 @@ jobs:
           if [ ! -s _site/404.html ]; then
             cat > _site/404.html <<'EOF'
           <!doctype html>
-          <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена · Ира Комарова</title><body><main><h1>Эта страница пока не найдена</h1><p>Вернитесь в семейный мир Иры Комаровой.</p><p><a href="/">На главную</a></p></main></body></html>
+          <html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Страница не найдена · Мой мир</title><body><main><h1>Эта страница пока не найдена</h1><p>Вернитесь в «Мой мир».</p><p><a href="/">На главную</a></p></main></body></html>
           EOF
           fi
           test -s _site/404.html
@@ -87,7 +87,9 @@ jobs:
             echo "Verified marker: $marker"
           }
           fetch_page "/" /tmp/kc-home.html
-          require_marker /tmp/kc-home.html 'id="ira-home-title"'
+          require_marker /tmp/kc-home.html 'id="kc-home-title"'
+          require_marker /tmp/kc-home.html 'class="kc-home-card"'
+          require_marker /tmp/kc-home.html 'Мой мир'
           require_marker /tmp/kc-home.html 'data-album-cover="true"'
           fetch_page "/travel/" /tmp/kc-travel.html
           require_marker /tmp/kc-travel.html "Мир становится ближе"
