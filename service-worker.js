@@ -43,7 +43,6 @@ const CORE_ASSETS = [
   scoped("/assets/js/movement-studio.js"),
   scoped("/assets/js/journalism-studio.js"),
   scoped("/assets/js/music-workspace.js"),
-  scoped("/assets/js/site-guide.js"),
   scoped("/assets/js/places-gallery.js"),
   scoped("/assets/css/style.css"),
   scoped("/assets/css/assistant-menu.css"),
