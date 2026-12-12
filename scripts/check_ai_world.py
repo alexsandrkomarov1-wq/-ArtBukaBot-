@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract checks for the lightweight birthday home and dedicated 3D worlds."""
+"""Contract checks for the My World portal and dedicated 3D spaces."""
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HOME = (ROOT / "index.md").read_text(encoding="utf-8")
@@ -13,21 +13,23 @@ FLORAL_CSS = (ROOT / "assets/css/kc-floral-workspaces.css").read_text(encoding="
 TRAVEL = (ROOT / "travel.md").read_text(encoding="utf-8")
 OBSERVATORY = (ROOT / "observatory.md").read_text(encoding="utf-8")
 required_portals = {
-    "/world-3d/": "Архитектура и красивые места",
-    "/travel/": "Путешествия и города",
-    "/observatory/": "Космическая обсерватория",
-    "/media/": "Фотостудия и видео",
-    "/family-board/": "Семейный круг",
-    "/events/": "Мой календарь",
-    "/generations/": "Поколения",
+    "/travel/": "Путешествия",
+    "/media/": "Медиатека",
+    "/family-board/": "Семья",
+    "/events/": "Календарь",
+    "/journalism/": "Книги и истории",
+    "/music/": "Музыка",
     "/museums/": "Музеи и искусство",
-    "/movement/": "Моё движение",
-    "/journalism/": "Журналистика и истории",
-    "/music/": "Музыкальная комната",
-    "/account/": "Личный кабинет",
+    "/movement/": "Движение и йога",
+    "/artbuk/": "Творческая мастерская",
+    "/walks-module/": "Городской гид",
+    "/account/": "Личные настройки",
+    "/generations/": "Семейная история",
+    "/world-3d/": "Объёмные пространства",
+    "/observatory/": "Обсерватория",
 }
 for route, label in required_portals.items():
-    assert route in HOME, f"Missing birthday home portal route: {label} ({route})"
+    assert route in HOME, f"Missing My World destination: {label} ({route})"
 assert "/walk/" in TRAVEL, "Walking guide must remain reachable inside the travel section"
 assert "data-kc-books-open" in LAYOUT and "books-home.html" in LAYOUT, "Books must open in the home popover, not a separate page"
 required_pages = [
@@ -38,13 +40,9 @@ required_pages = [
 ]
 for page in required_pages:
     assert (ROOT / page).is_file(), f"Missing project page: {page}"
-assert 'class="ira-home"' in HOME
-assert 'id="ira-home-title"' in HOME
-assert "С днём рождения, Ира!" in HOME
-assert "Открыть мой мир" in HOME
-assert 'data-ira-world-modal' in HOME and 'aria-modal="true"' in HOME
-for slot in range(1, 5):
-    assert f'data-ira-photo-preview="{slot}"' in HOME, f"Missing homepage photo frame {slot}"
+assert '<h1 id="kc-home-title">Мой мир</h1>' in HOME
+assert HOME.count('class="kc-home-card"') >= len(required_portals), "My World must expose all approved destinations as cards"
+assert "С днём рождения, Ира!" not in HOME and "3 декабря 2026" not in HOME, "Birthday copy must not return to the permanent homepage"
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert "spb-canvas-fallback" in WORLD and "function setViewMode(mode)" in WORLD
 assert "assets/spb/" in WORLD and "spb-photo-upload" in WORLD, "CITY EXPLORER must use local photos and allow a user-selected replacement"
@@ -118,4 +116,4 @@ for token in ("spb-city-2d", "spb-city-pano", "URL.createObjectURL", "URL.revoke
     assert token in CITY_EXPLORER, f"Local City Explorer capability missing: {token}"
 for blocked in ("fetch(", "XMLHttpRequest", "Special:FilePath/", "api/rest_v1/", "360cities.net", "panoviewer.toolforge.org"):
     assert blocked not in CITY_EXPLORER, f"City Explorer must work without external network calls: {blocked}"
-print(f"Birthday home, mobile 3D worlds and resilient architecture contract passed: {len(required_portals)} home portals and {len(required_pages)} dedicated pages.")
+print(f"My World portal, mobile 3D spaces and resilient architecture contract passed: {len(required_portals)} home portals and {len(required_pages)} dedicated pages.")
