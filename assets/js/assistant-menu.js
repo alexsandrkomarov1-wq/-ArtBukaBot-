@@ -11,15 +11,14 @@
     if(!drawer||!toggle||!backdrop||!close||!search)return;
     let previousFocus=null;
     const isPush=()=>window.matchMedia("(min-width: 1000px)").matches;
-    function open(event){
+    const syncLayout=()=>{const push=isPush();backdrop.hidden=push;document.body.classList.toggle("kc-menu-push",push);document.body.classList.toggle("kc-menu-lock",!push);};
+    function open(){
       previousFocus=document.activeElement;
       drawer.classList.add("is-open");
       drawer.setAttribute("aria-hidden","false");
-      backdrop.hidden=true;
       toggle.setAttribute("aria-expanded","true");
-      document.body.classList.remove("kc-menu-lock");
-      document.body.classList.add("kc-menu-push");
-      if(!event||event.type!=="pointerenter")close.focus();
+      syncLayout();
+      close.focus();
     }
     function shut(){
       if(typeof closeClock==="function")closeClock();
@@ -69,8 +68,6 @@
       else location.href=(document.documentElement.dataset.baseurl||"")+"/";
     }));
     toggle.addEventListener("click",open);
-    toggle.addEventListener("pointerenter",event=>{if(event.pointerType==="mouse")open(event);});
-    drawer.addEventListener("pointerleave",event=>{if(event.pointerType==="mouse"&&!drawer.contains(document.activeElement))shut();});
     close.addEventListener("click",shut);
     backdrop.addEventListener("click",shut);
     let swipeStart=null;
@@ -90,9 +87,7 @@
     drawer.addEventListener("touchcancel",()=>{swipeStart=null;},{passive:true});
     window.addEventListener("resize",()=>{
       if(!drawer.classList.contains("is-open"))return;
-      document.body.classList.toggle("kc-menu-push",isPush());
-      backdrop.hidden=true;
-      document.body.classList.add("kc-menu-push");
+      syncLayout();
     },{passive:true});
     document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open"))shut();});
     search.addEventListener("input",()=>{
