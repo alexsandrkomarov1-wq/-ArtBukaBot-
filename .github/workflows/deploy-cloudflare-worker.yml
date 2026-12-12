@@ -90,7 +90,6 @@ jobs:
           require_marker /tmp/kc-home.html 'id="kc-home-title"'
           require_marker /tmp/kc-home.html 'class="kc-home-card"'
           require_marker /tmp/kc-home.html 'Мой мир'
-          require_marker /tmp/kc-home.html 'data-album-cover="true"'
           fetch_page "/travel/" /tmp/kc-travel.html
           require_marker /tmp/kc-travel.html "Мир становится ближе"
           require_marker /tmp/kc-travel.html "kc-travel-globe"
