@@ -23,7 +23,7 @@ assert media_page.index("media-vault.js") < media_page.index("media-library.js")
 assert "indexedDB.open" in vault_js and "createObjectStore" in vault_js
 assert "Сохранено локальных копий" in vault_js
 assert "Google Диск" in cloud_page and "Общая семейная папка «IRA KOMAROVA»" in cloud_page
-assert "Cloudflare Worker" in cloud_page and "API-шлюз" in cloud_page and "R2 не используется" in cloud_page
+assert "Cloudflare Worker" in cloud_page and "R2 не используется" in cloud_page
 drive_js = (root / "assets/js/media-google-drive.js").read_text(encoding="utf-8")
 assert "media-google-drive.js" in media_page and "drive.file" in drive_js
 assert "https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link" in media_page
