@@ -7,7 +7,8 @@
     "homepage": "Мой мир",
     "type": "personal_digital_workspace",
     "not": ["birthday_site", "greeting_card", "technical_dashboard"],
-    "primary_spaces": ["travel", "media_library", "family", "calendar", "books_and_stories", "music", "museums_and_art", "movement_and_yoga", "creative_studio", "city_guide", "family_history", "spatial_worlds", "observatory"]
+    "primary_spaces": ["travel", "media_library", "family", "calendar", "books_and_stories", "music", "museums_and_art", "movement_and_yoga", "creative_studio", "city_guide", "family_history", "spatial_worlds", "observatory"],
+    "planned_spaces": ["horoscope_and_chinese_zodiac"]
   },
   "canonical_root_windows": "C:\\Users\\KomarovA\\KOMAROVA_CORE",
   "source_control": {
