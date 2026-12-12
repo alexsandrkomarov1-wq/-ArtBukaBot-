@@ -5,7 +5,6 @@ permalink: /walks-module/
 description: Автономный семейный гид, ежедневник и локальный архив прогулок.
 ---
 <link rel="stylesheet" href="{{ '/walks-module/ui/walks-module.css' | relative_url }}">
-<link rel="stylesheet" href="{{ '/assets/css/family-cloud.css' | relative_url }}?v=20261212-family-cloud-1">
 <main class="wm-shell" data-wm>
 <header class="wm-hero"><a href="{{ '/walk/' | relative_url }}">← Классическая экскурсия</a><p class="wm-kicker">СЕМЕЙНЫЙ МАРШРУТ · ОФЛАЙН-ПЕРВЫЙ</p><h1>Городской гид <em>пешком</em></h1><p>Шесть остановок, короткие рассказы, семейный ежедневник и личный архив. Локальные функции работают без сети. Внешние подключения закрыты, пока владелец сам их не разрешит.</p><p class="wm-status" data-wm-status role="status">Запускаем локальный режим…</p></header>
 <div class="wm-layout"><section class="wm-main">
@@ -22,26 +21,7 @@ description: Автономный семейный гид, ежедневник 
 <p class="wm-note">Это прямые ссылки на документы общей папки IRA KOMAROVA. Сайт не копирует документы, не меняет их содержимое и не расширяет права Google-доступа. Colab запускается вручную и не работает как постоянный фоновый сервер.</p>
 </section>
 <section class="wm-card" id="wm-planner"><h2>Ежедневник и календарь</h2><label>Дата <input type="date" data-wm-date></label><label>План и напоминания <textarea rows="4" maxlength="3000" data-wm-plan></textarea></label><button type="button" data-wm-plan-save>Сохранить на устройстве</button><button type="button" data-wm-report>Экспорт отчёта</button><button type="button" data-wm-ics>Экспорт календаря .ics</button><button type="button" data-wm-json>Резервная копия .json</button><p data-wm-plan-status role="status">Записи локальные.</p></section>
-<section class="family-cloud" data-family-cloud data-api-url="https://artbukabot.alexsandr-komarov1.workers.dev" aria-labelledby="walk-cloud-title">
-  <p class="eyebrow">СЕМЕЙНЫЕ ПРОГУЛКИ · ОБЛАЧНАЯ СИНХРОНИЗАЦИЯ</p>
-  <h2 id="walk-cloud-title">Прогулки и маршруты семьи</h2>
-  <p>Сохраняйте маршруты, остановки, описания и даты в общем семейном облаке. Вход защищён Cloudflare Access с одноразовым кодом на разрешённую семейную почту. После входа маршруты доступны участникам семейного списка на телефоне и компьютере.</p>
-  <div class="fc-auth-row"><a class="media-button" data-fc-signin hidden>Войти в семейное облако</a><button type="button" class="media-button" data-fc-signout hidden>Выйти</button></div>
-  <div data-fc-private hidden>
-    <div class="fc-upload-form">
-      <label>Название прогулки <input type="text" maxlength="120" data-wc-title placeholder="Например, Прогулка по старому городу"></label>
-      <label>Город <input type="text" maxlength="100" data-wc-city placeholder="Город"></label>
-      <label>Дата <input type="date" data-wc-date></label>
-      <label>Описание <textarea rows="3" maxlength="4000" data-wc-description placeholder="Что увидели и запомнили"></textarea></label>
-      <label>Остановки маршрута, по одной на строку <textarea rows="4" data-wc-stops placeholder="Площадь&#10;Музей&#10;Набережная"></textarea></label>
-      <label>Фото и видео этой прогулки <input type="file" accept="image/*,video/*" multiple data-wc-files></label>
-      <div class="fc-upload-row"><button type="button" data-wc-save>Сохранить прогулку в облако</button><button type="button" data-wc-refresh>Обновить список</button></div>
-    </div>
-    <p data-wc-status role="status" aria-live="polite">Список семейных прогулок ещё не загружен.</p>
-    <div data-wc-list aria-live="polite"></div>
-  </div>
-  <p data-fc-status role="status" aria-live="polite">Проверяем подключение семейного облака…</p>
-</section>
+<section class="wm-card" id="wm-family-cloud"><h2>Семейная папка Google Drive</h2><p>Общие семейные фотографии, видео и документы находятся в папке IRA KOMAROVA. Откройте её под своей учётной записью Google; права доступа задаются самой папкой.</p><p><a class="wm-map-external" href="https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link" target="_blank" rel="noopener noreferrer">Открыть общую папку IRA KOMAROVA ↗</a></p><p class="wm-note">Cloudflare R2 здесь не используется. Записи прогулок на этой странице пока сохраняются локально; общая карта маршрутов открывается через Google My Maps. Автоматическая синхронизация записей прогулок через Worker ещё не подключена.</p></section>
 <section class="wm-card" id="wm-media"><h2>Аудиоархив и записи прогулок</h2><p>Добавляй свои аудиозаписи, музыку, фотографии и видео. Всё остаётся на этом устройстве, а аудио можно слушать прямо здесь.</p><label>Фото, аудио и видео <input type="file" accept="image/*,audio/*,video/*" multiple data-wm-files></label><button type="button" data-wm-media-save>Сохранить локально</button><button type="button" data-wm-media-refresh>Обновить архив</button><p data-wm-meter>0 МБ из 1024 МБ</p><div data-wm-media-list></div><p data-wm-media-status role="status">Ничего не отправляется наружу.</p></section>
 </section>
 <aside class="wm-side">
@@ -67,4 +47,3 @@ description: Автономный семейный гид, ежедневник 
 <script src="{{ '/walks-module/social-feed/social.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/cloud-mail/cloud.js' | relative_url }}" defer></script>
 <script src="{{ '/walks-module/app.js' | relative_url }}" defer></script>
-<script src="{{ '/assets/js/family-cloud.js' | relative_url }}?v=20261212-family-cloud-1" defer></script>
