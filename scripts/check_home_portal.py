@@ -42,6 +42,9 @@ def main():
     menu_source=(Path(__file__).resolve().parents[1]/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
     if "pointerleave" in menu_source or "pointerenter" in menu_source:
         errors.append("navigation drawer must not auto-open or disappear on pointer movement")
+    contextual_source=(Path(__file__).resolve().parents[1]/"assets/js/kc-contextual-panels.js").read_text(encoding="utf-8")
+    if "pointerleave" in contextual_source or "focusout" in contextual_source:
+        errors.append("context panels must remain open until an explicit selection or close")
     if "syncLayout" not in menu_source or 'e.key==="Escape"' not in menu_source:
         errors.append("navigation drawer must adapt to screen size and close explicitly with Escape")
     if "data-family-helper" not in content:
