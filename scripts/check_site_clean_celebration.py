@@ -11,8 +11,8 @@ assert menu and menu.count('class="kc-menu-item"')==6 and 'data-kc-menu-item' no
 assert 'data-family-helper' in layout and layout.count('data-family-helper-action=')==4,"The family helper popup must include its four local actions"
 assert "Связь с Telegram" in menu and "/telegram/" in menu,"Telegram entry must remain a separate family-facing destination"
 assert "Для администратора" not in layout and "data-kc-admin" not in layout,"Administrator controls must not appear on the family-facing site"
-assert "С днём рождения, Ира" in home,"Missing birthday dedication"
-assert home.count("data-birthday-track=")==3,"The home player must offer exactly three original melodies"
+assert "Мой мир" in home and "С днём рождения, Ира" not in home,"The permanent homepage must be «Мой мир», not a birthday dedication"
+assert "data-birthday-player" not in home and "3 декабря 2026" not in home,"Birthday-only homepage components must be removed"
 assert media.count('data-archive-frame="') == 3,"The family gallery must show three responsive archive windows"
 assert "data-archive-gallery-toggle" in media and "data-archive-music" in media
 assert "media-file-input" in media and "media-folder-input" in media
@@ -23,4 +23,4 @@ assert "max-width:760px" in css and "prefers-reduced-motion" in css
 assert "AudioContext" in js and "data-clean-gallery" in js
 assert "\n\n" not in css and "\n\n" not in js,"New CSS and JS must not contain blank lines"
 assert "data-kc-menu-network" not in layout,"Technical network controls must not remain in the user menu"
-print("Clean celebration contract passed: six user destinations, administrator drawer, birthday facade, three original melodies and responsive family gallery.")
+print("Site contract passed: six user destinations, family helper, clean My World homepage and responsive media gallery.")
