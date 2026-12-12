@@ -10,7 +10,7 @@ The detailed entity and permission model below remains a requirements reference.
 
 ## 1. Product decision
 
-KOMAROVA_CORE is one family information system, not a collection of unrelated pages. Every module must use the same authoritative identity registry, event/place/media model, permissions, audit trail, and permanent identifiers.
+KOMAROVA_CORE is one personal digital environment, not a collection of unrelated pages. Its family archive is one module among travel, media, calendar, creative and personal-interest spaces. Every module must use the same authoritative identity registry, event/place/media model, permissions, audit trail, and permanent identifiers.
 
 The system has two separate surfaces:
 
