@@ -39,5 +39,41 @@
     "audio": "stream_or_on_demand",
     "thermal_unknown": "report_unknown_do_not_invent_temperature",
     "paid_infrastructure": "requires_explicit_owner_approval"
+  },
+  "resilience_contract": {
+    "policy_id": "KCORE-RESILIENCE-001",
+    "policy_document": "docs/platform-resilience-and-conflict-policy.md",
+    "enabled_by_design": true,
+    "failure_model": "each_platform_operates_independently_when_other_platforms_are_unavailable",
+    "conflict_resolution": "preserve_all_versions_then_resolve_by_data_ownership_and_explicit_policy",
+    "no_majority_overwrite": true,
+    "no_silent_overwrite": true,
+    "immutable_originals": true,
+    "event_log": "append_only_utc",
+    "operation_identity": ["PROJECT_UID", "NODE_UID", "OPERATION_ID", "OBJECT_UID"],
+    "integrity": ["SHA256", "BYTE_SIZE", "MIME_TYPE", "SOURCE_PLATFORM", "BASE_REVISION", "REVISION"],
+    "idempotency": "same_operation_id_must_not_create_duplicate",
+    "offline_outbox": "persist_locally_until_acknowledged",
+    "retry": "bounded_exponential_backoff_with_jitter",
+    "circuit_breaker": "open_after_repeated_failures_and_probe_before_recovery",
+    "conflict_state": "QUARANTINED_PENDING_REVIEW",
+    "recovery": "reconcile_from_durable_operation_log_and_verified_object_versions",
+    "platform_roles": {
+      "google_drive": "authoritative_family_originals_and_documents",
+      "github_main": "authoritative_source_code_configuration_and_versioned_registries",
+      "cloudflare_worker": "authenticated_api_routing_validation_and_coordination_not_primary_archive_storage"
+    },
+    "degraded_modes": {
+      "google_drive_unavailable": "continue_local_cached_work_and_queue_drive_operations",
+      "github_unavailable": "continue_from_local_git_clone_and_queue_pushes",
+      "cloudflare_unavailable": "continue_local_site_and_local_functions_without_bypassing_authentication"
+    },
+    "safety_rules": [
+      "never_delete_source_during_conflict",
+      "never_choose_winner_by_timestamp_alone",
+      "never_treat_http_success_as_verified_storage",
+      "require_readback_and_sha256_before_replica_acknowledgement",
+      "manual_owner_resolution_for_ambiguous_or_privacy_sensitive_conflicts"
+    ]
   }
 }
