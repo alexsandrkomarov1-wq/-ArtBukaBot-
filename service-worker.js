@@ -35,7 +35,6 @@ const CORE_ASSETS = [
   scoped("/assets/js/assistant-menu.js"),
   scoped("/assets/js/kc-media-compression.js"),
   scoped("/assets/js/media-vault.js"),
-  scoped("/assets/js/ira-home-facade.js"),
   scoped("/assets/js/network-status-popover.js"),
   scoped("/assets/js/books-notes.js"),
   scoped("/assets/js/museum-notebook.js"),
