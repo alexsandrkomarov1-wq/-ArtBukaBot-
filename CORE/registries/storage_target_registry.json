@@ -16,17 +16,17 @@
     {
       "storage_target_id": "KCORE-STORAGE-CLOUDFLARE-R2-0001",
       "provider": "Cloudflare R2",
-      "status": "SELECTED_NOT_BOUND",
+      "status": "RETIRED_BY_OWNER_DECISION",
       "account_ref": null,
-      "bucket_name": "komarova_core_privat",
       "region": null,
-      "auth_status": "CLOUDFLARE_ACCESS_EMAIL_OTP_NOT_CONFIGURED",
+      "auth_status": "NOT_APPLICABLE",
       "last_successful_operation": null,
       "allowed_operations": [],
-      "private_archive_access": "DENY_UNTIL_R2_BINDING_CLOUDFLARE_ACCESS_JWT_FAMILY_ALLOWLIST_UPLOAD_READBACK_AND_SECOND_DEVICE_VERIFIED",
+      "private_archive_access": "DISABLED",
       "last_verified": null,
       "remote_folder_name": "KOMAROVA_CORE",
-      "remote_folder_id": null
+      "remote_folder_id": null,
+      "note": "Cloudflare R2 не используется для семейного архива по решению владельца. Историческая запись сохранена для аудита; binding и bucket не подключать."
     },
     {
       "storage_target_id": "KCORE-STORAGE-ONEDRIVE-0001",
@@ -45,17 +45,17 @@
     {
       "storage_target_id": "KCORE-STORAGE-GDRIVE-0001",
       "provider": "Google Drive",
-      "status": "SHARED_TEMPORARY_FOLDER_REFERENCE_CONFIRMED_ACCESS_NOT_VERIFIED",
+      "status": "PRIMARY_FAMILY_FILE_PROVIDER_REFERENCE_CONFIRMED_ACCESS_NOT_VERIFIED",
       "account_ref": null,
-      "remote_folder_id": null,
-      "remote_folder_name": "KOMAROVA_CORE",
+      "remote_folder_id": "1sesqZMXmvKybmDATLmP9RFppgg2zajpM",
+      "remote_folder_name": "IRA KOMAROVA",
       "region": null,
       "auth_status": "CLIENT_ID_PRESENT_ACCOUNT_LOGIN_AND_DRIVE_SCOPE_NOT_VERIFIED",
       "last_successful_operation": null,
       "allowed_operations": [],
       "private_archive_access": "DENY_UNTIL_OWNER_PERMISSION_NOTICE_AND_CONFIRMATION",
       "last_verified": "2026-12-11",
-      "note": "Общая семейная папка IRA KOMAROVA используется для временного обмена. Папка и ссылка указаны в интерфейсе; folder ID намеренно не записан в реестр до проверки OAuth и прав записи каждого семейного аккаунта. Личные Google Диски остаются отдельными.",
+      "note": "Ссылка и ID общей семейной папки подтверждены владельцем. Фактические OAuth-права чтения/записи и сквозная передача ещё не проверены. Личные Google Диски остаются отдельными.",
       "shared_folder_name": "IRA KOMAROVA"
     },
     {

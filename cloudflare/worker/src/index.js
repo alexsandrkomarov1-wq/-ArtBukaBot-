@@ -1,9 +1,8 @@
 import { sendTelegramText, sendTelegramFile } from "./telegram.js";
-import { handleFamilyCloud } from "./family-cloud.js";
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
- * Google Drive remains an explicit temporary-copy path; private family originals use R2 only when the FAMILY_ARCHIVE binding and ALLOWED_EMAILS allowlist are configured.
- * Private archive routes fail closed when either requirement is missing. Secrets are never logged.
+ * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
+ * Secrets are never logged; uploads are explicit and use the owner-authorized Google Drive account.
  */
 const GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
@@ -79,62 +78,6 @@ async function requireIdentity(request, env) {
   const token = bearer(request);
   if (!token) throw new Error("Google sign-in required");
   return verifyGoogleIdToken(token, env);
-}
-let accessKeysCache = [];
-let accessKeysExpiry = 0;
-async function cloudflareAccessKeys(env, refresh = false) {
-  let team = String(env.CF_ACCESS_TEAM_DOMAIN || "").trim();
-  if (team.startsWith("https://")) team = team.slice(8);
-  else if (team.startsWith("http://")) team = team.slice(7);
-  while (team.endsWith("/")) team = team.slice(0, -1);
-  if (!team) throw new Error("Cloudflare Access family login is not configured");
-  if (!refresh && accessKeysCache.length && Date.now() < accessKeysExpiry) return accessKeysCache;
-  const response = await fetch("https://" + team + "/cdn-cgi/access/certs", { headers: { "Accept": "application/json" } });
-  if (!response.ok) throw new Error("Cloudflare Access signing keys unavailable");
-  const body = await response.json();
-  accessKeysCache = Array.isArray(body.keys) ? body.keys.filter(key => key.kty === "RSA" && key.alg === "RS256") : [];
-  const cacheControl = response.headers.get("Cache-Control") || "";
-  const maxAgePart = cacheControl.split(",").map(value => value.trim()).find(value => value.toLowerCase().startsWith("max-age="));
-  const maxAge = maxAgePart ? Number(maxAgePart.slice(8)) : 3600;
-  accessKeysExpiry = Date.now() + Math.min(Number.isFinite(maxAge) ? maxAge : 3600, 3600) * 1000;
-  return accessKeysCache;
-}
-async function verifyCloudflareAccessToken(token, env) {
-  let team = String(env.CF_ACCESS_TEAM_DOMAIN || "").trim();
-  if (team.startsWith("https://")) team = team.slice(8);
-  else if (team.startsWith("http://")) team = team.slice(7);
-  while (team.endsWith("/")) team = team.slice(0, -1);
-  const audience = String(env.CF_ACCESS_AUD || "").trim();
-  if (!team || !audience) throw new Error("Cloudflare Access family login is not configured");
-  const parts = token.split(".");
-  if (parts.length !== 3) throw new Error("Invalid Cloudflare Access identity token");
-  const header = decodeJsonPart(parts[0]);
-  const claims = decodeJsonPart(parts[1]);
-  if (header.alg !== "RS256" || !header.kid) throw new Error("Unsupported Cloudflare Access identity token");
-  let keys = await cloudflareAccessKeys(env);
-  let key = keys.find(item => item.kid === header.kid && item.kty === "RSA");
-  if (!key) {
-    keys = await cloudflareAccessKeys(env, true);
-    key = keys.find(item => item.kid === header.kid && item.kty === "RSA");
-  }
-  if (!key) throw new Error("Cloudflare Access signing key not found");
-  const cryptoKey = await crypto.subtle.importKey("jwk", key, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["verify"]);
-  const signed = new TextEncoder().encode(parts[0] + "." + parts[1]);
-  const valid = await crypto.subtle.verify("RSASSA-PKCS1-v1_5", cryptoKey, b64urlToBytes(parts[2]), signed);
-  const now = Math.floor(Date.now() / 1000);
-  const issuer = "https://" + team;
-  const audiences = Array.isArray(claims.aud) ? claims.aud : [claims.aud];
-  if (!valid || claims.iss !== issuer || !audiences.includes(audience) ||
-      !claims.exp || claims.exp <= now || (claims.nbf && claims.nbf > now + 60) ||
-      !claims.email || typeof claims.email !== "string") {
-    throw new Error("Cloudflare Access identity is not authorized");
-  }
-  return { email: claims.email.toLowerCase(), subject: String(claims.sub || "") };
-}
-async function requireFamilyIdentity(request, env) {
-  const token = request.headers.get("CF-Access-Jwt-Assertion") || "";
-  if (!token || token.length > 16384) throw new Error("Cloudflare Access sign-in required");
-  return verifyCloudflareAccessToken(token, env);
 }
 async function driveTokenFor(identity, request) {
   const token = request.headers.get("X-Google-Drive-Token") || "";
@@ -316,18 +259,16 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/api/telegram/status") { return json({ service: "telegram-bridge", configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), outbound: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
     if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), archiveConfigured: Boolean(env.FAMILY_ARCHIVE), familyAccessConfigured: Boolean(env.CF_ACCESS_TEAM_DOMAIN && env.CF_ACCESS_AUD && env.CF_ACCESS_LOGIN_URL && (env.ALLOWED_EMAILS || "").split(",").some(value => value.trim())), familyAccessLoginUrl: env.CF_ACCESS_LOGIN_URL || "", telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID) }, 200, headers);
+      return json({ ok: true, service: "artbukabot", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), archiveProvider: "google-drive", r2Archive: "disabled" }, 200, headers);
     }
     try {
-      const familyCloudPath = url.pathname.startsWith("/api/archive/") || url.pathname.startsWith("/api/walks");
-      if (!familyCloudPath && request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files") && !(request.method === "PUT" && url.pathname === "/api/drive/upload/chunk")) {
+      if (url.pathname.startsWith("/api/archive/") || url.pathname.startsWith("/api/walks")) {
+        return json({ error: "Route retired; use the approved Google Drive integration." }, 410, headers);
+      }
+      if (request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files") && !(request.method === "PUT" && url.pathname === "/api/drive/upload/chunk")) {
         return json({ error: "Not found" }, 404, headers);
       }
-      const identity = familyCloudPath ? await requireFamilyIdentity(request, env) : await requireIdentity(request, env);
-      if (familyCloudPath) {
-        const familyResponse = await handleFamilyCloud(request, env, url, identity, headers);
-        if (familyResponse) return familyResponse;
-      }
+      const identity = await requireIdentity(request, env);
       if (request.method === "POST" && url.pathname === "/api/telegram/send") {
         return json(await sendTelegramText(request, env), 200, headers);
       }
@@ -345,7 +286,7 @@ export default {
       return json({ error: "Not found" }, 404, headers);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Request failed";
-      const status = /family access denied/i.test(message) ? 403 : /not configured|not connected|unavailable|не подключено|недоступен/i.test(message) ? 503 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
+      const status = /not configured|not connected|unavailable|не подключено|недоступен/i.test(message) ? 503 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
       return json({ error: message }, status, headers);
     }
   },

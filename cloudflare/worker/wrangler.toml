@@ -7,14 +7,10 @@ workers_dev = true
 ALLOWED_ORIGINS = "https://alexsandrkomarov1-wq.github.io,https://artbukabot.alexsandr-komarov1.workers.dev,http://localhost:43871,https://localhost"
 # Configure these as Worker secrets in Cloudflare, never in this file:
 # GOOGLE_OAUTH_CLIENT_ID
-# ALLOWED_EMAILS (comma-separated approved family email addresses; Worker secret)
-# CF_ACCESS_TEAM_DOMAIN, CF_ACCESS_AUD, CF_ACCESS_LOGIN_URL (Cloudflare Access runtime variables)
-# R2 binding stays inactive until the existing bucket is confirmed:
-# [[r2_buckets]]
-# binding = "FAMILY_ARCHIVE"
-# bucket_name = "komarova_core_privat"
 # TELEGRAM_BOT_TOKEN
 # TELEGRAM_CHAT_ID (fixed destination chat ID)
+# Google Drive OAuth tokens are provided per authorized user request.
+# Cloudflare R2 family archive is retired and must not be bound.
 [assets]
 directory = "../../_site"
 binding = "ASSETS"
