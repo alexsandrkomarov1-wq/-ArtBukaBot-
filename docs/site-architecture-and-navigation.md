@@ -1,10 +1,10 @@
 # KOMAROVA_CORE — site architecture, navigation and relationship map
 
-**Status:** reference specification, reconciled 9 December 2026  
+**Status:** current product and architecture reference, updated 13 December 2026  
 **Target branch:** `main`  
 **Implementation status:** mixed; existing pages and local browser features are implemented, private cloud workflows remain incomplete.
 
-> **Current owner decision:** KOMAROVA_CORE is one personal family website, not two separately hosted products. GitHub Pages serves the curated family presentation; private archive actions are integrated into the same site and must call the authenticated Worker API. This document's term “private application” means protected functions/routes within the same site, not a second website, separate brand, or new hosting project. The five primary sections are: Главная открытка, Семейный альбом, Путешествия и города, Книги и истории, Музыка. Administration stays separate from family navigation. Target publication is `main`. No new branch, PR, Supabase project, VPS or paid service is implied by this specification.
+> **Current owner decision:** KOMAROVA_CORE is one personal digital environment, not a birthday site, greeting card, generic family archive, or technical dashboard. Its permanent homepage is «Мой мир». The primary spaces are: Путешествия, Медиатека, Семья, Календарь, Книги и истории. Additional spaces include Музыка, Музеи и искусство, Движение и йога, Творческая мастерская, Городской гид, Семейная история, Объёмные пространства and Обсерватория. The family archive is one part of the environment, not its entire purpose. Administration stays separate from user navigation. Target publication is `main`. No new branch, PR, Supabase project, VPS or paid service is implied by this specification.
 
 The detailed entity and permission model below remains a requirements reference. It does not certify that the corresponding backend, routes, database, or cloud archive are already deployed.
 
