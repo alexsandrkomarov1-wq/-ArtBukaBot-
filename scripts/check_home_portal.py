@@ -39,6 +39,11 @@ def main():
         errors.append("main navigation does not match the personal workspace")
     if "data-kc-menu-toggle" not in content or "data-kc-menu-close" not in content:
         errors.append("navigation toggle and explicit close control must be available")
+    menu_source=(Path(__file__).resolve().parents[1]/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
+    if "pointerleave" in menu_source or "pointerenter" in menu_source:
+        errors.append("navigation drawer must not auto-open or disappear on pointer movement")
+    if "syncLayout" not in menu_source or 'e.key==="Escape"' not in menu_source:
+        errors.append("navigation drawer must adapt to screen size and close explicitly with Escape")
     if "data-family-helper" not in content:
         errors.append("the contextual family helper must remain available")
     if re.search(r'class="[^"]*(?:core-network-home|server-control-home)',content):
