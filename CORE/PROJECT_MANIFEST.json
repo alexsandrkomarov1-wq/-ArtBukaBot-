@@ -3,6 +3,12 @@
   "project_name": "KOMAROVA_CORE",
   "project_uid": "KCORE-7F3A6B2E-2026-0001",
   "status": "ACTIVE_DEVELOPMENT",
+  "product": {
+    "homepage": "Мой мир",
+    "type": "personal_digital_workspace",
+    "not": ["birthday_site", "greeting_card", "technical_dashboard"],
+    "primary_spaces": ["travel", "media_library", "family", "calendar", "books_and_stories", "music", "museums_and_art", "movement_and_yoga", "creative_studio", "city_guide", "family_history", "spatial_worlds", "observatory"]
+  },
   "canonical_root_windows": "C:\\Users\\KomarovA\\KOMAROVA_CORE",
   "source_control": {
     "provider": "GitHub",
