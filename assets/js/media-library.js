@@ -28,6 +28,7 @@
   let activeFolder = "all";
   let slideshowTimer = null;
   let heicLoader = null;
+  let renderSequence = 0;
 
   const formatSize = (bytes) => {
     if (bytes < 1024) return bytes + " Б";
@@ -64,9 +65,11 @@
   };
 
   const releaseFiles = () => {
+    renderSequence += 1;
     files.forEach((item) => {
       URL.revokeObjectURL(item.url);
       if (item.previewUrl && item.previewUrl !== item.url) URL.revokeObjectURL(item.previewUrl);
+      if (item.textPreviewUrl) URL.revokeObjectURL(item.textPreviewUrl);
     });
     files = [];
     visible = [];
@@ -159,11 +162,19 @@
   const clearDocumentFrame = () => {
     const old = ui.document.querySelector("iframe");
     if (old) old.remove();
+    files.forEach((item) => {
+      if (item.textPreviewUrl) {
+        URL.revokeObjectURL(item.textPreviewUrl);
+        item.textPreviewUrl = null;
+      }
+    });
   };
 
   const renderCurrent = async () => {
+    const requestId = ++renderSequence;
     const item = visible[currentIndex];
     if (!item) return;
+    const isCurrent = () => requestId === renderSequence && visible[currentIndex] === item;
     ui.empty.hidden = true;
     ui.stage.hidden = false;
     ui.image.hidden = item.kind !== "image";
@@ -182,14 +193,17 @@
         ui.status.textContent = "Преобразуем HEIC/HEIF для просмотра…";
         try {
           const convert = await loadHeic2any();
+          if (!isCurrent()) return;
           const result = await convert({ blob: item.file, toType: "image/jpeg", quality: 0.92 });
+          if (!isCurrent()) return;
           const jpeg = Array.isArray(result) ? result[0] : result;
           if (item.previewUrl && item.previewUrl !== item.url) URL.revokeObjectURL(item.previewUrl);
           item.previewUrl = URL.createObjectURL(jpeg);
           ui.image.src = item.previewUrl;
           ui.status.textContent = "Фото HEIC/HEIF преобразовано для предпросмотра. Оригинал сохранён без изменений.";
         } catch (error) {
-          ui.status.textContent = "Не удалось преобразовать HEIC/HEIF: " + error.message + ". Оригинал не изменён.";
+          if (!isCurrent()) return;
+          ui.status.textContent = "Не удалось преобразовать HEIC/HEIF: " + (error && error.message ? error.message : String(error)) + ". Оригинал не изменён.";
           ui.image.hidden = true;
         }
       } else {
@@ -210,8 +224,12 @@
         const frame = document.createElement("iframe");
         frame.title = "Предпросмотр документа: " + item.file.name;
         frame.className = "media-document-frame";
-        frame.src = isText ? URL.createObjectURL(new Blob([await item.file.text()], {type:"text/html;charset=utf-8"})) : item.url;
-        if (isText) item.textPreviewUrl = frame.src;
+        if (isText) {
+          const text = await item.file.text();
+          if (!isCurrent()) return;
+          item.textPreviewUrl = URL.createObjectURL(new Blob([text], {type:"text/html;charset=utf-8"}));
+          frame.src = item.textPreviewUrl;
+        } else frame.src = item.url;
         ui.document.insertBefore(frame, ui.documentOpen);
       }
       ui.documentOpen.href = item.url;
@@ -239,13 +257,15 @@
   };
 
   const applyFilter = () => {
+    renderSequence += 1;
     const selected = currentIndex >= 0 ? visible[currentIndex] : null;
     visible = files.filter((item) =>
       (filter === "all" || item.kind === filter) &&
       (activeFolder === "all" || item.folderPath === activeFolder) &&
       (!searchTerm || (item.file.name + " " + item.folderPath).toLocaleLowerCase("ru").includes(searchTerm))
     );
-    currentIndex = selected ? visible.indexOf(selected) : (visible.length ? 0 : -1);
+    const selectedIndex = selected ? visible.indexOf(selected) : -1;
+    currentIndex = selectedIndex >= 0 ? selectedIndex : (visible.length ? 0 : -1);
     renderFolderTree();
     if (currentIndex >= 0) void renderCurrent();
     else {
