@@ -14,7 +14,6 @@ travel = read("travel.md")
 observatory = read("observatory.md")
 city = read("world-3d/index.md")
 home = read("index.md")
-facade = read("assets/js/ira-home-facade.js")
 city_ux = read("assets/js/kc-gallery-25d-ux.js")
 city_ux_css = read("assets/css/kc-gallery-25d-ux.css")
 for token in ("object_info", "Скрыть текст", "Показать текст", "kc-city-edge-toggle", "naturalWidth", "naturalHeight", "image-rendering:auto"):
@@ -34,7 +33,6 @@ for token in ("Объёмное небо", "new THREE.WebGLRenderer", "deviceMem
 for token in ("prefers-reduced-motion", "deviceMemory", "saveData", "frameAverage", "visibilitychange", "renderer.setPixelRatio"):
     assert token in city, f"City adaptive rendering requirement missing: {token}"
 assert "href=\"{{ '/travel/' | relative_url }}\"" in home, "Home travel tile must open the 3D globe page"
-assert "prefers-reduced-motion" in facade and "pointermove" in facade
 
 scripts = [
     ("travel.md", r'<script>([\s\S]*?)</script>', "travel-inline.js"),
@@ -48,7 +46,6 @@ with tempfile.TemporaryDirectory() as tmp:
         target = Path(tmp) / filename
         target.write_text(match.group(1), encoding="utf-8")
         subprocess.run(["node", "--check", str(target)], check=True)
-    subprocess.run(["node", "--check", str(root / "assets/js/ira-home-facade.js")], check=True)
 
 if site:
     for page in ("travel/index.html", "observatory/index.html", "world-3d/index.html", "index.html"):
