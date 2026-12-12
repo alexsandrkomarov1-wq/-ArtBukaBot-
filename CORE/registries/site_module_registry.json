@@ -17,11 +17,11 @@
   "modules": [
     {
       "module_id": "home",
-      "label": "Главная открытка",
+      "label": "Мой мир",
       "path": "/",
       "parent_id": null,
       "layer": "presentation",
-      "runtime_state": "STATIC_FAMILY_PORTAL",
+      "runtime_state": "PERSONAL_WORKSPACE_HOME",
       "shared_contracts": [
         "PROJECT_UID",
         "global navigation",
@@ -34,7 +34,7 @@
     },
     {
       "module_id": "family-album",
-      "label": "Семейный альбом",
+      "label": "Медиатека",
       "path": "/media/",
       "parent_id": "home",
       "layer": "family-content",
