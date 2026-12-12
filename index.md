@@ -27,6 +27,9 @@ description: Личное цифровое пространство для пу�
 <a class="kc-home-card" href="{{ '/artbuk/' | relative_url }}"><span class="kc-home-card-icon" aria-hidden="true">✧</span><strong>Творческая мастерская</strong><span>Идеи, эксперименты и личные проекты.</span><small>Начать создавать ↗</small></a>
 <a class="kc-home-card" href="{{ '/walks-module/' | relative_url }}"><span class="kc-home-card-icon" aria-hidden="true">◎</span><strong>Городской гид</strong><span>Прогулки, аудиомаршруты и интересные места.</span><small>Выбрать маршрут ↗</small></a>
 <a class="kc-home-card" href="{{ '/account/' | relative_url }}"><span class="kc-home-card-icon" aria-hidden="true">⚙</span><strong>Личные настройки</strong><span>Настройки и доступные инструменты пространства.</span><small>Открыть настройки ↗</small></a>
+<a class="kc-home-card" href="{{ '/generations/' | relative_url }}"><span class="kc-home-card-icon" aria-hidden="true">⌂</span><strong>Семейная история</strong><span>Поколения, родственные связи и история семьи.</span><small>Открыть историю ↗</small></a>
+<a class="kc-home-card" href="{{ '/world-3d/' | relative_url }}"><span class="kc-home-card-icon" aria-hidden="true">◈</span><strong>Объёмные пространства</strong><span>Городские сцены и архитектура в 3D по запросу.</span><small>Исследовать мир ↗</small></a>
+<a class="kc-home-card" href="{{ '/observatory/' | relative_url }}"><span class="kc-home-card-icon" aria-hidden="true">✦</span><strong>Обсерватория</strong><span>Космос, звёзды и небесные наблюдения.</span><small>Открыть обсерваторию ↗</small></a>
 </div></section>
 <section class="kc-home-note"><span aria-hidden="true">✦</span><p>Разделы доступны через постоянное меню. Оно остаётся открытым, пока ты сама его не закроешь.</p></section>
 </section>
