@@ -16,14 +16,22 @@ for path in (worker, home, offline, manifest):
 source = worker.read_text(encoding="utf-8")
 required = (
     'request.mode === "navigate"',
-    'caches.match(request)',
+    'caches.match(request',
     'offline.html',
     'request.destination',
-    'Never cache API responses',
 )
 for marker in required:
     if marker not in source:
         raise SystemExit(f"offline worker contract missing: {marker}")
+
+if "ignoreSearch: true" not in source:
+    raise SystemExit("offline worker must match cached app-shell URLs with query strings")
+if not any(marker in source for marker in (
+    'url.pathname.startsWith("/api/")',
+    'url.pathname.includes("/api/")',
+    r"/(api|auth|private|uploads)(/|$)/i",
+)):
+    raise SystemExit("offline worker does not explicitly exclude private/API routes")
 
 manifest_text = manifest.read_text(encoding="utf-8")
 if '"/-ArtBukaBot-/"' not in manifest_text or '"scope"' not in manifest_text:
