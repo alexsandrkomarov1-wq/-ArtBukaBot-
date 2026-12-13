@@ -57,6 +57,8 @@ function appendKcoreRecord_(namedValues, sourceRow) {
   const description = get(["Описание","Комментарий","История","Description"]);
   const contributor = get(["Кто добавил","Автор","Участник","Contributor"]);
   const consent = get(["Разрешение на публикацию","Можно показывать семье","Публичное согласие","Public consent"]);
+  const existing = out.getLastRow() > 1 ? out.getRange(2,2,out.getLastRow()-1,1).getDisplayValues().flat() : [];
+  if (existing.includes(responseId)) return;
   const uid = "KCORE-POINT-" + Utilities.base64EncodeWebSafe(responseId).replace(/=+$/,"").slice(0,32);
   const now = new Date().toISOString();
   const numeric = v => v === "" ? "" : (Number.isFinite(Number(v.replace(",","."))) ? Number(v.replace(",",".")) : "");
