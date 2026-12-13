@@ -2,7 +2,7 @@
   "schema_version": 1,
   "registry_id": "KCORE-SITE-MODULE-REGISTRY-0001",
   "project_uid": "KCORE-7F3A6B2E-2026-0001",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-14",
   "purpose": "One KOMAROVA_CORE system with nested user-facing modules; routes are not independent servers.",
   "runtime_contract": {
     "global_shell": "_layouts/default.html",
@@ -429,6 +429,27 @@
         "resume position"
       ],
       "data_scope": "personal library and rights-cleared audiobook sources"
+    },
+    {
+      "module_id": "family-data-sync",
+      "label": "Синхронизация семейных материалов",
+      "path": null,
+      "parent_id": "system-control",
+      "layer": "system-services",
+      "runtime_state": "GOOGLE_FORMS_COLAB_MY_MAPS_PIPELINE_PREPARED_OWNER_ACTIVATION_REQUIRED",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "POINT_UID",
+        "UTC event envelope",
+        "integrations/google-family-sync/sync-contract.json"
+      ],
+      "integrations": [
+        "Google Forms response sheet",
+        "Apps Script KCORE_SYNC_OUTBOX",
+        "Google Colab validation and export",
+        "Google My Maps KML/CSV import"
+      ],
+      "data_scope": "Family map records only; Google authorization, response-sheet trigger and My Maps import require owner activation. No automatic My Maps API write is claimed."
     }
   ],
   "product_contract": "docs/module-product-contracts.md"
