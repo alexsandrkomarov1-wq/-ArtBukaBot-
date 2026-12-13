@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v16";
+const CACHE_NAME = "komarova-core-offline-v17";
 const CORE_PAGES = [
   "/", "/offline.html", "/tasks/", "/movement/", "/museums/", "/walk/",
   "/world-3d/", "/music/", "/journalism/", "/media/", "/family-board/",
@@ -20,7 +20,10 @@ const CORE_ASSETS = [
   "/assets/css/assistant-menu.css", "/assets/css/media-amethyst-gallery.css",
   "/assets/css/experience-shell.css", "/assets/css/ira-soft-theme.css",
   "/assets/css/ira-home-responsive.css", "/assets/css/tasks-workspace.css",
-  "/assets/icons/ira-komarova.svg", "/assets/icons/komarova-core-media.svg"
+  "/assets/icons/ira-komarova.svg", "/assets/icons/ira-komarova-180.png",
+  "/assets/icons/ira-komarova-192.png", "/assets/icons/ira-komarova-512.png",
+  "/assets/icons/komarova-core-media.svg", "/assets/icons/komarova-core-media-180.png",
+  "/assets/icons/komarova-core-media-192.png", "/assets/icons/komarova-core-media-512.png"
 ].map(scoped);
 const timeoutFetch = async (request, timeoutMs = 6000) => {
   const controller = new AbortController();
@@ -97,8 +100,8 @@ self.addEventListener("fetch", event => {
     return;
   }
   const isShellAsset = ["style", "script", "worker"].includes(request.destination) ||
-    url.pathname.endsWith("/assets/icons/ira-komarova.svg") ||
-    url.pathname.endsWith("/assets/icons/komarova-core-media.svg");
+    url.pathname.includes("/assets/icons/") &&
+    /\\.(svg|png)$/i.test(url.pathname);
   if (!isShellAsset) return;
   const networkUpdate = refresh(request);
   event.waitUntil(networkUpdate);
