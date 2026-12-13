@@ -1,128 +1,112 @@
 "use strict";
-const scopeParts = new URL(self.registration.scope).pathname.split("/").filter(Boolean);
-const BASE_PATH = scopeParts.length ? "/" + scopeParts.join("/") : "";
-const scoped = path => `${BASE_PATH}${path}`;
-const CACHE_NAME = "komarova-core-offline-v15";
+const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
+const scoped = path => scopePath + path;
+const CACHE_NAME = "komarova-core-offline-v16";
 const CORE_PAGES = [
-  scoped("/"),
-  scoped("/offline.html"),
-  scoped("/tasks/"),
-  scoped("/books/"),
-  scoped("/movement/"),
-  scoped("/museums/"),
-  scoped("/walk/"),
-  scoped("/world-3d/"),
-  scoped("/world-3d/panoramas/"),
-  scoped("/music/"),
-  scoped("/journalism/"),
-  scoped("/media/"),
-  scoped("/family-board/"),
-  scoped("/install/"),
-  scoped("/observatory/"),
-  scoped("/events/"),
-  scoped("/generations/"),
-  scoped("/health/"),
-  scoped("/ai-control/"),
-  scoped("/account/"),
-  scoped("/status/"),
-  scoped("/server-control/"),
-  scoped("/cloud-network/")
-];
+  "/", "/offline.html", "/tasks/", "/movement/", "/museums/", "/walk/",
+  "/world-3d/", "/music/", "/journalism/", "/media/", "/family-board/",
+  "/observatory/", "/events/", "/generations/", "/health/", "/ai-control/",
+  "/account/", "/status/", "/server-control/", "/cloud-network/"
+].map(scoped);
 const CORE_ASSETS = [
-  scoped("/assets/js/writing-store.js"),
-  scoped("/assets/js/tasks-workspace.js"),
-  scoped("/assets/js/experience-shell.js"),
-  scoped("/assets/js/assistant-menu.js"),
-  scoped("/assets/js/kc-media-compression.js"),
-  scoped("/assets/js/media-vault.js"),
-  scoped("/assets/js/network-status-popover.js"),
-  scoped("/assets/js/books-notes.js"),
-  scoped("/assets/js/museum-notebook.js"),
-  scoped("/assets/js/museum-portal.js"),
-  scoped("/assets/js/walking-guide.js"),
-  scoped("/assets/js/movement-studio.js"),
-  scoped("/assets/js/journalism-studio.js"),
-  scoped("/assets/js/music-workspace.js"),
-  scoped("/assets/js/places-gallery.js"),
-  scoped("/assets/css/style.css"),
-  scoped("/assets/css/assistant-menu.css"),
-  scoped("/assets/css/media-amethyst-gallery.css"),
-  scoped("/assets/css/experience-shell.css"),
-  scoped("/assets/css/ira-soft-theme.css"),
-  scoped("/assets/css/ira-home-responsive.css"),
-  scoped("/assets/css/tasks-workspace.css")
-];
-const ICONS = [
-  scoped("/assets/icons/ira-komarova-180.png"),
-  scoped("/assets/icons/ira-komarova-192.png"),
-  scoped("/assets/icons/ira-komarova-512.png"),
-  scoped("/assets/icons/ira-komarova.svg"),
-  scoped("/assets/icons/komarova-core-media-180.png"),
-  scoped("/assets/icons/komarova-core-media-192.png"),
-  scoped("/assets/icons/komarova-core-media-512.png"),
-  scoped("/assets/icons/komarova-core-media.svg")
-];
+  "/assets/js/writing-store.js", "/assets/js/tasks-workspace.js",
+  "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js",
+  "/assets/js/kc-media-compression.js", "/assets/js/media-vault.js",
+  "/assets/js/network-status-popover.js", "/assets/js/books-notes.js",
+  "/assets/js/museum-notebook.js", "/assets/js/museum-portal.js",
+  "/assets/js/walking-guide.js", "/assets/js/movement-studio.js",
+  "/assets/js/journalism-studio.js", "/assets/js/music-workspace.js",
+  "/assets/js/places-gallery.js", "/assets/css/style.css",
+  "/assets/css/assistant-menu.css", "/assets/css/media-amethyst-gallery.css",
+  "/assets/css/experience-shell.css", "/assets/css/ira-soft-theme.css",
+  "/assets/css/ira-home-responsive.css", "/assets/css/tasks-workspace.css",
+  "/assets/icons/ira-komarova.svg", "/assets/icons/komarova-core-media.svg"
+].map(scoped);
+const timeoutFetch = async (request, timeoutMs = 6000) => {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(request, { signal: controller.signal, cache: "no-store" });
+  } finally {
+    clearTimeout(timer);
+  }
+};
+const cacheResponse = async (request, response) => {
+  if (!response || !response.ok || response.type !== "basic") return response;
+  const length = Number(response.headers.get("content-length") || 0);
+  if (length && length > 2 * 1024 * 1024) return response;
+  const cache = await caches.open(CACHE_NAME);
+  await cache.put(request, response.clone());
+  return response;
+};
+const refresh = async request => {
+  try {
+    const response = await timeoutFetch(request);
+    return await cacheResponse(request, response);
+  } catch {
+    return null;
+  }
+};
+const cacheOne = async path => {
+  try {
+    const response = await timeoutFetch(path, 5000);
+    if (response && response.ok && response.type === "basic") {
+      const length = Number(response.headers.get("content-length") || 0);
+      if (!length || length <= 2 * 1024 * 1024) {
+        await (await caches.open(CACHE_NAME)).put(path, response);
+      }
+    }
+  } catch {
+    // An unavailable optional page must not cancel installation.
+  }
+};
 self.addEventListener("install", event => {
-  event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then(cache => cache.addAll([...CORE_PAGES, ...CORE_ASSETS, ...ICONS]))
-      .then(() => self.skipWaiting())
-  );
+  event.waitUntil((async () => {
+    await Promise.allSettled([...CORE_PAGES, ...CORE_ASSETS].map(cacheOne));
+    await self.skipWaiting();
+  })());
 });
 self.addEventListener("activate", event => {
-  event.waitUntil(
-    caches.keys().then(keys => Promise.all(
-      keys.filter(key =>
-        (key.startsWith("ira-komarova-") ||
-         key.startsWith("artem-bulakov-") ||
-         key.startsWith("komarova-core-pwa-") ||
-         key.startsWith("komarova-core-offline-")) &&
-        key !== CACHE_NAME
-      ).map(key => caches.delete(key))
-    )).then(() => self.clients.claim())
-  );
+  event.waitUntil((async () => {
+    const keys = await caches.keys();
+    await Promise.all(keys.filter(key =>
+      /^(ira-komarova-|artem-bulakov-|komarova-core-pwa-|komarova-core-offline-)/.test(key) &&
+      key !== CACHE_NAME
+    ).map(key => caches.delete(key)));
+    await self.clients.claim();
+  })());
 });
 self.addEventListener("fetch", event => {
   const request = event.request;
   if (request.method !== "GET") return;
   const url = new URL(request.url);
   if (url.origin !== self.location.origin ||
-      (BASE_PATH && !url.pathname.startsWith(BASE_PATH + "/"))) return;
-  // Never cache API responses, private endpoints, or user-uploaded media.
+      (scopePath && !url.pathname.startsWith(scopePath + "/") && url.pathname !== scopePath)) return;
   if (/\/(api|auth|private|uploads)(\/|$)/i.test(url.pathname)) return;
   if (request.mode === "navigate") {
-    event.respondWith(
-      fetch(request).then(response => {
-        if (response && response.ok && response.type === "basic") {
-          const copy = response.clone();
-          event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
-        }
-        return response;
-      }).catch(async () => {
-        const cached = await caches.match(request);
-        if (cached) return cached;
-        return (await caches.match(scoped("/offline.html"))) ||
-          (await caches.match(scoped("/")));
-      })
-    );
+    const networkUpdate = refresh(request);
+    event.waitUntil(networkUpdate);
+    event.respondWith((async () => {
+      const cached = await caches.match(request, { ignoreSearch: true });
+      if (cached) return cached;
+      const fresh = await networkUpdate;
+      if (fresh) return fresh;
+      return (await caches.match(scoped("/offline.html"))) ||
+        (await caches.match(scoped("/")));
+    })());
     return;
   }
-  // Cache the lightweight application shell, not large photos or videos.
-  if (["style", "script", "worker"].includes(request.destination) ||
-      ICONS.includes(url.pathname)) {
-    event.respondWith(
-      caches.match(request).then(cached => {
-        const network = fetch(request).then(response => {
-          const length = Number(response.headers.get("content-length") || 0);
-          if (response && response.ok && response.type === "basic" &&
-              (!length || length <= 2 * 1024 * 1024)) {
-            const copy = response.clone();
-            event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.put(request, copy)));
-          }
-          return response;
-        });
-        return cached || network;
-      })
-    );
-  }
+  const isShellAsset = ["style", "script", "worker"].includes(request.destination) ||
+    url.pathname.endsWith("/assets/icons/ira-komarova.svg") ||
+    url.pathname.endsWith("/assets/icons/komarova-core-media.svg");
+  if (!isShellAsset) return;
+  const networkUpdate = refresh(request);
+  event.waitUntil(networkUpdate);
+  event.respondWith((async () =>
+    (await caches.match(request, { ignoreSearch: true })) ||
+    (await networkUpdate) ||
+    new Response("Ресурс временно недоступен офлайн.", {
+      status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
+    })
+  )());
 });
