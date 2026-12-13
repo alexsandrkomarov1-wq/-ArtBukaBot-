@@ -84,12 +84,12 @@
       "title": "Инструменты семейных прогулок",
       "items": [
         {
-          "id": "google-family-form-walks",
-          "name": "Google Forms · семейные записи и прогулки",
+          "id": "google-family-form-walks-current",
+          "name": "Google Forms · актуальная семейная форма",
           "category": "Семейная форма",
-          "url": "https://docs.google.com/forms/d/e/1FAIpQLSewSnZ5taGfAUUjiielrv1pfNfwAipmoLGhkY76vJcfGc0kyw/viewform?usp=publish-editor",
-          "status": "Общий документ Google Drive",
-          "note": "Открывает существующую форму. Сайт не меняет вопросы и ответы формы."
+          "url": "https://docs.google.com/forms/d/1nU4qmseNwHqTu-mMlpFhCfKwRcSmSo-49GNU8VYxNoQ/viewform",
+          "status": "Ссылка зарегистрирована · привязка таблицы и триггер требуют подтверждения владельца",
+          "note": "Актуальная форма для семейных записей. Синхронизация через лист KCORE_SYNC_OUTBOX описана в integrations/google-family-sync. Редакторская ссылка не публикуется."
         },
         {
           "id": "google-my-maps-family",
@@ -106,6 +106,14 @@
           "url": "https://colab.research.google.com/drive/1Jld5wBYDt8vYo7qPBJd9ud75i__QvwYz",
           "status": "Общий документ Google Drive",
           "note": "Ноутбук запускается вручную; ссылка не создаёт постоянную фоновую синхронизацию."
+        },
+        {
+          "id": "google-family-sync-code",
+          "name": "KOMAROVA_CORE · код синхронизации Forms / Colab / My Maps",
+          "category": "Интеграционный комплект",
+          "url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/tree/main/integrations/google-family-sync",
+          "status": "Код сохранён в GitHub main · подключение Google ожидает действий владельца",
+          "note": "Apps Script, Colab notebook, единый контракт и инструкция. My Maps принимает экспорт KML/CSV импортом владельца; автоматическая запись в My Maps API не заявляется."
         }
       ]
     }
