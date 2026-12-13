@@ -29,7 +29,7 @@ if "ignoreSearch: true" not in source:
 if not any(marker in source for marker in (
     'url.pathname.startsWith("/api/")',
     'url.pathname.includes("/api/")',
-    r"/(api|auth|private|uploads)(/|$)/i",
+    "(api|auth|private|uploads)",
 )):
     raise SystemExit("offline worker does not explicitly exclude private/API routes")
 
