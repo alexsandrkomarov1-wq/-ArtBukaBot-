@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "pipeline": [
+    "google_forms",
+    "google_sheets_outbox",
+    "google_colab_validation_export",
+    "google_my_maps_import"
+  ],
+  "timezone": "UTC",
+  "immutable_sources": true,
+  "conflict_policy": "preserve_source_rows_and_export_deduplicated_records_by_RECORD_UID",
+  "fields": [
+    "RECORD_UID",
+    "SOURCE_RESPONSE_ID",
+    "CREATED_AT_UTC",
+    "TITLE",
+    "PLACE_NAME",
+    "ADDRESS",
+    "LATITUDE",
+    "LONGITUDE",
+    "EVENT_DATE",
+    "CATEGORY",
+    "DESCRIPTION",
+    "CONTRIBUTOR",
+    "PUBLIC_CONSENT",
+    "SYNC_STATE"
+  ],
+  "sync_states": [
+    "PENDING",
+    "EXPORTED",
+    "REVIEW_REQUIRED",
+    "REJECTED"
+  ],
+  "privacy": {
+    "exclude_credentials": true,
+    "exclude_sensitive_personal_data": true,
+    "require_public_consent_before_public_map": true
+  },
+  "my_maps": {
+    "mode": "owner_import_of_kml_or_csv",
+    "automatic_api_write": false
+  }
+}
