@@ -6,10 +6,53 @@ permalink: /cloud-network/
 ---
 <style>
 .cn-shell{max-width:980px;margin:0 auto;padding:clamp(14px,3vw,34px) 0}.cn-hero,.cn-card{padding:clamp(16px,3vw,24px);border:1px solid rgba(127,174,197,.22);border-radius:18px;background:rgba(255,255,255,.92);box-shadow:0 10px 28px rgba(30,40,55,.08)}.cn-hero{margin-bottom:14px}.cn-hero h1{font-size:clamp(2rem,5vw,3rem);margin:.3rem 0}.cn-hero p,.cn-card p{color:#5d6a77;line-height:1.6}.cn-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}.cn-card h2{margin:.1rem 0 .5rem;font-size:1.15rem}.cn-state{display:inline-flex;align-items:center;gap:8px;padding:5px 9px;border-radius:999px;background:#f5eedf;color:#805d25;font-size:.72rem;font-weight:800}.cn-state.ready{background:#e6f2ea;color:#286442}.cn-links{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.cn-links a{display:inline-flex;align-items:center;min-height:40px;padding:8px 11px;border-radius:10px;background:#314b62;color:white;text-decoration:none;font-size:.84rem;font-weight:750}.cn-note{margin-top:14px;padding:13px 15px;border-left:3px solid #b58b55;background:#f8f3e9;color:#5d5141;font-size:.86rem;line-height:1.55}
+
+.cn-flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin:0 0 16px}
+.cn-flow article{position:relative;padding:15px;border:1px solid rgba(127,174,197,.28);border-radius:14px;background:rgba(255,255,255,.94);min-width:0}
+.cn-flow article:not(:last-child)::after{content:"→";position:absolute;right:-11px;top:50%;z-index:2;transform:translate(50%,-50%);color:#a98b5b;font-weight:800}
+.cn-flow strong{display:block;color:#273d50;font-size:.94rem;margin-bottom:5px}
+.cn-flow small{display:block;color:#657382;line-height:1.45}
+.cn-inventory{margin:0 0 16px;padding:15px 18px;border:1px solid rgba(127,174,197,.22);border-radius:16px;background:#fff}
+.cn-inventory summary{cursor:pointer;font-weight:750;color:#314b62}
+.cn-inventory p{color:#5d6a77;line-height:1.55}
+.cn-provider-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:7px;margin:12px 0 0;padding:0;list-style:none}
+.cn-provider-list li{padding:8px 10px;border-radius:9px;background:#f6f7f8;color:#42505d;font-size:.82rem}
+.cn-provider-list b{color:#263e52}
+@media(max-width:680px){.cn-flow{grid-template-columns:1fr 1fr}.cn-flow article:nth-child(2)::after{display:none}}
+@media(max-width:420px){.cn-flow{grid-template-columns:1fr}.cn-flow article::after{display:none!important}}
+
 </style>
 <section class="cn-shell">
   <a href="{{ '/' | relative_url }}">← На главную</a>
   <header class="cn-hero"><p class="ira-kicker">KOMAROVA_CORE · ПОДКЛЮЧЕНИЯ</p><h1>Сеть <em>как инструмент.</em></h1><p>В обычной работе все подключения видны в маленьком окне общего меню. Эта страница открывает подробности, когда они нужны. Ни один внешний ресурс не обязателен для запуска портала.</p></header>
+  <section class="cn-flow" aria-label="Архитектура публикации и хранения">
+    <article><strong>1. GitHub · main</strong><small>Исходный код, конфигурация и реестры. Семейные оригиналы здесь не хранятся.</small></article>
+    <article><strong>2. GitHub Pages</strong><small>Публикует интерфейс «Мой мир» и статические материалы сайта.</small></article>
+    <article><strong>3. Cloudflare Worker</strong><small>API-шлюз, проверка запросов и интеграции. Не является главным семейным диском.</small></article>
+    <article><strong>4. Облака и устройства</strong><small>Файлы владельцев, их облачные аккаунты и локальные копии. Каждый источник подключается отдельно.</small></article>
+  </section>
+  <section class="cn-inventory" aria-label="Реестр облачных хранилищ">
+    <strong>Реестр хранилищ: 21 запись</strong>
+    <p>Это общий каталог вариантов, а не 21 подключённый диск. Сейчас ни одно облачное подключение не подтверждено полной авторизацией и сквозной передачей с проверкой SHA-256.</p>
+    <details><summary>Показать все 21 хранилище и их текущий статус</summary>
+      <ul class="cn-provider-list">
+        <li><b>Google Drive</b> · основной семейный источник, доступ не проверен</li>
+        <li><b>Microsoft OneDrive</b> · адаптер спроектирован, не подключён</li>
+        <li><b>Яндекс Диск</b> · адаптер спроектирован, не подключён</li>
+        <li><b>Tencent Cloud COS</b> · кандидат для пилота, не подключён</li>
+        <li><b>pCloud</b> · исследование</li><li><b>Dropbox</b> · исследование</li>
+        <li><b>MEGA</b> · исследование</li><li><b>TeraBox</b> · исследование</li>
+        <li><b>iCloud Drive</b> · исследование</li><li><b>Облако Mail.ru</b> · исследование</li>
+        <li><b>VK Cloud Object Storage</b> · исследование</li><li><b>Baidu Netdisk</b> · исследование</li>
+        <li><b>Alibaba Drive</b> · исследование</li><li><b>Alibaba Cloud OSS</b> · исследование</li>
+        <li><b>Huawei Cloud OBS</b> · исследование</li><li><b>Quark Netdisk</b> · исследование</li>
+        <li><b>China Telecom Tianyi Cloud</b> · исследование</li><li><b>China Mobile Cloud Drive</b> · исследование</li>
+        <li><b>123pan</b> · исследование</li>
+        <li><b>Cloudflare R2</b> · отключён по решению владельца</li>
+        <li><b>Supabase Storage</b> · заблокирован до сверки проекта и доступа</li>
+      </ul>
+    </details>
+  </section>
   <div class="cn-grid">
     <article class="cn-card"><span class="cn-state">ВЫБРАНО · НУЖЕН ВХОД GOOGLE</span><h2>Google Диск</h2><p>Google Drive подключается из раздела «Семейный альбом». Общая семейная папка «IRA KOMAROVA» служит точкой сбора и временного обмена. У каждого члена семьи остаётся собственный Google Диск. Загрузка отдельных копий выполняется только после входа, выбора общей папки и явного действия пользователя; исходники не перемещаются и не перезаписываются.</p><div class="cn-links"><a href="https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link" target="_blank" rel="noopener noreferrer">Открыть общую папку IRA KOMAROVA ↗</a><a href="{{ '/media/' | relative_url }}">Медиатека KOMAROVA_CORE</a></div></article>
     <article class="cn-card"><span class="cn-state">API · DEPLOY CHECK PENDING</span><h2>Cloudflare Worker</h2><p>HTTPS-шлюз сайта: раздаёт собранные статические файлы, предоставляет /health, Google Drive API и Telegram API. Worker не хранит семейные оригиналы. R2 не используется.</p><div class="cn-links"><a href="https://artbukabot.alexsandr-komarov1.workers.dev/health" target="_blank" rel="noopener noreferrer">Проверить состояние Worker ↗</a></div></article>
