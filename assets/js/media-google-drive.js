@@ -13,6 +13,27 @@
   };
   if (!ui.signIn || !ui.status || !ui.uploadButton) return;
   const session = { idToken: "", email: "", accessToken: "", folderId: "", tokenClient: null, pendingFiles: [] };
+  const ART_DB = "kcore-ira-art";
+  const ART_QUEUE = "cloud_queue";
+  const openArtQueue = () => new Promise((resolve, reject) => {
+    const request = indexedDB.open(ART_DB, 1);
+    request.onupgradeneeded = () => {
+      const db = request.result;
+      if (!db.objectStoreNames.contains("works")) { const store = db.createObjectStore("works", { keyPath: "revision_id" }); store.createIndex("material_id", "material_id"); }
+      if (!db.objectStoreNames.contains(ART_QUEUE)) db.createObjectStore(ART_QUEUE, { keyPath: "queue_id" });
+    };
+    request.onsuccess = () => resolve(request.result);
+    request.onerror = () => reject(request.error || new Error("Не удалось открыть очередь IRA ART SPACE."));
+  });
+  const listArtQueue = async () => {
+    try { const db = await openArtQueue(); return await new Promise((resolve, reject) => { const r = db.transaction(ART_QUEUE, "readonly").objectStore(ART_QUEUE).getAll(); r.onsuccess = () => resolve(r.result || []); r.onerror = () => reject(r.error); }); }
+    catch (error) { console.warn("IRA ART queue unavailable:", error.message); return []; }
+  };
+  const removeArtQueueItem = async id => {
+    const db = await openArtQueue();
+    return new Promise((resolve, reject) => { const tx = db.transaction(ART_QUEUE, "readwrite"); tx.objectStore(ART_QUEUE).delete(id); tx.oncomplete = resolve; tx.onerror = () => reject(tx.error); });
+  };
+
   const setStatus = (message, error = false) => {
     ui.status.textContent = message;
     ui.status.dataset.state = error ? "error" : "ok";
@@ -197,9 +218,10 @@
           ui.folder.dataset.folderId = session.folderId;
           ui.upload.hidden = false;
           ui.refresh.disabled = false;
-          ui.uploadButton.disabled = !session.pendingFiles.length;
+          const queuedArt = await listArtQueue();
+          ui.uploadButton.disabled = !(session.pendingFiles.length || queuedArt.length);
           setConnected("Google Drive подключён");
-          setStatus("Выбрана папка «" + (selected.name || "IRA KOMAROVA") + "». Файлы будут загружаться непосредственно в неё. Существующие материалы не затронуты.");
+          setStatus("Выбрана папка «" + (selected.name || "IRA KOMAROVA") + "». Файлы будут загружаться непосредственно в неё. Существующие материалы не затронуты." + (queuedArt.length ? " Очередь IRA ART SPACE: " + queuedArt.length + " файлов." : ""));
           await refreshFiles();
           ui.folder.disabled = false;
         })
@@ -372,7 +394,11 @@
       ui.folder.addEventListener("click", connectFolder);
       ui.refresh.addEventListener("click", refreshFiles);
       ui.uploadButton.addEventListener("click", async () => {
-        const files = session.pendingFiles.slice();
+        const queuedArt = await listArtQueue();
+        const files = session.pendingFiles.map(file => ({ file, queueId: null })).concat(queuedArt.map(item => ({
+          file: new File([item.blob], item.name, { type: item.mime_type || item.blob.type || "application/octet-stream", lastModified: Date.now() }),
+          queueId: item.queue_id
+        })));
         if (!files.length || !session.folderId) return;
         const channel = connectionInfo();
         if (channel.channel === "cellular" && !window.confirm("Передача пойдёт через мобильную сеть. Она может расходовать платный пакет данных или роуминг. Продолжить?")) return;
@@ -380,20 +406,22 @@
         if (channel.save_data && !window.confirm("На устройстве включён режим экономии данных. Продолжить передачу?")) return;
         ui.uploadButton.disabled = true;
         let uploaded = 0;
-        for (const file of files) {
+        for (const entry of files) {
           try {
-            const result = await uploadDriveFile(file, channel);
+            const result = await uploadDriveFile(entry.file, channel);
             uploaded += 1;
-            setStatus("Сохранено в Google Drive: " + result.name + " (" + (file.size / 1048576).toFixed(1) + " МБ).");
+            if (entry.queueId) await removeArtQueueItem(entry.queueId);
+            setStatus("Сохранено в Google Drive: " + result.name + " (" + (entry.file.size / 1048576).toFixed(1) + " МБ).");
           } catch (error) {
-            setStatus("Не удалось завершить «" + file.name + "»: " + error.message + ". Подтверждённые части сохранены в сессии передачи; повторите выбор этого файла.", true);
+            setStatus("Не удалось завершить «" + entry.file.name + "»: " + error.message + ". Подтверждённые части сохранены в сессии передачи; очередь рисунков не очищена.", true);
             break;
           }
         }
         session.pendingFiles = [];
-        ui.uploadButton.disabled = true;
+        const remainingArt = await listArtQueue();
+        ui.uploadButton.disabled = !remainingArt.length;
         await refreshFiles();
-        if (uploaded === files.length && uploaded) setStatus("Загрузка завершена. Файлов сохранено: " + uploaded + ". Оригиналы на устройстве не изменены.");
+        if (uploaded === files.length && uploaded) setStatus("Загрузка завершена. Файлов сохранено: " + uploaded + ". Очередь рисунков: " + remainingArt.length + ". Исходные версии не изменены.");
       });
       setConnected("Ожидает входа");
       setStatus("Настройки OAuth найдены. Войдите в Google и отдельно разрешите Google Drive. Большие видео передаются частями с возобновлением после сетевого обрыва; исходники не перемещаются и не перезаписываются.");
@@ -406,10 +434,19 @@
     if (!input) return;
     input.addEventListener("change", () => {
       session.pendingFiles = Array.from(input.files || []);
-      ui.uploadButton.disabled = !session.folderId || !session.pendingFiles.length;
-      if (session.pendingFiles.length) setStatus("Выбрано файлов: " + session.pendingFiles.length + ". Передача будет идти частями; общий предел 10 МБ снят.");
+      listArtQueue().then(queued => {
+        ui.uploadButton.disabled = !session.folderId || !(session.pendingFiles.length || queued.length);
+        if (session.pendingFiles.length || queued.length) setStatus("Выбрано файлов: " + session.pendingFiles.length + ". Очередь IRA ART SPACE: " + queued.length + ". Передача будет идти частями; общий предел 10 МБ снят.");
+      });
     });
   });
   renderTransferLedger();
+  listArtQueue().then(items => { if (items.length) setStatus("Подготовлено к передаче из IRA ART SPACE: " + items.length + " файлов. Войдите в Google и выберите закрытую папку."); });
+  if (location.hash === "#archive-storage") {
+    const target = document.getElementById("archive-storage");
+    const details = target && target.closest("details");
+    if (details) details.open = true;
+    window.setTimeout(() => target && target.scrollIntoView({ behavior: "auto", block: "start" }), 180);
+  }
   initialize();
 })();

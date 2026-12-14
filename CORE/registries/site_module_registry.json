@@ -52,6 +52,27 @@
       "data_scope": "local browser plus unverified provider adapters"
     },
     {
+      "module_id": "ira-art-space",
+      "label": "IRA ART SPACE",
+      "path": "/ira-art/",
+      "parent_id": "home",
+      "layer": "personal-workspaces",
+      "runtime_state": "LOCAL_CANVAS_VERSIONED_LIBRARY_WITH_SHARED_CLOUD_TRANSFER_QUEUE",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "MATERIAL-ID",
+        "immutable artwork revisions",
+        "shared cloud transfer queue"
+      ],
+      "integrations": [
+        "Canvas 2D and Pointer Events",
+        "mouse, touch and pressure-aware stylus",
+        "IndexedDB local artwork library",
+        "existing Google Drive resumable uploader on /media/"
+      ],
+      "data_scope": "Ira's personal art workspace; local per-device versions until explicitly copied to a selected private cloud folder"
+    },
+    {
       "module_id": "timeline",
       "label": "Время и память",
       "path": "/events/",

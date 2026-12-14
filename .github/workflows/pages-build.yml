@@ -69,6 +69,7 @@ jobs:
           node --check assets/js/media-archive-gallery.js
           node --check assets/js/media-vault.js
           node --check assets/js/media-google-drive.js
+          node --check assets/js/ira-art-space.js
           node --check assets/js/family-cloud.js
           node --check cloudflare/worker/src/family-cloud.js
           node --check assets/js/music-workspace.js
@@ -98,6 +99,7 @@ jobs:
           python3 scripts/check_supabase_archive.py
           python3 scripts/check_media_workspaces.py
           python3 scripts/check_media_archive_gallery.py
+          python3 scripts/check_ira_art_space.py
           python3 scripts/check_books_home.py
       - name: Verify offline local tasks workspace
         run: python3 scripts/check_local_tasks.py ./_site
