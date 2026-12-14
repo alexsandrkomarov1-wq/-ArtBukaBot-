@@ -30,7 +30,7 @@ if '"/ira-art/"' not in source or '"/assets/js/ira-art-space.js"' not in source:
 if 'KCORE_SKIP_WAITING' not in source or 'await self.skipWaiting();' in source:
     raise SystemExit("offline worker must wait for explicit user-approved update activation")
 
-if '"komarova-core-offline-v23"' not in source:
+if '"komarova-core-offline-v24"' not in source:
     raise SystemExit("offline worker cache version was not advanced")
 if '" /projects/"' in source or '"/projects/"' not in source:
     raise SystemExit("offline app shell does not include the public projects directory")
@@ -43,6 +43,11 @@ if not any(marker in source for marker in (
     "(api|auth|private|uploads)",
 )):
     raise SystemExit("offline worker does not explicitly exclude private/API routes")
+
+if '"/travel/"' not in source or '"/generations/"' not in source or '"/artbuk/"' not in source:
+    raise SystemExit("offline app shell is missing a core family section")
+if '"/assets/js/app-update.js"' not in source or '"/assets/css/app-update.css"' not in source:
+    raise SystemExit("offline app shell does not cache the update notice")
 
 manifest_text = manifest.read_text(encoding="utf-8")
 if '"/-ArtBukaBot-/"' not in manifest_text or '"scope"' not in manifest_text:
