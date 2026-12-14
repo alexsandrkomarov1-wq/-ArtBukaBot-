@@ -1,6 +1,10 @@
 name: KOMAROVA_CORE platform installers
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/platform-installers.yml"
 permissions:
   contents: read
 concurrency:
@@ -140,7 +144,9 @@ jobs:
           Keep this ZIP intact until you have copied the installer for your device.
           EOF
           cd package
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
           zip -r ../KOMAROVA_CORE-Installers.zip .
+          unzip -t ../KOMAROVA_CORE-Installers.zip
       - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-All-Platform-Installers-ZIP
