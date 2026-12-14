@@ -1,7 +1,7 @@
 # KOMAROVA_CORE — AI World Experience
 
 **Status:** implementation direction  
-**Working branch:** `core-backend-foundation`  
+**Working branch:** `main`  
 **Scope:** extend the existing online application in place. Do not replace it with a separate demo.
 
 ## Product concept
@@ -86,8 +86,8 @@ Use four explicit rendering tiers, selected by actual browser and device capabil
 
 ## Repository constraints
 
-- Work only on `core-backend-foundation`.
-- Do not modify `main`.
+- Work only on `main`.
+- Do not create a parallel branch; all approved changes are made directly in `main`.
 - Do not delete or rewrite existing branches, backup refs, migrations, or production data.
 - Extend the current application in place; do not create a disconnected showcase application.
 
