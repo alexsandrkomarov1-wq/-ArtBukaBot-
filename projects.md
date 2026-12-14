@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Проекты · KOMAROVA_CORE
+permalink: /projects/
 description: Личные и общие творческие пространства и проекты внутри KOMAROVA_CORE.
 ---
 <section class="kc-home-section" aria-labelledby="kc-projects-title">
