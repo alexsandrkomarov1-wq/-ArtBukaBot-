@@ -124,6 +124,7 @@ jobs:
           require_marker /tmp/kc-walks.html "Аудиоархив и записи прогулок"
           fetch_page "/media/" /tmp/kc-media.html
           require_marker /tmp/kc-media.html "kc-drive-google-signin"
+          require_marker /tmp/kc-media.html 'class="media-page-title"'
           require_marker /tmp/kc-media.html "media-readability.css"
           fetch_page "/assets/css/media-readability.css" /tmp/kc-media-readability.css
           require_marker /tmp/kc-media-readability.css ".media-page-title"
