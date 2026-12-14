@@ -42,17 +42,17 @@ The supplied callback URL is evidence that an authorization redirect/callback wa
 | Integration enabled | Not independently verified |
 | Branching / schema sync tested | Not verified |
 
-Do not mark the integration as active until the Supabase Dashboard shows the repository connection and the integration is enabled. This record is not proof that Supabase is part of the active production path; the currently selected web path is GitHub Pages + Cloudflare Worker, with Google Drive as a separately authorized file provider.
+Supabase is a separate existing platform in the KOMAROVA_CORE environment and must not be discarded or labelled legacy because the ChatGPT Supabase connector cannot read it. The connector is only an administrative access path; its permission error does not prove that the Supabase project or its application endpoints are offline. The owner previously reported successful operation from Saint Petersburg. Current regional reachability must be tested separately. China remains unconfirmed until Ira completes the check.\n\nThere are two distinct Project Refs in the repository records and they must not be conflated:\n- `bcotusztvddzbnwefnrq` — existing project previously associated with the family archive. Historical status records conflict; a 2026-12-10 owner-provided snapshot reported `Unhealthy`, Free/nano, `eu-west-1`, database usage 27/500 MB.\n- `rwxpuskxjwkzvgymfvdf` — separately identified by the owner as the UID-named target project `KCORE-7F3A6B2E-2026-0001`.\n\nThe connected Supabase management connector currently lists the organization but returns no projects and denies direct read access to both refs. This is an access/authorization limitation of this connector session, not a finding that either hosted project was deleted or stopped. Do not create, rename, pause, restore, migrate, or replace either project until the owner confirms the intended target and direct read-only inspection is available. Do not classify Supabase as legacy. GitHub Pages and Cloudflare Worker remain the web publication/API layers; Supabase remains a separate data/backend platform and is not interchangeable with Google Drive.
 
-## If the owner later explicitly reactivates this integration
+## Safe verification and connection sequence
 
 1. Open the target project dashboard using the project ref above. Do not accidentally use another Supabase project in the organization.
 2. Open **Project Settings → Integrations → GitHub Integration** (the exact dashboard navigation may change).
 3. Confirm the GitHub account and select repository `alexsandrkomarov1-wq/-ArtBukaBot-`.
 4. Set the working directory to the directory containing the `supabase/` folder. Use `.` only if `supabase/` is at the repository root.
 5. Review branch/preview settings. The repository has one canonical working branch: `main`. Do not create a separate Supabase development branch or preview workflow unless the owner explicitly approves it.
-6. Do not enable this integration as part of the current production path. The current approved web path is GitHub Pages + Cloudflare Worker; Google Drive is the file-provider adapter. Supabase remains legacy/unverified until the owner explicitly selects it as an active third platform and the correct Project Ref is confirmed.
-7. Only after that explicit decision, verify the resulting connection in the dashboard and run a harmless read/sync check before relying on it.
+6. Keep the Supabase project separate from the GitHub Pages and Cloudflare deployment controls. The repository link may be enabled only after confirming the intended Project Ref in the dashboard; do not change database passwords, schema, Storage, Auth, Edge Functions, or production branch settings as a side effect.
+7. Verify the dashboard connection and perform read-only checks first: project status, region, database health, migration history, tables, Storage buckets, Auth, and Edge Functions. Test the actual app path from Saint Petersburg before declaring it restored; record China only after Ira confirms it.
 8. Record the date, selected repository, working directory, branch settings and observed status here. Do not record credentials or OAuth callback parameters.
 
 ## Security and change-control rules
