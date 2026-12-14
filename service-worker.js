@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v25";
+const CACHE_NAME = "komarova-core-offline-v26";
 const CORE_PAGES = [
   "/", "/offline.html", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/", "/walk/",
   "/travel/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/",
@@ -19,7 +19,7 @@ const CORE_ASSETS = [
   "/assets/js/walking-guide.js", "/assets/js/movement-studio.js",
   "/assets/js/journalism-studio.js", "/assets/js/music-workspace.js",
   "/assets/js/places-gallery.js", "/assets/js/ira-art-space.js", "/assets/js/ira-paint-by-number.js", "/assets/js/ira-art-gallery.js", "/assets/data/art-gallery/catalog.json", "/assets/css/ira-art-space.css", "/assets/css/style.css",
-  "/assets/css/assistant-menu.css", "/assets/css/media-amethyst-gallery.css",
+  "/assets/css/assistant-menu.css", "/assets/css/media-amethyst-gallery.css", "/assets/css/media-readability.css",
   "/assets/css/experience-shell.css", "/assets/css/ira-soft-theme.css",
   "/assets/css/ira-home-responsive.css", "/assets/css/tasks-workspace.css",
   "/assets/icons/ira-komarova.svg", "/assets/icons/ira-komarova-180.png",
