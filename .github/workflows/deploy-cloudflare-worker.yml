@@ -51,6 +51,7 @@ jobs:
           test -s _site/server-control/index.html
           test -s _site/assets/js/media-google-drive.js
           test -s _site/assets/css/media-google-drive.css
+          test -s _site/assets/css/media-readability.css
           node --check cloudflare/worker/src/index.js
           node --check cloudflare/worker/src/telegram.js
           node --check assets/js/media-google-drive.js
@@ -123,6 +124,10 @@ jobs:
           require_marker /tmp/kc-walks.html "Аудиоархив и записи прогулок"
           fetch_page "/media/" /tmp/kc-media.html
           require_marker /tmp/kc-media.html "kc-drive-google-signin"
+          require_marker /tmp/kc-media.html "media-readability.css"
+          fetch_page "/assets/css/media-readability.css" /tmp/kc-media-readability.css
+          require_marker /tmp/kc-media-readability.css ".media-page-title"
+          require_marker /tmp/kc-media-readability.css "font-size:16px"
           fetch_page "/assets/js/media-google-drive.js" /tmp/kc-drive.js
           require_marker /tmp/kc-drive.js "google.accounts.id.initialize"
           fetch_page "/api/drive/config" /tmp/kc-drive-config.json
