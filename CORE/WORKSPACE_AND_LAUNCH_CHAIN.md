@@ -4,7 +4,7 @@ Project ID: `KCORE-7F3A6B2E-2026-0001`
 Project name: `KOMAROVA_CORE`  
 Canonical Windows root: `C:\Users\KomarovA\KOMAROVA_CORE`  
 Launcher: `C:\Users\KomarovA\KOMAROVA_CORE_LAUNCHER`  
-Source branch: `core-backend-foundation`
+Source branch: `main`
 
 ## 1. Единый корень, а не набор копий
 
@@ -76,7 +76,7 @@ Source branch: `core-backend-foundation`
 
 ## 5. Три независимые плоскости
 
-1. **Код:** GitHub, ветка `core-backend-foundation`.
+1. **Код:** GitHub, ветка `main`.
 2. **Рабочая среда:** локальная папка Windows и Colab runtime.
 3. **Архив:** только отдельно разрешённые зашифрованные копии в облачных хранилищах.
 
