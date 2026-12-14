@@ -25,7 +25,7 @@ function Sync-CityExplorerDocument {
     if(-not(Test-Path -LiteralPath $targetDir -PathType Container)){
       New-Item -ItemType Directory -Path $targetDir -Force|Out-Null
     }
-    $uri='https://raw.githubusercontent.com/alexsandrkomarov1-wq/-ArtBukaBot-/core-backend-foundation/world-3d/index.md'
+    $uri='https://raw.githubusercontent.com/alexsandrkomarov1-wq/-ArtBukaBot-/main/world-3d/index.md'
     Invoke-WebRequest -Uri $uri -OutFile $temp -TimeoutSec 12 -ErrorAction Stop
     $download=Get-Item -LiteralPath $temp -ErrorAction Stop
     if($download.Length -lt 10000){throw 'Полученный документ слишком мал; обновление отменено.'}
