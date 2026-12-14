@@ -44,15 +44,15 @@ The supplied callback URL is evidence that an authorization redirect/callback wa
 
 Do not mark the integration as active until the Supabase Dashboard shows the repository connection and the integration is enabled. This record is not proof that Supabase is part of the active production path; the currently selected web path is GitHub Pages + Cloudflare Worker, with Google Drive as a separately authorized file provider.
 
-## Safe completion checklist
+## If the owner later explicitly reactivates this integration
 
 1. Open the target project dashboard using the project ref above. Do not accidentally use another Supabase project in the organization.
 2. Open **Project Settings → Integrations → GitHub Integration** (the exact dashboard navigation may change).
 3. Confirm the GitHub account and select repository `alexsandrkomarov1-wq/-ArtBukaBot-`.
 4. Set the working directory to the directory containing the `supabase/` folder. Use `.` only if `supabase/` is at the repository root.
 5. Review branch/preview settings. The repository has one canonical working branch: `main`. Do not create a separate Supabase development branch or preview workflow unless the owner explicitly approves it.
-6. Enable the integration only after confirming the target project, repository, branch and working directory.
-7. Verify the resulting connection in the dashboard and run a harmless read/sync check before relying on it.
+6. Do not enable this integration as part of the current production path. The current approved web path is GitHub Pages + Cloudflare Worker; Google Drive is the file-provider adapter. Supabase remains legacy/unverified until the owner explicitly selects it as an active third platform and the correct Project Ref is confirmed.
+7. Only after that explicit decision, verify the resulting connection in the dashboard and run a harmless read/sync check before relying on it.
 8. Record the date, selected repository, working directory, branch settings and observed status here. Do not record credentials or OAuth callback parameters.
 
 ## Security and change-control rules
