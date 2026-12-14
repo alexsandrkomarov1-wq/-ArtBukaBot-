@@ -2,7 +2,7 @@
 
 ## 1. Three separate synchronization planes
 
-1. **Code plane:** GitHub branch `core-backend-foundation` is the source for public code and non-sensitive documentation. Never write project changes to `main`.
+1. **Code plane:** GitHub branch `main` is the only canonical source for public code and non-sensitive documentation. GitHub Pages and Cloudflare Worker deployments must consume the same commit from `main`. Never create a parallel working branch for routine changes.
 2. **Local runtime plane:** the user's Windows project directory, local databases, private originals and local configuration. Local state is not overwritten by GitHub.
 3. **Archive plane:** cloud copies of owner-approved private materials. This is not Git synchronization and must use provider adapters, per-account authorization and read-back verification.
 
@@ -44,7 +44,7 @@ For every provider, first authorize the correct account, list its root, find the
 ## 6. Safe code synchronization algorithm
 
 1. Read-only inventory of local files, Git branch, commit and working-tree state.
-2. Confirm active branch is `core-backend-foundation`.
+2. Confirm active branch is `main`.
 3. Fetch remote branch into a separate staging/worktree directory, never over the user's project root.
 4. Exclude secrets, OAuth files, private databases, originals, backups and runtime state from Git operations.
 5. Compare path, file size, timestamp and SHA-256. Produce a conflict report.
