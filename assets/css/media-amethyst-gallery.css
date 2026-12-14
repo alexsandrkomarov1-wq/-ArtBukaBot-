@@ -1,5 +1,5 @@
 /* KOMAROVA_CORE MEDIA — amethyst gallery edition */
-body:has(.media-heading){
+body:has(.media-workspace){
   --media-amethyst:#7c5cc4;
   --media-orchid:#a882dd;
   --media-ink:#30243f;
@@ -9,7 +9,7 @@ body:has(.media-heading){
     radial-gradient(ellipse at 92% 28%,rgba(168,130,221,.28),transparent 38rem),
     linear-gradient(145deg,#f7f1fb 0%,#eee5f8 48%,#fff5f2 100%)!important;
 }
-body:has(.media-heading) .page-content{position:relative}
+body:has(.media-workspace) .page-content{position:relative}
 .media-heading,.cloud-archive,.media-workspace,.media-local-vault,.tour-audio-hub,.media-overview-grid>a{
   border:1px solid rgba(124,92,196,.20)!important;
   border-radius:26px!important;
