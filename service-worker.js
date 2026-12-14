@@ -6,7 +6,7 @@ const CORE_PAGES = [
   "/", "/offline.html", "/projects/", "/tasks/", "/movement/", "/museums/", "/walk/",
   "/travel/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/",
   "/world-3d/", "/music/", "/journalism/", "/media/", "/family-board/",
-  "/observatory/", "/events/", "/generations/", "/health/", "/ai-control/", "/ira-art/", "/art-gallery/",
+  "/events/", "/health/", "/ai-control/", "/ira-art/", "/art-gallery/",
   "/account/", "/status/", "/server-control/", "/cloud-network/"
 ].map(scoped);
 const CORE_ASSETS = [
