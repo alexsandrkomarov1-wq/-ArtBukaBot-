@@ -24,6 +24,9 @@ for marker in required:
     if marker not in source:
         raise SystemExit(f"offline worker contract missing: {marker}")
 
+if '"/ira-art/"' not in source or '"/assets/js/ira-art-space.js"' not in source:
+    raise SystemExit("offline app shell does not include Ira ART SPACE")
+
 if "ignoreSearch: true" not in source:
     raise SystemExit("offline worker must match cached app-shell URLs with query strings")
 if not any(marker in source for marker in (

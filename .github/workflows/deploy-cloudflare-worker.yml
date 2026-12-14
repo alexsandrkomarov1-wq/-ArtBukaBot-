@@ -44,6 +44,9 @@ jobs:
           test -s _site/index.html
           test -d _site/assets
           test -s _site/media/index.html
+          test -s _site/ira-art/index.html
+          test -s _site/assets/js/ira-art-space.js
+          node --check assets/js/ira-art-space.js
           test -s _site/status/index.html
           test -s _site/server-control/index.html
           test -s _site/assets/js/media-google-drive.js
@@ -90,6 +93,9 @@ jobs:
           require_marker /tmp/kc-home.html 'id="kc-home-title"'
           require_marker /tmp/kc-home.html 'class="kc-home-card"'
           require_marker /tmp/kc-home.html 'Мой мир'
+          fetch_page "/ira-art/" /tmp/kc-ira-art.html
+          require_marker /tmp/kc-ira-art.html "IRA ART SPACE"
+          require_marker /tmp/kc-ira-art.html "data-canvas"
           fetch_page "/travel/" /tmp/kc-travel.html
           require_marker /tmp/kc-travel.html "Мир становится ближе"
           require_marker /tmp/kc-travel.html "kc-travel-globe"
@@ -102,7 +108,7 @@ jobs:
           const fs = require("node:fs");
           const registry = JSON.parse(fs.readFileSync("/tmp/kc-module-registry.json", "utf8"));
           const ids = new Set((registry.modules || []).map(item => item.module_id));
-          for (const id of ["home", "family-album", "travel", "walks", "museums", "music", "status", "connectivity", "nodes"]) {
+          for (const id of ["home", "family-album", "ira-art-space", "travel", "walks", "museums", "music", "status", "connectivity", "nodes"]) {
             if (!ids.has(id)) throw new Error("Missing registered site module: " + id);
           }
           if (registry.project_uid !== "KCORE-7F3A6B2E-2026-0001") throw new Error("Wrong project UID in site module registry");
@@ -130,7 +136,11 @@ jobs:
           if (config.configured && typeof config.clientId === "string" && config.clientId) {
             console.log("Google OAuth configuration is present.");
           } else {
-            console.log("::warning::Website and Worker are deployed, but Google OAuth is not configured. Drive sign-in and uploads remain unavailable until GOOGLE_OAUTH_CLIENT_ID is added to the deployed Worker.");
+            console.log("::warning::Google OAuth is not configured; Drive sign-in and uploads remain unavailable.");
+          }
+          console.log("Google Picker configuration: " + Boolean(config.pickerApiKey));
+          if (config.configured && !config.pickerApiKey) {
+            console.log("::warning::Google Picker is not configured; the existing folder-selection control cannot select a private Drive folder yet.");
           }
           NODE
           PREFLIGHT_HEADERS="$(mktemp)"

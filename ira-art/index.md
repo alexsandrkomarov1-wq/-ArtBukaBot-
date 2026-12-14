@@ -1,7 +1,7 @@
 ---
 layout: default
 title: IRA ART SPACE · Ира Комарова
-description: Личная художественная мастерская Иры: рисование стилусом, библиотека работ и архив оригиналов.
+description: "Личная художественная мастерская Иры: рисование стилусом, библиотека работ и архив оригиналов."
 ---
 <link rel="stylesheet" href="{{ '/assets/css/ira-art-space.css' | relative_url }}?v=20261214-art-1">
 <section class="ira-art" data-ira-art data-media-url="{{ '/media/#archive-storage' | relative_url }}" aria-labelledby="ira-art-title">
