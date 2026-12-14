@@ -8,7 +8,7 @@ home=(root/"index.md").read_text(encoding="utf-8")
 reg=json.loads((root/"CORE/registries/site_module_registry.json").read_text(encoding="utf-8"))
 drive=(root/"assets/js/media-google-drive.js").read_text(encoding="utf-8")
 assert "IRA ART SPACE" in page and "БИЗОННАЯЛОШАДЬ" in page and "data-canvas" in page
-assert "pointerdown" in js and "pointermove" in js and "event.pressure" in js
+assert "pointerdown" in js and "pointermove" in js and "e.pressure" in js
 assert "indexedDB" in js and "cloud_queue" in js and "material_id" in js and "sha256" in js
 assert "IMMUTABLE_VERSIONED_COPY" in js and "data-undo" in page and "data-redo" in page and "data-import" in page
 assert "touch-action:none" in css and "@media(max-width:520px)" in css

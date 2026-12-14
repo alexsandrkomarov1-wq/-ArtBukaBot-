@@ -406,6 +406,7 @@
         if (channel.save_data && !window.confirm("На устройстве включён режим экономии данных. Продолжить передачу?")) return;
         ui.uploadButton.disabled = true;
         let uploaded = 0;
+        let uploadFailure = "";
         for (const entry of files) {
           try {
             const result = await uploadDriveFile(entry.file, channel);
@@ -413,7 +414,7 @@
             if (entry.queueId) await removeArtQueueItem(entry.queueId);
             setStatus("Сохранено в Google Drive: " + result.name + " (" + (entry.file.size / 1048576).toFixed(1) + " МБ).");
           } catch (error) {
-            setStatus("Не удалось завершить «" + entry.file.name + "»: " + error.message + ". Подтверждённые части сохранены в сессии передачи; очередь рисунков не очищена.", true);
+            uploadFailure = "Не удалось завершить «" + entry.file.name + "»: " + error.message + ". Подтверждённые части сохранены в сессии передачи; очередь рисунков не очищена.";
             break;
           }
         }
@@ -421,7 +422,8 @@
         const remainingArt = await listArtQueue();
         ui.uploadButton.disabled = !remainingArt.length;
         await refreshFiles();
-        if (uploaded === files.length && uploaded) setStatus("Загрузка завершена. Файлов сохранено: " + uploaded + ". Очередь рисунков: " + remainingArt.length + ". Исходные версии не изменены.");
+        if (uploadFailure) setStatus(uploadFailure, true);
+        else if (uploaded === files.length && uploaded) setStatus("Загрузка завершена. Файлов сохранено: " + uploaded + ". Очередь рисунков: " + remainingArt.length + ". Исходные версии не изменены.");
       });
       setConnected("Ожидает входа");
       setStatus("Настройки OAuth найдены. Войдите в Google и отдельно разрешите Google Drive. Большие видео передаются частями с возобновлением после сетевого обрыва; исходники не перемещаются и не перезаписываются.");
