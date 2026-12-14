@@ -1,7 +1,7 @@
 [CmdletBinding()]
 param(
  [string]$ProjectRoot=(Split-Path -Parent (Split-Path -Parent $PSScriptRoot)),
- [string]$Branch="core-backend-foundation",
+ [string]$Branch="main",
  [switch]$ApplyNewFiles,
  [switch]$ApplyReplacements
 )
