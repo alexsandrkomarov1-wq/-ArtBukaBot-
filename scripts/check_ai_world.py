@@ -21,7 +21,7 @@ required_portals = {
     "/music/": "Музыка",
     "/museums/": "Музеи и искусство",
     "/movement/": "Движение и йога",
-    "/artbuk/": "Творческая мастерская",
+    "/ira-art/": "IRA ART SPACE",
     "/walks-module/": "Городской гид",
     "/account/": "Личные настройки",
     "/generations/": "Семейная история",
@@ -33,7 +33,7 @@ for route, label in required_portals.items():
 assert "/walk/" in TRAVEL, "Walking guide must remain reachable inside the travel section"
 assert "data-kc-books-open" in LAYOUT and "books-home.html" in LAYOUT, "Books must open in the home popover, not a separate page"
 required_pages = [
-    "generations.md", "events.md", "family-board.md", "media.md", "account.md",
+    "generations.md", "events.md", "family-board.md", "media.md", "account.md", "ira-art/index.md",
     "status.md", "world-3d/index.md", "world-3d/panoramas.md", "observatory.md",
     "travel.md", "movement.md", "journalism.md", "music.md",
     "museums.md", "walk.md",
