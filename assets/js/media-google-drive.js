@@ -148,6 +148,9 @@
     });
     if (!window.google || !google.picker) throw new Error("Google Picker недоступен.");
   };
+  const downloadDriveFile = async item => {
+    try { setStatus("Скачиваю копию «"+(item.name||"файл")+"» из Google Drive…");const headers=new Headers();if(session.idToken)headers.set("Authorization","Bearer "+session.idToken);if(session.accessToken)headers.set("X-Google-Drive-Token",session.accessToken);const response=await fetch(API+"/api/drive/download?id="+encodeURIComponent(item.id)+"&name="+encodeURIComponent(item.name||"drive-file.bin"),{headers,cache:"no-store"});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"Ошибка скачивания ("+response.status+")");}const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=item.name||"drive-file.bin";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);setStatus("Копия сохранена в загрузки устройства: "+a.download+". Облачный оригинал не изменён.");}catch(error){setStatus("Не удалось скачать копию: "+error.message,true);}
+  };
   const renderFiles = items => {
     ui.list.replaceChildren();
     if (!items.length) {
@@ -172,7 +175,7 @@
       link.target = "_blank";
       link.rel = "noopener noreferrer";
       link.textContent = "Открыть ↗";
-      row.append(info, link);
+      const download=document.createElement("button");download.type="button";download.className="media-button";download.textContent="Скачать копию";download.addEventListener("click",()=>downloadDriveFile(item));row.append(info,link);if(Number(item.size||0)<=50*1024*1024)row.append(download);else{const note=document.createElement("small");note.textContent="Большой файл: откройте его в Drive для прямого скачивания.";row.append(note);}
       ui.list.append(row);
     });
   };
@@ -442,6 +445,7 @@
       });
     });
   });
+  [byId("kc-telegram-import-files"),byId("kc-mega-import-files")].forEach(input=>{if(!input)return;input.addEventListener("change",()=>{const picked=Array.from(input.files||[]);if(!picked.length)return;session.pendingFiles=picked;listArtQueue().then(queued=>{ui.uploadButton.disabled=!session.folderId||!(session.pendingFiles.length||queued.length);setStatus("Выбрано "+picked.length+" файлов из "+(input.id==="kc-telegram-import-files"?"Telegram Web":"MEGA")+". Это ручной импорт выбранных копий; исходные сообщения и облачные файлы не изменяются.");});});});
   renderTransferLedger();
   listArtQueue().then(items => { if (items.length) setStatus("Подготовлено к передаче из IRA ART SPACE: " + items.length + " файлов. Войдите в Google и выберите закрытую папку."); });
   if (location.hash === "#archive-storage") {

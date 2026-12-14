@@ -75,6 +75,26 @@
       "data_scope": "Ira's personal art workspace; local per-device versions until explicitly copied to a selected private cloud folder"
     },
     {
+      "module_id": "art-gallery",
+      "label": "Художественная галерея",
+      "path": "/art-gallery/",
+      "parent_id": "ira-art-space",
+      "layer": "public-community",
+      "runtime_state": "PUBLIC_CONSENT_ONLY_STATIC_CATALOG",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "author identity",
+        "MATERIAL-ID",
+        "explicit publication approval"
+      ],
+      "integrations": [
+        "curated public catalog JSON",
+        "author profiles",
+        "author collections"
+      ],
+      "data_scope": "only explicitly approved public works; private family originals remain excluded"
+    },
+    {
       "module_id": "timeline",
       "label": "Время и память",
       "path": "/events/",

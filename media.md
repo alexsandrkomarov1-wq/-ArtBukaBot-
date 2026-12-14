@@ -88,7 +88,7 @@ description: Семейный альбом фотографий, видео, а�
     <a class="media-button" href="#media-local-vault">Локальные альбомы</a>
   </div>
   <div class="kc-drive-panel" id="kc-drive-panel" aria-labelledby="kc-drive-title">
-    <div class="kc-drive-panel__heading"><div><h3 id="kc-drive-title">Связать семейный альбом с Google Диском</h3><p>Вход выполняется через Google. Пароль на этом сайте не вводится.</p></div><span class="media-status" data-drive-connection-state>Не подключён</span></div>
+    <div class="kc-drive-panel__heading"><div><h3 id="kc-drive-title">Связать семейный альбом с Google Диском</h3><p>Вход выполняется через Google. Пароль на этом сайте не вводится.</p></div><span class="media-status" data-drive-connection-state>Ожидает входа</span></div>
     <div class="kc-drive-panel__actions">
       <div id="kc-drive-google-signin" aria-label="Вход через Google"></div>
       <button class="media-button" type="button" id="kc-drive-authorize" disabled>Разрешить доступ к Google Диску</button>
@@ -102,7 +102,8 @@ description: Семейный альбом фотографий, видео, а�
     </div>
     <div id="kc-drive-file-list" class="kc-drive-file-list" aria-live="polite"><p class="media-list-empty">После подключения папки здесь появятся её файлы.</p></div>
   </div>
-  <p class="media-storage-explainer">Локальные альбомы сохраняются в браузере этого устройства. Загрузка в Google Диск создаёт отдельную копию и не перемещает, не удаляет и не перезаписывает исходный файл.</p>
+  <p class="media-storage-explainer">Локальные альбомы сохраняются в браузере этого устройства. Для переноса на другое устройство скачай копии из Drive или загрузи туда выбранные оригиналы. Автоматическая фоновая синхронизация между устройствами пока не включена.</p>
+  <div class="kc-drive-panel" aria-labelledby="kc-external-import-title"><div class="kc-drive-panel__heading"><div><h3 id="kc-external-import-title">Выборочный импорт из Telegram и MEGA</h3><p>Сначала скачай нужное вложение в Telegram Web или MEGA, затем выбери его здесь. Импорт только вручную выбранных файлов.</p></div></div><div class="kc-drive-panel__actions"><a class="media-button" href="https://web.telegram.org/k/" target="_blank" rel="noopener noreferrer">Открыть Telegram Web ↗</a><a class="media-button" href="https://mega.nz/" target="_blank" rel="noopener noreferrer">Открыть MEGA ↗</a><label class="media-button" for="kc-telegram-import-files">Выбрать файлы Telegram</label><input id="kc-telegram-import-files" class="media-file-input" type="file" accept="image/*,video/*,audio/*,.pdf,.zip" multiple><label class="media-button" for="kc-mega-import-files">Выбрать скачанные файлы MEGA</label><input id="kc-mega-import-files" class="media-file-input" type="file" multiple></div><p class="media-storage-explainer">Telegram-боты и личные аккаунты не переподключаются и не сканируются. MEGA пока используется через официальный веб-интерфейс и ручной выбор файла; прямой API-синхронизации MEGA в проекте нет. Чтобы отправить выбранные копии в IRA KOMAROVA, после выбора файла войди в Google, выбери семейную папку и нажми «Загрузить выбранные файлы».</p></div>
 </section>
 </details>
 <section class="media-workspace" id="local-media-workspace" aria-label="Локальный просмотр файлов">

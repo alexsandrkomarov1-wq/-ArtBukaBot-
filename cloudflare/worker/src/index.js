@@ -223,6 +223,17 @@ async function uploadDriveChunk(request, token) {
   }
   throw new Error("Google Drive chunk upload failed (" + response.status + ")");
 }
+async function downloadDriveFile(url, token, cors) {
+  const id = url.searchParams.get("id") || "";
+  if (!id || id.length > 256 || !/^[A-Za-z0-9_-]+$/.test(id)) throw new Error("A valid Google Drive file ID is required");
+  const rawName = url.searchParams.get("name") || "drive-download.bin";
+  const name = safeName(rawName.replace(/[\\/:*?"<>|]/g, "_"));
+  const response = await fetch(DRIVE_API + "/files/" + encodeURIComponent(id) + "?alt=media", { headers: { Authorization: "Bearer " + token } });
+  if (!response.ok) throw new Error("Google Drive download failed (" + response.status + ")");
+  const headers = { ...cors, "Cache-Control": "no-store", "Content-Type": response.headers.get("Content-Type") || "application/octet-stream", "Content-Disposition": "attachment; filename*=UTF-8''" + encodeURIComponent(name) };
+  const length = response.headers.get("Content-Length"); if (length) headers["Content-Length"] = length;
+  return new Response(response.body, { status: 200, headers });
+}
 async function getDriveUploadStatus(request, token) {
   const body = await request.json();
   const uploadUrl = driveUploadSessionUrl(body.uploadUrl);
@@ -265,7 +276,7 @@ export default {
       if (url.pathname.startsWith("/api/archive/") || url.pathname.startsWith("/api/walks")) {
         return json({ error: "Route retired; use the approved Google Drive integration." }, 410, headers);
       }
-      if (request.method !== "POST" && !(request.method === "GET" && url.pathname === "/api/drive/files") && !(request.method === "PUT" && url.pathname === "/api/drive/upload/chunk")) {
+      if (request.method !== "POST" && !(request.method === "GET" && ["/api/drive/files","/api/drive/download"].includes(url.pathname)) && !(request.method === "PUT" && url.pathname === "/api/drive/upload/chunk")) {
         return json({ error: "Not found" }, 404, headers);
       }
       const identity = await requireIdentity(request, env);
@@ -278,6 +289,7 @@ export default {
       if (url.pathname.startsWith("/api/drive/")) {
         const driveToken = await driveTokenFor(identity, request);
         if (request.method === "GET" && url.pathname === "/api/drive/files") return json(await listFiles(url, driveToken), 200, headers);
+        if (request.method === "GET" && url.pathname === "/api/drive/download") return await downloadDriveFile(url, driveToken, headers);
         if (request.method === "POST" && url.pathname === "/api/drive/folders") return json(await createFolder(request, driveToken), 200, headers);
         if (request.method === "POST" && url.pathname === "/api/drive/upload/start") return json(await createDriveUploadSession(request, driveToken), 201, headers);
         if (request.method === "PUT" && url.pathname === "/api/drive/upload/chunk") return json(await uploadDriveChunk(request, driveToken), 200, headers);
