@@ -42,17 +42,39 @@ jobs:
           bundle exec jekyll build --baseurl "" --destination _site_mobile
           mkdir -p mobile/www
           cp -a _site_mobile/. mobile/www/
-      - name: Generate Android project and build installable debug APK
+      - name: Generate Android project
         working-directory: mobile
         run: |
           npm install
           npx cap add android
           npx cap sync android
-          cd android
+      - name: Configure optional protected Android release signing
+        id: android-signing
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+          ANDROID_VERSION_CODE: ${{ github.run_number }}
+          ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
+        run: python3 scripts/configure_android_release.py
+      - name: Build Android debug APK for preview only
+        working-directory: mobile/android
+        run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleDebug
           mkdir -p ../dist
-          cp app/build/outputs/apk/debug/app-debug.apk ../dist/KOMAROVA_CORE-Android-debug.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/KOMAROVA_CORE-Android-debug-preview.apk
+      - name: Build signed Android release APK
+        if: steps.android-signing.outputs.release_ready == 'true'
+        working-directory: mobile/android
+        env:
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          cp app/build/outputs/apk/release/app-release.apk ../dist/KOMAROVA_CORE-Android-release.apk
       - uses: actions/upload-artifact@v7
         with:
           name: Android-APK
@@ -71,13 +93,20 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Build the shared site bundle for Windows
+        shell: bash
+        run: |
+          bundle install
+          bundle exec jekyll build --baseurl "" --destination _site_desktop
+          mkdir -p desktop/site
+          cp -a _site_desktop/. desktop/site/
       - name: Install desktop dependencies and icon generator
         working-directory: desktop
         run: |
           npm install
           python -m pip install Pillow
           npm run icons:generate
-      - name: Build Windows installer
+      - name: Build Windows 10/11 x64 installer
         working-directory: desktop
         run: npm run dist:win
       - uses: actions/upload-artifact@v7
@@ -97,15 +126,13 @@ jobs:
         run: |
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
-          Android: install KOMAROVA_CORE-Android-debug.apk. This is a debug-signed test package.
-          Windows: run the .exe installer.
-          iPhone: use the PWA installation instructions at https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari. A signed native iOS IPA is not produced by this workflow.
+          Android: use KOMAROVA_CORE-Android-release.apk only when the protected release signing secrets were configured. The debug-preview APK is for testing and is not a stable update channel.
+          Windows 10/11: run the Windows x64 .exe installer.
+          Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
+          iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.
           OFFLINE TEST SCOPE:
-          The Android APK bundles the static client interface locally. It can open the bundled pages without a network.
-          Cloud storage, remote servers, online maps, online AI and synchronization require connectivity and are not available in airplane mode.
-          This test APK does not include Llama model weights or a local FastAPI server. Llama is an optional later add-on, not a startup dependency.
-          Browser-local data must be tested separately from family cloud archive backup; do not use this APK as the only copy of important files.
-          Suggested test: install, launch once, close the app, enable airplane mode, reopen it, then check the home page and local sections. Record which controls remain usable and which correctly show offline/unavailable status.
+          Android and desktop clients bundle the static site interface locally. Network-backed cloud storage, remote servers, online maps, online AI and synchronization still require connectivity.
+          Browser-local data must be tested separately from family cloud archive backup; do not use an installer as the only copy of important files.
           Keep this ZIP intact until you have copied the installer for your device.
           EOF
           cd package
