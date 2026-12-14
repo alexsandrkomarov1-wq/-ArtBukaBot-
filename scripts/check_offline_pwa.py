@@ -27,6 +27,12 @@ for marker in required:
 if '"/ira-art/"' not in source or '"/assets/js/ira-art-space.js"' not in source:
     raise SystemExit("offline app shell does not include Ira ART SPACE")
 
+if 'KCORE_SKIP_WAITING' not in source or 'await self.skipWaiting();' in source:
+    raise SystemExit("offline worker must wait for explicit user-approved update activation")
+
+if '"komarova-core-offline-v22"' not in source:
+    raise SystemExit("offline worker cache version was not advanced")
+
 if "ignoreSearch: true" not in source:
     raise SystemExit("offline worker must match cached app-shell URLs with query strings")
 if not any(marker in source for marker in (
