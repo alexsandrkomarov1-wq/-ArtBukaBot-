@@ -3,7 +3,7 @@ layout: default
 title: IRA ART SPACE · Ира Комарова
 description: "Личная художественная мастерская Иры: рисование стилусом, библиотека работ и архив оригиналов."
 ---
-<link rel="stylesheet" href="{{ '/assets/css/ira-art-space.css' | relative_url }}?v=20261214-art-1">
+<link rel="stylesheet" href="{{ '/assets/css/ira-art-space.css' | relative_url }}?v=20261214-art-2">
 <section class="ira-art" data-ira-art data-media-url="{{ '/media/#archive-storage' | relative_url }}" aria-labelledby="ira-art-title">
 <header class="ira-art-hero"><p class="ira-art-eyebrow">KOMAROVA_CORE · ПРОСТРАНСТВО ТВОРЧЕСТВА</p><h1 id="ira-art-title">IRA ART SPACE</h1><h2>БИЗОННАЯЛОШАДЬ — ART SPACE</h2><p>Свободное пространство для рисунка, живописи, экспериментов и историй. Здесь важен сам процесс творчества, а не оценка рынка или чужое мнение.</p><p class="ira-art-motto">Сегодня это может быть просто рисунок. Через тысячи лет это может стать историей человечества.</p></header>
 <section class="ira-art-panel" aria-labelledby="ira-art-studio-title"><div class="ira-art-heading"><div><p class="ira-art-eyebrow">МАСТЕРСКАЯ</p><h2 id="ira-art-studio-title">Холст</h2></div><span>Мышь · палец · стилус</span></div>
@@ -18,4 +18,4 @@ description: "Личная художественная мастерская И�
 <section class="ira-art-panel"><div class="ira-art-heading"><div><p class="ira-art-eyebrow">IRA ART ARCHIVE</p><h2>Библиотека работ</h2></div><span data-count>0 работ</span></div><div class="ira-art-library-tools"><label class="ira-art-import">Восстановить из Drive: выбери PNG + JSON и, если есть, оригинал <input type="file" data-restore-files accept="image/png,application/json,image/*" multiple></label><input type="search" data-search placeholder="Найти работу" aria-label="Поиск работ"><select data-filter aria-label="Фильтр по разделу"><option value="all">Все разделы</option><option value="architecture-cities">Архитектура и города</option><option value="nature">Природа</option><option value="people-generations">Человек и поколения</option><option value="animal-world">Животный мир</option><option value="free-expression">Свободное выражение</option></select></div><div class="ira-art-library" data-library><p>Сохранённые работы появятся здесь. Каждое сохранение создаёт новую версию, не стирая предыдущую.</p></div></section>
 <footer class="ira-art-footer"><a href="{{ '/art-gallery/' | relative_url }}">Открыть художественную галерею</a><a href="{{ '/media/#archive-storage' | relative_url }}">Открыть семейный облачный архив</a><a href="{{ '/' | relative_url }}">Вернуться в «Мой мир»</a></footer></section>
 <script src="{{ '/assets/js/ira-art-space.js' | relative_url }}?v=20261214-art-1" defer></script>
-<script src="{{ '/assets/js/ira-paint-by-number.js' | relative_url }}?v=20261214-pbn-1" defer></script>
+<script src="{{ '/assets/js/ira-paint-by-number.js' | relative_url }}?v=20261214-pbn-2" defer></script>

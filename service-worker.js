@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v20";
+const CACHE_NAME = "komarova-core-offline-v21";
 const CORE_PAGES = [
   "/", "/offline.html", "/tasks/", "/movement/", "/museums/", "/walk/",
   "/world-3d/", "/music/", "/journalism/", "/media/", "/family-board/",
