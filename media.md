@@ -7,6 +7,7 @@ description: Семейный альбом фотографий, видео, а�
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-studio-light.css' | relative_url }}?v=20261209-media-studio-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-google-drive.css' | relative_url }}?v=20261210-drive-3">
+<link rel="stylesheet" href="{{ '/assets/css/media-readability.css' | relative_url }}?v=20261214-readable-1">
 <style>
 .media-details{margin:18px 0;border:1px solid #e7dfd6;border-radius:16px;background:#fffdf9;overflow:hidden}
 .media-details>summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 18px;cursor:pointer;color:#29242b;font:600 16px/1.4 Georgia,serif}
@@ -17,7 +18,7 @@ description: Семейный альбом фотографий, видео, а�
 @media(max-width:600px){.media-details>summary{padding:13px 14px}.media-details[open]>section,.media-details[open]>.archive-player{padding:12px}}
 </style>
 
-<h1>Семейный альбом</h1>
+<h1 class="media-page-title">Семейный альбом</h1>
 <div class="mini-install-row"><button type="button" data-pwa-install>Установить семейное приложение</button><span data-pwa-status role="status" aria-live="polite">На телефоне можно добавить сайт на главный экран.</span><div class="pwa-install-help" data-pwa-help hidden><strong>Как добавить сайт:</strong><ol><li>На Android или Windows открой меню браузера и выбери «Установить приложение».</li><li>На iPhone открой Safari, нажми «Поделиться», затем «На экран Домой».</li></ol></div></div>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/7.jpg' | relative_url }}|{{ '/assets/media/photos/8.jpg' | relative_url }}|{{ '/assets/media/photos/9.jpg' | relative_url }}|{{ '/assets/media/photos/10.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}|{{ '/assets/media/photos/12.jpg' | relative_url }}|{{ '/assets/media/photos/13.jpg' | relative_url }}|{{ '/assets/media/photos/15.jpg' | relative_url }}|{{ '/assets/media/photos/17.jpg' | relative_url }}|{{ '/assets/media/photos/18.jpg' | relative_url }}|{{ '/assets/media/photos/19.jpg' | relative_url }}|{{ '/assets/media/photos/20.jpg' | relative_url }}|{{ '/assets/media/photos/21.jpg' | relative_url }}|{{ '/assets/media/photos/22.jpg' | relative_url }}">
   <div class="archive-gallery-heading"><div><p class="eyebrow">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="repository-photo-gallery-title">Моменты нашей жизни</h2></div><span class="archive-gallery-count">20 фотографий</span></div>
