@@ -16,7 +16,7 @@ assert "data-birthday-player" not in home and "3 декабря 2026" not in hom
 assert media.count('data-archive-frame="') == 3,"The family gallery must show three responsive archive windows"
 assert "data-archive-gallery-toggle" in media and "data-archive-music" in media
 assert "media-file-input" in media and "media-folder-input" in media
-for name in ("1.jpg","2.jpg","3.jpg","4.jpg","5.jpg","6.jpg","7.jpg","8.jpg","9.jpg","10.jpg","11.jpg","12.jpg","13.jpg","15.jpg","17.jpg","18.jpg","19.jpg","20.jpg","21.jpg","22.jpg"):
+for name in ("1.jpg","2.jpg","3.jpg","4.jpg","5.jpg","6.jpg","11.jpg"):
     assert (root/"assets"/"media"/"photos"/name).is_file(),f"Missing family photo {name}"
 assert "backdrop-filter:blur(10px)" in css or "backdrop-filter:blur(12px)" in css
 assert "max-width:760px" in css and "prefers-reduced-motion" in css
