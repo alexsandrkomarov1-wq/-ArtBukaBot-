@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="{{ page.lang | default: site.lang | default: 'ru' }}" data-baseurl="{{ site.baseurl }}">
+<head>
+<meta charset="utf-8">
+<script src="{{ '/assets/js/core-module-runtime.js' | relative_url }}?v=20261211-network-ledger-2" defer></script>
+<script src="{{ '/assets/js/kc-contextual-panels.js' | relative_url }}?v=20261211-contextual-panels-1" defer></script>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+{% if page.url == '/' or page.url == '/server-control/' %}
+<link rel="stylesheet" href="{{ '/assets/css/server-control-home.css' | relative_url }}?v=20261202-server-owner-control-1">
+{% endif %}
+{% if page.url == '/server-control/' %}
+<link rel="stylesheet" href="{{ '/assets/css/server-registry.css' | relative_url }}?v=20261202-public-catalog-1">
+{% endif %}
+{% if page.url == '/health/' %}
+<link rel="stylesheet" href="{{ '/assets/css/health-studio.css' | relative_url }}?v=20261202-health-1">
+<script src="{{ '/assets/js/health-studio.js' | relative_url }}?v=20261202-health-1" defer></script>
+{% endif %}
+{% if page.url == '/movement/' %}
+<link rel="stylesheet" href="{{ '/assets/css/movement-studio.css' | relative_url }}?v=20261202-movement-1">
+<script src="{{ '/assets/js/movement-studio.js' | relative_url }}?v=20261202-movement-1" defer></script>
+{% endif %}
+{% if page.url == '/' or page.url == '/journalism/' %}
+<link rel="stylesheet" href="{{ '/assets/css/writing-workspaces.css' | relative_url }}?v=20261201-writing-1">
+{% endif %}
+{% if page.url == '/media/' %}
+<meta name="theme-color" content="#10283a">
+<meta name="apple-mobile-web-app-title" content="CORE MEDIA">
+<link rel="manifest" href="{{ '/media.webmanifest' | relative_url }}">
+<link rel="icon" type="image/svg+xml" href="{{ '/assets/icons/komarova-core-media.svg' | relative_url }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/icons/komarova-core-media-180.png' | relative_url }}">
+<link rel="apple-touch-icon" sizes="192x192" href="{{ '/assets/icons/komarova-core-media-192.png' | relative_url }}">
+{% else %}
+<meta name="theme-color" content="#eee7f5">
+<meta name="apple-mobile-web-app-title" content="Ира Комарова">
+<link rel="manifest" href="{{ '/manifest.webmanifest' | relative_url }}">
+<link rel="icon" type="image/svg+xml" href="{{ '/assets/icons/ira-komarova.svg' | relative_url }}">
+<link rel="apple-touch-icon" sizes="180x180" href="{{ '/assets/icons/ira-komarova-180.png' | relative_url }}">
+<link rel="apple-touch-icon" sizes="192x192" href="{{ '/assets/icons/ira-komarova-192.png' | relative_url }}">
+{% endif %}
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="format-detection" content="telephone=no">
+{% seo %}
+<!-- HEIC/HEIF decoder and shared photo compressor for the home album and gallery. -->
+<script src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js" defer></script>
+<script src="{{ '/assets/js/kc-media-compression.js' | relative_url }}?v=20261202-indexeddb-compress-1" defer></script>
+<link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v=20261128-year-folders-player-1">
+<link rel="stylesheet" href="{{ '/assets/css/experience-shell.css' | relative_url }}?v=20261130-shell-1">
+<link rel="stylesheet" href="{{ '/assets/css/family-board.css' | relative_url }}">
+{% if page.url == '/media/' %}
+<link rel="stylesheet" href="{{ '/assets/css/tour-audio-hub.css' | relative_url }}?v=20261130-tour-audio-2">
+<link rel="stylesheet" href="{{ '/assets/css/media-interactions.css' | relative_url }}?v=20261202-playback-speed-1">
+<link rel="stylesheet" href="{{ '/assets/css/media-amethyst-gallery.css' | relative_url }}?v=20261202-amethyst-gallery-1">
+{% endif %}
+{% feed_meta %}
+<link rel="stylesheet" href="{{ '/assets/css/assistant-menu.css' | relative_url }}?v=20261202-menu-push-1">
+<link rel="stylesheet" href="{{ '/assets/css/pwa-install.css' | relative_url }}">
+<link rel="stylesheet" href="{{ '/assets/css/ira-soft-theme.css' | relative_url }}?v=20261130-ira-workspaces-2">
+<link rel="stylesheet" href="{{ '/assets/css/kc-floral-workspaces.css' | relative_url }}?v=20261202-floral-workspaces-1">
+<link rel="stylesheet" href="{{ '/assets/css/kc-festive-responsive.css' | relative_url }}?v=20261202-festive-responsive-1">
+<script src="{{ '/assets/js/kc-architecture-backdrop.js' | relative_url }}?v=20261202-kc-lavender-1" defer></script>
+<link rel="stylesheet" href="{{ '/assets/css/ira-home-responsive.css' | relative_url }}?v=20261201-pixel-facade-1">
+{% if page.url == '/' %}
+<link rel="stylesheet" href="{{ '/assets/css/kc-books-home.css' | relative_url }}?v=20261203-books-popover-1">
+<link rel="stylesheet" href="{{ '/assets/css/writing-workspaces.css' | relative_url }}?v=20261203-books-admin-1">
+{% endif %}
+<link rel="stylesheet" href="{{ '/assets/css/kc-museum-interiors.css' | relative_url }}?v=20261202-museum-interiors-1">
+<link rel="stylesheet" href="{{ '/assets/css/kc-atelier-visual.css' | relative_url }}?v=20261202-atelier-visual-1">
+<link rel="stylesheet" href="{{ '/assets/css/site-clean-celebration.css' | relative_url }}?v=20261203-clean-1">
+<link rel="stylesheet" href="{{ '/assets/css/kc-architecture-theme.css' | relative_url }}?v=20261211-sitewide-25d-1">
+<link rel="stylesheet" href="{{ '/assets/css/mini-product-polish.css' | relative_url }}?v=20261211-mobile-menu-2">
+<link rel="stylesheet" href="{{ '/assets/css/kc-contextual-panels.css' | relative_url }}?v=20261211-contextual-panels-3">
+</head>
+<body data-kc-theme="lavender">
+<div class="kc-architecture-backdrop" aria-hidden="true"><div class="kc-architecture-backdrop__frame"></div><div class="kc-architecture-backdrop__frame"></div><div class="kc-architecture-backdrop__veil"></div></div>
+<header class="site-header"><div class="wrapper header-inner"><a class="brand" href="{{ '/' | relative_url }}" aria-label="На главную">Ира <span>Комарова</span></a></div></header>
+<main class="wrapper page-content">{{ content }}</main>
+{% if page.url == '/' %}{% include books-home.html %}{% endif %}
+{% unless page.url == '/' %}
+<nav class="kc-page-return" aria-label="Навигация страницы">
+  <button type="button" data-kc-history-back>← Назад</button>
+  <a href="{{ '/' | relative_url }}">⌂ На главную</a>
+</nav>
+{% endunless %}
+<div class="kc-menu-root"><button class="kc-menu-toggle" type="button" data-kc-menu-toggle aria-expanded="false" aria-controls="kc-assistant-menu"><span class="kc-menu-glyph" aria-hidden="true">☰</span><span>РАЗДЕЛЫ</span></button><div class="kc-menu-backdrop" data-kc-menu-backdrop hidden></div><aside class="kc-menu-drawer" id="kc-assistant-menu" data-kc-menu-drawer aria-hidden="true" aria-label="Разделы мира Иры"><div class="kc-menu-head"><div><div class="kc-menu-brand">МОЁ ПРОСТРАНСТВО</div><h2>Мой мир</h2><p class="kc-menu-subtitle">Путешествия, медиатека, семья, творчество и личные планы.</p></div><button class="kc-menu-close" type="button" data-kc-menu-close aria-label="Закрыть меню">×</button></div><div class="kc-menu-search"><label for="kc-menu-search-input">Помощник навигации · Найти раздел</label><input id="kc-menu-search-input" data-kc-menu-search type="search" placeholder="Куда перейти? Например, путешествия, календарь, музыка" autocomplete="off"></div><nav class="kc-menu-list" aria-label="Основные пространства"><a class="kc-menu-item" data-search="мой мир главная личное пространство" href="{{ '/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">✧</span><span class="kc-menu-copy"><strong>Мой мир</strong></span></a><a class="kc-menu-item" data-search="путешествия страны города карты маршруты" href="{{ '/travel/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">⌖</span><span class="kc-menu-copy"><strong>Путешествия</strong></span></a><a class="kc-menu-item" data-search="медиатека фото видео музыка файлы" href="{{ '/media/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">▧</span><span class="kc-menu-copy"><strong>Медиатека</strong></span></a><a class="kc-menu-item" data-search="семья близкие воспоминания поколения" href="{{ '/family-board/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">♡</span><span class="kc-menu-copy"><strong>Семья</strong></span></a><a class="kc-menu-item" data-search="календарь события планы даты" href="{{ '/events/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">▦</span><span class="kc-menu-copy"><strong>Календарь</strong></span></a><button class="kc-menu-item" type="button" data-kc-books-open data-search="книги и истории заметки журналистика творчество"><span class="kc-menu-icon" aria-hidden="true">▤</span><span class="kc-menu-copy"><strong>Книги и истории</strong></span></button></nav><div class="kc-menu-subitems" aria-label="Дополнительные пространства"><a class="kc-menu-item kc-menu-subitem" data-search="музыка мелодии плейлист" href="{{ '/music/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">♫</span><span class="kc-menu-copy"><strong>Музыка</strong></span></a><a class="kc-menu-item kc-menu-subitem" data-search="телеграм связь бот сообщения" href="{{ '/telegram/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">↗</span><span class="kc-menu-copy"><strong>Связь с Telegram</strong></span></a><a class="kc-menu-item kc-menu-subitem" data-search="музеи экскурсии панорамы 360" href="{{ '/museums/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">⌂</span><span class="kc-menu-copy"><strong>Музеи и искусство</strong></span></a><a class="kc-menu-item kc-menu-subitem" data-search="городской гид прогулки аудиоархив карта 2.5d" href="{{ '/walks-module/' | relative_url }}"><span class="kc-menu-icon" aria-hidden="true">◎</span><span class="kc-menu-copy"><strong>Городской гид</strong></span></a></div><button class="kc-menu-item" type="button" data-family-helper-open data-search="семейные идеи истории викторина прогулка"><span class="kc-menu-icon" aria-hidden="true">✿</span><span class="kc-menu-copy"><strong>Идеи для семьи</strong></span></button><div class="kc-menu-empty" data-kc-menu-empty hidden>Раздел не найден.</div></aside></div>
+<div class="family-helper" data-family-helper hidden><section class="family-helper__panel" role="dialog" aria-modal="true" aria-labelledby="family-helper-title" aria-describedby="family-helper-intro"><header class="family-helper__header"><div><span class="family-helper__eyebrow">ДЛЯ ВСЕЙ СЕМЬИ</span><h2 id="family-helper-title">Семейный помощник</h2></div><button class="family-helper__close" type="button" data-family-helper-close aria-label="Закрыть семейного помощника">×</button></header><p class="family-helper__intro" id="family-helper-intro">Небольшие истории, вопросы и идеи для совместных прогулок.</p><div class="family-helper__actions"><button type="button" data-family-helper-action="story">История в пути</button><button type="button" data-family-helper-action="quiz">Викторина</button><button type="button" data-family-helper-action="fact">Интересный факт</button><button type="button" data-family-helper-action="walk">Идея для прогулки</button></div><div class="family-helper__answer" data-family-helper-answer role="status" aria-live="polite">Выберите тему, и помощник предложит семейную идею.</div><p class="family-helper__note">Работает локально в браузере. Не запрашивает геолокацию и не отправляет семейные материалы.</p></section></div>
+<footer class="site-footer"><div class="wrapper footer-inner"><a href="{{ '/' | relative_url }}">Мой мир</a><a href="{{ '/media/' | relative_url }}">Медиатека</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/museums/' | relative_url }}">Музеи и искусство</a><a href="{{ '/walks-module/' | relative_url }}">Городской гид</a><a href="{{ '/music/' | relative_url }}">Музыка</a><a href="{{ '/telegram/' | relative_url }}">Telegram</a><a href="{{ '/legal/' | relative_url }}#privacy">Политика конфиденциальности</a><a href="{{ '/legal/' | relative_url }}#terms">Условия использования</a></div>{% include fathers-guide.html %}</footer>
+<script src="{{ '/assets/js/experience-shell.js' | relative_url }}?v=20261130-ira-desktop-1" defer></script>
+{% if page.url == '/' %}
+<script src="{{ '/assets/js/writing-store.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/books-notes.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/ira-books-home.js' | relative_url }}?v=20261203-books-popover-1" defer></script>
+{% endif %}
+<script src="{{ '/assets/js/places-gallery.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" defer></script>
+<script src="{{ '/assets/js/family-portraits.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" defer></script>
+<script src="{{ '/assets/js/assistant-menu.js' | relative_url }}?v=20261211-menu-reflow-3" defer></script>
+<link rel="stylesheet" href="{{ '/assets/css/family-helper-popup.css' | relative_url }}?v=20261204-family-helper-1">
+<script src="{{ '/assets/js/family-helper-popup.js' | relative_url }}?v=20261204-family-helper-1" defer></script>
+<script src="{{ '/assets/js/kc-chinese-ui.js' | relative_url }}?v=20261202-cn-ui-1" defer></script>
+<script src="{{ '/assets/js/no-ads.js' | relative_url }}?v=20261129-no-ads-1" defer></script>
+<script src="{{ '/assets/js/pwa-install.js' | relative_url }}?v=20261201-pwa-install-fallback-2" defer></script>
+<script src="{{ '/assets/js/site-clean-celebration.js' | relative_url }}?v=20261203-clean-1" defer></script>
+</body>
+</html>

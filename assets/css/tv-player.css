@@ -1,0 +1,29 @@
+.kc-tv-player{margin:30px 0;padding:clamp(16px,3vw,30px);border:1px solid rgba(255,255,255,.17);border-radius:24px;background:rgba(7,12,25,.55);box-shadow:0 18px 48px rgba(0,0,0,.22)}
+.kc-tv-player-heading,.kc-tv-library-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.kc-tv-player-heading h2{margin:.15em 0 .65em;font-size:clamp(1.5rem,3vw,2.2rem)}
+.kc-tv-local-note,.kc-tv-status,.kc-tv-privacy{color:#d2d8e7;font-size:.92rem}
+.kc-tv-screen{position:relative;display:grid;place-items:center;min-height:clamp(220px,48vw,620px);overflow:hidden;border-radius:18px;background:#05070d;border:1px solid rgba(255,255,255,.15)}
+.kc-tv-screen video{display:block;width:100%;max-height:72vh;aspect-ratio:16/9;object-fit:contain;background:#05070d}
+.kc-tv-screen video:not([src]){display:none}
+.kc-tv-empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:12px;padding:24px;text-align:center;color:#e9e6f2;pointer-events:none}
+.kc-tv-empty[hidden]{display:none}
+.kc-tv-empty>span{font-size:3rem;color:#d8c0f0}
+.kc-tv-empty strong{font-size:clamp(1.1rem,2.5vw,1.7rem)}
+.kc-tv-empty p{max-width:540px;margin:0;color:#bfc7d8}
+.kc-tv-file-actions,.kc-tv-transport{display:flex;flex-wrap:wrap;gap:10px;margin-top:16px}
+.kc-tv-file-actions input{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.kc-tv-action,.kc-tv-transport button{min-height:48px;padding:11px 16px;border:1px solid rgba(255,255,255,.25);border-radius:12px;background:rgba(255,255,255,.09);color:#fff;font:inherit;text-decoration:none;cursor:pointer}
+.kc-tv-primary{background:#725b94;border-color:#bda8d8}
+.kc-tv-action:focus-visible,.kc-tv-transport button:focus-visible,.kc-tv-playlist button:focus-visible{outline:4px solid #f4d28a;outline-offset:4px}
+.kc-tv-transport button:disabled{opacity:.42;cursor:not-allowed}
+.kc-tv-status{min-height:1.5em;margin:14px 0}
+.kc-tv-library-heading{margin-top:24px}
+.kc-tv-library-heading h3{margin:0}
+.kc-tv-playlist{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px;padding:0;list-style:none}
+.kc-tv-playlist li{min-width:0}
+.kc-tv-playlist button{width:100%;min-height:56px;padding:12px 14px;text-align:left;border:1px solid rgba(255,255,255,.13);border-radius:12px;background:rgba(255,255,255,.06);color:#fff;font:inherit;overflow-wrap:anywhere}
+.kc-tv-playlist button[aria-current=true]{border-color:#e6c98e;background:rgba(180,145,205,.24)}
+.kc-tv-playlist-empty{padding:16px;color:#bfc7d8}
+.kc-tv-privacy{line-height:1.55;margin:20px 0 0}
+@media(max-width:640px){.kc-tv-player{padding:14px;border-radius:16px}.kc-tv-screen{min-height:220px}.kc-tv-transport button,.kc-tv-action{flex:1 1 calc(50% - 10px);text-align:center}.kc-tv-player-heading{align-items:flex-start}}
+@media(prefers-reduced-motion:reduce){.kc-tv-player *{scroll-behavior:auto!important}}

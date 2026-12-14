@@ -1,0 +1,1 @@
+(() => {"use strict";const node=document.querySelector("[data-wm-external-status]"),bus=window.WalksSyncBus?.register("cloud-mail");if(node)node.textContent="Яндекс.Диск, Mail, Google, iCloud и почта заблокированы. Данные остаются в IndexedDB/localStorage; фоновой выгрузки нет.";bus?.publish("cloud:ready",{enabled:false});window.WMCloud={enabled:false,providers:[]};})();

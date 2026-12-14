@@ -1,0 +1,34 @@
+from pathlib import Path
+import json
+
+root = Path(__file__).resolve().parents[1]
+music_page = (root / "music.md").read_text(encoding="utf-8")
+music_js = (root / "assets/js/music-workspace.js").read_text(encoding="utf-8")
+media_page = (root / "media.md").read_text(encoding="utf-8")
+vault_js = (root / "assets/js/media-vault.js").read_text(encoding="utf-8")
+desktop = (root / "index.md").read_text(encoding="utf-8")
+cloud_page = (root / "cloud-network.md").read_text(encoding="utf-8")
+registry = json.loads((root / "CORE/registries/storage_target_registry.json").read_text(encoding="utf-8"))
+
+assert "permalink: /music/" in music_page
+for token in ('id="music-files"', 'id="music-save-files"', 'id="music-track-list"', 'id="music-audio"', 'id="music-playlist-filter"'):
+    assert token in music_page, f"Missing music workspace control: {token}"
+for token in ("indexedDB.open", "createObjectStore", "audio.play()", "crypto.randomUUID"):
+    assert token in music_js, f"Missing local music library behavior: {token}"
+assert "Твоя музыкальная библиотека хранится на этом устройстве." in music_page
+assert 'href="{{ \'/music/\' | relative_url }}"' in desktop
+assert 'id="media-vault-save"' in media_page and 'id="media-vault-list"' in media_page
+assert "media-vault.js" in media_page and "media-library.js" in media_page
+assert media_page.index("media-vault.js") < media_page.index("media-library.js"), "Vault must capture FileList before the session viewer clears the input"
+assert "indexedDB.open" in vault_js and "createObjectStore" in vault_js
+assert "Сохранено локальных копий" in vault_js
+assert "Google Диск" in cloud_page and "Общая семейная папка «IRA KOMAROVA»" in cloud_page
+assert "Cloudflare Worker" in cloud_page and "R2 не используется" in cloud_page
+drive_js = (root / "assets/js/media-google-drive.js").read_text(encoding="utf-8")
+assert "media-google-drive.js" in media_page and "drive.file" in drive_js
+assert "https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link" in media_page
+assert "Семейный архив Cloudflare R2" not in media_page and "data-fc-upload" not in media_page
+assert "Этот сайт пока не загружает туда файлы" not in cloud_page
+assert registry["project_cloud_verification"]["uploads_allowed"] is False
+assert registry["project_cloud_verification"]["bucket_and_table_verified"] is False
+print("Media, music and cloud workspace checks passed.")

@@ -1,0 +1,108 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "KOMAROVA_AI_MODEL_REGISTRY",
+  "updated": "2026-12-02",
+  "status_semantics": [
+    "PLANNED",
+    "RESEARCH",
+    "DESIGNED",
+    "TESTING",
+    "LIVE_VERIFIED",
+    "BLOCKED"
+  ],
+  "routing_policy": {
+    "default_mode": "LOCAL_FIRST_WHEN_AVAILABLE",
+    "remote_models_require_owner_opt_in": true,
+    "never_send_originals_without_per_material_approval": true,
+    "strip_secrets_and_credentials": true,
+    "use_synthetic_data_for_benchmarks": true,
+    "model_output_is_unverified_draft": true,
+    "human_review_required_for_family_facts": true,
+    "model_cannot_create_identity_or_relationship_facts": true,
+    "no_direct_database_write": true,
+    "no_direct_storage_write": true
+  },
+  "models": [
+    {
+      "id": "qwen2.5-1.5b-instruct-q4f32-1-mlc",
+      "name": "Qwen2.5-1.5B-Instruct Q4",
+      "publisher": "Qwen / MLC-AI packaging",
+      "source": "https://huggingface.co/mlc-ai/Qwen2.5-1.5B-Instruct-q4f32_1-MLC",
+      "runtime": "MLC-LLM / WebLLM",
+      "quantization": "q4f32_1",
+      "approximate_model_size_mb": 880,
+      "roles": [
+        "local_text_assistant_candidate",
+        "metadata_draft_candidate",
+        "summarization_candidate"
+      ],
+      "status": "RESEARCH",
+      "execution_targets": [
+        "Colab_GPU_benchmark",
+        "WebGPU_supported_devices",
+        "local_MLC_runtime_if_compatible"
+      ],
+      "constraints": [
+        "Colab is a temporary research runtime, not a persistent server or archive",
+        "WebGPU availability depends on browser, GPU, drivers and runtime compatibility",
+        "Legacy Radeon HD5670 must not be assumed to support required WebGPU features",
+        "1.5B model output is not authoritative family evidence",
+        "No direct access to private archive, credentials, tokens or database",
+        "No model output may modify ORIGINAL files or registry facts without human approval"
+      ],
+      "required_tests": [
+        "load_model",
+        "short_dialogue",
+        "prompt_safety",
+        "latency",
+        "peak_memory",
+        "repeat_run",
+        "session_restart",
+        "offline_or_disconnect_behavior"
+      ],
+      "last_tested": null,
+      "notes": "Candidate only. No runtime, speed or hardware compatibility is claimed until benchmark results are recorded."
+    },
+    {
+      "id": "llama-3.2-1b-instruct-q4",
+      "name": "Llama 3.2 1B Instruct Q4",
+      "publisher": "Meta",
+      "source": "https://huggingface.co/meta-llama/Llama-3.2-1B-Instruct",
+      "runtime": "llama.cpp / Android-compatible runtime candidate",
+      "quantization": "4-bit GGUF (runtime/build-specific)",
+      "approximate_model_size_mb": null,
+      "roles": [
+        "optional_local_text_assistant_candidate",
+        "offline_small_task_assistant_candidate"
+      ],
+      "status": "RESEARCH",
+      "execution_targets": [
+        "Android_on_device_after_benchmark",
+        "Windows_local_after_benchmark",
+        "Linux_local_after_benchmark"
+      ],
+      "constraints": [
+        "Optional add-on only; never required to launch KOMAROVA_CORE core, UI, local database or offline archive",
+        "Model weights are downloaded separately after explicit user action; never bundled into the base APK",
+        "Meta model access and license terms must be checked before distribution",
+        "Android RAM, latency, thermal behavior, battery use and storage must be benchmarked on the target device",
+        "Legacy low-memory Windows devices may be unsupported; fall back to deterministic local assistant",
+        "No direct access to private archive, credentials, tokens or database",
+        "No model output may modify ORIGINAL files or registry facts without human approval"
+      ],
+      "required_tests": [
+        "model_download_and_checksum",
+        "load_model",
+        "short_dialogue",
+        "offline_after_first_download",
+        "peak_memory",
+        "latency",
+        "thermal_and_battery",
+        "repeat_run",
+        "session_restart"
+      ],
+      "last_tested": null,
+      "notes": "Research candidate only. Not included in APK and not verified on Samsung M55 or the project's Windows target."
+    }
+  ]
+}
