@@ -9,6 +9,7 @@ const CORE_PAGES = [
   "/account/", "/status/", "/server-control/", "/cloud-network/"
 ].map(scoped);
 const CORE_ASSETS = [
+  "/assets/js/app-update.js", "/assets/css/app-update.css",
   "/assets/js/writing-store.js", "/assets/js/tasks-workspace.js",
   "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js",
   "/assets/js/kc-media-compression.js", "/assets/js/media-vault.js",
