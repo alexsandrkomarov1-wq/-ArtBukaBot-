@@ -56,7 +56,7 @@ OneDrive имеет отдельный OAuth device flow. Токен защищ�
 
 ## Установка и синхронизация Launcher
 
-Файлы берутся из рабочей ветки `core-backend-foundation`. Ветка `main` не используется для записи.
+Файлы берутся из единственной канонической ветки `main`.
 
 1. Получить актуальные файлы каталога `desktop/windows` из рабочей ветки.
 2. Запустить `Install-KOMAROVA_CORE_LAUNCHER.ps1` из PowerShell 7.7.
