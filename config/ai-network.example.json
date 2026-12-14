@@ -4,7 +4,7 @@
   "mode": "local_queue_only",
   "timezone": "Europe/Amsterdam",
   "projects": [
-    {"project_id":"komarova_core","project_name":"KOMAROVA_CORE","repository":"alexsandrkomarov1-wq/-ArtBukaBot-","working_branch":"core-backend-foundation","local_root_env":"KOMAROVA_CORE_ROOT","status":"configured"},
+    {"project_id":"komarova_core","project_name":"KOMAROVA_CORE","repository":"alexsandrkomarov1-wq/-ArtBukaBot-","working_branch":"main","local_root_env":"KOMAROVA_CORE_ROOT","status":"configured"},
     {"project_id":"project_2","project_name":"UNCONFIGURED","repository":null,"working_branch":null,"local_root_env":null,"status":"unconfigured"}
   ],
   "coordinator":{"role":"ChatGPT","authority":"task_planning_review_and_acceptance","background_connection":"not_available_without_authenticated_bridge"},
