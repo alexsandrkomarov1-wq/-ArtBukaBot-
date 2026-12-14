@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v21";
+const CACHE_NAME = "komarova-core-offline-v22";
 const CORE_PAGES = [
   "/", "/offline.html", "/tasks/", "/movement/", "/museums/", "/walk/",
   "/world-3d/", "/music/", "/journalism/", "/media/", "/family-board/",
@@ -66,8 +66,10 @@ const cacheOne = async path => {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     await Promise.allSettled([...CORE_PAGES, ...CORE_ASSETS].map(cacheOne));
-    await self.skipWaiting();
   })());
+});
+self.addEventListener("message", event => {
+  if (event.data && event.data.type === "KCORE_SKIP_WAITING") self.skipWaiting();
 });
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
