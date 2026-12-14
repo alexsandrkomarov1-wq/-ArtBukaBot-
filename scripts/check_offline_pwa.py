@@ -30,7 +30,9 @@ if '"/ira-art/"' not in source or '"/assets/js/ira-art-space.js"' not in source:
 if 'KCORE_SKIP_WAITING' not in source or 'await self.skipWaiting();' in source:
     raise SystemExit("offline worker must wait for explicit user-approved update activation")
 
-if '"komarova-core-offline-v24"' not in source:
+if '"komarova-core-offline-v25"' not in source:
+if '"/install/"' not in source:
+    raise SystemExit("offline app shell does not include Apple installation guide")
     raise SystemExit("offline worker cache version was not advanced")
 if '" /projects/"' in source or '"/projects/"' not in source:
     raise SystemExit("offline app shell does not include the public projects directory")
