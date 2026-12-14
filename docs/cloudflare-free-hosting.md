@@ -21,12 +21,12 @@ Cloudflare Worker используется как лёгкий API-мост пр
 Worker source: `cloudflare/worker/src/index.js`
 Wrangler config: `cloudflare/worker/wrangler.toml`
 Deploy workflow: `.github/workflows/deploy-cloudflare-worker.yml`
-Рабочая ветка: `core-backend-foundation`
+Каноническая ветка: `main`
 Worker stateless: код не сохраняет семейные файлы на собственный диск. Наличие маршрутов API не доказывает, что внешний провайдер уже подключён.
 ## Безопасное развёртывание
 1. Сверить имя сервиса в Cloudflare Dashboard с `name` в `wrangler.toml`; не создавать второй Worker случайно.
-2. Установить GitHub Actions secrets `CLOUDFLARE_API_TOKEN` и `CLOUDFLARE_ACCOUNT_ID` с минимально необходимыми правами.
-3. Включить repository variable `CLOUDFLARE_DEPLOY_ENABLED=true` только после проверки конфигурации и целевого сервиса.
+2. Установить GitHub Actions secret `CLOUDFLARE_API_TOKEN` с минимально необходимыми правами. `account_id` уже указан в `cloudflare/worker/wrangler.toml`; дополнительный secret `CLOUDFLARE_ACCOUNT_ID` текущему workflow не требуется.
+3. Проверить, что workflow `.github/workflows/deploy-cloudflare-worker.yml` публикует только `main` и использует существующий Worker `artbukabot`; не создавать второй Worker.
 4. Хранить Telegram, Google и другие секреты только в Cloudflare Worker Secrets или GitHub Actions Secrets. Не добавлять значения в исходный код, коммиты, логи и переписку.
 5. Разворачивать сначала тестовую версию, проверять `/health`, API, CORS и журналы, затем переключать production.
 6. Для отката использовать предыдущую проверенную версию Worker через Cloudflare Deployments.
