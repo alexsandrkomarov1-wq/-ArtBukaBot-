@@ -16,11 +16,12 @@
   const ART_DB = "kcore-ira-art";
   const ART_QUEUE = "cloud_queue";
   const openArtQueue = () => new Promise((resolve, reject) => {
-    const request = indexedDB.open(ART_DB, 1);
+    const request = indexedDB.open(ART_DB, 2);
     request.onupgradeneeded = () => {
       const db = request.result;
       if (!db.objectStoreNames.contains("works")) { const store = db.createObjectStore("works", { keyPath: "revision_id" }); store.createIndex("material_id", "material_id"); }
       if (!db.objectStoreNames.contains(ART_QUEUE)) db.createObjectStore(ART_QUEUE, { keyPath: "queue_id" });
+      if (!db.objectStoreNames.contains("settings")) db.createObjectStore("settings", { keyPath: "key" });
     };
     request.onsuccess = () => resolve(request.result);
     request.onerror = () => reject(request.error || new Error("Не удалось открыть очередь IRA ART SPACE."));
