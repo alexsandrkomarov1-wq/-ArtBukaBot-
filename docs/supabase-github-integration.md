@@ -5,8 +5,8 @@
 **Supabase project ref:** `rwxpuskxjwkzvgymfvdf`  
 **Supabase dashboard:** https://supabase.com/dashboard/project/rwxpuskxjwkzvgymfvdf  
 **Integration settings entry:** https://supabase.com/dashboard/project/rwxpuskxjwkzvgymfvdf/integrations  
-**GitHub repository intended for project work:** https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/tree/core-backend-foundation  
-**Working branch:** `core-backend-foundation`  
+**GitHub repository intended for project work:** https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/tree/main  
+**Canonical repository branch:** `main`  
 **Record date:** 2026-11-30
 
 ## Purpose
@@ -35,14 +35,14 @@ The supplied callback URL is evidence that an authorization redirect/callback wa
 | Target Supabase project ref | `rwxpuskxjwkzvgymfvdf` |
 | Target project display name | `KCORE-7F3A6B2E-2026-0001` (owner-reported; connector verification previously denied) |
 | Intended GitHub repository | `alexsandrkomarov1-wq/-ArtBukaBot-` |
-| Intended working branch | `core-backend-foundation` |
+| Canonical repository branch | `main` |
 | Callback URL supplied | Yes, 2026-11-30 |
 | OAuth completion | Not independently verified |
 | Repository selected in Supabase | Not independently verified |
 | Integration enabled | Not independently verified |
 | Branching / schema sync tested | Not verified |
 
-Do not mark the integration as active until the Supabase Dashboard shows the repository connection and the integration is enabled.
+Do not mark the integration as active until the Supabase Dashboard shows the repository connection and the integration is enabled. This record is not proof that Supabase is part of the active production path; the currently selected web path is GitHub Pages + Cloudflare Worker, with Google Drive as a separately authorized file provider.
 
 ## Safe completion checklist
 
@@ -50,7 +50,7 @@ Do not mark the integration as active until the Supabase Dashboard shows the rep
 2. Open **Project Settings → Integrations → GitHub Integration** (the exact dashboard navigation may change).
 3. Confirm the GitHub account and select repository `alexsandrkomarov1-wq/-ArtBukaBot-`.
 4. Set the working directory to the directory containing the `supabase/` folder. Use `.` only if `supabase/` is at the repository root.
-5. Review branch/preview settings. Keep the project's working branch policy: `core-backend-foundation` is the development branch; do not write project changes to `main`.
+5. Review branch/preview settings. The repository has one canonical working branch: `main`. Do not create a separate Supabase development branch or preview workflow unless the owner explicitly approves it.
 6. Enable the integration only after confirming the target project, repository, branch and working directory.
 7. Verify the resulting connection in the dashboard and run a harmless read/sync check before relying on it.
 8. Record the date, selected repository, working directory, branch settings and observed status here. Do not record credentials or OAuth callback parameters.
