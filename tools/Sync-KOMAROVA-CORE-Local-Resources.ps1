@@ -7,7 +7,7 @@ $Root = Join-Path $env:USERPROFILE 'KOMAROVA_CORE'
 $IndexPath = Join-Path $Root 'index.html'
 if (-not (Test-Path -LiteralPath $IndexPath -PathType Leaf)) { throw "Не найден локальный файл: $IndexPath" }
 
-$Base = 'https://raw.githubusercontent.com/alexsandrkomarov1-wq/-ArtBukaBot-/core-backend-foundation'
+$Base = 'https://raw.githubusercontent.com/alexsandrkomarov1-wq/-ArtBukaBot-/main'
 $Files = @(
     @{ Relative = 'assets/data/external-resources.json'; Url = "$Base/assets/data/external-resources.json" },
     @{ Relative = 'assets/js/external-resources.js'; Url = "$Base/assets/js/external-resources.js" }
@@ -51,5 +51,5 @@ Write-Host 'Проверка каталога:' -ForegroundColor Cyan
 $Registry = Get-Content -LiteralPath (Join-Path $Root 'assets/data/external-resources.json') -Raw -Encoding UTF8 | ConvertFrom-Json
 $Total = @($Registry.groups | ForEach-Object { $_.items }).Count
 Write-Host "Ссылок в локальном каталоге: $Total"
-Write-Host 'Локальная версия синхронизирована с общим каталогом ветки core-backend-foundation.' -ForegroundColor Green
+Write-Host 'Локальная версия синхронизирована с общим каталогом ветки main.' -ForegroundColor Green
 Write-Host 'Перезагрузите http://127.0.0.1:8080 с Ctrl+F5. Сервер перезапускать не требуется.'
