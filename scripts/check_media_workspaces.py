@@ -57,4 +57,31 @@ assert "permalink: /install/" in install_general
 assert "permalink: /install/apple/" in install_apple
 assert install_general.count("permalink: /install/") == 1
 assert install_apple.count("permalink: /install/apple/") == 1
+for token in ("const shortcuts", "kc-guidance__shortcuts", "scrollIntoView", "prefers-reduced-motion"):
+    assert token in guidance_js, f"Missing in-page guidance navigation behavior: {token}"
+for page_path, selector, marker in (
+    ("music.md", 'label[for="music-files"]', 'for="music-files"'),
+    ("media.md", 'label[for="media-file-input"]', 'for="media-file-input"'),
+    ("travel.md", "#kc-travel-city-select", 'id="kc-travel-city-select"'),
+    ("walks-module/index.md", "[data-wm-map]", "data-wm-map"),
+    ("family-board.md", '[data-fb-tab="map"]', 'data-fb-tab="map"'),
+    ("health.md", "[data-health-form]", "data-health-form"),
+    ("movement.md", '[data-move-class="morning"]', 'data-move-class="morning"'),
+    ("journalism.md", "[data-journalism-form]", "data-journalism-form"),
+    ("ira-art/index.md", "[data-save]", "data-save"),
+    ("art-gallery/index.md", "[data-gallery-search]", "data-gallery-search"),
+    ("museums.md", '[data-museum-tab="pano"]', 'data-museum-tab="pano"'),
+    ("real-map.md", "#real-map-datum", 'id="real-map-datum"'),
+    ("world-3d/index.md", "#spb-view-2-5d", 'id="spb-view-2-5d"'),
+    ("observatory.md", '[data-planet="2"]', 'data-planet="2"'),
+    ("tasks.md", "[data-task-form]", "data-task-form"),
+    ("tv.md", 'label[for="kc-tv-files"]', 'for="kc-tv-files"'),
+    ("desktop/index.html", "#choose-folder", 'id="choose-folder"'),
+    ("account.md", "#earth-geolocate", 'id="earth-geolocate"'),
+    ("map.md", "#museum-search", 'id="museum-search"'),
+    ("cloud-network.md", "[data-region-refresh]", "data-region-refresh"),
+    ("server-control.md", "[data-server-city-query]", "data-server-city-query")
+):
+    assert selector in guidance_js, f"Missing contextual shortcut for {page_path}: {selector}"
+    assert marker in (root / page_path).read_text(encoding="utf-8"), f"Shortcut target not found in {page_path}: {marker}"
 print("Media, music and cloud workspace checks passed.")
