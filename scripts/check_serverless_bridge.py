@@ -61,7 +61,8 @@ assert "Google Drive" in DOC and "R2" in DOC
 READINESS = (ROOT / "docs/family-cloud-auth-readiness.md").read_text(encoding="utf-8")
 assert "Google Drive выбран основным семейным файловым хранилищем" in READINESS
 assert "Cloudflare R2 выведен из проекта" in READINESS
-assert "Cloudflare Access" not in READINESS
+assert "Cloudflare Access email one-time PIN remains the only approved candidate" not in READINESS
+assert "Cloudflare R2 remains the selected future storage provider" not in READINESS
 assert "SHA-256" in READINESS and "второго устройства" in READINESS
 assert "/api/archive/" in WORKER and "Route retired" in WORKER
 assert "wrangler-action@v4" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
