@@ -6,6 +6,7 @@ music_page = (root / "music.md").read_text(encoding="utf-8")
 music_js = (root / "assets/js/music-workspace.js").read_text(encoding="utf-8")
 guidance_js = (root / "assets/js/kc-contextual-panels.js").read_text(encoding="utf-8")
 guidance_css = (root / "assets/css/kc-contextual-panels.css").read_text(encoding="utf-8")
+layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
 media_page = (root / "media.md").read_text(encoding="utf-8")
 vault_js = (root / "assets/js/media-vault.js").read_text(encoding="utf-8")
 desktop = (root / "index.md").read_text(encoding="utf-8")
@@ -24,6 +25,8 @@ for token in ("mountGuidance", "/music/", "/media/", "/travel/", "Пониман
     assert token in guidance_js, f"Missing contextual guidance contract: {token}"
 for token in (".kc-guidance__trigger", ".kc-guidance__panel", ".kc-guidance__steps", "[hidden]"):
     assert token in guidance_css, f"Missing contextual guidance style: {token}"
+assert "20261215-contextual-guidance-2" in layout
+assert layout.count("20261215-contextual-guidance-2") == 2, "Both contextual guidance assets must use the refreshed cache version"
 assert 'href="{{ \'/music/\' | relative_url }}"' in desktop
 assert 'id="media-vault-save"' in media_page and 'id="media-vault-list"' in media_page
 assert "media-vault.js" in media_page and "media-library.js" in media_page
