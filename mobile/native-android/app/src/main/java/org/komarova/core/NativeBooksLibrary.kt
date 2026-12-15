@@ -100,7 +100,7 @@ fun NativeBooksLibrary() {
                         message=if(editingId==0L) "Книга добавлена." else "Изменения сохранены."
                         resetForm();refresh()
                     }) { Text("Сохранить") }
-                    if(editingId!=0L) Button(onClick={resetForm}) { Text("Отмена") }
+                    if(editingId!=0L) Button(onClick={resetForm()}) { Text("Отмена") }
                 }
                 Text(message,style=MaterialTheme.typography.bodySmall)
             }

@@ -96,7 +96,6 @@ fun NativeTravelMap() {
                 Lifecycle.Event.ON_RESUME -> mapView.onResume()
                 Lifecycle.Event.ON_PAUSE -> mapView.onPause()
                 Lifecycle.Event.ON_STOP -> mapView.onStop()
-                Lifecycle.Event.ON_LOW_MEMORY -> mapView.onLowMemory()
                 else -> Unit
             }
         }
