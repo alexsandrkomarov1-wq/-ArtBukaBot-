@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Установка KOMAROVA_CORE на Apple
-permalink: /install/
+permalink: /install/apple/
 description: Единая веб-версия KOMAROVA_CORE для iPhone, iPad и MacBook.
 ---
 <section class="kc-home-section">
