@@ -25,8 +25,8 @@ for token in ("mountGuidance", "/music/", "/media/", "/travel/", "Пониман
     assert token in guidance_js, f"Missing contextual guidance contract: {token}"
 for token in (".kc-guidance__trigger", ".kc-guidance__panel", ".kc-guidance__steps", "[hidden]"):
     assert token in guidance_css, f"Missing contextual guidance style: {token}"
-assert "20261215-contextual-guidance-2" in layout
-assert layout.count("20261215-contextual-guidance-2") == 2, "Both contextual guidance assets must use the refreshed cache version"
+assert "20261215-contextual-guidance-3" in layout
+assert layout.count("20261215-contextual-guidance-3") == 2, "Both contextual guidance assets must use the refreshed cache version"
 assert 'href="{{ \'/music/\' | relative_url }}"' in desktop
 assert 'id="media-vault-save"' in media_page and 'id="media-vault-list"' in media_page
 assert "media-vault.js" in media_page and "media-library.js" in media_page
