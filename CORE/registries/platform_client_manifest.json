@@ -58,9 +58,15 @@
         "network_sync": "not_implemented"
       },
       "signing": {
-        "windows_owner_certificate": "present_locally_and_validated_for_authenticode",
-        "android_release": "unsigned_until_android_keystore_is_available_to_build_runner",
-        "note": "Windows Authenticode certificate presence does not itself configure Android APK signing."
+        "android_keystore": "owner_created_pkcs12_private_key_entry_verified_locally",
+        "alias": "komarova-core-android",
+        "certificate_sha256": "6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925",
+        "signature_algorithm": "SHA384withRSA",
+        "validity": "2026-12-15 through 2054-05-02",
+        "github_actions": "conditional_signed_release_when_ANDROID_KEYSTORE_BASE64_PASSWORD_ALIAS_AND_KEY_PASSWORD_secrets_are_configured",
+        "private_key_storage": "local_owner_keystore_and_github_actions_encrypted_secrets_only",
+        "verification": "apksigner_verify_and_print_certs_in_release_workflow",
+        "note": "The keystore was created locally by the owner; GitHub secret configuration and a successful signed CI artifact are still pending."
       },
       "requirements": [
         "shared_folder_uid_and_sync_contract",
