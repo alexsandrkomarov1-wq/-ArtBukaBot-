@@ -261,6 +261,113 @@
     }
   };
 
+  const shortcuts = {
+    "/music/": [
+      ["Добавить аудиофайлы", 'label[for="music-files"]'],
+      ["Найти композицию", "#music-search"],
+      ["Открыть плеер", "#music-toggle"]
+    ],
+    "/media/": [
+      ["Выбрать файлы", 'label[for="media-file-input"]'],
+      ["Открыть папку", 'label[for="media-folder-input"]'],
+      ["Перейти к Google Диску", "#kc-drive-panel"]
+    ],
+    "/travel/": [
+      ["Выбрать город", "#kc-travel-city-select"],
+      ["Открыть карту города", "[data-city-map-link]"],
+      ["Геолокация", "#kc-travel-locate"]
+    ],
+    "/walk/": [
+      ["Показать карту маршрута", "[data-walk-map-open]"],
+      ["Первая остановка", '[data-walk-select="0"]'],
+      ["Озвучить остановку", "[data-walk-play]"]
+    ],
+    "/walks-module/": [
+      ["Показать карту 2.5D", "[data-wm-map]"],
+      ["Начать GPS-экскурсию", "[data-wm-gps-start]"],
+      ["Открыть ежедневник", "#wm-planner"],
+      ["Добавить локальные медиа", "#wm-media"]
+    ],
+    "/family-board/": [
+      ["Семейный альбом", '[data-fb-tab="album"]'],
+      ["Доска объявлений", '[data-fb-tab="board"]'],
+      ["Карта семейных открытий", '[data-fb-tab="map"]']
+    ],
+    "/health/": [
+      ["Добавить измерения", "[data-health-form]"],
+      ["Открыть историю", "[data-health-trends-title]"]
+    ],
+    "/movement/": [
+      ["Выбрать занятие", '[data-move-class="morning"]'],
+      ["Начать занятие", "[data-move-start]"],
+      ["Открыть историю", "[data-move-clear]"]
+    ],
+    "/journalism/": [
+      ["Создать материал", "[data-journalism-form]"],
+      ["Найти материал", "#journalism-search"]
+    ],
+    "/ira-art/": [
+      ["Открыть изображение", ".ira-art-canvas-foot .ira-art-import"],
+      ["Создать картину по номерам", "[data-pbn-analyze]"],
+      ["Сохранить работу", "[data-save]"]
+    ],
+    "/art-gallery/": [
+      ["Найти произведение", "[data-gallery-search]"],
+      ["Фильтр по теме", "[data-gallery-filter]"]
+    ],
+    "/museums/": [
+      ["Каталог музеев", '[data-museum-tab="catalog"]'],
+      ["Панорама 360°", '[data-museum-tab="pano"]'],
+      ["Город · 3D", '[data-museum-tab="city"]']
+    ],
+    "/real-map/": [
+      ["Перейти к координатам", "#real-map-go"],
+      ["Спутниковый слой", "#real-map-layer"],
+      ["Нуль футштока · БСВ-77", "#real-map-datum"],
+      ["Моё местоположение", "#real-map-gps"]
+    ],
+    "/world-3d/": [
+      ["Режим 2.5D", "#spb-view-2-5d"],
+      ["Выбрать Дворцовую площадь", '[data-place="0"]'],
+      ["Загрузить фотографию места", ".spb-photo-upload"]
+    ],
+    "/observatory/": [
+      ["Звёздное небо", '[data-observe-mode="stars"]'],
+      ["Выбрать Землю", '[data-planet="2"]'],
+      ["Объёмный режим", "#kc-observe-3d"]
+    ],
+    "/tasks/": [
+      ["Создать задание", "[data-task-form]"],
+      ["Разрешить уведомления", "[data-task-notifications]"]
+    ],
+    "/tv/": [
+      ["Открыть видеофайлы", 'label[for="kc-tv-files"]'],
+      ["Открыть папку с видео", 'label[for="kc-tv-folder"]'],
+      ["Мои сохранённые видео", "#kc-tv-load-saved"]
+    ],
+    "/desktop/": [
+      ["Выбрать исходную папку", "#choose-folder"],
+      ["Сканировать папку", "#scan-folder"],
+      ["Выбрать папку архива", "#choose-archive"],
+      ["Импортировать файлы", "#import-files"]
+    ],
+    "/account/": [
+      ["Найти место", "#earth-place-form"],
+      ["Определить местоположение", "#earth-geolocate"]
+    ],
+    "/map/": [
+      ["Найти музей или город", "#museum-search"],
+      ["Показать Европу", '.map-filter[data-region="europe"]']
+    ],
+    "/cloud-network/": [
+      ["Повторить проверку подключений", "[data-region-refresh]"]
+    ],
+    "/server-control/": [
+      ["Найти региональный ресурс", "[data-server-city-query]"],
+      ["Обновить реестр", "[data-server-registry-refresh]"]
+    ]
+  };
+
   const steps = [
     ["Понимание задачи", "Что действительно требуется получить?"],
     ["Проверка исходного состояния", "Что уже существует и что подтверждено?"],
@@ -328,6 +435,28 @@
     actions.className = "kc-guidance__actions";
     page.actions.forEach(item => addText(actions, "li", "", item));
     panel.append(actions);
+    const pageShortcuts = shortcuts[path] || [];
+    const shortcutBox = document.createElement("div");
+    shortcutBox.className = "kc-guidance__shortcuts";
+    pageShortcuts.forEach(([label, selector]) => {
+      const target = document.querySelector(selector);
+      if (!target || target.disabled || target.closest("[hidden]")) return;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.textContent = label;
+      button.addEventListener("click", () => {
+        panel.hidden = true;
+        trigger.setAttribute("aria-expanded", "false");
+        target.scrollIntoView({ behavior: window.matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" });
+        if (!target.matches("a,button,input,select,textarea,[tabindex]")) target.setAttribute("tabindex", "-1");
+        target.focus({ preventScroll: true });
+      });
+      shortcutBox.append(button);
+    });
+    if (shortcutBox.childElementCount) {
+      addText(panel, "h3", "kc-guidance__section-title", "Быстрый переход к элементам");
+      panel.append(shortcutBox);
+    }
     addText(panel, "h3", "kc-guidance__section-title", "Шесть шагов работы");
     const list = document.createElement("ol");
     list.className = "kc-guidance__steps";
