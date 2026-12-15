@@ -37,3 +37,9 @@ body.kc-menu-push{overflow-x:hidden!important;--kc-menu-column:clamp(300px,26vw,
 .kc-guidance__note{margin:12px 0 0;padding-top:10px;border-top:1px solid #eee7f0;color:#857b89;font-size:11px;line-height:1.5}
 @media(max-width:600px){.kc-guidance{right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}.kc-guidance__panel{right:0;bottom:52px;max-height:68dvh;padding:16px}}
 @media(prefers-reduced-motion:reduce){.kc-guidance__panel,.kc-guidance__trigger{scroll-behavior:auto;transition:none}}
+
+.kc-guidance__shortcuts{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0}
+.kc-guidance__shortcuts button{min-height:36px;padding:8px 10px;border:1px solid #e7dfea;border-radius:10px;background:#faf7fb;color:#51475b;text-align:left;font:inherit;font-size:11px;line-height:1.35;cursor:pointer}
+.kc-guidance__shortcuts button:hover,.kc-guidance__shortcuts button:focus-visible{background:#f1eaf5;border-color:#cdbbd8;outline:2px solid #9a80b2;outline-offset:2px}
+.kc-guidance [tabindex="-1"]:focus{outline:2px solid #9a80b2;outline-offset:4px;border-radius:4px}
+@media(max-width:600px){.kc-guidance__shortcuts{grid-template-columns:1fr}}
