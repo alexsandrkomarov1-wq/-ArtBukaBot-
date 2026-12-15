@@ -13,9 +13,6 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
       - uses: actions/setup-java@v6
         with:
           distribution: temurin
@@ -26,6 +23,9 @@ jobs:
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.9"
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
@@ -39,54 +39,18 @@ jobs:
           python3 scripts/check_walks_sync_bus.py
           python3 scripts/check_site_clean_celebration.py _site
           python3 scripts/check_serverless_bridge.py
-      - name: Build local Android web bundle
+      - name: Build native Kotlin Android application
+        working-directory: mobile/native-android
         run: |
-          bundle exec jekyll build --baseurl "" --destination _site_mobile
-          mkdir -p mobile/www
-          cp -a _site_mobile/. mobile/www/
-      - name: Generate Android project
-        working-directory: mobile
-        run: |
-          npm install
-          npx cap add android
-          npx cap sync android
-      - name: Configure optional protected Android release signing
-        id: android-signing
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-          ANDROID_VERSION_CODE: ${{ github.run_number }}
-          ANDROID_VERSION_NAME: 1.0.${{ github.run_number }}
-        run: python3 scripts/configure_android_release.py
-      - name: Build Android debug APK for preview only
-        working-directory: mobile/android
-        run: |
-          chmod +x gradlew
-          ./gradlew --no-daemon assembleDebug
+          gradle --no-daemon assembleDebug assembleRelease
           mkdir -p ../dist
-          cp app/build/outputs/apk/debug/app-debug.apk ../dist/KOMAROVA_CORE-Android-debug-preview.apk
-      - name: Build signed Android release APK
-        if: steps.android-signing.outputs.release_ready == 'true'
-        working-directory: mobile/android
-        env:
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          ./gradlew --no-daemon assembleRelease
-          cp app/build/outputs/apk/release/app-release.apk ../dist/KOMAROVA_CORE-Android-release.apk
-      - name: Build unsigned Android release APK for owner-side signing
-        if: steps.android-signing.outputs.release_ready != 'true'
-        working-directory: mobile/android
-        run: |
-          ./gradlew --no-daemon assembleRelease
+          test -s app/build/outputs/apk/debug/app-debug.apk
           test -s app/build/outputs/apk/release/app-release-unsigned.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../dist/KOMAROVA_CORE-Android-native-debug.apk
           cp app/build/outputs/apk/release/app-release-unsigned.apk ../dist/KOMAROVA_CORE-Android-Release-unsigned.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: Android-APK
+          name: Android-Native-Kotlin-APK
           path: mobile/dist/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -139,12 +103,12 @@ jobs:
         run: |
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
-          Android: KOMAROVA_CORE-Android-Release-unsigned.apk is a release-variant package for signing locally with the owner's private keystore when CI signing secrets are absent. Sign it locally before installation. The debug-preview APK is for testing only.
+          Android: the native Kotlin app is a local-first client. The Release APK is unsigned and must be signed locally with the owner's private keystore. Cloud archive synchronization, native maps/GPS, background transfer and media playback are not declared ready until implemented and tested.
           Windows 10/11: run the Windows x64 .exe installer.
           Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
           iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.
           OFFLINE TEST SCOPE:
-          Android and desktop clients bundle the static site interface locally. Network-backed cloud storage, remote servers, online maps, online AI and synchronization still require connectivity.
+          Android and desktop clients have separate native/local package paths. Network-backed cloud storage, remote servers, online maps, online AI and synchronization still require connectivity and separate verification.
           Browser-local data must be tested separately from family cloud archive backup; do not use an installer as the only copy of important files.
           Keep this ZIP intact until you have copied the installer for your device.
           EOF
