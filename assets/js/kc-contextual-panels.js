@@ -295,12 +295,12 @@
     ],
     "/health/": [
       ["Добавить измерения", "[data-health-form]"],
-      ["Открыть историю", "[data-health-trends-title]"]
+      ["Открыть историю", "#health-trends-title"]
     ],
     "/movement/": [
       ["Выбрать занятие", '[data-move-class="morning"]'],
       ["Начать занятие", "[data-move-start]"],
-      ["Открыть историю", "[data-move-clear]"]
+      ["Открыть историю", "#history-title"]
     ],
     "/journalism/": [
       ["Создать материал", "[data-journalism-form]"],
