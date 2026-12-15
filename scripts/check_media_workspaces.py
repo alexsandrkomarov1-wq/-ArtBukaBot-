@@ -57,7 +57,7 @@ assert "permalink: /install/" in install_general
 assert "permalink: /install/apple/" in install_apple
 assert install_general.count("permalink: /install/") == 1
 assert install_apple.count("permalink: /install/apple/") == 1
-for token in ("const shortcuts", "kc-guidance__shortcuts", "scrollIntoView", "prefers-reduced-motion"):
+for token in ("const shortcuts", "kc-guidance__shortcuts", "scrollIntoView", "prefers-reduced-motion", "target.disabled", "target.closest(\"[hidden]\")"):
     assert token in guidance_js, f"Missing in-page guidance navigation behavior: {token}"
 for page_path, selector, marker in (
     ("music.md", 'label[for="music-files"]', 'for="music-files"'),
