@@ -4,6 +4,8 @@ import json
 root = Path(__file__).resolve().parents[1]
 music_page = (root / "music.md").read_text(encoding="utf-8")
 music_js = (root / "assets/js/music-workspace.js").read_text(encoding="utf-8")
+guidance_js = (root / "assets/js/kc-contextual-panels.js").read_text(encoding="utf-8")
+guidance_css = (root / "assets/css/kc-contextual-panels.css").read_text(encoding="utf-8")
 media_page = (root / "media.md").read_text(encoding="utf-8")
 vault_js = (root / "assets/js/media-vault.js").read_text(encoding="utf-8")
 desktop = (root / "index.md").read_text(encoding="utf-8")
@@ -15,7 +17,13 @@ for token in ('id="music-files"', 'id="music-save-files"', 'id="music-track-list
     assert token in music_page, f"Missing music workspace control: {token}"
 for token in ("indexedDB.open", "createObjectStore", "audio.play()", "crypto.randomUUID"):
     assert token in music_js, f"Missing local music library behavior: {token}"
-assert "Твоя музыкальная библиотека хранится на этом устройстве." in music_page
+assert "Библиотека сохраняется в этом браузере на этом устройстве." in music_page
+assert "＋ Добавить аудиофайлы" in music_page
+assert "Облачная синхронизация пока не подключена." in music_page
+for token in ("mountGuidance", "/music/", "/media/", "/travel/", "Понимание задачи", "Проверка исходного состояния", "Планирование", "Исполнение", "Контроль", "Фиксация", "data-kc-guidance-root"):
+    assert token in guidance_js, f"Missing contextual guidance contract: {token}"
+for token in (".kc-guidance__trigger", ".kc-guidance__panel", ".kc-guidance__steps", "[hidden]"):
+    assert token in guidance_css, f"Missing contextual guidance style: {token}"
 assert 'href="{{ \'/music/\' | relative_url }}"' in desktop
 assert 'id="media-vault-save"' in media_page and 'id="media-vault-list"' in media_page
 assert "media-vault.js" in media_page and "media-library.js" in media_page
