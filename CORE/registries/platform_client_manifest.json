@@ -30,22 +30,47 @@
       ]
     },
     "android": {
-      "client": "native-Kotlin-Jetpack-Compose",
-      "status": "bootstrap_implemented_build_verification_pending",
+      "client": "Capacitor-packaged shared KOMAROVA_CORE web client",
+      "status": "original_client_build_path_restored_pending_ci_and_device_validation",
       "architectures": [
-        "arm64-v8a"
+        "arm64-v8a",
+        "armeabi-v7a",
+        "x86_64"
       ],
-      "network_sync": "not_implemented",
-      "offline_storage": "implemented local SQLite metadata catalog with Android Storage Access Framework URI grants; managed media copy and backup are not implemented",
-      "implemented_capabilities": ["native_compose_navigation_shell", "local_sqlite_archive_catalog", "storage_access_framework_multi_file_picker", "persisted_read_uri_grants", "system_file_open_intents", "thermal_status_readout"],
-      "folder_mapping": "folder_uid maps through Storage Access Framework or app-private storage",
+      "network_sync": "not_verified_end_to_end",
+      "offline_storage": "shared browser IndexedDB and service-worker cache; Android WebView persistence requires device validation",
+      "implemented_capabilities": [
+        "shared_web_client_routes_and_ui_packaged_in_android_webview",
+        "capacitor_android_runtime",
+        "existing_web_media_and_google_drive_ui_embedded"
+      ],
+      "native_companion": {
+        "client": "native-Kotlin-Jetpack-Compose",
+        "status": "separate_bootstrap_build_verified_not_primary_distribution",
+        "implemented_capabilities": [
+          "native_compose_navigation_shell",
+          "local_sqlite_archive_catalog",
+          "storage_access_framework_multi_file_picker",
+          "persisted_read_uri_grants",
+          "system_file_open_intents",
+          "thermal_status_readout"
+        ],
+        "network_sync": "not_implemented"
+      },
+      "signing": {
+        "windows_owner_certificate": "present_locally_and_validated_for_authenticode",
+        "android_release": "unsigned_until_android_keystore_is_available_to_build_runner",
+        "note": "Windows Authenticode certificate presence does not itself configure Android APK signing."
+      },
       "requirements": [
-        "same_folder_uid_as_web_and_apple",
-        "storage_access_framework",
-        "workmanager_bounded_sync",
+        "shared_folder_uid_and_sync_contract",
+        "durable_offline_outbox",
+        "workmanager_or_capacitor_background_transfer_adapter",
+        "authenticated_google_drive_read_write",
+        "readback_sha256_verification",
         "thermal_aware_pause",
         "runtime_permissions",
-        "offline_outbox"
+        "physical_install_validation_on_samsung_m55"
       ]
     },
     "web": {
