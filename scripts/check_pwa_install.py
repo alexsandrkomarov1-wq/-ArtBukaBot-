@@ -36,6 +36,10 @@ assert "apple-mobile-web-app-title" in layout
 assert "viewport-fit=cover" in layout
 assert "ira-komarova-180.png" in layout
 assert "ira-soft-theme.css" in layout
+install_page = (site / "install" / "index.html").read_text(encoding="utf-8")
+assert "iPhone" in install_page and "iPad" in install_page and "MacBook" in install_page
+assert "Safari" in install_page and "Добавить в Dock" in install_page
+assert "не синхронизирует локальные файлы между устройствами" in install_page
 
 home = site / "index.html"
 assert home.is_file(), f"Missing personal world home page: {home}"
@@ -73,4 +77,4 @@ assert (site / "assets" / "icons" / "komarova-core-media.svg").is_file()
 assert (site / "assets" / "icons" / "komarova-core-media-180.png").is_file()
 assert "komarova-core-media-512.png" in Path("service-worker.js").read_text(encoding="utf-8")
 
-print("PWA install and personal desktop contract passed: branded manifest, iOS metadata, lightweight home workspace, five persistent CSS wallpaper themes and service worker.\n\nPWA install contract passed: branded manifest, 180px iOS touch icon, 192/512 PNG icons, iOS metadata, service worker and install page.")
+print("PWA install contract passed: branded manifest, iOS touch icon, desktop/mobile launcher icons, responsive home workspace, Apple install guidance and offline shell.")
