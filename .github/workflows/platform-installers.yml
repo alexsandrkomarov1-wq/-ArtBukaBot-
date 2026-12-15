@@ -45,6 +45,12 @@ jobs:
           python3 scripts/check_site_clean_celebration.py _site
           python3 scripts/check_serverless_bridge.py
       - name: Build original shared web client into Capacitor Android package
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/android-release.p12
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
           bundle exec jekyll build --baseurl "" --destination _site_mobile
           mkdir -p mobile/www
@@ -53,12 +59,37 @@ jobs:
           npm install --no-audit --no-fund
           npx cap add android
           npx cap sync android
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-release.p12"
+            cat > android/keystore-signing.gradle <<'GRADLE'
+          android {
+            signingConfigs {
+              release {
+                storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
+                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
+                keyAlias System.getenv("ANDROID_KEY_ALIAS")
+                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
+              }
+            }
+            buildTypes {
+              release { signingConfig signingConfigs.release }
+            }
+          }
+          GRADLE
+            printf "\\napply from: 'keystore-signing.gradle'\\n" >> android/app/build.gradle
+          fi
           gradle --no-daemon -p android assembleDebug assembleRelease
           mkdir -p dist
           test -s android/app/build/outputs/apk/debug/app-debug.apk
-          test -s android/app/build/outputs/apk/release/app-release-unsigned.apk
           cp android/app/build/outputs/apk/debug/app-debug.apk dist/KOMAROVA_CORE-Android-Capacitor-debug.apk
-          cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/KOMAROVA_CORE-Android-Capacitor-Release-unsigned.apk
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ]; then
+            test -s android/app/build/outputs/apk/release/app-release.apk
+            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
+            cp android/app/build/outputs/apk/release/app-release.apk dist/KOMAROVA_CORE-Android-Capacitor-Release-signed.apk
+          else
+            test -s android/app/build/outputs/apk/release/app-release-unsigned.apk
+            cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/KOMAROVA_CORE-Android-Capacitor-Release-unsigned.apk
+          fi
       - name: Build separate native Kotlin companion
         working-directory: mobile/native-android
         run: |
@@ -123,7 +154,7 @@ jobs:
         run: |
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
-          Android: the primary package is the original shared KOMAROVA_CORE web client wrapped with Capacitor. A separate native Kotlin companion is also included. Release APKs remain unsigned until an Android-compatible owner keystore is made available to the build runner; the Windows Authenticode certificate is not an Android keystore. Google Drive, background transfer and cross-device sync require end-to-end verification.
+          Android: the primary package is the original shared KOMAROVA_CORE web client wrapped with Capacitor. If owner Android signing secrets are configured, the release APK is signed and verified with apksigner; otherwise an explicitly unsigned release is provided. A separate native Kotlin companion is also included. Google Drive, background transfer and cross-device sync require end-to-end verification.
           Windows 10/11: run the Windows x64 .exe installer.
           Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
           iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.
