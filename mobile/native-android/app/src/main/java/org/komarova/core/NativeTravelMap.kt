@@ -64,13 +64,12 @@ private val spbWalk = listOf(
 fun NativeTravelMap() {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    MapLibre.getInstance(context)
     var selectedCity by remember { mutableStateOf(nativeCities[3]) }
     var tilted by remember { mutableStateOf(true) }
     var status by remember { mutableStateOf("Карта загружается. Для подложки требуется интернет.") }
     var mapReady by remember { mutableStateOf(false) }
     var gpsPoint by remember { mutableStateOf<LatLng?>(null) }
-    val mapView = remember { MapView(context).also { it.onCreate(null) } }
+    val mapView = remember { MapLibre.getInstance(context); MapView(context).also { it.onCreate(null) } }
 
     val locationPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         val allowed = grants[Manifest.permission.ACCESS_FINE_LOCATION] == true || grants[Manifest.permission.ACCESS_COARSE_LOCATION] == true
@@ -102,6 +101,8 @@ fun NativeTravelMap() {
             }
         }
         lifecycleOwner.lifecycle.addObserver(observer)
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED)) mapView.onStart()
+        if (lifecycleOwner.lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) mapView.onResume()
         onDispose {
             lifecycleOwner.lifecycle.removeObserver(observer)
             mapView.onPause()
