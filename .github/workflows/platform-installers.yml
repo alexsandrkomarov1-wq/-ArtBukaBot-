@@ -76,7 +76,7 @@ jobs:
             }
           }
           GRADLE
-            printf "\\napply from: 'keystore-signing.gradle'\\n" >> android/app/build.gradle
+            printf "\\napply from: '../keystore-signing.gradle'\\n" >> android/app/build.gradle
           fi
           gradle --no-daemon -p android assembleDebug assembleRelease
           mkdir -p dist
