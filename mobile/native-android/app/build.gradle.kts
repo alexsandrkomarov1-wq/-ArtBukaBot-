@@ -38,5 +38,6 @@ dependencies {
     implementation("androidx.lifecycle:lifecycle-runtime-compose:2.8.7")
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("androidx.core:core-ktx:1.15.0")
+    implementation("org.maplibre.gl:android-sdk:13.8.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
