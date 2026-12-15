@@ -40,23 +40,23 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.platform.LocalContext
 import androidx.documentfile.provider.DocumentFile
 
-data class ArchiveItem(val uri: String, val name: String, val mime: String, val addedAt: Long)
+data class ArchiveItem(val uri: String, val name: String, val mime: String, val addedAt: Long, val localPath: String, val sha256: String, val sizeBytes: Long)
 
-class ArchiveDb(context: Context) : SQLiteOpenHelper(context, "komarova_archive.db", null, 1) {
+class ArchiveDb(context: Context) : SQLiteOpenHelper(context, "komarova_archive.db", null, 2) {
     override fun onCreate(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE archive_items(uri TEXT PRIMARY KEY, name TEXT NOT NULL, mime TEXT NOT NULL, added_at INTEGER NOT NULL)")
+        db.execSQL("CREATE TABLE archive_items(uri TEXT PRIMARY KEY, name TEXT NOT NULL, mime TEXT NOT NULL, added_at INTEGER NOT NULL, local_path TEXT NOT NULL DEFAULT '', sha256 TEXT NOT NULL DEFAULT '', size_bytes INTEGER NOT NULL DEFAULT 0)")
     }
-    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) = Unit
+    override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) { if (oldVersion < 2) { db.execSQL("ALTER TABLE archive_items ADD COLUMN local_path TEXT NOT NULL DEFAULT ''"); db.execSQL("ALTER TABLE archive_items ADD COLUMN sha256 TEXT NOT NULL DEFAULT ''"); db.execSQL("ALTER TABLE archive_items ADD COLUMN size_bytes INTEGER NOT NULL DEFAULT 0") } }
     fun add(item: ArchiveItem) {
         val values = ContentValues().apply {
-            put("uri", item.uri); put("name", item.name); put("mime", item.mime); put("added_at", item.addedAt)
+            put("uri", item.uri); put("name", item.name); put("mime", item.mime); put("added_at", item.addedAt); put("local_path", item.localPath); put("sha256", item.sha256); put("size_bytes", item.sizeBytes)
         }
         writableDatabase.insertWithOnConflict("archive_items", null, values, SQLiteDatabase.CONFLICT_REPLACE)
     }
     fun all(): List<ArchiveItem> {
         val result = mutableListOf<ArchiveItem>()
-        readableDatabase.rawQuery("SELECT uri,name,mime,added_at FROM archive_items ORDER BY added_at DESC", null).use { c ->
-            while (c.moveToNext()) result += ArchiveItem(c.getString(0), c.getString(1), c.getString(2), c.getLong(3))
+        readableDatabase.rawQuery("SELECT uri,name,mime,added_at,local_path,sha256,size_bytes FROM archive_items ORDER BY added_at DESC", null).use { c ->
+            while (c.moveToNext()) result += ArchiveItem(c.getString(0), c.getString(1), c.getString(2), c.getLong(3), c.getString(4), c.getString(5), c.getLong(6))
         }
         return result
     }
@@ -81,7 +81,24 @@ private fun NativeCoreApp() {
             runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 val file = DocumentFile.fromSingleUri(context, uri)
-                db.add(ArchiveItem(uri.toString(), file?.name ?: "Файл", file?.type ?: "application/octet-stream", System.currentTimeMillis()))
+                val displayName = (file?.name ?: "Файл").replace(Regex("[^A-Za-z0-9А-Яа-я._ -]"), "_").take(120)
+                val archiveDir = java.io.File(context.filesDir, "family-archive").apply { mkdirs() }
+                val destination = java.io.File(archiveDir, "${System.currentTimeMillis()}-${displayName}")
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                var copied = 0L
+                context.contentResolver.openInputStream(uri)?.use { input ->
+                    destination.outputStream().buffered().use { output ->
+                        val buffer = ByteArray(64 * 1024)
+                        while (true) {
+                            val count = input.read(buffer)
+                            if (count < 0) break
+                            output.write(buffer, 0, count)
+                            digest.update(buffer, 0, count)
+                            copied += count
+                        }
+                    }
+                } ?: throw IllegalStateException("Источник не открылся")
+                db.add(ArchiveItem(uri.toString(), displayName, file?.type ?: "application/octet-stream", System.currentTimeMillis(), destination.absolutePath, digest.digest().joinToString("") { "%02x".format(it) }, copied))
             }.onFailure { message = "Не удалось добавить файл: ${it.message ?: "ошибка доступа"}" }
         }
         archive.clear(); archive.addAll(db.all())
@@ -130,9 +147,11 @@ private fun NativeCoreApp() {
                             LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 items(archive, key = { it.uri }) { item ->
                                     Card(Modifier.fillMaxWidth()) { Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Column(Modifier.weight(1f)) { Text(item.name); Text(item.mime, style = MaterialTheme.typography.bodySmall) }
+                                        Column(Modifier.weight(1f)) { Text(item.name); Text(item.mime + " · " + item.sizeBytes + " байт · SHA-256 " + item.sha256.take(12), style = MaterialTheme.typography.bodySmall) }
                                         Button(onClick = {
-                                            val intent = Intent(Intent.ACTION_VIEW).apply { setDataAndType(Uri.parse(item.uri), item.mime); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                                            val localFile = java.io.File(item.localPath)
+                                            val contentUri = if (localFile.exists()) androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", localFile) else Uri.parse(item.uri)
+                                            val intent = Intent(Intent.ACTION_VIEW).apply { setDataAndType(contentUri, item.mime); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
                                             runCatching { context.startActivity(intent) }.onFailure { message = "Нет приложения для открытия этого файла." }
                                         }) { Text("Открыть") }
                                     } }
