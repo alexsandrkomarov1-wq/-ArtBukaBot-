@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Configure a release-only Android signing setup from CI secrets."""
+"""Configure and preflight a release-only Android signing setup from CI secrets."""
 from __future__ import annotations
 import base64
 import os
+import subprocess
+import tempfile
 from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
@@ -12,10 +14,13 @@ required = ("ANDROID_KEYSTORE_BASE64", "ANDROID_KEYSTORE_PASSWORD", "ANDROID_KEY
 values = {name: os.environ.get(name, "") for name in required}
 ready = all(values.values())
 
-if not ready:
+def set_output(value: bool) -> None:
     if output:
         with open(output, "a", encoding="utf-8") as stream:
-            stream.write("release_ready=false\n")
+            stream.write(f"release_ready={'true' if value else 'false'}\\n")
+
+if not ready:
+    set_output(False)
     print("Release signing secrets are not configured; debug APK only.")
     raise SystemExit(0)
 
@@ -29,6 +34,26 @@ except Exception as exc:
 if len(raw) < 1024:
     raise SystemExit("Decoded Android keystore is unexpectedly small.")
 
+# Validate the existing owner-supplied keystore before placing it in the build tree.
+# Never generate a replacement key in CI: doing so would break update compatibility.
+with tempfile.TemporaryDirectory(prefix="kcore-keystore-check-") as temp_dir:
+    candidate = Path(temp_dir) / "owner-release.jks"
+    candidate.write_bytes(raw)
+    env = os.environ.copy()
+    env["KCORE_STORE_PASSWORD"] = values["ANDROID_KEYSTORE_PASSWORD"]
+    check = subprocess.run(
+        [
+            "keytool", "-list", "-v", "-keystore", str(candidate),
+            "-storepass:env", "KCORE_STORE_PASSWORD",
+            "-alias", values["ANDROID_KEY_ALIAS"],
+        ],
+        env=env, capture_output=True, text=True, check=False,
+    )
+    if check.returncode != 0:
+        raise SystemExit("Android keystore validation failed: store password or alias is incorrect.")
+    if "Entry type: PrivateKeyEntry" not in check.stdout:
+        raise SystemExit("Android keystore alias is not a PrivateKeyEntry; refusing to build a release.")
+
 keystore = root / "mobile" / "android" / "app" / "kcore-release.jks"
 keystore.write_bytes(raw)
 os.chmod(keystore, 0o600)
@@ -40,6 +65,8 @@ version_code = int(os.environ.get("ANDROID_VERSION_CODE", "1"))
 version_name = os.environ.get("ANDROID_VERSION_NAME", "1.0.0")
 if version_code < 1 or version_code > 2100000000:
     raise SystemExit("ANDROID_VERSION_CODE is outside the supported range.")
+if not version_name or any(char in version_name for char in '\\r\\n"'):
+    raise SystemExit("ANDROID_VERSION_NAME contains invalid characters.")
 block = f'''
 // KOMAROVA_CORE release signing: values are supplied only by CI environment secrets.
 android {{
@@ -62,8 +89,6 @@ android {{
     }}
 }}
 '''
-gradle.write_text(source + "\n" + block, encoding="utf-8")
-if output:
-    with open(output, "a", encoding="utf-8") as stream:
-        stream.write("release_ready=true\n")
-print(f"Release signing configured for versionCode={version_code}, versionName={version_name}.")
+gradle.write_text(source + "\\n" + block, encoding="utf-8")
+set_output(True)
+print(f"Release signing preflight passed for alias={values['ANDROID_KEY_ALIAS']}, versionCode={version_code}, versionName={version_name}.")
