@@ -184,9 +184,17 @@
     if (!session.folderId) return;
     ui.refresh.disabled = true;
     try {
-      const data = await request("/api/drive/files?parentId=" + encodeURIComponent(session.folderId));
-      renderFiles(data.files || []);
-      setStatus("Google Диск подключён. В выбранной папке доступно файлов: " + (data.files || []).length + ".");
+      const files = [];
+      let pageToken = "";
+      do {
+        const params = new URLSearchParams({ parentId: session.folderId });
+        if (pageToken) params.set("pageToken", pageToken);
+        const data = await request("/api/drive/files?" + params.toString());
+        files.push(...(data.files || []));
+        pageToken = data.nextPageToken || "";
+      } while (pageToken);
+      renderFiles(files);
+      setStatus("Google Диск подключён. В выбранной папке доступно файлов: " + files.length + ".");
     } catch (error) {
       setStatus(error.message, true);
     } finally {
