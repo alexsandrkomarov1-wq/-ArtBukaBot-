@@ -111,3 +111,30 @@ For every module, report separately:
 - Persistent data tests passed: create, read back, checksum, second-device sync, export and restore.
 
 A green build is not proof of data durability, medical safety, regional reachability or feature completeness. Do not upgrade a module's runtime state without the evidence above.
+
+
+## 10. Contextual page guidance and six-stage work procedure
+
+Every user-facing module must provide a quiet, accessible, page-aware help surface that explains the purpose of the current page, its actually available actions, the expected result and known limitations. Guidance is explanatory: it must not infer a user's intent as fact, initiate an operation, or claim that a capability exists merely because it is described.
+
+The shared guidance layer is implemented once and receives page-specific descriptions from a central route registry. Module-specific controls and business logic remain in their own pages and scripts. The guidance layer must not duplicate module storage, upload, playback, routing, authorization or persistence logic.
+
+Every guided task follows the same six-stage procedure:
+1. **Understand the task:** clarify the intended outcome without inventing user intent.
+2. **Check the initial state:** inspect what exists and what is actually confirmed.
+3. **Plan:** identify required actions, dependencies and constraints.
+4. **Execute:** perform only the actions the user or workflow has authorized.
+5. **Verify:** compare the observed result with the intended outcome; distinguish completed from verified.
+6. **Record:** preserve changes, errors and confirmed state with provenance where available.
+
+The interface must distinguish local-only storage from cloud storage, selected files from saved files, a draft from a published item, a started process from a completed process, and completion from successful verification. Unknown or unavailable capabilities remain explicitly unknown/unavailable. Guidance must be keyboard accessible, usable on mobile, dismissible, compatible with reduced motion and non-blocking.
+
+Acceptance requirements:
+- REQ-UX-GUIDE-001: Every supported page exposes contextual help describing its purpose, available actions and limitations.
+- REQ-UX-GUIDE-002: The shared help surface presents the six-stage work procedure consistently.
+- REQ-UX-GUIDE-003: Page-specific descriptions are maintained centrally without duplicating module functionality.
+- REQ-UX-GUIDE-004: Guidance never represents an unverified capability or action as available or completed.
+- REQ-UX-GUIDE-005: Help is accessible by keyboard and screen readers, dismissible, responsive and non-modal.
+- REQ-UX-GUIDE-006: Storage, execution and verification states are described precisely; local persistence is not described as cloud synchronization.
+
+**Initial implementation boundary:** the shared contextual help is wired through the common site layout and includes route-specific guidance for the home page, music, media, travel, city guide, books, museums, creative spaces, family areas, events, health, movement and journalism. Other routes use a neutral fallback until their page-specific capabilities and limits are inspected. The music page uses the existing local IndexedDB library; this change does not add cloud music storage or cross-device synchronization.
