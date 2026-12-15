@@ -42,4 +42,19 @@ assert "Семейный архив Cloudflare R2" not in media_page and "data-f
 assert "Этот сайт пока не загружает туда файлы" not in cloud_page
 assert registry["project_cloud_verification"]["uploads_allowed"] is False
 assert registry["project_cloud_verification"]["bucket_and_table_verified"] is False
+for route in (
+    '"/about/"', '"/account/"', '"/changes/"', '"/zh-cn/"', '"/cloud-network/"',
+    '"/desktop/"', '"/events/"', '"/legal/"', '"/map/"', '"/observatory/"',
+    '"/offline.html"', '"/projects/"', '"/real-map/"', '"/server-control/"',
+    '"/status/"', '"/tasks/"', '"/telegram/"', '"/tv/"', '"/world-3d-demo/"',
+    '"/world-3d/panoramas/"', '"/artbuk/"', '"/install/"', '"/install/apple/"'
+):
+    assert route in guidance_js, f"Missing page-specific contextual guidance: {route}"
+assert 'path.endsWith(".html")' in guidance_js, "HTML file routes must not be normalized as directory routes"
+install_general = (root / "install-app.md").read_text(encoding="utf-8")
+install_apple = (root / "install.md").read_text(encoding="utf-8")
+assert "permalink: /install/" in install_general
+assert "permalink: /install/apple/" in install_apple
+assert install_general.count("permalink: /install/") == 1
+assert install_apple.count("permalink: /install/apple/") == 1
 print("Media, music and cloud workspace checks passed.")
