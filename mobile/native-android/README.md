@@ -9,6 +9,7 @@ This directory contains the native Kotlin Android client. The legacy Capacitor p
 - Android Storage Access Framework multi-file picker.
 - Persisted read-only URI grants and a local SQLite metadata catalog.
 - Open selected items through Android system intents.
+- Native local audio player with multi-file selection, playback, pause/resume and track navigation.
 - Android thermal status readout where the OS exposes it.
 
 ## Explicitly not implemented yet
@@ -16,7 +17,8 @@ This directory contains the native Kotlin Android client. The legacy Capacitor p
 - Private cloud sign-in, Google Drive/OneDrive/MEGA adapters or synchronization.
 - Managed copies of selected media into app-private storage, export/restore and checksum verification.
 - CameraX capture, Room migrations, WorkManager transfer queue and notifications.
-- Native offline maps, GPS route following, background audio player and media transcoding.
+- Native offline maps and GPS route following.
+- Background playback service, media transcoding and advanced audio queue/metadata.
 - Full feature parity with every web module.
 
 The app must not label any of those unavailable functions as active. Local archive metadata is not a backup and URI access can be revoked by the provider or user.
