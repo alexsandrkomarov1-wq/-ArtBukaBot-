@@ -106,7 +106,7 @@ fun NativeBooksLibrary() {
             }
         }
         Text("Моя полка · ${books.size}",style=MaterialTheme.typography.titleMedium)
-        LazyColumn(Modifier.fillMaxWidth(),verticalArrangement=Arrangement.spacedBy(8.dp)) {
+        LazyColumn(Modifier.fillMaxWidth().weight(1f),verticalArrangement=Arrangement.spacedBy(8.dp)) {
             items(books,key={it.id}) { book ->
                 Card(Modifier.fillMaxWidth()) {
                     Column(Modifier.padding(12.dp),verticalArrangement=Arrangement.spacedBy(5.dp)) {
