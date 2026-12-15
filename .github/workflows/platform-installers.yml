@@ -77,6 +77,13 @@ jobs:
         run: |
           ./gradlew --no-daemon assembleRelease
           cp app/build/outputs/apk/release/app-release.apk ../dist/KOMAROVA_CORE-Android-release.apk
+      - name: Build unsigned Android release APK for owner-side signing
+        if: steps.android-signing.outputs.release_ready != 'true'
+        working-directory: mobile/android
+        run: |
+          ./gradlew --no-daemon assembleRelease
+          test -s app/build/outputs/apk/release/app-release-unsigned.apk
+          cp app/build/outputs/apk/release/app-release-unsigned.apk ../dist/KOMAROVA_CORE-Android-Release-unsigned.apk
       - uses: actions/upload-artifact@v7
         with:
           name: Android-APK
@@ -132,7 +139,7 @@ jobs:
         run: |
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
-          Android: use KOMAROVA_CORE-Android-release.apk only when the protected release signing secrets were configured. The debug-preview APK is for testing and is not a stable update channel.
+          Android: KOMAROVA_CORE-Android-Release-unsigned.apk is a release-variant package for signing locally with the owner's private keystore when CI signing secrets are absent. Sign it locally before installation. The debug-preview APK is for testing only.
           Windows 10/11: run the Windows x64 .exe installer.
           Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
           iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.
