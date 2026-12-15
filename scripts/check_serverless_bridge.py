@@ -8,6 +8,7 @@ RESILIENCE = (ROOT / "docs/platform-resilience-and-conflict-policy.md").read_tex
 MANIFEST = (ROOT / "CORE/registries/platform_client_manifest.json").read_text(encoding="utf-8")
 MEDIA = (ROOT / "media.md").read_text(encoding="utf-8")
 DRIVE_UI = (ROOT / "assets/js/media-google-drive.js").read_text(encoding="utf-8")
+assert "nextPageToken" in DRIVE_UI and "params.set(\"pageToken\", pageToken)" in DRIVE_UI
 TELEGRAM = (ROOT / "cloudflare/worker/src/telegram.js").read_text(encoding="utf-8")
 
 for route in (
