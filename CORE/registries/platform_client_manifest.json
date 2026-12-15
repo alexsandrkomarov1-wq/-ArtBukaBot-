@@ -30,13 +30,14 @@
       ]
     },
     "android": {
-      "client": "native-Kotlin-target",
-      "status": "planned_no_native_app_confirmed",
+      "client": "native-Kotlin-Jetpack-Compose",
+      "status": "bootstrap_implemented_build_verification_pending",
       "architectures": [
         "arm64-v8a"
       ],
       "network_sync": "not_implemented",
-      "offline_storage": "device-private database and app-managed file cache; WorkManager transfer adapter is a target, not a deployed feature",
+      "offline_storage": "implemented local SQLite metadata catalog with Android Storage Access Framework URI grants; managed media copy and backup are not implemented",
+      "implemented_capabilities": ["native_compose_navigation_shell", "local_sqlite_archive_catalog", "storage_access_framework_multi_file_picker", "persisted_read_uri_grants", "system_file_open_intents", "thermal_status_readout"],
       "folder_mapping": "folder_uid maps through Storage Access Framework or app-private storage",
       "requirements": [
         "same_folder_uid_as_web_and_apple",
@@ -140,7 +141,7 @@
       "github_main": "authoritative_source_code_configuration_and_versioned_registries",
       "cloudflare_worker": "authenticated_api_routing_validation_and_coordination_not_primary_archive_storage",
       "web": "primary browser client and local-first catalog view",
-      "android": "primary native mobile client target; not yet packaged",
+      "android": "native Kotlin client bootstrap committed; CI build and physical-device validation pending",
       "apple": "primary native Apple client target; not yet packaged"
     },
     "degraded_modes": {
