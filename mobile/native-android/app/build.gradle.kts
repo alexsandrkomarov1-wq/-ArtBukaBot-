@@ -18,7 +18,6 @@ android {
         release {
             isMinifyEnabled = false
             isShrinkResources = false
-            signingConfig = null
         }
     }
     compileOptions {
