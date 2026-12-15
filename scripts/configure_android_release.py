@@ -17,7 +17,7 @@ ready = all(values.values())
 def set_output(value: bool) -> None:
     if output:
         with open(output, "a", encoding="utf-8") as stream:
-            stream.write(f"release_ready={'true' if value else 'false'}\\n")
+            stream.write(f"release_ready={'true' if value else 'false'}\n")
 
 if not ready:
     set_output(False)
@@ -65,7 +65,7 @@ version_code = int(os.environ.get("ANDROID_VERSION_CODE", "1"))
 version_name = os.environ.get("ANDROID_VERSION_NAME", "1.0.0")
 if version_code < 1 or version_code > 2100000000:
     raise SystemExit("ANDROID_VERSION_CODE is outside the supported range.")
-if not version_name or any(char in version_name for char in '\\r\\n"'):
+if not version_name or any(char in version_name for char in '\r\n"'):
     raise SystemExit("ANDROID_VERSION_NAME contains invalid characters.")
 block = f'''
 // KOMAROVA_CORE release signing: values are supplied only by CI environment secrets.
@@ -89,6 +89,6 @@ android {{
     }}
 }}
 '''
-gradle.write_text(source + "\\n" + block, encoding="utf-8")
+gradle.write_text(source + "\n" + block, encoding="utf-8")
 set_output(True)
 print(f"Release signing preflight passed for alias={values['ANDROID_KEY_ALIAS']}, versionCode={version_code}, versionName={version_name}.")
