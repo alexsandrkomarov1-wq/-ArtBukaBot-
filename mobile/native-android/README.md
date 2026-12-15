@@ -1,34 +1,36 @@
 # KOMAROVA_CORE native Android client
 
-This directory contains the native Kotlin Android client. The legacy Capacitor project in `mobile/` is retained as a historical/web-preview path; it is no longer the Android release build target.
+The native Kotlin application is the Android product target. The legacy Capacitor project is retained only as a historical web-preview path.
 
-## Implemented in the initial native baseline
+## Implemented in source
 
-- Kotlin + Jetpack Compose application shell.
-- Native section navigation for Home, Family Archive, Travel, Library, Music and System.
-- Android Storage Access Framework multi-file picker.
-- Persisted read-only URI grants and a local SQLite metadata catalog.
-- Open selected items through Android system intents.
-- Native local audio player with multi-file selection, playback, pause/resume and track navigation.
-- Android thermal status readout where the OS exposes it.
+- Kotlin + Jetpack Compose application shell and native section navigation.
+- Family archive intake through Android Storage Access Framework.
+- Explicit import copies selected originals into app-private storage, preserving source files.
+- SHA-256 and byte-size metadata for each imported archive copy.
+- SQLite archive catalog with a migration from the earlier URI-only schema.
+- Secure FileProvider access to app-private imported copies.
+- Native persistent books/reading catalog with search, status and page progress.
+- Native MapLibre vector map, six city centers, a six-stop St Petersburg route and an on-demand 2.5D camera tilt.
+- User-triggered one-time access to the last known device location; no background tracking.
+- Native local audio selection and foreground-independent in-app playback controls.
+- Device thermal status readout where Android exposes it.
 
-## Explicitly not implemented yet
+## Not yet implemented or verified
 
-- Private cloud sign-in, Google Drive/OneDrive/MEGA adapters or synchronization.
-- Managed copies of selected media into app-private storage, export/restore and checksum verification.
-- CameraX capture, Room migrations, WorkManager transfer queue and notifications.
-- Native offline maps and GPS route following.
-- Background playback service, media transcoding and advanced audio queue/metadata.
-- Full feature parity with every web module.
+- Continuous GPS route following, turn-by-turn routing, offline map downloads and satellite imagery.
+- Background music playback, lock-screen controls, persistent queue, chapters and sleep timer.
+- Book file import, EPUB/PDF reader, audiobook chapters, bookmarks and text-to-speech.
+- Google Drive, OneDrive and MEGA native OAuth adapters, sync queue and provider reconciliation.
+- Archive export/restore, external backup replication, integrity re-verification and storage quota management.
+- HEIC/HEIF preview generation, video thumbnails/transcoding and metadata editing.
+- End-to-end encryption and family identity/permission integration.
+- Full feature parity with the web workspace.
 
-The app must not label any of those unavailable functions as active. Local archive metadata is not a backup and URI access can be revoked by the provider or user.
+The current archive import creates an app-private copy and a SHA-256 digest, but it is not a second backup. App-private files can be lost when the app is uninstalled or its data is cleared. Export and restore must be implemented and tested before relying on this as the only archive copy.
 
-## Build
+## Build and release
 
-The repository CI installs Android SDK 35 and Gradle 8.9, then runs:
+CI builds a Debug APK and an unsigned Release APK. The unsigned Release is not install-ready for distribution. The owner signs the release locally with the protected keystore. No private signing material is stored in GitHub.
 
-```bash
-gradle --no-daemon assembleDebug assembleRelease
-```
-
-The Release variant is intentionally unsigned. The owner signs it locally with the protected release keystore after verifying key continuity. No private signing material is stored in GitHub.
+A successful CI build proves compilation and packaging only. It does not prove installation, runtime stability, GPS accuracy, offline behavior, battery use or thermal behavior on Samsung M55. Those remain explicit device acceptance tests.
