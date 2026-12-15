@@ -43,7 +43,7 @@ assert "Этот сайт пока не загружает туда файлы" 
 assert registry["project_cloud_verification"]["uploads_allowed"] is False
 assert registry["project_cloud_verification"]["bucket_and_table_verified"] is False
 for route in (
-    '"/about/"', '"/account/"', '"/changes/"', '"/zh-cn/"', '"/cloud-network/"',
+    '"/about/"', '"/account/"', '"/changes/"', '"/zh-cn/"', '"/cloud-network/"', '"/ai-control/"',
     '"/desktop/"', '"/events/"', '"/legal/"', '"/map/"', '"/observatory/"',
     '"/offline.html"', '"/projects/"', '"/real-map/"', '"/server-control/"',
     '"/status/"', '"/tasks/"', '"/telegram/"', '"/tv/"', '"/world-3d-demo/"',
