@@ -1,35 +1,49 @@
-# KOMAROVA_CORE — family cloud authentication readiness
-**Checked:** 2026-12-12
-**Status:** BLOCKED — Cloudflare Access email one-time PIN is not configured or approved for production.
-## Verified hosting state
-- The existing Worker is named `artbukabot`.
-- Its production hostname is `https://artbukabot.alexsandr-komarov1.workers.dev`.
-- The Cloudflare account has no custom domain/route configured for this Worker.
-- The repository does not contain a configured KV namespace or Durable Object binding for login throttling/session state.
-- The public site is GitHub Pages at `https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/`.
-## Why Google Identity cannot simply be replaced
-The R2 API source was selectively ported from PR #129, but its Google Identity login was not ported. R2 requests now require the `CF-Access-Jwt-Assertion` header, which the Worker validates against the configured Cloudflare Access signing keys, issuer and audience. The browser client does not store identity tokens. Google Identity remains limited to the separate Google Drive `drive.file` copy flow.
-A shared password checked by a stateless Worker is not an acceptable production substitute: without durable throttling/lockout and a signed, expiring session, it is vulnerable to online guessing and token replay. CORS is not authentication.
-## Owner decision and safe implementation gate
-- Worker-managed family passcodes are rejected by the owner. Do not implement them, add UI for them, or present them as a selected option.
-- Google Identity is not accepted as the production R2 family login and must not be used to authorize R2 requests.
-- Cloudflare Access email one-time PIN remains the only approved candidate for evaluation, but it is not configured or approved for production. It requires an eligible hostname and a configured Access application/policy protecting `/api/archive/*` and `/api/walks*`. The Worker requires `CF_ACCESS_TEAM_DOMAIN`, `CF_ACCESS_AUD`, `CF_ACCESS_LOGIN_URL`, and `ALLOWED_EMAILS`. The code validates the `CF-Access-Jwt-Assertion` signature against the JWK set at `/cdn-cgi/access/certs`, and checks issuer, audience, expiry and the family email allowlist.
-- Until an identity route is explicitly approved and tested, private archive operations and uploads remain disabled. Selecting R2 does not authorize anonymous or public archive access.
+# KOMAROVA_CORE — readiness семейного облака
+**Проверено:** 15.12.2026
+**Статус:** Google Drive выбран основным семейным файловым хранилищем; сквозной доступ и синхронизация пока не подтверждены.
 
-## Other code gates found in PR #129
-- `family-cloud.js` checks the 9 GiB quota using a single R2 list page capped at 1,000 objects and rejects when truncated. This is fail-closed but not a correct full-archive usage calculation. Implement paginated accounting or a transactional usage index before enabling uploads.
-- The PR deployment workflow creates the R2 bucket automatically. Production deployment must not create billable resources implicitly; bucket provisioning and privacy verification must be a separate explicit operation.
-- `wrangler.toml` in PR #129 configures the R2 binding and public assets, but no live bucket, private access policy, deployed Worker, upload/read-back, SHA-256 integrity check, or second-device test has been verified.
-- The R2 client no longer depends on Google Identity. Google Drive still requires Google services and may be unavailable from mainland China; it is only a temporary exchange path, not the R2 access gate.
-## Required acceptance tests before enabling uploads
-1. The owner-approved identity provider admits intended family members and denies unknown, anonymous, missing, or expired identities.
-2. If Cloudflare Access is selected, verify the Access application, hostname, policy, one-time PIN flow, return URL and denial behavior from an unauthenticated device. Confirm that the Worker receives `CF-Access-Jwt-Assertion` and that the JWT issuer, audience, expiry and email are validated.
-3. Verify browser CORS preflight (`OPTIONS`) succeeds without weakening authentication for archive `GET`, `POST` or `PUT` requests. Test credentialed requests from the GitHub Pages origin and confirm no wildcard CORS is used.
-4. Anonymous requests cannot list, upload, read, overwrite, or enumerate archive objects.
-5. Upload a disposable test file, read it back, and compare byte length and SHA-256.
-6. Verify the same file from a second device and confirm the R2 bucket remains private.
-7. Verify quota accounting over more than 1,000 objects and across multiple list pages.
-8. Confirm no paid plan, automatic resource creation, or real family-original migration is triggered, and test the Access login path from any intended mainland-China network.
+## Каноническое решение
+- Google Drive — основное место хранения семейных оригиналов и резервных копий, выбранных владельцем.
+- Общая целевая папка: IRA KOMAROVA. Её ссылка и ID предоставлены владельцем; это не подтверждает OAuth-права чтения и записи.
+- GitHub `main` хранит код, публичные разрешённые материалы, реестры и документацию.
+- Cloudflare Worker `artbukabot` — HTTPS API-шлюз и раздача статических ресурсов. Он не является хранилищем семейных оригиналов.
+- Cloudflare R2 выведен из проекта по решению владельца. Не создавать bucket, binding, Access application или R2-маршруты; не возвращать R2 в целевую архитектуру.
+- MEGA, OneDrive, pCloud и другие провайдеры не считаются подключёнными, пока для каждого отдельно не выполнены OAuth/разрешение, upload, read-back, проверка целостности и тест второго устройства.
+- Не создавать платную инфраструктуру, новые базы, VPS или новые облачные проекты без отдельного согласия владельца.
 
-## Current decision
-Cloudflare R2 remains the selected future storage provider, but authentication and live infrastructure are not ready. Worker-managed family passcodes are explicitly rejected and must not be implemented or proposed as the approved login. Cloudflare Access email one-time PIN remains only an unconfigured candidate for owner review. The R2 API's Cloudflare Access gate is implemented in source but remains inactive until the hostname, Access application, one-time PIN policy, Worker variables, R2 binding and family email allowlist are configured and tested. Keep `uploads_allowed=false`.
+## Текущая авторизация Google Drive
+- Страница `/media/` использует официальный Google Identity Services.
+- Пользователь сначала подтверждает Google-аккаунт через ID token, затем отдельно выдаёт OAuth-разрешение `drive.file` для Google Drive.
+- Worker проверяет подпись, issuer, audience, срок действия и подтверждённый email ID token; для Drive API дополнительно проверяет access token через Google UserInfo и совпадение аккаунта.
+- Это авторизация операций Google Drive, а не универсальная семейная система ролей. Доступ к файлам ограничивается разрешениями самого Google Drive и OAuth consent.
+- Токены существуют в памяти страницы и передаются только по HTTPS; не записывать их в Git, журналы или чат.
+- Google Picker API key требуется для выбора существующей папки через интерфейс. Если ключ не настроен, приложение должно показать понятную ошибку, а не создавать новую папку вместо выбранной.
+
+## Реализовано в исходниках
+- Worker: `/health`, `/api/drive/config`, список файлов, создание папки, resumable upload start/chunk/status и скачивание копии.
+- Загрузка передаётся частями до 8 MiB с возобновлением по подтверждённому диапазону Google Drive.
+- Публичные маршруты R2-архива отключены; устаревшие `/api/archive/*` и `/api/walks` возвращают HTTP 410.
+- Локальный IndexedDB и очередь браузера не синхронизируются между устройствами сами по себе.
+- Отчёт `configured=true` подтверждает только наличие OAuth Client ID. Успешный deploy и API smoke test не подтверждают вход конкретного владельца, разрешение Drive или передачу файлов.
+
+## Обязательные сквозные проверки
+1. На устройстве владельца открыть `/media/`, выполнить Google sign-in и отдельно разрешить `drive.file`.
+2. Выбрать именно общую папку IRA KOMAROVA через Google Picker. Проверить, что приложение показывает её содержимое.
+3. Загрузить отдельный тестовый файл, не семейный оригинал.
+4. Дождаться завершения resumable upload, найти файл в выбранной папке и скачать его обратно.
+5. Сравнить исходный и скачанный файл по размеру и SHA-256. До появления этой проверки запись не считается подтверждённой.
+6. Открыть тот же файл со второго устройства/семейного аккаунта, которому владелец заранее выдал доступ.
+7. Проверить отказ аккаунту без разрешения. Убедиться, что ни одна операция не публикует файл по общедоступной ссылке.
+8. Повторить тест на нужных сетях и устройствах; успешная проверка в одной сети не доказывает доступность в другой.
+
+## Запреты и условия остановки
+- Не считать локальный IndexedDB облачным архивом или межустройственной синхронизацией.
+- Не перемещать, не удалять и не перезаписывать существующие оригиналы.
+- Не открывать семейную папку публично и не включать публичные ссылки.
+- Не создавать R2 bucket, Cloudflare Access login, Supabase project, VPS или платный ресурс.
+- Не просить владельца отправлять пароли, OAuth tokens, API keys или содержимое secrets в чат.
+- Если OAuth consent, права папки или обратное чтение не прошли, остановить передачу и показать точную ошибку. Не объявлять архив готовым.
+- Если Google Drive недоступен в конкретной сети, это не разрешает автоматически мигрировать данные в другой провайдер.
+
+## История
+Этот файл заменяет прежнюю экспериментальную инструкцию о Cloudflare Access и R2. Упоминания R2 как будущего или выбранного семейного хранилища в старой редакции считать устаревшими. Каноническое решение определяется этим документом и `CORE/registries/storage_target_registry.json`.
