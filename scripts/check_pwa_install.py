@@ -37,9 +37,13 @@ assert "viewport-fit=cover" in layout
 assert "ira-komarova-180.png" in layout
 assert "ira-soft-theme.css" in layout
 install_page = (site / "install" / "index.html").read_text(encoding="utf-8")
-assert "iPhone" in install_page and "iPad" in install_page and "MacBook" in install_page
-assert "Safari" in install_page and "Добавить в Dock" in install_page
-assert "не синхронизирует локальные файлы между устройствами" in install_page
+assert "Android" in install_page and "iPhone" in install_page and "Windows" in install_page
+apple_install_path = site / "install" / "apple" / "index.html"
+assert apple_install_path.is_file(), f"Missing Apple installation guide: {apple_install_path}"
+apple_install_page = apple_install_path.read_text(encoding="utf-8")
+assert "iPhone" in apple_install_page and "iPad" in apple_install_page and "MacBook" in apple_install_page
+assert "Safari" in apple_install_page and "Добавить в Dock" in apple_install_page
+assert "не синхронизирует локальные файлы между устройствами" in apple_install_page
 
 home = site / "index.html"
 assert home.is_file(), f"Missing personal world home page: {home}"
