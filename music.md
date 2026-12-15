@@ -8,7 +8,7 @@ description: Личная музыкальная библиотека KOMAROVA_C
   <header class="music-heading">
     <p class="eyebrow">KOMAROVA_CORE · ЛИЧНАЯ МУЗЫКАЛЬНАЯ КОМНАТА</p>
     <h1 id="music-title">Музыка <em>рядом.</em></h1>
-    <p>Собирай аудиофайлы, создавай подборки и слушай их в одном месте. Файлы сохраняются в локальную библиотеку этого браузера. Облачная синхронизация пока не подключена.</p>
+    <p>Добавляй аудиофайлы, создавай подборки и слушай их в одном месте. Библиотека сохраняется в этом браузере на этом устройстве. Облачная синхронизация пока не подключена.</p>
     <nav class="music-shortcuts" aria-label="Музыкальные разделы">
       <a href="{{ '/media/' | relative_url }}">Фотостудия и медиатека</a>
       <a href="{{ '/' | relative_url }}">Мой мир</a>
@@ -19,9 +19,9 @@ description: Личная музыкальная библиотека KOMAROVA_C
     <div>
       <p class="eyebrow">ЛИЧНАЯ КОЛЛЕКЦИЯ</p>
       <h2 id="music-import-title">Добавить музыку</h2>
-      <p>Выбери аудиофайлы на телефоне или компьютере. Поддерживаемые форматы зависят от браузера и кодеков устройства.</p>
+      <p>Выбери один или несколько аудиофайлов на телефоне или компьютере. После выбора нажми «Сохранить в библиотеку». Поддерживаемые форматы зависят от браузера и кодеков устройства.</p>
     </div>
-    <label class="music-file-picker" for="music-files">＋ Выбрать аудиофайлы</label>
+    <label class="music-file-picker" for="music-files">＋ Добавить аудиофайлы</label>
     <input id="music-files" type="file" accept="audio/*,.mp3,.m4a,.aac,.wav,.ogg,.opus,.flac" multiple>
     <div class="music-import-controls">
       <label>Название подборки
@@ -29,7 +29,7 @@ description: Личная музыкальная библиотека KOMAROVA_C
       </label>
       <button id="music-save-files" type="button" disabled>Сохранить в библиотеку</button>
     </div>
-    <p id="music-import-status" class="music-status" role="status" aria-live="polite">Твоя музыкальная библиотека хранится на этом устройстве.</p>
+    <p id="music-import-status" class="music-status" role="status" aria-live="polite">Сначала добавь аудиофайлы, затем сохрани их в библиотеку на этом устройстве.</p>
   </section>
 
   <section class="music-library-panel" aria-labelledby="music-library-title">
@@ -69,6 +69,5 @@ description: Личная музыкальная библиотека KOMAROVA_C
     <label class="music-volume">Громкость <input id="music-volume" type="range" min="0" max="100" value="70"></label>
     <p id="music-player-status" class="music-status" role="status" aria-live="polite">Воспроизведение запускается вручную.</p>
   </section>
-  
 </section>
-<script src="{{ '/assets/js/music-workspace.js' | relative_url }}?v=20261130-music-workspace-1" defer></script>
+<script src="{{ '/assets/js/music-workspace.js' | relative_url }}?v=20261215-music-workspace-guidance-1" defer></script>
