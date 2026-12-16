@@ -124,6 +124,9 @@ jobs:
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
             test -s mobile/native-android/app/build/outputs/apk/release/app-release.apk
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk
+            CERT_SHA256="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk | grep "Signer #1 certificate SHA-256 digest:" | awk '{print toupper($NF)}' | tr -d ':')"
+            EXPECTED_CERT_SHA256="6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925"
+            if [ "$CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then echo "Android signing certificate differs from the previously verified installed-app certificate"; exit 1; fi
             cp mobile/native-android/app/build/outputs/apk/release/app-release.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Java-Release-signed.apk
           else
             test -s mobile/native-android/app/build/outputs/apk/release/app-release-unsigned.apk
@@ -184,7 +187,7 @@ jobs:
         run: |
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
-          Android primary: KOMAROVA_CORE-Android-Java-Release contains the shared site packaged as local app assets in a native Java WebView shell; the Kotlin local archive is available from the app toolbar. The older Capacitor package is retained as a compatibility build. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Cloud sync still requires end-to-end verification.
+          Android primary: KOMAROVA_CORE-Android-Java-Release contains the shared site packaged as local app assets in a native Java WebView shell at the former Capacitor origin https://localhost, preserving the local WebView storage origin; the Kotlin local archive is available from the app toolbar. The older Capacitor package is retained as a compatibility build. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Cloud sync still requires end-to-end verification.
           Windows 10/11: run the Windows x64 .exe installer.
           Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
           iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.

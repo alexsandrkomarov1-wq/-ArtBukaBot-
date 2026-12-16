@@ -8,7 +8,7 @@ for path in (main, manifest, gradle, kotlin):
     if not path.is_file() or path.stat().st_size == 0:
         raise SystemExit(f"Native Android source missing: {path}")
 java = main.read_text(encoding="utf-8")
-if "WebViewAssetLoader" not in java or "appassets.androidplatform.net" not in java:
+if "WebViewAssetLoader" not in java or "https://localhost" not in java or '.setDomain("localhost")' not in java:
     raise SystemExit("Native Java app must load packaged site assets through HTTPS WebViewAssetLoader")
 if "NativeArchiveActivity" not in manifest.read_text(encoding="utf-8"):
     raise SystemExit("Kotlin local archive activity is not registered")

@@ -33,7 +33,7 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 public final class MainActivity extends ComponentActivity {
-    private static final String APP_ORIGIN = "https://appassets.androidplatform.net";
+    private static final String APP_ORIGIN = "https://localhost";
     private static final int GEO_REQUEST = 7214;
     private WebView webView;
     private ValueCallback<Uri[]> fileCallback;
@@ -80,7 +80,7 @@ public final class MainActivity extends ComponentActivity {
         setContentView(shell);
     }
     private void configureWebView() {
-        WebView.setWebContentsDebuggingEnabled(BuildConfig.DEBUG);
+        WebView.setWebContentsDebuggingEnabled(false);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
         settings.setDomStorageEnabled(true);
@@ -96,7 +96,7 @@ public final class MainActivity extends ComponentActivity {
         settings.setLoadWithOverviewMode(true);
         settings.setGeolocationEnabled(true);
         CookieManager.getInstance().setAcceptThirdPartyCookies(webView, false);
-        WebViewAssetLoader loader = new WebViewAssetLoader.Builder().addPathHandler("/", new SiteAssetsHandler()).build();
+        WebViewAssetLoader loader = new WebViewAssetLoader.Builder().setDomain("localhost").addPathHandler("/", new SiteAssetsHandler()).build();
         webView.setWebViewClient(new WebViewClientCompat() {
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {
                 android.webkit.WebResourceResponse response = loader.shouldInterceptRequest(request.getUrl());

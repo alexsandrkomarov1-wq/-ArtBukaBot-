@@ -31,14 +31,14 @@
     },
     "android": {
       "client": "native-Java WebView shell with packaged local Jekyll site and Kotlin local-archive companion",
-      "status": "native_java_workspace_bootstrap_added_pending_ci_and_physical_device_validation",
+      "status": "native_java_source_compiles_pending_ci_retry_and_physical_device_validation",
       "architectures": [
         "arm64-v8a",
         "armeabi-v7a",
         "x86_64"
       ],
       "network_sync": "not_verified_end_to_end",
-      "offline_storage": "packaged static site assets plus WebView DOM storage and IndexedDB; persistence and service-worker behavior require Samsung M55 validation",
+      "offline_storage": "packaged static site assets served through the same https://localhost origin as the former Capacitor app, preserving WebView localStorage/IndexedDB origin; persistence and service-worker behavior still require Samsung M55 validation",
       "implemented_capabilities": [
         "native_java_activity_and_webview_shell",
         "offline_site_assets_packaged_by_android_ci",
@@ -81,8 +81,11 @@
         "runtime_permissions",
         "physical_install_validation_on_samsung_m55",
         "verify_assetloader_directory_routes_and_service_worker",
-        "verify_external_oauth_handoff"
-      ]
+        "verify_external_oauth_handoff",
+        "verify localStorage_and_IndexedDB continuity from Capacitor https://localhost",
+        "verify APK update signature matches installed Capacitor signer"
+      ],
+      "compatibility_contract": "applicationId org.komarova.core, https://localhost WebView origin, owner signing certificate fingerprint expected to match the previously verified 6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925; upgrade and data continuity must be verified on device"
     },
     "web": {
       "client": "existing-Jekyll-browser-site",

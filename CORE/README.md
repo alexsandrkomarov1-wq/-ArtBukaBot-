@@ -19,8 +19,8 @@ UID является постоянным идентификатором все�
 ## Контракт
 ## Серверная архитектура
 
-- [Главный паспорт серверной архитектуры и подключения](../docs/server-architecture.md) — обязательный контракт для Launcher, LOCAL, ONLINE, БД, Supabase, облачных адаптеров, синхронизации и восстановления.
-- [Общая концепция и переносимая архитектура](../docs/portable-platform-and-community-roadmap.md).
+- [Главный паспорт серверной архитектуры и подключения](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/server-architecture.md) — обязательный контракт для Launcher, LOCAL, ONLINE, БД, Supabase, облачных адаптеров, синхронизации и восстановления.
+- [Общая концепция и переносимая архитектура](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/portable-platform-and-community-roadmap.md).
 
 
 - CORE определяет PERSON-ID, EVENT-ID, PLACE-ID, MATERIAL-ID, статусы и политики.

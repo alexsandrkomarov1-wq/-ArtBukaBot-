@@ -89,6 +89,8 @@ jobs:
           node --check neon/functions/aistatus/index.mjs
       - name: Check three-pane workspace contract
         run: python3 scripts/check_workspace_shell.py ./_site
+      - name: Check all in-app navigation and link destinations
+        run: python3 scripts/check_in_app_navigation.py ./_site
       - name: Check WalksSyncBus module contract
         run: python3 scripts/check_walks_sync_bus.py
       - name: Verify city maps, route binding and fixed height datum

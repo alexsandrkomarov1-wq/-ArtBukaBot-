@@ -4,7 +4,7 @@
 
 - [Текущее состояние](PROJECT_STATE.md)
 - [Журнал решений](DECISIONS.md)
-- Правила папок и памяти: [docs/PROJECT_FOLDER_AND_MEMORY_POLICY.md](../docs/PROJECT_FOLDER_AND_MEMORY_POLICY.md)
+- Правила папок и памяти: [docs/PROJECT_FOLDER_AND_MEMORY_POLICY.md](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/PROJECT_FOLDER_AND_MEMORY_POLICY.md)
 
 ## Правила
 - Обновлять после каждого существенного изменения.
