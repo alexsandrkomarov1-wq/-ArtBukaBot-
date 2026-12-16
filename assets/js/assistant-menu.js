@@ -60,7 +60,7 @@
       event.preventDefault();
       const query=webSearchInput?.value.trim();
       if(!query){webSearchInput?.focus();return;}
-      window.open("https://www.google.com/search?q="+encodeURIComponent(query),"_blank","noopener,noreferrer");
+      if(typeof window.KCOpenExternal==="function")window.KCOpenExternal("https://www.google.com/search?q="+encodeURIComponent(query));else window.location.assign("https://www.google.com/search?q="+encodeURIComponent(query));
     });
     document.querySelectorAll("[data-kc-history-back]").forEach(button=>button.addEventListener("click",()=>{
       const referrer=document.referrer;
