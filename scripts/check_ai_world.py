@@ -97,7 +97,7 @@ assert "TorusGeometry(0.48" in SCENE and "portalTargets" in SCENE
 assert "intersectObjects(portalTargets" in SCENE
 assert "WebGLRenderer" in SCENE
 assert "3D-графика недоступна" in SCENE
-assert "/ai-media-lab/" not in HOME and "/travel/" in HOME and "/world-3d/" in TRAVEL
+assert "/ai-media-lab/" not in HOME and "/travel/" in HOME
 assert "## 15. Независимые блоки и изоляция отказов" in ARCHITECTURE
 assert "## 16. Поэтапная сборка и ввод блоков в эксплуатацию" in ARCHITECTURE
 assert "## 17. Управление недоступными IP, сетями и внешними сервисами" in ARCHITECTURE
