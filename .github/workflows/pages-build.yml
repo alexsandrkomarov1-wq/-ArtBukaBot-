@@ -68,7 +68,9 @@ jobs:
           node --check assets/js/media-studio-light.js
           node --check assets/js/media-archive-gallery.js
           node --check assets/js/media-vault.js
+          node --check assets/js/drive-fingerprint.js
           node --check assets/js/media-google-drive.js
+          node scripts/check_drive_fingerprint.mjs
           node --check assets/js/ira-art-space.js
           node --check assets/js/family-cloud.js
           node --check cloudflare/worker/src/family-cloud.js
