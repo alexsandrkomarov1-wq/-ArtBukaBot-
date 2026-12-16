@@ -15,14 +15,17 @@ permalink: /family-board/
   <p>Здесь можно оставить семейное объявление или отметить памятное место. Пока записи видны только в этом браузере и не появляются у остальных членов семьи. Не добавляйте сюда пароли и другие секретные данные.</p>
 </section>
 
-<div class="fb-tabs" role="tablist" aria-label="Разделы семейного пространства">
-  <button class="fb-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="fb-album-panel" data-fb-tab="album">Семейный альбом</button>
+<div class="fb-tabs" aria-label="Разделы семейного пространства">
+  <a class="fb-tab fb-tab-link" href="{{ '/media/' | relative_url }}">Семейный альбом · фото и видео</a>
+  <div class="fb-tab-controls" role="tablist" aria-label="Инструменты семейного пространства">
+  <button class="fb-tab is-active" type="button" role="tab" aria-selected="true" aria-controls="fb-album-panel" data-fb-tab="album">Каталог источников</button>
   <button class="fb-tab" type="button" role="tab" aria-selected="false" aria-controls="fb-board-panel" data-fb-tab="board">Доска объявлений</button>
   <button class="fb-tab" type="button" role="tab" aria-selected="false" aria-controls="fb-map-panel" data-fb-tab="map">Карта семейных открытий</button>
+  </div>
 </div>
 
 <section id="fb-album-panel" class="fb-panel fb-album-panel" data-fb-panel="album">
-  <div class="fb-section-head"><div><p class="eyebrow">ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p><h2>Семейный альбом</h2><p>Шесть тематических коллекций. Локальные папки устройства и облачные ссылки ведутся отдельно, без смешивания источников.</p></div><span class="fb-counter">6 тематик</span></div>
+  <div class="fb-section-head"><div><p class="eyebrow">ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p><h2>Каталог источников</h2><p>Здесь настраиваются папки и облачные источники. Для просмотра фотографий, видео и редактирования откройте семейную медиастудию.</p><a class="fb-button fb-button-primary" href="{{ '/media/' | relative_url }}">Открыть семейный альбом · фото, видео и редактор</a></div><span class="fb-counter">6 тематик</span></div>
   <div class="fa-theme-grid" data-fa-theme-grid></div>
   <section class="fa-source-workspace" aria-label="Источники выбранной темы">
     <div class="fa-workspace-head"><div><p class="eyebrow" data-fa-theme-label>СЕМЕЙНЫЙ АЛЬБОМ</p><h3 data-fa-theme-title>Выберите тему</h3></div><div class="fa-source-switch" role="group" aria-label="Тип источников"><button type="button" class="is-active" data-fa-source="local" aria-pressed="true">Локальные диски и папки</button><button type="button" data-fa-source="cloud" aria-pressed="false">Облачные диски</button></div></div>
