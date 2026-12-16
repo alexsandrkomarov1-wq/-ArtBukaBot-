@@ -99,7 +99,10 @@
     if (!window.KCDriveFingerprint || typeof window.KCDriveFingerprint.fingerprint !== "function") {
       throw new Error("Модуль проверки содержимого не загрузился. Обновите страницу и повторите попытку.");
     }
-    return window.KCDriveFingerprint.fingerprint(file);
+    return window.KCDriveFingerprint.fingerprint(file, progress => {
+      const percent = progress.total ? Math.round(progress.processed / progress.total * 100) : 100;
+      setStatus("Проверка файла «" + file.name + "»: " + percent + "% · " + (progress.processed / MiB).toFixed(1) + " / " + (progress.total / MiB).toFixed(1) + " МБ. Передача ещё не началась.");
+    });
   };
   const readTransfer = key => {
     try { return JSON.parse(sessionStorage.getItem(key) || "null"); } catch { return null; }
@@ -116,7 +119,18 @@
     if (body && !(body instanceof FormData) && !(body instanceof Blob) && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
-    const response = await fetch(API + path, { ...options, headers, cache: "no-store" });
+    const timeoutMs = path === "/api/drive/upload/chunk" ? 120000 : 45000;
+    const controller = new AbortController();
+    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+    let response;
+    try {
+      response = await fetch(API + path, { ...options, headers, cache: "no-store", signal: controller.signal });
+    } catch (error) {
+      if (controller.signal.aborted) throw new Error("Истекло время ожидания ответа Cloudflare/Google (" + Math.round(timeoutMs / 1000) + " с). Проверьте соединение или прокси; сессию загрузки можно продолжить.");
+      throw new Error("Сетевая ошибка при обращении к Cloudflare/Google: " + (error.message || "соединение прервано"));
+    } finally {
+      window.clearTimeout(timeoutId);
+    }
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || "Запрос к Google Drive завершился ошибкой (" + response.status + ").");
     return data;
@@ -326,11 +340,13 @@
       writeTransfer(key, state);
     }
     let retries = 0;
-    const chunkSize = chunkSizeFor(channel);
+    let chunkSize = chunkSizeFor(channel);
+    let recentRate = 0;
     try {
       while (state.nextOffset < file.size) {
         const start = state.nextOffset;
         const end = Math.min(start + chunkSize, file.size);
+        const chunkStartedAt = performance.now();
         const chunk = file.slice(start, end, file.type || "application/octet-stream");
         state.bytesAttempted += chunk.size;
         writeTransfer(key, state);
@@ -354,8 +370,13 @@
           }
           state.nextOffset = result.nextOffset;
           retries = 0;
+          const elapsedSeconds = Math.max(0.05, (performance.now() - chunkStartedAt) / 1000);
+          const confirmedBytes = Math.max(0, state.nextOffset - start);
+          recentRate = confirmedBytes / elapsedSeconds;
+          const nextChunkSize = recentRate >= 5 * MiB ? 8 * MiB : recentRate >= MiB ? 4 * MiB : recentRate >= 256 * 1024 ? MiB : 256 * 1024;
+          chunkSize = Math.min(nextChunkSize, chunkSizeFor({ ...channel, channel: channel.channel === "wifi" || channel.channel === "ethernet" ? "wifi" : channel.channel }));
           writeTransfer(key, state);
-          setStatus("Передача «" + file.name + "»: " + (state.nextOffset / 1048576).toFixed(1) + " / " + (file.size / 1048576).toFixed(1) + " МБ. Канал: " + channel.channel + ".");
+          setStatus("Передача «" + file.name + "»: " + (state.nextOffset / MiB).toFixed(1) + " / " + (file.size / MiB).toFixed(1) + " МБ · " + (recentRate / MiB).toFixed(2) + " МБ/с · следующий фрагмент " + (chunkSize / 1024).toFixed(0) + " КиБ.");
         } catch (error) {
           retries += 1;
           if (retries > 5) throw error;
@@ -443,20 +464,22 @@
         ui.uploadButton.disabled = true;
         let uploaded = 0;
         let uploadFailure = "";
-        for (const entry of files) {
+        for (let fileIndex = 0; fileIndex < files.length; fileIndex += 1) {
+          const entry = files[fileIndex];
           try {
             const result = await uploadDriveFile(entry.file, channel);
             uploaded += 1;
             if (entry.queueId) await removeArtQueueItem(entry.queueId);
             setStatus("Сохранено в Google Drive: " + result.name + " (" + (entry.file.size / 1048576).toFixed(1) + " МБ).");
           } catch (error) {
-            uploadFailure = "Не удалось завершить «" + entry.file.name + "»: " + error.message + ". Подтверждённые части сохранены в сессии передачи; очередь рисунков не очищена.";
+            session.pendingFiles = files.slice(fileIndex).filter(item => !item.queueId).map(item => item.file);
+            uploadFailure = "Не удалось завершить «" + entry.file.name + "»: " + error.message + ". Выбранные файлы сохранены в очереди интерфейса; подтверждённые части можно продолжить после повторного выбора или запуска передачи.";
             break;
           }
         }
-        session.pendingFiles = [];
+        if (!uploadFailure) session.pendingFiles = [];
         const remainingArt = await listArtQueue();
-        ui.uploadButton.disabled = !remainingArt.length;
+        ui.uploadButton.disabled = !(session.pendingFiles.length || remainingArt.length);
         await refreshFiles();
         if (uploadFailure) setStatus(uploadFailure, true);
         else if (uploaded === files.length && uploaded) setStatus("Загрузка завершена. Файлов сохранено: " + uploaded + ". Очередь рисунков: " + remainingArt.length + ". Исходные версии не изменены.");
