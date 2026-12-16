@@ -270,6 +270,7 @@ description: Семейный альбом фотографий, видео, а�
 <script src="{{ '/assets/js/drive-fingerprint.js' | relative_url }}?v=20261216-content-fingerprint-1" defer></script>
 <script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261216-content-fingerprint-4" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261212-mobile-capture-1" defer></script>
+<script src="{{ '/assets/js/media-archive-gallery.js' | relative_url }}?v=20261216-media-25d-1" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
 <script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
 <script src="{{ '/assets/js/kc-gallery-25d-ux.js' | relative_url }}?v=20261203-gallery-ux-1" defer></script>
