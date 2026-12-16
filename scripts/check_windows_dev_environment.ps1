@@ -24,7 +24,14 @@ if ($javaPath) {
   $javaText = (& java -version 2>&1 | Out-String).Trim()
   Add-Check "Java runtime" $true ($javaText -replace '\r?\n','; ') "REQUIRED"
 } else { Add-Check "Java runtime" $false "Install JDK 21 and set JAVA_HOME" "REQUIRED" }
-$jdkCandidates = @($env:JAVA_HOME,"C:\Program Files\Java\jdk-21","C:\Program Files\Eclipse Adoptium","C:\Program Files\Microsoft\jdk-21") | Where-Object { $_ -and (Test-Path (Join-Path $_ "bin\java.exe")) } | Select-Object -Unique
+$jdkCandidates = @()
+if ($env:JAVA_HOME -and (Test-Path (Join-Path $env:JAVA_HOME "bin\java.exe"))) { $jdkCandidates += $env:JAVA_HOME }
+foreach($base in @("C:\Program Files\Java","C:\Program Files\Eclipse Adoptium","C:\Program Files\Microsoft")) {
+  if(Test-Path $base) {
+    $jdkCandidates += Get-ChildItem $base -Directory -ErrorAction SilentlyContinue | Where-Object { $_.Name -match 'jdk|21' -and (Test-Path (Join-Path $_.FullName "bin\java.exe")) } | Select-Object -ExpandProperty FullName
+  }
+}
+$jdkCandidates = $jdkCandidates | Select-Object -Unique
 $jdk21 = $false
 $jdkDetails = @()
 foreach($candidate in $jdkCandidates) {
