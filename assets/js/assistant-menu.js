@@ -43,8 +43,9 @@ function setOpen(value){
 drawer.classList.toggle("is-open",value);
 drawer.setAttribute("aria-hidden",String(!value));
 toggle.setAttribute("aria-expanded",String(value));
-backdrop.hidden=!value;
-document.body.classList.toggle("kc-menu-lock",value);
+backdrop.hidden=true;
+document.body.classList.toggle("kc-menu-open",value);
+document.body.classList.remove("kc-menu-lock");
 if(value){previousFocus=document.activeElement;close.focus();}
 else{
 groups.forEach(group=>{
