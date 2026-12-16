@@ -38,6 +38,15 @@ toggle.addEventListener("click",()=>setOpen(!drawer.classList.contains("is-open"
 drawer.querySelector("[data-kc-menu-close]")?.addEventListener("click",()=>setOpen(false));
 backdrop.addEventListener("click",()=>setOpen(false));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open"))setOpen(false);});
+const dragHandle=one(".kc-menu-head");
+if(dragHandle){
+let drag=null;
+dragHandle.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||e.target.closest("button,a,input,select"))return;if(!drawer.classList.contains("is-open"))return;const rect=drawer.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};drawer.classList.add("is-dragged");dragHandle.setPointerCapture(e.pointerId);dragHandle.classList.add("is-dragging");});
+dragHandle.addEventListener("pointermove",e=>{if(!drag)return;const rect=drawer.getBoundingClientRect();const left=Math.max(0,Math.min(window.innerWidth-rect.width,drag.left+e.clientX-drag.x));const top=Math.max(0,Math.min(window.innerHeight-Math.min(rect.height,window.innerHeight),drag.top+e.clientY-drag.y));drawer.style.setProperty("--kc-drag-x",left+"px");drawer.style.setProperty("--kc-drag-y",top+"px");});
+const stopDrag=e=>{if(!drag)return;drag=null;dragHandle.classList.remove("is-dragging");if(dragHandle.hasPointerCapture(e.pointerId))dragHandle.releasePointerCapture(e.pointerId);};
+dragHandle.addEventListener("pointerup",stopDrag);dragHandle.addEventListener("pointercancel",stopDrag);
+}
+
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
