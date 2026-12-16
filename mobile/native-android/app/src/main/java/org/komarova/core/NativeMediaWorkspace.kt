@@ -66,8 +66,9 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                     if (current.mime.startsWith("image/")) {
                         AndroidView(factory = { viewContext -> ImageView(viewContext).apply {
                             scaleType = ImageView.ScaleType.FIT_CENTER
+                            tag = current.uri
                             setImageURI(Uri.parse(current.uri))
-                        } }, update = { it.setImageURI(Uri.parse(current.uri)) }, modifier = Modifier.fillMaxWidth().weight(1f))
+                        } }, update = { view -> if (view.tag != current.uri) { view.tag = current.uri; view.setImageURI(Uri.parse(current.uri)) } }, modifier = Modifier.fillMaxWidth().weight(1f))
                     } else if (current.mime.startsWith("video/")) {
                         AndroidView(factory = { viewContext -> VideoView(viewContext).apply {
                             setVideoURI(Uri.parse(current.uri))
