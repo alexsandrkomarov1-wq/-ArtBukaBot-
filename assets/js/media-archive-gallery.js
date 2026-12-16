@@ -22,7 +22,32 @@ const book=$(".archive-book-spread");
 const bookCaption=$("[data-archive-book-caption]");
 const status=$("[data-archive-gallery-status]");
 const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const stage=$(".archive-gallery-stage",gallery);
 let position=0,timer=null;
+if(stage){
+stage.dataset.kcMediaEngine="2.5d";
+stage.setAttribute("aria-label","Интерактивная 2.5D-галерея: проведите пальцем для перелистывания");
+if(!reduce){
+let startX=0,startY=0;
+stage.addEventListener("pointermove",event=>{
+if(event.pointerType!=="mouse")return;
+const rect=stage.getBoundingClientRect();
+const x=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;
+const y=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;
+stage.style.setProperty("--kc-media-tilt-x",(y*-3.2).toFixed(2)+"deg");
+stage.style.setProperty("--kc-media-tilt-y",(x*4.2).toFixed(2)+"deg");
+});
+const resetTilt=()=>{stage.style.setProperty("--kc-media-tilt-x","0deg");stage.style.setProperty("--kc-media-tilt-y","0deg");};
+stage.addEventListener("pointerleave",resetTilt);
+stage.addEventListener("pointerdown",event=>{if(event.pointerType==="touch"){startX=event.clientX;startY=event.clientY;}});
+stage.addEventListener("pointerup",event=>{
+if(event.pointerType!=="touch")return;
+const dx=event.clientX-startX,dy=event.clientY-startY;
+if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2)paint(dx<0?1:-1);
+});
+stage.addEventListener("pointercancel",resetTilt);
+}
+}
 const paint=(step=1)=>{
 if(!photoList.length||frames.length!==3)return;
 position=(position+step+photoList.length)%photoList.length;
