@@ -1,7 +1,7 @@
 {
   "schema_version": "1.0.0",
   "registry_id": "KOMAROVA_AI_MODEL_REGISTRY",
-  "updated": "2026-12-02",
+  "updated": "2026-12-16",
   "status_semantics": [
     "PLANNED",
     "RESEARCH",
@@ -103,6 +103,123 @@
       ],
       "last_tested": null,
       "notes": "Research candidate only. Not included in APK and not verified on Samsung M55 or the project's Windows target."
+    },
+    {
+      "id": "qwen3-1.7b-instruct-q4-k-m",
+      "name": "Qwen3-1.7B Instruct Q4_K_M",
+      "publisher": "Qwen",
+      "source": "https://huggingface.co/Qwen/Qwen3-1.7B-GGUF",
+      "runtime": "llama.cpp (GGUF)",
+      "quantization": "Q4_K_M",
+      "approximate_model_size_mb": 1200,
+      "roles": [
+        "primary_local_text_assistant_candidate",
+        "offline_text_tasks",
+        "metadata_draft_candidate",
+        "summarization_candidate"
+      ],
+      "status": "RESEARCH",
+      "execution_targets": [
+        "Windows_x64_local_after_benchmark",
+        "Linux_x64_local_after_benchmark",
+        "Android_ARM64_after_NDK_JNI_integration_and_device_benchmark"
+      ],
+      "constraints": [
+        "Model weights downloaded separately only after explicit user action; never bundled in APK, EXE, AppImage or DMG",
+        "Default Android context and generation limits must be conservative; do not run concurrently with speech/image models under memory pressure",
+        "Target Android model is optional and may be disabled automatically on thermal, battery or memory pressure",
+        "No direct access to private archive, credentials, tokens, health records or database",
+        "No model output may modify ORIGINAL files or registry facts without human approval",
+        "Check model card and distribution terms before shipping model metadata or weights"
+      ],
+      "required_tests": [
+        "model_download_and_checksum",
+        "load_model",
+        "Russian_short_dialogue",
+        "prompt_safety",
+        "offline_after_download",
+        "peak_memory",
+        "first_token_latency",
+        "thermal_and_battery_on_Samsung_M55",
+        "repeat_run",
+        "session_restart"
+      ],
+      "last_tested": null,
+      "notes": "Selected primary candidate for benchmarking, not installed or verified. Keep Qwen2.5 and Llama 3.2 records as alternatives, not simultaneous defaults."
+    },
+    {
+      "id": "whisper-base-q5-0",
+      "name": "Whisper Base multilingual Q5_0",
+      "publisher": "OpenAI Whisper model / whisper.cpp quantized conversion",
+      "source": "https://github.com/ggml-org/whisper.cpp",
+      "runtime": "whisper.cpp",
+      "quantization": "Q5_0",
+      "approximate_model_size_mb": 110,
+      "roles": [
+        "offline_speech_to_text",
+        "subtitle_draft",
+        "voice_search_transcription"
+      ],
+      "status": "RESEARCH",
+      "execution_targets": [
+        "Windows_x64_after_native_build",
+        "Linux_x64_after_native_build",
+        "Android_ARM64_after_NDK_JNI_integration"
+      ],
+      "constraints": [
+        "Push-to-talk only; no always-on microphone",
+        "Download model separately after explicit user action",
+        "Transcription is a draft and must retain source audio reference",
+        "Pause or defer on thermal, low battery or memory pressure",
+        "Do not upload audio to cloud without per-recording consent"
+      ],
+      "required_tests": [
+        "Russian_speech_sample",
+        "word_error_rate_sampled",
+        "latency",
+        "peak_memory",
+        "offline_after_download",
+        "thermal_and_battery"
+      ],
+      "last_tested": null,
+      "notes": "Base Q5_0 is the initial balance candidate. Compare tiny and small variants on target hardware before making a default."
+    },
+    {
+      "id": "onnx-runtime-mobile-cpu",
+      "name": "ONNX Runtime mobile CPU provider",
+      "publisher": "Microsoft",
+      "source": "https://onnxruntime.ai/docs/",
+      "runtime": "ONNX Runtime Android / DirectML / CPU EP",
+      "quantization": "Model-dependent INT8/FP16; no model weights bundled",
+      "approximate_model_size_mb": null,
+      "roles": [
+        "local_ocr",
+        "image_classification",
+        "lightweight_image_processing"
+      ],
+      "status": "RESEARCH",
+      "execution_targets": [
+        "Android_ARM64_CPU_after_benchmark",
+        "Windows_DirectML_or_CPU_after_benchmark",
+        "Linux_CPU_after_benchmark"
+      ],
+      "constraints": [
+        "Runtime alone is not an image AI model; select and license each task model separately",
+        "Do not add GPU or NNAPI execution providers until tested on actual devices",
+        "No face recognition or identity inference",
+        "Keep originals immutable and store outputs as derivative MATERIAL-ID",
+        "Defer processing under thermal or memory pressure"
+      ],
+      "required_tests": [
+        "model_specific_accuracy",
+        "cold_start",
+        "peak_memory",
+        "latency",
+        "thermal_and_battery",
+        "offline_execution"
+      ],
+      "last_tested": null,
+      "notes": "Adopt only for bounded, explicitly requested tasks such as OCR or object/scene tagging after selecting a suitable model."
     }
   ]
 }
