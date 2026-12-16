@@ -1,20 +1,31 @@
 from pathlib import Path
+from urllib.parse import urlsplit
 import json
+import re
 import sys
 ROOT=Path(__file__).resolve().parents[1]
 SITE=Path(sys.argv[1] if len(sys.argv)>1 else "_site")
 layout=(ROOT/"_layouts/default.html").read_text(encoding="utf-8")
 home=(ROOT/"index.md").read_text(encoding="utf-8")
-labels=["Главная","Семья","Календарь","Документы и архив","Рабочее пространство","Медиатека","Облако и настройки"]
-assert layout.count('class="kc-menu-item kc-menu-primary"')==7,"Main navigation must contain exactly seven root sections"
-for label in labels:
-    assert label in layout,f"Missing main navigation section: {label}"
-assert layout.count('data-search="проекты мастерские')==0,"Legacy duplicate project menu entry detected"
+menu=layout.partition('<div class="kc-menu-root">')[2].partition('<div class="family-helper"')[0]
+assert menu and menu.count('data-kc-nav-screen="')==3,"The shared navigation must expose exactly three levels"
+for marker in ('data-kc-nav-spaces','data-kc-nav-sections','data-kc-nav-tools','data-kc-menu-close','data-kc-menu-backdrop'):
+    assert marker in menu,f"Missing navigation control: {marker}"
+menu_js=(ROOT/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
+spaces=re.findall(r'\{id:"([^"]+)",icon:"[^"]+",name:"([^"]+)",desc:',menu_js)
+expected={"Public Space","City Architecture","Interests / Hobbies","Media Player","Art Space","Семья и память"}
+actual={name for _,name in spaces}
+assert len(spaces)==6 and actual==expected,f"Expected five independent workspaces plus family archive; got {sorted(actual)}"
+assert "location.href=base+path" in menu_js,"Navigation actions must open their target route"
 assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home and 'class="kc-home-scene"' in home,"Canonical family album homepage is missing"
-for route in ["documents","settings","media","travel","family-board","events","projects"]:
-    page=SITE/route/"index.html"
-    assert page.is_file() and page.stat().st_size>0,f"Built page is missing: {page}"
+routes=set()
+for raw in re.findall(r'\["[^"]+","(/[^"]*)"\]',menu_js):
+    path=urlsplit(raw).path
+    route=path.strip("/")
+    target=(SITE/route/"index.html") if route else (SITE/"index.html")
+    assert target.is_file() and target.stat().st_size>0,f"Navigation target is missing from built app: {raw} -> {target}"
+    routes.add(path)
 config=json.loads((ROOT/"mobile/capacitor.config.json").read_text(encoding="utf-8"))
 assert config.get("webDir")=="www","Capacitor webDir must remain www"
 assert (ROOT/"mobile/package.json").is_file(),"Capacitor package manifest is missing"
-print("KOMAROVA_CORE architecture check passed: seven root sections, canonical home, required built routes and Capacitor webDir.")
+print(f"KOMAROVA_CORE architecture check passed: {len(spaces)} navigation roots, three levels, {len(routes)} real destinations, canonical home and Capacitor webDir.")
