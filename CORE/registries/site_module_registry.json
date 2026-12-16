@@ -382,22 +382,24 @@
     {
       "module_id": "books-stories",
       "label": "Книжная библиотека и истории",
-      "path": null,
+      "path": "/books/",
       "parent_id": "home",
       "layer": "personal-workspaces",
-      "runtime_state": "HOME_OVERLAY_LOCAL_WORKSPACE",
+      "runtime_state": "OPEN_CATALOGS_WITH_BROWSER_LOCAL_SHELF",
       "shared_contracts": [
         "PROJECT_UID",
         "local story identity"
       ],
       "integrations": [
+        "Open Library public search API",
+        "Internet Archive public search API",
         "books-home include",
         "writing-store",
         "books-notes",
-        "reading shelf",
+        "browser-local reading shelf",
         "audiobook player target"
       ],
-      "data_scope": "browser-local books and stories until authenticated library sync is implemented"
+      "data_scope": "public catalog metadata and browser-local reading shelf; authenticated personal library sync and long-form audiobook playback remain unverified"
     },
     {
       "module_id": "writing-studio",
