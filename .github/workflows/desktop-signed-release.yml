@@ -72,6 +72,7 @@ jobs:
           Write-Host "Verified publisher: $($installerSignature.SignerCertificate.Subject)"
           Write-Host "Installer thumbprint: $($installerSignature.SignerCertificate.Thumbprint)"
       - name: Publish only the verified signed installer and update manifest
+        shell: bash
         working-directory: desktop
         env:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
