@@ -39,7 +39,7 @@ assert 'media-assistant.js' not in layout and 'media-voice-input.js' not in layo
 assert 'media-archive-gallery.css' in page and 'media-archive-gallery.js' in page, 'The media 2.5D runtime must be loaded on the media page'
 gallery_runtime = (root / 'assets/js/media-archive-gallery.js').read_text(encoding='utf-8')
 gallery_style = (root / 'assets/css/media-archive-gallery.css').read_text(encoding='utf-8')
-for token in ('data-kc-media-engine="2.5d"', 'pointermove', 'pointerup', 'prefers-reduced-motion'):
+for token in ('setAttribute("data-kc-media-engine","2.5d")', 'pointermove', 'pointerup', 'prefers-reduced-motion'):
     assert token in gallery_runtime, f'Media 2.5D interaction missing: {token}'
 media_viewer_runtime = (root / 'assets/js/media-library.js').read_text(encoding='utf-8')
 for token in ('ui.viewer.dataset.kcMediaEngine = "2.5d"', 'pointermove', 'pointerup'):
@@ -47,4 +47,9 @@ for token in ('ui.viewer.dataset.kcMediaEngine = "2.5d"', 'pointermove', 'pointe
 for token in ('perspective:', 'transform-style:preserve-3d', 'data-kc-media-engine="2.5d"', 'prefers-reduced-motion:reduce'):
     assert token in gallery_style, f'Media 2.5D rendering missing: {token}'
 assert 'media-archive-gallery.js' in (root / 'service-worker.js').read_text(encoding='utf-8') and 'media-archive-gallery.css' in (root / 'service-worker.js').read_text(encoding='utf-8')
-print('Media viewer and lightweight 2.5D runtime checks passed: local gallery, Drive copies, touch parallax, reduced motion and offline assets.')
+native_media = (root / 'mobile/native-android/app/src/main/java/org/komarova/core/NativeMediaWorkspace.kt').read_text(encoding='utf-8')
+for token in ('graphicsLayer', 'detectDragGestures', 'rotationX', 'rotationY', 'VideoView', 'ImageView', 'NativeMediaWorkspace'):
+    assert token in native_media, f'Android native 2.5D media engine missing: {token}'
+activity = (root / 'mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.kt').read_text(encoding='utf-8')
+assert '"Медиатека" -> NativeMediaWorkspace(archive)' in activity and '"Медиатека"' in activity
+print('Media viewer and 2.5D runtime checks passed: web gallery, Android native gallery, touch parallax, video, reduced motion and offline assets.')

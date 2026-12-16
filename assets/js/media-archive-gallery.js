@@ -25,7 +25,7 @@ const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 const stage=$(".archive-gallery-stage",gallery);
 let position=0,timer=null;
 if(stage){
-stage.dataset.kcMediaEngine="2.5d";
+stage.setAttribute("data-kc-media-engine","2.5d");
 stage.setAttribute("aria-label","Интерактивная 2.5D-галерея: проведите пальцем для перелистывания");
 if(!reduce){
 let startX=0,startY=0;

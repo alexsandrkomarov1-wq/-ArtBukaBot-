@@ -80,7 +80,7 @@ private fun NativeCoreApp() {
     val context = LocalContext.current
     val db = remember { ArchiveDb(context) }
     val archive = remember { mutableStateListOf<ArchiveItem>() }
-    val sections = listOf("Главная", "Семья", "Путешествия", "Книги", "Музыка", "Творчество", "Система")
+    val sections = listOf("Главная", "Семья", "Медиатека", "Путешествия", "Книги", "Музыка", "Творчество", "Система")
     var page by remember { mutableStateOf("Главная") }
     var message by remember { mutableStateOf("Локальный режим готов. Файлы остаются на этом устройстве.") }
     var toolsExpanded by remember { mutableStateOf(false) }
@@ -168,6 +168,7 @@ private fun NativeCoreApp() {
                                 camera.launch(uri)
                             }.onFailure { message = "Не удалось открыть камеру: ${it.message ?: "ошибка доступа"}" }
                         })
+                        DropdownMenuItem(text = { Text("Открыть медиатеку") }, onClick = { toolsExpanded = false; page = "Медиатека" })
                         DropdownMenuItem(text = { Text("Добавить материалы") }, onClick = {
                             toolsExpanded = false
                             page = "Семья"
@@ -227,6 +228,7 @@ private fun NativeCoreApp() {
                                     }
                                 }
                             }
+                            "Медиатека" -> NativeMediaWorkspace(archive)
                             "Путешествия" -> NativeTravelMap()
                             "Книги" -> NativeBooksLibrary()
                             "Музыка" -> NativeMusicPlayer()
