@@ -1,4 +1,5 @@
-const { app, BrowserWindow } = require("electron");
+const { app, BrowserWindow, dialog } = require("electron");
+const { autoUpdater } = require("electron-updater");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
@@ -37,6 +38,39 @@ async function createWindow(port) {
   windowRef.on("closed", () => { windowRef = null; });
   await windowRef.loadURL("http://127.0.0.1:" + port + "/");
 }
-app.whenReady().then(async () => { app.setName("Ира Комарова"); const port = await startServer(); await createWindow(port); app.on("activate", () => { if (!windowRef) createWindow(port); }); }).catch(error => { console.error(error); app.quit(); });
+function configureAutoUpdates() {
+  if (!app.isPackaged || process.platform !== "win32") return;
+  autoUpdater.autoDownload = true;
+  autoUpdater.autoInstallOnAppQuit = true;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.logger = console;
+  autoUpdater.on("error", error => console.error("KOMAROVA_CORE update error:", error));
+  autoUpdater.on("update-downloaded", async info => {
+    if (!windowRef || windowRef.isDestroyed()) return;
+    try {
+      const result = await dialog.showMessageBox(windowRef, {
+        type: "info",
+        title: "Обновление Ира Комарова",
+        message: "Обновление " + info.version + " загружено.",
+        detail: "Можно перезапустить приложение сейчас. Если выбрать «Позже», обновление установится при следующем закрытии приложения.",
+        buttons: ["Перезапустить и обновить", "Позже"],
+        defaultId: 0,
+        cancelId: 1,
+        noLink: true
+      });
+      if (result.response === 0) autoUpdater.quitAndInstall(false, true);
+    } catch (error) {
+      console.error("KOMAROVA_CORE update prompt error:", error);
+    }
+  });
+  autoUpdater.checkForUpdates().catch(error => console.error("KOMAROVA_CORE update check failed:", error));
+}
+app.whenReady().then(async () => {
+  app.setName("Ира Комарова");
+  const port = await startServer();
+  await createWindow(port);
+  configureAutoUpdates();
+  app.on("activate", () => { if (!windowRef) createWindow(port); });
+}).catch(error => { console.error(error); app.quit(); });
 app.on("window-all-closed", () => { if (server) server.close(); if (process.platform !== "darwin") app.quit(); });
 app.on("before-quit", () => { if (server) server.close(); });
