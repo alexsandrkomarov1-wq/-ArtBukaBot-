@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Рабочее пространство
-description: Три одновременно работающие панели KOMAROVA_CORE: каталоги, рабочий стол и медиатека.
+description: "Три одновременно работающие панели KOMAROVA_CORE: каталоги, рабочий стол и медиатека."
 ---
 <section class="kc-workspace" data-kc-workspace>
 <header class="kc-workspace__heading"><div><p class="kc-workspace__eyebrow">KOMAROVA_CORE · ЕДИНОЕ ОКНО</p><h1>Рабочее пространство</h1><p>Три независимые области. Переходы и открытые материалы сохраняются отдельно.</p></div><a class="kc-workspace__home" href="{{ '/' | relative_url }}">На главную</a></header>
