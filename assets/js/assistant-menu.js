@@ -1,109 +1,43 @@
 (function(){
 "use strict";
+const spaces=[
+{id:"public",icon:"⌖",name:"Public Space",desc:"Исследование общественной среды и городских объектов",sections:[
+{id:"research",name:"Исследования и среда",desc:"Места, объекты, наблюдения и сравнения",tools:[["Общественные пространства","/public-space/"],["Объекты и инфраструктура","/public-space/"],["Сравнение территорий","/public-space/"]]},
+{id:"proposals",name:"Предложения и проекты",desc:"Идеи улучшения, сценарии и результаты",tools:[["Проекты улучшения","/public-space/"],["Предложения и обсуждения","/public-space/"]]}]},
+{id:"city",icon:"⌂",name:"City Architecture",desc:"Карты, сканирование, реконструкция и проектирование",sections:[
+{id:"maps",name:"Карты и территории",desc:"Городские карты, маршруты и спутниковый слой",tools:[["Путешествия и города","/travel/"],["Городской гид","/walks-module/"],["Карты и маршруты","/walks-module/"]]},
+{id:"models",name:"Модели и реконструкция",desc:"Сканирование, 2.5D/3D, проектирование и экспорт",tools:[["Музеи и панорамы","/museums/"],["Архитектурные проекты","/projects/"]]}]},
+{id:"hobbies",icon:"✿",name:"Interests / Hobbies",desc:"Личные интересы, коллекции, материалы и проекты",sections:[
+{id:"collections",name:"Коллекции и материалы",desc:"Личные собрания, книги и тематические подборки",tools:[["Книжный мир","/books/"],["Документы и материалы","/documents/"]]},
+{id:"projects",name:"Личные проекты",desc:"Заметки, задачи и авторские истории",tools:[["Задачи","/tasks/"],["Журналистика и истории","/journalism/"],["Календарь","/events/"]]}]},
+{id:"media",icon:"♫",name:"Media Player",desc:"Локальная медиатека и воспроизведение",sections:[
+{id:"library",name:"Медиатека",desc:"Фотографии, видео, аудио и семейный архив",tools:[["Фото и видео","/media/"],["Семейный архив","/family-board/"],["Поколения","/generations/"]]},
+{id:"playback",name:"Воспроизведение",desc:"Музыка, аудиоистории и городские маршруты",tools:[["Музыкальная комната","/music/"],["Аудиогид","/walks-module/"]]}]},
+{id:"art",icon:"✧",name:"Art Space",desc:"Создание, изучение, сохранение и показ творчества",sections:[
+{id:"gallery",name:"Галерея и коллекции",desc:"Произведения, авторы, выставки и подборки",tools:[["Art Space","/ira-art/"],["Музеи и искусство","/museums/"]]},
+{id:"atelier",name:"Мастерская",desc:"Творческие проекты, материалы и публикации",tools:[["Творческие проекты","/projects/"],["Книги и истории","/books/"]]}]},
+{id:"family",icon:"♡",name:"Семья и память",desc:"Общее семейное пространство KOMAROVA_CORE",sections:[
+{id:"family-archive",name:"Семейный архив",desc:"Поколения, документы, памятные даты",tools:[["Семейная история","/family-board/"],["Поколения","/generations/"],["Документы","/documents/"],["Календарь","/events/"]]},
+{id:"management",name:"Облако и управление",desc:"Хранилища и личные настройки",tools:[["Облачные хранилища","/media/#archive-storage"],["Настройки","/settings/"],["Личный кабинет","/account/"],["Telegram","/telegram/"]]}]}
+];
 function init(){
-const drawer=document.querySelector("[data-kc-menu-drawer]");
-const toggle=document.querySelector("[data-kc-menu-toggle]");
-const backdrop=document.querySelector("[data-kc-menu-backdrop]");
-const close=drawer?.querySelector("[data-kc-menu-close]");
-const search=drawer?.querySelector("[data-kc-menu-search]");
-const empty=drawer?.querySelector("[data-kc-menu-empty]");
-if(!drawer||!toggle||!backdrop||!close||!search||drawer.dataset.controllerReady==="true")return;
+const drawer=document.querySelector("[data-kc-menu-drawer]"),toggle=document.querySelector("[data-kc-menu-toggle]"),backdrop=document.querySelector("[data-kc-menu-backdrop]");
+if(!drawer||!toggle||!backdrop||drawer.dataset.controllerReady==="true")return;
 drawer.dataset.controllerReady="true";
-let previousFocus=null;
-const groups=[...drawer.querySelectorAll(".kc-menu-group")];
-groups.forEach((group,index)=>{
-const links=group.querySelector(".kc-menu-group-links");
-if(!links||!links.querySelector("a"))return;
-const button=document.createElement("button");
-button.type="button";
-button.className="kc-menu-group-toggle";
-button.setAttribute("aria-expanded","false");
-button.setAttribute("aria-label","Показать подразделы");
-button.setAttribute("aria-controls","kc-menu-submenu-"+(index+1));
-links.id="kc-menu-submenu-"+(index+1);
-button.innerHTML='<span aria-hidden="true">›</span>';
-button.addEventListener("click",event=>{
-event.preventDefault();
-event.stopPropagation();
-const expand=!group.classList.contains("is-expanded");
-groups.forEach(other=>{
-other.classList.remove("is-expanded");
-const control=other.querySelector(".kc-menu-group-toggle");
-if(control){control.setAttribute("aria-expanded","false");control.setAttribute("aria-label","Показать подразделы");}
-});
-if(expand){
-group.classList.add("is-expanded");
-button.setAttribute("aria-expanded","true");
-button.setAttribute("aria-label","Скрыть подразделы");
-}
-});
-group.appendChild(button);
-});
-function setOpen(value){
-drawer.classList.toggle("is-open",value);
-drawer.setAttribute("aria-hidden",String(!value));
-toggle.setAttribute("aria-expanded",String(value));
-backdrop.hidden=true;
-document.body.classList.toggle("kc-menu-open",value);
-document.body.classList.remove("kc-menu-lock");
-if(value){previousFocus=document.activeElement;close.focus();}
-else{
-groups.forEach(group=>{
-group.classList.remove("is-expanded");
-const control=group.querySelector(".kc-menu-group-toggle");
-if(control){control.setAttribute("aria-expanded","false");control.setAttribute("aria-label","Показать подразделы");}
-});
-if(previousFocus?.focus)previousFocus.focus();
-}
-}
+const one=s=>drawer.querySelector(s),screens=[...drawer.querySelectorAll("[data-kc-nav-screen]")],indicators=[...drawer.querySelectorAll("[data-kc-step-indicator]")];
+const spacesRoot=one("[data-kc-nav-spaces]"),sectionsRoot=one("[data-kc-nav-sections]"),toolsRoot=one("[data-kc-nav-tools]");
+let selectedSpace=null,selectedSection=null,previousFocus=null;
+const base=document.documentElement.dataset.baseurl||"";
+const go=(path)=>{location.href=base+path;};
+function card(parent,{icon="›",name,desc="",action}){const b=document.createElement("button");b.type="button";b.className="kc-nav-card";const i=document.createElement("span");i.className="kc-nav-card-icon";i.textContent=icon;const copy=document.createElement("span");copy.className="kc-nav-card-copy";const strong=document.createElement("strong");strong.textContent=name;copy.append(strong);if(desc){const small=document.createElement("small");small.textContent=desc;copy.append(small);}const arrow=document.createElement("span");arrow.className="kc-nav-card-arrow";arrow.textContent="›";b.append(i,copy,arrow);b.addEventListener("click",action);parent.append(b);}
+function show(step){screens.forEach(s=>{const active=s.dataset.kcNavScreen===String(step);s.hidden=!active;s.classList.toggle("is-active",active);});indicators.forEach(el=>{const active=el.dataset.kcStepIndicator===String(step);el.classList.toggle("is-current",active);el.classList.toggle("is-done",Number(el.dataset.kcStepIndicator)<step);});drawer.dataset.navStep=String(step);}
+spaces.forEach(space=>card(spacesRoot,{icon:space.icon,name:space.name,desc:space.desc,action:()=>{selectedSpace=space;one("[data-kc-nav-space-title]").textContent=space.name;one("[data-kc-nav-space-description]").textContent=space.desc;sectionsRoot.replaceChildren();space.sections.forEach(section=>card(sectionsRoot,{name:section.name,desc:section.desc,action:()=>{selectedSection=section;one("[data-kc-nav-section-title]").textContent=section.name;one("[data-kc-nav-section-description]").textContent=section.desc;toolsRoot.replaceChildren();section.tools.forEach(([name,path])=>card(toolsRoot,{name,desc:"Открыть рабочий инструмент",action:()=>go(path)}));show(3);}}));show(2);}}));
+drawer.querySelectorAll("[data-kc-nav-back]").forEach(b=>b.addEventListener("click",()=>show(Number(b.dataset.kcNavBack))));
+function setOpen(value){drawer.classList.toggle("is-open",value);drawer.setAttribute("aria-hidden",String(!value));toggle.setAttribute("aria-expanded",String(value));document.body.classList.toggle("kc-menu-open",value);if(value){previousFocus=document.activeElement;show(1);toggle.setAttribute("aria-expanded","true");drawer.querySelector("[data-kc-nav-spaces] button")?.focus();}else if(previousFocus?.focus)previousFocus.focus();}
 toggle.addEventListener("click",()=>setOpen(!drawer.classList.contains("is-open")));
-close.addEventListener("click",()=>setOpen(false));
+drawer.querySelector("[data-kc-menu-close]")?.addEventListener("click",()=>setOpen(false));
 backdrop.addEventListener("click",()=>setOpen(false));
-document.addEventListener("pointerdown",event=>{
-if(!drawer.classList.contains("is-open"))return;
-if(drawer.contains(event.target)||toggle.contains(event.target))return;
-setOpen(false);
-});
-document.addEventListener("keydown",event=>{
-if(event.key!=="Escape"||!drawer.classList.contains("is-open"))return;
-const expanded=groups.find(group=>group.classList.contains("is-expanded"));
-if(expanded){
-expanded.classList.remove("is-expanded");
-const control=expanded.querySelector(".kc-menu-group-toggle");
-control?.setAttribute("aria-expanded","false");
-control?.setAttribute("aria-label","Показать подразделы");
-}else setOpen(false);
-});
-search.addEventListener("input",()=>{
-const query=search.value.trim().toLocaleLowerCase("ru");
-let count=0;
-groups.forEach(group=>{
-const entries=[...group.querySelectorAll(".kc-menu-item")];
-entries.forEach(item=>{item.hidden=!((item.dataset.search||item.textContent).toLocaleLowerCase("ru").includes(query));});
-const visible=entries.some(item=>!item.hidden);
-group.hidden=!visible;
-if(visible)count++;
-});
-const helper=drawer.querySelector("[data-family-helper-open]");
-if(helper){helper.hidden=!!query&&!((helper.dataset.search||helper.textContent).toLocaleLowerCase("ru").includes(query));if(!helper.hidden)count++;}
-if(empty)empty.hidden=count!==0;
-});
-drawer.querySelectorAll("a[href]").forEach(link=>link.addEventListener("click",()=>setOpen(false)));
-drawer.querySelector("[data-family-helper-open]")?.addEventListener("click",()=>setOpen(false));
-drawer.querySelector("[data-kc-books-open]")?.addEventListener("click",()=>{setOpen(false);document.dispatchEvent(new CustomEvent("kc:open-books"));});
-drawer.addEventListener("keydown",event=>{
-if(event.key!=="Tab")return;
-const focusable=[...drawer.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]:not([aria-disabled="true"])')].filter(item=>!item.hidden&&item.offsetParent!==null);
-if(!focusable.length)return;
-const first=focusable[0],last=focusable[focusable.length-1];
-if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}
-else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus();}
-});
-document.querySelectorAll("[data-kc-history-back]").forEach(button=>button.addEventListener("click",()=>{
-const referrer=document.referrer;
-if(referrer&&new URL(referrer,location.href).origin===location.origin)history.back();
-else location.href=(document.documentElement.dataset.baseurl||"")+"/";
-}));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.contains("is-open"))setOpen(false);});
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
