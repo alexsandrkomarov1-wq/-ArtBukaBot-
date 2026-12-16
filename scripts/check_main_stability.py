@@ -20,7 +20,7 @@ assert "right:14px!important" in menu_css and "body.kc-menu-open" in menu_css an
 assert "padding-right:min(350px,36vw)" in menu_css and "padding: min(390px,58vh) 0 0" in menu_css,"Desktop workspace reflow or mobile top navigation layout is missing"
 assert "data-kc-menu-group-toggle" not in layout,"Menu controls must be generated once by the shared controller"
 assert "createElement(\"button\")" in cascade_js and "kc-menu-group-toggle" in cascade_js and 'aria-expanded' in cascade_js,"Click-driven cascading submenu controller missing"
-assert 'event.key==="Escape"' in menu_js and "setOpen(!drawer.classList.contains(\"is-open\"))" in menu_js and 'kc-menu-open' in menu_js,"Escape, toggle and contextual layout behavior missing"
+assert 'e.key==="Escape"' in menu_js and "setOpen(!drawer.classList.contains(\"is-open\"))" in menu_js and 'kc-menu-open' in menu_js,"Escape, toggle and contextual layout behavior missing"
 assert 'event.stopImmediatePropagation()' in cascade_js and 'group.classList.toggle("is-expanded")' in cascade_js,"Cascade submenu event handling missing"
 assert "kc-cascade-menu.js" not in layout,"Duplicate menu controller is still loaded"
 audio=(MODULE/"audio/audio.js").read_text(encoding="utf-8")
