@@ -5,6 +5,7 @@ permalink: /media/
 description: Семейный альбом фотографий, видео, аудио и документов KOMAROVA_CORE
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
+<link rel="stylesheet" href="{{ '/assets/css/media-archive-gallery.css' | relative_url }}?v=20261216-media-25d-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-studio-light.css' | relative_url }}?v=20261209-media-studio-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-google-drive.css' | relative_url }}?v=20261210-drive-3">
 <link rel="stylesheet" href="{{ '/assets/css/media-readability.css' | relative_url }}?v=20261214-readable-1">
