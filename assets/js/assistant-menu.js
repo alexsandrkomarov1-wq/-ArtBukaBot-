@@ -11,7 +11,7 @@
     if(!drawer||!toggle||!backdrop||!close||!search)return;
     let previousFocus=null;
     const isPush=()=>window.matchMedia("(min-width: 1000px)").matches;
-    const syncLayout=()=>{const push=isPush();backdrop.hidden=push;document.body.classList.toggle("kc-menu-push",push);document.body.classList.toggle("kc-menu-lock",!push);};
+    const syncLayout=()=>{backdrop.hidden=true;document.body.classList.remove("kc-menu-push","kc-menu-lock");};
     function open(){
       previousFocus=document.activeElement;
       drawer.classList.add("is-open");
@@ -70,6 +70,7 @@
     toggle.addEventListener("click",open);
     close.addEventListener("click",shut);
     backdrop.addEventListener("click",shut);
+    document.addEventListener("pointerdown",event=>{if(!drawer.classList.contains("is-open"))return;if(drawer.contains(event.target)||toggle.contains(event.target))return;shut();});
     let swipeStart=null;
     drawer.addEventListener("touchstart",event=>{
       if(!window.matchMedia("(max-width:760px)").matches||event.touches.length!==1)return;
