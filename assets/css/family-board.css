@@ -114,3 +114,9 @@
 .fb-map-mode-note{color:var(--muted);font-size:10px}
 .fb-map-3d{min-height:500px;background:#e6e7df}
 @media(max-width:560px){.fb-map-3d{min-height:390px}}
+/* Family album is a direct route to the photo/video studio; source catalog remains a separate tab. */
+.fb-tabs{align-items:stretch;flex-wrap:wrap;gap:7px}
+.fb-tab-link{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);background:#edf0e9;color:var(--green)}
+.fb-tab-controls{display:flex;flex-wrap:wrap;gap:7px}
+.fb-section-head .fb-button{display:inline-flex;align-items:center;margin-top:12px;text-decoration:none}
+@media(max-width:640px){.fb-tabs,.fb-tab-controls{gap:5px}.fb-tab{padding:10px 11px;font-size:10px}.fb-tab-link{flex-basis:100%;justify-content:center}.fb-tab-controls{width:100%}.fb-tab-controls .fb-tab{flex:1}}
