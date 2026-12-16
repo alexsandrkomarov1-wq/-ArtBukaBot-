@@ -45,6 +45,8 @@ assert "openlibrary.org/search.json" in books_js and "archive.org/advancedsearch
 assert "komarova-core-book-world-shelf-v1" in books_js,"Browser-local reading shelf is missing"
 assert "\"/books/\"" in service_worker and "books-world.js" in service_worker,"Book World offline cache entries are missing"
 assert "World_Imagery/MapServer/tile" in maps and "data-wm-map-layer" in index,"Satellite map layer contract missing"
-assert "tileCircuits" in maps and "failTile" in maps,"Map tile failure protection missing"
+assert "tiles.openfreemap.org/styles/liberty" in maps and "MapLibre GL JS" in maps,"MapLibre vector map engine is missing"
+assert "kcore-3d-buildings" in maps and "kcore-terrain" in maps,"On-demand 2.5D terrain and building layers are missing"
+assert "map.on(\"error\"" in maps and "map:load-failed" in maps,"Map provider error handling is missing"
 assert "data-wm-speak" in index and "data-wm-stops" in index and "data-wm-map" in index,"Walk guide controls missing"
 print("Main stability audit passed: contextual workspace navigation, responsive three-area layout, six city tours, offline book shelf and satellite map contracts verified.")
