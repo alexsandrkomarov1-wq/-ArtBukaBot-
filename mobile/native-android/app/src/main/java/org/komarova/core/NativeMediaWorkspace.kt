@@ -1,8 +1,6 @@
 package org.komarova.core
 import android.net.Uri
 import android.widget.ImageView
-import android.widget.MediaController
-import android.widget.VideoView
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -15,6 +13,7 @@ import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -26,6 +25,9 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.MediaItem
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
 import kotlin.math.abs
 @Composable
 fun NativeMediaWorkspace(items: List<ArchiveItem>) {
@@ -33,10 +35,23 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
     var tiltX by remember { mutableFloatStateOf(0f) }
     var tiltY by remember { mutableFloatStateOf(0f) }
     var swipeDistance by remember { mutableFloatStateOf(0f) }
+    val context = LocalContext.current
     val current = items.getOrNull(index)
+    val mediaPlayer = remember(current?.uri) {
+        current?.takeIf { it.mime.startsWith("video/") || it.mime.startsWith("audio/") }?.let { item ->
+            ExoPlayer.Builder(context).build().apply {
+                setMediaItem(MediaItem.fromUri(Uri.parse(item.uri)))
+                playWhenReady = false
+                prepare()
+            }
+        }
+    }
+    DisposableEffect(mediaPlayer) {
+        onDispose { mediaPlayer?.release() }
+    }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Медиатека", style = MaterialTheme.typography.headlineSmall)
-        Text("Локальная коллекция · ${items.size} материалов · 2.5D")
+        Text("Локальная коллекция · ${items.size} материалов · 2.5D · Media3")
         if (current == null) {
             Card(Modifier.fillMaxWidth()) { Text("Добавьте фото или видео через кнопку ＋. Материалы останутся на устройстве.", Modifier.padding(20.dp)) }
         } else {
@@ -69,11 +84,12 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                             tag = current.uri
                             setImageURI(Uri.parse(current.uri))
                         } }, update = { view -> if (view.tag != current.uri) { view.tag = current.uri; view.setImageURI(Uri.parse(current.uri)) } }, modifier = Modifier.fillMaxWidth().weight(1f))
-                    } else if (current.mime.startsWith("video/")) {
-                        AndroidView(factory = { viewContext -> VideoView(viewContext).apply {
-                            setVideoURI(Uri.parse(current.uri))
-                            setMediaController(MediaController(viewContext).also { controller -> controller.setAnchorView(this) })
-                        } }, update = { view -> if (view.tag != current.uri) { view.tag = current.uri; view.setVideoURI(Uri.parse(current.uri)) } }, modifier = Modifier.fillMaxWidth().weight(1f))
+                    } else if (current.mime.startsWith("video/") || current.mime.startsWith("audio/")) {
+                        AndroidView(factory = { viewContext -> PlayerView(viewContext).apply {
+                            useController = true
+                            player = mediaPlayer
+                            keepScreenOn = current.mime.startsWith("video/")
+                        } }, update = { view -> view.player = mediaPlayer }, modifier = Modifier.fillMaxWidth().weight(1f))
                     } else {
                         Text(current.mime, Modifier.weight(1f).padding(20.dp))
                     }
@@ -85,6 +101,6 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                 Button(onClick = { index = (index + 1) % items.size; tiltX = 0f; tiltY = 0f }, enabled = items.size > 1) { Text("Вперёд ›") }
             }
         }
-        Text("Оригиналы и локальные копии не изменяются. Синхронизация не запускается автоматически.", style = MaterialTheme.typography.bodySmall)
+        Text("Воспроизведение Android выполняет Media3 / ExoPlayer. Оригиналы не изменяются; синхронизация не запускается автоматически.", style = MaterialTheme.typography.bodySmall)
     }
 }
