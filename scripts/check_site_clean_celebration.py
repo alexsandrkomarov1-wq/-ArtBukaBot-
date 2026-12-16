@@ -11,7 +11,7 @@ assert menu and menu.count('class="kc-menu-item"')==7 and 'data-kc-menu-item' no
 assert 'data-family-helper' in layout and layout.count('data-family-helper-action=')==4,"The family helper popup must include its four local actions"
 assert "Связь с Telegram" in layout and "/telegram/" in layout,"Telegram entry must remain available as a secondary destination"
 assert "Для администратора" not in layout and "data-kc-admin" not in layout,"Administrator controls must not appear on the family-facing site"
-assert "Единое пространство семейной памяти" in home and "С днём рождения, Ира" not in home,"The permanent homepage must be «Мой мир», not a birthday dedication"
+assert "Единое пространство семейной памяти" in home and "С днём рождения, Ира" not in home,"The canonical family homepage must not be a birthday dedication"
 assert "data-birthday-player" not in home and "3 декабря 2026" not in home,"Birthday-only homepage components must be removed"
 assert media.count('data-archive-frame="') == 3,"The family gallery must show three responsive archive windows"
 assert "data-archive-gallery-toggle" in media and "data-archive-music" in media
@@ -23,4 +23,4 @@ assert "max-width:760px" in css and "prefers-reduced-motion" in css
 assert "AudioContext" in js and "data-clean-gallery" in js
 assert "\n\n" not in css and "\n\n" not in js,"New CSS and JS must not contain blank lines"
 assert "data-kc-menu-network" not in layout,"Technical network controls must not remain in the user menu"
-print("Site contract passed: six user destinations, family helper, clean My World homepage and responsive media gallery.")
+print("Site contract passed: seven root destinations, family helper, canonical family homepage and responsive media gallery.")
