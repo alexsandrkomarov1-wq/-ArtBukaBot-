@@ -58,6 +58,8 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Test shared Kotlin Multiplatform core
+        run: gradle --no-daemon -p mobile/native-android :shared-core:jvmTest :shared-core:testDebugUnitTest
       - uses: actions/download-artifact@v8
         with:
           name: KOMAROVA_CORE-shared-site
