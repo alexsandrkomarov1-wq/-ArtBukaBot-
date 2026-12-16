@@ -36,4 +36,12 @@ assert 'data-pwa-help' in page and 'installHelp' in (root / 'assets/js/pwa-insta
 assert 'Автоматической синхронизации с Google Диском, телефоном или компьютером пока нет' not in page
 assert 'data-fathers-readiness' not in page and 'media-technical-details' not in page
 assert 'media-assistant.js' not in layout and 'media-voice-input.js' not in layout
-print('Media viewer contract checks passed: local gallery, Drive copies, simple install help and no AI/technical panels.')
+assert 'media-archive-gallery.css' in page and 'media-archive-gallery.js' in page, 'The media 2.5D runtime must be loaded on the media page'
+gallery_runtime = (root / 'assets/js/media-archive-gallery.js').read_text(encoding='utf-8')
+gallery_style = (root / 'assets/css/media-archive-gallery.css').read_text(encoding='utf-8')
+for token in ('data-kc-media-engine="2.5d"', 'pointermove', 'pointerup', 'prefers-reduced-motion'):
+    assert token in gallery_runtime, f'Media 2.5D interaction missing: {token}'
+for token in ('perspective:', 'transform-style:preserve-3d', 'data-kc-media-engine="2.5d"', 'prefers-reduced-motion:reduce'):
+    assert token in gallery_style, f'Media 2.5D rendering missing: {token}'
+assert 'media-archive-gallery.js' in (root / 'service-worker.js').read_text(encoding='utf-8') and 'media-archive-gallery.css' in (root / 'service-worker.js').read_text(encoding='utf-8')
+print('Media viewer and lightweight 2.5D runtime checks passed: local gallery, Drive copies, touch parallax, reduced motion and offline assets.')
