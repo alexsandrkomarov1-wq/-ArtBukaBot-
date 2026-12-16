@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v28";
+const CACHE_NAME = "komarova-core-offline-v29";
 const CORE_PAGES = [
   "/", "/offline.html", "/media/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -35,8 +35,12 @@ const cacheResponse = async (request, response) => {
   if (!response || !response.ok || response.type !== "basic") return response;
   const length = Number(response.headers.get("content-length") || 0);
   if (length && length > 2 * 1024 * 1024) return response;
-  const cache = await caches.open(CACHE_NAME);
-  await cache.put(request, response.clone());
+  try {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.put(request, response.clone());
+  } catch {
+    // Cache storage failure must never discard a successful network response.
+  }
   return response;
 };
 const refresh = async (request, timeoutMs = 6000) => {
@@ -46,6 +50,18 @@ const refresh = async (request, timeoutMs = 6000) => {
   } catch {
     return null;
   }
+};
+const navigationFallback = async request => {
+  const cachedRequest = await caches.match(request, { ignoreSearch: true });
+  if (cachedRequest) return cachedRequest;
+  const offlinePage = await caches.match(scoped("/offline.html"));
+  if (offlinePage) return offlinePage;
+  const rootPage = await caches.match(scoped("/"));
+  if (rootPage) return rootPage;
+  return new Response(
+    "<!doctype html><html lang=\"ru\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>KOMAROVA_CORE</title><main><h1>Нет подключения</h1><p>Страница временно недоступна. Проверьте соединение и обновите страницу.</p></main></html>",
+    { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } }
+  );
 };
 const cacheOne = async path => {
   try {
@@ -91,9 +107,7 @@ self.addEventListener("fetch", event => {
     event.respondWith((async () => {
       const fresh = await networkUpdate;
       if (fresh) return fresh;
-      return (await caches.match(request, { ignoreSearch: true })) ||
-        (await caches.match(scoped("/offline.html"))) ||
-        (await caches.match(scoped("/")));
+      return navigationFallback(request);
     })());
     return;
   }
