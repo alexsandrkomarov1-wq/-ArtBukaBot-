@@ -7,7 +7,7 @@
 
 | Контур | Основной выбор | Резерв / fallback | Состояние |
 |---|---|---|---|
-| Android media | AndroidX Media3 / ExoPlayer 1.11.1 | Android system intents for unsupported media | Dependency and native workspace source added; build/device test pending |
+| Android media | AndroidX Media3 / ExoPlayer 1.9.4 | Android system intents for unsupported media | Dependency pinned to the latest 1.9.x patch compatible with compileSdk 35; CI build and device playback verification pending |
 | Windows desktop media | libmpv via isolated native adapter | Open in system player; libVLC only if a real compatibility gap is proven | Selected; implementation pending |
 | Linux/macOS desktop media | libmpv via platform adapter | Open in system player | Selected; implementation pending |
 | Web / PWA media | Native HTMLMediaElement | Authorized compatible derivative from backend, only when available | Existing browser player retained |
@@ -73,7 +73,7 @@
 
 ## 7. Current implementation truth
 
-- Android app build file now declares Media3 ExoPlayer and Media3 UI 1.11.1; Android media workspace source now uses ExoPlayer/PlayerView instead of VideoView. This is source-level integration only until Gradle build and device playback tests pass.
+- Android app build file now declares Media3 ExoPlayer and Media3 UI 1.9.4; Android media workspace source now uses ExoPlayer/PlayerView instead of VideoView. This is source-level integration; the Media3 dependency was reduced to 1.9.4 to retain compileSdk 35 after 1.11.1 failed AAR metadata validation. CI build and device playback tests must pass before completion.
 - Existing web media viewer remains browser-native HTML5; this decision does not claim that libmpv is embedded in the website.
 - Desktop Electron still opens local media through the operating system. libmpv has not yet been integrated.
 - Qwen3, llama.cpp, whisper.cpp and ONNX Runtime are selected candidates, not installed or live-verified engines.
