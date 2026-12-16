@@ -93,3 +93,10 @@ body:has(.archive-hero) .kc-architecture-backdrop__veil{background:linear-gradie
 .archive-gallery-stage[data-kc-media-engine="2.5d"] .archive-gallery-window img{transform:translateZ(2px);backface-visibility:hidden}
 @media(max-width:620px){.archive-gallery-stage{perspective:950px;transition:transform .18s ease-out}.archive-gallery-window--small{transform:translateZ(5px)}.archive-gallery-window--medium{transform:translateZ(9px)}.archive-gallery-window--book{transform:translateZ(14px)}}
 @media(prefers-reduced-motion:reduce){.archive-gallery-stage,.archive-gallery-window,.archive-gallery-window img{transform:none!important;transition:none!important;will-change:auto}}
+
+/* The local media player uses the same lightweight 2.5D scene as the family gallery. */
+.media-viewer[data-kc-media-engine="2.5d"]{perspective:1200px;transform-style:preserve-3d}
+.media-stage[data-kc-media-engine="2.5d"]{transform:rotateX(var(--kc-media-viewer-x,0deg)) rotateY(var(--kc-media-viewer-y,0deg));transform-style:preserve-3d;transition:transform .2s ease-out;will-change:transform;touch-action:pan-y}
+.media-stage[data-kc-media-engine="2.5d"] #media-image,.media-stage[data-kc-media-engine="2.5d"] #media-video{transform:translateZ(12px);backface-visibility:hidden}
+@media(max-width:620px){.media-stage[data-kc-media-engine="2.5d"]{transition:transform .16s ease-out}.media-stage[data-kc-media-engine="2.5d"] #media-image,.media-stage[data-kc-media-engine="2.5d"] #media-video{transform:translateZ(5px)}}
+@media(prefers-reduced-motion:reduce){.media-stage[data-kc-media-engine="2.5d"],.media-stage[data-kc-media-engine="2.5d"] #media-image,.media-stage[data-kc-media-engine="2.5d"] #media-video{transform:none!important;transition:none!important;will-change:auto}}
