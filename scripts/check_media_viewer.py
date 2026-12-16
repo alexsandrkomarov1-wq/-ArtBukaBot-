@@ -41,6 +41,9 @@ gallery_runtime = (root / 'assets/js/media-archive-gallery.js').read_text(encodi
 gallery_style = (root / 'assets/css/media-archive-gallery.css').read_text(encoding='utf-8')
 for token in ('data-kc-media-engine="2.5d"', 'pointermove', 'pointerup', 'prefers-reduced-motion'):
     assert token in gallery_runtime, f'Media 2.5D interaction missing: {token}'
+media_viewer_runtime = (root / 'assets/js/media-library.js').read_text(encoding='utf-8')
+for token in ('ui.viewer.dataset.kcMediaEngine = "2.5d"', 'pointermove', 'pointerup'):
+    assert token in media_viewer_runtime, f'Local media player 2.5D interaction missing: {token}'
 for token in ('perspective:', 'transform-style:preserve-3d', 'data-kc-media-engine="2.5d"', 'prefers-reduced-motion:reduce'):
     assert token in gallery_style, f'Media 2.5D rendering missing: {token}'
 assert 'media-archive-gallery.js' in (root / 'service-worker.js').read_text(encoding='utf-8') and 'media-archive-gallery.css' in (root / 'service-worker.js').read_text(encoding='utf-8')
