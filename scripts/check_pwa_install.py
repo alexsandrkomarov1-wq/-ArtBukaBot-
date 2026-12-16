@@ -46,11 +46,11 @@ assert "Safari" in apple_install_page and "Добавить в Dock" in apple_in
 assert "не синхронизирует локальные файлы между устройствами" in apple_install_page
 
 home = site / "index.html"
-assert home.is_file(), f"Missing personal world home page: {home}"
+assert home.is_file(), f"Missing canonical family home page: {home}"
 home_html = home.read_text(encoding="utf-8")
-assert '<h1 id="kc-home-title">Мой мир</h1>' in home_html
-assert home_html.count('class="kc-home-card"') >= 8
-for destination in ("/travel/", "/media/", "/family-board/", "/events/", "/journalism/", "/music/", "/museums/", "/movement/", "/ira-art/"):
+assert '<h1 id="kc-home-title">Единое пространство семейной памяти</h1>' in home_html
+assert home_html.count('class="kc-home-card"') == 7
+for destination in ("/travel/", "/media/", "/family-board/", "/events/", "/documents/", "/projects/", "/settings/"):
     assert destination in home_html, f"Missing workspace destination: {destination}"
 for obsolete in ("С днём рождения, Ира", "3 декабря 2026", "data-birthday-player", "Главная открытка"):
     assert obsolete not in home_html, f"Obsolete birthday homepage content remains: {obsolete}"
