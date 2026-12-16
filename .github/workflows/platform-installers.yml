@@ -91,18 +91,9 @@ jobs:
             test -s android/app/build/outputs/apk/release/app-release-unsigned.apk
             cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/KOMAROVA_CORE-Android-Capacitor-Release-unsigned.apk
           fi
-      - name: Build separate native Kotlin companion
-        working-directory: mobile/native-android
-        run: |
-          gradle --no-daemon assembleDebug assembleRelease
-          mkdir -p ../dist
-          test -s app/build/outputs/apk/debug/app-debug.apk
-          test -s app/build/outputs/apk/release/app-release-unsigned.apk
-          cp app/build/outputs/apk/debug/app-debug.apk ../dist/KOMAROVA_CORE-Android-native-debug.apk
-          cp app/build/outputs/apk/release/app-release-unsigned.apk ../dist/KOMAROVA_CORE-Android-native-Release-unsigned.apk
       - uses: actions/upload-artifact@v7
         with:
-          name: Android-Original-Capacitor-and-Native-Companion-APKs
+          name: KOMAROVA_CORE-Android-APK
           path: mobile/dist/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -155,7 +146,7 @@ jobs:
         run: |
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
-          Android: the primary package is the original shared KOMAROVA_CORE web client wrapped with Capacitor. If owner Android signing secrets are configured, the release APK is signed and verified with apksigner; otherwise an explicitly unsigned release is provided. A separate native Kotlin companion is also included. Google Drive, background transfer and cross-device sync require end-to-end verification.
+          Android: one canonical package contains the shared KOMAROVA_CORE web client wrapped with Capacitor. If owner Android signing secrets are configured, the release APK is signed and verified with apksigner; otherwise an explicitly unsigned release is provided. Google Drive, background transfer and cross-device sync require end-to-end verification.
           Windows 10/11: run the Windows x64 .exe installer.
           Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
           iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.
