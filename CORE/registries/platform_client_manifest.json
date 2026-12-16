@@ -30,23 +30,27 @@
       ]
     },
     "android": {
-      "client": "Capacitor-packaged shared KOMAROVA_CORE web client",
-      "status": "original_client_build_path_restored_pending_ci_and_device_validation",
+      "client": "native-Java WebView shell with packaged local Jekyll site and Kotlin local-archive companion",
+      "status": "native_java_workspace_bootstrap_added_pending_ci_and_physical_device_validation",
       "architectures": [
         "arm64-v8a",
         "armeabi-v7a",
         "x86_64"
       ],
       "network_sync": "not_verified_end_to_end",
-      "offline_storage": "shared browser IndexedDB and service-worker cache; Android WebView persistence requires device validation",
+      "offline_storage": "packaged static site assets plus WebView DOM storage and IndexedDB; persistence and service-worker behavior require Samsung M55 validation",
       "implemented_capabilities": [
-        "shared_web_client_routes_and_ui_packaged_in_android_webview",
-        "capacitor_android_runtime",
-        "existing_web_media_and_google_drive_ui_embedded"
+        "native_java_activity_and_webview_shell",
+        "offline_site_assets_packaged_by_android_ci",
+        "three_pane_browser_workspace",
+        "same_window_link_navigation",
+        "native_file_picker_and_download_manager",
+        "runtime_geolocation_permission_bridge",
+        "kotlin_sqlite_local_archive_companion"
       ],
       "native_companion": {
         "client": "native-Kotlin-Jetpack-Compose",
-        "status": "separate_bootstrap_build_verified_not_primary_distribution",
+        "status": "Kotlin local archive and feature screens retained as a secondary native activity",
         "implemented_capabilities": [
           "native_compose_navigation_shell",
           "local_sqlite_archive_catalog",
@@ -71,12 +75,13 @@
       "requirements": [
         "shared_folder_uid_and_sync_contract",
         "durable_offline_outbox",
-        "workmanager_or_capacitor_background_transfer_adapter",
         "authenticated_google_drive_read_write",
         "readback_sha256_verification",
         "thermal_aware_pause",
         "runtime_permissions",
-        "physical_install_validation_on_samsung_m55"
+        "physical_install_validation_on_samsung_m55",
+        "verify_assetloader_directory_routes_and_service_worker",
+        "verify_external_oauth_handoff"
       ]
     },
     "web": {
@@ -172,7 +177,7 @@
       "github_main": "authoritative_source_code_configuration_and_versioned_registries",
       "cloudflare_worker": "authenticated_api_routing_validation_and_coordination_not_primary_archive_storage",
       "web": "primary browser client and local-first catalog view",
-      "android": "native Kotlin client bootstrap committed; CI build and physical-device validation pending",
+      "android": "native Java WebView application with locally packaged shared site and Kotlin local archive; physical install, storage persistence and remote sync still require verification",
       "apple": "primary native Apple client target; not yet packaged"
     },
     "degraded_modes": {

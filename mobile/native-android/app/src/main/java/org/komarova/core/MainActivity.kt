@@ -68,7 +68,7 @@ class ArchiveDb(context: Context) : SQLiteOpenHelper(context, "komarova_archive.
     }
 }
 
-class MainActivity : ComponentActivity() {
+class NativeArchiveActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         setContent { NativeCoreApp() }

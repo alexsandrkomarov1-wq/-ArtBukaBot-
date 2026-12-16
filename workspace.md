@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Рабочее пространство
-permalink: /workspace/
+permalink: /workspace/index.html
 description: Три одновременно работающие панели KOMAROVA_CORE: каталоги, рабочий стол и медиатека.
 ---
 <section class="kc-workspace" data-kc-workspace>
@@ -15,5 +15,4 @@ description: Три одновременно работающие панели K
 <p class="kc-workspace__status" role="status" data-kc-workspace-status>Панели загружаются. Локальные данные остаются в своих разделах.</p>
 <p class="kc-workspace__note">Внешние сайты могут запрещать встраивание. В таком случае они откроются в этом же окне приложения; вернуться к трём панелям можно кнопкой «Назад» браузера или приложения. Медицинский раздел остаётся отдельным защищённым контуром.</p>
 </section>
-<link rel="stylesheet" href="{{ '/assets/css/kc-workspace.css' | relative_url }}?v=20261216-workspace-1">
 <script src="{{ '/assets/js/kc-workspace.js' | relative_url }}?v=20261216-workspace-1" defer></script>
