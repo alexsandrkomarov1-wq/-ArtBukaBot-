@@ -9,7 +9,7 @@ description: Единое семейное пространство для ис�
 <p class="kc-home-eyebrow">KOMAROVA_CORE · СЕМЕЙНОЕ ПРОСТРАНСТВО</p>
 <h1 id="kc-home-title">Единое пространство семейной памяти</h1>
 <p class="kc-home-lead">Место, где сохраняются история семьи, важные даты, документы, фотографии, видео, музыка и общие дела. Семь разделов связаны одной архитектурой и доступны с телефона, планшета и компьютера.</p>
-<div class="kc-home-actions"><a class="kc-home-primary" href="{{ '/family-board/' | relative_url }}">Открыть семейную историю</a><a class="kc-home-secondary" href="{{ '/media/' | relative_url }}">Перейти в медиатеку</a></div>
+<div class="kc-home-actions"><a class="kc-home-primary" href="{{ '/family-board/' | relative_url }}">Открыть семейную историю</a><a class="kc-home-secondary" href="{{ '/media/' | relative_url }}">Перейти в медиатеку</a><a class="kc-home-secondary" href="{{ '/travel/' | relative_url }}">Путешествия и города</a></div>
 </div>
 <figure class="kc-home-scene"><img src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" alt="Архитектура Флоренции" fetchpriority="high"><figcaption>Память семьи · поколения · места</figcaption></figure>
 </header>
