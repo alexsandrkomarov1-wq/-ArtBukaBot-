@@ -39,7 +39,8 @@ assert 'media-assistant.js' not in layout and 'media-voice-input.js' not in layo
 assert 'media-archive-gallery.css' in page and 'media-archive-gallery.js' in page, 'The media 2.5D runtime must be loaded on the media page'
 gallery_runtime = (root / 'assets/js/media-archive-gallery.js').read_text(encoding='utf-8')
 gallery_style = (root / 'assets/css/media-archive-gallery.css').read_text(encoding='utf-8')
-for token in ('setAttribute("data-kc-media-engine","2.5d")', 'pointermove', 'pointerup', 'prefers-reduced-motion'):
+assert ('setAttribute("data-kc-media-engine","2.5d")' in gallery_runtime or 'stage.dataset.kcMediaEngine="2.5d"' in gallery_runtime or 'stage.dataset.kcMediaEngine = "2.5d"' in gallery_runtime), "Media 2.5D gallery engine marker is missing"
+for token in ('pointermove', 'pointerup', 'prefers-reduced-motion'):
     assert token in gallery_runtime, f'Media 2.5D interaction missing: {token}'
 media_viewer_runtime = (root / 'assets/js/media-library.js').read_text(encoding='utf-8')
 for token in ('ui.viewer.dataset.kcMediaEngine = "2.5d"', 'pointermove', 'pointerup'):
