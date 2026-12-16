@@ -28,6 +28,38 @@
   let activeFolder = "all";
   let slideshowTimer = null;
   let renderSequence = 0;
+  if (ui.viewer && ui.stage) {
+    ui.viewer.dataset.kcMediaEngine = "2.5d";
+    ui.stage.dataset.kcMediaEngine = "2.5d";
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!reduceMotion) {
+      let touchStartX = 0, touchStartY = 0;
+      ui.stage.addEventListener("pointermove", event => {
+        if (event.pointerType !== "mouse") return;
+        const rect = ui.stage.getBoundingClientRect();
+        const x = (event.clientX - rect.left) / Math.max(1, rect.width) - .5;
+        const y = (event.clientY - rect.top) / Math.max(1, rect.height) - .5;
+        ui.stage.style.setProperty("--kc-media-viewer-x", (y * -2.4).toFixed(2) + "deg");
+        ui.stage.style.setProperty("--kc-media-viewer-y", (x * 3.2).toFixed(2) + "deg");
+      });
+      const resetViewerTilt = () => {
+        ui.stage.style.setProperty("--kc-media-viewer-x", "0deg");
+        ui.stage.style.setProperty("--kc-media-viewer-y", "0deg");
+      };
+      ui.stage.addEventListener("pointerleave", resetViewerTilt);
+      ui.stage.addEventListener("pointerdown", event => {
+        if (event.pointerType === "touch" && !event.target.closest("video, audio, button, a")) {
+          touchStartX = event.clientX; touchStartY = event.clientY;
+        }
+      });
+      ui.stage.addEventListener("pointerup", event => {
+        if (event.pointerType !== "touch" || event.target.closest("video, audio, button, a")) return;
+        const dx = event.clientX - touchStartX, dy = event.clientY - touchStartY;
+        if (Math.abs(dx) > 48 && Math.abs(dx) > Math.abs(dy) * 1.25 && visible.length > 1) show(currentIndex + (dx < 0 ? 1 : -1));
+      });
+      ui.stage.addEventListener("pointercancel", resetViewerTilt);
+    }
+  }
 
   const formatSize = (bytes) => {
     if (bytes < 1024) return bytes + " Б";
