@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Contract checks for the My World portal and dedicated 3D spaces."""
+"""Contract checks for the seven-section family portal and dedicated 3D spaces."""
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 HOME = (ROOT / "index.md").read_text(encoding="utf-8")
@@ -12,24 +12,19 @@ FLORAL_CSS = (ROOT / "assets/css/kc-floral-workspaces.css").read_text(encoding="
 TRAVEL = (ROOT / "travel.md").read_text(encoding="utf-8")
 OBSERVATORY = (ROOT / "observatory.md").read_text(encoding="utf-8")
 required_portals = {
-    "/travel/": "Путешествия",
-    "/media/": "Медиатека",
-    "/media/#archive-storage": "Облачное хранилище",
     "/family-board/": "Семья",
     "/events/": "Календарь",
-    "/journalism/": "Книги и истории",
-    "/music/": "Музыка",
-    "/museums/": "Музеи и искусство",
-    "/movement/": "Движение и йога",
-    "/ira-art/": "IRA ART SPACE",
-    "/walks-module/": "Городской гид",
-    "/account/": "Личные настройки",
-    "/generations/": "Семейная история",
-    "/world-3d/": "Объёмные пространства",
-    "/observatory/": "Обсерватория",
+    "/documents/": "Документы и архив",
+    "/projects/": "Рабочее пространство",
+    "/media/": "Медиатека",
+    "/settings/": "Облако и настройки",
+    "/travel/": "Путешествия и города",
 }
 for route, label in required_portals.items():
-    assert route in HOME, f"Missing My World destination: {label} ({route})"
+    assert route in HOME, f"Missing family home destination: {label} ({route})"
+MEDIA = (ROOT / "media.md").read_text(encoding="utf-8")
+assert 'id="archive-storage"' in MEDIA, "Cloud storage entry must remain available inside the media workspace"
+
 assert "/walk/" in TRAVEL, "Walking guide must remain reachable inside the travel section"
 assert "data-kc-books-open" in LAYOUT and "books-home.html" in LAYOUT, "Books must open in the home popover, not a separate page"
 required_pages = [
@@ -40,8 +35,8 @@ required_pages = [
 ]
 for page in required_pages:
     assert (ROOT / page).is_file(), f"Missing project page: {page}"
-assert '<h1 id="kc-home-title">Мой мир</h1>' in HOME
-assert HOME.count('class="kc-home-card"') >= len(required_portals), "My World must expose all approved destinations as cards"
+assert '<h1 id="kc-home-title">Единое пространство семейной памяти</h1>' in HOME
+assert HOME.count('class="kc-home-card"') == 7, "Family home must retain seven grouped workspace cards"
 assert "С днём рождения, Ира!" not in HOME and "3 декабря 2026" not in HOME, "Birthday copy must not return to the permanent homepage"
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert "spb-canvas-fallback" in WORLD and "function setViewMode(mode)" in WORLD
@@ -102,7 +97,7 @@ assert "TorusGeometry(0.48" in SCENE and "portalTargets" in SCENE
 assert "intersectObjects(portalTargets" in SCENE
 assert "WebGLRenderer" in SCENE
 assert "3D-графика недоступна" in SCENE
-assert "/ai-media-lab/" not in HOME and "/world-3d/" in HOME and "/travel/" in HOME
+assert "/ai-media-lab/" not in HOME and "/travel/" in HOME and "/world-3d/" in TRAVEL
 assert "## 15. Независимые блоки и изоляция отказов" in ARCHITECTURE
 assert "## 16. Поэтапная сборка и ввод блоков в эксплуатацию" in ARCHITECTURE
 assert "## 17. Управление недоступными IP, сетями и внешними сервисами" in ARCHITECTURE
