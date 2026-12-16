@@ -118,3 +118,11 @@ body.kc-menu-lock{overflow:auto!important}
 body.kc-menu-push .site-header,body.kc-menu-push .page-content,body.kc-menu-push .site-footer{transform:none!important}
 @media(max-width:640px){.kc-menu-toggle{left:8px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;padding:10px 9px!important;writing-mode:vertical-rl!important}.kc-menu-drawer{inset:10px auto 10px 8px!important;width:min(292px,calc(100vw - 64px))!important;max-height:calc(100dvh - 20px)!important;padding:14px 11px 18px!important}.kc-menu-item{min-height:46px!important}.kc-menu-primary{min-height:48px!important}}
 @media(prefers-reduced-motion:reduce){.kc-menu-drawer{transition:none!important}}
+
+/* Mouse-drag support for the navigation window. Drag by its header. */
+.kc-menu-head{cursor:grab;user-select:none}
+.kc-menu-head.is-dragging{cursor:grabbing}
+.kc-menu-head button{cursor:pointer}
+.kc-menu-drawer.is-dragged{inset:auto!important;left:var(--kc-drag-x)!important;top:var(--kc-drag-y)!important;right:auto!important;bottom:auto!important;transform:translateX(calc(-100% - 24px))!important}
+.kc-menu-drawer.is-dragged.is-open{transform:none!important}
+@media(max-width:640px){.kc-menu-drawer.is-dragged{inset:10px auto 10px 8px!important;left:8px!important;top:10px!important;right:auto!important;bottom:10px!important;transform:none!important}}
