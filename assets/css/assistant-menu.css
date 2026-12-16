@@ -96,3 +96,14 @@ body.kc-menu-push .site-header,body.kc-menu-push .page-content,body.kc-menu-push
 @media(max-width:999px){body.kc-menu-push .site-header,body.kc-menu-push .page-content,body.kc-menu-push .site-footer{transform:none}}
 @media(max-width:640px){.kc-menu-toggle{left:auto;right:10px;top:14px;transform:none;writing-mode:horizontal-tb;border-radius:12px;padding:11px 13px}.kc-menu-drawer{width:min(480px,96vw);padding:18px 15px 26px}.kc-menu-item{min-height:58px}.kc-menu-head{margin-bottom:18px}}
 @media(prefers-reduced-motion:reduce){.kc-menu-drawer,.kc-menu-item,body.kc-menu-push .site-header,body.kc-menu-push .page-content,body.kc-menu-push .site-footer{transition:none}}
+
+/* Seven-section information architecture and compact mobile drawer. */
+.kc-menu-list{display:grid;gap:12px}
+.kc-menu-group{display:grid;gap:5px;min-width:0}
+.kc-menu-group-links{display:grid;gap:4px;padding-left:44px}
+.kc-menu-group-links .kc-menu-item{min-height:38px;padding:8px 11px;border:0;border-left:2px solid #e5dced;border-radius:0 9px 9px 0;background:transparent;box-shadow:none;font-size:.82rem}
+.kc-menu-group-links .kc-menu-item:hover,.kc-menu-group-links .kc-menu-item:focus-visible{transform:none;background:#f8f4fc;border-left-color:#9a82c7}
+.kc-menu-primary{min-height:56px}
+.kc-menu-primary .kc-menu-copy small{display:block;color:#756b80;font-size:.72rem;line-height:1.35}
+.kc-menu-drawer{width:min(360px,92vw)}
+@media(max-width:640px){.kc-menu-drawer{width:min(360px,92vw);padding:16px 13px 22px}.kc-menu-primary{min-height:54px}.kc-menu-group-links{padding-left:34px}}
