@@ -109,7 +109,7 @@ async function listFiles(url, token) {
   const parentId = url.searchParams.get("parentId");
   if (!parentId || parentId.length > 256) throw new Error("parentId is required");
   const q = "'" + parentId.replace(/\\/g, "\\\\").replace(/'/g, "\\'") + "' in parents and trashed = false";
-  const params = new URLSearchParams({ q, pageSize: "100", orderBy: "folder,name", fields: "files(id,name,mimeType,modifiedTime,size,webViewLink),nextPageToken" });
+  const params = new URLSearchParams({ q, pageSize: "100", orderBy: "folder,name", fields: "files(id,name,mimeType,modifiedTime,size,webViewLink,appProperties),nextPageToken" });
   const pageToken = url.searchParams.get("pageToken");
   if (pageToken) params.set("pageToken", pageToken.slice(0, 2048));
   return driveFetch("/files?" + params.toString(), token);
@@ -151,7 +151,9 @@ async function createDriveUploadSession(request, token) {
     ? body.mimeType : "application/octet-stream";
   if (!parentId || parentId.length > 256) throw new Error("parentId is required");
   if (!Number.isSafeInteger(size) || size <= 0) throw new Error("A positive file size is required");
-  const metadata = { name, parents: [parentId], mimeType };
+  const contentFingerprint = typeof body.contentFingerprint === "string" ? body.contentFingerprint : "";
+  if (!/^sha256-chunk-tree-v1:[a-f0-9]{64}$/.test(contentFingerprint)) throw new Error("A valid full-content fingerprint is required");
+  const metadata = { name, parents: [parentId], mimeType, appProperties: { kcoreContentFingerprint: contentFingerprint } };
   const response = await fetch(DRIVE_UPLOAD_API + "/files?uploadType=resumable&fields=id,name,mimeType,size,webViewLink", {
     method: "POST",
     headers: {
