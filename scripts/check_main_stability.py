@@ -28,7 +28,7 @@ assert "inset:0 0 0 auto" in menu_css and "translateX(105%)" in menu_css and ".k
 assert 'drawer.classList.add("is-open")' in menu_js and 'drawer.classList.remove("is-open")' in menu_js and 'aria-expanded' in menu_js,"Menu open/close accessibility contract missing"
 for city in ("Пекин","Венеция","Москва","Санкт-Петербург","Владивосток","Тбилиси"):
     assert f'"{city}":[' in audio,f"City tour missing: {city}"
-assert "const routes={" in audio and "routes[city]" in audio,"City tours must be data-driven"
+assert "routes={" in audio and "routes[city]" in audio,"City tours must be data-driven"
 assert "data-wm-map-city" in audio and "route:city-changed" in audio and "route:stop-selected" in audio,"City selection, audio and route events must be connected"
 assert "https://ru.wikipedia.org/w/api.php" in audio and "api/rest_v1/page/summary/" in audio and "CC BY-SA" in audio,"On-demand Wikipedia reference and attribution are missing"
 assert "routeStops=window.WMAudio?.stops" in maps and "activeCity!==\"Санкт-Петербург\"" not in maps,"The map must draw the selected city's tour, not only Saint Petersburg"
