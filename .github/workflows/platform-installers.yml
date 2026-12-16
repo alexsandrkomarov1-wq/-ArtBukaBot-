@@ -90,6 +90,7 @@ jobs:
         run: |
           mkdir -p mobile/www
           cp -a _site_shared/. mobile/www/
+          python3 scripts/check_cartography_workspace.py mobile/www
           cd mobile
           npm install --no-audit --no-fund
           npx cap add android
@@ -141,6 +142,7 @@ jobs:
           mkdir -p mobile/native-android/app/src/main/assets
           cp -a _site_shared/. mobile/native-android/app/src/main/assets/
           python3 scripts/check_workspace_shell.py mobile/native-android/app/src/main/assets
+          python3 scripts/check_cartography_workspace.py mobile/native-android/app/src/main/assets
       - name: Build the native Java Android application
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}

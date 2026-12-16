@@ -162,11 +162,14 @@ GitHub Pages остаётся публичной витриной и докум�
 
 ## 9. Текущее подтверждённое состояние
 
-- В репозитории есть Electron Windows MVP 0.1.0 для локального каталога и копирования оригиналов.
-- Его package config описывает Windows x64 NSIS installer; это не доказывает, что installer собран или установлен на пользовательском ПК.
-- В просмотренных файлах не найден AndroidManifest.xml или готовый Android native app.
-- Backend FastAPI существует как исходный код, но hosting document фиксирует, что production backend не развёрнут.
-- Следовательно, Android app, Linux desktop package, online sync и серверная GPU очередь остаются задачами разработки, а не готовыми возможностями.
+- Android native project exists: Kotlin/Jetpack Compose application modules plus the Java WebView launcher, package `org.komarova.core`, `compileSdk 35`, Android Media3/ExoPlayer 1.9.4 and native MapLibre dependency.
+- The native Android launcher packages the canonical shared site as local assets. Android-specific file access, archive storage, location and playback remain in native platform code.
+- Desktop uses one Electron host and the same canonical site bundle for Windows 10/11, Linux and macOS. The package configuration defines Windows NSIS, Linux AppImage and macOS DMG targets. Platform CI is configured to build these separately on their native runners.
+- Windows, Linux and macOS CI packages are test artifacts until installation and runtime smoke tests pass. macOS CI DMG is not Developer ID signed or notarized; it is not a public distribution release.
+- The shared cartography workspace `/cartography/` contains three independently initialized windows: CesiumJS Earth globe, MapLibre city maps and Three.js/WebGL sky map. The same built page is packaged into Android and desktop clients. External map tiles and libraries still require network access; offline map datasets and astronomical ephemerides are not yet bundled.
+- iPhone/iPad currently use the installable Safari PWA. A native signed iOS/iPadOS IPA still requires macOS/Xcode, Apple signing and a separate distribution workflow.
+- Production cloud synchronization, provider OAuth, full archive export/restore, end-to-end encryption and physical-device acceptance tests remain separate work. A successful build alone does not establish those capabilities.
+- Do not claim a platform or feature is ready until its native CI build, installation, local/offline behavior, runtime smoke test and relevant hardware checks are verified.
 
 ## 10. Запреты на автоматические действия
 

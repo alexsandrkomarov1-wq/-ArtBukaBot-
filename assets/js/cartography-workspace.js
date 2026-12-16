@@ -37,7 +37,7 @@ window.CESIUM_BASE_URL=base;
 await loadCss(base+"Widgets/widgets.css");
 const Cesium=await loadScript(base+"Cesium.js","Cesium");
 const imagery=new Cesium.UrlTemplateImageryProvider({url:"https://tile.openstreetmap.org/{z}/{x}/{y}.png",credit:"© OpenStreetMap contributors"});
-const viewer=new Cesium.Viewer("kc-earth-globe",{imageryProvider:imagery,baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,animation:false,timeline:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,shouldAnimate:false});
+const viewer=new Cesium.Viewer("kc-earth-globe",{baseLayer:new Cesium.ImageryLayer(imagery),baseLayerPicker:false,geocoder:false,homeButton:false,sceneModePicker:false,navigationHelpButton:false,animation:false,timeline:false,fullscreenButton:false,infoBox:false,selectionIndicator:false,shouldAnimate:false});
 viewer.scene.globe.enableLighting=true;
 viewer.scene.screenSpaceCameraController.enableTilt=true;
 viewer.camera.setView({destination:Cesium.Cartesian3.fromDegrees(25,28,23000000)});
