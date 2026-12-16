@@ -1,0 +1,19 @@
+{
+  "name": "komarova-core-android",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Original KOMAROVA_CORE web client packaged for Android with Capacitor; native Kotlin client retained as a separate companion build.",
+  "dependencies": {
+    "@capacitor/android": "^7.4.3",
+    "@capacitor/core": "^7.4.3"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^7.4.3"
+  },
+  "scripts": {
+    "android:prepare": "bundle exec jekyll build --baseurl \"\" --destination ../_site_mobile && mkdir -p www && cp -a ../_site_mobile/. www/ && npx cap sync android",
+    "android:build": "npm run android:prepare && gradle -p android assembleDebug assembleRelease",
+    "android:legacy-preview": "npm install && npx cap sync android",
+    "native:build": "gradle -p native-android assembleDebug assembleRelease"
+  }
+}

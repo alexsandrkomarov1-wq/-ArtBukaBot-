@@ -1,0 +1,23 @@
+(() => {
+"use strict";
+const root=document.querySelector("[data-kc-workspace]");
+if(!root)return;
+const frames=new Map([...root.querySelectorAll("[data-kc-workspace-frame]")].map(frame=>[frame.dataset.kcWorkspaceFrame,frame]));
+const panes=new Map([...root.querySelectorAll("[data-kc-workspace-pane]")].map(pane=>[pane.dataset.kcWorkspacePane,pane]));
+const status=root.querySelector("[data-kc-workspace-status]");
+const prefix="kcore.workspace.v1.";
+const readState=key=>{try{return sessionStorage.getItem(key);}catch{return null;}};
+const writeState=(key,value)=>{try{sessionStorage.setItem(key,value);}catch{}};
+const safePath=value=>{try{const url=new URL(value,location.href);if(url.origin!==location.origin)return null;const base=document.documentElement.dataset.baseurl||"";if(base&&!url.pathname.startsWith(base+"/")&&url.pathname!==base)return null;return url.pathname+url.search+url.hash;}catch{return null;}};
+const setStatus=value=>{if(status)status.textContent=value;};
+const activate=id=>{panes.forEach((pane,key)=>pane.classList.toggle("is-active",key===id));root.querySelectorAll("[data-kc-workspace-tab]").forEach(button=>button.setAttribute("aria-selected",String(button.dataset.kcWorkspaceTab===id)));writeState(prefix+"active",id);};
+const switchPane=id=>{panes.forEach(pane=>pane.classList.remove("is-expanded","is-hidden"));root.querySelectorAll("[data-kc-workspace-expand]").forEach(button=>button.textContent="Развернуть");activate(id);};
+frames.forEach((frame,id)=>{const stored=readState(prefix+id);const saved=stored?safePath(stored):null;if(saved)frame.src=saved;frame.addEventListener("load",()=>{try{const path=safePath(frame.contentWindow.location.href);if(path)writeState(prefix+id,path);frame.closest(".kc-workspace__pane")?.classList.remove("is-loading");setStatus("Панель «"+id+"» открыта. Состояние остальных панелей сохранено.");}catch{setStatus("Панель «"+id+"» загрузилась. Сторонний сайт может ограничивать встроенный просмотр.");}});frame.addEventListener("error",()=>setStatus("Не удалось загрузить панель «"+id+"». Проверьте соединение."));});
+const initial=readState(prefix+"active");activate(panes.has(initial)?initial:"library");
+root.querySelectorAll("[data-kc-workspace-tab]").forEach(button=>button.addEventListener("click",()=>switchPane(button.dataset.kcWorkspaceTab)));
+root.querySelectorAll("[data-kc-workspace-route]").forEach(select=>{const frame=frames.get(select.dataset.kcWorkspaceRoute);if(!frame)return;select.addEventListener("change",()=>{const path=safePath(select.value);if(!path)return;frame.src=path;switchPane(select.dataset.kcWorkspaceRoute);});});
+root.querySelectorAll("[data-kc-workspace-expand]").forEach(button=>button.addEventListener("click",()=>{const pane=panes.get(button.dataset.kcWorkspaceExpand);if(!pane)return;const expanded=pane.classList.toggle("is-expanded");panes.forEach(other=>{if(other!==pane)other.classList.toggle("is-hidden",expanded);});button.textContent=expanded?"Вернуть три панели":"Развернуть";activate(button.dataset.kcWorkspaceExpand);}));
+window.addEventListener("message",event=>{if(event.origin!==location.origin||!event.data||event.data.type!=="kc:external-navigation")return;if(![...frames.values()].some(frame=>frame.contentWindow===event.source))return;try{const url=new URL(event.data.url);if(!["http:","https:"].includes(url.protocol))return;frames.forEach((frame,id)=>{try{const path=safePath(frame.contentWindow.location.href);if(path)writeState(prefix+id,path);}catch{}});writeState(prefix+"external-return","1");location.assign(url.href);}catch{}});
+window.addEventListener("pageshow",()=>{if(readState(prefix+"external-return")){try{sessionStorage.removeItem(prefix+"external-return");}catch{}setStatus("Возвращено в рабочее пространство. Сохранённые панели восстановлены.");}});
+setStatus("Три области готовы. На телефоне переключайте панели верхними вкладками.");
+})();

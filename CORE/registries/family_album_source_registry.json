@@ -1,0 +1,410 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "KCORE-FAMILY-ALBUM-SOURCES-0001",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "policy": {
+    "local_sources_are_device_scoped": true,
+    "cloud_links_are_references_only": true,
+    "never_upload_without_explicit_action": true,
+    "never_overwrite_originals": true,
+    "credentials_allowed": false
+  },
+  "themes": [
+    {
+      "id": "family-portrait",
+      "title": "Семейный портрет",
+      "folder": "assets/media/family-portrait",
+      "local_sources": [],
+      "cloud_sources": [],
+      "display_order": 1,
+      "folder_uid": "KCORE-MEDIA-FAMILY-0001",
+      "parent_folder_uid": "KCORE-MEDIA-ROOT-0001",
+      "subfolders": [
+        {
+          "segment": "photos",
+          "folder_uid": "KCORE-MEDIA-FAMILY-0001-PHOTO",
+          "media_type": "photo",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "videos",
+          "folder_uid": "KCORE-MEDIA-FAMILY-0001-VIDEO",
+          "media_type": "video",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "audio",
+          "folder_uid": "KCORE-MEDIA-FAMILY-0001-AUDIO",
+          "media_type": "audio",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "documents",
+          "folder_uid": "KCORE-MEDIA-FAMILY-0001-DOCUMENT",
+          "media_type": "document",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "other",
+          "folder_uid": "KCORE-MEDIA-FAMILY-0001-OTHER",
+          "media_type": "other",
+          "physical_creation": "NOT_CREATED"
+        }
+      ],
+      "provider_bindings": {
+        "google-drive": {
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
+          "remote_folder_id": null,
+          "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
+        }
+      }
+    },
+    {
+      "id": "architecture-cities",
+      "title": "Архитектура и города",
+      "folder": "assets/media/architecture-cities",
+      "local_sources": [],
+      "cloud_sources": [],
+      "display_order": 2,
+      "folder_uid": "KCORE-MEDIA-ARCH-CITIES-0001",
+      "parent_folder_uid": "KCORE-MEDIA-ROOT-0001",
+      "subfolders": [
+        {
+          "segment": "photos",
+          "folder_uid": "KCORE-MEDIA-ARCH-CITIES-0001-PHOTO",
+          "media_type": "photo",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "videos",
+          "folder_uid": "KCORE-MEDIA-ARCH-CITIES-0001-VIDEO",
+          "media_type": "video",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "audio",
+          "folder_uid": "KCORE-MEDIA-ARCH-CITIES-0001-AUDIO",
+          "media_type": "audio",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "documents",
+          "folder_uid": "KCORE-MEDIA-ARCH-CITIES-0001-DOCUMENT",
+          "media_type": "document",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "other",
+          "folder_uid": "KCORE-MEDIA-ARCH-CITIES-0001-OTHER",
+          "media_type": "other",
+          "physical_creation": "NOT_CREATED"
+        }
+      ],
+      "provider_bindings": {
+        "google-drive": {
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
+          "remote_folder_id": null,
+          "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
+        }
+      }
+    },
+    {
+      "id": "generations-memory",
+      "title": "Память поколений",
+      "folder": "assets/media/generations-memory",
+      "local_sources": [],
+      "cloud_sources": [],
+      "display_order": 3,
+      "folder_uid": "KCORE-MEDIA-GENERATIONS-0001",
+      "parent_folder_uid": "KCORE-MEDIA-ROOT-0001",
+      "subfolders": [
+        {
+          "segment": "photos",
+          "folder_uid": "KCORE-MEDIA-GENERATIONS-0001-PHOTO",
+          "media_type": "photo",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "videos",
+          "folder_uid": "KCORE-MEDIA-GENERATIONS-0001-VIDEO",
+          "media_type": "video",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "audio",
+          "folder_uid": "KCORE-MEDIA-GENERATIONS-0001-AUDIO",
+          "media_type": "audio",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "documents",
+          "folder_uid": "KCORE-MEDIA-GENERATIONS-0001-DOCUMENT",
+          "media_type": "document",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "other",
+          "folder_uid": "KCORE-MEDIA-GENERATIONS-0001-OTHER",
+          "media_type": "other",
+          "physical_creation": "NOT_CREATED"
+        }
+      ],
+      "provider_bindings": {
+        "google-drive": {
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
+          "remote_folder_id": null,
+          "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
+        }
+      }
+    },
+    {
+      "id": "travel",
+      "title": "Путешествия",
+      "folder": "assets/media/travel",
+      "local_sources": [],
+      "cloud_sources": [],
+      "display_order": 4,
+      "folder_uid": "KCORE-MEDIA-TRAVEL-0001",
+      "parent_folder_uid": "KCORE-MEDIA-ROOT-0001",
+      "subfolders": [
+        {
+          "segment": "photos",
+          "folder_uid": "KCORE-MEDIA-TRAVEL-0001-PHOTO",
+          "media_type": "photo",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "videos",
+          "folder_uid": "KCORE-MEDIA-TRAVEL-0001-VIDEO",
+          "media_type": "video",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "audio",
+          "folder_uid": "KCORE-MEDIA-TRAVEL-0001-AUDIO",
+          "media_type": "audio",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "documents",
+          "folder_uid": "KCORE-MEDIA-TRAVEL-0001-DOCUMENT",
+          "media_type": "document",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "other",
+          "folder_uid": "KCORE-MEDIA-TRAVEL-0001-OTHER",
+          "media_type": "other",
+          "physical_creation": "NOT_CREATED"
+        }
+      ],
+      "provider_bindings": {
+        "google-drive": {
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
+          "remote_folder_id": null,
+          "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
+        }
+      }
+    },
+    {
+      "id": "books-stories",
+      "title": "Книги и истории",
+      "folder": "assets/media/books-stories",
+      "local_sources": [],
+      "cloud_sources": [],
+      "display_order": 5,
+      "folder_uid": "KCORE-MEDIA-CREATIVITY-0001",
+      "parent_folder_uid": "KCORE-MEDIA-ROOT-0001",
+      "subfolders": [
+        {
+          "segment": "photos",
+          "folder_uid": "KCORE-MEDIA-CREATIVITY-0001-PHOTO",
+          "media_type": "photo",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "videos",
+          "folder_uid": "KCORE-MEDIA-CREATIVITY-0001-VIDEO",
+          "media_type": "video",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "audio",
+          "folder_uid": "KCORE-MEDIA-CREATIVITY-0001-AUDIO",
+          "media_type": "audio",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "documents",
+          "folder_uid": "KCORE-MEDIA-CREATIVITY-0001-DOCUMENT",
+          "media_type": "document",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "other",
+          "folder_uid": "KCORE-MEDIA-CREATIVITY-0001-OTHER",
+          "media_type": "other",
+          "physical_creation": "NOT_CREATED"
+        }
+      ],
+      "provider_bindings": {
+        "google-drive": {
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
+          "remote_folder_id": null,
+          "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
+        }
+      }
+    },
+    {
+      "id": "festive-moments",
+      "title": "Праздничные мгновения",
+      "folder": "assets/media/festive-moments",
+      "local_sources": [],
+      "cloud_sources": [],
+      "display_order": 6,
+      "folder_uid": "KCORE-MEDIA-EVENTS-0001",
+      "parent_folder_uid": "KCORE-MEDIA-ROOT-0001",
+      "subfolders": [
+        {
+          "segment": "photos",
+          "folder_uid": "KCORE-MEDIA-EVENTS-0001-PHOTO",
+          "media_type": "photo",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "videos",
+          "folder_uid": "KCORE-MEDIA-EVENTS-0001-VIDEO",
+          "media_type": "video",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "audio",
+          "folder_uid": "KCORE-MEDIA-EVENTS-0001-AUDIO",
+          "media_type": "audio",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "documents",
+          "folder_uid": "KCORE-MEDIA-EVENTS-0001-DOCUMENT",
+          "media_type": "document",
+          "physical_creation": "NOT_CREATED"
+        },
+        {
+          "segment": "other",
+          "folder_uid": "KCORE-MEDIA-EVENTS-0001-OTHER",
+          "media_type": "other",
+          "physical_creation": "NOT_CREATED"
+        }
+      ],
+      "provider_bindings": {
+        "google-drive": {
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
+          "remote_folder_id": null,
+          "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
+        }
+      }
+    }
+  ],
+  "providers": [
+    {
+      "id": "yandex-disk",
+      "name": "Яндекс Диск",
+      "home_url": "https://disk.yandex.ru/client/disk",
+      "status": "entry-point-only"
+    },
+    {
+      "id": "google-drive",
+      "name": "Google Диск",
+      "home_url": "https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link",
+      "status": "shared-family-folder-entry-point"
+    },
+    {
+      "id": "onedrive",
+      "name": "OneDrive",
+      "home_url": "https://onedrive.live.com/",
+      "status": "entry-point-only"
+    },
+    {
+      "id": "dropbox",
+      "name": "Dropbox",
+      "home_url": "https://www.dropbox.com/home",
+      "status": "entry-point-only"
+    }
+  ],
+  "folder_model": {
+    "identity": "folder_uid",
+    "identity_is_independent_of_path": true,
+    "same_logical_tree_on_all_primary_platforms": true,
+    "physical_provider_folders_created_automatically": false,
+    "provider_folder_ids_are_recorded_only_after_live_verification": true,
+    "files_are_not_duplicated_when_visible_in_multiple_categories": true,
+    "media_subfolders": [
+      {
+        "segment": "photos",
+        "media_type": "photo",
+        "folder_uid_suffix": "PHOTO"
+      },
+      {
+        "segment": "videos",
+        "media_type": "video",
+        "folder_uid_suffix": "VIDEO"
+      },
+      {
+        "segment": "audio",
+        "media_type": "audio",
+        "folder_uid_suffix": "AUDIO"
+      },
+      {
+        "segment": "documents",
+        "media_type": "document",
+        "folder_uid_suffix": "DOCUMENT"
+      },
+      {
+        "segment": "other",
+        "media_type": "other",
+        "folder_uid_suffix": "OTHER"
+      }
+    ]
+  },
+  "sync_contract": {
+    "primary_platforms": [
+      "web",
+      "android",
+      "apple"
+    ],
+    "provider_independent_logical_folder_ids": true,
+    "file_identity_fields": [
+      "material_id",
+      "blob_id",
+      "source_provider",
+      "source_file_id",
+      "sha256",
+      "size_bytes",
+      "mime_type",
+      "owner_id",
+      "logical_folder_uid",
+      "revision"
+    ],
+    "provider_copy_identity_fields": [
+      "provider_id",
+      "remote_file_id",
+      "remote_parent_id",
+      "verified_at",
+      "replica_state"
+    ],
+    "preserve_originals": true,
+    "no_overwrite": true,
+    "no_auto_move": true,
+    "no_credentials_in_registry": true,
+    "no_private_media_in_public_git": true,
+    "local_first_when_cloud_unavailable": true,
+    "offline_operations": "durable_local_outbox_with_idempotent_operation_id",
+    "conflict_policy": "preserve_both_versions_then_quarantine_for_owner_resolution",
+    "provider_folder_ids_must_not_be_guessed": true
+  },
+  "root_folder": {
+    "folder_uid": "KCORE-MEDIA-ROOT-0001",
+    "title": "Медиатека",
+    "physical_creation": "LOGICAL_ROOT_ONLY"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "schema_version": 1,
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "catalog_id": "KCORE-ART-GALLERY-0001",
+  "publication_policy": "EXPLICIT_AUTHOR_APPROVAL_REQUIRED",
+  "updated_at_utc": "2026-12-14T00:00:00Z",
+  "authors": [{"author_id":"IRA-KOMAROVA","display_name":"Ира Комарова","profile":"Личное художественное пространство IRA ART SPACE.","visibility":"PUBLIC_PROFILE","works":[]}],
+  "collections": [{"collection_id":"IRA-ART-ARCHIVE","author_id":"IRA-KOMAROVA","title":"IRA ART ARCHIVE","description":"Авторская коллекция произведений Иры. В публичную часть добавляются только отдельно одобренные работы.","visibility":"PUBLIC_COLLECTION","material_ids":[]}],
+  "works": []
+}
