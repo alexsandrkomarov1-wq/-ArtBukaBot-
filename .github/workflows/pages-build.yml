@@ -160,6 +160,5 @@ jobs:
         uses: actions/setup-python@v7
         with:
           python-version: "3.12"
-      - name: Probe public pages from an independent runner
-        continue-on-error: true
+      - name: Verify public pages with independent DNS and HTTPS providers
         run: python3 scripts/check_live_publication.py
