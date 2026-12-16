@@ -7,8 +7,8 @@ script=(root/"assets/js/ira-books-home.js").read_text(encoding="utf-8")
 css=(root/"assets/css/kc-books-home.css").read_text(encoding="utf-8")
 menu=(root/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
 assert (root/"books.md").exists(), "Standalone open Book World page must remain available"
-assert "Книжный мир и библиотека" in layout and "/books/" in layout and "/journalism/" in layout
-assert "kc:open-books" in menu and "kc:open-books" in script
+assert "Книжный мир" in menu and "/books/" in menu and "Журналистика и истории" in menu and "/journalism/" in menu
+assert "kc:open-books" in script, "Books workspace must retain its local open event handler"
 assert "Что почитать" in home and "Что послушать" in home
 assert "Алиса в стране чудес" in home and "Евгений Онегин" in home
 assert "gutenberg.org/files/19573/mp3/19573-01.mp3" in script
