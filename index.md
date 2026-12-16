@@ -9,6 +9,7 @@ description: Семейная история, фотографии, памятн
 <p class="kc-home-eyebrow">KOMAROVA_CORE · СЕМЕЙНОЕ ПРОСТРАНСТВО</p>
 <h1 id="kc-home-title">Ира Комарова</h1>
 <p class="kc-home-lead">Семейная история, поколения, дорогие фотографии и места, к которым хочется возвращаться. Единое пространство памяти, творчества и общих открытий.</p>
+<p class="kc-subsection-link"><a href="{{ '/cartography/' | relative_url }}">Картографическая система · Земля, города и небо ↗</a></p>
 </div>
 <figure class="kc-home-scene"><img src="{{ '/assets/hero/ira-florence-day.webp' | relative_url }}" alt="Архитектурная панорама Флоренции" fetchpriority="high"><figcaption>Память семьи · поколения · места</figcaption></figure>
 </header>
