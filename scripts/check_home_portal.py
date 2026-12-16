@@ -22,14 +22,14 @@ def main():
     if "data-kc-menu-toggle" not in content or "data-kc-menu-close" not in content: errors.append("menu toggle/close controls are missing")
     if "kc-cascade-menu.js" in content: errors.append("duplicate legacy cascade controller is still loaded")
     if "kc-menu-group-links" not in content: errors.append("cascading submenu containers are missing")
+    base=Path(__file__).resolve().parents[1]
     controller=(base/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
     if "kc-menu-group-toggle" not in controller or "aria-expanded" not in controller: errors.append("shared click-driven submenu controller is missing")
-    base=Path(__file__).resolve().parents[1]
     menu_js=(base/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
     if "pointerleave" in menu_js or "pointerenter" in menu_js: errors.append("menu must not react to pointer enter/leave")
     panels=(base/"assets/js/kc-contextual-panels.js").read_text(encoding="utf-8")
     if "pointerleave" in panels or "focusout" in panels: errors.append("context panels must close explicitly")
-    if "syncLayout" not in menu_js or 'e.key==="Escape"' not in menu_js: errors.append("responsive/Escape menu behavior is missing")
+    if "setOpen(!drawer.classList.contains(\"is-open\"))" not in menu_js or 'event.key!=="Escape"' not in menu_js: errors.append("toggle/Escape menu behavior is missing")
     if "data-family-helper" not in content: errors.append("family helper is missing")
     if re.search(r'class="[^"]*(?:core-network-home|server-control-home)',content): errors.append("technical panels must not appear on homepage")
     if errors:
