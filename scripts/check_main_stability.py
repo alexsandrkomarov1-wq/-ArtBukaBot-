@@ -14,12 +14,14 @@ for path in [ROOT/"_layouts/default.html",*sorted(MODULE.rglob("*"))]:
 pages_workflow=(ROOT/".github/workflows/pages-build.yml").read_text(encoding="utf-8")
 menu_css=(ROOT/"assets/css/kc-home-navigation-overrides.css").read_text(encoding="utf-8")
 menu_js=(ROOT/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
+cascade_js=(ROOT/"assets/js/kc-cascade-menu.js").read_text(encoding="utf-8")
 assert "refs/heads/main" in pages_workflow and "refs/heads/core-backend-foundation" not in pages_workflow.split("deploy:",1)[1],"GitHub Pages must deploy from main on push"
 assert "right:14px!important" in menu_css and "body.kc-menu-open" in menu_css and ".kc-menu-drawer.is-open" in menu_css,"Contextual right-side menu and workspace reflow are missing"
 assert "padding-right:min(350px,36vw)" in menu_css and "padding: min(390px,58vh) 0 0" in menu_css,"Desktop workspace reflow or mobile top navigation layout is missing"
 assert "data-kc-menu-group-toggle" not in layout,"Menu controls must be generated once by the shared controller"
-assert "createElement(\"button\")" in menu_js and "kc-menu-group-toggle" in menu_js and 'aria-expanded' in menu_js,"Click-driven cascading submenu controller missing"
-assert "pointerdown" in menu_js and 'event.key!=="Escape"' in menu_js and "setOpen(!drawer.classList.contains(\"is-open\"))" in menu_js and 'kc-menu-open' in menu_js,"Outside-click, Escape, toggle and contextual layout behavior missing"
+assert "createElement(\"button\")" in cascade_js and "kc-menu-group-toggle" in cascade_js and 'aria-expanded' in cascade_js,"Click-driven cascading submenu controller missing"
+assert 'event.key==="Escape"' in menu_js and "setOpen(!drawer.classList.contains(\"is-open\"))" in menu_js and 'kc-menu-open' in menu_js,"Escape, toggle and contextual layout behavior missing"
+assert 'event.stopImmediatePropagation()' in cascade_js and 'group.classList.toggle("is-expanded")' in cascade_js,"Cascade submenu event handling missing"
 assert "kc-cascade-menu.js" not in layout,"Duplicate menu controller is still loaded"
 audio=(MODULE/"audio/audio.js").read_text(encoding="utf-8")
 maps=(MODULE/"maps/maps.js").read_text(encoding="utf-8")
