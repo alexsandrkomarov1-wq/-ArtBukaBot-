@@ -52,7 +52,7 @@ jobs:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: npm run dist:win -- --publish always
+        run: npm run dist:win -- --publish never
       - name: Verify Authenticode signatures
         shell: pwsh
         run: |
@@ -66,6 +66,13 @@ jobs:
           if ($installerSignature.SignerCertificate.Subject -ne $appSignature.SignerCertificate.Subject) { throw "Installer and application were signed by different publishers." }
           Write-Host "Verified publisher: $($installerSignature.SignerCertificate.Subject)"
           Write-Host "Installer thumbprint: $($installerSignature.SignerCertificate.Thumbprint)"
+      - name: Publish only the verified signed installer and update manifest
+        working-directory: desktop
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npx electron-builder publish -f dist/Ira-Komorova-Setup.exe dist/latest.yml dist/*.blockmap
       - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-Windows-Signed-Release
