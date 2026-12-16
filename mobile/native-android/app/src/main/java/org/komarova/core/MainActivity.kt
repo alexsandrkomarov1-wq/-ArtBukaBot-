@@ -12,7 +12,9 @@ import androidx.activity.ComponentActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -20,11 +22,15 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Button
 import androidx.compose.material3.Card
+import androidx.compose.material3.Divider
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.NavigationBar
-import androidx.compose.material3.NavigationBarItem
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.Surface
@@ -74,9 +80,12 @@ private fun NativeCoreApp() {
     val context = LocalContext.current
     val db = remember { ArchiveDb(context) }
     val archive = remember { mutableStateListOf<ArchiveItem>() }
+    val sections = listOf("Главная", "Семья", "Путешествия", "Книги", "Музыка", "Творчество", "Система")
     var page by remember { mutableStateOf("Главная") }
     var message by remember { mutableStateOf("Локальный режим готов. Файлы остаются на этом устройстве.") }
+    var toolsExpanded by remember { mutableStateOf(false) }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
+        var imported = 0
         uris.forEach { uri ->
             runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -99,10 +108,11 @@ private fun NativeCoreApp() {
                     }
                 } ?: throw IllegalStateException("Источник не открылся")
                 db.add(ArchiveItem(uri.toString(), displayName, file?.type ?: "application/octet-stream", System.currentTimeMillis(), destination.absolutePath, digest.digest().joinToString("") { "%02x".format(it) }, copied))
+                imported++
             }.onFailure { message = "Не удалось добавить файл: ${it.message ?: "ошибка доступа"}" }
         }
         archive.clear(); archive.addAll(db.all())
-        if (uris.isNotEmpty()) message = "Добавлено файлов: ${uris.size}. Оригиналы не копировались и не отправлялись в облако."
+        if (uris.isNotEmpty()) message = "Импортировано: $imported из ${uris.size}. Созданы локальные копии; облачная синхронизация не включена."
     }
     LaunchedEffect(Unit) { archive.addAll(db.all()) }
     val thermal = remember {
@@ -119,51 +129,77 @@ private fun NativeCoreApp() {
     }
     MaterialTheme {
         Scaffold(
-            bottomBar = {
-                NavigationBar {
-                    listOf("Главная", "Архив", "Путешествия", "Библиотека", "Музыка", "Система").forEach { label ->
-                        NavigationBarItem(selected = page == label, onClick = { page = label }, icon = {}, label = { Text(label) })
+            floatingActionButton = {
+                Box {
+                    FloatingActionButton(onClick = { toolsExpanded = true }) { Text("＋") }
+                    DropdownMenu(expanded = toolsExpanded, onDismissRequest = { toolsExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Добавить материалы") }, onClick = {
+                            toolsExpanded = false
+                            page = "Семья"
+                            picker.launch(arrayOf("*/*"))
+                        })
+                        DropdownMenuItem(text = { Text("Открыть путешествия") }, onClick = {
+                            toolsExpanded = false
+                            page = "Путешествия"
+                        })
+                        DropdownMenuItem(text = { Text("Состояние устройства") }, onClick = {
+                            toolsExpanded = false
+                            page = "Система"
+                        })
                     }
                 }
             }
         ) { padding ->
             Surface(Modifier.fillMaxSize().padding(padding)) {
-                Column(Modifier.fillMaxSize().padding(20.dp), verticalArrangement = Arrangement.spacedBy(14.dp)) {
-                    Text("KOMAROVA_CORE", style = MaterialTheme.typography.headlineMedium)
-                    Text("Ира Комарова · Нативное приложение Android", style = MaterialTheme.typography.titleMedium)
-                    when (page) {
-                        "Главная" -> {
-                            Text("Семейный мир. Локальная библиотека и культурные маршруты.")
-                            Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                Text("Приватность и контроль")
-                                Text("Файлы открываются только после твоего выбора. Автоматическая отправка данных отключена.")
-                            } }
-                            Button(onClick = { page = "Архив" }) { Text("Открыть семейный архив") }
+                Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Text("KOMAROVA_CORE", style = MaterialTheme.typography.titleLarge)
+                    Text("Ира Комарова · личное пространство", style = MaterialTheme.typography.bodyMedium)
+                    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        sections.forEach { section ->
+                            FilterChip(selected = page == section, onClick = { page = section }, label = { Text(section) })
                         }
-                        "Архив" -> {
-                            Text("Локальный архив · ${archive.size} записей")
-                            Button(onClick = { picker.launch(arrayOf("*/*")) }) { Text("＋ Добавить файлы с устройства") }
-                            Text(message)
-                            LazyColumn(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                items(archive, key = { it.uri }) { item ->
-                                    Card(Modifier.fillMaxWidth()) { Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
-                                        Column(Modifier.weight(1f)) { Text(item.name); Text(item.mime + " · " + item.sizeBytes + " байт · SHA-256 " + item.sha256.take(12), style = MaterialTheme.typography.bodySmall) }
-                                        Button(onClick = {
-                                            val localFile = java.io.File(item.localPath)
-                                            val contentUri = if (localFile.exists()) androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", localFile) else Uri.parse(item.uri)
-                                            val intent = Intent(Intent.ACTION_VIEW).apply { setDataAndType(contentUri, item.mime); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
-                                            runCatching { context.startActivity(intent) }.onFailure { message = "Нет приложения для открытия этого файла." }
-                                        }) { Text("Открыть") }
-                                    } }
+                    }
+                    Divider()
+                    Box(Modifier.fillMaxWidth().weight(1f)) {
+                        when (page) {
+                            "Главная" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                Text("Семейный мир", style = MaterialTheme.typography.headlineSmall)
+                                Text("Фотографии, путешествия, книги и творчество в одном спокойном пространстве.")
+                                Card(Modifier.fillMaxWidth()) { Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    Text("Приватность и контроль", style = MaterialTheme.typography.titleMedium)
+                                    Text("Файлы открываются только после твоего выбора. Автоматическая отправка данных отключена.")
+                                } }
+                                Button(onClick = { page = "Семья" }) { Text("Открыть семейный архив") }
+                            }
+                            "Семья" -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                Text("Семейный архив · ${archive.size} записей", style = MaterialTheme.typography.titleMedium)
+                                Button(onClick = { picker.launch(arrayOf("*/*")) }) { Text("＋ Добавить файлы") }
+                                Text(message, style = MaterialTheme.typography.bodySmall)
+                                LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                    items(archive, key = { it.uri }) { item ->
+                                        Card(Modifier.fillMaxWidth()) { Row(Modifier.padding(12.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                                            Column(Modifier.weight(1f)) {
+                                                Text(item.name)
+                                                Text(item.mime + " · " + item.sizeBytes + " байт · SHA-256 " + item.sha256.take(12), style = MaterialTheme.typography.bodySmall)
+                                            }
+                                            Button(onClick = {
+                                                val localFile = java.io.File(item.localPath)
+                                                val contentUri = if (localFile.exists()) androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", localFile) else Uri.parse(item.uri)
+                                                val intent = Intent(Intent.ACTION_VIEW).apply { setDataAndType(contentUri, item.mime); addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION) }
+                                                runCatching { context.startActivity(intent) }.onFailure { message = "Нет приложения для открытия этого файла." }
+                                            }) { Text("Открыть") }
+                                        } }
+                                    }
                                 }
                             }
+                            "Путешествия" -> NativeTravelMap()
+                            "Книги" -> NativeBooksLibrary()
+                            "Музыка" -> NativeMusicPlayer()
+                            "Творчество" -> NativeInfo("Творческое пространство", "Раздел подготовлен для галереи, рисунков, фотографий, заметок и авторских проектов. Публикация и облачная синхронизация пока не подключены.")
+                            else -> NativeInfo("Состояние устройства", "Режим: локальный\n$thermal\nОблачная синхронизация: не подключена")
                         }
-                        "Путешествия" -> NativeTravelMap()
-                        "Библиотека" -> NativeBooksLibrary()
-                        "Музыка" -> NativeMusicPlayer()
-                        else -> NativeInfo("Состояние устройства", "Режим: локальный\n$thermal\nОблачная синхронизация: не подключена")
                     }
-                    Text("KOMAROVA_CORE · LOCAL-FIRST", style = MaterialTheme.typography.labelSmall)
+                    Text("Локальные данные остаются на устройстве до явного экспорта.", style = MaterialTheme.typography.labelSmall)
                 }
             }
         }
