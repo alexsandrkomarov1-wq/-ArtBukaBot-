@@ -1,6 +1,6 @@
 {
   "name": "komarova-core-desktop",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Семейный мир Иры Комаровой",
   "main": "main.cjs",
   "private": true,
@@ -10,6 +10,9 @@
     "dist:win": "npm run icons:generate && electron-builder --win nsis",
     "dist:linux": "npm run icons:generate && electron-builder --linux AppImage",
     "dist:mac": "npm run icons:generate && electron-builder --mac dmg"
+  },
+  "dependencies": {
+    "electron-updater": "^6.8.11"
   },
   "devDependencies": {
     "electron": "^35.0.0",
@@ -25,6 +28,14 @@
       "main.cjs",
       "site/**/*",
       "package.json"
+    ],
+    "publish": [
+      {
+        "provider": "github",
+        "owner": "alexsandrkomarov1-wq",
+        "repo": "-ArtBukaBot-",
+        "releaseType": "release"
+      }
     ],
     "win": {
       "icon": "build/icon.ico",
