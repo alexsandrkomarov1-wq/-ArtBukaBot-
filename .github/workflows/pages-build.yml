@@ -40,6 +40,8 @@ jobs:
         run: python3 scripts/check_offline_pwa.py ./_site
       - name: Check JavaScript syntax
         run: |
+          node --check assets/js/kc-workspace.js
+          node --check assets/js/kc-link-routing.js
           node --check assets/js/site-clean-celebration.js
           node --check assets/js/komarova-core-autonomous.js
           node --check assets/js/writing-store.js
@@ -85,6 +87,8 @@ jobs:
           node --check assets/js/server-city-discovery.js
           node --check assets/js/server-control-actions.js
           node --check neon/functions/aistatus/index.mjs
+      - name: Check three-pane workspace contract
+        run: python3 scripts/check_workspace_shell.py ./_site
       - name: Check WalksSyncBus module contract
         run: python3 scripts/check_walks_sync_bus.py
       - name: Verify city maps, route binding and fixed height datum

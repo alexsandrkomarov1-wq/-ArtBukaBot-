@@ -16,6 +16,27 @@
   },
   "modules": [
     {
+      "module_id": "workspace-three-pane",
+      "label": "Рабочее пространство · три панели",
+      "path": "/workspace/",
+      "parent_id": "home",
+      "layer": "presentation",
+      "runtime_state": "THREE_PANE_SAME_ORIGIN_WORKSPACE_PENDING_CI_AND_DEVICE_VALIDATION",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "local panel session state",
+        "same-origin route navigation"
+      ],
+      "integrations": [
+        "three persistent same-origin frames",
+        "catalog and library pane",
+        "writing and task workspace pane",
+        "media playback pane",
+        "in-app link routing"
+      ],
+      "data_scope": "three concurrent browser views; panel URLs stored locally per browser session; no central sync claim"
+    },
+    {
       "module_id": "home",
       "label": "Мой мир",
       "path": "/",
