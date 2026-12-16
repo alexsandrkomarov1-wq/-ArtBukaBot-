@@ -31,8 +31,8 @@ The audit is read-only. It does not install software, alter PATH, print secrets,
 - compileSdk: 35; CI installs Android SDK Platform 35 and Build Tools 35.0.0.
 - Android minSdk: 26.
 - Java/Kotlin bytecode target: 17.
-- AndroidX Media3 ExoPlayer and UI: 1.11.1.
-- The current Media3 change is source integration; local and CI build completion plus playback tests are required before it is considered complete.
+- AndroidX Media3 ExoPlayer and UI: 1.9.4.
+- Media3 1.9.4 is pinned to retain compileSdk 35. CI build completion plus local and real-device playback tests are required before it is considered complete.
 - The GitHub Windows installer job builds the Electron desktop installer. It does not prove that the local Windows computer has Android Studio/SDK or C++ tools installed.
 
 ## Android phone test connection
