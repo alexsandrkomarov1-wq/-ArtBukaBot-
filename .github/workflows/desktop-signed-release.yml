@@ -1,0 +1,77 @@
+name: KOMAROVA_CORE signed Windows Release
+on:
+  push:
+    tags: ["v*"]
+permissions:
+  contents: write
+concurrency:
+  group: desktop-release-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  release-windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - name: Validate release version and signing certificate
+        shell: pwsh
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: |
+          $package = Get-Content desktop/package.json -Raw | ConvertFrom-Json
+          $expectedTag = "v$($package.version)"
+          if ($env:GITHUB_REF_NAME -ne $expectedTag) { throw "Tag $env:GITHUB_REF_NAME does not match desktop/package.json version $($package.version)." }
+          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK)) { throw "Missing GitHub Actions secret WIN_CSC_LINK. Signed Windows Release is blocked." }
+          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_KEY_PASSWORD)) { throw "Missing GitHub Actions secret WIN_CSC_KEY_PASSWORD. Signed Windows Release is blocked." }
+      - name: Build canonical offline-first site
+        run: |
+          python -m pip install Pillow
+          python scripts/generate_pwa_icons.py
+          bundle exec jekyll build --baseurl "" --destination _site_shared
+      - name: Copy site into Desktop package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force desktop/site | Out-Null
+          Copy-Item -Path _site_shared/* -Destination desktop/site -Recurse -Force
+      - name: Install Desktop dependencies
+        working-directory: desktop
+        run: npm install --no-audit --no-fund
+      - name: Build and publish signed Windows x64 Release
+        working-directory: desktop
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm run dist:win -- --publish always
+      - name: Verify Authenticode signatures
+        shell: pwsh
+        run: |
+          $installer = Resolve-Path "desktop/dist/Ira-Komorova-Setup.exe"
+          $appExe = Get-ChildItem "desktop/dist/win-unpacked" -Filter "*.exe" | Where-Object { $_.Name -eq "Ира Комарова.exe" } | Select-Object -First 1
+          if (-not $appExe) { throw "Packaged application executable was not found." }
+          $installerSignature = Get-AuthenticodeSignature -FilePath $installer
+          $appSignature = Get-AuthenticodeSignature -FilePath $appExe.FullName
+          if ($installerSignature.Status -ne "Valid") { throw "Installer Authenticode signature is not Valid: $($installerSignature.Status)." }
+          if ($appSignature.Status -ne "Valid") { throw "Application Authenticode signature is not Valid: $($appSignature.Status)." }
+          if ($installerSignature.SignerCertificate.Subject -ne $appSignature.SignerCertificate.Subject) { throw "Installer and application were signed by different publishers." }
+          Write-Host "Verified publisher: $($installerSignature.SignerCertificate.Subject)"
+          Write-Host "Installer thumbprint: $($installerSignature.SignerCertificate.Thumbprint)"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-Windows-Signed-Release
+          path: |
+            desktop/dist/Ira-Komorova-Setup.exe
+            desktop/dist/latest.yml
+            desktop/dist/*.blockmap
+          if-no-files-found: error
+          retention-days: 30
