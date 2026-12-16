@@ -65,9 +65,9 @@ jobs:
       - name: Run repository contract checks
         run: |
           python3 scripts/check_walks_sync_bus.py
-          python3 scripts/check_site_clean_celebration.py _site
+          python3 scripts/check_site_clean_celebration.py _site_shared
           python3 scripts/check_app_information_architecture.py
-          python3 scripts/check_workspace_shell.py _site
+          python3 scripts/check_workspace_shell.py _site_shared
           python3 scripts/check_serverless_bridge.py
       - name: Build original shared web client into Capacitor Android package
         env:
