@@ -27,9 +27,9 @@ class CoreSyncTest {
         val local = record("local", VectorClock().increment("phone"))
         val remote = record("remote", VectorClock().increment("desktop"))
         val decision = SyncConflictResolver.resolve(local, remote)
-        assertIs<SyncDecision.MergeRequired>(decision)
-        assertEquals(1L, decision.mergedClock.snapshot()["phone"])
-        assertEquals(1L, decision.mergedClock.snapshot()["desktop"])
+        val merged = assertIs<SyncDecision.MergeRequired>(decision)
+        assertEquals(1L, merged.mergedClock.snapshot()["phone"])
+        assertEquals(1L, merged.mergedClock.snapshot()["desktop"])
     }
 
     @Test
