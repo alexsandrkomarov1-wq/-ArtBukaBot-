@@ -7,7 +7,7 @@ script=(root/"assets/js/ira-books-home.js").read_text(encoding="utf-8")
 css=(root/"assets/css/kc-books-home.css").read_text(encoding="utf-8")
 menu=(root/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
 assert not (root/"books.md").exists()
-assert "Книги и истории" in menu and "/journalism/" in menu
+assert "Книги и истории" in layout and "/journalism/" in layout
 assert "kc:open-books" in menu and "kc:open-books" in script
 assert "Что почитать" in home and "Что послушать" in home
 assert "Алиса в стране чудес" in home and "Евгений Онегин" in home
