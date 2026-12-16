@@ -2,12 +2,25 @@
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
 const CACHE_NAME = "komarova-core-offline-v28";
-const CORE_PAGES = ["/", "/offline.html", "/media/"].map(scoped);
+const CORE_PAGES = [
+  "/", "/offline.html", "/media/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
+  "/walk/", "/travel/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
+  "/world-3d/", "/music/", "/journalism/", "/family-board/", "/events/", "/health/", "/ai-control/",
+  "/ira-art/", "/art-gallery/", "/account/", "/status/", "/server-control/", "/cloud-network/"
+].map(scoped);
 const CORE_ASSETS = [
-  "/assets/js/app-update.js", "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js",
+  "/assets/js/app-update.js", "/assets/css/app-update.css",
+  "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js",
   "/assets/js/kc-media-compression.js", "/assets/js/media-vault.js", "/assets/js/media-library.js",
+  "/assets/js/ira-art-space.js", "/assets/js/ira-paint-by-number.js", "/assets/js/ira-art-gallery.js",
   "/assets/css/style.css", "/assets/css/assistant-menu.css", "/assets/css/experience-shell.css",
-  "/assets/css/media-amethyst-gallery.css"
+  "/assets/css/media-amethyst-gallery.css", "/assets/css/media-readability.css",
+  "/assets/css/ira-art-space.css", "/assets/css/ira-home-responsive.css",
+  "/assets/data/art-gallery/catalog.json",
+  "/assets/icons/ira-komarova.svg", "/assets/icons/ira-komarova-180.png",
+  "/assets/icons/ira-komarova-192.png", "/assets/icons/ira-komarova-512.png",
+  "/assets/icons/komarova-core-media.svg", "/assets/icons/komarova-core-media-180.png",
+  "/assets/icons/komarova-core-media-192.png", "/assets/icons/komarova-core-media-512.png"
 ].map(scoped);
 const timeoutFetch = async (request, timeoutMs = 6000) => {
   const controller = new AbortController();
@@ -49,7 +62,7 @@ const cacheOne = async path => {
 };
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
-    await Promise.allSettled([...CORE_PAGES, ...CORE_ASSETS].map(cacheOne));
+    await Promise.allSettled([...CORE_PAGES.slice(0, 3), ...CORE_ASSETS.slice(0, 15)].map(cacheOne));
   })());
 });
 self.addEventListener("message", event => {
