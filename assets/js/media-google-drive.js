@@ -96,13 +96,10 @@
   };
   const transferKey = file => "kcore-drive-upload:" + encodeURIComponent(file.name) + ":" + file.size + ":" + file.lastModified;
   const fileFingerprint = async file => {
-    const first = new Uint8Array(await file.slice(0, 65536).arrayBuffer());
-    const last = new Uint8Array(await file.slice(Math.max(0, file.size - 65536)).arrayBuffer());
-    const sample = new Uint8Array(first.length + last.length);
-    sample.set(first, 0);
-    sample.set(last, first.length);
-    const digest = new Uint8Array(await crypto.subtle.digest("SHA-256", sample));
-    return Array.from(digest, value => value.toString(16).padStart(2, "0")).join("");
+    if (!window.KCDriveFingerprint || typeof window.KCDriveFingerprint.fingerprint !== "function") {
+      throw new Error("Модуль проверки содержимого не загрузился. Обновите страницу и повторите попытку.");
+    }
+    return window.KCDriveFingerprint.fingerprint(file);
   };
   const readTransfer = key => {
     try { return JSON.parse(sessionStorage.getItem(key) || "null"); } catch { return null; }
@@ -150,7 +147,34 @@
     if (!window.google || !google.picker) throw new Error("Google Picker недоступен.");
   };
   const downloadDriveFile = async item => {
-    try { setStatus("Скачиваю копию «"+(item.name||"файл")+"» из Google Drive…");const headers=new Headers();if(session.idToken)headers.set("Authorization","Bearer "+session.idToken);if(session.accessToken)headers.set("X-Google-Drive-Token",session.accessToken);const response=await fetch(API+"/api/drive/download?id="+encodeURIComponent(item.id)+"&name="+encodeURIComponent(item.name||"drive-file.bin"),{headers,cache:"no-store"});if(!response.ok){const data=await response.json().catch(()=>({}));throw new Error(data.error||"Ошибка скачивания ("+response.status+")");}const blob=await response.blob(),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download=item.name||"drive-file.bin";a.click();setTimeout(()=>URL.revokeObjectURL(url),5000);setStatus("Копия сохранена в загрузки устройства: "+a.download+". Облачный оригинал не изменён.");}catch(error){setStatus("Не удалось скачать копию: "+error.message,true);}
+    try {
+      setStatus("Скачиваю копию «" + (item.name || "файл") + "» из Google Drive…");
+      const headers = new Headers();
+      if (session.idToken) headers.set("Authorization", "Bearer " + session.idToken);
+      if (session.accessToken) headers.set("X-Google-Drive-Token", session.accessToken);
+      const response = await fetch(API + "/api/drive/download?id=" + encodeURIComponent(item.id) + "&name=" + encodeURIComponent(item.name || "drive-file.bin"), { headers, cache: "no-store" });
+      if (!response.ok) {
+        const data = await response.json().catch(() => ({}));
+        throw new Error(data.error || "Ошибка скачивания (" + response.status + ")");
+      }
+      const blob = await response.blob();
+      const expected = item.appProperties && item.appProperties.kcoreContentFingerprint;
+      if (expected) {
+        const actual = await fileFingerprint(blob);
+        if (actual !== expected) throw new Error("Контрольная сумма копии не совпала с исходной. Файл не будет сохранён как проверенный.");
+      }
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = item.name || "drive-file.bin";
+      a.click();
+      window.setTimeout(() => URL.revokeObjectURL(url), 5000);
+      setStatus(expected
+        ? "Копия скачана и проверена по SHA-256 chunk fingerprint: " + a.download + ". Облачный оригинал не изменён."
+        : "Копия скачана: " + a.download + ". Для этого ранее загруженного файла контрольная сумма не зарегистрирована, поэтому целостность не подтверждена.");
+    } catch (error) {
+      setStatus("Не удалось скачать проверенную копию: " + error.message, true);
+    }
   };
   const renderFiles = items => {
     ui.list.replaceChildren();
@@ -252,7 +276,7 @@
       method: "POST",
       body: JSON.stringify({
         name: file.name, parentId: session.folderId,
-        size: file.size, mimeType: file.type || "application/octet-stream"
+        size: file.size, mimeType: file.type || "application/octet-stream", contentFingerprint: fingerprint
       })
     });
     return {
