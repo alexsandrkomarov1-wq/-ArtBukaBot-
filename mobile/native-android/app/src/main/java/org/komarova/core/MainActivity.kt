@@ -84,6 +84,31 @@ private fun NativeCoreApp() {
     var page by remember { mutableStateOf("Главная") }
     var message by remember { mutableStateOf("Локальный режим готов. Файлы остаются на этом устройстве.") }
     var toolsExpanded by remember { mutableStateOf(false) }
+    var cameraTarget by remember { mutableStateOf<java.io.File?>(null) }
+    val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { captured ->
+        val target = cameraTarget
+        if (captured && target?.isFile == true && target.length() > 0L) {
+            runCatching {
+                val digest = java.security.MessageDigest.getInstance("SHA-256")
+                target.inputStream().buffered().use { input ->
+                    val buffer = ByteArray(64 * 1024)
+                    while (true) {
+                        val count = input.read(buffer)
+                        if (count < 0) break
+                        digest.update(buffer, 0, count)
+                    }
+                }
+                val contentUri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", target)
+                db.add(ArchiveItem(contentUri.toString(), target.name, "image/jpeg", System.currentTimeMillis(), target.absolutePath, digest.digest().joinToString("") { "%02x".format(it) }, target.length()))
+                archive.clear(); archive.addAll(db.all())
+                message = "Фотография сохранена в локальный семейный архив. Облачная отправка не выполнялась."
+            }.onFailure { message = "Не удалось сохранить снимок: ${it.message ?: "ошибка файла"}" }
+        } else {
+            target?.delete()
+            message = "Съёмка отменена."
+        }
+        cameraTarget = null
+    }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         var imported = 0
         uris.forEach { uri ->
@@ -133,6 +158,16 @@ private fun NativeCoreApp() {
                 Box {
                     FloatingActionButton(onClick = { toolsExpanded = true }) { Text("＋") }
                     DropdownMenu(expanded = toolsExpanded, onDismissRequest = { toolsExpanded = false }) {
+                        DropdownMenuItem(text = { Text("Снять фото") }, onClick = {
+                            toolsExpanded = false
+                            runCatching {
+                                val directory = java.io.File(context.filesDir, "family-archive").apply { mkdirs() }
+                                val target = java.io.File.createTempFile("camera-", ".jpg", directory)
+                                cameraTarget = target
+                                val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", target)
+                                camera.launch(uri)
+                            }.onFailure { message = "Не удалось открыть камеру: ${it.message ?: "ошибка доступа"}" }
+                        })
                         DropdownMenuItem(text = { Text("Добавить материалы") }, onClick = {
                             toolsExpanded = false
                             page = "Семья"
