@@ -1,65 +1,111 @@
 from __future__ import annotations
 
+import json
 import os
-import time
-import urllib.error
-import urllib.request
+import subprocess
 from datetime import datetime, timezone
+from urllib.parse import urlencode
 
-BASE = "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-"
+HOST = "alexsandrkomarov1-wq.github.io"
+BASE = f"https://{HOST}/-ArtBukaBot-"
 PAGES = {
     "Главная": BASE + "/",
     "Путешествия": BASE + "/travel/",
     "Прогулки": BASE + "/walk/",
     "3D-мир": BASE + "/world-3d/",
 }
+RESOLVERS = (
+    ("Cloudflare DoH", "cloudflare-dns.com", "1.1.1.1", "https://cloudflare-dns.com/dns-query"),
+    ("Google DoH", "dns.google", "8.8.8.8", "https://dns.google/resolve"),
+)
 
 
-def probe(url: str, attempts: int = 3) -> tuple[str, str]:
-    request = urllib.request.Request(
-        url,
-        headers={"User-Agent": "KOMAROVA_CORE-Publication-Probe/1.0", "Cache-Control": "no-cache"},
-    )
-    last = ("UNCONFIRMED", "no response")
-    for attempt in range(1, attempts + 1):
-        try:
-            with urllib.request.urlopen(request, timeout=15) as response:
-                status = response.status
-                if 200 <= status < 400:
-                    return ("CONFIRMED", f"HTTP {status}")
-                last = ("UNCONFIRMED", f"HTTP {status}")
-        except urllib.error.HTTPError as error:
-            last = ("UNCONFIRMED", f"HTTP {error.code}")
-        except urllib.error.URLError as error:
-            reason = getattr(error, "reason", error)
-            last = ("UNCONFIRMED", f"network error: {reason}")
-        except TimeoutError:
-            last = ("UNCONFIRMED", "timeout")
-        if attempt < attempts:
-            time.sleep(attempt * 3)
-    return last
+def run(command: list[str], timeout: int = 20) -> tuple[int, str, str]:
+    try:
+        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout, check=False)
+        return result.returncode, result.stdout.strip(), result.stderr.strip()
+    except (OSError, subprocess.TimeoutExpired) as error:
+        return 127, "", str(error)
+
+
+def resolve_with_doh(label: str, doh_host: str, bootstrap_ip: str, endpoint: str) -> tuple[list[str], str]:
+    query = urlencode({"name": HOST, "type": "A"})
+    url = endpoint + ("&" if "?" in endpoint else "?") + query
+    command = [
+        "curl", "--silent", "--show-error", "--fail", "--max-time", "15",
+        "--resolve", f"{doh_host}:443:{bootstrap_ip}",
+        "-H", "accept: application/dns-json", url,
+    ]
+    code, stdout, stderr = run(command)
+    if code != 0:
+        return [], f"{label}: resolver request failed ({stderr or code})"
+    try:
+        payload = json.loads(stdout)
+        addresses = sorted({
+            item["data"] for item in payload.get("Answer", [])
+            if item.get("type") == 1 and item.get("data")
+        })
+        if not addresses:
+            return [], f"{label}: no A records (DNS status {payload.get('Status', 'unknown')})"
+        return addresses, f"{label}: {', '.join(addresses)}"
+    except (json.JSONDecodeError, TypeError, KeyError) as error:
+        return [], f"{label}: invalid DNS response ({error})"
+
+
+def probe_page(url: str, ip: str) -> tuple[bool, str]:
+    command = [
+        "curl", "--silent", "--show-error", "--location", "--output", "/dev/null",
+        "--write-out", "%{http_code}", "--connect-timeout", "10", "--max-time", "30",
+        "--resolve", f"{HOST}:443:{ip}", url,
+    ]
+    code, stdout, stderr = run(command, timeout=35)
+    if code != 0:
+        return False, f"curl exit {code}: {stderr or 'connection failed'}"
+    try:
+        status = int(stdout)
+    except ValueError:
+        return False, f"invalid HTTP status: {stdout!r}"
+    return 200 <= status < 400, f"HTTP {status}"
 
 
 def main() -> int:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
-    results = [(name, url, *probe(url)) for name, url in PAGES.items()]
-    confirmed = sum(state == "CONFIRMED" for _, _, state, _ in results)
+    resolver_results = [
+        (label, *resolve_with_doh(label, doh_host, bootstrap_ip, endpoint))
+        for label, doh_host, bootstrap_ip, endpoint in RESOLVERS
+    ]
+    addresses = sorted({ip for _, ips, _ in resolver_results for ip in ips})
     lines = [
         "# KOMAROVA_CORE external publication probe",
         "",
         f"- Checked: {stamp}",
-        f"- Probe origin: GitHub Actions hosted runner (independent of the assistant execution environment)",
-        f"- Result: {confirmed}/{len(results)} pages returned HTTP 2xx/3xx",
+        "- Probe origin: GitHub Actions hosted runner",
+        "- DNS method: independent Cloudflare and Google DNS-over-HTTPS endpoints",
+        "- HTTP method: curl HTTPS probes pinned to resolved IPs; system DNS is bypassed for the page request",
         "",
-        "| Page | Result | Detail |",
-        "|---|---|---|",
+        "## DNS results",
+        "",
     ]
-    for name, url, state, detail in results:
+    lines.extend(f"- {detail}" for _, _, detail in resolver_results)
+    lines.extend(["", "## Page results", "", "| Page | Result | Probe details |", "|---|---|---|"])
+    confirmed = 0
+    for name, url in PAGES.items():
+        attempts = [probe_page(url, ip) for ip in addresses]
+        successful = [detail for ok, detail in attempts if ok]
+        if successful:
+            state = "CONFIRMED"
+            detail = "; ".join(successful)
+            confirmed += 1
+        else:
+            state = "UNCONFIRMED"
+            detail = "; ".join(detail for _, detail in attempts) if attempts else "No address returned by independent DNS resolvers"
         lines.append(f"| {name} | {state} | {detail} |")
     lines.extend([
         "",
-        "A successful deployment job proves publication was requested and completed; only this HTTP probe confirms that the public URL answered from this runner.",
-        "A failed probe does not by itself prove a global outage: DNS, routing, TLS, and origin errors are recorded separately in the detail field.",
+        f"- Result: {confirmed}/{len(PAGES)} pages returned HTTP 2xx/3xx.",
+        "",
+        "This check uses two independent DNS-over-HTTPS providers and direct HTTPS requests pinned to their returned IP addresses.",
+        "A successful deployment job alone does not confirm public availability. A failed probe identifies a failure from this runner and does not by itself prove a global outage.",
     ])
     report = "\n".join(lines) + "\n"
     print(report)
@@ -67,7 +113,7 @@ def main() -> int:
     if summary:
         with open(summary, "a", encoding="utf-8") as output:
             output.write(report)
-    return 0 if confirmed == len(results) else 2
+    return 0 if confirmed == len(PAGES) else 1
 
 
 if __name__ == "__main__":
