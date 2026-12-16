@@ -46,6 +46,9 @@ jobs:
           node --check assets/js/komarova-core-autonomous.js
           node --check assets/js/writing-store.js
           node --check assets/js/books-notes.js
+          node --check assets/js/books-world.js
+          node --check walks-module/audio/audio.js
+          node --check walks-module/maps/maps.js
           node --check assets/js/ira-books-home.js
           node --check assets/js/tasks-workspace.js
           node --check assets/js/network-status-popover.js
