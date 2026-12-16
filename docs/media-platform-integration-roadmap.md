@@ -161,3 +161,13 @@ Until these tests pass, Windows desktop sync, Android native capture, shared fam
 ### Web media delivery note
 
 The current Supabase web preview now requests a short-lived signed object URL (60-minute expiry) and assigns it directly to the native browser media element. This avoids creating a full-file JavaScript Blob for video preview and allows the browser to request metadata and byte ranges as needed. This is a client-side delivery improvement only; actual `Range`/seek behaviour, URL expiry refresh during long playback, authorization and large-file limits still require an authenticated integration test against the configured bucket. No private bucket policy or production storage setting was changed.
+
+## Media and AI runtime decision (2026-12-16)
+
+The cross-platform selection and acceptance gates are recorded in [docs/media-ai-runtime-decision.md](media-ai-runtime-decision.md).
+
+- Android source integration now declares AndroidX Media3 / ExoPlayer 1.11.1 and uses PlayerView in NativeMediaWorkspace instead of VideoView. This remains build-pending until Gradle CI and real-device playback pass.
+- Web/PWA retains HTML5 media playback. Desktop Electron still opens local media through the OS; libmpv is selected but not integrated yet. libVLC is deferred unless a reproducible format gap requires it.
+- Local AI candidates: Qwen3 1.7B Q4_K_M via llama.cpp, whisper.cpp multilingual Base Q5_0, and ONNX Runtime with task-specific models. None is claimed installed or live-verified.
+- Model weights remain optional downloads after explicit user action, never inside installers. Only one heavy local inference task runs at a time by default.
+- Cloud AI remains optional and disabled until the existing Worker endpoint, privacy controls and no-cost quota behaviour are verified. No paid Neon AI credits or automatic billing are authorized.
