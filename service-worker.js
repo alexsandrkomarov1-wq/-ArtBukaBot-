@@ -1,10 +1,10 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v26";
+const CACHE_NAME = "komarova-core-offline-v27";
 const CORE_PAGES = [
   "/", "/offline.html", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/", "/walk/",
-  "/travel/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/",
+  "/travel/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
   "/world-3d/", "/music/", "/journalism/", "/media/", "/family-board/",
   "/events/", "/health/", "/ai-control/", "/ira-art/", "/art-gallery/",
   "/account/", "/status/", "/server-control/", "/cloud-network/"
@@ -14,7 +14,7 @@ const CORE_ASSETS = [
   "/assets/js/writing-store.js", "/assets/js/tasks-workspace.js",
   "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js",
   "/assets/js/kc-media-compression.js", "/assets/js/media-vault.js",
-  "/assets/js/network-status-popover.js", "/assets/js/books-notes.js",
+  "/assets/js/network-status-popover.js", "/assets/js/books-notes.js", "/assets/js/books-world.js", "/assets/css/book-world.css",
   "/assets/js/museum-notebook.js", "/assets/js/museum-portal.js",
   "/assets/js/walking-guide.js", "/assets/js/movement-studio.js",
   "/assets/js/journalism-studio.js", "/assets/js/music-workspace.js",
