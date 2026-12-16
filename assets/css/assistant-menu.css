@@ -125,4 +125,8 @@ body.kc-menu-push .site-header,body.kc-menu-push .page-content,body.kc-menu-push
 .kc-menu-head button{cursor:pointer}
 .kc-menu-drawer.is-dragged{inset:auto!important;left:var(--kc-drag-x)!important;top:var(--kc-drag-y)!important;right:auto!important;bottom:auto!important;transform:translateX(calc(-100% - 24px))!important}
 .kc-menu-drawer.is-dragged.is-open{transform:none!important}
-@media(max-width:640px){.kc-menu-drawer.is-dragged{inset:10px auto 10px 8px!important;left:8px!important;top:10px!important;right:auto!important;bottom:10px!important;transform:none!important}}
+
+
+/* Deterministic open/close state and drag position on every viewport. */
+.kc-menu-drawer:not(.is-open){visibility:hidden!important;pointer-events:none!important;transform:translateX(calc(-100% - 24px))!important}
+.kc-menu-drawer.is-open{visibility:visible!important;pointer-events:auto!important;transform:translateX(0)!important}
