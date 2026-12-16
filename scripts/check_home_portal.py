@@ -20,6 +20,10 @@ def main():
     menu=content.partition('<nav class="kc-menu-list"')[2].partition("</nav>")[0]
     if not menu or "Медиатека" not in menu or "Путешествия" not in menu: errors.append("main navigation is missing")
     if "data-kc-menu-toggle" not in content or "data-kc-menu-close" not in content: errors.append("menu toggle/close controls are missing")
+    if "kc-cascade-menu.js" in content: errors.append("duplicate legacy cascade controller is still loaded")
+    if "kc-menu-group-links" not in content: errors.append("cascading submenu containers are missing")
+    controller=(base/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
+    if "kc-menu-group-toggle" not in controller or "aria-expanded" not in controller: errors.append("shared click-driven submenu controller is missing")
     base=Path(__file__).resolve().parents[1]
     menu_js=(base/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
     if "pointerleave" in menu_js or "pointerenter" in menu_js: errors.append("menu must not react to pointer enter/leave")
