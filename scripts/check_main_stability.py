@@ -18,6 +18,9 @@ menu_js=(ROOT/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
 audio=(MODULE/"audio/audio.js").read_text(encoding="utf-8")
 maps=(MODULE/"maps/maps.js").read_text(encoding="utf-8")
 index=(MODULE/"index.md").read_text(encoding="utf-8")
+books_page=(ROOT/"books.md").read_text(encoding="utf-8")
+books_js=(ROOT/"assets/js/books-world.js").read_text(encoding="utf-8")
+service_worker=(ROOT/"service-worker.js").read_text(encoding="utf-8")
 world3d=(ROOT/"world-3d/index.md").read_text(encoding="utf-8")
 assert "\\'" not in world3d,"World 3D Liquid URL contains escaped quotes"
 assert "refs/heads/main" in pages_workflow and "refs/heads/core-backend-foundation" not in pages_workflow.split("deploy:",1)[1],"GitHub Pages must deploy from main on push"
@@ -32,7 +35,11 @@ assert "routeStops=window.WMAudio?.stops" in maps and "activeCity!==\"Санкт
 book=audio.split("const book=[[",1)[1].split("]];let activeCity=",1)[0]
 assert len(re.findall(r'\],\[',book))==2,"The Little Prince retellings must contain exactly three parts"
 assert "speechSynthesis" in audio and "utterance.lang=\"ru-RU\"" in audio,"Russian browser speech synthesis is missing"
+assert "permalink: /books/" in books_page and "assets/js/books-world.js" in books_page,"Standalone Book World page is missing"
+assert "openlibrary.org/search.json" in books_js and "archive.org/advancedsearch.php" in books_js,"Open Library and Internet Archive catalog search is missing"
+assert "komarova-core-book-world-shelf-v1" in books_js,"Browser-local reading shelf is missing"
+assert "\"/books/\"" in service_worker and "books-world.js" in service_worker,"Book World offline cache entries are missing"
 assert "World_Imagery/MapServer/tile" in maps and "data-wm-map-layer" in index,"Satellite map layer contract missing"
 assert "tileCircuits" in maps and "failTile" in maps,"Map tile failure protection missing"
 assert "data-wm-speak" in index and "data-wm-stops" in index and "data-wm-map" in index,"Walk guide controls missing"
-print("Main stability audit passed: clean layout/module, right slide-in menu, six city-specific tours, three original Little Prince retellings and Esri satellite map.")
+print("Main stability audit passed: clean layout/module, right slide-in menu, six city-specific tours, on-demand Wikipedia references, open book catalogs, a local reading shelf and Esri satellite map.")
