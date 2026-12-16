@@ -10,7 +10,8 @@ menu=layout.partition('<div class="kc-menu-root">')[2].partition('<div class="fa
 assert menu and menu.count('data-kc-nav-screen="')==3 and 'data-kc-menu-drawer' in menu and 'data-kc-nav-spaces' in menu and 'data-kc-nav-sections' in menu and 'data-kc-nav-tools' in menu,"The shared menu must expose exactly three navigation screens and their workspace, section and tool containers"
 assert 'data-kc-menu-empty' in menu and 'data-family-helper-open' in menu and 'data-kc-menu-item' not in layout,"The three-screen menu must retain its empty state and local family-helper control without legacy item hooks"
 assert 'data-family-helper' in layout and layout.count('data-family-helper-action=')==4,"The family helper popup must include its four local actions"
-assert "Связь с Telegram" in layout and "/telegram/" in layout,"Telegram entry must remain available as a secondary destination"
+MENU_JS = Path("assets/js/assistant-menu.js").read_text(encoding="utf-8")
+assert "Telegram" in MENU_JS and "/telegram/" in MENU_JS,"Telegram entry must remain available as a contextual secondary destination"
 assert "Для администратора" not in layout and "data-kc-admin" not in layout,"Administrator controls must not appear on the family-facing site"
 assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home and 'class="kc-home-scene"' in home,"The canonical family homepage must use the current Ira Komarova album cover"
 gallery=home.partition('class="kc-family-gallery"')[2].partition("</div>")[0]
