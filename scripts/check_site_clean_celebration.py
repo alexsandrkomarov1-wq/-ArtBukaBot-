@@ -7,7 +7,7 @@ js=Path("assets/js/site-clean-celebration.js").read_text(encoding="utf-8")
 home=(root/"index.html").read_text(encoding="utf-8")
 media=(root/"media"/"index.html").read_text(encoding="utf-8")
 menu=layout.partition('<nav class="kc-menu-list"')[2].partition('</nav>')[0]
-assert menu and menu.count('class="kc-menu-item"')==7 and 'data-kc-menu-item' not in layout,"The shared menu must contain exactly seven root destinations without legacy item hooks"
+assert menu and menu.count('class="kc-menu-item kc-menu-primary"')==7 and 'data-kc-menu-item' not in layout,"The shared menu must contain exactly seven root destinations without legacy item hooks"
 assert 'data-family-helper' in layout and layout.count('data-family-helper-action=')==4,"The family helper popup must include its four local actions"
 assert "Связь с Telegram" in layout and "/telegram/" in layout,"Telegram entry must remain available as a secondary destination"
 assert "Для администратора" not in layout and "data-kc-admin" not in layout,"Administrator controls must not appear on the family-facing site"
