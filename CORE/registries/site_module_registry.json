@@ -21,7 +21,7 @@
       "path": "/workspace/",
       "parent_id": "home",
       "layer": "presentation",
-      "runtime_state": "THREE_PANE_SAME_ORIGIN_WORKSPACE_PENDING_CI_AND_DEVICE_VALIDATION",
+      "runtime_state": "THREE_PANE_WORKSPACE_DEPLOYED_PAGES_AND_LINK_AUDIT_PASSED_DEVICE_INTERACTION_PENDING",
       "shared_contracts": [
         "PROJECT_UID",
         "local panel session state",
@@ -32,7 +32,9 @@
         "catalog and library pane",
         "writing and task workspace pane",
         "media playback pane",
-        "in-app link routing"
+        "in-app link routing",
+        "Pages deployment success on 2026-12-16",
+        "automated audit: 3893 internal links, 132 external links, 68 target_blank links routed in-app, zero unresolved links, zero window.open calls"
       ],
       "data_scope": "three concurrent browser views; panel URLs stored locally per browser session; no central sync claim"
     },

@@ -31,7 +31,7 @@
     },
     "android": {
       "client": "native-Java WebView shell with packaged local Jekyll site and Kotlin local-archive companion",
-      "status": "native_java_source_compiles_pending_ci_retry_and_physical_device_validation",
+      "status": "native_java_release_signed_and_artifact_uploaded_physical_install_validation_pending",
       "architectures": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -70,7 +70,7 @@
         "github_actions": "conditional_signed_release_when_ANDROID_KEYSTORE_BASE64_PASSWORD_ALIAS_AND_KEY_PASSWORD_secrets_are_configured",
         "private_key_storage": "local_owner_keystore_and_github_actions_encrypted_secrets_only",
         "verification": "apksigner_verify_and_print_certs_in_release_workflow",
-        "note": "The keystore was created locally by the owner; GitHub secret configuration and a successful signed CI artifact are still pending."
+        "note": "Release artifact from GitHub Actions run 49752875734 was signed; apksigner verification and SHA-256 certificate comparison against the previously verified installed-app certificate passed. Physical update installation and data continuity on Samsung M55 remain untested."
       },
       "requirements": [
         "shared_folder_uid_and_sync_contract",
@@ -83,9 +83,9 @@
         "verify_assetloader_directory_routes_and_service_worker",
         "verify_external_oauth_handoff",
         "verify localStorage_and_IndexedDB continuity from Capacitor https://localhost",
-        "verify APK update signature matches installed Capacitor signer"
+        "verify same-package signed update over existing Samsung M55 installation without clearing local data"
       ],
-      "compatibility_contract": "applicationId org.komarova.core, https://localhost WebView origin, owner signing certificate fingerprint expected to match the previously verified 6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925; upgrade and data continuity must be verified on device"
+      "compatibility_contract": "applicationId org.komarova.core, https://localhost WebView origin, signing certificate SHA-256 confirmed equal to previously verified installed-app certificate 6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925; on-device update and data continuity still require verification"
     },
     "web": {
       "client": "existing-Jekyll-browser-site",
