@@ -3,10 +3,37 @@
   const MAX_BYTES=400*1024, TARGET_BYTES=380*1024;
   const extension=name=>(String(name||"").split(".").pop()||"").toLowerCase();
   const isHeic=file=>["heic","heif"].includes(extension(file.name))||/image\/(heic|heif)/i.test(file.type||"");
+  let heicLoader=null;
+  const loadHeic2any=()=>{
+    if(typeof window.heic2any==="function")return Promise.resolve(window.heic2any);
+    if(heicLoader)return heicLoader;
+    heicLoader=new Promise((resolve,reject)=>{
+      const script=document.createElement("script");
+      script.src="https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+      script.async=true;
+      const fail=()=>{
+        script.remove();
+        heicLoader=null;
+        reject(new Error("Не удалось загрузить HEIC-конвертер. Проверьте подключение и повторите только обработку HEIC."));
+      };
+      const timer=window.setTimeout(fail,10000);
+      script.onload=()=>{
+        window.clearTimeout(timer);
+        if(typeof window.heic2any==="function")resolve(window.heic2any);
+        else fail();
+      };
+      script.onerror=()=>{
+        window.clearTimeout(timer);
+        fail();
+      };
+      document.head.append(script);
+    });
+    return heicLoader;
+  };
   const toJpeg=async file=>{
     if(!isHeic(file))return file;
-    if(typeof window.heic2any!=="function")throw new Error("Конвертер HEIC не загрузился. Проверьте интернет и повторите загрузку.");
-    const result=await window.heic2any({blob:file,toType:"image/jpeg",quality:.9});
+    const convert=await loadHeic2any();
+    const result=await convert({blob:file,toType:"image/jpeg",quality:.9});
     const blob=Array.isArray(result)?result[0]:result;
     if(!(blob instanceof Blob))throw new Error("Не удалось преобразовать HEIC в JPEG.");
     return new File([blob],String(file.name||"photo").replace(/\.(heic|heif)$/i,"")+".jpg",{type:"image/jpeg",lastModified:Date.now()});
@@ -53,5 +80,5 @@
       return new File([blob],name,{type:"image/jpeg",lastModified:file.lastModified||Date.now()});
     }finally{bitmap.close?.();}
   }
-  window.KCMediaStorage=Object.freeze({prepareImage,isHeic,MAX_BYTES,TARGET_BYTES});
+  window.KCMediaStorage=Object.freeze({prepareImage,isHeic,loadHeic2any,MAX_BYTES,TARGET_BYTES});
 })();

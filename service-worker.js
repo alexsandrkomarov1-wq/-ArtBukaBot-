@@ -1,31 +1,13 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v27";
-const CORE_PAGES = [
-  "/", "/offline.html", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/", "/walk/",
-  "/travel/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
-  "/world-3d/", "/music/", "/journalism/", "/media/", "/family-board/",
-  "/events/", "/health/", "/ai-control/", "/ira-art/", "/art-gallery/",
-  "/account/", "/status/", "/server-control/", "/cloud-network/"
-].map(scoped);
+const CACHE_NAME = "komarova-core-offline-v28";
+const CORE_PAGES = ["/", "/offline.html", "/media/"].map(scoped);
 const CORE_ASSETS = [
-  "/assets/js/app-update.js", "/assets/css/app-update.css",
-  "/assets/js/writing-store.js", "/assets/js/tasks-workspace.js",
-  "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js",
-  "/assets/js/kc-media-compression.js", "/assets/js/media-vault.js",
-  "/assets/js/network-status-popover.js", "/assets/js/books-notes.js", "/assets/js/books-world.js", "/assets/css/book-world.css",
-  "/assets/js/museum-notebook.js", "/assets/js/museum-portal.js",
-  "/assets/js/walking-guide.js", "/assets/js/movement-studio.js",
-  "/assets/js/journalism-studio.js", "/assets/js/music-workspace.js",
-  "/assets/js/places-gallery.js", "/assets/js/ira-art-space.js", "/assets/js/ira-paint-by-number.js", "/assets/js/ira-art-gallery.js", "/assets/data/art-gallery/catalog.json", "/assets/css/ira-art-space.css", "/assets/css/style.css",
-  "/assets/css/assistant-menu.css", "/assets/css/media-amethyst-gallery.css", "/assets/css/media-readability.css",
-  "/assets/css/experience-shell.css", "/assets/css/ira-soft-theme.css",
-  "/assets/css/ira-home-responsive.css", "/assets/css/tasks-workspace.css",
-  "/assets/icons/ira-komarova.svg", "/assets/icons/ira-komarova-180.png",
-  "/assets/icons/ira-komarova-192.png", "/assets/icons/ira-komarova-512.png",
-  "/assets/icons/komarova-core-media.svg", "/assets/icons/komarova-core-media-180.png",
-  "/assets/icons/komarova-core-media-192.png", "/assets/icons/komarova-core-media-512.png"
+  "/assets/js/app-update.js", "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js",
+  "/assets/js/kc-media-compression.js", "/assets/js/media-vault.js", "/assets/js/media-library.js",
+  "/assets/css/style.css", "/assets/css/assistant-menu.css", "/assets/css/experience-shell.css",
+  "/assets/css/media-amethyst-gallery.css"
 ].map(scoped);
 const timeoutFetch = async (request, timeoutMs = 6000) => {
   const controller = new AbortController();
@@ -44,9 +26,9 @@ const cacheResponse = async (request, response) => {
   await cache.put(request, response.clone());
   return response;
 };
-const refresh = async request => {
+const refresh = async (request, timeoutMs = 6000) => {
   try {
-    const response = await timeoutFetch(request);
+    const response = await timeoutFetch(request, timeoutMs);
     return await cacheResponse(request, response);
   } catch {
     return null;
@@ -54,7 +36,7 @@ const refresh = async request => {
 };
 const cacheOne = async path => {
   try {
-    const response = await timeoutFetch(path, 5000);
+    const response = await timeoutFetch(path, 3000);
     if (response && response.ok && response.type === "basic") {
       const length = Number(response.headers.get("content-length") || 0);
       if (!length || length <= 2 * 1024 * 1024) {
@@ -91,14 +73,13 @@ self.addEventListener("fetch", event => {
       (scopePath && !url.pathname.startsWith(scopePath + "/") && url.pathname !== scopePath)) return;
   if (/\/(api|auth|private|uploads)(\/|$)/i.test(url.pathname)) return;
   if (request.mode === "navigate") {
-    const networkUpdate = refresh(request);
+    const networkUpdate = refresh(request, 2500);
     event.waitUntil(networkUpdate);
     event.respondWith((async () => {
-      const cached = await caches.match(request, { ignoreSearch: true });
-      if (cached) return cached;
       const fresh = await networkUpdate;
       if (fresh) return fresh;
-      return (await caches.match(scoped("/offline.html"))) ||
+      return (await caches.match(request, { ignoreSearch: true })) ||
+        (await caches.match(scoped("/offline.html"))) ||
         (await caches.match(scoped("/")));
     })());
     return;

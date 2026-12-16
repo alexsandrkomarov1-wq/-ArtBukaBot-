@@ -27,7 +27,6 @@
   let searchTerm = "";
   let activeFolder = "all";
   let slideshowTimer = null;
-  let heicLoader = null;
   let renderSequence = 0;
 
   const formatSize = (bytes) => {
@@ -49,12 +48,11 @@
   };
 
   const loadHeic2any = () => {
-    if (heicLoader) return heicLoader;
-    heicLoader = Promise.resolve().then(() => {
-      if (typeof window.heic2any !== "function") throw new Error("Конвертер HEIC не загрузился. Проверьте подключение к интернету.");
-      return window.heic2any;
-    });
-    return heicLoader;
+    if (window.KCMediaStorage && typeof window.KCMediaStorage.loadHeic2any === "function") {
+      return window.KCMediaStorage.loadHeic2any();
+    }
+    if (typeof window.heic2any === "function") return Promise.resolve(window.heic2any);
+    return Promise.reject(new Error("HEIC-конвертер не подключён. Остальные форматы медиатеки доступны."));
   };
 
   const stopSlideshow = () => {
