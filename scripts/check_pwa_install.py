@@ -48,10 +48,11 @@ assert "не синхронизирует локальные файлы межд
 home = site / "index.html"
 assert home.is_file(), f"Missing canonical family home page: {home}"
 home_html = home.read_text(encoding="utf-8")
-assert '<h1 id="kc-home-title">Единое пространство семейной памяти</h1>' in home_html
-assert home_html.count('class="kc-home-card"') == 7
-for destination in ("/travel/", "/media/", "/family-board/", "/events/", "/documents/", "/projects/", "/settings/"):
-    assert destination in home_html, f"Missing workspace destination: {destination}"
+assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home_html
+assert 'class="kc-home-scene"' in home_html
+assert 'class="kc-family-gallery"' in home_html
+assert home_html.count('<figure><img') == 6, "The family homepage must contain six gallery photographs"
+assert 'kc-home-navigation-overrides.css' in layout
 for obsolete in ("С днём рождения, Ира", "3 декабря 2026", "data-birthday-player", "Главная открытка"):
     assert obsolete not in home_html, f"Obsolete birthday homepage content remains: {obsolete}"
 
