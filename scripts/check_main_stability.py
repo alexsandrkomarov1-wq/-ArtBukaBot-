@@ -27,6 +27,7 @@ for city in ("Пекин","Венеция","Москва","Санкт-Петер
     assert f'"{city}":[' in audio,f"City tour missing: {city}"
 assert "const routes={" in audio and "routes[city]" in audio,"City tours must be data-driven"
 assert "data-wm-map-city" in audio and "route:city-changed" in audio and "route:stop-selected" in audio,"City selection, audio and route events must be connected"
+assert "https://ru.wikipedia.org/w/api.php" in audio and "api/rest_v1/page/summary/" in audio and "CC BY-SA" in audio,"On-demand Wikipedia reference and attribution are missing"
 assert "routeStops=window.WMAudio?.stops" in maps and "activeCity!==\"Санкт-Петербург\"" not in maps,"The map must draw the selected city's tour, not only Saint Petersburg"
 book=audio.split("const book=[[",1)[1].split("]];let activeCity=",1)[0]
 assert len(re.findall(r'\],\[',book))==2,"The Little Prince retellings must contain exactly three parts"
