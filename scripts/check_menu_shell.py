@@ -21,6 +21,6 @@ for page in pages:
     helper = menu.find("data-family-helper-open")
     if drawer_start < 0 or helper < drawer_start or helper > drawer_end:
         raise SystemExit(f"Family helper must be inside the navigation drawer: {page}")
-    if page.name == "index.html" and 'href="/-ArtBukaBot-/media/"' not in html:
+    if page == root / "index.html" and 'href="/-ArtBukaBot-/media/"' not in html:
         raise SystemExit("Home page is missing the GitHub Pages media destination")
 print("Navigation shell: balanced drawer, one empty state, family helper inside drawer, media route present.")
