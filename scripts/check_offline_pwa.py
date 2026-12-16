@@ -2,6 +2,7 @@
 """Contract checks for the public offline-first PWA shell."""
 from pathlib import Path
 import sys
+import re
 
 site = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 worker = site / "service-worker.js"
@@ -30,8 +31,9 @@ if '"/ira-art/"' not in source or '"/assets/js/ira-art-space.js"' not in source:
 if 'KCORE_SKIP_WAITING' not in source or 'await self.skipWaiting();' in source:
     raise SystemExit("offline worker must wait for explicit user-approved update activation")
 
-if '"komarova-core-offline-v26"' not in source:
-    raise SystemExit("offline worker cache version was not advanced")
+cache_version = re.search(r'const CACHE_NAME = "komarova-core-offline-v(\\d+)";', source)
+if not cache_version or int(cache_version.group(1)) < 27:
+    raise SystemExit("offline worker cache version must be v27 or newer")
 if '"/install/"' not in source:
     raise SystemExit("offline app shell does not include Apple installation guide")
 if '"/assets/css/media-readability.css"' not in source:
