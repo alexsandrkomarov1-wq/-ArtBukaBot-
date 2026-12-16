@@ -9,7 +9,8 @@
     "icons:generate": "python windows/generate_brand_icon.py",
     "dist:win": "npm run icons:generate && electron-builder --win nsis --publish never",
     "dist:linux": "npm run icons:generate && electron-builder --linux AppImage --publish never",
-    "dist:mac": "npm run icons:generate && electron-builder --mac dmg --publish never"
+    "dist:mac": "npm run icons:generate && electron-builder --mac dmg --publish never",
+    "check:platforms": "python ../scripts/check_desktop_platform_matrix.py"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"

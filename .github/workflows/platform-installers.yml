@@ -208,15 +208,88 @@ jobs:
       - name: Build Windows 10/11 x64 installer
         working-directory: desktop
         run: npm run dist:win
+      - name: Verify the three-window cartography bundle is packaged
+        run: python3 scripts/check_cartography_workspace.py desktop/site
+      - name: Check desktop platform build configuration
+        working-directory: desktop
+        run: npm run check:platforms
       - uses: actions/upload-artifact@v7
         with:
           name: Windows-Installer-Unsigned-CI
           path: desktop/dist/*.exe
           if-no-files-found: error
           retention-days: 14
+  build-linux:
+    needs: [build-site]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: desktop/package.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-shared-site
+          path: _site_shared
+      - name: Package the canonical shared application
+        run: |
+          mkdir -p desktop/site
+          cp -a _site_shared/. desktop/site/
+          python3 scripts/check_cartography_workspace.py desktop/site
+      - name: Build Linux x64 AppImage
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          python3 -m pip install Pillow
+          npm run dist:linux
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-Linux-AppImage-Unsigned
+          path: desktop/dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
+  build-macos:
+    needs: [build-site]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: desktop/package.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-shared-site
+          path: _site_shared
+      - name: Package the canonical shared application
+        run: |
+          mkdir -p desktop/site
+          cp -a _site_shared/. desktop/site/
+          python3 scripts/check_cartography_workspace.py desktop/site
+      - name: Build macOS DMG
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          python3 -m pip install Pillow
+          npm run dist:mac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-macOS-DMG-Unsigned
+          path: desktop/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 14
   bundle-download:
     runs-on: ubuntu-latest
-    needs: [build-android, build-windows]
+    needs: [build-android, build-windows, build-linux, build-macos]
     steps:
       - uses: actions/download-artifact@v8
         with:
@@ -226,7 +299,9 @@ jobs:
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
           Android primary: KOMAROVA_CORE-Android-Java-Release contains the shared site packaged as local app assets in a native Java WebView shell at the former Capacitor origin https://localhost, preserving the local WebView storage origin; the Kotlin local archive is available from the app toolbar. The older Capacitor package is retained as a compatibility build. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Cloud sync still requires end-to-end verification.
-          Windows 10/11: the main-branch CI installer is an unsigned test artifact. The signed, auto-updating Windows Release is published only by the desktop-signed-release workflow after a valid Windows code-signing certificate is configured.
+          Windows 10/11: the CI NSIS installer is an unsigned test artifact. A signed auto-updating release requires a configured Windows code-signing certificate.
+          Linux: the x64 AppImage is an unsigned CI test artifact; run it on a compatible Linux desktop and validate the target distribution before deployment.
+          macOS: the DMG is an unsigned CI test artifact and is not notarized. Public distribution requires Apple Developer ID signing and notarization; this workflow does not bypass Gatekeeper.
           Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
           iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.
           OFFLINE TEST SCOPE:

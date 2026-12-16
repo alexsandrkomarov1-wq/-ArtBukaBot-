@@ -6,11 +6,12 @@
 
 | Платформа | Целевой формат | Фактическое состояние |
 |---|---|---|
-| Android | APK | Capacitor-оболочка полного сайта; CI собирает debug-preview APK. Подписанный release APK собирается только при наличии постоянного keystore в защищённых GitHub Secrets. |
-| Windows 10/11 | NSIS `.exe` x64 | Electron-клиент; CI собирает установщик и встраивает общий Jekyll-сайт. Реальная установка на ПК владельца не подтверждена. |
+| Android | APK | Нативная Kotlin/Compose-часть и Java WebView с локально упакованным общим сайтом; Media3/ExoPlayer и MapLibre. CI собирает Debug и Release; подписанный Release требует постоянный keystore и защищённые GitHub Secrets. |
+| Windows 10/11 | NSIS `.exe` x64 | Electron-клиент с общим локальным сайтом; CI собирает тестовый установщик. Подпись и установка на ПК владельца отдельно проверяются. |
+| Linux | AppImage x64 | Тот же Electron-клиент и общий локальный сайт; CI собирает неподписанный тестовый AppImage. Нужна проверка на целевых дистрибутивах. |
 | Windows 7 | Отдельный совместимый клиент | Не выпускается текущей сборкой: Electron 35 не поддерживает Windows 7. Нельзя понижать Chromium до неподдерживаемой уязвимой версии ради формальной установки. Нужен отдельный безопасный технический прототип и тест на реальном ПК. |
 | iPhone/iPad | Устанавливаемая PWA через Safari | Доступна веб-установка «Поделиться» → «На экран Домой». Apple Pencil и уведомления проверяются отдельно на устройстве. |
-| macOS | Отдельный `.dmg` | В package config описана цель сборки, но workflow не выпускает macOS-пакет и фактическая сборка не подтверждена. |
+| macOS | `.dmg` | Тот же Electron-клиент и общий локальный сайт; CI собирает неподписанный и ненотаризованный тестовый DMG. Для публичного распространения нужны Apple Developer ID signing и notarization. |
 | Linux | AppImage | Не входит в текущий workflow выпуска. |
 
 ## Android: постоянная подпись
@@ -46,6 +47,7 @@ Windows 7 остаётся отдельной целью совместимос�
  
 ## Apple
 
+- macOS: отдельная настольная сборка DMG собирается на macOS runner. Текущий CI-пакет не подписан и не нотарифицирован; для публичного распространения требуются Apple Developer ID, сертификат подписи и notarization.
 - iPhone/iPad: откройте `/install/` в Safari и используйте «Поделиться» → «На экран Домой».
 - Общий сайт и единые данные остаются основой; отдельный нативный IPA пока не собирается.
 - Для нативного iOS/iPadOS приложения потребуются macOS/Xcode, Apple signing, отдельная проверка App Store / distribution policy и физические тесты.
@@ -58,7 +60,9 @@ GitHub Actions workflow: `.github/workflows/platform-installers.yml`.
 
 После успешного запуска:
 - `Android-APK`
-- `Windows-Installer`
+- `Windows-Installer-Unsigned-CI`
+- `KOMAROVA_CORE-Linux-AppImage-Unsigned`
+- `KOMAROVA_CORE-macOS-DMG-Unsigned`
 - `KOMAROVA_CORE-All-Platform-Installers-ZIP`
 
 Артефакты GitHub Actions временные (14 дней), это не постоянный канал обновлений. ZIP содержит только пакеты, собранные данным запуском.
