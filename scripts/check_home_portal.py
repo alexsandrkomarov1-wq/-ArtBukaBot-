@@ -17,19 +17,17 @@ def main():
     if count!=6: errors.append(f"expected six family photos, found {count}")
     for stale in ("kc-home-card","Единое пространство семейной памяти","С днём рождения, Ира","3 декабря 2026","Главная открытка","data-birthday-player"):
         if stale in content: errors.append(f"obsolete homepage contract/content remains: {stale}")
-    menu=content.partition('<nav class="kc-menu-list"')[2].partition("</nav>")[0]
-    if not menu or "Медиатека" not in menu or "Путешествия" not in menu: errors.append("main navigation is missing")
+    menu=content.partition('<div class="kc-menu-root">')[2].partition('<div class="family-helper"')[0]
+    if not menu or 'data-kc-nav-screen="1"' not in menu or 'data-kc-nav-screen="2"' not in menu or 'data-kc-nav-screen="3"' not in menu: errors.append("three-screen workspace navigation is missing")
     if "data-kc-menu-toggle" not in content or "data-kc-menu-close" not in content: errors.append("menu toggle/close controls are missing")
     if "kc-cascade-menu.js" in content: errors.append("duplicate legacy cascade controller is still loaded")
-    if "kc-menu-group-links" not in content: errors.append("cascading submenu containers are missing")
     base=Path(__file__).resolve().parents[1]
-    controller=(base/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
-    if "kc-menu-group-toggle" not in controller or "aria-expanded" not in controller: errors.append("shared click-driven submenu controller is missing")
     menu_js=(base/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
+    if "data-kc-nav-spaces" not in menu_js or "data-kc-nav-sections" not in menu_js or "data-kc-nav-tools" not in menu_js: errors.append("three-screen workspace/section/tool controller is missing")
     if "pointerleave" in menu_js or "pointerenter" in menu_js: errors.append("menu must not react to pointer enter/leave")
     panels=(base/"assets/js/kc-contextual-panels.js").read_text(encoding="utf-8")
     if "pointerleave" in panels or "focusout" in panels: errors.append("context panels must close explicitly")
-    if "setOpen(!drawer.classList.contains(\"is-open\"))" not in menu_js or 'event.key!=="Escape"' not in menu_js: errors.append("toggle/Escape menu behavior is missing")
+    if "setOpen(!drawer.classList.contains(\"is-open\"))" not in menu_js or 'e.key==="Escape"' not in menu_js: errors.append("toggle/Escape menu behavior is missing")
     if "data-family-helper" not in content: errors.append("family helper is missing")
     if re.search(r'class="[^"]*(?:core-network-home|server-control-home)',content): errors.append("technical panels must not appear on homepage")
     if errors:
