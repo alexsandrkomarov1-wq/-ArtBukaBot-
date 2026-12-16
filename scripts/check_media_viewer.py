@@ -21,7 +21,7 @@ for token in ('emailFromIdToken', 'session.email = emailFromIdToken(response.cre
     assert token in drive_script, f'Google Drive account selection binding missing: {token}'
 assert 'for="media-file-input"' in page and 'id="archive-storage"' in page
 assert 'id="local-media-workspace"' in page and 'id="media-local-vault"' in page
-assert 'Google Диск' in page and 'https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link' in page
+assert 'Google Диск' in page and 'https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link' in page
 assert 'Загрузка в Google Диск создаёт отдельную копию' in page and 'общую папку «IRA KOMAROVA»' in page
 for token in ('cloud-login-form', 'cloud-password', 'cloud-upload-form', 'supabase-archive.js', 'archive_items', 'komarova_core_private', 'media-assistant.js', 'media-voice-input.js', 'Поиск в выбранных фото', 'AI-поиск'):
     assert token not in page, f'Obsolete or paid feature must not be exposed: {token}'

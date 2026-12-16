@@ -53,7 +53,7 @@
       ],
       "provider_bindings": {
         "google-drive": {
-          "parent_folder_id": "1sesqZMXmvKybmDATLmP9RFppgg2zajpM",
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
           "remote_folder_id": null,
           "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
         }
@@ -102,7 +102,7 @@
       ],
       "provider_bindings": {
         "google-drive": {
-          "parent_folder_id": "1sesqZMXmvKybmDATLmP9RFppgg2zajpM",
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
           "remote_folder_id": null,
           "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
         }
@@ -151,7 +151,7 @@
       ],
       "provider_bindings": {
         "google-drive": {
-          "parent_folder_id": "1sesqZMXmvKybmDATLmP9RFppgg2zajpM",
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
           "remote_folder_id": null,
           "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
         }
@@ -200,7 +200,7 @@
       ],
       "provider_bindings": {
         "google-drive": {
-          "parent_folder_id": "1sesqZMXmvKybmDATLmP9RFppgg2zajpM",
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
           "remote_folder_id": null,
           "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
         }
@@ -249,7 +249,7 @@
       ],
       "provider_bindings": {
         "google-drive": {
-          "parent_folder_id": "1sesqZMXmvKybmDATLmP9RFppgg2zajpM",
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
           "remote_folder_id": null,
           "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
         }
@@ -298,7 +298,7 @@
       ],
       "provider_bindings": {
         "google-drive": {
-          "parent_folder_id": "1sesqZMXmvKybmDATLmP9RFppgg2zajpM",
+          "parent_folder_id": "1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO",
           "remote_folder_id": null,
           "state": "PARENT_REFERENCE_CONFIRMED_CHILD_FOLDER_NOT_CREATED"
         }
@@ -315,7 +315,7 @@
     {
       "id": "google-drive",
       "name": "Google Диск",
-      "home_url": "https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link",
+      "home_url": "https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link",
       "status": "shared-family-folder-entry-point"
     },
     {

@@ -37,7 +37,7 @@ assert "Google Диск" in cloud_page and "Общая семейная папк
 assert "Cloudflare Worker" in cloud_page and "R2 не используется" in cloud_page
 drive_js = (root / "assets/js/media-google-drive.js").read_text(encoding="utf-8")
 assert "media-google-drive.js" in media_page and "drive.file" in drive_js
-assert "https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link" in media_page
+assert "https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link" in media_page
 assert "Семейный архив Cloudflare R2" not in media_page and "data-fc-upload" not in media_page
 assert "Этот сайт пока не загружает туда файлы" not in cloud_page
 assert registry["project_cloud_verification"]["uploads_allowed"] is False

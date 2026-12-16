@@ -26,6 +26,11 @@ status: production-publish-ready; drive-oauth-pending-client-id
 
 ## Статус хранения
 
-Два обрезанных JPEG сохранены в ChatGPT Library по пути `/KOMAROVA_CORE/Projects/KCORE-TRAVEL-CN-FLIGHT-20261210-01/`. Для временного семейного обмена копии размещаются в общей папке Google Drive `IRA KOMAROVA`: https://drive.google.com/drive/folders/1sesqZMXmvKybmDATLmP9RFppgg2zajpM?usp=drive_link. Каждый член семьи входит через собственный Google-аккаунт; право записи в общую папку требует проверки для каждого аккаунта. Постоянное семейное хранилище планируется в Cloudflare R2, bucket `komarova_core_privat`; API-код перенесён в `main`, но R2 binding и Cloudflare Access login пока не настроены, поэтому загрузка в R2 закрыта. Исходные кадры не удаляются и не перезаписываются. Каноническая ветка проекта — `main`.
+Два обрезанных JPEG сохранены в ChatGPT Library по пути `/KOMAROVA_CORE/Projects/KCORE-TRAVEL-CN-FLIGHT-20261210-01/`. Для временного семейного обмена копии размещаются в общей папке Google Drive `IRA KOMAROVA`: https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link. Каждый член семьи входит через собственный Google-аккаунт; право записи в общую папку требует проверки для каждого аккаунта. Постоянное семейное хранилище планируется в Cloudflare R2, bucket `komarova_core_privat`; API-код перенесён в `main`, но R2 binding и Cloudflare Access login пока не настроены, поэтому загрузка в R2 закрыта. Исходные кадры не удаляются и не перезаписываются. Каноническая ветка проекта — `main`.
 
 Исходники получены из скриншотов Telegram Stories. Кадры обрезаны, увеличены в 3 раза и слегка обработаны. Увеличение не восстанавливает детали, отсутствующие в исходных пикселях.
+
+
+## Обновление целевой семейной папки · 16.12.2026
+
+Каноническая папка для новых семейных материалов: https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link. Исторический адрес из записи от 10.12.2026 сохранён выше как часть журнала проекта и не должен использоваться для новых загрузок. Доступ и права записи новой папки по-прежнему требуют отдельной проверки.
