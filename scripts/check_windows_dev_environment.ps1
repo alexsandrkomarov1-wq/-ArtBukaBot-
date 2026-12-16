@@ -24,8 +24,15 @@ if ($javaPath) {
   $javaText = (& java -version 2>&1 | Out-String).Trim()
   Add-Check "Java runtime" $true ($javaText -replace '\r?\n','; ') "REQUIRED"
 } else { Add-Check "Java runtime" $false "Install JDK 21 and set JAVA_HOME" "REQUIRED" }
-$jdkCandidates = @($env:JAVA_HOME,"C:\Program Files\Java\jdk-21","C:\Program Files\Eclipse Adoptium","C:\Program Files\Microsoft\jdk-21") | Where-Object { $_ -and (Test-Path $_) }
-Add-Check "JDK 21" ([bool]($jdkCandidates | Where-Object { (Split-Path $_ -Leaf) -match '21' -or (Test-Path (Join-Path $_ "bin\javac.exe")) })) ($(if($jdkCandidates){"Found: "+($jdkCandidates -join "; ")}else{"JDK 21 not found; known previous install was JDK 24"})) "REQUIRED"
+$jdkCandidates = @($env:JAVA_HOME,"C:\Program Files\Java\jdk-21","C:\Program Files\Eclipse Adoptium","C:\Program Files\Microsoft\jdk-21") | Where-Object { $_ -and (Test-Path (Join-Path $_ "bin\java.exe")) } | Select-Object -Unique
+$jdk21 = $false
+$jdkDetails = @()
+foreach($candidate in $jdkCandidates) {
+  $versionText = (& (Join-Path $candidate "bin\java.exe") -version 2>&1 | Out-String)
+  if ($versionText -match 'version "21(?:\.|")') { $jdk21 = $true }
+  $jdkDetails += (($candidate)+" => "+(($versionText -split '\r?\n' | Select-Object -First 1).Trim()))
+}
+Add-Check "JDK 21" $jdk21 ($(if($jdkDetails.Count -gt 0){$jdkDetails -join "; "}else{"JDK 21 not found; previous confirmed install was JDK 24"})) "REQUIRED"
 $sdkCandidates = @($env:ANDROID_HOME,$env:ANDROID_SDK_ROOT,(Join-Path $env:LOCALAPPDATA "Android\Sdk"),"C:\Android\Sdk") | Where-Object { $_ } | Select-Object -Unique
 $sdk = $sdkCandidates | Where-Object { Test-Path (Join-Path $_ "platform-tools\adb.exe") } | Select-Object -First 1
 Add-Check "Android SDK" ([bool]$sdk) ($(if($sdk){$sdk}else{"Not found in ANDROID_HOME, ANDROID_SDK_ROOT or standard locations"})) "REQUIRED"
