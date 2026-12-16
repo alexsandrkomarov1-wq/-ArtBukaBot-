@@ -107,3 +107,14 @@ body.kc-menu-push .site-header,body.kc-menu-push .page-content,body.kc-menu-push
 .kc-menu-primary .kc-menu-copy small{display:block;color:#756b80;font-size:.72rem;line-height:1.35}
 .kc-menu-drawer{width:min(360px,92vw)}
 @media(max-width:640px){.kc-menu-drawer{width:min(360px,92vw);padding:16px 13px 22px}.kc-menu-primary{min-height:54px}.kc-menu-group-links{padding-left:34px}}
+
+
+/* KOMAROVA_CORE compact floating left navigation */
+.kc-menu-toggle{left:10px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;writing-mode:vertical-rl!important;border-radius:0 12px 12px 0!important;z-index:1210}
+.kc-menu-drawer{inset:12px auto 12px 10px!important;width:min(320px,calc(100vw - 72px))!important;max-height:calc(100dvh - 24px);height:auto!important;padding:18px 14px 20px!important;border:1px solid #e7dfd6!important;border-radius:18px!important;box-shadow:8px 12px 34px rgba(55,43,35,.16)!important;transform:translateX(calc(-100% - 24px))!important;overflow-y:auto!important;overscroll-behavior:contain}
+.kc-menu-drawer.is-open{transform:translateX(0)!important}
+.kc-menu-backdrop{display:none!important}
+body.kc-menu-lock{overflow:auto!important}
+body.kc-menu-push .site-header,body.kc-menu-push .page-content,body.kc-menu-push .site-footer{transform:none!important}
+@media(max-width:640px){.kc-menu-toggle{left:8px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;padding:10px 9px!important;writing-mode:vertical-rl!important}.kc-menu-drawer{inset:10px auto 10px 8px!important;width:min(292px,calc(100vw - 64px))!important;max-height:calc(100dvh - 20px)!important;padding:14px 11px 18px!important}.kc-menu-item{min-height:46px!important}.kc-menu-primary{min-height:48px!important}}
+@media(prefers-reduced-motion:reduce){.kc-menu-drawer{transition:none!important}}
