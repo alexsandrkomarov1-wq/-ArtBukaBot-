@@ -31,7 +31,7 @@ if '"/ira-art/"' not in source or '"/assets/js/ira-art-space.js"' not in source:
 if 'KCORE_SKIP_WAITING' not in source or 'await self.skipWaiting();' in source:
     raise SystemExit("offline worker must wait for explicit user-approved update activation")
 
-cache_version = re.search(r'const CACHE_NAME = "komarova-core-offline-v(\\d+)";', source)
+cache_version = re.search(r'const CACHE_NAME = "komarova-core-offline-v(\d+)";', source)
 if not cache_version or int(cache_version.group(1)) < 27:
     raise SystemExit("offline worker cache version must be v27 or newer")
 if '"/install/"' not in source:
