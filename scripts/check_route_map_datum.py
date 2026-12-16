@@ -13,7 +13,9 @@ assert "World_Imagery/MapServer/tile/{z}/{y}/{x}" in FAMILY_JS and "maplibre-gl"
 assert "PLACE-DATUM-KRONSTADT-000" in FAMILY_JS and "heightMeters:0" in FAMILY_JS
 assert "Не является началом маршрута и не привязывает геолокацию пользователя." in FAMILY_JS
 assert "2.5D-обзор" in CITY and "360°-тур" in CITY and "spb-canvas-fallback" in CITY
-assert "World_Imagery/MapServer/tile/" in MAP and "route:stop-selected" in MAP and "drawRouteOverlay" in MAP
+assert "World_Imagery/MapServer/tile/" in MAP and "route:stop-selected" in MAP and "updateRoute" in MAP
+assert "tiles.openfreemap.org/styles/liberty" in MAP and "MapLibre GL JS" in MAP
+assert "kcore-3d-buildings" in MAP and "kcore-terrain" in MAP
 assert "route:stop-selected" in AUDIO and "coordinates:{lat:Number(item[2]),lon:Number(item[3])}" in AUDIO
 assert "Нуль Кронштадтского футштока" in BUS and "БСВ-77" in BUS and "не является началом маршрута или привязкой пользователя" in BUS
 assert "verticalReference" not in BUS and "heightAboveKronstadtM" not in BUS
