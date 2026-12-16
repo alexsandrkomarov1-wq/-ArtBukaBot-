@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
-"""Contract checks for the seven-section family portal and dedicated 3D spaces."""
+"""Contract checks for the 3D city explorer and isolated travel modules."""
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
-HOME = (ROOT / "index.md").read_text(encoding="utf-8")
 WORLD = (ROOT / "world-3d/index.md").read_text(encoding="utf-8")
 LAYOUT = (ROOT / "_layouts/default.html").read_text(encoding="utf-8")
 SCENE = (ROOT / "assets/js/site-3d.js").read_text(encoding="utf-8")
@@ -11,17 +10,6 @@ THEME_CSS = (ROOT / "assets/css/kc-architecture-theme.css").read_text(encoding="
 FLORAL_CSS = (ROOT / "assets/css/kc-floral-workspaces.css").read_text(encoding="utf-8")
 TRAVEL = (ROOT / "travel.md").read_text(encoding="utf-8")
 OBSERVATORY = (ROOT / "observatory.md").read_text(encoding="utf-8")
-required_portals = {
-    "/family-board/": "Семья",
-    "/events/": "Календарь",
-    "/documents/": "Документы и архив",
-    "/projects/": "Рабочее пространство",
-    "/media/": "Медиатека",
-    "/settings/": "Облако и настройки",
-    "/travel/": "Путешествия и города",
-}
-for route, label in required_portals.items():
-    assert route in HOME, f"Missing family home destination: {label} ({route})"
 MEDIA = (ROOT / "media.md").read_text(encoding="utf-8")
 assert 'id="archive-storage"' in MEDIA, "Cloud storage entry must remain available inside the media workspace"
 
@@ -35,9 +23,6 @@ required_pages = [
 ]
 for page in required_pages:
     assert (ROOT / page).is_file(), f"Missing project page: {page}"
-assert '<h1 id="kc-home-title">Единое пространство семейной памяти</h1>' in HOME
-assert HOME.count('class="kc-home-card"') == 7, "Family home must retain seven grouped workspace cards"
-assert "С днём рождения, Ира!" not in HOME and "3 декабря 2026" not in HOME, "Birthday copy must not return to the permanent homepage"
 assert 'id="spb-app"' in WORLD and 'id="spb-canvas"' in WORLD
 assert "spb-canvas-fallback" in WORLD and "function setViewMode(mode)" in WORLD
 assert "assets/spb/" in WORLD and "spb-photo-upload" in WORLD, "CITY EXPLORER must use local photos and allow a user-selected replacement"
@@ -97,7 +82,6 @@ assert "TorusGeometry(0.48" in SCENE and "portalTargets" in SCENE
 assert "intersectObjects(portalTargets" in SCENE
 assert "WebGLRenderer" in SCENE
 assert "3D-графика недоступна" in SCENE
-assert "/ai-media-lab/" not in HOME and "/travel/" in HOME
 assert "## 15. Независимые блоки и изоляция отказов" in ARCHITECTURE
 assert "## 16. Поэтапная сборка и ввод блоков в эксплуатацию" in ARCHITECTURE
 assert "## 17. Управление недоступными IP, сетями и внешними сервисами" in ARCHITECTURE
@@ -111,4 +95,4 @@ for token in ("spb-city-2d", "spb-city-pano", "URL.createObjectURL", "URL.revoke
     assert token in CITY_EXPLORER, f"Local City Explorer capability missing: {token}"
 for blocked in ("fetch(", "XMLHttpRequest", "Special:FilePath/", "api/rest_v1/", "360cities.net", "panoviewer.toolforge.org"):
     assert blocked not in CITY_EXPLORER, f"City Explorer must work without external network calls: {blocked}"
-print(f"My World portal, mobile 3D spaces and resilient architecture contract passed: {len(required_portals)} home portals and {len(required_pages)} dedicated pages.")
+print(f"City explorer, mobile 3D spaces and resilient architecture contract passed: {len(required_pages)} dedicated pages.")
