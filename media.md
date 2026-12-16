@@ -267,8 +267,8 @@ description: Семейный альбом фотографий, видео, а�
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
-<script src="{{ '/assets/js/drive-fingerprint.js' | relative_url }}?v=20261216-content-fingerprint-1" defer></script>
-<script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261216-content-fingerprint-4" defer></script>
+<script src="{{ '/assets/js/drive-fingerprint.js' | relative_url }}?v=20261217-content-fingerprint-progress-2" defer></script>
+<script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261217-drive-timeout-adaptive-queue-2" defer></script>
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261212-mobile-capture-1" defer></script>
 <script src="{{ '/assets/js/media-archive-gallery.js' | relative_url }}?v=20261216-media-25d-1" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
