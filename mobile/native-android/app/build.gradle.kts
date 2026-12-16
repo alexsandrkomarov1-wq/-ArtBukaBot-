@@ -57,6 +57,8 @@ dependencies {
     implementation("androidx.documentfile:documentfile:1.0.1")
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.webkit:webkit:1.12.1")
+    implementation("androidx.media3:media3-exoplayer:1.11.1")
+    implementation("androidx.media3:media3-ui:1.11.1")
     implementation("org.maplibre.gl:android-sdk:13.8.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
 }
