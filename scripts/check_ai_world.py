@@ -14,7 +14,8 @@ MEDIA = (ROOT / "media.md").read_text(encoding="utf-8")
 assert 'id="archive-storage"' in MEDIA, "Cloud storage entry must remain available inside the media workspace"
 
 assert "/walk/" in TRAVEL, "Walking guide must remain reachable inside the travel section"
-assert "Книжный мир и библиотека" in LAYOUT and "/books/" in LAYOUT and "/journalism/" in LAYOUT, "Books and stories must remain grouped under the workspace section"
+MENU_JS = (ROOT / "assets/js/assistant-menu.js").read_text(encoding="utf-8")
+assert "Книжный мир" in MENU_JS and "/books/" in MENU_JS and "Журналистика и истории" in MENU_JS and "/journalism/" in MENU_JS, "Books and stories must remain grouped in the Interests / Hobbies workspace"
 required_pages = [
     "generations.md", "events.md", "family-board.md", "media.md", "account.md", "ira-art/index.md",
     "status.md", "world-3d/index.md", "world-3d/panoramas.md", "observatory.md",
