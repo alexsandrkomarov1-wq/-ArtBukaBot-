@@ -1,44 +1,62 @@
 name: Deploy KOMAROVA_CORE to Cloudflare
 on:
-  push:
+  workflow_run:
+    workflows:
+      - GitHub Pages build and deploy
+    types:
+      - completed
     branches:
       - main
-  workflow_dispatch:
 permissions:
+  actions: read
   contents: read
 concurrency:
   group: komarova-core-cloudflare-production
   cancel-in-progress: true
 jobs:
   deploy:
+    if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
     steps:
-      - name: Check out main
+      - name: Check out the exact Pages source commit
         uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.event.workflow_run.head_sha }}
       - name: Validate deployment credentials
         run: |
           if [ -z "$CLOUDFLARE_API_TOKEN" ]; then
             echo "::error::Cloudflare deployment stopped: add CLOUDFLARE_API_TOKEN to repository Actions secrets."
             exit 1
           fi
-      - name: Set up Python for site assets
-        uses: actions/setup-python@v7
+      - name: Download the exact artifact deployed to GitHub Pages
+        uses: actions/download-artifact@v4
         with:
-          python-version: "3.12"
-      - name: Generate branded PWA icons
+          name: github-pages
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ./pages-artifact
+      - name: Restore and verify the shared site artifact
+        env:
+          EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
-          python -m pip install Pillow
-          python scripts/generate_pwa_icons.py
-      - name: Set up Ruby and install Jekyll dependencies
-        uses: ruby/setup-ruby@v1
-        with:
-          ruby-version-file: .ruby-version
-      - name: Install dependencies and build site
-        run: JEKYLL_BASEURL="" bash scripts/build-site.sh
+          set -euo pipefail
+          test -s ./pages-artifact/artifact.tar
+          mkdir -p ./_site
+          tar -xf ./pages-artifact/artifact.tar -C ./_site
+          test -s ./_site/release.json
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          release = json.loads(Path("./_site/release.json").read_text(encoding="utf-8"))
+          expected = os.environ["EXPECTED_RELEASE_SHA"]
+          if release.get("project_uid") != "KCORE-7F3A6B2E-2026-0001":
+              raise SystemExit("Pages artifact belongs to a different project")
+          if release.get("commit_sha") != expected:
+              raise SystemExit("Pages artifact commit does not match the source commit")
+          print("Verified shared Pages artifact:", expected)
+          PY
       - name: Verify generated homepage and assets
         run: |
           test -s _site/index.html
@@ -68,7 +86,7 @@ jobs:
         uses: cloudflare/wrangler-action@v4
         with:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          command: deploy --config wrangler.toml
+          command: deploy --config wrangler.toml --var KCORE_RELEASE_SHA:${{ github.event.workflow_run.head_sha }}
           workingDirectory: cloudflare/worker
       - name: Smoke test deployed website and report Drive OAuth readiness separately
         run: |
@@ -90,6 +108,18 @@ jobs:
             fi
             echo "Verified marker: $marker"
           }
+          fetch_page "/release.json" /tmp/kc-release.json
+          fetch_page "/health" /tmp/kc-health.json
+          EXPECTED_RELEASE_SHA="${{ github.event.workflow_run.head_sha }}" node <<'NODE'
+          const fs = require("node:fs");
+          const expected = process.env.EXPECTED_RELEASE_SHA;
+          const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
+          const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
+          if (release.commit_sha !== expected || health.releaseSha !== expected) {
+            throw new Error("Cloudflare and Pages release identities do not match the triggering Pages commit");
+          }
+          console.log("Verified Cloudflare serves the exact GitHub Pages release:", expected);
+          NODE
           fetch_page "/" /tmp/kc-home.html
           require_marker /tmp/kc-home.html 'id="kc-home-title"'
           require_marker /tmp/kc-home.html 'class="kc-family-gallery"'
