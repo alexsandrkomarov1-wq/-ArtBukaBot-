@@ -5,7 +5,7 @@ SITE=Path("_site")
 layout=(ROOT/"_layouts/default.html").read_text(encoding="utf-8")
 home=(ROOT/"index.md").read_text(encoding="utf-8")
 labels=["Главная","Семья","Календарь","Документы и архив","Рабочее пространство","Медиатека","Облако и настройки"]
-assert layout.count('class="kc-menu-primary"')==7,"Main navigation must contain exactly seven root sections"
+assert layout.count('class="kc-menu-item kc-menu-primary"')==7,"Main navigation must contain exactly seven root sections"
 for label in labels:
     assert label in layout,f"Missing main navigation section: {label}"
 assert layout.count('data-search="проекты мастерские')==0,"Legacy duplicate project menu entry detected"
