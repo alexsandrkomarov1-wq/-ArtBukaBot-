@@ -23,12 +23,15 @@ assert "\\'" not in world3d,"World 3D Liquid URL contains escaped quotes"
 assert "refs/heads/main" in pages_workflow and "refs/heads/core-backend-foundation" not in pages_workflow.split("deploy:",1)[1],"GitHub Pages must deploy from main on push"
 assert "inset:0 0 0 auto" in menu_css and "translateX(105%)" in menu_css and ".kc-menu-drawer.is-open" in menu_css,"Right-side slide-in menu contract missing"
 assert 'drawer.classList.add("is-open")' in menu_js and 'drawer.classList.remove("is-open")' in menu_js and 'aria-expanded' in menu_js,"Menu open/close accessibility contract missing"
-stops=audio.split("stops=[[",1)[1].split("]],book=",1)[0]
-book=audio.split("book=[[",1)[1].split("]];let current=",1)[0]
-assert len(re.findall(r'\],\[',stops))==5,"The audio guide must contain exactly six stops"
+for city in ("Пекин","Венеция","Москва","Санкт-Петербург","Владивосток","Тбилиси"):
+    assert f'"{city}":[' in audio,f"City tour missing: {city}"
+assert "const routes={" in audio and "routes[city]" in audio,"City tours must be data-driven"
+assert "data-wm-map-city" in audio and "route:city-changed" in audio and "route:stop-selected" in audio,"City selection, audio and route events must be connected"
+assert "routeStops=window.WMAudio?.stops" in maps and "activeCity!==\"Санкт-Петербург\"" not in maps,"The map must draw the selected city's tour, not only Saint Petersburg"
+book=audio.split("const book=[[",1)[1].split("]];let activeCity=",1)[0]
 assert len(re.findall(r'\],\[',book))==2,"The Little Prince retellings must contain exactly three parts"
 assert "speechSynthesis" in audio and "utterance.lang=\"ru-RU\"" in audio,"Russian browser speech synthesis is missing"
 assert "World_Imagery/MapServer/tile" in maps and "data-wm-map-layer" in index,"Satellite map layer contract missing"
 assert "tileCircuits" in maps and "failTile" in maps,"Map tile failure protection missing"
 assert "data-wm-speak" in index and "data-wm-stops" in index and "data-wm-map" in index,"Walk guide controls missing"
-print("Main stability audit passed: clean layout/module, right slide-in menu, six spoken stops, three original Little Prince retellings and Esri satellite map.")
+print("Main stability audit passed: clean layout/module, right slide-in menu, six city-specific tours, three original Little Prince retellings and Esri satellite map.")
