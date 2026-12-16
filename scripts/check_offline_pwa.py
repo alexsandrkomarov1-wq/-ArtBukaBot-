@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Contract checks for the public offline-first PWA shell."""
 from pathlib import Path
+import json
 import sys
 import re
 
@@ -55,8 +56,12 @@ if '"/travel/"' not in source or '"/generations/"' not in source or '"/artbuk/"'
 if '"/assets/js/app-update.js"' not in source or '"/assets/css/app-update.css"' not in source:
     raise SystemExit("offline app shell does not cache the update notice")
 
-manifest_text = manifest.read_text(encoding="utf-8")
-if '"/-ArtBukaBot-/"' not in manifest_text or '"scope"' not in manifest_text:
-    raise SystemExit("PWA manifest scope does not match the service-worker base path")
+manifest_data = json.loads(manifest.read_text(encoding="utf-8"))
+scope = manifest_data.get("scope", "")
+start_url = manifest_data.get("start_url", "")
+if not scope.startswith("/") or not start_url.startswith(scope):
+    raise SystemExit("PWA manifest scope does not contain its start URL")
+if "const scopePath = new URL(self.registration.scope)" not in source or "const scoped = path => scopePath + path;" not in source:
+    raise SystemExit("offline worker does not derive its cache paths from the active deployment scope")
 
 print("Offline PWA contract: OK (shell + navigation fallback + scoped manifest)")
