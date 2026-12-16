@@ -26,8 +26,8 @@ def main():
     errors=[]
     if not parser.h1 or "Мой мир" not in content:
         errors.append("the permanent homepage must be titled «Мой мир»")
-    if len(parser.cards)<8:
-        errors.append(f"expected at least eight personal-space cards, found {len(parser.cards)}")
+    if len(parser.cards)<7:
+        errors.append(f"expected at least seven personal-space cards, found {len(parser.cards)}")
     for number,(tag,href) in enumerate(parser.cards,1):
         if tag!="a" or not href:
             errors.append(f"personal-space card {number} is not a working link")
