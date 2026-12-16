@@ -89,6 +89,7 @@ if(empty)empty.hidden=count!==0;
 });
 drawer.querySelectorAll("a[href]").forEach(link=>link.addEventListener("click",()=>setOpen(false)));
 drawer.querySelector("[data-family-helper-open]")?.addEventListener("click",()=>setOpen(false));
+drawer.querySelector("[data-kc-books-open]")?.addEventListener("click",()=>{setOpen(false);document.dispatchEvent(new CustomEvent("kc:open-books"));});
 drawer.addEventListener("keydown",event=>{
 if(event.key!=="Tab")return;
 const focusable=[...drawer.querySelectorAll('button:not([disabled]),input:not([disabled]),a[href]:not([aria-disabled="true"])')].filter(item=>!item.hidden&&item.offsetParent!==null);
