@@ -11,10 +11,10 @@ const CORE_PAGES = [
 const CORE_ASSETS = [
   "/assets/js/app-update.js", "/assets/css/app-update.css",
   "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js",
-  "/assets/js/kc-media-compression.js", "/assets/js/media-vault.js", "/assets/js/media-library.js",
+  "/assets/js/kc-media-compression.js", "/assets/js/media-vault.js", "/assets/js/media-library.js", "/assets/js/media-archive-gallery.js",
   "/assets/js/ira-art-space.js", "/assets/js/ira-paint-by-number.js", "/assets/js/ira-art-gallery.js",
   "/assets/css/style.css", "/assets/css/assistant-menu.css", "/assets/css/experience-shell.css", "/assets/css/book-world.css",
-  "/assets/css/media-amethyst-gallery.css", "/assets/css/media-readability.css",
+  "/assets/css/media-amethyst-gallery.css", "/assets/css/media-archive-gallery.css", "/assets/css/media-readability.css",
   "/assets/css/ira-art-space.css", "/assets/css/ira-home-responsive.css",
   "/assets/data/art-gallery/catalog.json",
   "/assets/icons/ira-komarova.svg", "/assets/icons/ira-komarova-180.png",
