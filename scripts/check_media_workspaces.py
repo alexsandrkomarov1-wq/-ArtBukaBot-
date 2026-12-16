@@ -27,7 +27,7 @@ for token in (".kc-guidance__trigger", ".kc-guidance__panel", ".kc-guidance__ste
     assert token in guidance_css, f"Missing contextual guidance style: {token}"
 assert "20261215-contextual-guidance-3" in layout
 assert layout.count("20261215-contextual-guidance-3") == 2, "Both contextual guidance assets must use the refreshed cache version"
-assert 'href="{{ \'/music/\' | relative_url }}"' in desktop
+assert 'href="{{ \'/music/\' | relative_url }}"' in layout
 assert 'id="media-vault-save"' in media_page and 'id="media-vault-list"' in media_page
 assert "media-vault.js" in media_page and "media-library.js" in media_page
 assert media_page.index("media-vault.js") < media_page.index("media-library.js"), "Vault must capture FileList before the session viewer clears the input"
