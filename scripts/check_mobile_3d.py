@@ -14,6 +14,7 @@ travel = read("travel.md")
 observatory = read("observatory.md")
 city = read("world-3d/index.md")
 home = read("index.md")
+layout = read("_layouts/default.html")
 city_ux = read("assets/js/kc-gallery-25d-ux.js")
 city_ux_css = read("assets/css/kc-gallery-25d-ux.css")
 for token in ("object_info", "Скрыть текст", "Показать текст", "kc-city-edge-toggle", "naturalWidth", "naturalHeight", "image-rendering:auto"):
@@ -32,7 +33,7 @@ for token in ("Объёмное небо", "new THREE.WebGLRenderer", "deviceMem
     assert token in observatory, f"Observatory WebGL requirement missing: {token}"
 for token in ("prefers-reduced-motion", "deviceMemory", "saveData", "frameAverage", "visibilitychange", "renderer.setPixelRatio"):
     assert token in city, f"City adaptive rendering requirement missing: {token}"
-assert "href=\"{{ '/travel/' | relative_url }}\"" in home, "Home travel tile must open the 3D globe page"
+assert "href=\"{{ '/travel/' | relative_url }}\"" in layout, "Corner navigation must open the 3D globe page"
 
 scripts = [
     ("travel.md", r'<script>([\s\S]*?)</script>', "travel-inline.js"),
