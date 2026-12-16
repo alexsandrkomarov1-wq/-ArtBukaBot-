@@ -170,7 +170,7 @@ body.kc-menu-open .kc-menu-toggle{right:14px!important}
 @media(max-width:640px){body.kc-menu-open{padding:0!important}body.kc-menu-open .kc-menu-toggle{right:9px!important}}
 
 /* Compact top-down contextual navigation: no page push, no oversized desktop panel. */
-.kc-menu-drawer.kc-nav-drawer{inset:62px 14px auto auto!important;width:min(460px,calc(100vw - 28px))!important;max-width:460px!important;max-height:min(74dvh,680px)!important;min-height:0!important;padding:15px!important;border-radius:17px!important;transform:translateY(-8px)!important;box-shadow:0 14px 38px rgba(43,34,55,.16)!important}
+.kc-menu-drawer.kc-nav-drawer{inset:62px 14px auto auto!important;width:min(340px,calc(100vw - 28px))!important;max-width:340px!important;max-height:min(72dvh,620px)!important;min-height:0!important;padding:15px!important;border-radius:17px!important;transform:translateY(-8px)!important;box-shadow:0 14px 38px rgba(43,34,55,.16)!important}
 .kc-menu-drawer.kc-nav-drawer.is-open{transform:translateY(0)!important}
 .kc-nav-drawer .kc-menu-head{margin-bottom:10px!important;padding-bottom:9px!important}
 .kc-nav-drawer .kc-menu-head h2{font-size:20px!important}
@@ -182,11 +182,11 @@ body.kc-menu-open .kc-menu-toggle{right:14px!important}
 .kc-nav-screen-heading h3{font-size:17px}
 .kc-nav-screen-heading p{font-size:10px}
 .kc-nav-options{grid-template-columns:minmax(0,1fr)!important;gap:5px}
-.kc-nav-card{min-height:46px;padding:7px 9px;gap:9px;border-radius:10px}
+.kc-nav-card{min-height:42px;padding:6px 8px;gap:8px;border-radius:9px}
 .kc-nav-card-icon{width:28px;height:28px;flex-basis:28px;font-size:15px}
 .kc-nav-card-copy{gap:1px}
-.kc-nav-card-copy strong{font-size:11px}
-.kc-nav-card-copy small{font-size:9px;line-height:1.25}
+.kc-nav-card-copy strong{font-size:10px}
+.kc-nav-card-copy small{font-size:8px;line-height:1.2}
 .kc-nav-card-arrow{font-size:18px}
 .kc-nav-back{font-size:10px}
 .kc-nav-footer{justify-content:flex-start;flex-wrap:wrap;gap:8px 14px;margin-top:10px;padding-top:8px}
