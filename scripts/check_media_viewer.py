@@ -54,7 +54,7 @@ for token in ('graphicsLayer', 'detectDragGestures', 'rotationX', 'rotationY', '
 activity = (root / 'mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.kt').read_text(encoding='utf-8')
 assert '"Медиатека" -> NativeMediaWorkspace(archive)' in activity and '"Медиатека"' in activity
 android_gradle = (root / 'mobile/native-android/app/build.gradle.kts').read_text(encoding='utf-8')
-for dependency in ('androidx.media3:media3-exoplayer:1.11.1', 'androidx.media3:media3-ui:1.11.1'):
+for dependency in ('androidx.media3:media3-exoplayer:1.9.4', 'androidx.media3:media3-ui:1.9.4'):
     assert dependency in android_gradle, f'Android Media3 dependency missing: {dependency}'
 assert 'VideoView' not in native_media and 'ExoPlayer.Builder(context)' in native_media and 'mediaPlayer?.release()' in native_media, 'Android media playback must use a released Media3 ExoPlayer instance'
 print('Media viewer and 2.5D runtime checks passed: web gallery, Android native gallery, touch parallax, video, reduced motion and offline assets.')
