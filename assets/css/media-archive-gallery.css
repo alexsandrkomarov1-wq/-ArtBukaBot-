@@ -81,3 +81,15 @@ body:has(.archive-hero) .kc-architecture-backdrop__veil{background:linear-gradie
 @media(max-width:390px){.archive-player-music audio{width:74px}.archive-player-gallery button[data-archive-gallery-toggle]{max-width:55px;overflow:hidden}.archive-player-files label{padding:5px 5px;font-size:8px}.archive-gallery-stage{height:clamp(360px,calc(100dvh - 205px),580px)}}
 @media(prefers-reduced-motion:reduce){.archive-book-page--front,.archive-gallery-window img{transition:none!important}.archive-book-spread.is-turning .archive-book-page--front{transform:none!important}.archive-gallery-window img{filter:contrast(1.04)!important}}
 #media-folder-tree{display:grid;gap:5px;max-height:220px;overflow:auto;margin:8px 0;padding:0}#media-folder-tree button{justify-content:flex-start;text-align:left;overflow-wrap:anywhere}.archive-player #media-fullscreen{min-width:36px}@media(max-width:620px){.archive-player #media-fullscreen{display:none!important}.archive-player-files .media-open-button,.archive-player-files .media-folder-picker{min-width:0;padding:5px 6px!important;font-size:9px!important}}
+
+/* Lightweight media 2.5D scene: CSS perspective, pointer parallax and touch page turns. */
+.archive-gallery-stage{perspective:1350px;transform-style:preserve-3d;transform:rotateX(var(--kc-media-tilt-x,0deg)) rotateY(var(--kc-media-tilt-y,0deg));transition:transform .22s ease-out;will-change:transform;touch-action:pan-y}
+.archive-gallery-window{transform-style:preserve-3d;backface-visibility:hidden;transition:transform .24s ease-out,box-shadow .24s ease-out}
+.archive-gallery-window--small{transform:translateZ(8px) rotateY(2deg)}
+.archive-gallery-window--medium{transform:translateZ(15px)}
+.archive-gallery-window--book{transform:translateZ(24px) rotateY(-1deg)}
+.archive-book-spread{transform-style:preserve-3d}
+.archive-book-page--front{transform:translateZ(1px)}
+.archive-gallery-stage[data-kc-media-engine="2.5d"] .archive-gallery-window img{transform:translateZ(2px);backface-visibility:hidden}
+@media(max-width:620px){.archive-gallery-stage{perspective:950px;transition:transform .18s ease-out}.archive-gallery-window--small{transform:translateZ(5px)}.archive-gallery-window--medium{transform:translateZ(9px)}.archive-gallery-window--book{transform:translateZ(14px)}}
+@media(prefers-reduced-motion:reduce){.archive-gallery-stage,.archive-gallery-window,.archive-gallery-window img{transform:none!important;transition:none!important;will-change:auto}}
