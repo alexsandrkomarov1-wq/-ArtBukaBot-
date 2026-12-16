@@ -141,7 +141,11 @@ jobs:
               "commit_sha": os.environ["RELEASE_SHA"],
               "artifact": "github-pages",
           }
-          Path("./_site/release.json").write_text(json.dumps(release, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          target = Path("./_site/release.json")
+          target.parent.chmod(0o755)
+          if target.exists():
+              target.chmod(0o644)
+          target.write_text(json.dumps(release, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
       - name: Upload Pages artifact
         if: github.event_name == 'push'
