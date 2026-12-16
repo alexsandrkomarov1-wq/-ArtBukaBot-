@@ -128,6 +128,21 @@ jobs:
           python3 scripts/check_fathers_guide.py ./_site
           python3 scripts/check_home_portal.py ./_site
           python3 scripts/check_atelier_autonomous.py ./_site
+      - name: Write immutable release identity
+        if: github.event_name == 'push'
+        env:
+          RELEASE_SHA: ${{ github.sha }}
+        run: |
+          python3 - <<'PY'
+          import json, os
+          from pathlib import Path
+          release = {
+              "project_uid": "KCORE-7F3A6B2E-2026-0001",
+              "commit_sha": os.environ["RELEASE_SHA"],
+              "artifact": "github-pages",
+          }
+          Path("./_site/release.json").write_text(json.dumps(release, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+          PY
       - name: Upload Pages artifact
         if: github.event_name == 'push'
         uses: actions/upload-pages-artifact@v5
