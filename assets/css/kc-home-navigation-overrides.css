@@ -163,3 +163,8 @@ body.kc-menu-open .kc-menu-toggle{display:none!important}
 .kc-nav-footer{margin-top:12px}
 }
 @media(prefers-reduced-motion:reduce){.kc-menu-drawer.kc-nav-drawer,.kc-nav-card{transition:none!important}}
+
+/* Reset legacy push-layout side effects for the new three-screen drawer. */
+body.kc-menu-open{padding:0!important;transition:none!important}
+body.kc-menu-open .kc-menu-toggle{right:14px!important}
+@media(max-width:640px){body.kc-menu-open{padding:0!important}body.kc-menu-open .kc-menu-toggle{right:9px!important}}
