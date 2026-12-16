@@ -29,12 +29,15 @@ for path in MODULE.rglob("*"):
     assert "http://" not in network_source,f"Insecure URL found: {path.relative_to(ROOT)}"
     if path.suffix==".js":
         subprocess.run(["node","--check",str(path)],check=True,cwd=ROOT)
-assert "data-wm-map-layer" in index and "tile.openstreetmap.org" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
+assert "data-wm-map-layer" in index and "MapLibre GL JS" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
+assert "tiles.openfreemap.org/styles/liberty" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
 assert "World_Imagery/MapServer/tile" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
 assert "route:stop-selected" in (MODULE/"audio/audio.js").read_text(encoding="utf-8")
 assert "route:stop-selected" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
-assert "drawRouteOverlay" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
-assert "tileCircuits" in (MODULE/"maps/maps.js").read_text(encoding="utf-8"),"Map tile circuit breaker is missing"
+assert "updateRoute" in (MODULE/"maps/maps.js").read_text(encoding="utf-8")
+assert "kcore-3d-buildings" in (MODULE/"maps/maps.js").read_text(encoding="utf-8"),"On-demand 3D building layer is missing"
+assert "kcore-terrain" in (MODULE/"maps/maps.js").read_text(encoding="utf-8"),"Optional terrain layer is missing"
+assert "map.on(\"error\"" in (MODULE/"maps/maps.js").read_text(encoding="utf-8"),"MapLibre provider error handling is missing"
 assert "data-wm-ics" in index and "data-wm-json" in index
 assert "BEGIN:VCALENDAR" in (MODULE/"planner/planner.js").read_text(encoding="utf-8")
 assert "canDecode" in (MODULE/"media/compressor.js").read_text(encoding="utf-8")
