@@ -8,8 +8,8 @@
     "start": "electron .",
     "icons:generate": "python windows/generate_brand_icon.py",
     "dist:win": "npm run icons:generate && electron-builder --win nsis --publish never",
-    "dist:linux": "npm run icons:generate && electron-builder --linux AppImage",
-    "dist:mac": "npm run icons:generate && electron-builder --mac dmg"
+    "dist:linux": "npm run icons:generate && electron-builder --linux AppImage --publish never",
+    "dist:mac": "npm run icons:generate && electron-builder --mac dmg --publish never"
   },
   "dependencies": {
     "electron-updater": "^6.8.11"
