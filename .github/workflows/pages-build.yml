@@ -30,6 +30,47 @@ jobs:
         with:
           source: ./
           destination: ./_site
+      - name: Validate homepage presentation and every linked stylesheet
+        run: |
+          set -euo pipefail
+          test -s ./_site/index.html
+          test -s ./_site/assets/css/style.css
+          test -s ./_site/assets/css/kc-architecture-theme.css
+          test -s ./_site/assets/css/kc-home-navigation-overrides.css
+          test -s ./_site/assets/css/kc-route-control.css
+          test -s ./_site/assets/js/kc-route-control.js
+          python3 - <<'PY'
+          import re
+          from pathlib import Path
+          from urllib.parse import urlsplit
+          root = Path("./_site")
+          html = (root / "index.html").read_text(encoding="utf-8")
+          required = ('id="kc-home-title"', 'class="kc-home-hero"', 'class="kc-route-control"', "Выбор публикации вручную", "kc-architecture-theme.css", "kc-home-navigation-overrides.css")
+          missing = [marker for marker in required if marker not in html]
+          if missing:
+              raise SystemExit("Homepage artifact is missing required project markup: " + ", ".join(missing))
+          checked = []
+          for tag in re.findall(r"<link\\b[^>]*>", html, flags=re.I):
+              if not re.search(r"\\brel=[\"']stylesheet[\"']", tag, flags=re.I):
+                  continue
+              match = re.search(r"\\bhref=[\"']([^\"']+)[\"']", tag, flags=re.I)
+              if not match:
+                  raise SystemExit("Stylesheet link has no href: " + tag)
+              href = match.group(1)
+              parsed = urlsplit(href)
+              if parsed.scheme or parsed.netloc:
+                  continue
+              asset_path = parsed.path.lstrip("/")
+              if asset_path.startswith("-ArtBukaBot-/"):
+                  asset_path = asset_path[len("-ArtBukaBot-/"):]
+              target = root / asset_path
+              if not target.is_file() or target.stat().st_size == 0:
+                  raise SystemExit("Homepage stylesheet is missing from _site: " + href)
+              checked.append(href)
+          if len(checked) < 10:
+              raise SystemExit(f"Unexpectedly few homepage stylesheets found: {len(checked)}")
+          print(f"Verified homepage structure and {len(checked)} generated stylesheets.")
+          PY
       - name: Check mobile 2.5D and 3D runtime
         run: python3 scripts/check_mobile_3d.py ./_site
       - name: Check three-window cartography workspace
@@ -201,4 +242,55 @@ jobs:
           if release.get("project_uid") != "KCORE-7F3A6B2E-2026-0001" or release.get("commit_sha") != expected:
               raise SystemExit("Published GitHub Pages release does not match this workflow commit")
           print("Verified live GitHub Pages release:", expected)
+          PY
+      - name: Verify live homepage markup and CSS delivery
+        env:
+          EXPECTED_RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os
+          from html.parser import HTMLParser
+          from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
+          from urllib.request import Request, urlopen
+          base = "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-"
+          release = os.environ["EXPECTED_RELEASE_SHA"]
+          class Links(HTMLParser):
+              def __init__(self):
+                  super().__init__()
+                  self.styles = []
+              def handle_starttag(self, tag, attrs):
+                  if tag.lower() != "link":
+                      return
+                  attrs = dict(attrs)
+                  if "stylesheet" in attrs.get("rel", "").lower().split() and attrs.get("href"):
+                      self.styles.append(attrs["href"])
+          def get(url):
+              request = Request(url, headers={"Cache-Control": "no-cache", "Pragma": "no-cache", "User-Agent": "KOMAROVA_CORE-publication-check"})
+              with urlopen(request, timeout=30) as response:
+                  data = response.read()
+                  if response.status != 200:
+                      raise SystemExit(f"HTTP {response.status}: {url}")
+                  return data
+          html = get(base + "/?kcore_release=" + release).decode("utf-8", "replace")
+          required = ('id="kc-home-title"', 'class="kc-home-hero"', 'class="kc-route-control"', "Выбор публикации вручную", "kc-architecture-theme.css", "kc-home-navigation-overrides.css")
+          missing = [marker for marker in required if marker not in html]
+          if missing:
+              raise SystemExit("Live GitHub Pages homepage is missing required markup: " + ", ".join(missing))
+          parser = Links()
+          parser.feed(html)
+          if len(parser.styles) < 10:
+              raise SystemExit(f"Live homepage returned only {len(parser.styles)} stylesheet links")
+          for href in parser.styles:
+              asset = urljoin(base + "/", href)
+              parts = urlsplit(asset)
+              query = dict(parse_qsl(parts.query, keep_blank_values=True))
+              query["kcore_release"] = release
+              asset = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), ""))
+              if not get(asset).strip():
+                  raise SystemExit("Live stylesheet is empty: " + asset)
+          js = get(base + "/assets/js/kc-route-control.js?kcore_release=" + release).decode("utf-8", "replace")
+          if "PAGES_PREFIX" not in js or "WORKER_ORIGIN" not in js:
+              raise SystemExit("Live Pages route-switcher script is not the expected version")
+          print(f"Verified live Pages homepage, {len(parser.styles)} stylesheet responses and route-switcher JavaScript for {release}.")
           PY
