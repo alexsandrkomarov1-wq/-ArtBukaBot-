@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Рабочее пространство
-description: "Две рабочие области KOMAROVA_CORE: каталоги и рабочий стол. Медиаплеер открыт отдельно."
+description: "Две рабочие области KOMAROVA_CORE: каталоги и рабочий стол."
 ---
 <section class="kc-workspace" data-kc-workspace>
 <header class="kc-workspace__heading"><div><p class="kc-workspace__eyebrow">KOMAROVA_CORE · ЕДИНОЕ ОКНО</p><h1>Рабочее пространство</h1><p>Две независимые области. Переходы и открытые материалы сохраняются отдельно.</p></div><a class="kc-workspace__home" href="{{ '/' | relative_url }}">На главную</a></header>
@@ -11,6 +11,6 @@ description: "Две рабочие области KOMAROVA_CORE: каталог
 <section class="kc-workspace__pane" data-kc-workspace-pane="desk" aria-label="Рабочий стол и блокнот"><header class="kc-workspace__pane-head"><div><strong>Рабочий стол</strong><small>Заметки · документы · задачи · проекты</small></div><div class="kc-workspace__controls"><select aria-label="Открыть раздел рабочего стола" data-kc-workspace-route="desk"><option value="{{ '/journalism/' | relative_url }}">Блокнот и тексты</option><option value="{{ '/projects/' | relative_url }}">Проекты</option><option value="{{ '/tasks/' | relative_url }}">Задачи</option><option value="{{ '/events/' | relative_url }}">Календарь</option><option value="{{ '/health/' | relative_url }}">Дневник показателей</option></select><button type="button" data-kc-workspace-expand="desk">Развернуть</button></div></header><iframe title="Рабочий стол и блокнот KOMAROVA_CORE" data-kc-workspace-frame="desk" data-src="{{ '/journalism/' | relative_url }}" loading="lazy"></iframe></section>
 </div>
 <p class="kc-workspace__status" role="status" data-kc-workspace-status>Рабочие области готовы. Локальные данные остаются в своих разделах.</p>
-<p class="kc-workspace__note">Внешние сайты могут запрещать встраивание. В таком случае они откроются в этом же окне приложения; вернуться к рабочим областям можно кнопкой «Назад» браузера или приложения. Медиаплеер находится на отдельной странице. Медицинский раздел остаётся отдельным защищённым контуром.</p>
+<p class="kc-workspace__note">Внешние сайты могут запрещать встраивание. В таком случае они откроются в этом же окне приложения; вернуться к рабочим областям можно кнопкой «Назад» браузера или приложения. Медицинский раздел остаётся отдельным защищённым контуром.</p>
 </section>
 <script src="{{ '/assets/js/kc-workspace.js' | relative_url }}?v=20261217-workspace-two-panels-2" defer></script>
