@@ -1,24 +1,42 @@
 (function(){
 "use strict";
 const spaces=[
-{id:"public",icon:"⌖",name:"Public Space",desc:"Исследование общественной среды и городских объектов",sections:[
-{id:"research",name:"Исследования и среда",desc:"Места, объекты, наблюдения и сравнения",tools:[["Общественные пространства","/workspace/"],["Объекты и инфраструктура","/workspace/"],["Сравнение территорий","/workspace/"]]},
-{id:"proposals",name:"Предложения и проекты",desc:"Идеи улучшения, сценарии и результаты",tools:[["Проекты улучшения","/workspace/"],["Предложения и обсуждения","/workspace/"]]}]},
-{id:"city",icon:"⌂",name:"City Architecture",desc:"Карты, сканирование, реконструкция и проектирование",sections:[
-{id:"maps",name:"Карты и территории",desc:"Городские карты, маршруты и спутниковый слой",tools:[["Глобус Земли · карты городов · карта неба","/cartography/"],["Путешествия и города","/travel/"],["Городской гид","/walks-module/"],["Карты и маршруты","/walks-module/"]]},
-{id:"models",name:"Модели и реконструкция",desc:"Сканирование, 2.5D/3D, проектирование и экспорт",tools:[["Музеи и панорамы","/museums/"],["Архитектурные проекты","/projects/"]]}]},
-{id:"hobbies",icon:"✿",name:"Interests / Hobbies",desc:"Личные интересы, коллекции, материалы и проекты",sections:[
-{id:"collections",name:"Коллекции и материалы",desc:"Личные собрания, книги и тематические подборки",tools:[["Книжный мир","/books/"],["Документы и материалы","/documents/"]]},
-{id:"projects",name:"Личные проекты",desc:"Заметки, задачи и авторские истории",tools:[["Задачи","/tasks/"],["Журналистика и истории","/journalism/"],["Календарь","/events/"]]}]},
-{id:"media",icon:"♫",name:"Media Player",desc:"Локальная медиатека и воспроизведение",sections:[
-{id:"library",name:"Медиатека",desc:"Фотографии, видео, аудио и семейный архив",tools:[["Семейный альбом · фото и видео","/media/"],["Семейная доска и карта","/family-board/"],["Поколения","/generations/"]]},
-{id:"playback",name:"Воспроизведение",desc:"Музыка, аудиоистории и городские маршруты",tools:[["Музыкальная комната","/music/"],["Аудиогид","/walks-module/"]]}]},
-{id:"art",icon:"✧",name:"Art Space",desc:"Создание, изучение, сохранение и показ творчества",sections:[
-{id:"gallery",name:"Галерея и коллекции",desc:"Произведения, авторы, выставки и подборки",tools:[["Art Space","/ira-art/"],["Музеи и искусство","/museums/"]]},
-{id:"atelier",name:"Мастерская",desc:"Творческие проекты, материалы и публикации",tools:[["Творческие проекты","/projects/"],["Книги и истории","/books/"]]}]},
-{id:"family",icon:"♡",name:"Семья и память",desc:"Общее семейное пространство KOMAROVA_CORE",sections:[
-{id:"family-archive",name:"Семейный архив",desc:"Поколения, документы, памятные даты",tools:[["Семейный альбом · фото и видео","/media/"],["Семейная история","/family-board/"],["Поколения","/generations/"],["Документы","/documents/"],["Календарь","/events/"]]},
-{id:"management",name:"Облако и управление",desc:"Хранилища и личные настройки",tools:[["Облачные хранилища","/media/#archive-storage"],["Настройки","/settings/"],["Личный кабинет","/account/"],["Telegram","/telegram/"]]}]}
+{id:"home",icon:"⌂",name:"Главная",desc:"Главный экран и быстрый доступ ко всем направлениям",sections:[
+{id:"overview",name:"Обзор системы",desc:"Главные события, избранное и недавняя работа",tools:[["Главная страница","/"],["Рабочие панели","/workspace/"],["Установка приложения","/install-app/"]]},
+{id:"workspaces",name:"Рабочие пространства",desc:"Самостоятельные направления KOMAROVA_CORE",tools:[["Public Space · городская среда","/workspace/"],["City Architecture · карты и проекты","/cartography/"],["Interests / Hobbies","/projects/"],["Art Space","/ira-art/"],["AI & Knowledge","/books/"]]}]},
+{id:"family",icon:"♡",name:"Семья",desc:"Семейная память, близкие и общий архив",sections:[
+{id:"album",name:"Семейная память",desc:"Фотографии, поколения и памятные события",tools:[["Семейный альбом · до 7 фотографий на витрине","/media/"],["Семейная история","/family-board/"],["Поколения","/generations/"]]},
+{id:"family-tools",name:"Семейные инструменты",desc:"Общие даты, карта и помощник",tools:[["Семейный календарь","/events/"],["Семейная карта","/family-board/#fb-map-panel"],["Семейный помощник","/"]]}]},
+{id:"calendar",icon:"▦",name:"Календарь",desc:"Даты, события и семейные напоминания",sections:[
+{id:"dates",name:"События и даты",desc:"Памятные дни и планы",tools:[["Календарь событий","/events/"],["Семейные даты","/family-board/"]]}]},
+{id:"documents",icon:"▤",name:"Документы",desc:"Личные и семейные документы",sections:[
+{id:"document-library",name:"Библиотека документов",desc:"Просмотр, хранение и материалы",tools:[["Документы","/documents/"],["Семейный архив","/media/#local-media-workspace"]]}]},
+{id:"tasks",icon:"✓",name:"Задачи",desc:"Планы, поручения и контроль выполнения",sections:[
+{id:"task-board",name:"Планирование",desc:"Текущие дела и рабочие списки",tools:[["Мои задачи","/tasks/"],["Проекты","/projects/"]]}]},
+{id:"notes",icon:"▧",name:"Заметки",desc:"Черновики, личные записи и истории",sections:[
+{id:"notes-library",name:"Личные записи",desc:"Тексты и материалы",tools:[["Истории и рассказы","/journalism/"],["Рабочие заметки","/workspace/"]]}]},
+{id:"knowledge",icon:"◈",name:"База знаний",desc:"Книги, обучение, творчество и справочные материалы",sections:[
+{id:"reading",name:"Книжный мир",desc:"Электронные книги и личная полка",tools:[["Электронная библиотека","/books/"],["Книжные заметки","/books/#book-world-shelf"]]},
+{id:"learning",name:"Наука и открытия",desc:"Космос, искусство и исследования",tools:[["Космическая обсерватория","/observatory/"],["Музеи и искусство","/museums/"],["Art Space","/ira-art/"]]}]},
+{id:"analytics",icon:"▥",name:"Аналитика",desc:"Динамика активности и личные показатели",sections:[
+{id:"wellbeing",name:"Самочувствие и движение",desc:"Раздельные приватные журналы, ручной ввод реальных данных",tools:[["Личный дневник здоровья","/health/"],["Йога и тренировки","/movement/"],["Прогулки и дистанция за день","/movement/#movement-history"]]},
+{id:"system-analytics",name:"Состояние системы",desc:"Проверяемые сведения о работе приложения",tools:[["Статус системы","/status/"],["Подключения и хранилища","/cloud-network/"]]}]},
+{id:"media",icon:"▣",name:"Медиатека",desc:"Фотографии, видео и семейный архив без дублирования аудиоплееров",sections:[
+{id:"photo-video",name:"Фото и видео",desc:"Локальная галерея, просмотр и обработка копий",tools:[["Семейный фотоальбом","/media/"],["Локальная медиатека","/media/#local-media-workspace"]]},
+{id:"sources",name:"Источники архива",desc:"Общие облачные папки и ссылки, подключаемые владельцем",tools:[["Google Drive и внешние источники","/media/#archive-storage"],["OneDrive и MEGA · подключение","/cloud-network/"]]}]},
+{id:"player",icon:"♫",name:"Плеер",desc:"Музыка, аудиокниги, сказки и аудиоэкскурсии",sections:[
+{id:"music",name:"Музыкальная комната",desc:"Небольшая личная подборка и локальный архив",tools:[["Музыка","/music/"]]},
+{id:"spoken",name:"Аудио и рассказы",desc:"Отдельное воспроизведение, не копия семейного альбома",tools:[["Книжный мир и аудиокниги","/books/"],["Аудиогиды и прогулки","/walks-module/"],["Telegram · сказки и каналы","/telegram/"]]}]},
+{id:"cloud",icon:"☁",name:"Облако",desc:"Провайдеры хранения и управляемая синхронизация",sections:[
+{id:"providers",name:"Облачные хранилища",desc:"Подключения выполняются только после авторизации владельца",tools:[["Google Drive","/media/#archive-storage"],["OneDrive","/cloud-network/"],["MEGA","/cloud-network/"]]},
+{id:"offline",name:"Локальный архив и синхронизация",desc:"Офлайн-доступ и контролируемая передача при появлении сети",tools:[["Локальная медиатека","/media/#local-media-workspace"],["Состояние подключений","/cloud-network/"]]}]},
+{id:"settings",icon:"⚙",name:"Настройки",desc:"Внешний вид, приватность и поведение приложения",sections:[
+{id:"preferences",name:"Параметры приложения",desc:"Личные настройки и устройство",tools:[["Настройки","/settings/"],["Личный кабинет","/account/"],["Установка приложения","/install-app/"]]},
+{id:"privacy",name:"Приватность и доступ",desc:"Раздельные права для семейных, личных и медицинских данных",tools:[["Политика конфиденциальности","/legal/#privacy"],["Правила использования","/legal/#terms"]]}]},
+{id:"travel",icon:"⌖",name:"Путешествия",desc:"Отдельное пространство городов, маршрутов и знаменитых мест",sections:[
+{id:"cities",name:"Города и маршруты",desc:"Глобус, города, маршруты и карта в едином экране",tools:[["Путешествия и города","/travel/"],["Картография","/cartography/"],["Городские прогулки · 2.5D","/walks-module/"]]},
+{id:"sights",name:"Знаменитые места и экскурсии",desc:"Достопримечательности, музеи и аудиомаршруты",tools:[["Музеи и знаменитые места","/museums/"],["Аудиогиды","/walks-module/"],["Telegram · путевые истории","/telegram/"]]},
+{id:"architecture",name:"Архитектура и планирование",desc:"Лёгкие карты, планировки помещений и участков",tools:[["Архитектурные проекты","/projects/"],["Городская карта","/walks-module/"]]}]}
 ];
 function init(){
 const drawer=document.querySelector("[data-kc-menu-drawer]"),toggle=document.querySelector("[data-kc-menu-toggle]"),backdrop=document.querySelector("[data-kc-menu-backdrop]");
@@ -26,14 +44,14 @@ if(!drawer||!toggle||!backdrop||drawer.dataset.controllerReady==="true")return;
 drawer.dataset.controllerReady="true";
 const one=s=>drawer.querySelector(s),screens=[...drawer.querySelectorAll("[data-kc-nav-screen]")],indicators=[...drawer.querySelectorAll("[data-kc-step-indicator]")];
 const spacesRoot=one("[data-kc-nav-spaces]"),sectionsRoot=one("[data-kc-nav-sections]"),toolsRoot=one("[data-kc-nav-tools]");
-let selectedSpace=null,selectedSection=null,previousFocus=null;
+let previousFocus=null;
 const base=document.documentElement.dataset.baseurl||"";
-const go=(path)=>{location.href=base+path;};
+const go=path=>{location.href=base+path;};
 function card(parent,{icon="›",name,desc="",action}){const b=document.createElement("button");b.type="button";b.className="kc-nav-card";const i=document.createElement("span");i.className="kc-nav-card-icon";i.textContent=icon;const copy=document.createElement("span");copy.className="kc-nav-card-copy";const strong=document.createElement("strong");strong.textContent=name;copy.append(strong);if(desc){const small=document.createElement("small");small.textContent=desc;copy.append(small);}const arrow=document.createElement("span");arrow.className="kc-nav-card-arrow";arrow.textContent="›";b.append(i,copy,arrow);b.addEventListener("click",action);parent.append(b);}
 function show(step){screens.forEach(s=>{const active=s.dataset.kcNavScreen===String(step);s.hidden=!active;s.classList.toggle("is-active",active);});indicators.forEach(el=>{const active=el.dataset.kcStepIndicator===String(step);el.classList.toggle("is-current",active);el.classList.toggle("is-done",Number(el.dataset.kcStepIndicator)<step);});drawer.dataset.navStep=String(step);}
-spaces.forEach(space=>card(spacesRoot,{icon:space.icon,name:space.name,desc:space.desc,action:()=>{selectedSpace=space;one("[data-kc-nav-space-title]").textContent=space.name;one("[data-kc-nav-space-description]").textContent=space.desc;sectionsRoot.replaceChildren();space.sections.forEach(section=>card(sectionsRoot,{name:section.name,desc:section.desc,action:()=>{selectedSection=section;one("[data-kc-nav-section-title]").textContent=section.name;one("[data-kc-nav-section-description]").textContent=section.desc;toolsRoot.replaceChildren();section.tools.forEach(([name,path])=>card(toolsRoot,{name,desc:"Открыть рабочий инструмент",action:()=>go(path)}));show(3);}}));show(2);}}));
+spaces.forEach(space=>card(spacesRoot,{icon:space.icon,name:space.name,desc:space.desc,action:()=>{one("[data-kc-nav-space-title]").textContent=space.name;one("[data-kc-nav-space-description]").textContent=space.desc;sectionsRoot.replaceChildren();space.sections.forEach(section=>card(sectionsRoot,{name:section.name,desc:section.desc,action:()=>{one("[data-kc-nav-section-title]").textContent=section.name;one("[data-kc-nav-section-description]").textContent=section.desc;toolsRoot.replaceChildren();section.tools.forEach(([name,path])=>card(toolsRoot,{name,desc:"Открыть раздел",action:()=>go(path)}));show(3);}}));show(2);}}));
 drawer.querySelectorAll("[data-kc-nav-back]").forEach(b=>b.addEventListener("click",()=>show(Number(b.dataset.kcNavBack))));
-function setOpen(value){if(!value){drawer.classList.remove("is-dragged");drawer.style.removeProperty("--kc-drag-x");drawer.style.removeProperty("--kc-drag-y");one(".kc-menu-head")?.classList.remove("is-dragging");drawer.setAttribute("inert","");}else{drawer.removeAttribute("inert");}drawer.classList.toggle("is-open",value);drawer.setAttribute("aria-hidden",String(!value));toggle.setAttribute("aria-expanded",String(value));document.body.classList.toggle("kc-menu-open",value);if(value){previousFocus=document.activeElement;show(1);toggle.setAttribute("aria-expanded","true");drawer.querySelector("[data-kc-nav-spaces] button")?.focus();}else if(previousFocus?.focus)previousFocus.focus();}
+function setOpen(value){if(!value){drawer.classList.remove("is-dragged");drawer.style.removeProperty("--kc-drag-x");drawer.style.removeProperty("--kc-drag-y");one(".kc-menu-head")?.classList.remove("is-dragging");drawer.setAttribute("inert","");}else drawer.removeAttribute("inert");drawer.classList.toggle("is-open",value);drawer.setAttribute("aria-hidden",String(!value));toggle.setAttribute("aria-expanded",String(value));document.body.classList.toggle("kc-menu-open",value);if(value){previousFocus=document.activeElement;show(1);toggle.setAttribute("aria-expanded","true");spacesRoot.querySelector("button")?.focus();}else if(previousFocus?.focus)previousFocus.focus();}
 toggle.addEventListener("click",()=>setOpen(!drawer.classList.contains("is-open")));
 drawer.querySelector("[data-kc-menu-close]")?.addEventListener("click",()=>setOpen(false));
 backdrop.addEventListener("click",()=>setOpen(false));
@@ -41,12 +59,11 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape"&&drawer.classList.co
 const dragHandle=one(".kc-menu-head");
 if(dragHandle){
 let drag=null;
-dragHandle.addEventListener("pointerdown",e=>{if(e.pointerType!=="mouse"||e.button!==0||e.target.closest("button,a,input,select"))return;if(!drawer.classList.contains("is-open"))return;const rect=drawer.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};drawer.classList.add("is-dragged");dragHandle.setPointerCapture(e.pointerId);dragHandle.classList.add("is-dragging");});
+dragHandle.addEventListener("pointerdown",e=>{if(e.button!==0||e.target.closest("button,a,input,select")||!drawer.classList.contains("is-open"))return;const rect=drawer.getBoundingClientRect();drag={x:e.clientX,y:e.clientY,left:rect.left,top:rect.top};drawer.classList.add("is-dragged");dragHandle.setPointerCapture(e.pointerId);dragHandle.classList.add("is-dragging");});
 dragHandle.addEventListener("pointermove",e=>{if(!drag)return;const rect=drawer.getBoundingClientRect();const left=Math.max(0,Math.min(window.innerWidth-rect.width,drag.left+e.clientX-drag.x));const top=Math.max(0,Math.min(window.innerHeight-Math.min(rect.height,window.innerHeight),drag.top+e.clientY-drag.y));drawer.style.setProperty("--kc-drag-x",left+"px");drawer.style.setProperty("--kc-drag-y",top+"px");});
 const stopDrag=e=>{if(!drag)return;drag=null;dragHandle.classList.remove("is-dragging");if(dragHandle.hasPointerCapture(e.pointerId))dragHandle.releasePointerCapture(e.pointerId);};
 dragHandle.addEventListener("pointerup",stopDrag);dragHandle.addEventListener("pointercancel",stopDrag);
 }
-
 }
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init,{once:true});else init();
 })();
