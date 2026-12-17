@@ -119,4 +119,4 @@
 .fb-tab-link{display:inline-flex;align-items:center;text-decoration:none;border:1px solid var(--line);background:#edf0e9;color:var(--green)}
 .fb-tab-controls{display:flex;flex-wrap:wrap;gap:7px}
 .fb-section-head .fb-button{display:inline-flex;align-items:center;margin-top:12px;text-decoration:none}
-@media(max-width:640px){.fb-tabs,.fb-tab-controls{gap:5px}.fb-tab{padding:10px 11px;font-size:10px}.fb-tab-link{flex-basis:100%;justify-content:center}.fb-tab-controls{width:100%}.fb-tab-controls .fb-tab{flex:1}}
+@media(max-width:640px){.fb-tabs,.fb-tab-controls{gap:5px}.fb-tab{padding:10px 11px;font-size:10px}.fb-tab-link{flex-basis:100%;justify-content:center}.fb-tab-controls{width:100%}.fb-tab-controls .fb-tab{flex:1;min-width:0;text-align:center;line-height:1.35;overflow-wrap:anywhere}}
