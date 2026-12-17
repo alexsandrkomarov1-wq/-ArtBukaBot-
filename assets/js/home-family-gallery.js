@@ -1,0 +1,26 @@
+(() => {
+"use strict";
+const figures=Array.from(document.querySelectorAll("[data-home-gallery-item]"));
+if(!figures.length)return;
+const items=figures.map(figure=>{const image=figure.querySelector("img");return{src:image.currentSrc||image.src,alt:image.alt||"Семейная фотография",caption:figure.querySelector("figcaption")?.textContent.trim()||image.alt};});
+const viewer=document.createElement("div");
+viewer.className="kc-home-viewer";viewer.hidden=true;viewer.setAttribute("role","dialog");viewer.setAttribute("aria-modal","true");viewer.setAttribute("aria-label","Встроенная семейная фотогалерея");
+viewer.innerHTML='<header class="kc-home-viewer__head"><div class="kc-home-viewer__caption"><strong data-viewer-caption></strong><span data-viewer-count></span></div><button type="button" data-viewer-close aria-label="Закрыть галерею">Закрыть ×</button></header><div class="kc-home-viewer__stage"><button class="kc-home-viewer__arrow" type="button" data-viewer-prev aria-label="Предыдущая фотография">‹</button><div class="kc-home-viewer__image-wrap"><img class="kc-home-viewer__image" data-viewer-image alt=""></div><button class="kc-home-viewer__arrow" type="button" data-viewer-next aria-label="Следующая фотография">›</button></div><footer class="kc-home-viewer__controls"><button type="button" data-viewer-play aria-pressed="false">▶ Слайдшоу</button><button type="button" data-viewer-fullscreen>На весь экран</button><a data-viewer-download download="family-photo.jpg">Сохранить копию</a></footer>';
+document.body.append(viewer);
+const $=selector=>viewer.querySelector(selector),image=$("[data-viewer-image]"),caption=$("[data-viewer-caption]"),count=$("[data-viewer-count]"),play=$("[data-viewer-play]"),download=$("[data-viewer-download]");
+let index=0,timer=null,returnFocus=null,pointerX=null;
+const paint=next=>{index=(next+items.length)%items.length;const item=items[index];image.src=item.src;image.alt=item.alt;caption.textContent=item.caption;count.textContent="Фотография "+(index+1)+" из "+items.length;download.href=item.src;download.download="family-photo-"+String(index+1).padStart(2,"0")+".jpg";};
+const stop=()=>{if(timer!==null)window.clearInterval(timer);timer=null;play.textContent="▶ Слайдшоу";play.setAttribute("aria-pressed","false");};
+const start=()=>{stop();play.textContent="Ⅱ Пауза";play.setAttribute("aria-pressed","true");timer=window.setInterval(()=>paint(index+1),4200);};
+const close=()=>{stop();viewer.hidden=true;document.body.classList.remove("kc-home-viewer-open");if(returnFocus?.isConnected)returnFocus.focus();};
+const open=figure=>{returnFocus=figure;paint(figures.indexOf(figure));viewer.hidden=false;document.body.classList.add("kc-home-viewer-open");$("[data-viewer-close]").focus();};
+figures.forEach(figure=>{figure.addEventListener("click",()=>open(figure));figure.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();open(figure);}});});
+$("[data-viewer-close]").addEventListener("click",close);$("[data-viewer-prev]").addEventListener("click",()=>paint(index-1));$("[data-viewer-next]").addEventListener("click",()=>paint(index+1));
+play.addEventListener("click",()=>timer===null?start():stop());
+$("[data-viewer-fullscreen]").addEventListener("click",async()=>{try{if(!document.fullscreenElement)await viewer.requestFullscreen();else await document.exitFullscreen();}catch(_){}});
+viewer.addEventListener("click",event=>{if(event.target===viewer)close();});
+viewer.addEventListener("keydown",event=>{if(viewer.hidden)return;if(event.key==="Escape"){event.preventDefault();close();}if(event.key==="ArrowLeft")paint(index-1);if(event.key==="ArrowRight")paint(index+1);});
+image.addEventListener("pointerdown",event=>{if(event.pointerType==="touch")pointerX=event.clientX;});
+image.addEventListener("pointerup",event=>{if(event.pointerType!=="touch"||pointerX===null)return;const delta=event.clientX-pointerX;pointerX=null;if(Math.abs(delta)>45)paint(index+(delta<0?1:-1));});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();});window.addEventListener("pagehide",stop);
+})();

@@ -51,7 +51,7 @@ home_html = home.read_text(encoding="utf-8")
 assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home_html
 assert 'class="kc-home-scene"' in home_html
 assert 'class="kc-family-gallery"' in home_html
-assert home_html.count('<figure><img') == 6, "The family homepage must contain six gallery photographs"
+assert home_html.count("data-home-gallery-item") == 6, "The family homepage must contain six interactive gallery photographs"\nassert "home-family-gallery.css" in home_html and "home-family-gallery.js" in home_html\nviewer_script = (root / "assets/js/home-family-gallery.js").read_text(encoding="utf-8")\nfor token in ("data-viewer-prev", "data-viewer-next", "data-viewer-play", "requestFullscreen", "ArrowLeft", "ArrowRight"):\n    assert token in viewer_script, f"Homepage family gallery viewer behavior missing: {token}"
 assert 'kc-home-navigation-overrides.css' in layout
 for obsolete in ("С днём рождения, Ира", "3 декабря 2026", "data-birthday-player", "Главная открытка"):
     assert obsolete not in home_html, f"Obsolete birthday homepage content remains: {obsolete}"
