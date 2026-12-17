@@ -11,8 +11,11 @@ assert "Книжный мир" in menu and "/books/" in menu and "Истории
 assert "kc:open-books" in script, "Books workspace must retain its local open event handler"
 assert "Что почитать" in home and "Что послушать" in home
 assert "Алиса в стране чудес" in home and "Евгений Онегин" in home
-assert "gutenberg.org/files/19573/mp3/19573-01.mp3" in script
-assert "gutenberg.org/files/19573/mp3/19573-02.mp3" in script
+assert "data-kc-audio-narrator" in home and "data-kc-audio-play" in home
+assert "roman-kuznetsov" in script and "katerina-brand" in script
+assert "youtube-nocookie.com/embed/" in script
+assert "gutenberg.org/files/19573/mp3/" not in script and "data-kc-audio-track" not in home
+assert "внешняя бесплатная запись" in script and "data-kc-audio-embed" in home
 assert "data-kc-play-melody" in home and "AudioContext" in script
 assert "data-kc-reader-text" in home and "data-kc-reader-source" in home
 assert "wikisource.org/w/api.php" in script and "DOMParser" in script
