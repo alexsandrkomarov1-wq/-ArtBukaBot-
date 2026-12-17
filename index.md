@@ -40,6 +40,7 @@ description: Семейная история, фотографии, памятн
 <figure data-home-gallery-item tabindex="0" role="button" aria-haspopup="dialog" aria-label="Открыть фотографию: Путешествия и города"><img src="{{ '/assets/media/photos/11.jpg' | relative_url }}" alt="Путешествия и города" loading="lazy" decoding="async"><figcaption>Путешествия и города</figcaption></figure>
 </div>
 <p class="kc-home-gallery-note">Нажмите на фотографию, чтобы открыть её крупно и перелистывать семейный альбом.</p>
+<p class="kc-home-gallery-link"><a href="{{ '/media/#local-media-workspace' | relative_url }}">Открыть семейную медиатеку · фото и видео ↗</a></p>
 </section>
 </section>
 
