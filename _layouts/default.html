@@ -78,6 +78,7 @@
 <body data-kc-theme="lavender">
 <div class="kc-architecture-backdrop" aria-hidden="true"><div class="kc-architecture-backdrop__frame"></div><div class="kc-architecture-backdrop__frame"></div><div class="kc-architecture-backdrop__veil"></div></div>
 <header class="site-header"><div class="wrapper header-inner"><a class="brand" href="{{ '/' | relative_url }}" aria-label="На главную">Ира <span>Комарова</span></a></div></header>
+{% unless page.url == '/' %}<a class="kc-desktop-return" href="{{ '/' | relative_url }}" aria-label="Вернуться на рабочий стол с обоями" title="На рабочий стол">×</a>{% endunless %}
 <main class="wrapper page-content">{{ content }}</main>
 {% if page.url == '/' %}{% include books-home.html %}{% endif %}
 {% unless page.url == '/' %}
