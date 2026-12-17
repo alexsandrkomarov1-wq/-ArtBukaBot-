@@ -67,7 +67,14 @@
     const basePath = isWorkerHost ? "" : (baseSegments.length ? "/" + baseSegments.join("/") : "");
     const workerPath = `${basePath}/service-worker.js`;
     const workerScope = `${basePath}/`;
-    window.addEventListener("load", () => navigator.serviceWorker.register(workerPath, {scope: workerScope}).catch(() => {
+    window.addEventListener("load", () => navigator.serviceWorker.register(workerPath, {scope: workerScope}).then(async registration => {
+      if (isWorkerHost) {
+        const registrations = await navigator.serviceWorker.getRegistrations();
+        await Promise.all(registrations.filter(item => item !== registration &&
+          new URL(item.scope).pathname === "/-ArtBukaBot-/").map(item => item.unregister()));
+      }
+      return registration;
+    }).catch(() => {
       say("Локальная оболочка доступна. Фоновое кэширование браузера на этой платформе недоступно.");
     }));
   }
