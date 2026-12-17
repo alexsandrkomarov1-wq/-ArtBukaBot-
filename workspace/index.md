@@ -14,4 +14,4 @@ description: "Три одновременно работающие панели 
 <p class="kc-workspace__status" role="status" data-kc-workspace-status>Панели загружаются. Локальные данные остаются в своих разделах.</p>
 <p class="kc-workspace__note">Внешние сайты могут запрещать встраивание. В таком случае они откроются в этом же окне приложения; вернуться к трём панелям можно кнопкой «Назад» браузера или приложения. Медицинский раздел остаётся отдельным защищённым контуром.</p>
 </section>
-<script src="{{ '/assets/js/kc-workspace.js' | relative_url }}?v=20261216-workspace-1" defer></script>
+<script src="{{ '/assets/js/kc-workspace.js' | relative_url }}?v=20261217-workspace-lazy-panels-1" defer></script>
