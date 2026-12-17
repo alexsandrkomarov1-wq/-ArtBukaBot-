@@ -6,6 +6,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-archive-gallery.css' | relative_url }}?v=20261216-media-25d-1">
+<link rel="stylesheet" href="{{ '/assets/css/media-readability.css' | relative_url }}?v=20261217-media-readability-live-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-google-drive.css' | relative_url }}?v=20261210-drive-3">
 <style>
 .media-details{margin:18px 0;border:1px solid #e7dfd6;border-radius:16px;background:#fffdf9;overflow:hidden}
