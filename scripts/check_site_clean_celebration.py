@@ -8,7 +8,6 @@ css=Path("assets/css/site-clean-celebration.css").read_text(encoding="utf-8")
 js=Path("assets/js/site-clean-celebration.js").read_text(encoding="utf-8")
 home=(root/"index.html").read_text(encoding="utf-8")
 media=(root/"media"/"index.html").read_text(encoding="utf-8")
-player=(root/"media-player"/"index.html").read_text(encoding="utf-8")
 music=(root/"music"/"index.html").read_text(encoding="utf-8")
 
 class AttributeProbe(HTMLParser):
@@ -38,11 +37,11 @@ assert "С днём рождения, Ира" not in home,"The canonical homepag
 assert "data-birthday-player" not in home and "3 декабря 2026" not in home,"Birthday-only homepage components must be removed"
 
 media_attrs=probe(media)
-player_attrs=probe(player)
 music_attrs=probe(music)
 assert media_attrs.get("data-archive-frame",0)==3,"The family gallery must render three independent archive windows"
 assert media_attrs.get("data-archive-gallery-toggle",0)>=1,"The family album must expose its own slideshow control"
-assert 'id="media-folder-input"' in player and 'id="media-video"' in player,"The separate media player must expose its folder picker and video control"
+assert not (root/"media-player"/"index.html").exists(),"The universal web media player route must be retired"
+assert "/media-player/" not in home and "/media-player/" not in media,"No visible route to the retired web player may remain"
 assert "data-archive-music" not in media_attrs,"Music playback must remain a separate workspace, not be embedded in the family album"
 assert music_attrs.get("id",0)>=1 and 'id="music-audio"' in music,"The standalone music workspace must provide its own audio player"
 assert 'id="media-file-input"' in media,"Google Drive upload picker must remain on the family archive page"
@@ -53,4 +52,4 @@ assert "max-width:760px" in css and "prefers-reduced-motion" in css
 assert "AudioContext" in js and "data-clean-gallery" in js
 assert "\n\n" not in css and "\n\n" not in js,"New CSS and JS must not contain blank lines"
 assert "data-kc-menu-network" not in layout,"Technical network controls must not remain in the user menu"
-print("Site contract passed: three-screen workspace navigation, family helper, seven-photo homepage, three-window family gallery and separate music player.")
+print("Site contract passed: three-screen workspace navigation, family helper, seven-photo homepage, three-window family gallery and separate music workspace.")
