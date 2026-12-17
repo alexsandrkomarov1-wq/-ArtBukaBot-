@@ -53,7 +53,7 @@ assert 'class="kc-home-scene"' in home_html
 assert 'class="kc-family-gallery"' in home_html
 assert home_html.count("data-home-gallery-item") == 6, "The family homepage must contain six interactive gallery photographs"
 assert "home-family-gallery.css" in home_html and "home-family-gallery.js" in home_html
-viewer_script = (root / "assets/js/home-family-gallery.js").read_text(encoding="utf-8")
+viewer_script = Path("assets/js/home-family-gallery.js").read_text(encoding="utf-8")
 for token in ("data-viewer-prev", "data-viewer-next", "data-viewer-play", "requestFullscreen", "ArrowLeft", "ArrowRight"):
     assert token in viewer_script, f"Homepage family gallery viewer behavior missing: {token}"
 assert 'kc-home-navigation-overrides.css' in layout
