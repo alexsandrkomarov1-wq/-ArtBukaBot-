@@ -28,3 +28,13 @@ assert "Check media viewer interface contract" in (root/".github/workflows/pages
 for name,content in (("books-home.html",home),("books-admin.html",admin),("ira-books-home.js",script),("kc-books-home.css",css)):
     assert not any(not line.strip() for line in content.splitlines()), f"Blank line in {name}"
 print("Home books popover, audio player, admin isolation and iPhone safe-area contract passed.")
+
+engine=(root/"assets/js/book-engine.js").read_text(encoding="utf-8")
+page=(root/"books.md").read_text(encoding="utf-8")
+assert "data-book-local-engine" in page and "book-local-import" in page
+assert "book-engine.js" in page and "book-world.css" in page
+assert "indexedDB.open" in engine and "komarova-book-engine-v1" in engine
+assert "application/pdf" in page and ".epub" in page and ".markdown" in page
+assert "renderTo(host" in engine and "navigator.share" in engine
+assert "book-engine-pdf" in engine and "blob.text()" in engine
+assert "200*1024*1024" in engine and "URL.revokeObjectURL" in engine
