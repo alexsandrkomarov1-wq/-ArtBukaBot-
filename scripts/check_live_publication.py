@@ -32,13 +32,14 @@ def resolve_with_doh(label: str, doh_host: str, bootstrap_ip: str, endpoint: str
     query = urlencode({"name": HOST, "type": "A"})
     url = endpoint + ("&" if "?" in endpoint else "?") + query
     command = [
-        "curl", "--silent", "--show-error", "--fail", "--max-time", "15",
+        "curl", "--silent", "--show-error", "--fail", "--connect-timeout", "10",
+        "--max-time", "15", "--retry", "3", "--retry-delay", "2", "--retry-all-errors",
         "--resolve", f"{doh_host}:443:{bootstrap_ip}",
         "-H", "accept: application/dns-json", url,
     ]
-    code, stdout, stderr = run(command)
+    code, stdout, stderr = run(command, timeout=70)
     if code != 0:
-        return [], f"{label}: resolver request failed ({stderr or code})"
+        return [], f"{label}: resolver request failed after bounded retries ({stderr or code})"
     try:
         payload = json.loads(stdout)
         addresses = sorted({
@@ -56,11 +57,12 @@ def probe_page(url: str, ip: str) -> tuple[bool, str]:
     command = [
         "curl", "--silent", "--show-error", "--location", "--output", "/dev/null",
         "--write-out", "%{http_code}", "--connect-timeout", "10", "--max-time", "30",
+        "--retry", "3", "--retry-delay", "2", "--retry-all-errors",
         "--resolve", f"{HOST}:443:{ip}", url,
     ]
-    code, stdout, stderr = run(command, timeout=35)
+    code, stdout, stderr = run(command, timeout=130)
     if code != 0:
-        return False, f"curl exit {code}: {stderr or 'connection failed'}"
+        return False, f"curl exit {code} after bounded retries: {stderr or 'connection failed'}"
     try:
         status = int(stdout)
     except ValueError:
