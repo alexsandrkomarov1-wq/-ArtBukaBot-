@@ -1,0 +1,139 @@
+{
+  "schema_version": 1,
+  "project": "KOMAROVA_CORE",
+  "status": "ordered_workspace_engine_rollout",
+  "policy": {
+    "independent_runtime": true,
+    "shared_core": [
+      "navigation",
+      "identity_and_permissions",
+      "event_bus",
+      "file_picker_bridge",
+      "verified_sync_contract"
+    ],
+    "forbidden_shared_runtime_dependencies": [
+      "one_workspace_runtime_must_not_be_required_by_another",
+      "silent_data_provider_switch",
+      "shared_unversioned_mutable_state"
+    ],
+    "failure_sequence": [
+      "primary_engine_health_check",
+      "module_local_fallback",
+      "offline_local_mode",
+      "external_app_handoff",
+      "report_unavailable_without_blocking_other_workspaces"
+    ],
+    "data_safety": [
+      "preserve_originals",
+      "idempotent_operation_ids",
+      "verify_readback_before_sync_success",
+      "record_engine_and_fallback_used",
+      "no_private_family_data_in_public_static_assets"
+    ]
+  },
+  "rollout_order": [
+    "book-world",
+    "natal-and-symbolic-tools",
+    "city-architecture-and-home-planner",
+    "travel",
+    "family-photo-studio",
+    "family-voice-connectivity"
+  ],
+  "modules": {
+    "book-world": {
+      "title": "Книжный мир",
+      "status": "web_local_reader_implemented_ci_pending",
+      "primary_engine": "book-engine.js",
+      "storage": "IndexedDB on the current device",
+      "formats": [
+        "PDF",
+        "EPUB",
+        "TXT",
+        "Markdown"
+      ],
+      "online_catalogs": [
+        "Open Library",
+        "Internet Archive"
+      ],
+      "fallbacks": [
+        "browser_native_pdf_viewer",
+        "local_text_reader",
+        "EPUB_external_reader_share_or_download"
+      ],
+      "offline": "PDF and text files work after local import; EPUB embedded renderer needs a network-loaded library, with external-reader handoff when unavailable",
+      "native_android": "existing SQLite book list is separate; file-reader bridge not integrated yet"
+    },
+    "natal-and-symbolic-tools": {
+      "title": "Натальные карты, гороскопы и Таро",
+      "status": "planned_not_implemented",
+      "primary_engine": "separate local chart-calculation and symbolic-reading modules",
+      "fallbacks": [
+        "static_2d_chart_and_tables",
+        "offline_saved_birth_profile"
+      ],
+      "privacy": "birth data stays in device-private profile; never in public pages or repository",
+      "boundaries": [
+        "astronomy data is separate from astrology interpretation",
+        "horoscopes and Tarot are labeled symbolic, not scientific predictions"
+      ]
+    },
+    "city-architecture": {
+      "title": "Архитектура 2.5D",
+      "status": "existing_map_foundations_isolation_incomplete",
+      "primary_engine": "MapLibre 2D with lightweight 2.5D presentation",
+      "fallbacks": [
+        "local_SVG_or_Canvas_2D",
+        "cached_map_tiles_when_licensed_and_available"
+      ],
+      "optional_engine": "Cesium or other 3D runtime only on explicit request"
+    },
+    "home-and-dacha-planner": {
+      "title": "Квартира и дача",
+      "status": "planned_not_implemented",
+      "primary_engine": "independent_SVG_Canvas_2D_floor_and_plot_planner",
+      "fallbacks": [
+        "simple_grid_layout_editor",
+        "JSON_project_export_and_import"
+      ],
+      "data": "separate local project files; no dependency on travel map state"
+    },
+    "travel": {
+      "title": "Путешествия",
+      "status": "existing_maps_and_routes_partial",
+      "primary_engine": "independent_MapLibre_route_workspace",
+      "fallbacks": [
+        "offline_route_cards",
+        "cached_city_map",
+        "plain_text_itinerary"
+      ],
+      "synchronization": "travel-only events; no shared mutable map camera with City Architecture"
+    },
+    "family-photo-studio": {
+      "title": "Семейные фотографии",
+      "status": "deferred_existing_seven_photos_preserved",
+      "primary_engine": "existing_family_gallery_and_media_viewer",
+      "fallbacks": [
+        "browser_native_image_viewer",
+        "local_original_download"
+      ],
+      "external_editor": "Adobe Photoshop connector pending verification of an installed licensed Photoshop application",
+      "constraints": [
+        "preserve_existing_seven_photos",
+        "no_replacement_workflow_in_this_phase",
+        "edit_derivatives_not_originals"
+      ]
+    },
+    "family-voice-connectivity": {
+      "title": "Семейный голосовой помощник",
+      "status": "phase_one_connectivity_control_planned",
+      "primary_engine": "lightweight_network_permission_and_connectivity_probe",
+      "fallbacks": [
+        "offline_local_status_and_commands"
+      ],
+      "constraints": [
+        "browser_app_may_enable_or_disable_its_own_network_requests_but_cannot_switch_the_operating_system_wifi_radio",
+        "no_model_or_voice_backend_in_phase_one"
+      ]
+    }
+  }
+}
