@@ -2,7 +2,7 @@
 layout: default
 title: Архив фото и видео
 permalink: /media/
-description: Семейный альбом фотографий, видео, аудио и документов KOMAROVA_CORE
+description: Семейный фото- и видеоархив KOMAROVA_CORE
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-archive-gallery.css' | relative_url }}?v=20261216-media-25d-1">
@@ -20,6 +20,7 @@ description: Семейный альбом фотографий, видео, а�
 </style>
 
 <h1 class="media-page-title">Семейный альбом</h1>
+<p class="media-intro">Здесь хранятся фотографии, видео и семейные документы. Музыка находится в отдельном разделе «Плеер», а аудиогиды и экскурсии — в пространстве «Путешествия».</p>
 <div class="mini-install-row"><button type="button" data-pwa-install>Установить семейное приложение</button><span data-pwa-status role="status" aria-live="polite">На телефоне можно добавить сайт на главный экран.</span><div class="pwa-install-help" data-pwa-help hidden><strong>Как добавить сайт:</strong><ol><li>На Android или Windows открой меню браузера и выбери «Установить приложение».</li><li>На iPhone открой Safari, нажми «Поделиться», затем «На экран Домой».</li></ol></div></div>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}">
   <div class="archive-gallery-heading"><div><p class="eyebrow">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="repository-photo-gallery-title">Моменты нашей жизни</h2></div><span class="archive-gallery-count">7 фотографий</span></div>
@@ -54,15 +55,14 @@ description: Семейный альбом фотографий, видео, а�
 @media(max-width:600px){.family-photo-grid{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:9px!important}.family-photo-tile img{height:clamp(125px,38vw,190px)!important}}
 </style>
 </details>
-<details class="media-details"><summary>Плеер семейного альбома</summary>
-<div class="archive-player" role="region" aria-label="Компактный плеер семейного архива">
+<details class="media-details"><summary>Управление просмотром и загрузкой</summary>
+<div class="archive-player" role="region" aria-label="Управление просмотром семейного альбома">
   <div class="archive-player-files"><span data-archive-files-slot></span><span data-archive-folder-slot></span></div>
   <div class="archive-player-gallery"><button type="button" data-archive-gallery-toggle aria-pressed="true">Ⅱ Пауза</button><button type="button" data-archive-gallery-prev aria-label="Предыдущий кадр">‹</button><button type="button" data-archive-gallery-next aria-label="Следующий кадр">›</button></div>
-  <div class="archive-player-music"><label for="archive-music-file">♫ Музыка</label><input id="archive-music-file" type="file" accept="audio/*" hidden><audio data-archive-music controls preload="none"></audio></div>
   <button type="button" class="archive-player-view" data-archive-open-viewer>Просмотр файлов</button>
 </div>
 </details>
-<nav class="archive-footer-links" aria-label="Быстрые ссылки"><a href="{{ '/' | relative_url }}">Главная</a><a href="{{ '/generations/' | relative_url }}">Поколения</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/' | relative_url }}#kc-books-home">Книги</a><a href="{{ '/family-board/' | relative_url }}">География</a></nav>
+<nav class="archive-footer-links" aria-label="Быстрые ссылки"><a href="{{ '/' | relative_url }}">Главная</a><a href="{{ '/generations/' | relative_url }}">Поколения</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/' | relative_url }}#kc-books-home">Книги</a><a href="{{ '/family-board/' | relative_url }}">География</a><a href="{{ '/music/' | relative_url }}">Плеер</a><a href="{{ '/walks-module/' | relative_url }}">Аудиогиды</a></nav>
 <details class="media-details"><summary>Облачное хранилище · Google Drive и MEGA</summary>
 <section class="cloud-archive" id="archive-storage" aria-labelledby="archive-storage-title">
   <div class="media-library-heading">
@@ -214,56 +214,6 @@ description: Семейный альбом фотографий, видео, а�
   <div id="media-vault-list" class="media-list" aria-live="polite"><p class="media-list-empty">Локальная библиотека пока пуста.</p></div>
 </section>
 </details>
-<details class="media-details"><summary>Аудиогиды и дополнительные плееры</summary>
-<section class="tour-audio-hub" id="tour-audio-guides" data-tour-audio-hub aria-labelledby="tour-audio-title">
-  <p class="eyebrow">KOMAROVA_CORE · ПУТЕШЕСТВИЯ И ОТКРЫТИЯ</p>
-  <h2 id="tour-audio-title">Аудиогиды и экскурсии</h2>
-  <p class="tour-audio-intro">Открывайте города, природные маршруты, музеи и малоизвестные места с голосовыми рассказами местных гидов. Здесь собраны внешние каталоги экскурсий и отдельный лёгкий плеер для прямых HTTPS-ссылок на аудиофайлы.</p>
-  <div class="tour-source-grid" aria-label="Внешние каталоги аудиоэкскурсий">
-    <article class="tour-source-card">
-      <h3>izi.TRAVEL</h3>
-      <p>Аудиогиды по городам, музеям и достопримечательностям; есть GPS-точки, QR-коды и загрузка отдельных туров в приложении.</p>
-      <span class="tour-source-meta">Приложение бесплатно; отдельные экскурсии могут быть платными.</span>
-      <a href="https://izi.travel/en" target="_blank" rel="noopener noreferrer">Открыть izi.TRAVEL ↗</a>
-    </article>
-    <article class="tour-source-card">
-      <h3>SmartGuide</h3>
-      <p>Самостоятельные экскурсии по городам и туристическим местам, аудиоистории и веб-доступ к опубликованным гидам.</p>
-      <span class="tour-source-meta">Доступность бесплатного и платного контента зависит от конкретного гида.</span>
-      <a href="https://www.smartguide.app/" target="_blank" rel="noopener noreferrer">Открыть SmartGuide ↗</a>
-    </article>
-    <article class="tour-source-card">
-      <h3>VoiceMap</h3>
-      <p>Пешеходные, велосипедные, автомобильные и музейные маршруты с GPS-воспроизведением и офлайн-загрузкой в приложении.</p>
-      <span class="tour-source-meta">Многие туры платные; веб-прослушивание доступно не для всех сценариев.</span>
-      <a href="https://voicemap.me/" target="_blank" rel="noopener noreferrer">Открыть VoiceMap ↗</a>
-    </article>
-  </div>
-  <div class="tour-audio-player">
-    <div>
-      <h3>Встроенный аудиоплеер</h3>
-      <p>Добавьте прямую HTTPS-ссылку на MP3, M4A, OGG или другой формат, поддерживаемый браузером. Можно собрать временный список аудио для прогулки.</p>
-    </div>
-    <form class="tour-audio-form" data-tour-audio-form>
-      <label>Название экскурсии или остановки
-        <input type="text" maxlength="160" data-tour-audio-title placeholder="Например, история старого города">
-      </label>
-      <label>Прямая HTTPS-ссылка на аудио
-        <input type="url" inputmode="url" required data-tour-audio-url placeholder="https://example.org/guide/stop-01.mp3">
-      </label>
-      <button type="submit">Добавить в список</button>
-    </form>
-    <audio class="tour-audio-element" data-tour-audio-element controls preload="none"></audio>
-    <div class="media-library-heading">
-      <h3>Список воспроизведения</h3>
-      <button type="button" class="tour-audio-clear" data-tour-audio-clear>Очистить список</button>
-    </div>
-    <div class="media-list" data-tour-audio-queue aria-live="polite"></div>
-    <p class="tour-audio-status" data-tour-audio-status role="status" aria-live="polite">Плеер готов. Воспроизведение запускается вручную.</p>
-  </div>
-  
-</section>
-</details>
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
@@ -272,5 +222,4 @@ description: Семейный альбом фотографий, видео, а�
 <script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261212-mobile-capture-1" defer></script>
 <script src="{{ '/assets/js/media-archive-gallery.js' | relative_url }}?v=20261216-media-25d-1" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
-<script src="{{ '/assets/js/tour-audio-hub.js' | relative_url }}?v=20261130-tour-audio-1" defer></script>
 <script src="{{ '/assets/js/kc-gallery-25d-ux.js' | relative_url }}?v=20261203-gallery-ux-1" defer></script>
