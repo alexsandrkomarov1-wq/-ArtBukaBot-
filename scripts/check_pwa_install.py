@@ -81,7 +81,8 @@ media_page = site / "media" / "index.html"
 assert media_page.is_file(), f"Missing Media page: {media_page}"
 media_html = media_page.read_text(encoding="utf-8")
 assert 'id="local-media-workspace"' not in media_html and "id='local-media-workspace'" not in media_html, "The family gallery must not mount the universal media studio"
-assert "/media-player/" not in media_html and "media-library.js" not in media_html and "media-vault.js" not in media_html, "Retired media player must not be linked or mounted in the family archive"
+assert "media-library.js" not in media_html and "media-vault.js" not in media_html, "The universal media player must not be mounted in the family archive"
+assert "/media-player/" in media_html, "The family archive must retain a visible route to the separate media player"
 assert "data-pwa-install" in media_html and "data-pwa-status" in media_html
 assert "media.webmanifest" in media_html
 assert (site / "assets" / "icons" / "komarova-core-media.svg").is_file()
