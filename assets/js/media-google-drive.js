@@ -155,6 +155,18 @@
     }
     throw lastError || new Error("Не удалось связаться с Google Drive.");
   };
+  const loadGoogleIdentity = () => new Promise((resolve, reject) => {
+    if (window.google && google.accounts && google.accounts.id && google.accounts.oauth2) return resolve();
+    const existing = document.querySelector('script[data-kc-google-identity]');
+    if (existing) { existing.addEventListener("load", resolve, { once: true }); existing.addEventListener("error", () => reject(new Error("Не удалось загрузить официальный модуль Google.")), { once: true }); return; }
+    const script = document.createElement("script");
+    script.src = "https://accounts.google.com/gsi/client";
+    script.async = true;
+    script.dataset.kcGoogleIdentity = "true";
+    script.onload = resolve;
+    script.onerror = () => reject(new Error("Не удалось загрузить официальный модуль Google."));
+    document.head.append(script);
+  });
   const waitForGoogle = () => new Promise((resolve, reject) => {
     const started = Date.now();
     const check = () => {
@@ -440,6 +452,7 @@
         setStatus("В Cloudflare Worker ещё не задан Google Client ID. Подключение Google включится после настройки входа.", true);
         return;
       }
+      await loadGoogleIdentity();
       await waitForGoogle();
       google.accounts.id.initialize({
         client_id: config.clientId,
@@ -531,13 +544,25 @@
     if (session.folderId) void refreshFiles();
     else setStatus("Сеть восстановлена. Доступ к Google Drive будет перепроверен при обновлении списка или повторном входе.");
   });
-  renderTransferLedger();
-  listArtQueue().then(items => { if (items.length) setStatus("Подготовлено к передаче из IRA ART SPACE: " + items.length + " файлов. Войдите в Google и выберите закрытую папку."); });
+  const connectStart = byId("kc-drive-connect-start");
+  if (connectStart) connectStart.addEventListener("click", async () => {
+    if (connectStart.dataset.started === "true") return;
+    connectStart.dataset.started = "true";
+    connectStart.disabled = true;
+    connectStart.textContent = "Подключаем Google…";
+    await initialize();
+    connectStart.textContent = "Google Drive · подключение запущено";
+  });
+  const ledgerButton = document.createElement("button");
+  ledgerButton.type = "button";
+  ledgerButton.className = "media-button";
+  ledgerButton.textContent = "Показать локальный журнал передачи";
+  ledgerButton.addEventListener("click", renderTransferLedger);
+  ui.status.insertAdjacentElement("afterend", ledgerButton);
   if (location.hash === "#archive-storage") {
     const target = document.getElementById("archive-storage");
     const details = target && target.closest("details");
     if (details) details.open = true;
     window.setTimeout(() => target && target.scrollIntoView({ behavior: "auto", block: "start" }), 180);
   }
-  initialize();
 })();
