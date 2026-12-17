@@ -1,0 +1,121 @@
+{
+  "schema_version": 1,
+  "project": "KOMAROVA_CORE",
+  "record_type": "immutable_ci_artifact_record",
+  "status": "built_ci_artifacts_not_approved_as_complete_cross_platform_release",
+  "observed_at": "2026-12-18",
+  "source": {
+    "branch": "main",
+    "commit_sha": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
+    "platform_installer_workflow": {
+      "run_id": 50180703611,
+      "run_number": 926,
+      "conclusion": "success",
+      "artifact_bundle_id": 17174244798,
+      "artifact_bundle_name": "KOMAROVA_CORE-All-Platform-Installers-ZIP",
+      "artifact_bundle_sha256": "53c5d776f3eb0e121b459861d75b55a7139bc35cc69f3e0f4a9cc2fcd3441ad0",
+      "artifact_bundle_size_bytes": 434063693,
+      "expires_at": "2026-12-31T23:24:33Z"
+    },
+    "pages_workflow": {
+      "run_id": 50180703328,
+      "run_number": 2811,
+      "conclusion": "success",
+      "published_commit_sha": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
+      "url": "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/"
+    }
+  },
+  "artifacts": {
+    "windows": {
+      "platform": "Windows 10/11 x64",
+      "format": "NSIS EXE",
+      "name": "Ira-Komorova-Setup.exe",
+      "artifact_id": 17173274146,
+      "artifact_name": "Windows-Installer-Unsigned-CI",
+      "sha256": "16993655a68445360db40e26dcd7b576ef13cd7d56efa885a15590563ad7d206",
+      "status": "built_unsigned_ci_test_artifact",
+      "code_signing": "not_configured"
+    },
+    "macos": {
+      "platform": "macOS Apple Silicon",
+      "architecture": "arm64",
+      "format": "DMG",
+      "name": "Ira-Komorova-arm64.dmg",
+      "artifact_id": 17175965564,
+      "artifact_name": "KOMAROVA_CORE-macOS-DMG-Unsigned",
+      "sha256": "b679a17890f06aa05252fcd215b90558bb90c8a095133b87b1fe8b192053b02",
+      "status": "built_unsigned_ci_test_artifact",
+      "notarization": "not_performed",
+      "intel_x64": "not_built"
+    },
+    "linux": {
+      "platform": "Linux x64",
+      "architecture": "x86_64",
+      "format": "AppImage",
+      "name": "ira-komarova-x86_64.AppImage",
+      "artifact_id": 17174718633,
+      "artifact_name": "KOMAROVA_CORE-Linux-AppImage-Unsigned",
+      "sha256": "9c677716d1ee8756c756ed1e2fa7d3504140b042bc70f6da4e84553abd531990",
+      "status": "built_unsigned_ci_test_artifact"
+    },
+    "android": {
+      "platform": "Android",
+      "format": "APK",
+      "name": "KOMAROVA_CORE-Android-Java-Release-signed.apk",
+      "artifact_id": 17175117756,
+      "artifact_name": "KOMAROVA_CORE-Android-Java-APK",
+      "sha256": "4f34bd9843eb92f3a77671a010ca8e2dd2f929aec7bf7fbb1c57b0d4da9df4f3",
+      "status": "built_signed_ci_artifact",
+      "package_id": "org.komarova.core",
+      "version_code": 3,
+      "version_name": "1.2.0",
+      "signing_certificate_sha256": "6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925",
+      "apksigner": "verified"
+    },
+    "web": {
+      "platform": "Web/PWA",
+      "format": "GitHub Pages",
+      "status": "published_and_live_verified",
+      "workflow_run_id": 50180703328,
+      "pages_artifact_id": 17174648867,
+      "pages_artifact_sha256": "55aed7060cc4bb4d1a87743c910338c5ddcd2219ae4c62c21c83e76ccb79dfdb"
+    },
+    "apple_ios_ipados": {
+      "platform": "iOS/iPadOS",
+      "format": "native IPA",
+      "status": "not_built",
+      "current_delivery": "PWA via Safari Add to Home Screen",
+      "reason": "No native iOS build/signing workflow in this release"
+    }
+  },
+  "verification": {
+    "bundle_sha256_matches_github_artifact_digest": true,
+    "inner_archive_checksum_entries": 294,
+    "inner_archive_checksum_entries_verified": 294,
+    "inner_archive_checksum_failures": 0,
+    "same_source_commit_for_platform_artifacts": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
+    "physical_installation_on_target_devices": "not_verified",
+    "runtime_functional_parity_across_platforms": "not_verified"
+  },
+  "release_gates": {
+    "single_canonical_product_version_across_platforms": "not_satisfied",
+    "windows_macos_linux_code_signing": "not_satisfied",
+    "macos_notarization": "not_satisfied",
+    "linux_distribution_matrix_runtime_tests": "not_satisfied",
+    "ios_ipados_native_build": "not_satisfied",
+    "end_to_end_cloud_sync": "not_satisfied",
+    "offline_outbox_and_cross_device_reconciliation": "not_satisfied",
+    "hardware_resource_measurements": "not_satisfied",
+    "physical_install_update_and_data_continuity": "not_satisfied"
+  },
+  "sync_status_source": "CORE/registries/platform_client_manifest.json",
+  "sync_status": "not_implemented_or_not_verified_end_to_end; online mode remains disabled until private backend and provider authorization are deployed and verified",
+  "notes": [
+    "This record documents actual CI artifacts and must not be interpreted as approval for production distribution.",
+    "All four native build jobs completed successfully from the same Git commit; Windows, macOS and Linux packages are unsigned CI test artifacts.",
+    "The macOS artifact is Apple Silicon ARM64 only; no Intel x64 DMG is present.",
+    "A native iOS/iPadOS IPA is not present.",
+    "The build workflow README explicitly states that cloud synchronization still requires end-to-end verification.",
+    "Artifact checksums were independently verified against all 294 entries in the nested installer archive."
+  ]
+}
