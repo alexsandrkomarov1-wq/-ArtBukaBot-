@@ -4,7 +4,7 @@ title: Ира Комарова · Семейное пространство
 description: Семейная история, фотографии, памятные даты и места, которые объединяют поколения.
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-route-control.css' | relative_url }}?v=20261217-manual-route-1">
-<link rel="stylesheet" href="{{ '/assets/css/home-family-gallery.css' | relative_url }}?v=20261217-gallery-wider-cards-3">
+<link rel="stylesheet" href="{{ '/assets/css/home-family-gallery.css' | relative_url }}?v=20261217-gallery-wider-cards-4">
 <script src="{{ '/assets/js/kc-route-control.js' | relative_url }}?v=20261217-manual-route-1" defer></script>
 <section class="kc-home" aria-labelledby="kc-home-title">
 <header class="kc-home-hero">
