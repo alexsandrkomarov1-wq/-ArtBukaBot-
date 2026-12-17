@@ -128,9 +128,9 @@ permalink: /family-board/
   <div><p class="eyebrow">СЛЕДУЮЩИЙ ЭТАП</p><h2>Семейная история в одном месте</h2><p>Позже семейные заметки можно будет связывать с близкими, поездками и памятными датами, чтобы находить общие истории.</p></div>
 </section>
 
-<link rel="stylesheet" href="{{ '/assets/css/family-album-sources.css' | relative_url }}?v=20261203-1">
+<link rel="stylesheet" href="{{ '/assets/css/family-album-sources.css' | relative_url }}?v=20261217-ru-sources-1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script src="{{ '/assets/js/family-board-map.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" defer></script>
-<script src="{{ '/assets/data/family-album-sources.js' | relative_url }}?v=20261203-1" defer></script>
-<script src="{{ '/assets/js/family-album-sources.js' | relative_url }}?v=20261203-1" defer></script>
+<script src="{{ '/assets/data/family-album-sources.js' | relative_url }}?v=20261217-ru-sources-1" defer></script>
+<script src="{{ '/assets/js/family-album-sources.js' | relative_url }}?v=20261217-ru-sources-1" defer></script>
