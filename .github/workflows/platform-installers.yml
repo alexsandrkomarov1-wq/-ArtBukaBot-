@@ -151,6 +151,42 @@ jobs:
           path: mobile/native-android/dist/*.apk
           if-no-files-found: error
           retention-days: 14
+      - name: Export public Android signing certificate and verification evidence
+        if: always()
+        env:
+          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/android-release.p12
+          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'komarova-core-android' }}
+        run: |
+          mkdir -p mobile/release-evidence
+          printf 'Commit: %s\\n' "${GITHUB_SHA}" > mobile/release-evidence/BUILD-IDENTITY.txt
+          printf 'Workflow run: %s\\n' "${GITHUB_RUN_ID}" >> mobile/release-evidence/BUILD-IDENTITY.txt
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -f "$ANDROID_KEYSTORE_PATH" ]; then
+            keytool -exportcert -rfc -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" -file mobile/release-evidence/ANDROID-SIGNING-CERTIFICATE.pem
+            for apk in mobile/dist/*Release-signed.apk mobile/native-android/dist/*Release-signed.apk; do
+              [ -f "$apk" ] || continue
+              name="$(basename "$apk")"
+              "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk" > "mobile/release-evidence/$name.apksigner.txt" 2>&1
+            done
+            echo "Signing certificate exported as public certificate only. Private key is not included." >> mobile/release-evidence/BUILD-IDENTITY.txt
+          else
+            echo "No configured release keystore was available. Release APKs, if produced, are unsigned; no signing certificate can be supplied." >> mobile/release-evidence/BUILD-IDENTITY.txt
+          fi
+          find mobile/dist mobile/native-android/dist mobile/release-evidence -type f -print0 | sort -z | xargs -0 sha256sum > mobile/release-evidence/SHA256SUMS.txt
+          cp mobile/release-evidence/BUILD-IDENTITY.txt mobile/dist/BUILD-IDENTITY.txt
+          cp mobile/release-evidence/SHA256SUMS.txt mobile/dist/SHA256SUMS.txt
+          mkdir -p mobile/dist/release-evidence
+          cp -a mobile/release-evidence/. mobile/dist/release-evidence/
+          cd mobile/dist
+          zip -r ../KOMAROVA_CORE-Android-Release-Evidence.zip .
+          unzip -t ../KOMAROVA_CORE-Android-Release-Evidence.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-Android-Release-Evidence-ZIP
+          path: mobile/KOMAROVA_CORE-Android-Release-Evidence.zip
+          if-no-files-found: error
+          retention-days: 14
   build-windows:
     needs: [build-site]
     runs-on: windows-latest
