@@ -68,7 +68,6 @@ assert media_manifest.get("display") == "standalone"
 assert media_manifest.get("scope") == "/-ArtBukaBot-/"
 assert media_manifest.get("start_url") == "/-ArtBukaBot-/media/?source=pwa-install#repository-photo-gallery"
 assert (site / "media-player" / "index.html").is_file(), "Missing separate universal media studio page"
-assert "local-media-workspace" not in media_html, "The family gallery must not mount the universal media studio"
 media_icons = {item["sizes"]: item for item in media_manifest["icons"] if item.get("type") == "image/png"}
 for size in ("192x192", "512x512"):
     assert size in media_icons, f"Missing Media PWA icon {size}"
@@ -82,6 +81,8 @@ for size in ("192x192", "512x512"):
 media_page = site / "media" / "index.html"
 assert media_page.is_file(), f"Missing Media page: {media_page}"
 media_html = media_page.read_text(encoding="utf-8")
+assert 'id="local-media-workspace"' not in media_html and "id='local-media-workspace'" not in media_html, "The family gallery must not mount the universal media studio"
+assert "window.location.replace" in media_html and "/media-player/" in media_html, "Legacy media studio links must redirect to the separate player"
 assert "data-pwa-install" in media_html and "data-pwa-status" in media_html
 assert "media.webmanifest" in media_html
 assert (site / "assets" / "icons" / "komarova-core-media.svg").is_file()
