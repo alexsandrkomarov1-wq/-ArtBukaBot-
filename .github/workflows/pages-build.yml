@@ -142,9 +142,7 @@ jobs:
               "artifact": "github-pages",
           }
           target = Path("./_site/release.json")
-          target.parent.chmod(0o755)
-          if target.exists():
-              target.chmod(0o644)
+          target.parent.mkdir(parents=True, exist_ok=True)
           target.write_text(json.dumps(release, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
           PY
       - name: Upload Pages artifact
