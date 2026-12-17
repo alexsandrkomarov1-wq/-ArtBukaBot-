@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v42";
+const CACHE_NAME = "komarova-core-offline-v43";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -14,7 +14,7 @@ const CORE_ASSETS = [
   "/assets/js/home-family-gallery.js", "/assets/js/home-favorite-quotes.js", "/assets/js/kc-desktop-wallpaper.js", "/assets/css/kc-desktop-wallpaper.css", "/assets/css/home-family-gallery.css",
   "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js", "/assets/js/book-engine.js",
   "/assets/js/kc-architecture-backdrop.js", "/assets/js/places-gallery.js",
-  "/assets/js/family-portraits.js", "/assets/js/kc-link-routing.js",
+  "/assets/js/family-portraits.js", "/assets/js/family-board-tabs.js", "/assets/js/kc-link-routing.js",
   "/assets/js/family-helper-popup.js", "/assets/js/kc-chinese-ui.js",
   "/assets/js/no-ads.js", "/assets/js/pwa-install.js",
   "/assets/js/media-archive-gallery.js", "/assets/js/media-vault.js", "/assets/js/media-library.js", "/assets/js/kc-media-compression.js", "/assets/js/camera-studio.js", "/assets/js/media-studio-light.js",
