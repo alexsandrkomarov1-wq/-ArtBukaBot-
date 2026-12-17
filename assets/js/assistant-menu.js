@@ -3,14 +3,14 @@
 const spaces=[
 {id:"home",icon:"⌂",name:"Главная",desc:"Главный экран и быстрый доступ ко всем направлениям",sections:[
 {id:"overview",name:"Обзор системы",desc:"Главные события, избранное и недавняя работа",tools:[["Главная страница","/"],["Рабочие панели","/workspace/"],["Установка приложения","/install-app/"]]},
-{id:"workspaces",name:"Рабочие пространства",desc:"Самостоятельные направления KOMAROVA_CORE",tools:[["Public Space · городская среда","/workspace/"],["City Architecture · карты и проекты","/cartography/"],["Interests / Hobbies","/projects/"],["Media Player · медиатека и воспроизведение","/music/"],["Art Space","/ira-art/"],["AI & Knowledge","/books/"]]}]},
+{id:"workspaces",name:"Рабочие пространства",desc:"Самостоятельные направления KOMAROVA_CORE",tools:[["Public Space · городская среда","/workspace/"],["City Architecture · карты и проекты","/cartography/"],["Interests / Hobbies","/projects/"],["Универсальная медиастудия · нажми сюда","/media-player/"],["Art Space","/ira-art/"],["AI & Knowledge","/books/"]]}]},
 {id:"family",icon:"♡",name:"Семья",desc:"Семейная память, близкие и общий архив",sections:[
 {id:"album",name:"Семейная память",desc:"Фотографии, поколения и памятные события",tools:[["Семейный альбом · до 7 фотографий на витрине","/media/"],["Семейная история","/family-board/"],["Поколения","/generations/"]]},
 {id:"family-tools",name:"Семейные инструменты",desc:"Общие даты, карта и помощник",tools:[["Семейный календарь","/events/"],["Семейная карта","/family-board/#fb-map-panel"],["Семейный помощник","/"]]}]},
 {id:"calendar",icon:"▦",name:"Календарь",desc:"Даты, события и семейные напоминания",sections:[
 {id:"dates",name:"События и даты",desc:"Памятные дни и планы",tools:[["Календарь событий","/events/"],["Семейные даты","/family-board/"]]}]},
 {id:"documents",icon:"▤",name:"Документы",desc:"Личные и семейные документы",sections:[
-{id:"document-library",name:"Библиотека документов",desc:"Просмотр, хранение и материалы",tools:[["Документы","/documents/"],["Локальная медиатека и обработка файлов","/media-player/"]]}]},
+{id:"document-library",name:"Библиотека документов",desc:"Просмотр, хранение и материалы",tools:[["Документы","/documents/"],["Универсальная медиастудия · нажми сюда","/media-player/"]]}]},
 {id:"tasks",icon:"✓",name:"Задачи",desc:"Планы, поручения и контроль выполнения",sections:[
 {id:"task-board",name:"Планирование",desc:"Текущие дела и рабочие списки",tools:[["Мои задачи","/tasks/"],["Проекты","/projects/"]]}]},
 {id:"notes",icon:"▧",name:"Заметки",desc:"Черновики, личные записи и истории",sections:[
