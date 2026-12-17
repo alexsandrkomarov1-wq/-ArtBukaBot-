@@ -50,7 +50,9 @@ family_sources=json.loads(re.sub(r"^window\.KC_FAMILY_ALBUM_DEFAULTS\s*=\s*|;\s*
 book_sources=family_sources["themes"]["books-stories"]["demo"]
 assert len(book_sources)>=5 and all(re.search(r"[А-Яа-яЁё]",item["title"]) for item in book_sources),"Russian-language book and library source catalog is incomplete"
 assert all("gutenberg.org/files/19573" not in item.get("url","") for item in book_sources),"English Alice audiobook must not appear in the Russian family catalog"
-assert any(item.get("kind")=="audio-catalog" and "stroki.mts.ru" in item.get("url","") for item in book_sources),"Russian Alice audiobook source is missing"
+assert any(item.get("kind")=="audio-catalog" and "youtube.com/watch?v=6X4l3GUIHIY" in item.get("url","") and "Катерина Бранд" in item.get("credit","") for item in book_sources),"Free Russian audiobook source by Katerina Brand is missing"
+assert any(item.get("kind")=="audio-catalog" and "youtube.com/watch?v=AtRxRcgDUiQ" in item.get("url","") and "Роман Кузнецов" in item.get("credit","") for item in book_sources),"Alternative Russian narrator source is missing"
+assert all(not any(domain in item.get("url","") for domain in ("stroki.mts.ru","books.yandex.ru","litres.ru")) for item in book_sources),"Paid or subscription audiobook services must not appear in the free family catalog"
 assert "\"/books/\"" in service_worker and "books-world.js" in service_worker,"Book World offline cache entries are missing"
 assert "World_Imagery/MapServer/tile" in maps and "data-wm-map-layer" in index,"Satellite map layer contract missing"
 assert "tiles.openfreemap.org/styles/liberty" in maps and "MapLibre GL JS" in maps,"MapLibre vector map engine is missing"
