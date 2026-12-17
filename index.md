@@ -37,6 +37,7 @@ description: Семейная история, фотографии, памятн
 <figure data-home-gallery-item tabindex="0" role="button" aria-haspopup="dialog" aria-label="Открыть фотографию: Вместе"><img src="{{ '/assets/media/photos/4.jpg' | relative_url }}" alt="Вместе" loading="lazy" decoding="async"><figcaption>Вместе</figcaption></figure>
 <figure data-home-gallery-item tabindex="0" role="button" aria-haspopup="dialog" aria-label="Открыть фотографию: Память поколений"><img src="{{ '/assets/media/photos/5.jpg' | relative_url }}" alt="Память поколений" loading="lazy" decoding="async"><figcaption>Память поколений</figcaption></figure>
 <figure data-home-gallery-item tabindex="0" role="button" aria-haspopup="dialog" aria-label="Открыть фотографию: Семейный архив"><img src="{{ '/assets/media/photos/6.jpg' | relative_url }}" alt="Семейный архив" loading="lazy" decoding="async"><figcaption>Семейный архив</figcaption></figure>
+<figure data-home-gallery-item tabindex="0" role="button" aria-haspopup="dialog" aria-label="Открыть фотографию: Путешествия и города"><img src="{{ '/assets/media/photos/11.jpg' | relative_url }}" alt="Путешествия и города" loading="lazy" decoding="async"><figcaption>Путешествия и города</figcaption></figure>
 </div>
 <p class="kc-home-gallery-note">Нажмите на фотографию, чтобы открыть её крупно и перелистывать семейный альбом.</p>
 </section>
