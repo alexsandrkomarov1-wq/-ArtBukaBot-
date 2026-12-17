@@ -19,7 +19,7 @@ assert "data-archive-music" not in page and 'data-archive-gallery-toggle' in pag
 assert "tour-audio-hub" not in page, "Audio guides must not be embedded in the family photo archive"
 workspace=(root/"workspace/index.md").read_text(encoding="utf-8")
 menu=(root/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
-assert 'data-kc-workspace-frame="media"' not in workspace and "/media-player/" not in workspace, "The retired media player must not be embedded in the workspace"
+assert "<iframe" not in workspace and 'data-kc-workspace-pane="media"' in workspace, "Workspace must use native tools, not copied embedded pages"
 assert '["Музыка","/music/"]' in menu and '["Аудиогиды","/walks-module/"]' in menu, "Dedicated music and audio-guide destinations must remain in navigation"
 assert "data-pwa-install" in page and "data-pwa-help" in page
 assert "data-archive-open" in page and "archive-footer-links" in page
