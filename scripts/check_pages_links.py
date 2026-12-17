@@ -37,7 +37,9 @@ def main() -> int:
         return 1
 
     known_anchors: dict[Path, set[str]] = {}
-    # These legacy media hashes are intentional redirect aliases handled by media.md.\n    redirected_fragments = {("media/index.html", "local-media-workspace"), ("media/index.html", "media-local-vault")}\n    parsed: dict[Path, PageParser] = {}
+    # These legacy media hashes are intentional redirect aliases handled by media.md.
+    redirected_fragments = {("media/index.html", "local-media-workspace"), ("media/index.html", "media-local-vault")}
+    parsed: dict[Path, PageParser] = {}
     for page in pages:
         parser = PageParser()
         parser.feed(page.read_text(encoding="utf-8"))
