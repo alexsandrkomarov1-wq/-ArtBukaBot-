@@ -209,3 +209,19 @@ body.kc-menu-open .kc-menu-toggle{right:14px!important}
 @media(prefers-reduced-motion:reduce){.kc-menu-drawer.kc-nav-drawer{transition:none!important}}
 
 .kc-nav-group-label{margin:12px 3px 3px;padding:0 2px;color:#8066ae;font-size:.67rem;font-weight:800;letter-spacing:.14em}.kc-nav-group-label:first-child{margin-top:0}
+/* Final left-side secondary workspace drawer. It overlays the page and never shifts content. */
+.kc-menu-root{position:fixed!important;inset:0!important;z-index:1500!important;pointer-events:none!important}
+.kc-menu-toggle{position:fixed!important;left:8px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;z-index:1503!important;display:flex!important;pointer-events:auto!important;writing-mode:vertical-rl!important;border-radius:0 12px 12px 0!important;min-height:0!important;padding:13px 10px!important}
+.kc-menu-drawer.kc-nav-drawer{position:fixed!important;inset:12px auto 12px 52px!important;width:min(330px,calc(100vw - 64px))!important;max-width:330px!important;height:auto!important;max-height:calc(100dvh - 24px)!important;min-height:0!important;box-sizing:border-box!important;overflow-y:auto!important;overflow-x:hidden!important;padding:16px!important;border:1px solid #e8dfed!important;border-radius:18px!important;box-shadow:8px 12px 38px rgba(43,34,55,.16)!important;transform:translateX(calc(-100% - 20px))!important;transform-origin:left center!important;opacity:0!important;visibility:hidden!important;pointer-events:none!important;transition:transform .22s ease,opacity .22s ease,visibility .22s ease!important}
+.kc-menu-drawer.kc-nav-drawer.is-open{transform:translateX(0)!important;opacity:1!important;visibility:visible!important;pointer-events:auto!important}
+.kc-menu-backdrop{display:none!important}
+body.kc-menu-open{padding:0!important;margin:0!important;overflow-x:hidden!important;transition:none!important}
+body.kc-menu-open .kc-menu-toggle{left:8px!important;right:auto!important}
+@media(max-width:640px){
+.kc-menu-toggle{left:7px!important;top:50%!important;right:auto!important;transform:translateY(-50%)!important;padding:11px 8px!important}
+.kc-menu-drawer.kc-nav-drawer{inset:10px auto 10px 46px!important;width:min(300px,calc(100vw - 54px))!important;max-width:300px!important;max-height:calc(100dvh - 20px)!important;padding:13px!important;border-radius:15px!important}
+.kc-menu-drawer.kc-nav-drawer.is-open{transform:translateX(0)!important}
+.kc-nav-options{grid-template-columns:minmax(0,1fr)!important;gap:6px!important}
+.kc-nav-card{min-height:48px!important;padding:7px 8px!important}
+}
+@media(prefers-reduced-motion:reduce){.kc-menu-drawer.kc-nav-drawer{transition:none!important}}
