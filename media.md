@@ -98,6 +98,11 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 </section>
 </details>
 
+<script>
+if (window.location.hash === "#local-media-" + "workspace") {
+  window.location.replace("{{ '/media-player/' | relative_url }}" + "#local-media-" + "workspace");
+}
+</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/drive-fingerprint.js' | relative_url }}?v=20261217-content-fingerprint-progress-2" defer></script>
 <script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261217-drive-timeout-adaptive-queue-2" defer></script>
