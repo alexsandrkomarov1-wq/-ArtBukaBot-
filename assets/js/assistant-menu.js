@@ -28,7 +28,7 @@ const spaces=[
 {id:"music",name:"Музыкальная комната",desc:"Небольшая личная подборка и локальный архив",tools:[["Музыка","/music/"]]},
 {id:"spoken",name:"Аудио и рассказы",desc:"Отдельное воспроизведение, не копия семейного альбома",tools:[["Книжный мир и аудиокниги","/books/"],["Аудиогиды и прогулки","/walks-module/"],["Telegram · сказки и каналы","/telegram/"]]}]},
 {id:"cloud",icon:"☁",name:"Облако",desc:"Провайдеры хранения и управляемая синхронизация",sections:[
-{id:"providers",name:"Облачные хранилища",desc:"Подключения выполняются только после авторизации владельца",tools:[["Google Drive","/media/#archive-storage"],["OneDrive","/media/#archive-storage"],["MEGA","/cloud-network/"]]},
+{id:"providers",name:"Облачные хранилища",desc:"Подключения выполняются только после авторизации владельца",tools:[["Google Drive","/media/#archive-storage"],["OneDrive","/media/#archive-storage"],["MEGA","/media/#archive-storage"]]},
 {id:"offline",name:"Локальный архив и синхронизация",desc:"Офлайн-доступ и контролируемая передача при появлении сети",tools:[["Локальная медиатека","/media/#local-media-workspace"],["Состояние подключений","/server-control/"]]}]},
 {id:"settings",icon:"⚙",name:"Настройки",desc:"Внешний вид, приватность и поведение приложения",sections:[
 {id:"preferences",name:"Параметры приложения",desc:"Личные настройки и устройство",tools:[["Настройки","/settings/"],["Личный кабинет","/account/"],["Установка приложения","/install-app/"]]},
