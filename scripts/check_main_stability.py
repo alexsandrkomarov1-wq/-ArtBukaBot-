@@ -1,5 +1,6 @@
 from pathlib import Path
 import re
+import json
 ROOT=Path(__file__).resolve().parents[1]
 MODULE=ROOT/"walks-module"
 layout=(ROOT/"_layouts/default.html").read_text(encoding="utf-8")
@@ -44,6 +45,12 @@ assert "speechSynthesis" in audio and 'utterance.lang="ru-RU"' in audio,"Russian
 assert "permalink: /books/" in books_page and "assets/js/books-world.js" in books_page,"Standalone Book World page is missing"
 assert "openlibrary.org/search.json" in books_js and "archive.org/advancedsearch.php" in books_js,"Open Library and Internet Archive catalog search is missing"
 assert "komarova-core-book-world-shelf-v1" in books_js,"Browser-local reading shelf is missing"
+family_sources=(ROOT/"assets/data/family-album-sources.js").read_text(encoding="utf-8")
+family_sources=json.loads(re.sub(r"^window\\.KC_FAMILY_ALBUM_DEFAULTS\\s*=\\s*|;\\s*$","",family_sources))
+book_sources=family_sources["themes"]["books-stories"]["demo"]
+assert len(book_sources)>=5 and all(re.search(r"[А-Яа-яЁё]",item["title"]) for item in book_sources),"Russian-language book and library source catalog is incomplete"
+assert all("gutenberg.org/files/19573" not in item.get("url","") for item in book_sources),"English Alice audiobook must not appear in the Russian family catalog"
+assert any(item.get("kind")=="audio-catalog" and "stroki.mts.ru" in item.get("url","") for item in book_sources),"Russian Alice audiobook source is missing"
 assert "\"/books/\"" in service_worker and "books-world.js" in service_worker,"Book World offline cache entries are missing"
 assert "World_Imagery/MapServer/tile" in maps and "data-wm-map-layer" in index,"Satellite map layer contract missing"
 assert "tiles.openfreemap.org/styles/liberty" in maps and "MapLibre GL JS" in maps,"MapLibre vector map engine is missing"
