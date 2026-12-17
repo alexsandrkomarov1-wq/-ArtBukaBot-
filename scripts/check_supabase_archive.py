@@ -9,7 +9,9 @@ assert "https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO
 assert "Google Drive подключается прямо к семейному альбому" in PAGE, "The active Google Drive connection must be visible"
 assert "media-google-drive.js" in PAGE and "Выбрать папку «IRA KOMAROVA»" in PAGE and "общую папку «IRA KOMAROVA»" in PAGE, "The shared family folder picker or upload target is missing"
 assert "Загрузка в Google Диск создаёт отдельную копию" in PAGE, "Uploads must be described as copy-only"
-assert "local-media-workspace" in PAGE and "media-local-vault" in PAGE
+PLAYER = (ROOT / "media-player.md").read_text(encoding="utf-8")
+assert "local-media-workspace" not in PAGE and "media-local-vault" not in PAGE, "The photo archive page must stay separate from the local media workspace"
+assert "local-media-workspace" in PLAYER and "media-local-vault" in PLAYER, "The separate media player must retain its workspace and local vault"
 for token in ("cloud-login-form", "cloud-password", "supabase-archive.js", "cloud-archive.js", "archive_items", "komarova_core_private"):
     assert token not in PAGE and token not in LAYOUT, f"Legacy archive integration must not be exposed: {token}"
 for path in ("assets/js/supabase-archive.js", "assets/js/cloud-archive.js"):
