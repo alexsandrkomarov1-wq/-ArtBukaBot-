@@ -60,7 +60,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
   <button type="button" class="archive-player-view" data-archive-open-viewer>Просмотр файлов</button>
 </div>
 </details>
-<nav class="archive-footer-links" aria-label="Быстрые ссылки"><a href="{{ '/' | relative_url }}">Главная</a><a href="{{ '/generations/' | relative_url }}">Поколения</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/' | relative_url }}#kc-books-home">Книги</a><a href="{{ '/family-board/' | relative_url }}">География</a><a href="{{ '/walks-module/' | relative_url }}">Аудиогиды</a></nav>
+<nav class="archive-footer-links" aria-label="Быстрые ссылки"><a href="{{ '/media-player/' | relative_url }}">Медиаплеер</a><a href="{{ '/' | relative_url }}">Главная</a><a href="{{ '/generations/' | relative_url }}">Поколения</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/' | relative_url }}#kc-books-home">Книги</a><a href="{{ '/family-board/' | relative_url }}">География</a><a href="{{ '/walks-module/' | relative_url }}">Аудиогиды</a></nav>
 <details class="media-details"><summary>Облачное хранилище · Google Drive и MEGA</summary>
 <section class="cloud-archive" id="archive-storage" aria-labelledby="archive-storage-title">
   <div class="media-library-heading">
@@ -97,6 +97,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 </section>
 </details>
 
+<script>if(location.hash==="#local-media-workspace"||location.hash==="#media-local-vault")window.location.replace("{{ '/media-player/' | relative_url }}"+location.hash);</script>
 <script src="{{ '/assets/js/drive-fingerprint.js' | relative_url }}?v=20261217-content-fingerprint-progress-2" defer></script>
 <script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261217-drive-lazy-init-1" defer></script>
 <script src="{{ '/assets/js/media-archive-gallery.js' | relative_url }}?v=20261216-media-25d-1" defer></script>
