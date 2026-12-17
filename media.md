@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Архив фото и видео
+title: Моменты моей жизни
 permalink: /media/
 description: Семейный фото- и видеоархив KOMAROVA_CORE
 ---
@@ -18,8 +18,8 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 </style>
 
 <h1 class="media-page-title">Моменты моей жизни</h1>
-<p class="media-intro">Здесь хранятся фотографии, видео и семейные документы. Видео, аудио и документы открываются в отдельном разделе «Медиаплеер», а аудиогиды и экскурсии — в пространстве «Путешествия».</p>
-<p class="media-intro"><a class="media-button" href="{{ '/media-player/' | relative_url }}">Открыть отдельный медиаплеер ↗</a></p>
+<p class="media-intro">Здесь хранятся фотографии и семейная память. Универсальная медиастудия вынесена на отдельную страницу, чтобы не мешать загрузке альбома. Для видео, аудио, документов и инструментов обработки откройте отдельный медиаплеер через навигатор или нажмите кнопку ниже.</p>
+<p class="media-intro"><a class="media-button" href="{{ '/media-player/' | relative_url }}">Открыть медиастудию · нажми сюда ↗</a></p>
 <div class="mini-install-row"><button type="button" data-pwa-install>Установить семейное приложение</button><span data-pwa-status role="status" aria-live="polite">На телефоне можно добавить сайт на главный экран.</span><div class="pwa-install-help" data-pwa-help hidden><strong>Как добавить сайт:</strong><ol><li>На Android или Windows открой меню браузера и выбери «Установить приложение».</li><li>На iPhone открой Safari, нажми «Поделиться», затем «На экран Домой».</li></ol></div></div>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}">
   <div class="archive-gallery-heading"><div><p class="eyebrow">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="repository-photo-gallery-title">Моменты нашей жизни</h2></div><span class="archive-gallery-count">7 фотографий</span></div>
