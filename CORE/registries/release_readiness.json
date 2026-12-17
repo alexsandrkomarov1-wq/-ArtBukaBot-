@@ -3,7 +3,6 @@
   "project": "KOMAROVA_CORE",
   "status": "blocked_pending_unified_rebuild_and_sync_verification",
   "updated_at": "2026-12-18",
-  "current_main_commit": "d5171e243b71bce95371380f0a43bae8ecbfe8b1",
   "canonical_target_version": "1.2.0",
   "version_alignment": {
     "android": {
@@ -63,5 +62,7 @@
     "project_ref_in_repository": "rwxpuskxjwkzvgymfvdf",
     "live_backend_state": "not_inspected_through_connected_supabase_project"
   },
-  "distribution_policy": "Do not label or distribute this as a complete synchronized cross-platform release until all blocking gates relevant to the target platform matrix pass."
+  "distribution_policy": "Do not label or distribute this as a complete synchronized cross-platform release until all blocking gates relevant to the target platform matrix pass.",
+  "last_code_change_commit": "d5171e243b71bce95371380f0a43bae8ecbfe8b1",
+  "release_readiness_record_commit": "70c06170ff188efd2aac943e5cd41deb0f7cc455"
 }
