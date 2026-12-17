@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v30";
+const CACHE_NAME = "komarova-core-offline-v31";
 const CORE_PAGES = [
   "/", "/offline.html", "/media/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -9,11 +9,23 @@ const CORE_PAGES = [
   "/ira-art/", "/art-gallery/", "/account/", "/status/", "/server-control/", "/cloud-network/"
 ].map(scoped);
 const CORE_ASSETS = [
+  "/assets/js/core-module-runtime.js", "/assets/js/kc-contextual-panels.js",
   "/assets/js/app-update.js", "/assets/css/app-update.css",
   "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js",
+  "/assets/js/kc-architecture-backdrop.js", "/assets/js/places-gallery.js",
+  "/assets/js/family-portraits.js", "/assets/js/kc-link-routing.js",
+  "/assets/js/family-helper-popup.js", "/assets/js/kc-chinese-ui.js",
+  "/assets/js/no-ads.js", "/assets/js/pwa-install.js",
   "/assets/js/kc-media-compression.js", "/assets/js/media-vault.js", "/assets/js/media-library.js", "/assets/js/media-archive-gallery.js",
   "/assets/js/ira-art-space.js", "/assets/js/ira-paint-by-number.js", "/assets/js/ira-art-gallery.js",
   "/assets/css/style.css", "/assets/css/assistant-menu.css", "/assets/css/experience-shell.css", "/assets/css/book-world.css",
+  "/assets/css/family-board.css", "/assets/css/pwa-install.css", "/assets/css/ira-soft-theme.css",
+  "/assets/css/kc-floral-workspaces.css", "/assets/css/kc-festive-responsive.css",
+  "/assets/css/kc-architecture-theme.css", "/assets/css/ira-home-responsive.css",
+  "/assets/css/kc-museum-interiors.css", "/assets/css/kc-atelier-visual.css",
+  "/assets/css/site-clean-celebration.css", "/assets/css/mini-product-polish.css",
+  "/assets/css/kc-contextual-panels.css", "/assets/css/kc-mobile-experience.css",
+  "/assets/css/kc-workspace.css", "/assets/css/kc-home-navigation-overrides.css",
   "/assets/css/media-amethyst-gallery.css", "/assets/css/media-archive-gallery.css", "/assets/css/media-readability.css",
   "/assets/css/ira-art-space.css", "/assets/css/ira-home-responsive.css",
   "/assets/data/art-gallery/catalog.json",
@@ -78,7 +90,7 @@ const cacheOne = async path => {
 };
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
-    await Promise.allSettled([...CORE_PAGES.slice(0, 3), ...CORE_ASSETS.slice(0, 15)].map(cacheOne));
+    await Promise.allSettled([...CORE_PAGES, ...CORE_ASSETS].map(cacheOne));
   })());
 });
 self.addEventListener("message", event => {
@@ -113,7 +125,7 @@ self.addEventListener("fetch", event => {
   }
   const isShellAsset = ["style", "script", "worker"].includes(request.destination) ||
     url.pathname.includes("/assets/icons/") &&
-    /\\.(svg|png)$/i.test(url.pathname);
+    /\.(svg|png)$/i.test(url.pathname);
   if (!isShellAsset) return;
   const networkUpdate = refresh(request);
   event.waitUntil(networkUpdate);
