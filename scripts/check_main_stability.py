@@ -46,7 +46,7 @@ assert "permalink: /books/" in books_page and "assets/js/books-world.js" in book
 assert "openlibrary.org/search.json" in books_js and "archive.org/advancedsearch.php" in books_js,"Open Library and Internet Archive catalog search is missing"
 assert "komarova-core-book-world-shelf-v1" in books_js,"Browser-local reading shelf is missing"
 family_sources=(ROOT/"assets/data/family-album-sources.js").read_text(encoding="utf-8")
-family_sources=json.loads(re.sub(r"^window\\.KC_FAMILY_ALBUM_DEFAULTS\\s*=\\s*|;\\s*$","",family_sources))
+family_sources=json.loads(re.sub(r"^window\.KC_FAMILY_ALBUM_DEFAULTS\s*=\s*|;\s*$","",family_sources))
 book_sources=family_sources["themes"]["books-stories"]["demo"]
 assert len(book_sources)>=5 and all(re.search(r"[А-Яа-яЁё]",item["title"]) for item in book_sources),"Russian-language book and library source catalog is incomplete"
 assert all("gutenberg.org/files/19573" not in item.get("url","") for item in book_sources),"English Alice audiobook must not appear in the Russian family catalog"
