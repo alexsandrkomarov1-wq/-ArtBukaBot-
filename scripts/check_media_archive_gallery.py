@@ -17,7 +17,9 @@ assert all(f'data-archive-frame="{i}"' in page for i in range(3))
 assert "archive-book-spread" in page and "archive-photo-sharpen" in page
 assert "data-archive-music" not in page and 'data-archive-gallery-toggle' in page
 assert "tour-audio-hub" not in page, "Audio guides must not be embedded in the family photo archive"
-assert "{{ '/music/' | relative_url }}" in page and "{{ '/walks-module/' | relative_url }}" in page, "Dedicated music and audio-guide destinations are missing"
+workspace=(root/"workspace/index.md").read_text(encoding="utf-8")
+assert "{{ '/music/' | relative_url }}" in workspace and "{{ '/walks-module/' | relative_url }}" in workspace, "Dedicated music and audio-guide destinations are missing from the workspace"
+assert 'data-src="{{ \'/music/\' | relative_url }}"' in workspace, "The music player must remain deferred until its workspace panel is selected"
 assert "data-pwa-install" in page and "data-pwa-help" in page
 assert "data-archive-open" in page and "archive-footer-links" in page
 assert "backdrop-filter:blur(10px)" in css and "backdrop-filter:blur(16px)" in css
