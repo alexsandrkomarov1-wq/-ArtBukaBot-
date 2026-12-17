@@ -11,8 +11,9 @@ assert "Открыть 2.5D-пространство" in ux
 assert "image-rendering:auto" in ux_css and "object-fit:contain!important" in ux_css
 assert "backdrop-filter:blur(16px)" in ux_css
 assert "Моменты нашей жизни" in page and "СЕМЕЙНАЯ КОЛЛЕКЦИЯ" in page
-assert 'data-archive-menu-toggle' in js and 'data-archive-drawer' in js
-assert 'media-assistant-bar' in js and 'media-folder-tree' in js
+assert 'setInterval' in js and 'pointermove' in js and 'pointerup' in js
+assert 'data-archive-open-viewer' in js and 'media-player' in js
+assert 'media-google-drive' not in js and 'accounts.google.com' not in js
 assert all(f'data-archive-frame="{i}"' in page for i in range(3))
 assert "archive-book-spread" in page and "archive-photo-sharpen" in page
 assert "data-archive-music" not in page and 'data-archive-gallery-toggle' in page
