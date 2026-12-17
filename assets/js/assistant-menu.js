@@ -3,7 +3,7 @@
 const spaces=[
 {id:"home",icon:"⌂",name:"Главная",desc:"Главный экран и быстрый доступ ко всем направлениям",sections:[
 {id:"overview",name:"Обзор системы",desc:"Главные события, избранное и недавняя работа",tools:[["Главная страница","/"],["Рабочие панели","/workspace/"],["Установка приложения","/install-app/"]]},
-{id:"workspaces",name:"Рабочие пространства",desc:"Самостоятельные направления KOMAROVA_CORE",tools:[["Public Space · городская среда","/workspace/"],["City Architecture · карты и проекты","/cartography/"],["Interests / Hobbies","/projects/"],["Art Space","/ira-art/"],["AI & Knowledge","/books/"]]}]},
+{id:"workspaces",name:"Рабочие пространства",desc:"Самостоятельные направления KOMAROVA_CORE",tools:[["Public Space · городская среда","/workspace/"],["City Architecture · карты и проекты","/cartography/"],["Interests / Hobbies","/projects/"],["Media Player · медиатека и воспроизведение","/music/"],["Art Space","/ira-art/"],["AI & Knowledge","/books/"]]}]},
 {id:"family",icon:"♡",name:"Семья",desc:"Семейная память, близкие и общий архив",sections:[
 {id:"album",name:"Семейная память",desc:"Фотографии, поколения и памятные события",tools:[["Семейный альбом · до 7 фотографий на витрине","/media/"],["Семейная история","/family-board/"],["Поколения","/generations/"]]},
 {id:"family-tools",name:"Семейные инструменты",desc:"Общие даты, карта и помощник",tools:[["Семейный календарь","/events/"],["Семейная карта","/family-board/#fb-map-panel"],["Семейный помощник","/"]]}]},
@@ -19,17 +19,17 @@ const spaces=[
 {id:"reading",name:"Книжный мир",desc:"Электронные книги и личная полка",tools:[["Электронная библиотека","/books/"],["Книжные заметки","/books/#book-world-shelf"]]},
 {id:"learning",name:"Наука и открытия",desc:"Космос, искусство и исследования",tools:[["Космическая обсерватория","/observatory/"],["Музеи и искусство","/museums/"],["Art Space","/ira-art/"]]}]},
 {id:"analytics",icon:"▥",name:"Аналитика",desc:"Динамика активности и личные показатели",sections:[
-{id:"wellbeing",name:"Самочувствие и движение",desc:"Раздельные приватные журналы, ручной ввод реальных данных",tools:[["Личный дневник здоровья","/health/"],["Йога и тренировки","/movement/"],["Прогулки и дистанция за день","/movement/#movement-history"]]},
-{id:"system-analytics",name:"Состояние системы",desc:"Проверяемые сведения о работе приложения",tools:[["Статус системы","/status/"],["Подключения и хранилища","/cloud-network/"]]}]},
+{id:"wellbeing",name:"Самочувствие и движение",desc:"Раздельные приватные журналы, ручной ввод реальных данных",tools:[["Личный дневник здоровья","/health/"],["Йога и тренировки","/movement/"],["Прогулки и дистанция за день","/movement/#walk-log-title"]]},
+{id:"system-analytics",name:"Состояние системы",desc:"Проверяемые сведения о работе приложения",tools:[["Статус системы","/status/"],["Подключения и хранилища","/server-control/"]]}]},
 {id:"media",icon:"▣",name:"Медиатека",desc:"Фотографии, видео и семейный архив без дублирования аудиоплееров",sections:[
 {id:"photo-video",name:"Фото и видео",desc:"Локальная галерея, просмотр и обработка копий",tools:[["Семейный фотоальбом","/media/"],["Локальная медиатека","/media/#local-media-workspace"]]},
-{id:"sources",name:"Источники архива",desc:"Общие облачные папки и ссылки, подключаемые владельцем",tools:[["Google Drive и внешние источники","/media/#archive-storage"],["OneDrive и MEGA · подключение","/cloud-network/"]]}]},
+{id:"sources",name:"Источники архива",desc:"Общие облачные папки и ссылки, подключаемые владельцем",tools:[["Google Drive и внешние источники","/media/#archive-storage"],["OneDrive и MEGA · подключение","/media/#archive-storage"]]}]},
 {id:"player",icon:"♫",name:"Плеер",desc:"Музыка, аудиокниги, сказки и аудиоэкскурсии",sections:[
 {id:"music",name:"Музыкальная комната",desc:"Небольшая личная подборка и локальный архив",tools:[["Музыка","/music/"]]},
 {id:"spoken",name:"Аудио и рассказы",desc:"Отдельное воспроизведение, не копия семейного альбома",tools:[["Книжный мир и аудиокниги","/books/"],["Аудиогиды и прогулки","/walks-module/"],["Telegram · сказки и каналы","/telegram/"]]}]},
 {id:"cloud",icon:"☁",name:"Облако",desc:"Провайдеры хранения и управляемая синхронизация",sections:[
-{id:"providers",name:"Облачные хранилища",desc:"Подключения выполняются только после авторизации владельца",tools:[["Google Drive","/media/#archive-storage"],["OneDrive","/cloud-network/"],["MEGA","/cloud-network/"]]},
-{id:"offline",name:"Локальный архив и синхронизация",desc:"Офлайн-доступ и контролируемая передача при появлении сети",tools:[["Локальная медиатека","/media/#local-media-workspace"],["Состояние подключений","/cloud-network/"]]}]},
+{id:"providers",name:"Облачные хранилища",desc:"Подключения выполняются только после авторизации владельца",tools:[["Google Drive","/media/#archive-storage"],["OneDrive","/media/#archive-storage"],["MEGA","/cloud-network/"]]},
+{id:"offline",name:"Локальный архив и синхронизация",desc:"Офлайн-доступ и контролируемая передача при появлении сети",tools:[["Локальная медиатека","/media/#local-media-workspace"],["Состояние подключений","/server-control/"]]}]},
 {id:"settings",icon:"⚙",name:"Настройки",desc:"Внешний вид, приватность и поведение приложения",sections:[
 {id:"preferences",name:"Параметры приложения",desc:"Личные настройки и устройство",tools:[["Настройки","/settings/"],["Личный кабинет","/account/"],["Установка приложения","/install-app/"]]},
 {id:"privacy",name:"Приватность и доступ",desc:"Раздельные права для семейных, личных и медицинских данных",tools:[["Политика конфиденциальности","/legal/#privacy"],["Правила использования","/legal/#terms"]]}]},
