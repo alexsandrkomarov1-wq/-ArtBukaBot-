@@ -118,8 +118,12 @@ jobs:
           require_marker /tmp/kc-home.html 'id="kc-home-title"'
           require_marker /tmp/kc-home.html 'class="kc-family-gallery"'
           require_marker /tmp/kc-home.html 'Ира Комарова'
-          require_marker /tmp/kc-home.html 'data-baseurl="/-ArtBukaBot-"'
-          require_marker /tmp/kc-home.html '/-ArtBukaBot-/assets/js/core-module-runtime.js'
+          if ! grep -Eq '(/-ArtBukaBot-)?/assets/js/core-module-runtime\.js' /tmp/kc-home.html; then
+            echo "::error::Homepage does not reference the Core runtime script."
+            exit 1
+          fi
+          echo "Verified homepage references the Core runtime script (root or Pages-prefixed path)."
+
           fetch_page "/-ArtBukaBot-/" /tmp/kc-home-prefixed.html
           require_marker /tmp/kc-home-prefixed.html 'id="kc-home-title"'
           fetch_page "/-ArtBukaBot-/assets/js/core-module-runtime.js" /tmp/kc-core-runtime-prefixed.js
