@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: platform-installers
+  group: platform-installers-${{ github.sha }}
   cancel-in-progress: false
 jobs:
   build-site:
