@@ -126,6 +126,7 @@ jobs:
           node --check assets/js/music-workspace.js
           node --check assets/js/places-gallery.js
           node --check assets/js/family-board-map.js
+          node --check assets/js/family-board-tabs.js
           node --check assets/js/media-atmosphere.js
           node --check assets/js/media-studio.js
           node --check assets/js/pwa-install.js
