@@ -32,6 +32,7 @@ description: Отдельное пространство просмотра ви
   </div>
   <nav id="media-folder-tree" class="media-folder-tree" aria-label="Папки выбранного устройства" hidden></nav>
   <div class="media-search-row"><label for="media-session-search">Найти файл</label><input id="media-session-search" type="search" placeholder="Название, место или год" autocomplete="off"></div>
+  <div class="media-search-row media-link-open"><label for="media-source-url">Открыть видео или аудио по прямой ссылке</label><input id="media-source-url" type="url" inputmode="url" placeholder="https://…/video.webm" autocomplete="url"><button type="button" class="media-button" id="media-source-open">Открыть ссылку</button></div><p class="media-edit-note">Поддерживаются прямые HTTPS-ссылки на MP4, WebM, MP3, OGG и другие форматы, которые умеет воспроизводить браузер. Ссылки на страницы каталогов не являются медиафайлами.</p>
   <p id="media-status" class="media-status" role="status" aria-live="polite">Выберите файлы или папку на устройстве. Они откроются здесь и не будут отправлены в облако.</p>
   <div class="media-viewer media-cinema-viewer" id="media-viewer">
     <div class="media-empty" id="media-empty"><span class="media-empty-symbol" aria-hidden="true">▧</span><h2>Предпросмотр материалов</h2><p>Фото, видео и аудио открываются в браузере. Документы можно открыть в отдельной вкладке, если формат поддерживается.</p></div>
@@ -68,5 +69,5 @@ description: Отдельное пространство просмотра ви
 <script src="{{ '/assets/js/kc-media-compression.js' | relative_url }}?v=20261216-heic-on-demand-1" defer></script>
 <script src="{{ '/assets/js/camera-studio.js' | relative_url }}?v=20261202-camera-studio-2" defer></script>
 <script src="{{ '/assets/js/media-vault.js' | relative_url }}?v=20261201-media-vault-2" defer></script>
-<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261212-mobile-capture-1" defer></script>
+<script src="{{ '/assets/js/media-library.js' | relative_url }}?v=20261217-direct-media-url-1" defer></script>
 <script src="{{ '/assets/js/media-studio-light.js' | relative_url }}?v=20261209-media-studio-1" defer></script>
