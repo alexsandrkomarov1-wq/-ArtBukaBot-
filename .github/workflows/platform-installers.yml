@@ -159,7 +159,7 @@ jobs:
           ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'komarova-core-android' }}
         run: |
-          mkdir -p mobile/release-evidence
+          mkdir -p mobile/dist mobile/native-android/dist mobile/release-evidence
           printf 'Commit: %s\\n' "${GITHUB_SHA}" > mobile/release-evidence/BUILD-IDENTITY.txt
           printf 'Workflow run: %s\\n' "${GITHUB_RUN_ID}" >> mobile/release-evidence/BUILD-IDENTITY.txt
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -f "$ANDROID_KEYSTORE_PATH" ]; then
