@@ -1,0 +1,1 @@
+(()=>{"use strict";const root=document.querySelector('[data-book-world]');if(!root)return;})();
