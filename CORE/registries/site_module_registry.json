@@ -518,6 +518,27 @@
         "Google My Maps KML/CSV import"
       ],
       "data_scope": "Family map records only; Google authorization, response-sheet trigger and My Maps import require owner activation. No automatic My Maps API write is claimed."
+    },
+    {
+      "module_id": "natal-and-symbolic-tools",
+      "label": "Небесная карта и Таро",
+      "path": "/sky-atlas/",
+      "parent_id": "home",
+      "layer": "personal-workspaces",
+      "runtime_state": "APPROVED_SPECIFICATION_IMPLEMENTATION_PENDING",
+      "shared_contracts": [
+        "PROJECT_UID",
+        "device-private profile storage",
+        "versioned local astronomy and interpretation datasets"
+      ],
+      "integrations": [
+        "local sky atlas and ephemeris engine target",
+        "local natal chart calculation target",
+        "symbolic astrology interpretation target",
+        "interactive Tarot deck and spread engine target",
+        "versioned offline personal archive target"
+      ],
+      "data_scope": "private device-local birth profiles, natal charts and readings; no birth data in public assets, shared event bus, repository or CI artifacts"
     }
   ],
   "product_contract": "docs/module-product-contracts.md"
