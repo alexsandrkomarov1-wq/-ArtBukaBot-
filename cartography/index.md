@@ -2,7 +2,7 @@
 layout: default
 title: Картографическая система · KOMAROVA_CORE
 permalink: /cartography/
-description: Три самостоятельных окна: глобус Земли, карты городов и карта звёздного неба.
+description: "Три самостоятельных окна: глобус Земли, карты городов и карта звёздного неба."
 ---
 <style>
 #kc-cartography{max-width:1240px;margin:0 auto;color:var(--text-color,#292337)}
