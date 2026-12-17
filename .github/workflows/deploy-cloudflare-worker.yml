@@ -177,6 +177,15 @@ jobs:
           require_marker /tmp/kc-media.html "kc-drive-google-signin"
           require_marker /tmp/kc-media.html 'class="media-page-title"'
           require_marker /tmp/kc-media.html "media-readability.css"
+          require_marker /tmp/kc-media.html "Открыть семейную медиастудию"
+          fetch_page "/family-board/" /tmp/kc-family-board.html
+          require_marker /tmp/kc-family-board.html "family-board-tabs.js"
+          require_marker /tmp/kc-family-board.html "Открыть семейную медиастудию"
+          fetch_page "/media-player/" /tmp/kc-media-player.html
+          require_marker /tmp/kc-media-player.html "media-edit-tools"
+          require_marker /tmp/kc-media-player.html "Сохранить копию"
+          fetch_page "/assets/js/family-board-tabs.js" /tmp/kc-family-board-tabs.js
+          require_marker /tmp/kc-family-board-tabs.js "ArrowRight"
           fetch_page "/assets/css/media-readability.css" /tmp/kc-media-readability.css
           require_marker /tmp/kc-media-readability.css ".media-page-title"
           require_marker /tmp/kc-media-readability.css "font-size:16px"
