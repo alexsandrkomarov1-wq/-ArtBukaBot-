@@ -27,8 +27,8 @@ for token in (".kc-guidance__trigger", ".kc-guidance__panel", ".kc-guidance__ste
 assert "20261215-contextual-guidance-3" in layout
 assert layout.count("20261215-contextual-guidance-3") == 2, "Both contextual guidance assets must use the refreshed cache version"
 assert 'href="{{ \'/music/\' | relative_url }}"' in layout
-assert not (root / "media-player.md").exists(), "Universal web media player page must be retired"
-assert "/media-player/" not in media_page and "/media-player/" not in desktop, "Retired media player links remain visible"
+assert (root / "media-player.md").is_file(), "Universal web media player page must remain available"
+assert "/media-player/" in desktop and "local-media-workspace" in (root / "media-player.md").read_text(encoding="utf-8")
 assert 'id="local-media-workspace"' not in media_page and 'id="media-local-vault"' not in media_page
 assert "Google Диск" in cloud_page and "Общая семейная папка «IRA KOMAROVA»" in cloud_page
 assert "Cloudflare Worker" in cloud_page and "R2 не используется" in cloud_page
