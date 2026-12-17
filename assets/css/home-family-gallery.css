@@ -24,12 +24,11 @@ body.kc-home-viewer-open{overflow:hidden!important}
 @media(max-width:600px){.kc-home-viewer{gap:8px;padding:10px}.kc-home-viewer__head{align-items:flex-start}.kc-home-viewer__caption strong{font-size:15px}.kc-home-viewer__stage{grid-template-columns:34px minmax(0,1fr) 34px;gap:4px}.kc-home-viewer__arrow{width:32px;min-width:32px;min-height:52px!important;padding:0!important}.kc-home-viewer__controls{gap:6px}.kc-home-viewer__controls button,.kc-home-viewer__controls a{min-height:38px;padding:8px 10px;font-size:11px}}
 @media(prefers-reduced-motion:reduce){.kc-family-gallery img{transition:none!important}}
 
-.kc-family-gallery figure:nth-child(7){grid-column:span 5;grid-row:span 2}
-.kc-family-gallery figure:nth-child(6){grid-column:span 5;grid-row:span 2}
+.kc-family-gallery figure:nth-child(6),.kc-family-gallery figure:nth-child(7){grid-column:span 5!important;grid-row:span 2!important}
 .kc-home-viewer__image{transform-origin:center center;will-change:transform;touch-action:none;user-select:none;-webkit-user-drag:none}
 .kc-home-viewer__controls [data-viewer-zoom-level]{min-width:48px;color:rgba(255,255,255,.82);font:600 12px/1 system-ui,sans-serif;text-align:center}
 .kc-home-viewer__image-wrap{cursor:grab}
-@media(max-width:600px){.kc-family-gallery figure:nth-child(6),.kc-family-gallery figure:nth-child(7){grid-column:span 3;grid-row:span 2}}
+@media(max-width:600px){.kc-family-gallery figure:nth-child(6),.kc-family-gallery figure:nth-child(7){grid-column:span 3!important;grid-row:span 2!important}}
 
 .kc-home-gallery-link{margin:14px 0 0;text-align:right}.kc-home-gallery-link a{display:inline-flex;align-items:center;min-height:40px;padding:8px 15px;border:1px solid #d9cddd;border-radius:999px;background:rgba(255,253,249,.9);color:#695779;font:600 12px/1.3 system-ui,sans-serif;text-decoration:none}.kc-home-gallery-link a:hover,.kc-home-gallery-link a:focus-visible{background:#f1eaf4;border-color:#a995bc;outline:2px solid rgba(169,149,188,.22);outline-offset:2px}@media(max-width:600px){.kc-home-gallery-link{text-align:center}}
 
