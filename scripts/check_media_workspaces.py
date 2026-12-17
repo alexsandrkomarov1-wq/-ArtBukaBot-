@@ -8,8 +8,6 @@ guidance_js = (root / "assets/js/kc-contextual-panels.js").read_text(encoding="u
 guidance_css = (root / "assets/css/kc-contextual-panels.css").read_text(encoding="utf-8")
 layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
 media_page = (root / "media.md").read_text(encoding="utf-8")
-media_player_page = (root / "media-player.md").read_text(encoding="utf-8")
-vault_js = (root / "assets/js/media-vault.js").read_text(encoding="utf-8")
 desktop = (root / "index.md").read_text(encoding="utf-8")
 cloud_page = (root / "cloud-network.md").read_text(encoding="utf-8")
 registry = json.loads((root / "CORE/registries/storage_target_registry.json").read_text(encoding="utf-8"))
@@ -29,12 +27,9 @@ for token in (".kc-guidance__trigger", ".kc-guidance__panel", ".kc-guidance__ste
 assert "20261215-contextual-guidance-3" in layout
 assert layout.count("20261215-contextual-guidance-3") == 2, "Both contextual guidance assets must use the refreshed cache version"
 assert 'href="{{ \'/music/\' | relative_url }}"' in layout
-assert 'id="media-vault-save"' in media_player_page and 'id="media-vault-list"' in media_player_page
-assert "media-vault.js" in media_player_page and "media-library.js" in media_player_page
-assert media_player_page.index("media-vault.js") < media_player_page.index("media-library.js"), "Vault must capture FileList before the session viewer clears the input"
+assert not (root / "media-player.md").exists(), "Universal web media player page must be retired"
+assert "/media-player/" not in media_page and "/media-player/" not in desktop, "Retired media player links remain visible"
 assert 'id="local-media-workspace"' not in media_page and 'id="media-local-vault"' not in media_page
-assert "indexedDB.open" in vault_js and "createObjectStore" in vault_js
-assert "Сохранено локальных копий" in vault_js
 assert "Google Диск" in cloud_page and "Общая семейная папка «IRA KOMAROVA»" in cloud_page
 assert "Cloudflare Worker" in cloud_page and "R2 не используется" in cloud_page
 drive_js = (root / "assets/js/media-google-drive.js").read_text(encoding="utf-8")
