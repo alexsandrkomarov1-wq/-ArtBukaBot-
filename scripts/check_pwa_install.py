@@ -51,7 +51,7 @@ home_html = home.read_text(encoding="utf-8")
 assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home_html
 assert 'class="kc-home-scene"' in home_html
 assert 'class="kc-family-gallery"' in home_html
-assert home_html.count("data-home-gallery-item") == 7, "The family homepage must contain six interactive gallery photographs"
+assert home_html.count("data-home-gallery-item") == 7, "The family homepage must contain seven interactive gallery photographs"
 assert "home-family-gallery.css" in home_html and "home-family-gallery.js" in home_html
 viewer_script = Path("assets/js/home-family-gallery.js").read_text(encoding="utf-8")
 for token in ("data-viewer-prev", "data-viewer-next", "data-viewer-play", "data-viewer-zoom-in", "data-viewer-zoom-out", "addEventListener(\"wheel\"", "requestFullscreen", "ArrowLeft", "ArrowRight"):

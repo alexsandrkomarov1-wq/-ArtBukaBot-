@@ -50,4 +50,4 @@ assert "max-width:760px" in css and "prefers-reduced-motion" in css
 assert "AudioContext" in js and "data-clean-gallery" in js
 assert "\n\n" not in css and "\n\n" not in js,"New CSS and JS must not contain blank lines"
 assert "data-kc-menu-network" not in layout,"Technical network controls must not remain in the user menu"
-print("Site contract passed: three-screen workspace navigation, family helper, six-photo homepage, three-window family gallery and separate music player.")
+print("Site contract passed: three-screen workspace navigation, family helper, seven-photo homepage, three-window family gallery and separate music player.")

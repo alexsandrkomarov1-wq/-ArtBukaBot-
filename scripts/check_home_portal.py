@@ -14,7 +14,7 @@ def main():
     if 'class="kc-home-scene"' not in content: errors.append("family homepage hero scene is missing")
     gallery=content.partition('class="kc-family-gallery"')[2].partition("</div>")[0]
     count=gallery.count("<figure")
-    if count!=6: errors.append(f"expected six family photos, found {count}")
+    if count!=7: errors.append(f"expected seven family photos, found {count}")
     for stale in ("kc-home-card","Единое пространство семейной памяти","С днём рождения, Ира","3 декабря 2026","Главная открытка","data-birthday-player"):
         if stale in content: errors.append(f"obsolete homepage contract/content remains: {stale}")
     menu=content.partition('<div class="kc-menu-root">')[2].partition('<div class="family-helper"')[0]
@@ -34,6 +34,6 @@ def main():
         print("HOMEPAGE CHECK FAILED")
         for error in errors: print("ERROR:",error)
         return 1
-    print("PASS: current Ira Komarova homepage, six-photo mosaic and navigation verified.")
+    print("PASS: current Ira Komarova homepage, seven-photo mosaic and navigation verified.")
     return 0
 if __name__=="__main__": raise SystemExit(main())
