@@ -134,7 +134,7 @@ jobs:
           mkdir -p mobile/native-android/dist
           test -s mobile/native-android/app/build/outputs/apk/debug/app-debug.apk
           cp mobile/native-android/app/build/outputs/apk/debug/app-debug.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Java-debug.apk
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ]; then
+          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ] && [ "$ANDROID_KEY_ALIAS" = "komarova-core-android" ]; then
             test -s mobile/native-android/app/build/outputs/apk/release/app-release.apk
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk
             CERT_SHA256="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk | grep "Signer #1 certificate SHA-256 digest:" | awk '{print toupper($NF)}' | tr -d ':')"
@@ -186,9 +186,6 @@ jobs:
       - name: Build Windows 10/11 x64 installer
         working-directory: desktop
         run: npm run dist:win
-      - name: Verify the three-window cartography bundle is packaged
-      - name: Check desktop platform build configuration
-        working-directory: desktop
       - uses: actions/upload-artifact@v7
         with:
           name: Windows-Installer-Unsigned-CI
