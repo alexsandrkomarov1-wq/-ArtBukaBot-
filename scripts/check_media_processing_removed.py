@@ -2,7 +2,7 @@ from pathlib import Path
 
 root = Path(__file__).resolve().parents[1]
 home = (root / "index.md").read_text(encoding="utf-8")
-media = (root / "media-player.md").read_text(encoding="utf-8")
+media = (root / "media.md").read_text(encoding="utf-8")
 api = (root / "backend/app/cloud_archive_api.py").read_text(encoding="utf-8")
 viewer = (root / "assets/js/media-library.js").read_text(encoding="utf-8")
 workflow = (root / ".github/workflows/pages-build.yml").read_text(encoding="utf-8")
@@ -16,9 +16,9 @@ assert "data-ai-media-lab" not in media
 assert '"/items/{archive_item_id}/enhance"' not in api
 assert "ai_media_worker" not in api
 assert "restore_photo" not in api and "restore_video" not in api
-assert "media-file-input" in media and "media-video" in media and "local-media-workspace" in media
-assert "URL.createObjectURL" in viewer and "video.load()" in viewer
-assert "media-library.js" in media
+assert "media-file-input" in media and "media-google-drive.js" in media and "Google Диск" in media
+assert "local-media-workspace" not in media and "media-library.js" not in media and "media-vault.js" not in media
+assert not (root / "media-player.md").exists()
 assert "ai-media-enhancer.js" not in workflow
 assert "ai_media_worker.py" not in workflow
 assert "normalize_photo" in processor and "normalize_video" in processor
