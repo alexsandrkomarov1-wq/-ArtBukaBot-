@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "project": "KOMAROVA_CORE",
+  "status": "blocked_pending_unified_rebuild_and_sync_verification",
+  "updated_at": "2026-12-18",
+  "current_main_commit": "d5171e243b71bce95371380f0a43bae8ecbfe8b1",
+  "canonical_target_version": "1.2.0",
+  "version_alignment": {
+    "android": {
+      "source_version": "1.2.0",
+      "verified_artifact_version": "1.2.0",
+      "verified_artifact_source_commit": "53ea3e8874a039cece97c78ab69121f5442ca2ba"
+    },
+    "windows_macos_linux": {
+      "source_version": "1.2.0",
+      "last_verified_artifact_version": "1.0.1",
+      "last_verified_artifact_source_commit": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
+      "required_action": "rebuild_all_desktop_targets_from_current_main_before_release"
+    }
+  },
+  "verified_builds": {
+    "platform_installer_run": 50180703611,
+    "platform_installer_run_number": 926,
+    "source_commit": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
+    "all_native_build_jobs": "success",
+    "bundle_artifact_id": 17174244798,
+    "bundle_sha256": "53c5d776f3eb0e121b459861d75b55a7139bc35cc69f3e0f4a9cc2fcd3441ad0",
+    "verified_checksum_entries": 294,
+    "checksum_failures": 0
+  },
+  "implemented_repository_corrections": [
+    {
+      "commit": "06a2330637152416639ecada83890b04413a3587",
+      "path": "scripts/check_main_stability.py",
+      "change": "updated stale Service Worker cache assertion from v45 to v46",
+      "verification": "source assertion now matches service-worker.js"
+    },
+    {
+      "commit": "7ae5206ede26d0cf2af961d950911611a208c019",
+      "path": "CORE/registries/release_artifact_registry.json",
+      "change": "recorded actual platform artifacts, artifact IDs, checksums, build provenance and release gates"
+    },
+    {
+      "commit": "d5171e243b71bce95371380f0a43bae8ecbfe8b1",
+      "path": "desktop/package.json",
+      "change": "aligned desktop package source version to 1.2.0"
+    }
+  ],
+  "blocking_gates": {
+    "rebuild_desktop_packages_from_current_main": "pending",
+    "rerun_main_stability_audit_after_cache_assertion_fix": "pending",
+    "end_to_end_authenticated_cloud_sync": "not_implemented_or_not_verified",
+    "durable_offline_outbox_and_cross_device_reconciliation": "not_verified",
+    "windows_macos_linux_signing": "not_configured",
+    "macos_notarization": "not_configured",
+    "macos_intel_x64_package": "not_built",
+    "native_ios_ipados_ipa": "not_built",
+    "physical_install_update_and_data_continuity": "not_verified",
+    "hardware_resource_measurements": "not_verified"
+  },
+  "backend_connection_check": {
+    "supabase_mcp_project_list": "no_projects_returned",
+    "project_ref_in_repository": "rwxpuskxjwkzvgymfvdf",
+    "live_backend_state": "not_inspected_through_connected_supabase_project"
+  },
+  "distribution_policy": "Do not label or distribute this as a complete synchronized cross-platform release until all blocking gates relevant to the target platform matrix pass."
+}
