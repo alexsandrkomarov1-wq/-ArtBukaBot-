@@ -61,60 +61,6 @@ jobs:
         with:
           name: KOMAROVA_CORE-shared-site
           path: _site_shared
-      - name: Build original shared web client into Capacitor Android package
-        env:
-          ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
-          ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/android-release.p12
-          ANDROID_KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
-          ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'komarova-core-android' }}
-          ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          mkdir -p mobile/www
-          cp -a _site_shared/. mobile/www/
-          cd mobile
-          npm install --no-audit --no-fund
-          npx cap add android
-          npx cap sync android
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ] && [ "$ANDROID_KEY_ALIAS" = "komarova-core-android" ]; then
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-release.p12"
-            cat > android/keystore-signing.gradle <<'GRADLE'
-          android {
-            signingConfigs {
-              release {
-                storeFile file(System.getenv("ANDROID_KEYSTORE_PATH"))
-                storePassword System.getenv("ANDROID_KEYSTORE_PASSWORD")
-                keyAlias System.getenv("ANDROID_KEY_ALIAS")
-                keyPassword System.getenv("ANDROID_KEY_PASSWORD")
-              }
-            }
-            buildTypes {
-              release { signingConfig signingConfigs.release }
-            }
-          }
-          GRADLE
-            printf "\\napply from: '../keystore-signing.gradle'\\n" >> android/app/build.gradle
-          fi
-          gradle --no-daemon -p android assembleDebug assembleRelease
-          mkdir -p dist
-          test -s android/app/build/outputs/apk/debug/app-debug.apk
-          cp android/app/build/outputs/apk/debug/app-debug.apk dist/KOMAROVA_CORE-Android-Capacitor-debug.apk
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ] && [ "$ANDROID_KEY_ALIAS" = "komarova-core-android" ]; then
-            test -s android/app/build/outputs/apk/release/app-release.apk
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs android/app/build/outputs/apk/release/app-release.apk
-            CERT_SHA256="$( "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs android/app/build/outputs/apk/release/app-release.apk | grep "Signer #1 certificate SHA-256 digest:" | awk '{print toupper($NF)}' | tr -d ':' )"
-            EXPECTED_CERT_SHA256="6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925"
-            if [ "$CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then echo "Capacitor Android Release certificate differs from the installed-app certificate"; exit 1; fi
-            cp android/app/build/outputs/apk/release/app-release.apk dist/KOMAROVA_CORE-Android-Capacitor-Release-signed.apk
-          else
-            test -s android/app/build/outputs/apk/release/app-release-unsigned.apk
-            cp android/app/build/outputs/apk/release/app-release-unsigned.apk dist/KOMAROVA_CORE-Android-Capacitor-Release-unsigned.apk
-          fi
-      - uses: actions/upload-artifact@v7
-        with:
-          name: KOMAROVA_CORE-Android-APK
-          path: mobile/dist/*.apk
-          if-no-files-found: error
-          retention-days: 14
       - name: Package the complete site as local assets for the native Java Android app
         run: |
           mkdir -p mobile/native-android/app/src/main/assets
@@ -133,21 +79,21 @@ jobs:
           gradle --no-daemon -p mobile/native-android assembleDebug assembleRelease
           mkdir -p mobile/native-android/dist
           test -s mobile/native-android/app/build/outputs/apk/debug/app-debug.apk
-          cp mobile/native-android/app/build/outputs/apk/debug/app-debug.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Java-debug.apk
+          cp mobile/native-android/app/build/outputs/apk/debug/app-debug.apk mobile/native-android/dist/KOMAROVA_CORE-Android-debug.apk
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ] && [ "$ANDROID_KEY_ALIAS" = "komarova-core-android" ]; then
             test -s mobile/native-android/app/build/outputs/apk/release/app-release.apk
             "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk
             CERT_SHA256="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk | grep "Signer #1 certificate SHA-256 digest:" | awk '{print toupper($NF)}' | tr -d ':')"
             EXPECTED_CERT_SHA256="6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925"
             if [ "$CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then echo "Android signing certificate differs from the previously verified installed-app certificate"; exit 1; fi
-            cp mobile/native-android/app/build/outputs/apk/release/app-release.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Java-Release-signed.apk
+            cp mobile/native-android/app/build/outputs/apk/release/app-release.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Release-signed.apk
           else
             test -s mobile/native-android/app/build/outputs/apk/release/app-release-unsigned.apk
-            cp mobile/native-android/app/build/outputs/apk/release/app-release-unsigned.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Java-Release-unsigned.apk
+            cp mobile/native-android/app/build/outputs/apk/release/app-release-unsigned.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Release-unsigned.apk
           fi
       - uses: actions/upload-artifact@v7
         with:
-          name: KOMAROVA_CORE-Android-Java-APK
+          name: KOMAROVA_CORE-Android-APK
           path: mobile/native-android/dist/*.apk
           if-no-files-found: error
           retention-days: 14
@@ -305,14 +251,14 @@ jobs:
         run: |
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
-          Android primary: KOMAROVA_CORE-Android-Java-Release contains the shared site packaged as local app assets in a native Java WebView shell at the former Capacitor origin https://localhost, preserving the local WebView storage origin; the Kotlin local archive is available from the app toolbar. The older Capacitor package is retained as a compatibility build. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Cloud sync still requires end-to-end verification.
+          Android: one canonical hybrid APK. The shared Jekyll client is packaged as local assets and opened by the Java WebView shell at https://localhost; the Kotlin Compose local archive is opened from the app toolbar. The separate Capacitor preview is not included in the release bundle. This is a shared-interface package, not proof of complete cross-platform Core or feature parity. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Samsung device security, physical installation, update/data preservation, and cloud sync require separate verification.
           Windows 10/11: the CI NSIS installer is an unsigned test artifact. A signed auto-updating release requires a configured Windows code-signing certificate.
           Linux: the x64 AppImage is an unsigned CI test artifact; run it on a compatible Linux desktop and validate the target distribution before deployment.
           macOS: the DMG is an unsigned CI test artifact and is not notarized. Public distribution requires Apple Developer ID signing and notarization; this workflow does not bypass Gatekeeper.
           Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
           iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.
           OFFLINE TEST SCOPE:
-          Android and desktop clients have separate native/local package paths. Network-backed cloud storage, remote servers, online maps, online AI and synchronization still require connectivity and separate verification.
+          Android and desktop packages currently use platform-specific local storage paths. Network-backed cloud storage, remote servers, online maps, online AI and synchronization still require connectivity and separate verification.
           Browser-local data must be tested separately from family cloud archive backup; do not use an installer as the only copy of important files.
           Keep this ZIP intact until you have copied the installer for your device.
           EOF
