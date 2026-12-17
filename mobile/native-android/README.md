@@ -1,36 +1,39 @@
-# KOMAROVA_CORE native Android client
+# KOMAROVA_CORE — Android client
 
-The native Kotlin application is the Android product target. The legacy Capacitor project is retained only as a historical web-preview path.
+**Canonical Android package:** one hybrid application assembled from the shared Jekyll client and the Android platform shell.
 
-## Implemented in source
+## Actual composition
 
-- Kotlin + Jetpack Compose application shell and native section navigation.
-- Family archive intake through Android Storage Access Framework.
-- Explicit import copies selected originals into app-private storage, preserving source files.
-- SHA-256 and byte-size metadata for each imported archive copy.
-- SQLite archive catalog with a migration from the earlier URI-only schema.
-- Secure FileProvider access to app-private imported copies.
-- Native persistent books/reading catalog with search, status and page progress.
-- Native MapLibre vector map, six city centers, a six-stop St Petersburg route and an on-demand 2.5D camera tilt.
-- User-triggered one-time access to the last known device location; no background tracking.
-- Native local audio selection and foreground-independent in-app playback controls.
-- Device thermal status readout where Android exposes it.
+- The launcher activity is `MainActivity.java`: an Android WebView shell using `WebViewAssetLoader` and the local origin `https://localhost`.
+- The same generated Jekyll site is copied into the APK assets and is also the source UI bundle used by the desktop/web packaging workflows.
+- `NativeArchiveActivity` and the local archive workspace are implemented in Kotlin/Jetpack Compose. The local archive uses SQLite and app-private file copies.
+- Android permissions are requested only for functions that need them. WebView debugging is disabled, mixed content is blocked, Safe Browsing is enabled, and third-party cookies are disabled.
+- The canonical installer workflow produces one Android APK. The separate Capacitor project under `mobile/` remains legacy/preview source and is not included as a second competing Android release.
 
-## Not yet implemented or verified
+## Verified source behavior versus missing capabilities
 
-- Continuous GPS route following, turn-by-turn routing, offline map downloads and satellite imagery.
-- Background music playback, lock-screen controls, persistent queue, chapters and sleep timer.
-- Book file import, EPUB/PDF reader, audiobook chapters, bookmarks and text-to-speech.
-- Google Drive, OneDrive and MEGA native OAuth adapters, sync queue and provider reconciliation.
-- Archive export/restore, external backup replication, integrity re-verification and storage quota management.
-- HEIC/HEIF preview generation, video thumbnails/transcoding and metadata editing.
-- End-to-end encryption and family identity/permission integration.
-- Full feature parity with the web workspace.
+Implemented in source:
+- Local file intake through Android's Storage Access Framework.
+- App-private copies, byte size and SHA-256 metadata.
+- Local archive catalog and native section shell.
+- Local books, media, map and audio workspaces in their current implemented scope.
+- One-time location permission flow; no background location tracking.
+- WebView asset loading from the packaged site rather than requiring the public site for the initial shell.
 
-The current archive import creates an app-private copy and a SHA-256 digest, but it is not a second backup. App-private files can be lost when the app is uninstalled or its data is cleared. Export and restore must be implemented and tested before relying on this as the only archive copy.
+Not yet implemented or verified:
+- A single domain/data Core shared by Android, Windows, macOS, Linux and iOS.
+- Cross-device authenticated synchronization, remote read-back and conflict resolution.
+- Complete archive export/restore and a second verified backup.
+- Google Drive, OneDrive and MEGA native OAuth/sync adapters.
+- Full feature parity with the browser and desktop workspaces.
+- Samsung device security acceptance, physical installation/update, and preservation of existing app data.
+- Thermal, battery and long-duration runtime acceptance on physical devices.
 
-## Build and release
+The app-private archive is not a second backup. Uninstalling the app or clearing its data can remove local copies. Do not rely on this package as the only copy of important files until export, restore and backup verification are complete.
 
-CI builds a Debug APK and an unsigned Release APK. The unsigned Release is not install-ready for distribution. The owner signs the release locally with the protected keystore. No private signing material is stored in GitHub.
+## Build and release controls
 
-A successful CI build proves compilation and packaging only. It does not prove installation, runtime stability, GPS accuracy, offline behavior, battery use or thermal behavior on Samsung M55. Those remain explicit device acceptance tests.
+- The package identifier remains `org.komarova.core`; version and signing identity must be preserved unless the owner explicitly approves a change.
+- Release signing uses the owner's existing protected keystore only. Private signing material must never be committed or exported in artifacts.
+- CI signature verification proves APK signature integrity, not Samsung approval, installation safety, runtime correctness or data preservation.
+- A successful CI build proves compilation and packaging only. It is not a final release acceptance.
