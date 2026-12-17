@@ -16,8 +16,9 @@ menu_css=(ROOT/"assets/css/kc-home-navigation-overrides.css").read_text(encoding
 menu_js=(ROOT/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
 cascade_js=(ROOT/"assets/js/kc-cascade-menu.js").read_text(encoding="utf-8")
 assert "refs/heads/main" in pages_workflow and "refs/heads/core-backend-foundation" not in pages_workflow.split("deploy:",1)[1],"GitHub Pages must deploy from main on push"
-assert "right:14px!important" in menu_css and "body.kc-menu-open" in menu_css and ".kc-menu-drawer.is-open" in menu_css,"Contextual right-side menu and workspace reflow are missing"
-assert "padding-right:min(350px,36vw)" in menu_css and "padding: min(390px,58vh) 0 0" in menu_css,"Desktop workspace reflow or mobile top navigation layout is missing"
+assert "left:8px!important" in menu_css and "inset:12px auto 12px 52px!important" in menu_css and ".kc-menu-drawer.kc-nav-drawer.is-open" in menu_css,"Left-side sliding workspace drawer is missing"
+assert "transform:translateX(calc(-100% - 20px))!important" in menu_css and "body.kc-menu-open{padding:0!important" in menu_css,"Drawer must slide out of view when closed without shifting the page"
+assert "right:14px!important" not in menu_css.split("/* Final left-side secondary workspace drawer.",1)[1],"Final drawer override must not anchor the menu to the right"
 assert "data-kc-menu-group-toggle" not in layout,"Menu controls must be generated once by the shared controller"
 assert "createElement(\"button\")" in cascade_js and "kc-menu-group-toggle" in cascade_js and 'aria-expanded' in cascade_js,"Click-driven cascading submenu controller missing"
 assert 'e.key==="Escape"' in menu_js and "setOpen(!drawer.classList.contains(\"is-open\"))" in menu_js and 'kc-menu-open' in menu_js,"Escape, toggle and contextual layout behavior missing"
