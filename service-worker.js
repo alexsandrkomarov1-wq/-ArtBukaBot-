@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v43";
+const CACHE_NAME = "komarova-core-offline-v44";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -12,7 +12,7 @@ const CORE_ASSETS = [
   "/assets/js/core-module-runtime.js", "/assets/js/kc-contextual-panels.js",
   "/assets/js/app-update.js", "/assets/css/app-update.css",
   "/assets/js/home-family-gallery.js", "/assets/js/home-favorite-quotes.js", "/assets/js/kc-desktop-wallpaper.js", "/assets/css/kc-desktop-wallpaper.css", "/assets/css/home-family-gallery.css",
-  "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js", "/assets/js/book-engine.js",
+  "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js", "/assets/js/book-engine.js", "/assets/js/ira-books-home.js",
   "/assets/js/kc-architecture-backdrop.js", "/assets/js/places-gallery.js",
   "/assets/js/family-portraits.js", "/assets/js/family-board-tabs.js", "/assets/js/kc-link-routing.js",
   "/assets/js/family-helper-popup.js", "/assets/js/kc-chinese-ui.js",
