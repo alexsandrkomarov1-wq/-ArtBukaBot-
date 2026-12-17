@@ -65,16 +65,55 @@
     },
     "natal-and-symbolic-tools": {
       "title": "Натальные карты, гороскопы и Таро",
-      "status": "planned_not_implemented",
+      "status": "approved_specification_implementation_pending",
       "primary_engine": "separate local chart-calculation and symbolic-reading modules",
       "fallbacks": [
         "static_2d_chart_and_tables",
         "offline_saved_birth_profile"
       ],
-      "privacy": "birth data stays in device-private profile; never in public pages or repository",
+      "privacy": "birth data and private readings remain in device-private storage; export/import only by explicit owner action",
       "boundaries": [
-        "astronomy data is separate from astrology interpretation",
-        "horoscopes and Tarot are labeled symbolic, not scientific predictions"
+        "astronomical positions and astrology interpretations are separate layers",
+        "real constellations are not conflated with tropical zodiac signs",
+        "horoscopes and Tarot are labeled symbolic, not scientific predictions",
+        "unknown birth time must not produce invented ascendant or houses",
+        "no mandatory external API, AI API, account or subscription"
+      ],
+      "specification": "docs/NATAL_SKY_ATLAS_AND_TAROT.md",
+      "route": "/sky-atlas/",
+      "workspaces": [
+        "sky-atlas",
+        "natal-chart",
+        "zodiac",
+        "transits-and-horoscope",
+        "tarot",
+        "interpretation",
+        "personal-archive",
+        "learning"
+      ],
+      "engines": {
+        "astronomy": "local versioned ephemeris and star-catalog engine; verified against fixed reference cases",
+        "natal_chart": "local birth-time/time-zone/place calculation with explicit uncertainty handling",
+        "astrology": "separate symbolic interpretation engine; selectable zodiac and house system",
+        "tarot": "local deck, spread rules, deterministic interpretation engine and reproducible reading archive"
+      },
+      "storage": "device-private local profiles and versioned offline datasets; no birth data in public assets, repository, CI artifacts or shared event bus",
+      "offline": "core calculations, saved charts, deck, spread rules and saved readings available offline",
+      "platforms": [
+        "web",
+        "android",
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "acceptance_gates": [
+        "licensed versioned ephemeris and star catalog",
+        "independent astronomical reference tests",
+        "historical time-zone and daylight-saving tests",
+        "unknown-birth-time handling",
+        "deterministic Tarot interpretation and reproducible archived readings",
+        "offline and private-storage tests on every platform",
+        "physical install and update validation before release"
       ]
     },
     "city-architecture": {
