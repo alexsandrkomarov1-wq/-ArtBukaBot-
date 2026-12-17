@@ -6,7 +6,7 @@
   "short_name": "CORE MEDIA",
   "description": "Медиатека семейного архива KOMAROVA_CORE",
   "lang": "ru",
-  "start_url": "{{ '/media/?source=pwa-install#local-media-workspace' | relative_url }}",
+  "start_url": "{{ '/media/?source=pwa-install#repository-photo-gallery' | relative_url }}",
   "scope": "{{ '/' | relative_url }}",
   "display": "standalone",
   "orientation": "any",
