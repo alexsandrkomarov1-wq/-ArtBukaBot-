@@ -97,7 +97,7 @@
   const releaseFiles = () => {
     renderSequence += 1;
     files.forEach((item) => {
-      URL.revokeObjectURL(item.url);
+      if (!item.remote) URL.revokeObjectURL(item.url);
       if (item.previewUrl && item.previewUrl !== item.url) URL.revokeObjectURL(item.previewUrl);
       if (item.textPreviewUrl) URL.revokeObjectURL(item.textPreviewUrl);
     });
@@ -328,6 +328,33 @@
     applyFilter();
   };
 
+  const sourceUrlInput = byId("media-source-url");
+  const sourceOpenButton = byId("media-source-open");
+  if (sourceUrlInput && sourceOpenButton) {
+    sourceOpenButton.addEventListener("click", () => {
+      let url;
+      try { url = new URL(sourceUrlInput.value.trim()); }
+      catch (_) { ui.status.textContent = "Вставьте полную прямую HTTPS-ссылку на видео или аудио."; return; }
+      if (url.protocol !== "https:") { ui.status.textContent = "Для внешних материалов разрешены только HTTPS-ссылки."; return; }
+      const path = decodeURIComponent(url.pathname || "");
+      const ext = (path.split("/").pop().split(".").pop() || "").toLowerCase();
+      const videoExt = /^(mp4|m4v|webm|ogv|mov|3gp|mpeg|mpg)$/;
+      const audioExt = /^(mp3|wav|ogg|oga|opus|m4a|aac|flac)$/;
+      const kind = videoExt.test(ext) ? "video" : audioExt.test(ext) ? "audio" : null;
+      if (!kind) { ui.status.textContent = "Не удалось определить формат. Нужна прямая ссылка на файл .mp4, .webm, .mp3, .ogg и т. п., а не страница сайта."; return; }
+      stopSlideshow(); releaseFiles();
+      const fallbackName = kind === "video" ? "Внешнее видео." + ext : "Внешнее аудио." + ext;
+      const name = path.split("/").pop() || fallbackName;
+      const file = { name, type: kind === "video" ? (ext === "webm" ? "video/webm" : "video/" + ext) : (ext === "mp3" ? "audio/mpeg" : "audio/" + ext), size: 0, lastModified: 0 };
+      files = [{ file, kind, folderPath: "Внешние источники", url: url.href, previewUrl: null, remote: true }];
+      filter = "all"; searchTerm = ""; activeFolder = "all";
+      if (ui.search) ui.search.value = "";
+      document.querySelectorAll("[data-filter]").forEach(button => { const active = button.dataset.filter === "all"; button.classList.toggle("is-active", active); button.setAttribute("aria-pressed", String(active)); });
+      ui.status.textContent = "Открыта внешняя ссылка. Если файл не запускается, источник может запрещать прямое воспроизведение или использовать неподдерживаемый браузером кодек.";
+      ui.slideshow.disabled = true; ui.fullscreen.disabled = false;
+      applyFilter();
+    });
+  }
   input.addEventListener("change", () => { ingestFiles(input.files); input.value = ""; });
   if (ui.folderInput) ui.folderInput.addEventListener("change", () => { ingestFiles(ui.folderInput.files); ui.folderInput.value = ""; });
   const bindCameraImport = (buttonId, inputId, expectedType) => {
