@@ -3,6 +3,9 @@ import json
 
 root = Path(__file__).resolve().parents[1]
 music_page = (root / "music.md").read_text(encoding="utf-8")
+family_page = (root / "family-board.md").read_text(encoding="utf-8")
+family_tabs = (root / "assets/js/family-board-tabs.js").read_text(encoding="utf-8")
+media_page = (root / "media.md").read_text(encoding="utf-8")
 music_js = (root / "assets/js/music-workspace.js").read_text(encoding="utf-8")
 guidance_js = (root / "assets/js/kc-contextual-panels.js").read_text(encoding="utf-8")
 guidance_css = (root / "assets/css/kc-contextual-panels.css").read_text(encoding="utf-8")
