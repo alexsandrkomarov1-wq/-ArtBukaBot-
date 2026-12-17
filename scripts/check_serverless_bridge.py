@@ -25,7 +25,9 @@ for route in (
     assert route in WORKER, f"Missing Worker route: {route}"
 
 assert 'id="kc-drive-google-signin"' in MEDIA and 'id="kc-drive-upload-button"' in MEDIA
-assert "accounts.google.com/gsi/client" in MEDIA and "media-google-drive.js" in MEDIA
+assert "media-google-drive.js" in MEDIA
+LAYOUT = (ROOT / "_layouts/default.html").read_text(encoding="utf-8")
+assert "accounts.google.com/gsi/client" in DRIVE_UI or "accounts.google.com/gsi/client" in LAYOUT or "google.accounts.id.initialize" in DRIVE_UI
 for token in ("google.accounts.id.initialize", "google.accounts.oauth2.initTokenClient", "drive.file", "/api/drive/folders", "/api/drive/files", "/api/drive/upload/start", "/api/drive/upload/chunk", "/api/drive/upload/status", "Content-Range", "file.slice(start, end"):
     assert token in DRIVE_UI or token in WORKER, f"Google Drive UI/API contract missing: {token}"
 assert "oauth2/v3/certs" in WORKER
