@@ -43,11 +43,6 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
-      - uses: actions/setup-node@v7
-        with:
-          node-version: 22
-          cache: npm
-          cache-dependency-path: mobile/package.json
       - name: Install Android SDK packages
         run: |
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
@@ -90,6 +85,16 @@ jobs:
           else
             test -s mobile/native-android/app/build/outputs/apk/release/app-release-unsigned.apk
             cp mobile/native-android/app/build/outputs/apk/release/app-release-unsigned.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Release-unsigned.apk
+          fi
+      - name: Validate one canonical Android package identity
+        run: |
+          RELEASE_APK="$(find mobile/native-android/dist -maxdepth 1 -type f -name '*Release*.apk' -print -quit)"
+          test -n "$RELEASE_APK"
+          test "$(find mobile/native-android/dist -maxdepth 1 -type f -name '*Release*.apk' | wc -l)" -eq 1
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RELEASE_APK" | grep -q "package: name='org.komarova.core'"
+          if find mobile/dist -maxdepth 1 -type f -name '*.apk' | grep -q .; then
+            echo "Legacy or duplicate Android APK found outside the canonical package directory"
+            exit 1
           fi
       - uses: actions/upload-artifact@v7
         with:
