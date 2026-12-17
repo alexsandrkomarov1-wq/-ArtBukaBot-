@@ -94,6 +94,7 @@ jobs:
           node --check walks-module/audio/audio.js
           node --check walks-module/maps/maps.js
           node --check assets/js/ira-books-home.js
+          node --check assets/js/family-album-sources.js
           node --check assets/js/tasks-workspace.js
           node --check assets/js/network-status-popover.js
           node --check assets/js/core-module-runtime.js
