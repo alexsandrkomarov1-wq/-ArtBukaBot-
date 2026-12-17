@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v31";
+const CACHE_NAME = "komarova-core-offline-v32";
 const CORE_PAGES = [
   "/", "/offline.html", "/media/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -11,7 +11,7 @@ const CORE_PAGES = [
 const CORE_ASSETS = [
   "/assets/js/core-module-runtime.js", "/assets/js/kc-contextual-panels.js",
   "/assets/js/app-update.js", "/assets/css/app-update.css",
-  "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js",
+  "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js", "/assets/js/book-engine.js",
   "/assets/js/kc-architecture-backdrop.js", "/assets/js/places-gallery.js",
   "/assets/js/family-portraits.js", "/assets/js/kc-link-routing.js",
   "/assets/js/family-helper-popup.js", "/assets/js/kc-chinese-ui.js",
