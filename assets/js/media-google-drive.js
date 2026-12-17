@@ -111,6 +111,7 @@
     try { sessionStorage.setItem(key, JSON.stringify(value)); } catch {}
   };
   const clearTransfer = key => { try { sessionStorage.removeItem(key); } catch {} };
+  const delay = ms => new Promise(resolve => window.setTimeout(resolve, ms));
   const request = async (path, options = {}) => {
     const headers = new Headers(options.headers || {});
     if (session.idToken) headers.set("Authorization", "Bearer " + session.idToken);
@@ -119,21 +120,40 @@
     if (body && !(body instanceof FormData) && !(body instanceof Blob) && !headers.has("Content-Type")) {
       headers.set("Content-Type", "application/json");
     }
+    const method = String(options.method || "GET").toUpperCase();
+    const retryable = method === "GET" || path === "/api/drive/upload/status";
+    const maxAttempts = retryable ? 3 : 1;
     const timeoutMs = path === "/api/drive/upload/chunk" ? 120000 : 45000;
-    const controller = new AbortController();
-    const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
-    let response;
-    try {
-      response = await fetch(API + path, { ...options, headers, cache: "no-store", signal: controller.signal });
-    } catch (error) {
-      if (controller.signal.aborted) throw new Error("Истекло время ожидания ответа Cloudflare/Google (" + Math.round(timeoutMs / 1000) + " с). Проверьте соединение или прокси; сессию загрузки можно продолжить.");
-      throw new Error("Сетевая ошибка при обращении к Cloudflare/Google: " + (error.message || "соединение прервано"));
-    } finally {
-      window.clearTimeout(timeoutId);
+    let lastError = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt += 1) {
+      const controller = new AbortController();
+      const timeoutId = window.setTimeout(() => controller.abort(), timeoutMs);
+      let response;
+      try {
+        response = await fetch(API + path, { ...options, headers, cache: "no-store", signal: controller.signal });
+      } catch (error) {
+        lastError = controller.signal.aborted
+          ? new Error("Истекло время ожидания ответа Cloudflare/Google (" + Math.round(timeoutMs / 1000) + " с).")
+          : new Error("Сетевая ошибка при обращении к Cloudflare/Google: " + (error.message || "соединение прервано"));
+        if (attempt < maxAttempts) {
+          setStatus("Связь с хранилищем прервалась. Повторная безопасная проверка " + (attempt + 1) + " из " + maxAttempts + "…", true);
+          await delay(Math.min(1000 * (2 ** (attempt - 1)), 4000));
+          continue;
+        }
+        throw new Error(lastError.message + " Повторите проверку после восстановления соединения; подтверждённые части загрузки не отправляются повторно вслепую.");
+      } finally {
+        window.clearTimeout(timeoutId);
+      }
+      if (retryable && [408, 429, 500, 502, 503, 504].includes(response.status) && attempt < maxAttempts) {
+        setStatus("Сервис временно отвечает ошибкой " + response.status + ". Повторная проверка " + (attempt + 1) + " из " + maxAttempts + "…", true);
+        await delay(Math.min(1000 * (2 ** (attempt - 1)), 4000));
+        continue;
+      }
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(data.error || "Запрос к Google Drive завершился ошибкой (" + response.status + ").");
+      return data;
     }
-    const data = await response.json().catch(() => ({}));
-    if (!response.ok) throw new Error(data.error || "Запрос к Google Drive завершился ошибкой (" + response.status + ").");
-    return data;
+    throw lastError || new Error("Не удалось связаться с Google Drive.");
   };
   const waitForGoogle = () => new Promise((resolve, reject) => {
     const started = Date.now();
@@ -502,6 +522,15 @@
     });
   });
   [byId("kc-telegram-import-files"),byId("kc-mega-import-files")].forEach(input=>{if(!input)return;input.addEventListener("change",()=>{const picked=Array.from(input.files||[]);if(!picked.length)return;session.pendingFiles=picked;listArtQueue().then(queued=>{ui.uploadButton.disabled=!session.folderId||!(session.pendingFiles.length||queued.length);setStatus("Выбрано "+picked.length+" файлов из "+(input.id==="kc-telegram-import-files"?"Telegram Web":"MEGA")+". Это ручной импорт выбранных копий; исходные сообщения и облачные файлы не изменяются.");});});});
+  window.addEventListener("offline", () => {
+    setConnected("Нет соединения · локальные файлы доступны");
+    setStatus("Соединение потеряно. Локальный просмотр и сохранённые альбомы продолжают работать. Передача в Google Drive не считается завершённой; после восстановления сети проверьте очередь и статус загрузки.", true);
+  });
+  window.addEventListener("online", () => {
+    setConnected("Сеть восстановлена · проверяем Drive");
+    if (session.folderId) void refreshFiles();
+    else setStatus("Сеть восстановлена. Доступ к Google Drive будет перепроверен при обновлении списка или повторном входе.");
+  });
   renderTransferLedger();
   listArtQueue().then(items => { if (items.length) setStatus("Подготовлено к передаче из IRA ART SPACE: " + items.length + " файлов. Войдите в Google и выберите закрытую папку."); });
   if (location.hash === "#archive-storage") {
