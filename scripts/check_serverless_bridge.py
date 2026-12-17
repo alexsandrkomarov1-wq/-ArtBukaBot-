@@ -76,5 +76,5 @@ for token in ("KCORE-RESILIENCE-001", "no_majority_overwrite", "offline_outbox",
 for token in ("Каждая подключённая платформа", "DETECTED", "QUARANTINED_PENDING_REVIEW", "SHA-256", "outbox", "read-back", "авторизации"):
     assert token in RESILIENCE, f"Resilience policy missing: {token}"
 
-for token in ("автоматическое резервное переключение", "заранее проверенная независимая резервная система", "устойчивый локальный outbox", "SHA-256", "split-brain", "второй облачный провайдер для семейных оригиналов сейчас не авторизован"):
+for token in ("Автоматическое резервное переключение", "заранее проверенная независимая резервная система", "устойчивый локальный outbox", "SHA-256", "split-brain", "второй облачный провайдер для семейных оригиналов сейчас не авторизован"):
     assert token in RESILIENCE, f"Automatic failover policy missing: {token}"
