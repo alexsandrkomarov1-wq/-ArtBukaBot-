@@ -47,3 +47,6 @@ body.kc-home-viewer-open{overflow:hidden!important}
 .kc-favorite-quotes__footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;padding-top:12px;border-top:1px solid #e8dfeb;color:#756b7d;font:12px/1.5 system-ui,sans-serif}
 .kc-favorite-quotes__footer a{color:#695779;text-decoration:underline;text-underline-offset:3px}
 @media(max-width:600px){.kc-family-gallery-card__view{right:7px;top:7px;width:34px;height:34px;min-height:34px}.kc-favorite-quotes{margin:26px 0 18px;padding:18px}}
+
+/* Give the two final destination cards a little more horizontal room. */
+@media(min-width:761px){.kc-family-gallery figure:nth-child(6),.kc-family-gallery figure:nth-child(7){grid-column:span 6!important;grid-row:span 2!important}}
