@@ -1,0 +1,15 @@
+/* Desktop wallpaper slideshow using attributed open Wikimedia Commons photographs. */
+.kc-desktop-wallpaper{position:fixed;z-index:0;inset:68px 0 0;overflow:hidden;pointer-events:none;background:#d9d4d7}
+.kc-desktop-wallpaper img{display:block;width:100%;height:100%;object-fit:cover;object-position:center 42%;opacity:.62;filter:saturate(.88);transition:opacity .7s ease}
+.kc-desktop-wallpaper::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(250,247,242,.12),rgba(250,247,242,.28) 54%,rgba(250,247,242,.76))}
+body:has(.kc-desktop-wallpaper)>.page-content{position:relative;z-index:1}
+body:has(.kc-desktop-wallpaper)>.site-header,body:has(.kc-desktop-wallpaper)>.kc-menu-root,body:has(.kc-desktop-wallpaper)>footer{position:relative;z-index:2}
+.kc-home-hero{background:linear-gradient(125deg,rgba(255,253,249,.91),rgba(245,239,235,.68))}
+.kc-wallpaper-controls{display:grid;gap:8px;margin-top:22px}
+.kc-wallpaper-controls__buttons{display:flex;flex-wrap:wrap;gap:7px}
+.kc-wallpaper-controls button{min-height:36px;padding:7px 12px;border:1px solid rgba(140,120,159,.38);border-radius:999px;background:rgba(255,253,249,.86);color:#51465f;font:600 11px/1.2 system-ui,sans-serif;cursor:pointer}
+.kc-wallpaper-controls button[aria-pressed=true]{background:#78658b;border-color:#78658b;color:white}
+.kc-wallpaper-controls button:focus-visible{outline:3px solid rgba(140,120,159,.42);outline-offset:2px}
+.kc-wallpaper-controls p{margin:0;color:#6b606b;font:11px/1.5 system-ui,sans-serif}
+@media(max-width:700px){.kc-desktop-wallpaper{inset:58px 0 0}.kc-desktop-wallpaper img{object-position:center 35%;opacity:.48}.kc-wallpaper-controls__buttons{gap:6px}.kc-wallpaper-controls button{min-height:38px;padding:7px 10px}}
+@media(prefers-reduced-motion:reduce){.kc-desktop-wallpaper img{transition:none}}
