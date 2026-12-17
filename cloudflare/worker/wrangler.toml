@@ -14,5 +14,5 @@ ALLOWED_ORIGINS = "https://alexsandrkomarov1-wq.github.io,https://artbukabot.ale
 [assets]
 directory = "../../_site"
 binding = "ASSETS"
-run_worker_first = ["/api", "/api/*", "/health"]
+run_worker_first = ["/api", "/api/*", "/health", "/release.json"]
 not_found_handling = "404-page"

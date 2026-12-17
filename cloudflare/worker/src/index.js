@@ -271,6 +271,9 @@ export default {
       return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "", pickerApiKey: env.GOOGLE_PICKER_API_KEY || "" }, 200, headers);
     }
     if (request.method === "GET" && url.pathname === "/api/telegram/status") { return json({ service: "telegram-bridge", configured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), outbound: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
+    if (request.method === "GET" && url.pathname === "/release.json") {
+      return json({ project_uid: "KCORE-7F3A6B2E-2026-0001", commit_sha: env.KCORE_RELEASE_SHA || "unversioned", artifact: "github-pages" }, 200, headers);
+    }
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "artbukabot", releaseSha: env.KCORE_RELEASE_SHA || "unversioned", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), archiveProvider: "google-drive", r2Archive: "disabled" }, 200, headers);
     }
