@@ -25,7 +25,7 @@ permalink: /family-board/
 </div>
 
 <section id="fb-album-panel" class="fb-panel fb-album-panel" data-fb-panel="album">
-  <div class="fb-section-head"><div><p class="eyebrow">ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p><h2>Каталог источников</h2><p>Здесь настраиваются папки и облачные источники. Для просмотра фотографий, видео и редактирования откройте семейную медиастудию.</p><a class="fb-button fb-button-primary" href="{{ '/media/' | relative_url }}">Открыть семейный альбом · фото, видео и редактор</a></div><span class="fb-counter">6 тематик</span></div>
+  <div class="fb-section-head"><div><p class="eyebrow">ЕДИНЫЙ СЕМЕЙНЫЙ АРХИВ</p><h2>Каталог источников</h2><p>Здесь настраиваются папки и облачные источники. Для просмотра фотографий, видео и редактирования откройте семейную медиастудию.</p><a class="fb-button fb-button-primary" href="{{ '/media-player/' | relative_url }}#local-media-workspace">Открыть семейную медиастудию · фото, видео и редактор</a></div><span class="fb-counter">6 тематик</span></div>
   <div class="fa-theme-grid" data-fa-theme-grid></div>
   <section class="fa-source-workspace" aria-label="Источники выбранной темы">
     <div class="fa-workspace-head"><div><p class="eyebrow" data-fa-theme-label>СЕМЕЙНЫЙ АЛЬБОМ</p><h3 data-fa-theme-title>Выберите тему</h3></div><div class="fa-source-switch" role="group" aria-label="Тип источников"><button type="button" class="is-active" data-fa-source="local" aria-pressed="true">Локальные диски и папки</button><button type="button" data-fa-source="cloud" aria-pressed="false">Облачные диски</button></div></div>
@@ -131,6 +131,7 @@ permalink: /family-board/
 <link rel="stylesheet" href="{{ '/assets/css/family-album-sources.css' | relative_url }}?v=20261217-ru-sources-1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+<script src="{{ '/assets/js/family-board-tabs.js' | relative_url }}?v=20261217-independent-tabs-1" defer></script>
 <script src="{{ '/assets/js/family-board-map.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" defer></script>
 <script src="{{ '/assets/data/family-album-sources.js' | relative_url }}?v=20261217-ru-sources-1" defer></script>
 <script src="{{ '/assets/js/family-album-sources.js' | relative_url }}?v=20261217-ru-sources-1" defer></script>
