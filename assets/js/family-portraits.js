@@ -83,6 +83,38 @@
   const previewGeneration = new Map();
 
 
+  function showFile(card, file) {
+    const input = card.querySelector(".portrait-upload-input");
+    const image = card.querySelector(".portrait-preview");
+    const frame = card.querySelector(".portrait-frame");
+    const silhouette = card.querySelector(".portrait-silhouette");
+    const state = card.querySelector("[data-portrait-state]");
+    const clearButton = card.querySelector("[data-portrait-clear]");
+    const token = (previewGeneration.get(card) || 0) + 1;
+    previewGeneration.set(card, token);
+    const previousUrl = previews.get(card);
+    if (previousUrl) URL.revokeObjectURL(previousUrl);
+    previews.delete(card);
+    selectedFiles.set(card, file);
+    input.value = "";
+    state.textContent = "ОТКРЫВАЕМ ОРИГИНАЛ…";
+    clearButton.hidden = true;
+    if (previewGeneration.get(card) !== token) return;
+    const url = URL.createObjectURL(file);
+    previews.set(card, url);
+    image.onload = () => {
+      if (previewGeneration.get(card) !== token) return;
+      frame.style.aspectRatio = image.naturalWidth + " / " + image.naturalHeight;
+      frame.style.minHeight = "0";
+      frame.style.maxHeight = "420px";
+    };
+    image.src = url;
+    image.hidden = false;
+    silhouette.hidden = true;
+    state.textContent = "ОРИГИНАЛ · " + file.name;
+    clearButton.hidden = false;
+  }
+
   function clearCard(card) {
     const input = card.querySelector(".portrait-upload-input");
     const image = card.querySelector(".portrait-preview");
