@@ -81,3 +81,9 @@
 @media(prefers-reduced-motion:reduce){
   .media-workspace *,.cloud-archive *,.media-local-vault *,.tour-audio-hub *{scroll-behavior:auto!important;transition:none!important}
 }
+
+.media-link-open{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:end;gap:10px;margin:12px 0}
+.media-link-open label{grid-column:1/-1;color:#40364a;font-size:14px;font-weight:700}
+.media-link-open input{width:100%;min-width:0;min-height:46px;padding:10px 12px;border:1px solid rgba(124,92,196,.28);border-radius:10px;background:#fff;color:#30243f;font:15px/1.4 system-ui,sans-serif}
+.media-link-open button{white-space:nowrap}
+@media(max-width:620px){.media-link-open{grid-template-columns:1fr}.media-link-open label{grid-column:auto}.media-link-open button{width:100%}}
