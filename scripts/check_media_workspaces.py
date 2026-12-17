@@ -5,6 +5,7 @@ root = Path(__file__).resolve().parents[1]
 music_page = (root / "music.md").read_text(encoding="utf-8")
 family_page = (root / "family-board.md").read_text(encoding="utf-8")
 family_tabs = (root / "assets/js/family-board-tabs.js").read_text(encoding="utf-8")
+family_map_js = (root / "assets/js/family-board-map.js").read_text(encoding="utf-8")
 media_page = (root / "media.md").read_text(encoding="utf-8")
 music_js = (root / "assets/js/music-workspace.js").read_text(encoding="utf-8")
 guidance_js = (root / "assets/js/kc-contextual-panels.js").read_text(encoding="utf-8")
@@ -16,6 +17,13 @@ player_page = (root / "media-player.md").read_text(encoding="utf-8")
 player_js = (root / "assets/js/media-library.js").read_text(encoding="utf-8")
 cloud_page = (root / "cloud-network.md").read_text(encoding="utf-8")
 registry = json.loads((root / "CORE/registries/storage_target_registry.json").read_text(encoding="utf-8"))
+assert "family-board-tabs.js" in family_page and "ArrowRight" in family_tabs and "aria-selected" in family_tabs
+assert 'closest("main")' in family_tabs, "Family tabs must be scoped to the main page container"
+assert 'komarova:family-board-tab' in family_tabs, "Family tab changes must notify dependent modules"
+assert "ensureMap" in family_map_js and "mapInitialized" in family_map_js, "Family map must initialize lazily and only once"
+assert 'document.addEventListener("komarova:family-board-tab"' in family_map_js, "Family map must listen to the tab controller"
+assert '$("[data-fb-tab]").forEach' not in family_map_js, "Duplicate tab handlers must not be reintroduced"
+assert 'if (!$("[data-fb-panel=\\"map\\"]").hidden) ensureMap();' in family_map_js, "Map should initialize only when its tab is active"
 
 assert "permalink: /music/" in music_page
 for token in ('id="music-files"', 'id="music-save-files"', 'id="music-track-list"', 'id="music-audio"', 'id="music-playlist-filter"'):
