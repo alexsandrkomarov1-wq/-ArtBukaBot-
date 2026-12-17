@@ -131,7 +131,7 @@ permalink: /family-board/
 <link rel="stylesheet" href="{{ '/assets/css/family-album-sources.css' | relative_url }}?v=20261217-free-audio-readers-1">
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
-<script src="{{ '/assets/js/family-board-tabs.js' | relative_url }}?v=20261217-independent-tabs-1" defer></script>
+<script src="{{ '/assets/js/family-board-tabs.js' | relative_url }}?v=20261217-family-tabs-lazy-map-2" defer></script>
 <script src="{{ '/assets/js/family-board-map.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" defer></script>
 <script src="{{ '/assets/data/family-album-sources.js' | relative_url }}?v=20261217-free-audio-readers-1" defer></script>
 <script src="{{ '/assets/js/family-album-sources.js' | relative_url }}?v=20261217-free-audio-readers-1" defer></script>
