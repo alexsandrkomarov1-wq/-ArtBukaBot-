@@ -13,6 +13,8 @@ description: Лёгкая студия движения с занятиями й
       <div><span>Сегодня</span><strong data-move-today-minutes>0 мин</strong><small>занятий завершено</small></div>
       <div><span>На этой неделе</span><strong data-move-week-minutes>0 мин</strong><small>время движения</small></div>
       <div><span>Серия</span><strong data-move-streak>0 дней</strong><small>дней с активностью</small></div>
+      <div><span>Пройдено сегодня</span><strong data-move-today-km>0 км</strong><small>ручная запись прогулок</small></div>
+      <div><span>За 7 дней</span><strong data-move-week-km>0 км</strong><small>дистанция прогулок</small></div>
     </div>
   </header>
 
@@ -47,6 +49,20 @@ description: Лёгкая студия движения с занятиями й
       <label><span>Вода, стаканы</span><div class="movement-stepper"><button type="button" data-water-minus aria-label="Уменьшить">−</button><strong data-water-count>0</strong><button type="button" data-water-plus aria-label="Добавить стакан">＋</button></div><small>Отметки сохраняются на этом устройстве.</small></label>
       <div class="movement-breath"><span>Дыхательная пауза</span><div class="movement-breath-orb" data-breath-orb><span data-breath-label>Вдох</span></div><button type="button" class="movement-button" data-breath-toggle>Начать дыхание</button><small>Мягкий цикл 4 секунды вдох, 4 секунды выдох.</small></div>
     </div>
+  </section>
+
+  <section class="movement-panel" aria-labelledby="walk-log-title">
+    <div class="movement-section-heading"><div><p class="movement-eyebrow">ПРОГУЛКИ</p><h2 id="walk-log-title">Записать пройденное расстояние</h2></div></div>
+    <form class="movement-walk-form" data-move-walk-form>
+      <label>Дата прогулки<input type="date" name="date" data-move-walk-date required></label>
+      <label>Расстояние, км<input type="number" name="distance" min="0.01" max="200" step="0.01" inputmode="decimal" placeholder="Например, 3.5"></label>
+      <label>Шаги<input type="number" name="steps" min="1" max="200000" step="1" inputmode="numeric" placeholder="Например, 6500"></label>
+      <label class="movement-walk-note">Заметка<input type="text" name="note" maxlength="160" placeholder="Например, прогулка в парке"></label>
+      <button class="movement-button movement-button-primary" type="submit">Сохранить прогулку</button>
+    </form>
+    <p class="movement-footnote">Дистанцию и шаги вводи по фактическим данным телефона, часов или вручную. Приложение не придумывает пройденные километры и не заявляет, что измеряет их само.</p>
+    <div class="movement-history" data-move-walk-history><p>Пока нет записанных прогулок.</p></div>
+    <button type="button" class="movement-text-button" data-move-clear-walks>Очистить историю прогулок</button>
   </section>
 
   <section class="movement-panel" aria-labelledby="history-title">
