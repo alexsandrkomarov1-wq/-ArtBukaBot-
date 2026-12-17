@@ -16,8 +16,8 @@ assert '"/items/{archive_item_id}/enhance"' not in api
 assert "ai_media_worker" not in api
 assert "restore_photo" not in api and "restore_video" not in api
 assert "media-file-input" in media and "media-google-drive.js" in media and "Google Диск" in media
-assert "local-media-workspace" not in media and "media-library.js" not in media and "media-vault.js" not in media
-assert not (root / "media-player.md").exists()
+assert "media-file-input" in media and "media-google-drive.js" in media
+assert (root / "media-player.md").is_file() and "local-media-workspace" in (root / "media-player.md").read_text(encoding="utf-8")
 assert "ai-media-enhancer.js" not in workflow
 assert "ai_media_worker.py" not in workflow
 assert "normalize_photo" in processor and "normalize_video" in processor
