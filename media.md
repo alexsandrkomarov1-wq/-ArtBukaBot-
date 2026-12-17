@@ -76,6 +76,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
   <div class="kc-drive-panel" id="kc-drive-panel" aria-labelledby="kc-drive-title">
     <div class="kc-drive-panel__heading"><div><h3 id="kc-drive-title">Связать семейный альбом с Google Диском</h3><p>Вход выполняется через Google. Пароль на этом сайте не вводится.</p></div><span class="media-status" data-drive-connection-state>Ожидает входа</span></div>
     <div class="kc-drive-panel__actions">
+      <button class="media-button" type="button" id="kc-drive-connect-start">Подключить Google Drive</button>
       <div id="kc-drive-google-signin" aria-label="Вход через Google"></div>
       <button class="media-button" type="button" id="kc-drive-authorize" disabled>Разрешить доступ к Google Диску</button>
       <button class="media-button" type="button" id="kc-drive-folder" disabled>Выбрать папку «IRA KOMAROVA»</button>
@@ -96,8 +97,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 </section>
 </details>
 
-<script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/drive-fingerprint.js' | relative_url }}?v=20261217-content-fingerprint-progress-2" defer></script>
-<script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261217-drive-timeout-adaptive-queue-2" defer></script>
+<script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261217-drive-lazy-init-1" defer></script>
 <script src="{{ '/assets/js/media-archive-gallery.js' | relative_url }}?v=20261216-media-25d-1" defer></script>
 <script src="{{ '/assets/js/kc-gallery-25d-ux.js' | relative_url }}?v=20261203-gallery-ux-1" defer></script>
