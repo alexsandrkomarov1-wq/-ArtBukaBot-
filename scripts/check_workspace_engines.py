@@ -10,7 +10,7 @@ modules=manifest["modules"]
 assert modules["book-world"]["primary_engine"] == "book-engine.js"
 assert modules["book-world"]["status"] == "web_local_reader_implemented_ci_pending"
 assert "EPUB_external_reader_share_or_download" in modules["book-world"]["fallbacks"]
-assert modules["natal-and-symbolic-tools"]["status"] == "planned_not_implemented"
+assert modules["natal-and-symbolic-tools"]["status"] == "approved_specification_implementation_pending"
 assert modules["city-architecture"]["status"] == "existing_map_foundations_isolation_incomplete"
 assert modules["home-and-dacha-planner"]["status"] == "planned_not_implemented"
 assert modules["travel"]["status"] == "existing_maps_and_routes_partial"
