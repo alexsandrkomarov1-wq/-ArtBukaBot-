@@ -35,6 +35,7 @@ description: Личный дневник показателей здоровья
       <div><span>Всего занятий</span><strong data-health-workouts>0</strong></div>
       <div><span>Минут тренировок</span><strong data-health-minutes>0</strong></div>
       <div><span>За последние 7 дней</span><strong data-health-week>0</strong></div>
+      <div><span>Пройдено за 7 дней</span><strong data-health-walk-km>0 км</strong></div>
     </div>
     <p class="health-caption">Сводка берётся из дневника занятий раздела «Моё движение» на этом устройстве.</p>
   </section>
