@@ -66,7 +66,9 @@ assert media_manifest.get("name") == "KOMAROVA_CORE MEDIA"
 assert media_manifest.get("short_name") == "CORE MEDIA"
 assert media_manifest.get("display") == "standalone"
 assert media_manifest.get("scope") == "/-ArtBukaBot-/"
-assert media_manifest.get("start_url") == "/-ArtBukaBot-/media/?source=pwa-install#local-media-workspace"
+assert media_manifest.get("start_url") == "/-ArtBukaBot-/media/?source=pwa-install#repository-photo-gallery"
+assert (site / "media-player" / "index.html").is_file(), "Missing separate universal media studio page"
+assert "local-media-workspace" not in media_html, "The family gallery must not mount the universal media studio"
 media_icons = {item["sizes"]: item for item in media_manifest["icons"] if item.get("type") == "image/png"}
 for size in ("192x192", "512x512"):
     assert size in media_icons, f"Missing Media PWA icon {size}"
