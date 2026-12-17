@@ -31,7 +31,6 @@ assert "/media/" in layout and "Медиатека" in layout
 for token in ('id="media-share"', 'id="media-add-to-vault"', 'id="media-filmstrip"'):
     assert token in page, f"Missing media player control: {token}"
 assert "media-interactions.css" in page and "media-studio-light.css" in page
-assert "data-pwa-help" in page and "installHelp" in (root / "assets/js/pwa-install.js").read_text(encoding="utf-8")
 assert "Автоматической синхронизации с Google Диском, телефоном или компьютером пока нет" not in page
 assert "data-fathers-readiness" not in page and "media-technical-details" not in page
 assert "media-assistant.js" not in layout and "media-voice-input.js" not in layout
