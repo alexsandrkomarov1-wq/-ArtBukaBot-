@@ -102,18 +102,33 @@ jobs:
             fi
             echo "Verified marker: $marker"
           }
-          fetch_page "/release.json" /tmp/kc-release.json
-          fetch_page "/health" /tmp/kc-health.json
-          EXPECTED_RELEASE_SHA="${{ github.event.workflow_run.head_sha }}" node <<'NODE'
+          EXPECTED_RELEASE_SHA="${{ github.event.workflow_run.head_sha }}"
+          RELEASE_MATCHED=0
+          for attempt in $(seq 1 12); do
+            fetch_page "/release.json" /tmp/kc-release.json
+            fetch_page "/health" /tmp/kc-health.json
+            if EXPECTED_RELEASE_SHA="$EXPECTED_RELEASE_SHA" node <<'NODE'
           const fs = require("node:fs");
           const expected = process.env.EXPECTED_RELEASE_SHA;
           const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
           const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
           if (release.commit_sha !== expected || health.releaseSha !== expected) {
-            throw new Error("Cloudflare and Pages release identities do not match the triggering Pages commit");
+            console.log("Cloudflare release is not visible yet; waiting for deployment propagation.");
+            process.exit(1);
           }
           console.log("Verified Cloudflare serves the exact GitHub Pages release:", expected);
           NODE
+            then
+              RELEASE_MATCHED=1
+              break
+            fi
+            echo "Release identity check attempt $attempt/12 did not match; retrying in 5 seconds."
+            sleep 5
+          done
+          if [ "$RELEASE_MATCHED" != "1" ]; then
+            echo "::error::Cloudflare did not begin serving the triggering Pages release within 60 seconds."
+            exit 1
+          fi
           fetch_page "/" /tmp/kc-home.html
           require_marker /tmp/kc-home.html 'id="kc-home-title"'
           require_marker /tmp/kc-home.html 'class="kc-family-gallery"'
