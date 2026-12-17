@@ -40,8 +40,8 @@ media_attrs=probe(media)
 music_attrs=probe(music)
 assert media_attrs.get("data-archive-frame",0)==3,"The family gallery must render three independent archive windows"
 assert media_attrs.get("data-archive-gallery-toggle",0)>=1,"The family album must expose its own slideshow control"
-assert not (root/"media-player"/"index.html").exists(),"The universal web media player route must be retired"
-assert "/media-player/" not in home and "/media-player/" not in media,"No visible route to the retired web player may remain"
+assert (root/"media-player"/"index.html").is_file(),"The universal web media player route must remain available"
+assert "/media-player/" in home or "/media-player/" in media,"The restored web media player must have a visible route"
 assert "data-archive-music" not in media_attrs,"Music playback must remain a separate workspace, not be embedded in the family album"
 assert music_attrs.get("id",0)>=1 and 'id="music-audio"' in music,"The standalone music workspace must provide its own audio player"
 assert 'id="media-file-input"' in media,"Google Drive upload picker must remain on the family archive page"
