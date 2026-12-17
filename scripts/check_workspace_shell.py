@@ -8,13 +8,13 @@ for path in required:
     if not path.is_file() or path.stat().st_size == 0:
         raise SystemExit(f"Workspace output missing or empty: {path}")
 html = page.read_text(encoding="utf-8")
-for panel in ("library", "desk", "media"):
+for panel in ("library", "desk"):
     if f'data-kc-workspace-frame="{panel}"' not in html:
         raise SystemExit(f"Missing workspace frame: {panel}")
-if html.count("data-kc-workspace-frame=") != 3:
-    raise SystemExit("Workspace must have exactly three panels")
+if html.count("data-kc-workspace-frame=") != 2 or "data-kc-workspace-frame=\"media\"" in html:
+    raise SystemExit("Workspace must contain only the library and desk panels; the media player is retired")
 if "sessionStorage" not in (assets / "js/kc-workspace.js").read_text(encoding="utf-8"):
     raise SystemExit("Panel session persistence is missing")
 if "kc:external-navigation" not in (assets / "js/kc-link-routing.js").read_text(encoding="utf-8"):
     raise SystemExit("In-app external navigation handoff is missing")
-print("Three-pane workspace and Android/PWA icon contract: OK (3 panels, state, routing, 4 required icons)")
+print("Two-pane workspace and Android/PWA icon contract: OK (library, desk, state, routing, 4 required icons)")
