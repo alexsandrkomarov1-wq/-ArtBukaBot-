@@ -2,6 +2,7 @@
 "use strict";
 const gallery=document.querySelector(".archive-gallery");
 if(!gallery)return;
+const controls=gallery.parentElement;
 const photos=(gallery.dataset.galleryPhotos||"").split("|").filter(Boolean);
 const frames=[...gallery.querySelectorAll("[data-archive-frame]")];
 const book=gallery.querySelector(".archive-book-spread");
@@ -21,11 +22,11 @@ if(status)status.textContent="Кадры "+(indexes[0]+1)+"–"+(indexes[2]+1)+"
 };
 if(book&&!reduce&&step!==0){book.classList.add("is-turning");window.setTimeout(()=>{update();book.classList.remove("is-turning");},360);}else update();
 };
-const toggle=gallery.querySelector("[data-archive-gallery-toggle]");
+const toggle=controls.querySelector("[data-archive-gallery-toggle]");
 const stop=()=>{if(timer!==null)window.clearInterval(timer);timer=null;if(toggle){toggle.textContent="▶ Слайдшоу";toggle.setAttribute("aria-pressed","false");}};
 const start=()=>{if(reduce||timer!==null)return;if(toggle){toggle.textContent="Ⅱ Пауза";toggle.setAttribute("aria-pressed","true");}timer=window.setInterval(()=>paint(1),6500);};
-gallery.querySelectorAll("[data-archive-gallery-prev]").forEach(button=>button.addEventListener("click",()=>paint(-1)));
-gallery.querySelectorAll("[data-archive-gallery-next]").forEach(button=>button.addEventListener("click",()=>paint(1)));
+controls.querySelectorAll("[data-archive-gallery-prev]").forEach(button=>button.addEventListener("click",()=>paint(-1)));
+controls.querySelectorAll("[data-archive-gallery-next]").forEach(button=>button.addEventListener("click",()=>paint(1)));
 if(toggle)toggle.addEventListener("click",()=>timer===null?start():stop());
 if(stage&&!reduce){
 stage.setAttribute("data-kc-media-engine","2.5d");
@@ -35,7 +36,7 @@ stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--kc-media-t
 stage.addEventListener("pointerdown",event=>{if(event.pointerType==="touch"){startX=event.clientX;startY=event.clientY;}});
 stage.addEventListener("pointerup",event=>{if(event.pointerType!=="touch")return;const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2)paint(dx<0?1:-1);});
 }
-const viewer=gallery.parentElement.querySelector("[data-archive-open-viewer]");
+const viewer=controls.querySelector("[data-archive-open-viewer]");
 if(viewer)viewer.addEventListener("click",()=>{const base=document.documentElement.dataset.baseurl||"";location.assign(base+"/media-player/#local-media-workspace");});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(!reduce)start();});
 window.addEventListener("pagehide",stop);
