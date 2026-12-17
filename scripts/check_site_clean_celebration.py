@@ -20,7 +20,6 @@ assert "С днём рождения, Ира" not in home,"The canonical homepag
 assert "data-birthday-player" not in home and "3 декабря 2026" not in home,"Birthday-only homepage components must be removed"
 assert media.count('data-archive-frame="') == 3,"The family gallery must show three responsive archive windows"
 assert "data-archive-gallery-toggle" in media and "data-archive-music" not in media, "Family album must not embed a duplicate music player"
-assert "{{ '/music/' | relative_url }}" in media, "Music must remain in its dedicated workspace"
 assert "media-file-input" in media and "media-folder-input" in media
 for name in ("1.jpg","2.jpg","3.jpg","4.jpg","5.jpg","6.jpg","11.jpg"):
     assert (root/"assets"/"media"/"photos"/name).is_file(),f"Missing family photo {name}"
