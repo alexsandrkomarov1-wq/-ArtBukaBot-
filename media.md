@@ -73,7 +73,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
     <a class="media-button" href="https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link" target="_blank" rel="noopener noreferrer">Открыть общую папку IRA KOMAROVA ↗</a>
     <a class="media-button" href="https://mega.nz/" target="_blank" rel="noopener noreferrer">Открыть MEGA ↗</a>
     <a class="media-button" href="#kc-drive-upload">Выбрать файлы для загрузки</a>
-    <a class="media-button" href="#media-local-vault">Локальные альбомы</a>
+    <a class="media-button" href="{{ '/media-player/' | relative_url }}#media-local-vault">Локальные альбомы</a>
   </div>
   <div class="kc-drive-panel" id="kc-drive-panel" aria-labelledby="kc-drive-title">
     <div class="kc-drive-panel__heading"><div><h3 id="kc-drive-title">Связать семейный альбом с Google Диском</h3><p>Вход выполняется через Google. Пароль на этом сайте не вводится.</p></div><span class="media-status" data-drive-connection-state>Ожидает входа</span></div>
