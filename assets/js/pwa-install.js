@@ -63,11 +63,11 @@
   }
   if ("serviceWorker" in navigator && window.isSecureContext) {
     const baseSegments = (document.documentElement.dataset.baseurl || "").split("/").filter(Boolean);
-    const basePath = baseSegments.length ? "/" + baseSegments.join("/") : "";
+    const isWorkerHost = location.hostname === "artbukabot.alexsandr-komarov1.workers.dev";
+    const basePath = isWorkerHost ? "" : (baseSegments.length ? "/" + baseSegments.join("/") : "");
     const workerPath = `${basePath}/service-worker.js`;
     const workerScope = `${basePath}/`;
     window.addEventListener("load", () => navigator.serviceWorker.register(workerPath, {scope: workerScope}).catch(() => {
-      // The bundled Capacitor app remains local even when browser SW registration is unavailable.
       say("Локальная оболочка доступна. Фоновое кэширование браузера на этой платформе недоступно.");
     }));
   }
