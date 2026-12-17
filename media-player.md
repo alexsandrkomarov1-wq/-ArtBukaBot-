@@ -6,7 +6,7 @@ description: Отдельное пространство просмотра ви
 ---
 <link rel="stylesheet" href="{{ '/assets/css/media-interactions.css' | relative_url }}?v=20261202-playback-speed-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-studio-light.css' | relative_url }}?v=20261209-media-studio-1">
-<link rel="stylesheet" href="{{ '/assets/css/media-readability.css' | relative_url }}?v=20261214-readable-1">
+<link rel="stylesheet" href="{{ '/assets/css/media-readability.css' | relative_url }}?v=20261217-direct-media-url-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-archive-gallery.css' | relative_url }}?v=20261216-media-25d-1">
 <h1 class="media-page-title">Медиаплеер</h1>
 <p class="media-intro">Отдельное пространство для локального просмотра видео, аудио, фотографий и документов. Файлы открываются только после выбора на устройстве; автоматическая отправка в облако не выполняется.</p>
