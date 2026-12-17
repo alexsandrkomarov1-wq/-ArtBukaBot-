@@ -50,7 +50,7 @@ assert "ALLOWED_ORIGINS" in WORKER and "Access-Control-Allow-Origin" in WORKER
 assert 'const pagesBasePath = "/-ArtBukaBot-"' in WORKER
 assert 'url.pathname.startsWith(pagesBasePath + "/")' in WORKER
 assert "return env.ASSETS.fetch(request);" in WORKER
-assert '"/-ArtBukaBot-/*"' in CONFIG
+assert "run_worker_first = true" in CONFIG
 assert 'Access-Control-Allow-Origin", "*"' not in WORKER
 assert "Cache-Control" in WORKER and "no-store" in WORKER
 assert "body.keys" in WORKER and "RSASSA-PKCS1-v1_5" in WORKER
