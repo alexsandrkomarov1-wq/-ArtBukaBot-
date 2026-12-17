@@ -260,6 +260,11 @@ async function getDriveUploadStatus(request, token) {
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const pagesBasePath = "/-ArtBukaBot-";
+    if (url.pathname === pagesBasePath || url.pathname.startsWith(pagesBasePath + "/")) {
+      url.pathname = url.pathname.slice(pagesBasePath.length) || "/";
+      request = new Request(url, request);
+    }
     const headers = corsHeaders(request, env);
     const origin = request.headers.get("Origin") || "";
     if (request.method === "OPTIONS") {
@@ -276,6 +281,9 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/health") {
       return json({ ok: true, service: "artbukabot", releaseSha: env.KCORE_RELEASE_SHA || "unversioned", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), archiveProvider: "google-drive", r2Archive: "disabled" }, 200, headers);
+    }
+    if ((request.method === "GET" || request.method === "HEAD") && !url.pathname.startsWith("/api/")) {
+      return env.ASSETS.fetch(request);
     }
     try {
       if (url.pathname.startsWith("/api/archive/") || url.pathname.startsWith("/api/walks")) {
