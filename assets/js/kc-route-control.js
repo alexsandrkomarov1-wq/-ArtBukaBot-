@@ -35,6 +35,7 @@
     const route = button.dataset.kcRoute;
     const active = route === current;
     button.setAttribute("aria-pressed", String(active));
+    button.disabled = !current || active;
     button.textContent = route === "worker"
       ? (active ? "Основной маршрут · выбран" : "Включить основной Worker")
       : (active ? "Резерв Pages · выбран" : "Включить резерв Pages");
