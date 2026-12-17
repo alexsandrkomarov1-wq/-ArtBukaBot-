@@ -336,13 +336,17 @@
   $("[data-fb-person]").addEventListener("change",()=>{renderMarkers();if(selectedPlace)selectPlace(selectedPlace,false);});
   $("[data-fb-radius]").addEventListener("change",()=>setMapStatus("Радиус изменён. Нажмите ↻ для нового поиска."));
   $("[data-fb-refresh]").addEventListener("click",findNearby);
-  $$("[data-fb-tab]").forEach(button=>button.addEventListener("click",()=>{
-    $$("[data-fb-tab]").forEach(tab=>{const active=tab===button;tab.classList.toggle("is-active",active);tab.setAttribute("aria-selected",String(active));});
-    $$("[data-fb-panel]").forEach(panel=>{panel.hidden=panel.dataset.fbPanel!==button.dataset.fbTab;});
-    if(button.dataset.fbTab==="map"&&map)setTimeout(()=>map.invalidateSize(),80);
-  }));
+  let mapInitialized = false;
+  const ensureMap = () => {
+    if (mapInitialized) { if (map) setTimeout(() => map.invalidateSize(), 80); return; }
+    mapInitialized = true;
+    initMap();
+  };
+  document.addEventListener("komarova:family-board-tab", event => {
+    if (event.detail && event.detail.name === "map") ensureMap();
+  });
   setMapMode("2d");
-  initMap();
+  if (!$("[data-fb-panel=\"map\"]").hidden) ensureMap();
   if(window.location.hash==="#fb-map-panel"){
     const mapTab=$("[data-fb-tab='map']");
     if(mapTab)mapTab.click();
