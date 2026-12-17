@@ -56,5 +56,13 @@ assert "World_Imagery/MapServer/tile" in maps and "data-wm-map-layer" in index,"
 assert "tiles.openfreemap.org/styles/liberty" in maps and "MapLibre GL JS" in maps,"MapLibre vector map engine is missing"
 assert "kcore-3d-buildings" in maps and "kcore-terrain" in maps,"On-demand 2.5D terrain and building layers are missing"
 assert "map.on(\"error\"" in maps and "map:load-failed" in maps,"Map provider error handling is missing"
+home=(ROOT/"index.md").read_text(encoding="utf-8")
+wallpaper_js=(ROOT/"assets/js/kc-desktop-wallpaper.js").read_text(encoding="utf-8")
+wallpaper_css=(ROOT/"assets/css/kc-desktop-wallpaper.css").read_text(encoding="utf-8")
+assert "data-kc-desktop-wallpaper" in home and "kc-desktop-wallpaper.css" in home and "kc-desktop-wallpaper.js" in home,"Desktop wallpaper is not wired into the home screen"
+assert wallpaper_js.count("commons.wikimedia.org/wiki/Special:FilePath/")==4,"Four open Commons wallpaper photographs must be available"
+assert all(term in wallpaper_js for term in ("Philip Nalangan","Oliver Ren","Rose Abrams","Quintin Soloviev","CC BY 4.0","CC BY-SA 3.0")),"Wallpaper author and license attribution is incomplete"
+assert "data-kc-wallpaper-prev" in home and "data-kc-wallpaper-next" in home and "data-kc-wallpaper-auto" in home and "45000" in wallpaper_js,"Wallpaper manual and automatic controls are missing"
+assert "kc-desktop-wallpaper.js" in service_worker and "kc-desktop-wallpaper.css" in service_worker and "komarova-core-offline-v42" in service_worker,"Wallpaper shell assets are not included in the offline cache"
 assert "data-wm-speak" in index and "data-wm-stops" in index and "data-wm-map" in index,"Walk guide controls missing"
 print("Main stability audit passed: contextual workspace navigation, responsive three-area layout, six city tours, offline book shelf and satellite map contracts verified.")
