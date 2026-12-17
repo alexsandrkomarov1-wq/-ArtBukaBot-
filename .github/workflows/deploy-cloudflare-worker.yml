@@ -118,6 +118,14 @@ jobs:
           require_marker /tmp/kc-home.html 'id="kc-home-title"'
           require_marker /tmp/kc-home.html 'class="kc-family-gallery"'
           require_marker /tmp/kc-home.html 'Ира Комарова'
+          require_marker /tmp/kc-home.html 'data-baseurl="/-ArtBukaBot-"'
+          require_marker /tmp/kc-home.html '/-ArtBukaBot-/assets/js/core-module-runtime.js'
+          fetch_page "/-ArtBukaBot-/" /tmp/kc-home-prefixed.html
+          require_marker /tmp/kc-home-prefixed.html 'id="kc-home-title"'
+          fetch_page "/-ArtBukaBot-/assets/js/core-module-runtime.js" /tmp/kc-core-runtime-prefixed.js
+          require_marker /tmp/kc-core-runtime-prefixed.js "window.KomCoreSystem"
+          fetch_page "/-ArtBukaBot-/travel/" /tmp/kc-travel-prefixed.html
+          require_marker /tmp/kc-travel-prefixed.html "kc-travel-globe"
           fetch_page "/ira-art/" /tmp/kc-ira-art.html
           require_marker /tmp/kc-ira-art.html "IRA ART SPACE"
           require_marker /tmp/kc-ira-art.html "data-canvas"
