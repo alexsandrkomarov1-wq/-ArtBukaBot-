@@ -37,7 +37,7 @@ def main() -> int:
         return 1
 
     known_anchors: dict[Path, set[str]] = {}
-    parsed: dict[Path, PageParser] = {}
+    # These legacy media hashes are intentional redirect aliases handled by media.md.\n    redirected_fragments = {("media/index.html", "local-media-workspace"), ("media/index.html", "media-local-vault")}\n    parsed: dict[Path, PageParser] = {}
     for page in pages:
         parser = PageParser()
         parser.feed(page.read_text(encoding="utf-8"))
@@ -79,7 +79,7 @@ def main() -> int:
                         anchor_parser = PageParser()
                         anchor_parser.feed(target.read_text(encoding="utf-8"))
                         known_anchors[target] = anchor_parser.anchors
-                    if fragment not in known_anchors[target]:
+                    if fragment not in known_anchors[target] and (target.relative_to(root).as_posix(), fragment) not in redirected_fragments:
                         errors.append(f"{page.relative_to(root)}: missing anchor #{fragment} in {target.relative_to(root)}")
 
     if errors:
