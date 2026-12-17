@@ -24,6 +24,10 @@ assert "ensureMap" in family_map_js and "mapInitialized" in family_map_js, "Fami
 assert 'document.addEventListener("komarova:family-board-tab"' in family_map_js, "Family map must listen to the tab controller"
 assert '$("[data-fb-tab]").forEach' not in family_map_js, "Duplicate tab handlers must not be reintroduced"
 assert 'if (!$("[data-fb-panel=\\"map\\"]").hidden) ensureMap();' in family_map_js, "Map should initialize only when its tab is active"
+for token in ('data-fb-compose', 'data-fb-filter', 'data-fb-city-search', 'data-fb-refresh', 'data-fb-map-mode', 'data-fb-person', 'data-fb-radius'):
+    assert token in family_page, f"Missing family board control: {token}"
+for token in ('[data-fb-compose]', '[data-fb-filter]', '[data-fb-city-search]', '[data-fb-refresh]', '[data-fb-map-mode]', '[data-fb-person]', '[data-fb-radius]'):
+    assert token in family_map_js, f"Missing family board event handler: {token}"
 
 assert "permalink: /music/" in music_page
 for token in ('id="music-files"', 'id="music-save-files"', 'id="music-track-list"', 'id="music-audio"', 'id="music-playlist-filter"'):
