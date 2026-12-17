@@ -4,7 +4,6 @@ root = Path(__file__).resolve().parents[1]
 home = (root / "index.md").read_text(encoding="utf-8")
 media = (root / "media.md").read_text(encoding="utf-8")
 api = (root / "backend/app/cloud_archive_api.py").read_text(encoding="utf-8")
-viewer = (root / "assets/js/media-library.js").read_text(encoding="utf-8")
 workflow = (root / ".github/workflows/pages-build.yml").read_text(encoding="utf-8")
 processor = (root / "backend/app/media_processing.py").read_text(encoding="utf-8")
 worker = (root / "backend/app/media_worker.py").read_text(encoding="utf-8")
