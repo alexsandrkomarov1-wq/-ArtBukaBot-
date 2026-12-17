@@ -8,6 +8,7 @@ css=Path("assets/css/site-clean-celebration.css").read_text(encoding="utf-8")
 js=Path("assets/js/site-clean-celebration.js").read_text(encoding="utf-8")
 home=(root/"index.html").read_text(encoding="utf-8")
 media=(root/"media"/"index.html").read_text(encoding="utf-8")
+player=(root/"media-player"/"index.html").read_text(encoding="utf-8")
 music=(root/"music"/"index.html").read_text(encoding="utf-8")
 
 class AttributeProbe(HTMLParser):
@@ -37,12 +38,14 @@ assert "С днём рождения, Ира" not in home,"The canonical homepag
 assert "data-birthday-player" not in home and "3 декабря 2026" not in home,"Birthday-only homepage components must be removed"
 
 media_attrs=probe(media)
+player_attrs=probe(player)
 music_attrs=probe(music)
 assert media_attrs.get("data-archive-frame",0)==3,"The family gallery must render three independent archive windows"
 assert media_attrs.get("data-archive-gallery-toggle",0)>=1,"The family album must expose its own slideshow control"
+assert 'id="media-folder-input"' in player and 'id="media-video"' in player,"The separate media player must expose its folder picker and video control"
 assert "data-archive-music" not in media_attrs,"Music playback must remain a separate workspace, not be embedded in the family album"
 assert music_attrs.get("id",0)>=1 and 'id="music-audio"' in music,"The standalone music workspace must provide its own audio player"
-assert 'id="media-file-input"' in media and 'id="media-folder-input"' in media
+assert 'id="media-file-input"' in media,"Google Drive upload picker must remain on the family archive page"
 for name in ("1.jpg","2.jpg","3.jpg","4.jpg","5.jpg","6.jpg","11.jpg"):
     assert (root/"assets"/"media"/"photos"/name).is_file(),f"Missing family photo {name}"
 assert "backdrop-filter:blur(10px)" in css or "backdrop-filter:blur(12px)" in css
