@@ -63,6 +63,5 @@
     "live_backend_state": "not_inspected_through_connected_supabase_project"
   },
   "distribution_policy": "Do not label or distribute this as a complete synchronized cross-platform release until all blocking gates relevant to the target platform matrix pass.",
-  "last_code_change_commit": "d5171e243b71bce95371380f0a43bae8ecbfe8b1",
-  "release_readiness_record_commit": "70c06170ff188efd2aac943e5cd41deb0f7cc455"
+  "last_code_change_commit": "d5171e243b71bce95371380f0a43bae8ecbfe8b1"
 }
