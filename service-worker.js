@@ -10,7 +10,8 @@ const CORE_PAGES = [
 ].map(scoped);
 const CORE_ASSETS = [
   "/assets/js/core-module-runtime.js", "/assets/js/kc-contextual-panels.js",
-  "/assets/js/app-update.js", "/assets/css/app-update.css",\n  "/assets/js/home-family-gallery.js", "/assets/css/home-family-gallery.css",
+  "/assets/js/app-update.js", "/assets/css/app-update.css",
+  "/assets/js/home-family-gallery.js", "/assets/css/home-family-gallery.css",
   "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js", "/assets/js/book-engine.js",
   "/assets/js/kc-architecture-backdrop.js", "/assets/js/places-gallery.js",
   "/assets/js/family-portraits.js", "/assets/js/kc-link-routing.js",
