@@ -1,26 +1,48 @@
+from html.parser import HTMLParser
 from pathlib import Path
 import sys
+
 root=Path(sys.argv[1] if len(sys.argv)>1 else "_site")
 layout=Path("_layouts/default.html").read_text(encoding="utf-8")
 css=Path("assets/css/site-clean-celebration.css").read_text(encoding="utf-8")
 js=Path("assets/js/site-clean-celebration.js").read_text(encoding="utf-8")
 home=(root/"index.html").read_text(encoding="utf-8")
 media=(root/"media"/"index.html").read_text(encoding="utf-8")
+music=(root/"music"/"index.html").read_text(encoding="utf-8")
+
+class AttributeProbe(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.attributes={}
+    def handle_starttag(self,tag,attrs):
+        for name,value in attrs:
+            self.attributes[name]=self.attributes.get(name,0)+1
+
+def probe(source):
+    parser=AttributeProbe()
+    parser.feed(source)
+    return parser.attributes
+
 menu=layout.partition('<div class="kc-menu-root">')[2].partition('<div class="family-helper"')[0]
 assert menu and menu.count('data-kc-nav-screen="')==3 and 'data-kc-menu-drawer' in menu and 'data-kc-nav-spaces' in menu and 'data-kc-nav-sections' in menu and 'data-kc-nav-tools' in menu,"The shared menu must expose exactly three navigation screens and their workspace, section and tool containers"
 assert 'data-kc-menu-empty' in menu and 'data-family-helper-open' in menu and 'data-kc-menu-item' not in layout,"The three-screen menu must retain its empty state and local family-helper control without legacy item hooks"
 assert 'data-family-helper' in layout and layout.count('data-family-helper-action=')==4,"The family helper popup must include its four local actions"
-MENU_JS = Path("assets/js/assistant-menu.js").read_text(encoding="utf-8")
+MENU_JS=Path("assets/js/assistant-menu.js").read_text(encoding="utf-8")
 assert "Telegram" in MENU_JS and "/telegram/" in MENU_JS,"Telegram entry must remain available as a contextual secondary destination"
 assert "Для администратора" not in layout and "data-kc-admin" not in layout,"Administrator controls must not appear on the family-facing site"
 assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home and 'class="kc-home-scene"' in home,"The canonical family homepage must use the current Ira Komarova album cover"
 gallery=home.partition('class="kc-family-gallery"')[2].partition("</div>")[0]
-assert gallery.count("<figure") == 6,"The canonical family homepage must contain six family photographs"
+assert gallery.count("<figure")==6,"The canonical family homepage must contain six family photographs"
 assert "С днём рождения, Ира" not in home,"The canonical homepage must not be a birthday dedication"
 assert "data-birthday-player" not in home and "3 декабря 2026" not in home,"Birthday-only homepage components must be removed"
-assert media.count('data-archive-frame="') == 3,"The family gallery must show three responsive archive windows"
-assert "data-archive-gallery-toggle" in media and "data-archive-music" not in media, "Family album must not embed a duplicate music player"
-assert "media-file-input" in media and "media-folder-input" in media
+
+media_attrs=probe(media)
+music_attrs=probe(music)
+assert media_attrs.get("data-archive-frame",0)==3,"The family gallery must render three independent archive windows"
+assert media_attrs.get("data-archive-gallery-toggle",0)>=1,"The family album must expose its own slideshow control"
+assert "data-archive-music" not in media_attrs,"Music playback must remain a separate workspace, not be embedded in the family album"
+assert music_attrs.get("id",0)>=1 and 'id="music-audio"' in music,"The standalone music workspace must provide its own audio player"
+assert 'id="media-file-input"' in media and 'id="media-folder-input"' in media
 for name in ("1.jpg","2.jpg","3.jpg","4.jpg","5.jpg","6.jpg","11.jpg"):
     assert (root/"assets"/"media"/"photos"/name).is_file(),f"Missing family photo {name}"
 assert "backdrop-filter:blur(10px)" in css or "backdrop-filter:blur(12px)" in css
@@ -28,4 +50,4 @@ assert "max-width:760px" in css and "prefers-reduced-motion" in css
 assert "AudioContext" in js and "data-clean-gallery" in js
 assert "\n\n" not in css and "\n\n" not in js,"New CSS and JS must not contain blank lines"
 assert "data-kc-menu-network" not in layout,"Technical network controls must not remain in the user menu"
-print("Site contract passed: three-screen workspace navigation, family helper, six-photo family homepage and responsive media gallery.")
+print("Site contract passed: three-screen workspace navigation, family helper, six-photo homepage, three-window family gallery and separate music player.")
