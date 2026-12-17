@@ -4,14 +4,16 @@ title: Ира Комарова · Семейное пространство
 description: Семейная история, фотографии, памятные даты и места, которые объединяют поколения.
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-route-control.css' | relative_url }}?v=20261217-manual-route-1">
+<link rel="stylesheet" href="{{ '/assets/css/kc-desktop-wallpaper.css' | relative_url }}?v=20261217-wallpaper-1">
 <link rel="stylesheet" href="{{ '/assets/css/home-family-gallery.css' | relative_url }}?v=20261217-gallery-wider-cards-4">
 <script src="{{ '/assets/js/kc-route-control.js' | relative_url }}?v=20261217-manual-route-1" defer></script>
 <section class="kc-home" aria-labelledby="kc-home-title">
+<div class="kc-desktop-wallpaper" data-kc-desktop-wallpaper aria-hidden="true"><img data-kc-wallpaper-image alt="" decoding="async" fetchpriority="high"></div>
 <header class="kc-home-hero">
 <div class="kc-home-copy">
 <p class="kc-home-eyebrow">KOMAROVA_CORE · СЕМЕЙНОЕ ПРОСТРАНСТВО</p>
 <h1 id="kc-home-title">Ира Комарова</h1>
-<p class="kc-home-lead">Семейная история, поколения, дорогие фотографии и места, к которым хочется возвращаться. Единое пространство памяти, творчества и общих открытий.</p>
+<p class="kc-home-lead">Семейная история, поколения, дорогие фотографии и места, к которым хочется возвращаться. Единое пространство памяти, творчества и общих открытий.</p><div class="kc-wallpaper-controls" data-kc-wallpaper-controls><div class="kc-wallpaper-controls__buttons"><button type="button" data-kc-wallpaper-prev aria-label="Предыдущая фотография заставки">←</button><button type="button" data-kc-wallpaper-next>Следующая фотография</button><button type="button" data-kc-wallpaper-auto aria-pressed="true">Автосмена включена</button></div><p data-kc-wallpaper-credit aria-live="polite">Заставка рабочего стола · открытые фотографии Wikimedia Commons</p></div>
 <p class="kc-subsection-link"><a href="{{ '/cartography/' | relative_url }}">Картографическая система · Земля, города и небо ↗</a></p>
 </div>
 <figure class="kc-home-scene"><img src="{{ '/assets/media/photos/2.jpg' | relative_url }}" alt="Архитектура и города" fetchpriority="high" decoding="async"><figcaption>Память семьи · поколения · места</figcaption></figure>
@@ -49,5 +51,6 @@ description: Семейная история, фотографии, памятн
 </section>
 </section>
 
+<script src="{{ '/assets/js/kc-desktop-wallpaper.js' | relative_url }}?v=20261217-wallpaper-1" defer></script>
 <script src="{{ '/assets/js/home-family-gallery.js' | relative_url }}?v=20261217-gallery-viewer-2" defer></script>
 <script src="{{ '/assets/js/home-favorite-quotes.js' | relative_url }}?v=20261217-quotes-1" defer></script>
