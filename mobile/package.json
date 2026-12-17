@@ -2,7 +2,7 @@
   "name": "komarova-core-android",
   "version": "0.1.0",
   "private": true,
-  "description": "Original KOMAROVA_CORE web client packaged for Android with Capacitor; native Kotlin client retained as a separate companion build.",
+  "description": "Legacy Capacitor preview path for KOMAROVA_CORE; not part of the canonical Android release package.",
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3"
