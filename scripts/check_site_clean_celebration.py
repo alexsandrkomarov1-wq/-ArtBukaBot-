@@ -32,7 +32,7 @@ assert "Telegram" in MENU_JS and "/telegram/" in MENU_JS,"Telegram entry must re
 assert "Для администратора" not in layout and "data-kc-admin" not in layout,"Administrator controls must not appear on the family-facing site"
 assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home and 'class="kc-home-scene"' in home,"The canonical family homepage must use the current Ira Komarova album cover"
 gallery=home.partition('class="kc-family-gallery"')[2].partition("</div>")[0]
-assert gallery.count("<figure")==6,"The canonical family homepage must contain six family photographs"
+assert gallery.count("<figure")==7,"The canonical family homepage must contain seven family photographs"
 assert "С днём рождения, Ира" not in home,"The canonical homepage must not be a birthday dedication"
 assert "data-birthday-player" not in home and "3 декабря 2026" not in home,"Birthday-only homepage components must be removed"
 
