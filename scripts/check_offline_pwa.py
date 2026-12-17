@@ -33,8 +33,14 @@ if 'KCORE_SKIP_WAITING' not in source or 'await self.skipWaiting();' in source:
     raise SystemExit("offline worker must wait for explicit user-approved update activation")
 
 cache_version = re.search(r'const CACHE_NAME = "komarova-core-offline-v(\d+)";', source)
-if not cache_version or int(cache_version.group(1)) < 27:
-    raise SystemExit("offline worker cache version must be v27 or newer")
+if not cache_version or int(cache_version.group(1)) < 31:
+    raise SystemExit("offline worker cache version must be v31 or newer")
+if "CORE_PAGES.slice" in source or "CORE_ASSETS.slice" in source:
+    raise SystemExit("offline worker must precache the complete declared app shell")
+if "[...CORE_PAGES, ...CORE_ASSETS].map(cacheOne)" not in source:
+    raise SystemExit("offline worker does not precache every declared core page and asset")
+if r"/\.(svg|png)$/i.test(url.pathname)" not in source:
+    raise SystemExit("offline worker icon extension matcher is malformed")
 if '"/install/"' not in source:
     raise SystemExit("offline app shell does not include Apple installation guide")
 if '"/assets/css/media-readability.css"' not in source:
