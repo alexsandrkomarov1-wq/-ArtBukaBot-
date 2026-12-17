@@ -50,10 +50,10 @@ jobs:
           if missing:
               raise SystemExit("Homepage artifact is missing required project markup: " + ", ".join(missing))
           checked = []
-          for tag in re.findall(r"<link\\b[^>]*>", html, flags=re.I):
-              if not re.search(r"\\brel=[\"']stylesheet[\"']", tag, flags=re.I):
+          for tag in re.findall(r"<link\b[^>]*>", html, flags=re.I):
+              if not re.search(r"\brel=[\"']stylesheet[\"']", tag, flags=re.I):
                   continue
-              match = re.search(r"\\bhref=[\"']([^\"']+)[\"']", tag, flags=re.I)
+              match = re.search(r"\bhref=[\"']([^\"']+)[\"']", tag, flags=re.I)
               if not match:
                   raise SystemExit("Stylesheet link has no href: " + tag)
               href = match.group(1)
