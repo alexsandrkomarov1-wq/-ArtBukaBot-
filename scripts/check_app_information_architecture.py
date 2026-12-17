@@ -13,9 +13,11 @@ for marker in ('data-kc-nav-spaces','data-kc-nav-sections','data-kc-nav-tools','
     assert marker in menu,f"Missing navigation control: {marker}"
 menu_js=(ROOT/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
 spaces=re.findall(r'\{id:"([^"]+)",icon:"[^"]+",name:"([^"]+)",desc:',menu_js)
-expected={"Public Space","City Architecture","Interests / Hobbies","Media Player","Art Space","Семья и память"}
+expected={"Главная","Семья","Календарь","Документы","Задачи","Заметки","База знаний","Аналитика","Медиатека","Плеер","Облако","Настройки","Путешествия"}
 actual={name for _,name in spaces}
-assert len(spaces)==6 and actual==expected,f"Expected five independent workspaces plus family archive; got {sorted(actual)}"
+assert len(spaces)==13 and actual==expected,f"Expected 13 primary navigation categories; got {sorted(actual)}"
+for workspace in ("Public Space","City Architecture","Interests / Hobbies","Media Player","AI & Knowledge","Art Space"):
+    assert workspace in menu_js,f"Missing independent workspace entry: {workspace}"
 assert "location.href=base+path" in menu_js,"Navigation actions must open their target route"
 assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home and 'class="kc-home-scene"' in home,"Canonical family album homepage is missing"
 routes=set()
