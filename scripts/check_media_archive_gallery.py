@@ -28,9 +28,8 @@ assert "backdrop-filter:blur(10px)" in css and "backdrop-filter:blur(16px)" in c
 assert "object-position:center 15%" in css and "feConvolveMatrix" in page
 assert "@media(max-width:900px)" in css and "@media(max-width:620px)" in css and "@media(max-width:390px)" in css
 assert "prefers-reduced-motion:reduce" in css
-assert "media-file-input" in js and "media-folder-input" in js and "media-slideshow" in js
-assert "media-assistant-bar" in js and "media-folder-tree" in js
-assert "URL.createObjectURL" in js and "URL.revokeObjectURL" in js
+assert "setInterval" in js and "paint(1)" in js and "pointerup" in js
+assert "accounts.google.com" not in js and "media-google-drive" not in js
 assert not any(not line.strip() for line in js.splitlines()), "Unexpected blank line in media-archive-gallery.js"
 ids=re.findall(r'\bid="([^"]+)"',page)
 dupes=sorted({value for value in ids if ids.count(value)>1})
