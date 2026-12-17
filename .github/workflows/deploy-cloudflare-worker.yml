@@ -132,6 +132,9 @@ jobs:
           fetch_page "/" /tmp/kc-home.html
           require_marker /tmp/kc-home.html 'id="kc-home-title"'
           require_marker /tmp/kc-home.html 'class="kc-family-gallery"'
+          require_marker /tmp/kc-home.html "data-kc-audio-narrator"
+          require_marker /tmp/kc-home.html "Роман Кузнецов"
+          require_marker /tmp/kc-home.html "Катерина Бранд"
           require_marker /tmp/kc-home.html 'Ира Комарова'
           if ! grep -Eq '(/-ArtBukaBot-)?/assets/js/core-module-runtime\.js' /tmp/kc-home.html; then
             echo "::error::Homepage does not reference the Core runtime script."
