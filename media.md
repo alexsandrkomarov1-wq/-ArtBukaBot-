@@ -18,8 +18,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 </style>
 
 <h1 class="media-page-title">Моменты моей жизни</h1>
-<p class="media-intro">Здесь хранятся фотографии и семейная память. Универсальная медиастудия вынесена на отдельную страницу, чтобы не мешать загрузке альбома. Для видео, аудио, документов и инструментов обработки откройте отдельный медиаплеер через навигатор или нажмите кнопку ниже.</p>
-<p class="media-intro"><a class="media-button" href="{{ '/media-player/' | relative_url }}">Открыть медиастудию · нажми сюда ↗</a></p>
+<p class="media-intro">Здесь хранятся фотографии и семейная память. Фотоальбом и облачное хранилище работают отдельно от универсального проигрывателя.</p>
 <div class="mini-install-row"><button type="button" data-pwa-install>Установить семейное приложение</button><span data-pwa-status role="status" aria-live="polite">На телефоне можно добавить сайт на главный экран.</span><div class="pwa-install-help" data-pwa-help hidden><strong>Как добавить сайт:</strong><ol><li>На Android или Windows открой меню браузера и выбери «Установить приложение».</li><li>На iPhone открой Safari, нажми «Поделиться», затем «На экран Домой».</li></ol></div></div>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}">
   <div class="archive-gallery-heading"><div><p class="eyebrow">СЕМЕЙНАЯ КОЛЛЕКЦИЯ</p><h2 id="repository-photo-gallery-title">Моменты нашей жизни</h2></div><span class="archive-gallery-count">7 фотографий</span></div>
@@ -61,7 +60,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
   <button type="button" class="archive-player-view" data-archive-open-viewer>Просмотр файлов</button>
 </div>
 </details>
-<nav class="archive-footer-links" aria-label="Быстрые ссылки"><a href="{{ '/' | relative_url }}">Главная</a><a href="{{ '/generations/' | relative_url }}">Поколения</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/' | relative_url }}#kc-books-home">Книги</a><a href="{{ '/family-board/' | relative_url }}">География</a><a href="{{ '/media-player/' | relative_url }}">Медиаплеер</a><a href="{{ '/walks-module/' | relative_url }}">Аудиогиды</a></nav>
+<nav class="archive-footer-links" aria-label="Быстрые ссылки"><a href="{{ '/' | relative_url }}">Главная</a><a href="{{ '/generations/' | relative_url }}">Поколения</a><a href="{{ '/travel/' | relative_url }}">Путешествия</a><a href="{{ '/' | relative_url }}#kc-books-home">Книги</a><a href="{{ '/family-board/' | relative_url }}">География</a><a href="{{ '/walks-module/' | relative_url }}">Аудиогиды</a></nav>
 <details class="media-details"><summary>Облачное хранилище · Google Drive и MEGA</summary>
 <section class="cloud-archive" id="archive-storage" aria-labelledby="archive-storage-title">
   <div class="media-library-heading">
@@ -73,7 +72,6 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
     <a class="media-button" href="https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link" target="_blank" rel="noopener noreferrer">Открыть общую папку IRA KOMAROVA ↗</a>
     <a class="media-button" href="https://mega.nz/" target="_blank" rel="noopener noreferrer">Открыть MEGA ↗</a>
     <a class="media-button" href="#kc-drive-upload">Выбрать файлы для загрузки</a>
-    <a class="media-button" href="{{ '/media-player/' | relative_url }}#media-local-vault">Локальные альбомы</a>
   </div>
   <div class="kc-drive-panel" id="kc-drive-panel" aria-labelledby="kc-drive-title">
     <div class="kc-drive-panel__heading"><div><h3 id="kc-drive-title">Связать семейный альбом с Google Диском</h3><p>Вход выполняется через Google. Пароль на этом сайте не вводится.</p></div><span class="media-status" data-drive-connection-state>Ожидает входа</span></div>
@@ -93,16 +91,11 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
     </div>
     <div id="kc-drive-file-list" class="kc-drive-file-list" aria-live="polite"><p class="media-list-empty">После подключения папки здесь появятся её файлы.</p></div>
   </div>
-  <p class="media-storage-explainer">Локальные альбомы сохраняются в браузере этого устройства. Загрузка в Google Диск создаёт отдельную копию; исходный файл не перемещается, не удаляется и не перезаписывается. Для переноса на другое устройство скачай копии из Drive или загрузи туда выбранные оригиналы. Автоматическая фоновая синхронизация между устройствами пока не включена.</p>
+  <p class="media-storage-explainer">Файлы выбираются вручную. Загрузка в Google Диск создаёт отдельную копию; исходный файл не перемещается, не удаляется и не перезаписывается. Для переноса на другое устройство скачай копии из Drive или загрузи туда выбранные оригиналы. Автоматическая фоновая синхронизация между устройствами пока не включена.</p>
   <div class="kc-drive-panel" aria-labelledby="kc-external-import-title"><div class="kc-drive-panel__heading"><div><h3 id="kc-external-import-title">Выборочный импорт из Telegram и MEGA</h3><p>Сначала скачай нужное вложение в Telegram Web или MEGA, затем выбери его здесь. Импорт только вручную выбранных файлов.</p></div></div><div class="kc-drive-panel__actions"><a class="media-button" href="https://web.telegram.org/k/" target="_blank" rel="noopener noreferrer">Открыть Telegram Web ↗</a><a class="media-button" href="https://mega.nz/" target="_blank" rel="noopener noreferrer">Открыть MEGA ↗</a><label class="media-button" for="kc-telegram-import-files">Выбрать файлы Telegram</label><input id="kc-telegram-import-files" class="media-file-input" type="file" accept="image/*,video/*,audio/*,.pdf,.zip" multiple><label class="media-button" for="kc-mega-import-files">Выбрать скачанные файлы MEGA</label><input id="kc-mega-import-files" class="media-file-input" type="file" multiple></div><p class="media-storage-explainer">Telegram-боты и личные аккаунты не переподключаются и не сканируются. MEGA пока используется через официальный веб-интерфейс и ручной выбор файла; прямой API-синхронизации MEGA в проекте нет. Чтобы отправить выбранные копии в IRA KOMAROVA, после выбора файла войди в Google, выбери семейную папку и нажми «Загрузить выбранные файлы».</p></div>
 </section>
 </details>
 
-<script>
-if (window.location.hash === "#local-media-" + "workspace") {
-  window.location.replace("{{ '/media-player/' | relative_url }}" + "#local-media-" + "workspace");
-}
-</script>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
 <script src="{{ '/assets/js/drive-fingerprint.js' | relative_url }}?v=20261217-content-fingerprint-progress-2" defer></script>
 <script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261217-drive-timeout-adaptive-queue-2" defer></script>
