@@ -19,7 +19,7 @@ assert 'id="archive-storage"' in archive and "Выбрать папку «IRA KO
 drive_script = (root / "assets/js/media-google-drive.js").read_text(encoding="utf-8")
 for token in ("PickerBuilder", "setSelectFolderEnabled(true)", "setDeveloperKey(config.pickerApiKey)", "setOAuthToken(session.accessToken)", "config.pickerApiKey", "google.accounts.id.initialize", "drive.file"):
     assert token in drive_script, f"Google Drive integration missing: {token}"
-assert "id=\\\"family-r2-archive\\\"" not in archive and "Cloudflare R2" not in archive
+assert 'id="family-r2-archive"' not in archive and "Cloudflare R2" not in archive
 assert "data-fc-upload" not in archive and "data-fc-items" not in archive and "family-cloud.js" not in archive
 for token in ("cloud-login-form", "cloud-password", "cloud-upload-form", "supabase-archive.js", "archive_items", "komarova_core_private", "media-assistant.js", "media-voice-input.js", "Поиск в выбранных фото", "AI-поиск"):
     assert token not in archive, f"Obsolete or paid feature must not be exposed: {token}"
