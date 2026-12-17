@@ -1,6 +1,7 @@
 (() => {
 "use strict";
-const root=document.querySelector(".family-board-heading")?.parentElement;
+const heading=document.querySelector(".family-board-heading");
+const root=heading?.closest("main")||document;
 if(!root)return;
 const tabs=[...root.querySelectorAll("[data-fb-tab]")];
 const panels=[...root.querySelectorAll("[data-fb-panel]")];
@@ -19,10 +20,7 @@ const active=item===panel;
 item.hidden=!active;
 item.setAttribute("aria-hidden",String(!active));
 });
-if(name==="map"&&window.L&&window.L.DomUtil){
-const mapNode=root.querySelector("#fb-map");
-if(mapNode)window.dispatchEvent(new Event("resize"));
-}
+document.dispatchEvent(new CustomEvent("komarova:family-board-tab",{detail:{name}}));
 if(focus)panel.scrollIntoView({behavior:window.matchMedia("(prefers-reduced-motion: reduce)").matches?"auto":"smooth",block:"start"});
 };
 tabs.forEach((tab,index)=>{
