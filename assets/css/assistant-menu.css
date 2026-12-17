@@ -130,3 +130,15 @@ body.kc-menu-push .site-header,body.kc-menu-push .page-content,body.kc-menu-push
 /* Deterministic open/close state and drag position on every viewport. */
 .kc-menu-drawer:not(.is-open){visibility:hidden!important;pointer-events:none!important;transform:translateX(calc(-100% - 24px))!important}
 .kc-menu-drawer.is-open{visibility:visible!important;pointer-events:auto!important;transform:translateX(0)!important}
+
+/* Android touch and mouse drag for the floating navigation window. */
+.kc-menu-head{touch-action:none}
+.kc-menu-head button{touch-action:manipulation}
+.kc-menu-drawer.is-dragged{transition:transform .18s ease,visibility .18s ease}
+@media(max-width:760px){
+.kc-menu-toggle{left:8px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important;writing-mode:vertical-rl!important}
+.kc-menu-drawer{width:min(310px,calc(100vw - 56px))!important;max-height:calc(100dvh - 20px)!important;inset:10px auto 10px 8px!important}
+.kc-menu-head{cursor:grab}
+.kc-menu-head.is-dragging{cursor:grabbing}
+}
+@media(prefers-reduced-motion:reduce){.kc-menu-drawer.is-dragged{transition:none!important}}
