@@ -225,3 +225,13 @@ body.kc-menu-open .kc-menu-toggle{left:8px!important;right:auto!important}
 .kc-nav-card{min-height:48px!important;padding:7px 8px!important}
 }
 @media(prefers-reduced-motion:reduce){.kc-menu-drawer.kc-nav-drawer{transition:none!important}}
+
+/* Readable footer links and reliable legal-section navigation. */
+.site-footer .footer-inner{gap:10px 18px!important}
+.site-footer .footer-inner a{font-size:13px!important;line-height:1.55!important;padding:3px 0!important}
+.site-footer .footer-inner a[aria-current="location"]{color:#4d3a68!important;text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.kc-legal-tabs{display:flex;flex-wrap:wrap;gap:9px;margin:22px 0 30px;padding:10px;border:1px solid #e8dfed;border-radius:14px;background:#fffdfa}
+.kc-legal-tabs a{display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border:1px solid #e8dfed;border-radius:10px;color:#625172;background:#faf7fc;font-size:14px;line-height:1.4;text-decoration:none}
+.kc-legal-tabs a[aria-current="location"]{border-color:#bca9d2;background:#eee7f5;color:#403052;font-weight:700}
+#privacy,#terms{scroll-margin-top:24px}
+@media(max-width:640px){.site-footer .footer-inner{gap:9px 14px!important}.site-footer .footer-inner a{font-size:13.5px!important}.kc-legal-tabs{gap:7px;padding:8px}.kc-legal-tabs a{flex:1 1 100%;justify-content:center}}
