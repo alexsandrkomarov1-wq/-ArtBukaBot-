@@ -44,6 +44,8 @@ if(!drawer||!toggle||!backdrop||drawer.dataset.controllerReady==="true")return;
 drawer.dataset.controllerReady="true";
 const one=s=>drawer.querySelector(s),screens=[...drawer.querySelectorAll("[data-kc-nav-screen]")],indicators=[...drawer.querySelectorAll("[data-kc-step-indicator]")];
 const spacesRoot=one("[data-kc-nav-spaces]"),sectionsRoot=one("[data-kc-nav-sections]"),toolsRoot=one("[data-kc-nav-tools]");
+// Replace the server-rendered fallback only after this controller has initialized.
+spacesRoot.replaceChildren();
 let previousFocus=null;
 const base=document.documentElement.dataset.baseurl||"";
 const go=path=>{location.href=base+path;};
