@@ -64,6 +64,7 @@ jobs:
           test -s _site/assets/css/media-readability.css
           node --check cloudflare/worker/src/index.js
           node --check cloudflare/worker/src/telegram.js
+          bash -n cloudflare/worker/build-site-for-workers-builds.sh
           bash -n cloudflare/worker/deploy-from-workers-builds.sh
           ! grep -q 'CLOUDFLARE_API' .github/workflows/deploy-cloudflare-worker.yml
           node --check assets/js/media-google-drive.js
