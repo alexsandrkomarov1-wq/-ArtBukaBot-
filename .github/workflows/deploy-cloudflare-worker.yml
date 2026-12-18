@@ -64,6 +64,8 @@ jobs:
           test -s _site/assets/css/media-readability.css
           node --check cloudflare/worker/src/index.js
           node --check cloudflare/worker/src/telegram.js
+          bash -n cloudflare/worker/deploy-from-workers-builds.sh
+          ! grep -q 'CLOUDFLARE_API_TOKEN' .github/workflows/deploy-cloudflare-worker.yml
           node --check assets/js/media-google-drive.js
           node --check assets/js/core-module-runtime.js
           python3 scripts/check_serverless_bridge.py
