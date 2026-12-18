@@ -62,7 +62,7 @@ jobs:
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
           "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
           gradle-version: "8.9"
       - name: Audit Android runtime dependencies for paid SDK lock-in
@@ -130,7 +130,7 @@ jobs:
           printf 'Workflow run: %s\\n' "${GITHUB_RUN_ID}" >> mobile/release-evidence/BUILD-IDENTITY.txt
           if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -f "$ANDROID_KEYSTORE_PATH" ]; then
             keytool -exportcert -rfc -keystore "$ANDROID_KEYSTORE_PATH" -storetype PKCS12 -storepass "$ANDROID_KEYSTORE_PASSWORD" -alias "$ANDROID_KEY_ALIAS" -file mobile/release-evidence/ANDROID-SIGNING-CERTIFICATE.pem
-            for apk in mobile/dist/*Release-signed.apk mobile/native-android/dist/*Release-signed.apk; do
+            for apk in mobile/dist/*Release*.apk mobile/native-android/dist/*Release*.apk; do
               [ -f "$apk" ] || continue
               name="$(basename "$apk")"
               "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$apk" > "mobile/release-evidence/$name.apksigner.txt" 2>&1
