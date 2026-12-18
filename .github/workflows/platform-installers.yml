@@ -78,6 +78,8 @@ jobs:
         run: |
           mkdir -p mobile/native-android/app/src/main/assets
           cp -a _site_shared/. mobile/native-android/app/src/main/assets/
+      - name: Validate unified Android navigation contract
+        run: python scripts/check_android_java_shell.py
       - name: Build the production Android application
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
