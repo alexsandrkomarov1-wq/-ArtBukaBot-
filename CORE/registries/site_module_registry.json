@@ -521,11 +521,11 @@
     },
     {
       "module_id": "natal-and-symbolic-tools",
-      "label": "Небесная карта и Таро",
+      "label": "Небесная карта, гороскоп и Таро",
       "path": "/sky-atlas/",
       "parent_id": "home",
       "layer": "personal-workspaces",
-      "runtime_state": "APPROVED_SPECIFICATION_IMPLEMENTATION_PENDING",
+      "runtime_state": "TAROT_HOROSCOPE_AND_DREAM_TOOLS_WEB_LOCAL_IMPLEMENTED_CI_AND_DEVICE_VALIDATION_PENDING",
       "shared_contracts": [
         "PROJECT_UID",
         "device-private profile storage",
@@ -535,7 +535,9 @@
         "local sky atlas and ephemeris engine target",
         "local natal chart calculation target",
         "symbolic astrology interpretation target",
-        "interactive Tarot deck and spread engine target",
+        "interactive Tarot deck and spread engine",
+        "local daily horoscope by zodiac sign and date",
+        "local dream-symbol interpreter and device-local journal",
         "versioned offline personal archive target"
       ],
       "data_scope": "private device-local birth profiles, natal charts and readings; no birth data in public assets, shared event bus, repository or CI artifacts"
