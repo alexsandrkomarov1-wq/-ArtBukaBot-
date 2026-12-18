@@ -26,6 +26,12 @@ jobs:
           python3 scripts/generate_pwa_icons.py
           bundle exec jekyll build --baseurl "" --destination _site_shared
           node --check assets/js/kc-tarot.js
+          node --check assets/js/kc-dream-interpreter.js
+          node --check assets/js/kc-horoscope.js
+          test -s _site_shared/dreams/index.html
+          test -s _site_shared/horoscope/index.html
+          grep -q 'data-dream-tool' _site_shared/dreams/index.html
+          grep -q 'data-horoscope-tool' _site_shared/horoscope/index.html
           node --check assets/js/ira-paint-by-number.js
           test -s _site_shared/sky-atlas/index.html
           grep -q 'data-kc-tarot' _site_shared/sky-atlas/index.html
