@@ -29,6 +29,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import kotlin.math.abs
+import java.io.File
 @Composable
 fun NativeMediaWorkspace(items: List<ArchiveItem>) {
     var index by remember(items.map { it.uri }) { mutableIntStateOf(0) }
@@ -40,7 +41,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
     val mediaPlayer = remember(current?.uri) {
         current?.takeIf { it.mime.startsWith("video/") || it.mime.startsWith("audio/") }?.let { item ->
             ExoPlayer.Builder(context).build().apply {
-                setMediaItem(MediaItem.fromUri(Uri.parse(item.uri)))
+                setMediaItem(MediaItem.fromUri(localMediaUri(item)))
                 playWhenReady = false
                 prepare()
             }
@@ -82,7 +83,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                         AndroidView(factory = { viewContext -> ImageView(viewContext).apply {
                             scaleType = ImageView.ScaleType.FIT_CENTER
                             tag = current.uri
-                            setImageURI(Uri.parse(current.uri))
+                            setImageURI(localMediaUri(current))
                         } }, update = { view -> if (view.tag != current.uri) { view.tag = current.uri; view.setImageURI(Uri.parse(current.uri)) } }, modifier = Modifier.fillMaxWidth().weight(1f))
                     } else if (current.mime.startsWith("video/") || current.mime.startsWith("audio/")) {
                         AndroidView(factory = { viewContext -> PlayerView(viewContext).apply {
