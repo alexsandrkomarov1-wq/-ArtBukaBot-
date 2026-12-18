@@ -97,6 +97,8 @@ jobs:
           node --check assets/js/family-album-sources.js
           node --check assets/js/tasks-workspace.js
           node --check assets/js/network-status-popover.js
+          node --check assets/js/kc-tarot.js
+          node --check assets/js/kc-natal-chart.js
           node --check assets/js/kc-natal-engine.js
           node --check assets/js/kc-natal-chart.js
           node --check assets/js/kc-transit-calendar.js
