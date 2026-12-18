@@ -1,67 +1,64 @@
 ---
 layout: default
-title: Время и память
+title: Календарь · Время и память
 permalink: /events/
-description: Годовые папки семейного фото- и видеоархива KOMAROVA_CORE
+description: Реальный календарь KOMAROVA_CORE с текущей датой, государственными праздниками и семейными событиями
 ---
 <section class="page-heading events-heading">
   <p class="eyebrow">KOMAROVA_CORE · ВРЕМЯ И ПАМЯТЬ</p>
-  <h1>Годы, в которых <em>живёт память.</em></h1>
-  <p class="lead">Семейная хронология строится вокруг папок по годам. Внутри года находятся фотографии, видео и документы, связанные с участниками, местами и событиями. Оригиналы остаются неизменными.</p>
+  <h1>Календарь, в котором <em>живёт память.</em></h1>
+  <p class="lead">Настоящая календарная сетка с правильными днями недели, сегодняшней датой, государственными праздниками и семейными событиями. Выбери день, чтобы увидеть его содержание.</p>
 </section>
-
-<section class="year-archive-intro" aria-label="Загрузка и каталог материалов">
+<section class="family-calendar" data-family-calendar aria-labelledby="family-calendar-title">
+  <div class="family-calendar__head">
+    <div><p class="eyebrow">КАЛЕНДАРЬ СЕГОДНЯ</p><h2 id="family-calendar-title">Время семьи</h2><p class="fc-note" data-calendar-today>Определяем текущую дату…</p></div>
+    <button type="button" class="fc-toolbar" data-calendar-export>Экспорт семейных событий (.ics)</button>
+  </div>
+  <div class="fc-toolbar" aria-label="Управление календарём">
+    <button type="button" data-calendar-prev aria-label="Предыдущий месяц">←</button>
+    <strong class="fc-month-title" data-calendar-title></strong>
+    <button type="button" data-calendar-next aria-label="Следующий месяц">→</button>
+    <button type="button" data-calendar-today-button>Сегодня</button>
+    <label for="calendar-country">Праздники:</label>
+    <select id="calendar-country" data-calendar-country>
+      <option value="NL">Нидерланды</option>
+      <option value="RU">Россия</option>
+      <option value="all">Нидерланды + Россия</option>
+    </select>
+  </div>
+  <div class="fc-legend"><span><i>●</i> Государственный праздник</span><span><i>◆</i> Семейное событие</span><span>Обводка — сегодняшний день</span></div>
+  <div class="fc-calendar-grid" data-calendar-grid role="grid" aria-label="Календарная сетка"></div>
+  <div class="fc-lower">
+    <section class="fc-panel" aria-live="polite">
+      <h3 data-calendar-selected>Выбранная дата</h3>
+      <div data-calendar-agenda><p class="fc-empty">Загружаем события…</p></div>
+    </section>
+    <section class="fc-panel">
+      <h3>Добавить семейное событие</h3>
+      <form class="fc-add-form" data-calendar-event-form>
+        <label for="calendar-event-date">Дата</label>
+        <input id="calendar-event-date" name="date" type="date" required>
+        <label for="calendar-event-title">Название события</label>
+        <input id="calendar-event-title" name="title" type="text" maxlength="160" placeholder="Например, семейная встреча" required>
+        <button type="submit">Сохранить событие</button>
+      </form>
+      <p class="fc-note">События сохраняются в памяти этого браузера на данном устройстве. Серверная синхронизация и напоминания пока не подключены.</p>
+      <p class="fc-status" data-calendar-status role="status" aria-live="polite"></p>
+    </section>
+  </div>
+  <p class="fc-note">Праздники Нидерландов и России отображаются как календарные даты. Наличие официального праздника не всегда означает гарантированный выходной: условия зависят от трудового договора и CAO. Переносы выходных России включены для 2026 и 2027 годов.</p>
+</section>
+<section class="year-archive-intro" aria-label="Семейная хронология и архив">
   <div class="year-archive-copy">
-    <p class="eyebrow">ДОБАВЛЕНИЕ МАТЕРИАЛОВ</p>
-    <h2>Фото, видео и документы события</h2>
-    <p>Выбери фото, видео или документ. Семейные фотографии можно открыть в альбоме и при желании сохранить отдельные копии в Google Drive.</p>
-    <a class="year-archive-open" href="{{ '/media/#local-media-workspace' | relative_url }}">Перейти к загрузке материалов <span aria-hidden="true">↗</span></a>
+    <p class="eyebrow">СЕМЕЙНАЯ ХРОНОЛОГИЯ</p>
+    <h2>Годы, в которых живёт память</h2>
+    <p>Фотографии, видео и документы связываются с подтверждёнными датами, участниками семьи и местами. Оригиналы остаются неизменными. Материалы без подтверждённой даты относятся в папку «Без даты».</p>
+    <a class="year-archive-open" href="{{ '/media/#local-media-workspace' | relative_url }}">Перейти к загрузке материалов ↗</a>
+    <a class="year-archive-open" href="{{ '/media/#media-local-vault' | relative_url }}">Открыть каталог семейного архива ↗</a>
   </div>
   <div class="year-archive-copy">
-    <p class="eyebrow">ЕДИНЫЙ КАТАЛОГ</p>
-    <h2>Просмотр и скачивание</h2>
-    <p>Локально сохранённые подборки доступны в браузере этого устройства. Они не синхронизируются автоматически с Google Диском или другими устройствами.</p>
-    <a class="year-archive-open" href="{{ '/media/#media-local-vault' | relative_url }}">Открыть каталог архива <span aria-hidden="true">↗</span></a>
+    <p class="eyebrow">ПАМЯТНЫЕ ДАТЫ</p>
+    <h2>События связаны с людьми</h2>
+    <p>Дни рождения, годовщины, поездки и встречи можно добавлять в календарь. Для подтверждённых семейных дат предусмотрено постоянное хранение и связь с PERSON-ID и EVENT-ID. Пока серверное хранилище событий не подключено, личные записи остаются локальными на этом устройстве.</p>
   </div>
-</section>
-<section class="year-archive-intro" aria-labelledby="year-archive-title">
-  <div class="year-archive-copy">
-    <p class="eyebrow">СТРУКТУРА ХРАНЕНИЯ</p>
-    <h2 id="year-archive-title">Сначала год. Затем история.</h2>
-    <p>Год определяется по дате съёмки или события, если она известна. Материалы без подтверждённой даты попадают в отдельную папку «Без даты», а не получают выдуманную дату.</p>
-    <p class="year-archive-note">Это не демонстрационный список: здесь не создаются фиктивные события и пустые записи. Сейчас страница описывает структуру семейной хронологии; реальные файлы открываются из Google Диска или выбираются на устройстве.</p>
-    <a class="year-archive-open" href="{{ '/media/#media-local-vault' | relative_url }}">Открыть семейный архив <span aria-hidden="true">↗</span></a>
-  </div>
-  <div class="year-archive-visual" aria-hidden="true">
-    <div class="year-orbit year-orbit-one"></div>
-    <div class="year-orbit year-orbit-two"></div>
-    <div class="year-folder-stack"><span>ГОД</span><strong>19—</strong><strong>20—</strong><strong>•••</strong></div>
-    <div class="year-archive-caption">PERSON · EVENT · PLACE · MATERIAL</div>
-  </div>
-</section>
-
-<section class="year-archive-rules">
-  <article><span>01</span><h3>Папки по годам</h3><p>Фотографии и видео группируются по подтверждённой дате материала.</p></article>
-  <article><span>02</span><h3>Связь с семьёй</h3><p>Добавляй к снимкам имена близких, город и памятную дату. Так семейные истории будет проще находить.</p></article>
-  <article><span>03</span><h3>Оригиналы защищены</h3><p>Локальный просмотр не изменяет исходный файл. Облачная загрузка из портала пока не активна.</p></article>
-</section>
-
-<section class="year-archive-rules" aria-labelledby="events-cloud-title">
-  <article>
-    <span>04</span>
-    <h3 id="events-cloud-title">Единое облачное хранилище</h3>
-    <p>Общий семейный архив хранится на Google Диске. Открой его по кнопке ниже. Этот сайт пока не загружает файлы в облако.</p>
-  </article>
-  <article>
-    <span>05</span>
-    <h3>Материалы события</h3>
-    <p>Когда загрузка появится, исходные фотографии и обработанные копии будут храниться отдельно. Сейчас файлы можно открыть в Google Диске или посмотреть на этом устройстве.</p>
-    <p><a href="{{ '/media/#media-local-vault' | relative_url }}">Открыть каталог семейного архива ↗</a></p>
-  </article>
-  <article>
-    <span>06</span>
-    <h3>Общие подключения сайта</h3>
-    <p>Семейные фотографии и видео собраны в разделе «Семейный альбом».</p>
-    <p><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-" target="_blank" rel="noopener noreferrer">Исходный код KOMAROVA_CORE ↗</a></p>
-  </article>
 </section>
