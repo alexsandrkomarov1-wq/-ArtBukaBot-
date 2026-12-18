@@ -80,7 +80,7 @@
       "path": "/ira-art/",
       "parent_id": "home",
       "layer": "personal-workspaces",
-      "runtime_state": "LOCAL_CANVAS_VERSIONED_LIBRARY_WITH_PAINT_BY_NUMBER_IMAGE_ANALYSIS",
+      "runtime_state": "LOCAL_CANVAS_VERSIONED_LIBRARY_PAINT_BY_NUMBER_CAMERA_IMPORT_AND_EXPLICIT_SOCIAL_FILE_SHARING",
       "shared_contracts": [
         "PROJECT_UID",
         "MATERIAL-ID",
@@ -93,7 +93,10 @@
         "IndexedDB local artwork library",
         "existing Google Drive resumable uploader on /media/",
         "local image color quantization and connected-region segmentation",
-        "numbered paint palette and region fill by pointer input"
+        "numbered paint palette and region fill by pointer input",
+        "mobile camera/file-picker import for family photographs",
+        "Web Share API for explicit PNG handoff to installed social apps",
+        "manual Telegram, VK and YouTube Studio handoff; no automatic publishing or credential collection"
       ],
       "data_scope": "Ira's personal art workspace; local per-device versions until explicitly copied to a selected private cloud folder"
     },
