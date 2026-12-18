@@ -68,7 +68,7 @@
     visibility: visible !important;
     pointer-events: auto !important;
   }
-  .kc-menu-backdrop { display: block !important; }
+  .kc-menu-backdrop { display: block !important; pointer-events: auto !important; }
   .kc-menu-backdrop[hidden] { display: none !important; }
   body.kc-menu-open {
     padding: 0 !important;
