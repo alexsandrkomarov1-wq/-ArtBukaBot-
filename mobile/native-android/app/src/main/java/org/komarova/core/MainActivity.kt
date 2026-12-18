@@ -231,7 +231,7 @@ private fun NativeCoreApp() {
                             "Медиатека" -> NativeMediaWorkspace(archive)
                             "Путешествия" -> NativeTravelMap()
                             "Книги" -> NativeBooksLibrary()
-                            "Музыка" -> NativeMusicPlayer()
+                            "Музыка" -> NativeMusicPlayer(archive)
                             "Творчество" -> NativeInfo("Творческое пространство", "Раздел подготовлен для галереи, рисунков, фотографий, заметок и авторских проектов. Публикация и облачная синхронизация пока не подключены.")
                             else -> NativeInfo("Состояние устройства", "Режим: локальный\n$thermal\nОблачная синхронизация: не подключена")
                         }
