@@ -15,3 +15,13 @@ if "NativeArchiveActivity" not in manifest.read_text(encoding="utf-8"):
 if "androidx.webkit:webkit" not in gradle.read_text(encoding="utf-8"):
     raise SystemExit("AndroidX WebKit dependency is missing")
 print("Native Java Android shell contract: OK")
+
+java = main.read_text(encoding="utf-8")
+if "showSpacesMenu()" not in java or "IRA ART SPACE" not in java or "/health/#nutrition" not in java:
+    raise SystemExit("Native unified spaces menu is incomplete")
+if "kc-native-navigation-style" not in java:
+    raise SystemExit("Browser menu must be hidden when the native Android navigation is active")
+if "NativeSpaces" in kotlin or "context.startActivity(Intent(context, MainActivity" in kotlin:
+    raise SystemExit("Duplicate native spaces navigation still creates another MainActivity")
+if "← Пространства" not in kotlin:
+    raise SystemExit("Native local archive must return to the single main navigation shell")
