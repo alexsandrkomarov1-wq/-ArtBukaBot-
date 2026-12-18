@@ -24,17 +24,19 @@ jobs:
         with:
           ruby-version: "3.3"
           bundler-cache: true
-      - name: Validate release version and signing certificate
+      - name: Validate release version and signing configuration
         shell: pwsh
         env:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
         run: |
           $package = Get-Content desktop/package.json -Raw | ConvertFrom-Json
           $expectedTag = "v$($package.version)"
           if ($env:GITHUB_REF_NAME -ne $expectedTag) { throw "Tag $env:GITHUB_REF_NAME does not match desktop/package.json version $($package.version)." }
           if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK)) { throw "Missing GitHub Actions secret WIN_CSC_LINK. Signed Windows Release is blocked." }
           if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_KEY_PASSWORD)) { throw "Missing GitHub Actions secret WIN_CSC_KEY_PASSWORD. Signed Windows Release is blocked." }
+          if ([string]::IsNullOrWhiteSpace($env:WIN_PUBLISHER_NAME)) { throw "Missing GitHub Actions secret WIN_PUBLISHER_NAME. Update signature pinning is blocked." }
           git fetch origin main
           git merge-base --is-ancestor $env:GITHUB_SHA origin/main
           if ($LASTEXITCODE -ne 0) { throw "Release tag must point to a commit already contained in main." }
@@ -51,15 +53,22 @@ jobs:
       - name: Install Desktop dependencies
         working-directory: desktop
         run: npm install --no-audit --no-fund
-      - name: Build and publish signed Windows x64 Release
+      - name: Pin update verification to the certificate publisher
+        working-directory: desktop
+        env:
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
+        run: npm run configure:signing
+      - name: Build signed Windows x64 Release
         working-directory: desktop
         env:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm run dist:win -- --publish never
-      - name: Verify Authenticode signatures
+      - name: Verify Authenticode signatures and publisher identity
         shell: pwsh
+        env:
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
         run: |
           $installer = Resolve-Path "desktop/dist/Ira-Komorova-Setup.exe"
           $appExe = Get-ChildItem "desktop/dist/win-unpacked" -Filter "*.exe" | Where-Object { $_.Name -eq "Ира Комарова.exe" } | Select-Object -First 1
@@ -69,6 +78,7 @@ jobs:
           if ($installerSignature.Status -ne "Valid") { throw "Installer Authenticode signature is not Valid: $($installerSignature.Status)." }
           if ($appSignature.Status -ne "Valid") { throw "Application Authenticode signature is not Valid: $($appSignature.Status)." }
           if ($installerSignature.SignerCertificate.Subject -ne $appSignature.SignerCertificate.Subject) { throw "Installer and application were signed by different publishers." }
+          if ($installerSignature.SignerCertificate.Subject -ne $env:WIN_PUBLISHER_NAME) { throw "Signed publisher does not match WIN_PUBLISHER_NAME." }
           Write-Host "Verified publisher: $($installerSignature.SignerCertificate.Subject)"
           Write-Host "Installer thumbprint: $($installerSignature.SignerCertificate.Thumbprint)"
       - name: Publish only the verified signed installer and update manifest
