@@ -1,5 +1,6 @@
 package org.komarova.core;
 import android.Manifest;
+import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.Context;
 import android.content.Intent;
@@ -29,9 +30,11 @@ import androidx.webkit.WebViewClientCompat;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.List;
 public final class MainActivity extends ComponentActivity {
     private static final String APP_ORIGIN = "https://localhost";
     private static final int GEO_REQUEST = 7214;
@@ -73,19 +76,19 @@ public final class MainActivity extends ComponentActivity {
         int densityPadding = Math.round(6 * getResources().getDisplayMetrics().density);
         bar.setPadding(densityPadding, densityPadding / 2, densityPadding, densityPadding / 2);
         Button home = new Button(this);
-        home.setText("МЕСТО");
+        home.setText("ГЛАВНАЯ");
         styleToolbarButton(home);
         home.setOnClickListener(v -> webView.loadUrl(APP_ORIGIN + "/"));
-        Button archive = new Button(this);
-        archive.setText("РАЗДЕЛЫ");
-        styleToolbarButton(archive);
-        archive.setOnClickListener(v -> startActivity(new Intent(this, NativeArchiveActivity.class)));
+        Button spaces = new Button(this);
+        spaces.setText("ПРОСТРАНСТВА");
+        styleToolbarButton(spaces);
+        spaces.setOnClickListener(v -> showSpacesMenu());
         Button back = new Button(this);
         back.setText("НАЗАД");
         styleToolbarButton(back);
         back.setOnClickListener(v -> onBackPressed());
         bar.addView(home, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        bar.addView(archive, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        bar.addView(spaces, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         bar.addView(back, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         webView = new WebView(this);
         configureWebView();
@@ -102,6 +105,61 @@ public final class MainActivity extends ComponentActivity {
         button.setPadding(horizontal, 0, horizontal, 0);
         button.setSingleLine(true);
     }
+
+    private static final class NavEntry {
+        final String title;
+        final String route;
+        final boolean archive;
+        final List<NavEntry> children;
+        NavEntry(String title, String route, boolean archive, List<NavEntry> children) {
+            this.title = title; this.route = route; this.archive = archive; this.children = children;
+        }
+    }
+    private static NavEntry link(String title, String route) { return new NavEntry(title, route, false, Collections.emptyList()); }
+    private static NavEntry archiveLink() { return new NavEntry("Локальный семейный архив", null, true, Collections.emptyList()); }
+    private static NavEntry section(String title, NavEntry... children) { return new NavEntry(title, null, false, Arrays.asList(children)); }
+    private static NavEntry space(String title, NavEntry... sections) { return section(title, sections); }
+
+    private List<NavEntry> createSpacesMenu() {
+        return Arrays.asList(
+            space("Семья",
+                section("Семейная память", link("Семейный фотоальбом", "/media/"), link("Семейная история", "/family-board/"), link("Поколения", "/generations/"), archiveLink()),
+                section("Семейные инструменты", link("Семейная карта", "/family-board/#fb-map-panel"), link("Семейный календарь", "/events/"))),
+            space("Календарь", section("События и даты", link("Календарь событий", "/events/"), link("Семейные даты", "/family-board/"))),
+            space("Документы", section("Библиотека документов", link("Документы", "/documents/"))),
+            space("Задачи и заметки", section("Личные инструменты", link("Задачи", "/tasks/"), link("Заметки и истории", "/journalism/"), link("Проекты", "/projects/"))),
+            space("Здоровье и питание",
+                section("Самочувствие и движение", link("Показатели здоровья", "/health/"), link("Питание и рацион", "/health/#nutrition"), link("Анализы", "/health/#lab-results"), link("Лекарства", "/health/#medication-plan"), link("Сон и восстановление", "/health/#sleep-log"), link("Йога и движение", "/movement/"), link("Водный баланс", "/movement/#tools-title"))),
+            space("Личный предсказатель", section("Прогнозы и дневники", link("Гороскоп", "/horoscope/"), link("Таро и небесная карта", "/sky-atlas/"), link("Сны", "/dreams/"), link("Обсерватория", "/observatory/"))),
+            space("Творчество", section("Холсты и галереи", link("IRA ART SPACE", "/ira-art/"), link("Мои художественные работы", "/art-gallery/"), link("Картина по номерам", "/ira-art/#pbn-title"))),
+            space("Медиатека", section("Фото, видео и файлы", link("Семейный альбом", "/media/"), link("Универсальный медиаплеер", "/media-player/"))),
+            space("Плеер и книги", section("Музыка и аудио", link("Музыка", "/music/"), link("Электронные книги и аудиокниги", "/books/"), link("Аудиогиды", "/walks-module/"))),
+            space("Путешествия", section("Города и маршруты", link("Путешествия и города", "/travel/"), link("Картография", "/cartography/"), link("Аудиопрогулки", "/walks-module/"), link("Музеи и искусство", "/museums/"))),
+            space("Облако и хранилища", section("Подключения", link("Семейный архив и облачные источники", "/media/#archive-storage"), link("Состояние подключений", "/server-control/"))),
+            space("Настройки", section("Параметры и доступ", link("Настройки", "/settings/"), link("Личный кабинет", "/account/"), link("Конфиденциальность", "/legal/#privacy"))),
+            link("Статус системы", "/status/")
+        );
+    }
+
+    private void showSpacesMenu() { showMenuLevel("Пространства", createSpacesMenu(), true); }
+    private void showMenuLevel(String title, List<NavEntry> entries, boolean root) {
+        String[] labels = new String[entries.size()];
+        for (int i = 0; i < entries.size(); i++) labels[i] = entries.get(i).title;
+        AlertDialog.Builder builder = new AlertDialog.Builder(this).setTitle(title).setItems(labels, (dialog, which) -> {
+            NavEntry selected = entries.get(which);
+            if (selected.archive) {
+                startActivity(new Intent(this, NativeArchiveActivity.class));
+            } else if (selected.route != null) {
+                webView.loadUrl(APP_ORIGIN + selected.route);
+            } else if (!selected.children.isEmpty()) {
+                showMenuLevel(selected.title, selected.children, false);
+            }
+        }).setPositiveButton("Закрыть", (dialog, which) -> dialog.dismiss());
+        if (!root) builder.setNegativeButton("Назад", (dialog, which) -> showSpacesMenu());
+        builder.setNeutralButton("Главная", (dialog, which) -> webView.loadUrl(APP_ORIGIN + "/"));
+        builder.show();
+    }
+
     private void configureWebView() {
         WebView.setWebContentsDebuggingEnabled(false);
         WebSettings settings = webView.getSettings();
@@ -127,7 +185,7 @@ public final class MainActivity extends ComponentActivity {
             }
             @Override public void onPageFinished(WebView view, String url) {
                 super.onPageFinished(view, url);
-                view.evaluateJavascript("(function(){document.documentElement.classList.add('kc-android-app');if(document.body)document.body.classList.add('kc-android-app');})();", null);
+                view.evaluateJavascript("(function(){document.documentElement.classList.add('kc-android-app');if(document.body)document.body.classList.add('kc-android-app');var id='kc-native-navigation-style';if(!document.getElementById(id)){var s=document.createElement('style');s.id=id;s.textContent='[data-kc-menu-toggle],[data-kc-menu-drawer],[data-kc-menu-backdrop]{display:none!important}';document.head.appendChild(s);}})();", null);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
                 Uri uri = request.getUrl();
