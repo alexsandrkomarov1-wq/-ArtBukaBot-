@@ -105,8 +105,8 @@ private fun NativeCoreApp() {
     val context = LocalContext.current
     val db = remember { ArchiveDb(context) }
     val archive = remember { mutableStateListOf<ArchiveItem>() }
-    val sections = listOf("Пространства", "Главная", "Семья", "Медиатека", "Путешествия", "Книги", "Музыка", "Творчество", "Система")
-    var page by remember { mutableStateOf("Пространства") }
+    val sections = listOf("Главная", "Семья", "Медиатека", "Путешествия", "Книги", "Музыка", "Творчество", "Система")
+    var page by remember { mutableStateOf("Семья") }
     var message by remember { mutableStateOf("Локальный режим готов. Файлы остаются на этом устройстве.") }
     var toolsExpanded by remember { mutableStateOf(false) }
     var cameraTarget by remember { mutableStateOf<java.io.File?>(null) }
@@ -213,8 +213,9 @@ private fun NativeCoreApp() {
         ) { padding ->
             Surface(Modifier.fillMaxSize().padding(padding)) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Text("KOMAROVA_CORE", style = MaterialTheme.typography.titleLarge)
-                    Text("Ира Комарова · личное пространство", style = MaterialTheme.typography.bodyMedium)
+                    Button(onClick = { (context as? ComponentActivity)?.finish() }) { Text("← Пространства") }
+                    Text("ЛОКАЛЬНЫЙ СЕМЕЙНЫЙ АРХИВ", style = MaterialTheme.typography.titleLarge)
+                    Text("Ира Комарова · файлы остаются на устройстве", style = MaterialTheme.typography.bodyMedium)
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                         sections.forEach { section ->
                             FilterChip(selected = page == section, onClick = { page = section }, label = { Text(section) })
@@ -223,9 +224,6 @@ private fun NativeCoreApp() {
                     Divider()
                     Box(Modifier.fillMaxWidth().weight(1f)) {
                         when (page) {
-                            "Пространства" -> NativeSpaces(onOpen = { route ->
-                                context.startActivity(Intent(context, MainActivity::class.java).putExtra("kc_route", route))
-                            })
                             "Главная" -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                                 Text("Семейный мир", style = MaterialTheme.typography.headlineSmall)
                                 Text("Фотографии, путешествия, книги и творчество в одном спокойном пространстве.")
@@ -419,54 +417,3 @@ private fun NativeArtStudio() {
     }
 }
 
-private data class NativeSpaceLink(val group: String, val title: String, val description: String, val route: String)
-
-@Composable
-private fun NativeSpaces(onOpen: (String) -> Unit) {
-    val links = listOf(
-        NativeSpaceLink("АНАЛИТИКА И ЗДОРОВЬЕ", "Показатели здоровья", "Пульс, давление, SpO₂ и история измерений", "/health/"),
-        NativeSpaceLink("АНАЛИТИКА И ЗДОРОВЬЕ", "Йога и движение", "Йога, растяжка, дыхание, прогулки и тренировки", "/movement/"),
-        NativeSpaceLink("АНАЛИТИКА И ЗДОРОВЬЕ", "Питание и рацион", "Дневник еды, продукты и планирование рациона", "/health/#nutrition"),
-        NativeSpaceLink("АНАЛИТИКА И ЗДОРОВЬЕ", "Медицинские анализы", "Результаты исследований и динамика показателей", "/health/#lab-results"),
-        NativeSpaceLink("АНАЛИТИКА И ЗДОРОВЬЕ", "Лекарства и назначения", "Личный список препаратов и расписание приёма", "/health/#medication-plan"),
-        NativeSpaceLink("АНАЛИТИКА И ЗДОРОВЬЕ", "Семейный доктор", "Отдельный медицинский архив и документы", "/health/#medical-record"),
-        NativeSpaceLink("АНАЛИТИКА И ЗДОРОВЬЕ", "Сон и восстановление", "Дневник сна и самочувствия", "/health/#sleep-log"),
-        NativeSpaceLink("АНАЛИТИКА И ЗДОРОВЬЕ", "Вода и водный баланс", "Учёт выпитой воды", "/movement/"),
-        NativeSpaceLink("АНАЛИТИКА И ЗДОРОВЬЕ", "Общая аналитика", "Динамика показателей и активности", "/health/#health-trends-title"),
-        NativeSpaceLink("ЛИЧНЫЙ ПРЕДСКАЗАТЕЛЬ", "Гороскоп", "Личный прогноз и настройки", "/horoscope/"),
-        NativeSpaceLink("ЛИЧНЫЙ ПРЕДСКАЗАТЕЛЬ", "Таро", "Колода, расклады и история", "/sky-atlas/"),
-        NativeSpaceLink("ЛИЧНЫЙ ПРЕДСКАЗАТЕЛЬ", "Сны", "Личный дневник и толкование снов", "/dreams/"),
-        NativeSpaceLink("ЛИЧНЫЙ ПРЕДСКАЗАТЕЛЬ", "Небесная карта и обсерватория", "Космос и наблюдения", "/observatory/"),
-        NativeSpaceLink("МОИ ХОЛСТЫ И ТВОРЧЕСТВО", "IRA ART SPACE", "Собственные рисунки, оригиналы и версии работ", "/ira-art/"),
-        NativeSpaceLink("МОИ ХОЛСТЫ И ТВОРЧЕСТВО", "Художественная галерея", "Авторские коллекции и проекты", "/art-gallery/"),
-        NativeSpaceLink("МОИ ХОЛСТЫ И ТВОРЧЕСТВО", "Картина по номерам", "Создание схем и сохранение в библиотеку работ", "/ira-art/#pbn-title"),
-        NativeSpaceLink("СЕМЬЯ И ПАМЯТЬ", "Семейный архив", "Фотографии, видео и документы", "/media/"),
-        NativeSpaceLink("СЕМЬЯ И ПАМЯТЬ", "Семейная история", "События, поколения и семейные записи", "/family-board/"),
-        NativeSpaceLink("КНИГИ И МУЗЫКА", "Электронные книги и аудиокниги", "Личная библиотека", "/books/"),
-        NativeSpaceLink("КНИГИ И МУЗЫКА", "Музыка и плеер", "Музыкальная комната", "/music/"),
-        NativeSpaceLink("ПУТЕШЕСТВИЯ И ГОРОДА", "Путешествия", "Города, маршруты и места", "/travel/"),
-        NativeSpaceLink("ПУТЕШЕСТВИЯ И ГОРОДА", "Картография", "Карты и география", "/cartography/"),
-        NativeSpaceLink("ПОВСЕДНЕВНЫЕ ИНСТРУМЕНТЫ", "Календарь", "Семейные события и даты", "/events/"),
-        NativeSpaceLink("ПОВСЕДНЕВНЫЕ ИНСТРУМЕНТЫ", "Задачи и заметки", "Планы и личные записи", "/tasks/"),
-        NativeSpaceLink("ПОВСЕДНЕВНЫЕ ИНСТРУМЕНТЫ", "Документы и настройки", "Личные материалы и параметры", "/settings/")
-    )
-    LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-        var currentGroup = ""
-        links.forEach { link ->
-            if (link.group != currentGroup) {
-                item(key = "group-" + link.group) {
-                    Text(link.group, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(top = 10.dp, bottom = 2.dp))
-                }
-                currentGroup = link.group
-            }
-            item(key = link.title) {
-                Card(Modifier.fillMaxWidth().clickable { onOpen(link.route) }) {
-                    Column(Modifier.padding(14.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Text(link.title, style = MaterialTheme.typography.titleMedium)
-                        Text(link.description, style = MaterialTheme.typography.bodySmall)
-                    }
-                }
-            }
-        }
-    }
-}
