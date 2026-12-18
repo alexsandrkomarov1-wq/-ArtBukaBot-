@@ -3,7 +3,7 @@
 const root=document.querySelector("[data-ira-art]");if(!root)return;
 const $=s=>root.querySelector(s),canvas=$("[data-canvas]"),ctx=canvas.getContext("2d",{alpha:false});
 const DB="kcore-ira-art",WORKS="works",QUEUE="cloud_queue",uid=()=>crypto.randomUUID?crypto.randomUUID():"kcore-"+Date.now().toString(36)+"-"+Math.random().toString(36).slice(2);
-const state={tool:"brush",color:$("[data-color]").value,size:6,drawing:false,pen:false,last:null,material:null,record:null,sourceFile:null,sourceName:"",undo:[],redo:[]},status=$("[data-status]");
+const state={tool:"brush",color:$("[data-color]").value,size:6,drawing:false,pen:false,last:null,material:null,record:null,sourceFile:null,sourceName:"",undo:[],redo:[],inputMode:"pen",viewScale:1,viewX:0,viewY:0,gestures:new Map(),pinchDistance:0},status=$("[data-status]");
 window.KCIRAART={setOriginalFile(file){state.sourceFile=file||null;state.sourceName=file?.name||"";}};
 const db=()=>new Promise((resolve,reject)=>{const r=indexedDB.open(DB,2);r.onupgradeneeded=()=>{const d=r.result;if(!d.objectStoreNames.contains(WORKS)){const s=d.createObjectStore(WORKS,{keyPath:"revision_id"});s.createIndex("material_id","material_id");}if(!d.objectStoreNames.contains(QUEUE))d.createObjectStore(QUEUE,{keyPath:"queue_id"});if(!d.objectStoreNames.contains("settings"))d.createObjectStore("settings",{keyPath:"key"});};r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);});
 const run=(name,mode,fn)=>db().then(d=>new Promise((resolve,reject)=>{const t=d.transaction(name,mode);let value;const r=fn(t.objectStore(name));if(r){r.onsuccess=()=>{value=r.result;};r.onerror=()=>reject(r.error);}t.oncomplete=()=>resolve(value===undefined?true:value);t.onerror=()=>reject(t.error);t.onabort=()=>reject(t.error||new Error("Операция библиотеки отменена."));}));
@@ -16,9 +16,36 @@ $("[data-undo]").addEventListener("click",()=>{if(!state.undo.length)return;stat
 $("[data-redo]").addEventListener("click",()=>{if(!state.redo.length)return;state.undo.push(ctx.getImageData(0,0,canvas.width,canvas.height));ctx.putImageData(state.redo.pop(),0,0);history();});
 const pos=e=>{const r=canvas.getBoundingClientRect();return{x:(e.clientX-r.left)*canvas.width/r.width,y:(e.clientY-r.top)*canvas.height/r.height};};
 const pressure=e=>e.pointerType==="pen"&&e.pressure>0?e.pressure:.5;
-canvas.addEventListener("pointerdown",e=>{if(e.pointerType==="touch"&&state.pen)return;if(e.pointerType==="pen")state.pen=true;e.preventDefault();snap();canvas.setPointerCapture?.(e.pointerId);state.drawing=true;state.last=pos(e);const width=state.size*(.25+pressure(e)*1.35);ctx.fillStyle=state.tool==="eraser"?"#fff":state.color;ctx.beginPath();ctx.arc(state.last.x,state.last.y,Math.max(1,width/2),0,Math.PI*2);ctx.fill();});
-canvas.addEventListener("pointermove",e=>{if(!state.drawing||!state.last)return;e.preventDefault();const p=pos(e);ctx.strokeStyle=state.tool==="eraser"?"#fff":state.color;ctx.lineWidth=state.size*(.25+pressure(e)*1.35);ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(state.last.x,state.last.y);ctx.lineTo(p.x,p.y);ctx.stroke();state.last=p;});
-const end=e=>{state.drawing=false;state.last=null;if(e.pointerType==="pen")state.pen=false;};canvas.addEventListener("pointerup",end);canvas.addEventListener("pointercancel",end);canvas.addEventListener("lostpointercapture",end);
+const applyView=()=>{canvas.style.transform="translate("+state.viewX+"px,"+state.viewY+"px) scale("+state.viewScale+")";$("[data-zoom-label]").textContent=Math.round(state.viewScale*100)+"%";};
+const setMode=mode=>{state.inputMode=mode;root.querySelectorAll("[data-input-mode]").forEach(b=>{const active=b.dataset.inputMode===mode;b.classList.toggle("active",active);b.setAttribute("aria-pressed",String(active));});status.textContent=mode==="pan"?"Перо рисует. Пальцем перемещай холст и своди/разводи два пальца для масштаба.":mode==="touch-draw"?"Рисование включено и для пальца.": "Перо и мышь рисуют. Палец не оставляет следов.";};
+root.querySelectorAll("[data-input-mode]").forEach(b=>b.addEventListener("click",()=>setMode(b.dataset.inputMode)));
+const zoom=factor=>{state.viewScale=Math.max(.5,Math.min(4,state.viewScale*factor));applyView();};
+$("[data-zoom-in]").addEventListener("click",()=>zoom(1.2));
+$("[data-zoom-out]").addEventListener("click",()=>zoom(1/1.2));
+$("[data-zoom-reset]").addEventListener("click",()=>{state.viewScale=1;state.viewX=0;state.viewY=0;applyView();});
+canvas.addEventListener("pointerdown",e=>{
+  if(e.pointerType==="touch"&&state.inputMode==="pen")return;
+  if(e.pointerType==="touch"&&state.inputMode==="pan"){
+    e.preventDefault();canvas.setPointerCapture?.(e.pointerId);state.gestures.set(e.pointerId,{x:e.clientX,y:e.clientY});
+    if(state.gestures.size===2){const a=[...state.gestures.values()];state.pinchDistance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);}
+    return;
+  }
+  if(e.pointerType==="touch"&&state.inputMode!=="touch-draw")return;
+  if(e.pointerType==="pen")state.pen=true;e.preventDefault();snap();canvas.setPointerCapture?.(e.pointerId);state.drawing=true;state.last=pos(e);
+  const width=state.size*(.25+pressure(e)*1.35);ctx.fillStyle=state.tool==="eraser"?"#fff":state.color;ctx.beginPath();ctx.arc(state.last.x,state.last.y,Math.max(1,width/2),0,Math.PI*2);ctx.fill();
+});
+canvas.addEventListener("pointermove",e=>{
+  if(e.pointerType==="touch"&&state.inputMode==="pan"&&state.gestures.has(e.pointerId)){
+    e.preventDefault();const previous=state.gestures.get(e.pointerId),next={x:e.clientX,y:e.clientY};state.gestures.set(e.pointerId,next);
+    if(state.gestures.size===2){const a=[...state.gestures.values()],distance=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(state.pinchDistance>0&&distance>0)zoom(distance/state.pinchDistance);state.pinchDistance=distance;}
+    else{state.viewX+=next.x-previous.x;state.viewY+=next.y-previous.y;applyView();}
+    return;
+  }
+  if(!state.drawing||!state.last)return;e.preventDefault();const p=pos(e);ctx.strokeStyle=state.tool==="eraser"?"#fff":state.color;ctx.lineWidth=state.size*(.25+pressure(e)*1.35);ctx.lineCap="round";ctx.lineJoin="round";ctx.beginPath();ctx.moveTo(state.last.x,state.last.y);ctx.lineTo(p.x,p.y);ctx.stroke();state.last=p;
+});
+const end=e=>{if(state.gestures.has(e.pointerId)){state.gestures.delete(e.pointerId);state.pinchDistance=0;}state.drawing=false;state.last=null;if(e.pointerType==="pen")state.pen=false;};
+canvas.addEventListener("pointerup",end);canvas.addEventListener("pointercancel",end);canvas.addEventListener("lostpointercapture",end);
+applyView();
 root.querySelectorAll("[data-tool]").forEach(b=>b.addEventListener("click",()=>{state.tool=b.dataset.tool;root.querySelectorAll("[data-tool]").forEach(x=>{x.classList.toggle("active",x===b);x.setAttribute("aria-pressed",String(x===b));});}));
 $("[data-color]").addEventListener("input",e=>{state.color=e.target.value;state.tool="brush";root.querySelectorAll("[data-tool]").forEach(x=>{x.classList.toggle("active",x.dataset.tool==="brush");x.setAttribute("aria-pressed",String(x.dataset.tool==="brush"));});});
 $("[data-size]").addEventListener("input",e=>{state.size=Number(e.target.value);$("[data-size-label]").textContent=state.size+" px";});
