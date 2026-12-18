@@ -14,8 +14,6 @@ GitHub Actions artifacts are temporary build outputs. They have an expiration da
 6. Confirm that the resulting GitHub Release has the tag `recovery-<12-character-commit>` and contains:
    - `KOMAROVA_CORE-Installers.zip`
    - `KOMAROVA_CORE-Android-Release-Evidence.zip`
-   - `RELEASE-READINESS.json`
-   - `RELEASE-ARTIFACT-REGISTRY.json`
    - `RECOVERY-MANIFEST.txt`
    - `SHA256SUMS.txt`
 
@@ -28,7 +26,7 @@ The workflow refuses unsuccessful runs, runs from another workflow or branch, co
 - GitHub Releases do not use the short Actions-artifact retention window. They remain available until someone with repository permissions deletes them or the repository/account becomes unavailable.
 - A GitHub Release is durable storage within GitHub, not an independent off-GitHub backup. A complete GitHub outage or loss of repository access still requires a separate offline copy. No external paid storage provider is configured by this policy.
 - Recovery archives contain program installers and public verification metadata only. They never contain family photos, documents, credentials, signing keys or other user data.
-- The release-readiness files are authoritative for what was actually built and verified. An archived installer is not automatically approved for production use.
+- The archived installer bundle and Android evidence are tied to the exact source run. The archive is a recovery snapshot, not an assertion that every platform has production approval or has passed physical-device testing. Repository readiness registries may lag behind the source commit and are therefore not copied as if they were fresh evidence.
 
 ## Rollback
 
