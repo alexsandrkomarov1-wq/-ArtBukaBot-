@@ -10,7 +10,7 @@ jobs:
   cleanup:
     runs-on: ubuntu-latest
     steps:
-      - name: Delete completed runs older than 3 days, keeping 20 newest per workflow
+      - name: Delete completed runs older than 30 days, keeping 50 newest per workflow
         uses: actions/github-script@v9
         with:
           script: |
@@ -23,15 +23,15 @@ jobs:
               group.push(run);
               groups.set(run.workflow_id,group);
             }
-            const cutoff=Date.now()-3*24*60*60*1000;
+            const cutoff=Date.now()-30*24*60*60*1000;
             let deleted=0;
             for (const group of groups.values()) {
               group.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
-              const stale=group.slice(20).filter(run=>Date.parse(run.created_at)<cutoff);
+              const stale=group.slice(50).filter(run=>Date.parse(run.created_at)<cutoff);
               for (const run of stale) {
                 await github.rest.actions.deleteWorkflowRun({owner,repo,run_id:run.id});
                 core.info(`Deleted ${run.id} ${run.name} ${run.created_at}`);
                 deleted++;
               }
             }
-            core.info(`Scanned ${runs.length}; retained the 20 newest completed runs per workflow and all runs newer than 3 days; deleted ${deleted} old runs.`);
+            core.info(`Scanned ${runs.length}; retained the 50 newest completed runs per workflow and all runs newer than 30 days; deleted ${deleted} old runs.`);
