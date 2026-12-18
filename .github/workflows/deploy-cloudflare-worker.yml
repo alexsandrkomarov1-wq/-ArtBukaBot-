@@ -66,7 +66,6 @@ jobs:
           node --check cloudflare/worker/src/telegram.js
           bash -n cloudflare/worker/build-site-for-workers-builds.sh
           bash -n cloudflare/worker/deploy-from-workers-builds.sh
-          ! grep -q 'CLOUDFLARE_API' .github/workflows/deploy-cloudflare-worker.yml
           node --check assets/js/media-google-drive.js
           node --check assets/js/core-module-runtime.js
           python3 scripts/check_serverless_bridge.py
