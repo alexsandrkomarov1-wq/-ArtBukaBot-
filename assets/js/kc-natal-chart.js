@@ -3,15 +3,29 @@
 const root=document.querySelector("[data-kc-natal]");
 if(!root||!window.KCNatalEngine)return;
 const $=s=>root.querySelector(s),engine=window.KCNatalEngine;
-const form=$("[data-natal-form]"),city=$("[data-natal-city]"),cityList=$("#kc-natal-cities"),lat=$("[data-natal-lat]"),lon=$("[data-natal-lon]"),zone=$("[data-natal-zone]");
+const form=$("[data-natal-form]"),city=$("[data-natal-city]"),cityList=$("#kc-natal-cities"),countryChoice=$("[data-natal-country]"),cityChoice=$("[data-natal-city-choice]"),lat=$("[data-natal-lat]"),lon=$("[data-natal-lon]"),zone=$("[data-natal-zone]");
 const output=$("[data-natal-output]"),status=$("[data-natal-status]");
 const KEY="kcore.natal.profiles.v1";
 engine.cities.forEach(c=>{const o=document.createElement("option");o.value=c.name+", "+c.country;cityList.append(o);});
+const countryNames=[...new Set(engine.cities.map(c=>c.country))].sort((a,b)=>a.localeCompare(b,"ru"));
+countryNames.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;countryChoice.append(o);});
+function fillCountryCities(preferred){
+ const entries=engine.cities.filter(c=>c.country===countryChoice.value).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+ cityChoice.replaceChildren();
+ entries.forEach(c=>{const o=document.createElement("option");o.value=c.name+", "+c.country;o.textContent=c.name;cityChoice.append(o);});
+ if(preferred&&entries.some(c=>c.name+", "+c.country===preferred))cityChoice.value=preferred;
+ else if(entries.length)cityChoice.value=entries[0].name+", "+entries[0].country;
+ if(cityChoice.value){city.value=cityChoice.value;syncCity();}
+}
 function syncCity(){
  const v=city.value.trim().toLocaleLowerCase("ru"),c=engine.cities.find(x=>(x.name+", "+x.country).toLocaleLowerCase("ru")===v||x.name.toLocaleLowerCase("ru")===v);
  if(c){lat.value=c.latitude;lon.value=c.longitude;zone.value=c.timeZone;}
 }
+countryChoice.addEventListener("change",()=>fillCountryCities());
+cityChoice.addEventListener("change",()=>{city.value=cityChoice.value;syncCity();});
 city.addEventListener("change",syncCity);
+countryChoice.value=countryNames.includes("Нидерланды")?"Нидерланды":countryNames[0];
+fillCountryCities("Амстердам, Нидерланды");
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function formatDeg(v){return v.toFixed(1)+"°";}
 function renderChart(data){
