@@ -1,4 +1,4 @@
-name: Deploy KOMAROVA_CORE to Cloudflare
+name: Verify Cloudflare Workers Builds release
 on:
   workflow_run:
     workflows:
@@ -14,7 +14,7 @@ concurrency:
   group: komarova-core-cloudflare-production
   cancel-in-progress: false
 jobs:
-  deploy:
+  verify:
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' && github.event.workflow_run.head_branch == 'main'
     runs-on: ubuntu-24.04
     steps:
@@ -65,7 +65,7 @@ jobs:
           node --check cloudflare/worker/src/index.js
           node --check cloudflare/worker/src/telegram.js
           bash -n cloudflare/worker/deploy-from-workers-builds.sh
-          ! grep -q 'CLOUDFLARE_API_TOKEN' .github/workflows/deploy-cloudflare-worker.yml
+          ! grep -q 'CLOUDFLARE_API' .github/workflows/deploy-cloudflare-worker.yml
           node --check assets/js/media-google-drive.js
           node --check assets/js/core-module-runtime.js
           python3 scripts/check_serverless_bridge.py
