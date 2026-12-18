@@ -4,7 +4,7 @@ title: Небесная карта, натальная карта и Таро
 permalink: /sky-atlas/
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-tarot.css' | relative_url }}?v=20261218-2">
-<link rel="stylesheet" href="{{ '/assets/css/kc-natal-chart.css' | relative_url }}?v=20261218-1">
+<link rel="stylesheet" href="{{ '/assets/css/kc-natal-chart.css' | relative_url }}?v=20261218-2">
 <link rel="stylesheet" href="{{ '/assets/css/kc-personal-symbolic.css' | relative_url }}?v=20261218-1">
 <section class="kc-sky-workspace" data-kc-natal>
   <p class="kc-sky-eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО · ЛОКАЛЬНЫЕ ИНСТРУМЕНТЫ KOMAROVA_CORE</p>
@@ -123,7 +123,7 @@ permalink: /sky-atlas/
   <p class="kc-sky-note">Натальная карта, Таро и гороскоп относятся к символическим практикам, а не к научным методам предсказания. Интернет-справки и погода являются дополнительными источниками; отсутствие сети не блокирует локальные расчёты и сохранённые данные.</p>
 </section>
 <script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261218-2" defer></script>
-<script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261218-1" defer></script>
+<script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261218-2" defer></script>
 <script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-2" defer></script>
 <script src="{{ '/assets/js/kc-knowledge-weather.js' | relative_url }}?v=20261218-1" defer></script>
