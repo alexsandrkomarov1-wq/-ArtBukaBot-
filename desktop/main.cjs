@@ -1,11 +1,11 @@
-const { app, BrowserWindow, dialog } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const http = require("node:http");
 const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "site");
 const mime = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".webmanifest":"application/manifest+json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".webp":"image/webp", ".gif":"image/gif", ".ico":"image/x-icon", ".woff":"font/woff", ".woff2":"font/woff2", ".ttf":"font/ttf", ".mp3":"audio/mpeg", ".m4a":"audio/mp4", ".ogg":"audio/ogg", ".wav":"audio/wav", ".mp4":"video/mp4", ".webm":"video/webm", ".pdf":"application/pdf" };
-let server, windowRef;
+let server, windowRef, updateDownloaded = false, updateCheckInProgress = false;
 function send(res, status, message) { res.writeHead(status, { "Content-Type":"text/plain; charset=utf-8", "X-Content-Type-Options":"nosniff" }); res.end(message); }
 function serve(req, res) {
   let pathname;
@@ -32,44 +32,68 @@ function startServer() {
     server.listen(43871, "127.0.0.1", () => resolve(43871));
   });
 }
+function reportUpdate(state, message, extra = {}) {
+  if (windowRef && !windowRef.isDestroyed()) windowRef.webContents.send("updater:status", { state, message, ...extra });
+}
+function configureAutoUpdates() {
+  if (!app.isPackaged || process.platform !== "win32") return;
+  autoUpdater.autoDownload = false;
+  autoUpdater.autoInstallOnAppQuit = false;
+  autoUpdater.allowPrerelease = false;
+  autoUpdater.allowDowngrade = false;
+  autoUpdater.logger = console;
+  autoUpdater.on("checking-for-update", () => reportUpdate("checking", "Проверяем наличие новой версии…"));
+  autoUpdater.on("update-available", info => {
+    reportUpdate("downloading", "Доступна версия " + info.version + ". Начинаем безопасную загрузку…", { version: info.version });
+    autoUpdater.downloadUpdate().catch(error => {
+      console.error("KOMAROVA_CORE update download failed:", error);
+      reportUpdate("error", "Не удалось загрузить обновление: " + error.message);
+    });
+  });
+  autoUpdater.on("update-not-available", info => reportUpdate("not-available", "Установлена последняя версия (" + app.getVersion() + ").", { version: info.version }));
+  autoUpdater.on("download-progress", progress => reportUpdate("downloading", "Загрузка обновления: " + Math.round(progress.percent) + "%", { percent: progress.percent }));
+  autoUpdater.on("update-downloaded", info => {
+    updateDownloaded = true;
+    reportUpdate("downloaded", "Версия " + info.version + " загружена и готова к установке.", { version: info.version });
+  });
+  autoUpdater.on("error", error => {
+    console.error("KOMAROVA_CORE updater error:", error);
+    updateCheckInProgress = false;
+    reportUpdate("error", "Ошибка обновления: " + error.message);
+  });
+  ipcMain.handle("updater:check", async () => {
+    if (updateCheckInProgress) return { ok: false, message: "Проверка уже выполняется." };
+    if (updateDownloaded) return { ok: true, message: "Обновление уже загружено." };
+    updateCheckInProgress = true;
+    try {
+      const result = await autoUpdater.checkForUpdates();
+      updateCheckInProgress = false;
+      if (!result || !result.updateInfo) return { ok: false, message: "Сервер не вернул сведения о версии." };
+      return { ok: true, version: result.updateInfo.version };
+    } catch (error) {
+      updateCheckInProgress = false;
+      reportUpdate("error", "Не удалось проверить обновления: " + error.message);
+      return { ok: false, message: error.message };
+    }
+  });
+  ipcMain.handle("updater:install", async () => {
+    if (!updateDownloaded) return { ok: false, message: "Обновление ещё не загружено." };
+    reportUpdate("installing", "Приложение перезапускается для установки обновления…");
+    setImmediate(() => autoUpdater.quitAndInstall(false, true));
+    return { ok: true };
+  });
+}
 async function createWindow(port) {
-  windowRef = new BrowserWindow({ width: 1280, height: 860, minWidth: 360, minHeight: 560, show: false, autoHideMenuBar: true, backgroundColor: "#faf7f2", title: "Ира Комарова · Семейный мир", webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  windowRef = new BrowserWindow({ width: 1280, height: 860, minWidth: 360, minHeight: 560, show: false, autoHideMenuBar: true, backgroundColor: "#faf7f2", title: "Ира Комарова · Семейный мир", webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
   windowRef.once("ready-to-show", () => windowRef.show());
   windowRef.on("closed", () => { windowRef = null; });
   await windowRef.loadURL("http://127.0.0.1:" + port + "/");
 }
-function configureAutoUpdates() {
-  if (!app.isPackaged || process.platform !== "win32") return;
-  autoUpdater.autoDownload = true;
-  autoUpdater.autoInstallOnAppQuit = true;
-  autoUpdater.allowPrerelease = false;
-  autoUpdater.logger = console;
-  autoUpdater.on("error", error => console.error("KOMAROVA_CORE update error:", error));
-  autoUpdater.on("update-downloaded", async info => {
-    if (!windowRef || windowRef.isDestroyed()) return;
-    try {
-      const result = await dialog.showMessageBox(windowRef, {
-        type: "info",
-        title: "Обновление Ира Комарова",
-        message: "Обновление " + info.version + " загружено.",
-        detail: "Можно перезапустить приложение сейчас. Если выбрать «Позже», обновление установится при следующем закрытии приложения.",
-        buttons: ["Перезапустить и обновить", "Позже"],
-        defaultId: 0,
-        cancelId: 1,
-        noLink: true
-      });
-      if (result.response === 0) autoUpdater.quitAndInstall(false, true);
-    } catch (error) {
-      console.error("KOMAROVA_CORE update prompt error:", error);
-    }
-  });
-  autoUpdater.checkForUpdates().catch(error => console.error("KOMAROVA_CORE update check failed:", error));
-}
 app.whenReady().then(async () => {
   app.setName("Ира Комарова");
   const port = await startServer();
-  await createWindow(port);
   configureAutoUpdates();
+  await createWindow(port);
   app.on("activate", () => { if (!windowRef) createWindow(port); });
 }).catch(error => { console.error(error); app.quit(); });
 app.on("window-all-closed", () => { if (server) server.close(); if (process.platform !== "darwin") app.quit(); });
