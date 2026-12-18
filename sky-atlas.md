@@ -3,7 +3,7 @@ layout: default
 title: Небесная карта, натальная карта и Таро
 permalink: /sky-atlas/
 ---
-<link rel="stylesheet" href="{{ '/assets/css/kc-tarot.css' | relative_url }}?v=20261218-2">
+<link rel="stylesheet" href="{{ '/assets/css/kc-tarot.css' | relative_url }}?v=20261218-3">
 <link rel="stylesheet" href="{{ '/assets/css/kc-natal-chart.css' | relative_url }}?v=20261218-2">
 <link rel="stylesheet" href="{{ '/assets/css/kc-personal-symbolic.css' | relative_url }}?v=20261218-1">
 <section class="kc-sky-workspace" data-kc-natal>
@@ -21,11 +21,13 @@ permalink: /sky-atlas/
   </div>
   <section class="kc-sky-panel" data-sky-panel="natal">
     <h2>Построение натальной карты</h2>
-    <p>Введи дату, местное время и место рождения. Для известных городов координаты и часовой пояс подставятся из встроенного справочника. Для других мест можно указать координаты и часовой пояс вручную.</p>
+    <p>Введи дату, местное время и место рождения. Сначала выбери страну или территорию, затем реальный город. Координаты и часовой пояс подставятся из локального справочника; для остальных мест можно указать данные вручную. Для других мест можно указать координаты и часовой пояс вручную.</p>
     <form class="kc-natal-form" data-natal-form>
       <label>Дата рождения<input type="date" data-natal-date required></label>
       <label>Местное время рождения<input type="time" data-natal-time value="12:00" required></label>
-      <label class="wide">Город и страна рождения<input type="text" list="kc-natal-cities" data-natal-city placeholder="Например, Амстердам, Нидерланды" autocomplete="off" required><datalist id="kc-natal-cities"></datalist></label>
+      <label class="wide">Страна или территория рождения<select data-natal-country required></select></label>
+      <label class="wide">Город рождения<select data-natal-city-choice required></select></label>
+      <label class="wide">Или введи место вручную<input type="text" list="kc-natal-cities" data-natal-city placeholder="Например, Амстердам, Нидерланды" autocomplete="off" required><datalist id="kc-natal-cities"></datalist></label>
       <label>Широта<input type="number" data-natal-lat min="-90" max="90" step="0.0001" placeholder="52.3676" required></label>
       <label>Долгота<input type="number" data-natal-lon min="-180" max="180" step="0.0001" placeholder="4.9041" required></label>
       <label class="wide">Часовой пояс IANA<input type="text" data-natal-zone value="Europe/Amsterdam" placeholder="Europe/Amsterdam" required></label>
