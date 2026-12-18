@@ -198,16 +198,45 @@ jobs:
       - name: Install desktop dependencies and icon generator
         working-directory: desktop
         run: |
-          npm install
+          npm install --no-audit --no-fund
           python -m pip install Pillow
-          npm run icons:generate
-      - name: Build Windows 10/11 x64 installer
+      - name: Require Windows signing material
+        shell: pwsh
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
+        run: |
+          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK)) { throw "Windows signing certificate is not configured. Unsigned installers are not published." }
+          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_KEY_PASSWORD)) { throw "Windows signing certificate password is missing." }
+          if ([string]::IsNullOrWhiteSpace($env:WIN_PUBLISHER_NAME)) { throw "Windows update publisher identity is missing." }
+      - name: Pin update verification to the certificate publisher
         working-directory: desktop
+        env:
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
+        run: npm run configure:signing
+      - name: Build signed Windows 10/11 x64 installer
+        working-directory: desktop
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
         run: npm run dist:win
+      - name: Verify installer and application Authenticode signatures
+        shell: pwsh
+        env:
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
+        run: |
+          $installer = Resolve-Path "desktop/dist/Ira-Komorova-Setup.exe"
+          $appExe = Get-ChildItem "desktop/dist/win-unpacked" -Filter "*.exe" | Where-Object { $_.Name -eq "Ира Комарова.exe" } | Select-Object -First 1
+          if (-not $appExe) { throw "Packaged application executable was not found." }
+          $installerSignature = Get-AuthenticodeSignature -FilePath $installer
+          $appSignature = Get-AuthenticodeSignature -FilePath $appExe.FullName
+          if ($installerSignature.Status -ne "Valid" -or $appSignature.Status -ne "Valid") { throw "Installer or application Authenticode signature is invalid." }
+          if ($installerSignature.SignerCertificate.Subject -ne $appSignature.SignerCertificate.Subject -or $installerSignature.SignerCertificate.Subject -ne $env:WIN_PUBLISHER_NAME) { throw "Unexpected Authenticode publisher identity." }
       - uses: actions/upload-artifact@v7
         with:
-          name: Windows-Installer-Unsigned-CI
-          path: desktop/dist/*.exe
+          name: Windows-Installer-Signed-CI
+          path: desktop/dist/Ira-Komorova-Setup.exe
           if-no-files-found: error
           retention-days: 14
   build-linux:
