@@ -26,3 +26,9 @@ if "NativeSpaces" in kotlin_source or "context.startActivity(Intent(context, Mai
     raise SystemExit("Duplicate native spaces navigation still creates another MainActivity")
 if "← Пространства" not in kotlin_source:
     raise SystemExit("Native local archive must return to the single main navigation shell")
+
+if "buildNativeHome()" not in java or "showNativeHome()" not in java or "openRoute(route)" not in java:
+    raise SystemExit("Native Android home screen and route controller are incomplete")
+for route in ("/media/", "/health/", "/horoscope/", "/dreams/", "/ira-art/", "/books/", "/travel/", "/settings/"):
+    if route not in java:
+        raise SystemExit("Native Android home screen is missing route: " + route)
