@@ -3,7 +3,7 @@ layout: default
 title: IRA ART SPACE · Ира Комарова
 description: "Личная художественная мастерская Иры: рисование стилусом, библиотека работ и архив оригиналов."
 ---
-<link rel="stylesheet" href="{{ '/assets/css/ira-art-space.css' | relative_url }}?v=20261214-art-2">
+<link rel="stylesheet" href="{{ '/assets/css/ira-art-space.css' | relative_url }}?v=20261218-art-share-1">
 <section class="ira-art" data-ira-art data-media-url="{{ '/media/#archive-storage' | relative_url }}" aria-labelledby="ira-art-title">
 <header class="ira-art-hero"><p class="ira-art-eyebrow">KOMAROVA_CORE · ПРОСТРАНСТВО ТВОРЧЕСТВА</p><h1 id="ira-art-title">IRA ART SPACE</h1><h2>БИЗОННАЯЛОШАДЬ — ART SPACE</h2><p>Свободное пространство для рисунка, живописи, экспериментов и историй. Здесь важен сам процесс творчества, а не оценка рынка или чужое мнение.</p><p class="ira-art-motto">Сегодня это может быть просто рисунок. Через тысячи лет это может стать историей человечества.</p></header>
 <section class="ira-art-panel" aria-labelledby="ira-art-studio-title"><div class="ira-art-heading"><div><p class="ira-art-eyebrow">МАСТЕРСКАЯ</p><h2 id="ira-art-studio-title">Холст</h2></div><span>Мышь · палец · стилус</span></div>
