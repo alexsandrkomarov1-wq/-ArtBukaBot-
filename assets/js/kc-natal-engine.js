@@ -48,7 +48,7 @@
     ["Плутон","pluto",0]
   ];
   const ORBITS={
-    earth:[0,0,282.9404,1,0.016709,356.0470,0,0,0,0,0,0],
+    earth:[0,0,282.9404,1,0.016709,356.0470,0,0,0,0,0,0.9856002585],
     mercury:[48.3313,7.0047,29.1241,0.387098,0.205635,168.6562,3.24587e-5,5.00e-8,1.01444e-5,0,5.59e-10,4.0923344368],
     venus:[76.6799,3.3946,54.8910,0.723330,0.006773,48.0052,2.46590e-5,2.75e-8,1.38374e-5,0,-1.302e-9,1.6021302244],
     mars:[49.5574,1.8497,286.5016,1.523688,0.093405,18.6021,2.11081e-5,-1.78e-8,2.92961e-5,0,2.516e-9,0.5240207766],
@@ -136,5 +136,5 @@
     const asc=signAt(a.ascendant),mc=signAt(a.mc);
     return {utc:date.toISOString(),place:input.place||"",latitude:lat,longitude:lon,timeZone:input.timeZone,system:"Тропический зодиак · равнодомная система от Асцендента",ascendant:{longitude:Number(a.ascendant.toFixed(3)),sign:asc.name,degree:Number(asc.degree.toFixed(2))},mc:{longitude:Number(a.mc.toFixed(3)),sign:mc.name,degree:Number(mc.degree.toFixed(2))},planets:bodies,aspects:aspects(p),precision:"Приближённые геоцентрические положения по аналитическим орбитальным элементам; не заменяют профессиональную эфемериду. Положение Луны и быстрых планет требует дополнительной проверки."};
   }
-  return {version:"0.1.0-approx",cities:CITIES.map(c=>({name:c[0],country:c[1],latitude:c[2],longitude:c[3],timeZone:c[4]})),calculate:calculate,wallTimeToUtc:wallTimeToUtc,signAt:signAt};
+  return {version:"0.1.1-approx",cities:CITIES.map(c=>({name:c[0],country:c[1],latitude:c[2],longitude:c[3],timeZone:c[4]})),calculate:calculate,wallTimeToUtc:wallTimeToUtc,signAt:signAt};
 });
