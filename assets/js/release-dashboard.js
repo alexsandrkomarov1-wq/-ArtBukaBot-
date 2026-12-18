@@ -31,8 +31,10 @@ async function checkActions(){
   const runs=[...latest.values()].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   if(!runs.length){root.textContent="В журнале GitHub Actions пока нет подходящих запусков.";return [];}
   root.replaceChildren();
+  const states=[];
   for(const run of runs.slice(0,12)){
    const state=run.status!=="completed"?"pending":run.conclusion==="success"?"success":run.conclusion==="failure"||run.conclusion==="timed_out"||run.conclusion==="cancelled"?"failure":"pending";
+   states.push(state);
    const row=document.createElement("article");row.className="release-action-row";row.dataset.state=state;
    const title=document.createElement("strong");title.textContent=run.name||"GitHub Actions";
    const badge=document.createElement("span");badge.textContent=stateText[state];
@@ -40,7 +42,7 @@ async function checkActions(){
    const link=document.createElement("a");link.href=run.html_url;link.textContent="Открыть запуск";link.target="_blank";link.rel="noopener noreferrer";
    row.append(title,badge,meta,link);root.append(row);
   }
-  return runs.slice(0,12).map(r=>r.status==="completed"&&r.conclusion==="failure"?"failure":r.status!=="completed"?"pending":"success");
+  return states;
  }catch(error){root.textContent="Не удалось прочитать GitHub Actions: "+error.message;return ["failure"];}
 }
 async function checkPlatforms(){
