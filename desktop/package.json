@@ -1,12 +1,13 @@
 {
   "name": "komarova-core-desktop",
-  "version": "1.2.0",
+  "version": "1.2.2",
   "description": "Семейный мир Иры Комаровой",
   "main": "main.cjs",
   "private": true,
   "scripts": {
     "start": "electron .",
     "icons:generate": "python windows/generate_brand_icon.py",
+    "configure:signing": "node scripts/configure-signing.cjs",
     "dist:win": "npm run icons:generate && electron-builder --win nsis --publish never",
     "dist:linux": "npm run icons:generate && electron-builder --linux AppImage --publish never",
     "dist:mac": "npm run icons:generate && electron-builder --mac dmg --publish never",
@@ -22,33 +23,19 @@
   "build": {
     "productName": "Ира Комарова",
     "appId": "org.komarova.core",
-    "directories": {
-      "output": "dist"
-    },
-    "files": [
-      "main.cjs",
-      "site/**/*",
-      "package.json"
-    ],
-    "publish": [
-      {
-        "provider": "github",
-        "owner": "alexsandrkomarov1-wq",
-        "repo": "-ArtBukaBot-",
-        "releaseType": "release"
-      }
-    ],
+    "directories": { "output": "dist" },
+    "files": [ "main.cjs", "preload.cjs", "site/**/*", "package.json" ],
+    "publish": [{
+      "provider": "github",
+      "owner": "alexsandrkomarov1-wq",
+      "repo": "-ArtBukaBot-",
+      "releaseType": "release"
+    }],
     "win": {
       "icon": "build/icon.ico",
-      "target": [
-        {
-          "target": "nsis",
-          "arch": [
-            "x64"
-          ]
-        }
-      ],
-      "artifactName": "Ira-Komorova-Setup.${ext}"
+      "target": [{ "target": "nsis", "arch": ["x64"] }],
+      "artifactName": "Ira-Komorova-Setup.${ext}",
+      "verifyUpdateCodeSignature": true
     },
     "nsis": {
       "oneClick": false,
@@ -58,22 +45,8 @@
       "createStartMenuShortcut": true,
       "shortcutName": "Ира Комарова"
     },
-    "linux": {
-      "icon": "build/icon.png",
-      "category": "Utility",
-      "target": [
-        "AppImage"
-      ],
-      "artifactName": "ira-komarova-${arch}.${ext}"
-    },
-    "mac": {
-      "icon": "build/icon.icns",
-      "target": [
-        "dmg"
-      ],
-      "artifactName": "Ira-Komorova-${arch}.${ext}",
-      "category": "public.app-category.lifestyle"
-    }
+    "linux": { "icon": "build/icon.png", "category": "Utility", "target": ["AppImage"], "artifactName": "ira-komarova-${arch}.${ext}" },
+    "mac": { "icon": "build/icon.icns", "target": ["dmg"], "artifactName": "Ira-Komorova-${arch}.${ext}", "category": "public.app-category.lifestyle" }
   },
   "productName": "Ira Komarova KOMAROVA_CORE",
   "homepage": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-"
