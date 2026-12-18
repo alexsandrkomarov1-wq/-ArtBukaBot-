@@ -21,7 +21,7 @@ permalink: /sky-atlas/
   </div>
   <section class="kc-sky-panel" data-sky-panel="natal">
     <h2>Построение натальной карты</h2>
-    <p>Введи дату, местное время и место рождения. Сначала выбери страну или территорию, затем реальный город. Координаты и часовой пояс подставятся из локального справочника; для остальных мест можно указать данные вручную. Для других мест можно указать координаты и часовой пояс вручную.</p>
+    <p>Введи дату, местное время и место рождения. Сначала выбери страну или территорию, затем реальный город. Координаты и часовой пояс подставятся из локального справочника; для остальных мест можно указать данные вручную.</p>
     <form class="kc-natal-form" data-natal-form>
       <label>Дата рождения<input type="date" data-natal-date required></label>
       <label>Местное время рождения<input type="time" data-natal-time value="12:00" required></label>
@@ -113,7 +113,9 @@ permalink: /sky-atlas/
     <h2>Погода в выбранном городе</h2>
     <p>Погодные данные показываются отдельно от натальной карты и не влияют на астрологические расчёты. Последний успешный прогноз сохраняется локально для просмотра без сети.</p>
     <div class="kc-natal-form">
-      <label class="wide">Город из локального справочника<input type="text" list="kc-weather-cities" data-weather-city placeholder="Например, Амстердам"></label>
+      <label class="wide">Страна или территория<select data-weather-country></select></label>
+      <label class="wide">Город<select data-weather-city-choice></select></label>
+      <label class="wide">Или введи место вручную<input type="text" list="kc-weather-cities" data-weather-city placeholder="Например, Амстердам"></label>
       <datalist id="kc-weather-cities"></datalist>
       <label>Широта<input type="number" data-weather-lat step="0.0001" placeholder="52.3676"></label>
       <label>Долгота<input type="number" data-weather-lon step="0.0001" placeholder="4.9041"></label>
