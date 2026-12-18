@@ -51,14 +51,16 @@ async function checkPlatforms(){
   const android=String(p.android?.status||"").includes("signed")?"pending":"pending";
   const apple=p.apple?.status==="planned_no_native_app_confirmed"?"pending":"pending";
   const web=p.web?.status?"success":"pending";
-  for(const [name,state] of Object.entries({windows:win,android,apple,web})){
+  const states={windows:win,android,apple,web};
+  for(const [name,state] of Object.entries(states)){
    const n=$('[data-platform="'+name+'"]');if(n){n.dataset.state=state;n.textContent=stateText[state];}
   }
- }catch(_){for(const n of document.querySelectorAll("[data-platform]")){n.dataset.state="failure";n.textContent="СБОЙ";}}
+  return Object.values(states);
+ }catch(_){for(const n of document.querySelectorAll("[data-platform]")){n.dataset.state="failure";n.textContent="СБОЙ";}return ["failure"];}
 }
 async function refresh(){
  const button=$("[data-refresh]");if(button)button.disabled=true;
- const [release,actions]=await Promise.all([checkRelease(),checkActions(),checkPlatforms()]);
+ const [release,actions,platforms]=await Promise.all([checkRelease(),checkActions(),checkPlatforms()]);
  const states=Object.values(release).map(n=>n?.dataset?.state||"pending");
  const actionStates=actions||[];
  const overall=$("[data-overall]");
