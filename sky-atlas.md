@@ -5,6 +5,7 @@ permalink: /sky-atlas/
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-tarot.css' | relative_url }}?v=20261218-2">
 <link rel="stylesheet" href="{{ '/assets/css/kc-natal-chart.css' | relative_url }}?v=20261218-1">
+<link rel="stylesheet" href="{{ '/assets/css/kc-personal-symbolic.css' | relative_url }}?v=20261218-1">
 <section class="kc-sky-workspace" data-kc-natal>
   <p class="kc-sky-eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО · ЛОКАЛЬНЫЕ ИНСТРУМЕНТЫ KOMAROVA_CORE</p>
   <h1>Небесная карта и символические практики</h1>
@@ -12,6 +13,8 @@ permalink: /sky-atlas/
   <div class="kc-sky-tabs" role="tablist" aria-label="Инструменты">
     <button type="button" role="tab" data-sky-tab="natal" aria-selected="true">Натальная карта</button>
     <button type="button" role="tab" data-sky-tab="tarot" aria-selected="false">Таро</button>
+    <button type="button" role="tab" data-sky-tab="horoscope" aria-selected="false">Гороскоп</button>
+    <button type="button" role="tab" data-sky-tab="dreams" aria-selected="false">Сны</button>
     <button type="button" role="tab" data-sky-tab="knowledge" aria-selected="false">Энциклопедия</button>
     <button type="button" role="tab" data-sky-tab="weather" aria-selected="false">Погода</button>
   </div>
@@ -54,6 +57,24 @@ permalink: /sky-atlas/
       <p class="kc-tarot-note">Значения карт представлены как символические темы для размышления. Таро не предсказывает достоверные события и не заменяет профессиональные решения. Изображения карт выполнены в оригинальном нейтральном оформлении; внешние колоды и платные API не используются.</p>
     </section>
   </section>
+  <section class="kc-sky-panel" data-sky-panel="horoscope" hidden>
+    <section class="kc-personal-symbolic" data-horoscope-tool>
+      <h2>Гороскоп</h2>
+      <p>Выбери знак и дату, чтобы получить ежедневную символическую заметку. Она формируется локально и не требует интернета.</p>
+      <div class="kc-symbolic-controls"><label for="horoscope-sign">Знак зодиака</label><select id="horoscope-sign" data-horoscope-sign></select><label for="horoscope-date">Дата</label><input id="horoscope-date" type="date" data-horoscope-date><button type="button" data-horoscope-show>Показать гороскоп</button></div>
+      <div class="kc-symbolic-result" data-horoscope-result aria-live="polite"></div>
+      <p class="kc-symbolic-note">Развлекательная символическая заметка, не расчёт эфемерид или транзитов и не достоверное предсказание.</p>
+    </section>
+  </section>
+  <section class="kc-sky-panel" data-sky-panel="dreams" hidden>
+    <section class="kc-personal-symbolic" data-dream-tool>
+      <h2>Толкователь снов</h2>
+      <p>Опиши сон. Локальный словарь поможет выделить возможные символы и вопросы для размышления. Записи хранятся на этом устройстве.</p>
+      <div class="kc-symbolic-controls"><label for="dream-text">Что тебе приснилось?</label><textarea id="dream-text" data-dream-text placeholder="Опиши события, людей, места и чувства..."></textarea><button type="button" data-dream-analyze>Разобрать сон</button><button type="button" data-dream-clear>Очистить текст</button></div>
+      <div class="kc-symbolic-result" data-dream-result aria-live="polite"></div><h3>Недавние записи</h3><div data-dream-history></div>
+      <p class="kc-symbolic-note">Символы не имеют одного обязательного значения. Это не медицинская диагностика.</p>
+    </section>
+  </section>
   <section class="kc-sky-panel" data-sky-panel="knowledge" hidden>
     <h2>Энциклопедия символов и знаний</h2>
     <p>Сначала выполняется поиск по локальному словарю. При наличии интернета можно запросить краткую справку из Википедии, не покидая приложение.</p>
@@ -84,3 +105,5 @@ permalink: /sky-atlas/
 <script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-2" defer></script>
 <script src="{{ '/assets/js/kc-knowledge-weather.js' | relative_url }}?v=20261218-1" defer></script>
+<script src="{{ '/assets/js/kc-horoscope.js' | relative_url }}?v=20261218-1" defer></script>
+<script src="{{ '/assets/js/kc-dream-interpreter.js' | relative_url }}?v=20261218-1" defer></script>
