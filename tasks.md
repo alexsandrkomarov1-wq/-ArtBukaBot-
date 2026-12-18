@@ -50,7 +50,30 @@ description: Локальный блокнот заданий, списков и
       </div>
     </section>
   </div>
+  <section class="tasks-delivery" aria-labelledby="tasks-delivery-title" data-task-delivery>
+    <p class="tasks-kicker">03 / СВЯЗЬ И НАПОМИНАНИЯ</p>
+    <h2 id="tasks-delivery-title">Незавершённые задания</h2>
+    <p>Собери список невыполненных дел с датами и отправь его себе в Telegram или подготовь письмо. Локальный список не выгружается автоматически.</p>
+    <div class="tasks-delivery-summary" data-task-delivery-summary>Подсчитываю незавершённые задания…</div>
+    <div class="tasks-delivery-grid">
+      <section class="tasks-delivery-channel">
+        <h3>Telegram</h3>
+        <div data-task-telegram-signin></div>
+        <button class="tasks-button tasks-primary" type="button" data-task-telegram-send disabled>Отправить незавершённые задания</button>
+        <p class="tasks-notification-state" data-task-telegram-state role="status" aria-live="polite">Проверяю подключение Telegram…</p>
+      </section>
+      <section class="tasks-delivery-channel">
+        <h3>Электронная почта</h3>
+        <label class="tasks-label" for="task-delivery-email">Адрес получателя</label>
+        <input id="task-delivery-email" data-task-email type="email" autocomplete="email" placeholder="name@example.com">
+        <button class="tasks-button" type="button" data-task-email-draft>Подготовить письмо</button>
+        <p class="tasks-notification-state">Откроется почтовая программа с готовым списком. Отправку нужно подтвердить в ней.</p>
+      </section>
+    </div>
+    <p class="tasks-privacy">Отправка выполняется только по твоей команде. Telegram требует подтверждённый вход Google и настроенный Worker. Почта открывает черновик, но сайт не отправляет письмо самостоятельно. Автоматическая рассылка при закрытом браузере потребует отдельного защищённого серверного расписания и согласованной синхронизации задач.</p>
+  </section>
   <p class="tasks-privacy">Данные хранятся локально в IndexedDB этого браузера. Они не отправляются на сервер и не синхронизируются между устройствами. Подключение семейного облака будет отдельной функцией и не меняет локальную работу.</p>
 </section>
 <script src="{{ '/assets/js/writing-store.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/tasks-workspace.js' | relative_url }}?v=20261202-tasks-1" defer></script>
+<script src="{{ '/assets/js/tasks-notification-delivery.js' | relative_url }}?v=20261219-delivery-1" defer></script>
