@@ -64,13 +64,17 @@ permalink: /sky-atlas/
           <select data-tarot-spread><option value="1">Одна карта</option><option value="3" selected>Три карты</option><option value="5">Пять карт</option></select>
         </label>
         <button class="primary" type="button" data-tarot-deal>Перемешать и разложить</button>
-        <button type="button" data-tarot-reveal>Открыть все карты</button>
+        <button type="button" data-tarot-reveal>Открыть все карты расклада</button>
+        <button type="button" data-tarot-all>Показать всю колоду (78)</button>
+        <button type="button" data-tarot-return>Вернуться к раскладу</button>
         <button type="button" data-tarot-save>Сохранить расклад</button>
         <button type="button" data-tarot-clear>Очистить стол</button>
       </div>
       <p class="kc-tarot-status" data-tarot-status role="status" aria-live="polite"></p>
       <div class="kc-tarot-cards" data-tarot-cards aria-label="Карты расклада"></div>
       <div data-tarot-result aria-live="polite"></div>
+      <h3>Сохранённые расклады</h3>
+      <div class="kc-tarot-history" data-tarot-history></div>
       <p class="kc-tarot-note">Значения карт представлены как символические темы для размышления. Таро не предсказывает достоверные события и не заменяет профессиональные решения. Изображения карт выполнены в оригинальном нейтральном оформлении; внешние колоды и платные API не используются.</p>
     </section>
   </section>
