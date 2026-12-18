@@ -6,7 +6,10 @@ import android.content.pm.PackageManager
 import android.location.LocationManager
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -146,23 +149,39 @@ fun NativeTravelMap() {
             }) { Text("Моё место") }
         }
         Card(Modifier.fillMaxWidth()) {
-            AndroidView(factory={ mapView },modifier=Modifier.fillMaxWidth().height(390.dp),update={ view ->
-                if (!mapReady) {
-                    view.getMapAsync { map ->
-                        map.setStyle("https://tiles.openfreemap.org/styles/liberty") { style ->
-                            if (selectedCity.name == "Санкт-Петербург") {
-                                val coordinates=spbWalk.map { Point.fromLngLat(it.longitude,it.latitude) }
-                                val feature=Feature.fromGeometry(LineString.fromLngLats(coordinates))
-                                style.addSource(GeoJsonSource("family-walk-route",FeatureCollection.fromFeatures(arrayOf(feature))))
-                                style.addLayer(LineLayer("family-walk-route-line","family-walk-route").withProperties(lineColor("#9B7952"),lineWidth(4f)))
+            Box(Modifier.fillMaxWidth().height(390.dp)) {
+                AndroidView(factory={ mapView },modifier=Modifier.fillMaxSize(),update={ view ->
+                    if (!mapReady) {
+                        view.getMapAsync { map ->
+                            map.setStyle("https://tiles.openfreemap.org/styles/liberty") { style ->
+                                if (selectedCity.name == "Санкт-Петербург") {
+                                    val coordinates=spbWalk.map { Point.fromLngLat(it.longitude,it.latitude) }
+                                    val feature=Feature.fromGeometry(LineString.fromLngLats(coordinates))
+                                    style.addSource(GeoJsonSource("family-walk-route",FeatureCollection.fromFeatures(arrayOf(feature))))
+                                    style.addLayer(LineLayer("family-walk-route-line","family-walk-route").withProperties(lineColor("#9B7952"),lineWidth(4f)))
+                                }
+                                mapReady=true
+                                map.cameraPosition=CameraPosition.Builder().target(LatLng(selectedCity.latitude,selectedCity.longitude)).zoom(13.2).tilt(35.0).build()
+                                status="Карта загружена. Маршрут шести остановок показан для Санкт-Петербурга."
                             }
-                            mapReady=true
-                            map.cameraPosition=CameraPosition.Builder().target(LatLng(selectedCity.latitude,selectedCity.longitude)).zoom(13.2).tilt(35.0).build()
-                            status="Карта загружена. Маршрут шести остановок показан для Санкт-Петербурга."
+                        }
+                    }
+                })
+                if (!mapReady) {
+                    Column(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.surface).padding(18.dp),verticalArrangement=Arrangement.spacedBy(10.dp)) {
+                        Text("Автономный режим маршрута",style=MaterialTheme.typography.titleLarge)
+                        Text(selectedCity.name,style=MaterialTheme.typography.titleMedium)
+                        Text("Картографическая подложка пока недоступна. Основные сведения о городе и маршрут остаются доступны без сети; платный картографический сервис не требуется.")
+                        if (selectedCity.name == "Санкт-Петербург") {
+                            spbWalk.forEachIndexed { index, point ->
+                                Text("${index+1}. ${listOf("Дворцовая площадь","Адмиралтейство","Медный всадник","Исаакиевский собор","Казанский собор","Спас на Крови")[index]} · ${point.latitude}, ${point.longitude}",style=MaterialTheme.typography.bodySmall)
+                            }
+                        } else {
+                            Text("Координаты центра: ${selectedCity.latitude}, ${selectedCity.longitude}",style=MaterialTheme.typography.bodySmall)
                         }
                     }
                 }
-            })
+            }
         }
         Text("Маршрут Петербурга · 6 точек",style=MaterialTheme.typography.titleMedium)
         spbWalk.forEachIndexed { index, point ->
