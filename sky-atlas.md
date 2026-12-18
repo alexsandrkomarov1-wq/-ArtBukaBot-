@@ -12,6 +12,7 @@ permalink: /sky-atlas/
   <p>Расчёты натальной карты, Таро и справочные инструменты находятся внутри приложения. Внешний браузер для работы не требуется. Интернет используется только для необязательных справочных материалов и текущей погоды.</p>
   <div class="kc-sky-tabs" role="tablist" aria-label="Инструменты">
     <button type="button" role="tab" data-sky-tab="natal" aria-selected="true">Натальная карта</button>
+    <button type="button" role="tab" data-sky-tab="transits" aria-selected="false">Календарь транзитов</button>
     <button type="button" role="tab" data-sky-tab="tarot" aria-selected="false">Таро</button>
     <button type="button" role="tab" data-sky-tab="horoscope" aria-selected="false">Гороскоп</button>
     <button type="button" role="tab" data-sky-tab="dreams" aria-selected="false">Сны</button>
@@ -36,6 +37,22 @@ permalink: /sky-atlas/
     <h3>Сохранённые карты на этом устройстве</h3>
     <div class="kc-natal-history" data-natal-history></div>
     <p class="kc-sky-note">Сейчас используется собственный приближённый астрономический алгоритм и равнодомная система. Результат помечается как предварительный до проверки против независимой высокоточной эфемериды. Исторический часовой пояс рассчитывается по встроенной базе часовых поясов устройства. Неизвестное время рождения не следует заменять догадкой.</p>
+  </section>
+  <section class="kc-sky-panel" data-sky-panel="transits" hidden>
+    <section class="kc-personal-symbolic" data-transit-calendar>
+      <h2>Персональный календарь транзитов</h2>
+      <p>Выбери сохранённую натальную карту и дату. Расчёт сравнивает транзитные положения планет с натальными и показывает символические темы на день, месяц или год.</p>
+      <div class="kc-symbolic-controls">
+        <label>Натальная карта<select data-transit-profile></select></label>
+        <button type="button" data-transit-refresh>Обновить список сохранённых карт</button>
+        <label>Дата<input type="date" data-transit-date></label>
+        <label>Период<select data-transit-mode><option value="day">Один день</option><option value="month">Месяц</option><option value="year">Год</option></select></label>
+        <button type="button" data-transit-calculate>Рассчитать транзиты</button>
+      </div>
+      <p data-transit-status role="status" aria-live="polite">Сначала рассчитай и сохрани натальную карту на вкладке «Натальная карта».</p>
+      <div class="kc-symbolic-result" data-transit-result aria-live="polite"></div>
+      <p class="kc-symbolic-note">Это предварительный календарь на основе приближённых локальных орбитальных расчётов. Он не устанавливает факты о детях, характере, браке или будущих событиях. Трактовки являются символическими, а не научными прогнозами. Для точных дат транзитов требуется проверка независимой высокоточной эфемеридой.</p>
+    </section>
   </section>
   <section class="kc-sky-panel" data-sky-panel="tarot" hidden>
     <section class="kc-tarot" data-kc-tarot>
@@ -103,6 +120,7 @@ permalink: /sky-atlas/
 </section>
 <script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261218-1" defer></script>
+<script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-2" defer></script>
 <script src="{{ '/assets/js/kc-knowledge-weather.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-horoscope.js' | relative_url }}?v=20261218-1" defer></script>
