@@ -11,7 +11,7 @@
 | Windows desktop media | libmpv via isolated native adapter | Open in system player; libVLC only if a real compatibility gap is proven | Selected; implementation pending |
 | Linux/macOS desktop media | libmpv via platform adapter | Open in system player | Selected; implementation pending |
 | Web / PWA media | Native HTMLMediaElement | Authorized compatible derivative from backend, only when available | Existing browser player retained |
-| Local text AI | Qwen3 1.7B Instruct GGUF Q4_K_M via llama.cpp | Deterministic local assistant when model is absent or device is constrained | Research candidate; not installed or verified |
+| Local text AI | Qwen3 1.7B Instruct GGUF Q4_K_M (ggml-org/Qwen3-1.7B-GGUF) via llama.cpp | Deterministic local assistant when model is absent or device is constrained | Research candidate; not installed or verified |
 | Speech | whisper.cpp multilingual Base Q5_0 | Browser/system speech input as optional fallback | Research candidate; not installed or verified |
 | Image tasks | ONNX Runtime with task-specific small models | No AI processing when no compatible model exists | Runtime candidate; model selection and tests pending |
 | Remote AI | Existing Cloudflare Worker/Workers AI adapter, only after live endpoint and privacy checks | No remote call | Optional; not assumed live or available |
