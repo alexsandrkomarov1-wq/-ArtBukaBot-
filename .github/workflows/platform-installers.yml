@@ -78,7 +78,7 @@ jobs:
         run: |
           mkdir -p mobile/native-android/app/src/main/assets
           cp -a _site_shared/. mobile/native-android/app/src/main/assets/
-      - name: Build the native Java Android application
+      - name: Build the production Android application
         env:
           ANDROID_KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
           ANDROID_KEYSTORE_PATH: ${{ runner.temp }}/android-release.p12
@@ -86,29 +86,24 @@ jobs:
           ANDROID_KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS || 'komarova-core-android' }}
           ANDROID_KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
         run: |
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ] && [ "$ANDROID_KEY_ALIAS" = "komarova-core-android" ]; then
-            printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-release.p12"
-          fi
-          gradle --no-daemon -p mobile/native-android assembleDebug assembleRelease
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Owner release keystore is not configured; refusing to publish a debug or unsigned Android package."; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD" || { echo "Owner release keystore password is missing."; exit 1; }
+          test -n "$ANDROID_KEY_PASSWORD" || { echo "Owner release key password is missing."; exit 1; }
+          test "$ANDROID_KEY_ALIAS" = "komarova-core-android" || { echo "Unexpected Android release key alias."; exit 1; }
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-release.p12"
+          gradle --no-daemon -p mobile/native-android assembleRelease
           mkdir -p mobile/native-android/dist
-          test -s mobile/native-android/app/build/outputs/apk/debug/app-debug.apk
-          cp mobile/native-android/app/build/outputs/apk/debug/app-debug.apk mobile/native-android/dist/KOMAROVA_CORE-Android-debug.apk
-          if [ -n "$ANDROID_KEYSTORE_BASE64" ] && [ -n "$ANDROID_KEYSTORE_PASSWORD" ] && [ -n "$ANDROID_KEY_PASSWORD" ] && [ "$ANDROID_KEY_ALIAS" = "komarova-core-android" ]; then
-            test -s mobile/native-android/app/build/outputs/apk/release/app-release.apk
-            "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk
-            CERT_SHA256="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk | grep "Signer #1 certificate SHA-256 digest:" | awk '{print toupper($NF)}' | tr -d ':')"
-            EXPECTED_CERT_SHA256="6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925"
-            if [ "$CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then echo "Android signing certificate differs from the previously verified installed-app certificate"; exit 1; fi
-            cp mobile/native-android/app/build/outputs/apk/release/app-release.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Release-signed.apk
-          else
-            test -s mobile/native-android/app/build/outputs/apk/release/app-release-unsigned.apk
-            cp mobile/native-android/app/build/outputs/apk/release/app-release-unsigned.apk mobile/native-android/dist/KOMAROVA_CORE-Android-Release-unsigned.apk
-          fi
+          test -s mobile/native-android/app/build/outputs/apk/release/app-release.apk
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk
+          CERT_SHA256="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk | grep "Signer #1 certificate SHA-256 digest:" | awk '{print toupper($NF)}' | tr -d ':')"
+          EXPECTED_CERT_SHA256="6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925"
+          if [ "$CERT_SHA256" != "$EXPECTED_CERT_SHA256" ]; then echo "Android signing certificate differs from the previously verified installed-app certificate"; exit 1; fi
+          cp mobile/native-android/app/build/outputs/apk/release/app-release.apk mobile/native-android/dist/Ira-Komarova-Android-Release.apk
       - name: Validate one canonical Android package identity
         run: |
           RELEASE_APK="$(find mobile/native-android/dist -maxdepth 1 -type f -name '*Release*.apk' -print -quit)"
           test -n "$RELEASE_APK"
-          test "$(find mobile/native-android/dist -maxdepth 1 -type f -name '*Release*.apk' | wc -l)" -eq 1
+          test "$(find mobile/native-android/dist -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 1
           "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$RELEASE_APK" | grep -q "package: name='org.komarova.core'"
           if find mobile/dist -maxdepth 1 -type f -name '*.apk' | grep -q .; then
             echo "Legacy or duplicate Android APK found outside the canonical package directory"
@@ -116,8 +111,8 @@ jobs:
           fi
       - uses: actions/upload-artifact@v7
         with:
-          name: KOMAROVA_CORE-Android-APK
-          path: mobile/native-android/dist/*.apk
+          name: Ira-Komarova-Android-Release
+          path: mobile/native-android/dist/Ira-Komarova-Android-Release.apk
           if-no-files-found: error
           retention-days: 14
       - name: Export public Android signing certificate and verification evidence
