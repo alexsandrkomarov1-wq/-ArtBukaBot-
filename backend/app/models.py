@@ -95,6 +95,14 @@ class StoredBlob(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
     last_verified_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
 
+class PhotoMetadata(Base):
+    """Private, read-only EXIF evidence extracted from the immutable original photo."""
+    __tablename__ = "photo_metadata"
+    archive_item_id: Mapped[str] = mapped_column(ForeignKey("archive_items.archive_item_id"), primary_key=True)
+    metadata_json: Mapped[str] = mapped_column(Text, nullable=False)
+    extracted_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, default=utc_now)
+
+
 class ArchiveItem(Base):
     __tablename__ = "archive_items"
     archive_item_id: Mapped[str] = mapped_column(String(35), primary_key=True, default=lambda: new_id("AR"))
