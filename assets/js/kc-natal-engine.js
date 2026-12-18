@@ -75,6 +75,9 @@
     const wall=Date.UTC(d[0],d[1]-1,d[2],t[0],t[1],0);
     let guess=wall;
     for(let i=0;i<4;i++){const offset=zoneOffset(new Date(guess),zone);guess=wall-offset*60000;}
+    const checkParts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(guess));
+    const check={};checkParts.forEach(x=>{if(x.type!=="literal")check[x.type]=Number(x.value);});
+    if(check.year!==d[0]||check.month!==d[1]||check.day!==d[2]||check.hour!==t[0]||check.minute!==t[1])throw new Error("Такого местного времени не существует из-за перехода на летнее или зимнее время. Проверь время рождения.");
     return new Date(guess);
   }
   function solveKepler(m,e){
