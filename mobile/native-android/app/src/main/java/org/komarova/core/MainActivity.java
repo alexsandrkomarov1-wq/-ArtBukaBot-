@@ -50,10 +50,10 @@ public final class MainActivity extends ComponentActivity {
         });
         buildShell();
         if (savedInstanceState != null) {
-            if (webView.restoreState(savedInstanceState) == null) webView.loadUrl(APP_ORIGIN + "/");
-        } else webView.loadUrl(APP_ORIGIN + "/");
+            if (webView.restoreState(savedInstanceState) == null) loadRequestedRoute();
+        } else loadRequestedRoute();
     }
-    private void buildShell() {
+    private void loadRequestedRoute() {\n        String route = getIntent() == null ? "/" : getIntent().getStringExtra("kc_route");\n        if (route == null || !route.startsWith("/") || route.contains("..") || route.startsWith("//")) route = "/";\n        webView.loadUrl(APP_ORIGIN + route);\n    }\n    @Override protected void onNewIntent(Intent intent) {\n        super.onNewIntent(intent);\n        setIntent(intent);\n        if (webView != null) loadRequestedRoute();\n    }\n    private void buildShell() {
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
         shell.setBackgroundColor(Color.rgb(250, 248, 252));
@@ -67,7 +67,7 @@ public final class MainActivity extends ComponentActivity {
         styleToolbarButton(home);
         home.setOnClickListener(v -> webView.loadUrl(APP_ORIGIN + "/"));
         Button archive = new Button(this);
-        archive.setText("АРХИВ");
+        archive.setText("РАЗДЕЛЫ");
         styleToolbarButton(archive);
         archive.setOnClickListener(v -> startActivity(new Intent(this, NativeArchiveActivity.class)));
         Button back = new Button(this);
