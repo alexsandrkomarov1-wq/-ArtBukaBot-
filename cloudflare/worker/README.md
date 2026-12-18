@@ -13,15 +13,30 @@
 - The Worker does not store family originals or provide a durable filesystem.
 - Legacy `src/family-cloud.js` is retained only as historical source and is not imported by `src/index.js`.
 
-## Deployment
-- Canonical branch: `main`.
-- Workflow: `.github/workflows/deploy-cloudflare-worker.yml`.
-- Static site build is generated before `wrangler deploy` and passed through the `ASSETS` binding.
-- Deployment is successful only after the Worker deploy step and all HTTP smoke tests pass.
+## Deployment without a manually created API token
 
-## Required secrets
-- `CLOUDFLARE_API_TOKEN` in GitHub Actions.
-- `GOOGLE_OAUTH_CLIENT_ID` in Worker secrets/vars as configured by the OAuth flow.
+Production deployment uses **Cloudflare Workers Builds Git integration**, connected to this repository through Cloudflare's GitHub OAuth/app authorization. The production branch is `main`.
+
+Configure the existing Worker `artbukabot` under Cloudflare Dashboard → Workers & Pages → `artbukabot` → Settings → Builds:
+
+- Git repository: `alexsandrkomarov1-wq/-ArtBukaBot-`.
+- Production branch: `main`.
+- Root directory: `/`.
+- Build command: `bundle install && bundle exec jekyll build`.
+- Deploy command: `bash cloudflare/worker/deploy-from-workers-builds.sh`.
+- Disable preview deployments for this production Worker.
+
+The deploy script checks Cloudflare's injected `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`, then deploys that exact commit and writes the SHA into `KCORE_RELEASE_SHA`. The Worker exposes it through `/release.json` and `/health`.
+
+**Do not create a Cloudflare API token for this repository. Do not add `CLOUDFLARE_API_TOKEN` to GitHub Actions secrets.** Workers Builds manages its own deployment credential after the Git integration is authorized; the credential is not placed in this repository or exposed to the user. Local interactive Wrangler work may use `wrangler login` (Cloudflare OAuth).
+
+The GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml` is now a post-deployment verifier: after Pages succeeds, it waits for the Worker to serve the same project UID and commit SHA, then runs the live HTTP and browser checks. It no longer deploys the Worker itself.
+
+## Runtime secrets
+
+- `GOOGLE_OAUTH_CLIENT_ID` in Worker variables/secrets for the optional Google Drive adapter.
 - `TELEGRAM_BOT_TOKEN` and `TELEGRAM_CHAT_ID` only when Telegram delivery is enabled.
 
-Never commit token values. A successful build or token-presence check does not prove that the live Worker is updated or that Google Drive file access works.
+Provider credentials authorize their own optional integrations; they are not registration or activation requirements for the core application.
+
+A successful build alone does not prove that the live Worker is updated or that Google Drive file access works. The verifier must confirm the published release SHA and live endpoints.
