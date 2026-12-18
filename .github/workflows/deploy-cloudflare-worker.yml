@@ -170,6 +170,12 @@ jobs:
           require_marker /tmp/kc-weather.js "Returned coordinates do not match selected city"
           fetch_page "/status/" /tmp/kc-status.html
           require_marker /tmp/kc-status.html "Состояние"
+          fetch_page "/updates/" /tmp/kc-updates.html
+          require_marker /tmp/kc-updates.html "ЦЕНТР ОБНОВЛЕНИЙ"
+          require_marker /tmp/kc-updates.html "data-refresh"
+          fetch_page "/assets/js/release-dashboard.js" /tmp/kc-release-dashboard.js
+          require_marker /tmp/kc-release-dashboard.js "actions/runs"
+          require_marker /tmp/kc-release-dashboard.js "ВЫПОЛНЕНО"
           fetch_page "/assets/js/core-module-runtime.js" /tmp/kc-core-runtime.js
           require_marker /tmp/kc-core-runtime.js "window.KomCoreSystem"
           fetch_page "/CORE/registries/site_module_registry.json" /tmp/kc-module-registry.json
