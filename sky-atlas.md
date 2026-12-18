@@ -118,7 +118,7 @@ permalink: /sky-atlas/
   </section>
   <p class="kc-sky-note">Натальная карта, Таро и гороскоп относятся к символическим практикам, а не к научным методам предсказания. Интернет-справки и погода являются дополнительными источниками; отсутствие сети не блокирует локальные расчёты и сохранённые данные.</p>
 </section>
-<script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261218-1" defer></script>
+<script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261218-2" defer></script>
 <script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-2" defer></script>
