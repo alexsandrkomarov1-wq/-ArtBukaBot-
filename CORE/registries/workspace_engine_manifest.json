@@ -65,8 +65,8 @@
     },
     "natal-and-symbolic-tools": {
       "title": "Натальные карты, гороскопы и Таро",
-      "status": "approved_specification_implementation_pending",
-      "primary_engine": "separate local chart-calculation and symbolic-reading modules",
+      "status": "web_local_tarot_horoscope_dream_tools_implemented_ci_pending_cross_platform_validation",
+      "primary_engine": "local Tarot deck, date-and-zodiac horoscope generator, dream-symbol interpreter; astronomical and natal chart engines remain separate pending implementation",
       "fallbacks": [
         "static_2d_chart_and_tables",
         "offline_saved_birth_profile"
@@ -95,7 +95,9 @@
         "astronomy": "local versioned ephemeris and star-catalog engine; verified against fixed reference cases",
         "natal_chart": "local birth-time/time-zone/place calculation with explicit uncertainty handling",
         "astrology": "separate symbolic interpretation engine; selectable zodiac and house system",
-        "tarot": "local deck, spread rules, deterministic interpretation engine and reproducible reading archive"
+        "tarot": "local 78-card deck and reproducible local reading archive; implemented, CI and device validation pending",
+        "horoscope": "local date-and-zodiac symbolic daily text; not an ephemeris or transit calculation",
+        "dream_interpreter": "local keyword-based symbol dictionary and device-local journal; not AI or clinical diagnosis"
       },
       "storage": "device-private local profiles and versioned offline datasets; no birth data in public assets, repository, CI artifacts or shared event bus",
       "offline": "core calculations, saved charts, deck, spread rules and saved readings available offline",
