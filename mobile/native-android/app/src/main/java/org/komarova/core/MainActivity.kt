@@ -1,6 +1,30 @@
 package org.komarova.core
 
 import android.content.ContentValues
+import android.graphics.Bitmap
+import android.graphics.BitmapFactory
+import android.graphics.Canvas as AndroidCanvas
+import android.graphics.Paint as AndroidPaint
+import android.graphics.Rect
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.border
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.TextField
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.asImageBitmap
+import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.unit.IntSize
+import androidx.compose.ui.graphics.StrokeCap
 import android.content.Context
 import android.content.Intent
 import android.database.sqlite.SQLiteDatabase
@@ -236,7 +260,7 @@ private fun NativeCoreApp() {
                             "Путешествия" -> NativeTravelMap()
                             "Книги" -> NativeBooksLibrary()
                             "Музыка" -> NativeMusicPlayer(archive)
-                            "Творчество" -> NativeInfo("Творческое пространство", "Раздел подготовлен для галереи, рисунков, фотографий, заметок и авторских проектов. Публикация и облачная синхронизация пока не подключены.")
+                            "Творчество" -> NativeArtStudio()
                             else -> NativeInfo("Состояние устройства", "Режим: локальный\n$thermal\nОблачная синхронизация: не подключена")
                         }
                     }
@@ -252,6 +276,146 @@ private fun NativeInfo(title: String, body: String) {
     Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
         Text(title, style = MaterialTheme.typography.headlineSmall)
         Text(body)
+    }
+}
+
+
+private data class NativeArtStroke(val points: List<Offset>, val color: Color, val width: Float)
+
+@Composable
+private fun NativeArtStudio() {
+    val context = LocalContext.current
+    val artDir = remember { java.io.File(context.filesDir, "ira-art-native").apply { mkdirs() } }
+    val strokes = remember { mutableStateListOf<NativeArtStroke>() }
+    val redo = remember { mutableStateListOf<NativeArtStroke>() }
+    val livePoints = remember { mutableStateListOf<Offset>() }
+    var selectedColor by remember { mutableStateOf(Color(0xFF342A40)) }
+    var brushWidth by remember { mutableStateOf(7f) }
+    var erasing by remember { mutableStateOf(false) }
+    var canvasSize by remember { mutableStateOf(IntSize(1200, 900)) }
+    var importedBitmap by remember { mutableStateOf<Bitmap?>(null) }
+    var title by remember { mutableStateOf("Моя работа") }
+    var status by remember { mutableStateOf("Холст готов. Рисунки сохраняются локально на устройстве.") }
+    var savedFiles by remember { mutableStateOf(artDir.listFiles { file -> file.extension.equals("png", true) }?.sortedByDescending { it.lastModified() } ?: emptyList()) }
+
+    val imagePicker = rememberLauncherForActivityResult(ActivityResultContracts.GetContent()) { uri ->
+        if (uri != null) runCatching {
+            context.contentResolver.openInputStream(uri).use { stream -> importedBitmap = BitmapFactory.decodeStream(stream) }
+            status = if (importedBitmap != null) "Изображение добавлено как основа холста. Оригинальный файл не изменён." else "Не удалось прочитать изображение."
+        }.onFailure { status = "Ошибка импорта: ${it.message}" }
+    }
+
+    fun saveArtwork() {
+        runCatching {
+            val width = canvasSize.width.coerceAtLeast(1)
+            val height = canvasSize.height.coerceAtLeast(1)
+            val bitmap = Bitmap.createBitmap(width, height, Bitmap.Config.ARGB_8888)
+            val canvas = AndroidCanvas(bitmap)
+            canvas.drawColor(android.graphics.Color.WHITE)
+            importedBitmap?.let { source ->
+                val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG or AndroidPaint.FILTER_BITMAP_FLAG)
+                canvas.drawBitmap(source, null, Rect(0, 0, width, height), paint)
+            }
+            (strokes.toList() + if (livePoints.size > 1) listOf(NativeArtStroke(livePoints.toList(), selectedColor, brushWidth)) else emptyList()).forEach { stroke ->
+                val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG).apply {
+                    color = stroke.color.toArgb()
+                    style = AndroidPaint.Style.STROKE
+                    strokeWidth = stroke.width
+                    strokeCap = AndroidPaint.Cap.ROUND
+                    strokeJoin = AndroidPaint.Join.ROUND
+                }
+                if (stroke.points.size == 1) canvas.drawPoint(stroke.points.first().x, stroke.points.first().y, paint)
+                else {
+                    val path = android.graphics.Path()
+                    stroke.points.forEachIndexed { index, point ->
+                        if (index == 0) path.moveTo(point.x, point.y) else path.lineTo(point.x, point.y)
+                    }
+                    canvas.drawPath(path, paint)
+                }
+            }
+            val safeTitle = title.trim().ifBlank { "Моя работа" }.replace(Regex("[^A-Za-zА-Яа-яЁё0-9._ -]"), "_").take(70)
+            val file = java.io.File(artDir, "${System.currentTimeMillis()}-$safeTitle.png")
+            file.outputStream().buffered().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            savedFiles = artDir.listFiles { item -> item.extension.equals("png", true) }?.sortedByDescending { it.lastModified() } ?: emptyList()
+            status = "Сохранено: ${file.name}. Создан отдельный файл, прежние работы не перезаписаны."
+        }.onFailure { status = "Не удалось сохранить холст: ${it.message}" }
+    }
+
+    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+        Text("IRA ART SPACE", style = MaterialTheme.typography.headlineSmall)
+        Text("Нативная художественная мастерская · локальная библиотека")
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            OutlinedButton(onClick = { if (strokes.isNotEmpty()) { redo.add(strokes.removeAt(strokes.lastIndex)); status = "Последний штрих отменён." } }, enabled = strokes.isNotEmpty()) { Text("↶ Отмена") }
+            OutlinedButton(onClick = { if (redo.isNotEmpty()) { strokes.add(redo.removeAt(redo.lastIndex)); status = "Штрих восстановлен." } }, enabled = redo.isNotEmpty()) { Text("↷ Повтор") }
+            OutlinedButton(onClick = { imagePicker.launch("image/*") }) { Text("＋ Фото") }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+            listOf(Color(0xFF342A40), Color(0xFF8A5A72), Color(0xFFB88A42), Color(0xFF315B62), Color(0xFF202020), Color(0xFF2D6CDF), Color(0xFFB83B36), Color.White).forEach { color ->
+                Box(Modifier.size(30.dp).background(color, androidx.compose.foundation.shape.CircleShape)
+                    .border(1.dp, Color(0xFFB9B0BC), androidx.compose.foundation.shape.CircleShape)
+                    .clickable { selectedColor = color; erasing = false })
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { erasing = !erasing; selectedColor = if (erasing) Color.White else Color(0xFF342A40) }) { Text(if (erasing) "Ластик включён" else "Ластик") }
+            Text("Размер кисти: ${brushWidth.toInt()}")
+        }
+        Slider(value = brushWidth, onValueChange = { brushWidth = it }, valueRange = 2f..36f)
+        Canvas(Modifier.fillMaxWidth().aspectRatio(4f / 3f).background(Color.White).border(1.dp, Color(0xFFD8CEDB))
+            .onSizeChanged { canvasSize = it }
+            .pointerInput(selectedColor, brushWidth, erasing) {
+                detectDragGestures(
+                    onDragStart = { point -> livePoints.clear(); livePoints.add(point) },
+                    onDrag = { change, _ -> livePoints.add(change.position); change.consume() },
+                    onDragEnd = {
+                        if (livePoints.isNotEmpty()) {
+                            strokes.add(NativeArtStroke(livePoints.toList(), if (erasing) Color.White else selectedColor, brushWidth))
+                            redo.clear()
+                            livePoints.clear()
+                        }
+                    },
+                    onDragCancel = { livePoints.clear() }
+                )
+            }) {
+            importedBitmap?.let { drawImage(it.asImageBitmap(), dstSize = IntSize(size.width.toInt(), size.height.toInt())) }
+            (strokes.toList() + if (livePoints.isNotEmpty()) listOf(NativeArtStroke(livePoints.toList(), if (erasing) Color.White else selectedColor, brushWidth)) else emptyList()).forEach { stroke ->
+                if (stroke.points.size == 1) drawCircle(stroke.color, radius = stroke.width / 2f, center = stroke.points.first())
+                else {
+                    val path = Path().apply {
+                        moveTo(stroke.points.first().x, stroke.points.first().y)
+                        stroke.points.drop(1).forEach { lineTo(it.x, it.y) }
+                    }
+                    drawPath(path, stroke.color, style = Stroke(width = stroke.width, cap = StrokeCap.Round))
+                }
+            }
+        }
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            OutlinedButton(onClick = { saveArtwork() }) { Text("Сохранить PNG") }
+            OutlinedButton(onClick = { strokes.clear(); livePoints.clear(); importedBitmap = null; redo.clear(); status = "Создан чистый холст. Сохранённые работы не затронуты." }) { Text("Новый холст") }
+        }
+        TextField(value = title, onValueChange = { title = it }, label = { Text("Название картины") }, singleLine = true, modifier = Modifier.fillMaxWidth())
+        Text(status, style = MaterialTheme.typography.bodySmall)
+        Divider()
+        Text("Мои сохранённые работы · ${savedFiles.size}", style = MaterialTheme.typography.titleMedium)
+        LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            items(savedFiles, key = { it.absolutePath }) { file ->
+                Card(Modifier.fillMaxWidth()) {
+                    Row(Modifier.fillMaxWidth().padding(10.dp), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Column(Modifier.weight(1f)) {
+                            Text(file.nameWithoutExtension, style = MaterialTheme.typography.titleSmall)
+                            Text("${file.length()} байт · PNG · локальная копия", style = MaterialTheme.typography.bodySmall)
+                        }
+                        OutlinedButton(onClick = {
+                            runCatching {
+                                val uri = androidx.core.content.FileProvider.getUriForFile(context, context.packageName + ".files", file)
+                                context.startActivity(Intent(Intent.ACTION_VIEW).setDataAndType(uri, "image/png").addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION))
+                            }.onFailure { status = "Не удалось открыть картину: ${it.message}" }
+                        }) { Text("Открыть") }
+                    }
+                }
+            }
+        }
+        Text("Работы хранятся в закрытой папке приложения ira-art-native. Они не отправляются в облако и не попадают в публичный репозиторий.", style = MaterialTheme.typography.labelSmall)
     }
 }
 
