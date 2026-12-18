@@ -86,8 +86,6 @@ jobs:
           test -s "$evidence"
           unzip -t "$bundle"
           unzip -t "$evidence"
-          cp CORE/registries/release_readiness.json recovery/RELEASE-READINESS.json
-          cp CORE/registries/release_artifact_registry.json recovery/RELEASE-ARTIFACT-REGISTRY.json
           {
             echo "KOMAROVA_CORE RECOVERY ARCHIVE"
             echo "Project UID: KCORE-7F3A6B2E-2026-0001"
@@ -99,10 +97,10 @@ jobs:
             echo
             echo "This archive preserves the exact CI installer bundle and Android verification evidence."
             echo "It is a recovery snapshot, not an assertion that every platform has production release approval."
-            echo "Consult RELEASE-READINESS.json for platform-specific blockers and verification status."
+            echo "This is a build recovery snapshot; it does not certify complete production readiness or physical-device testing."
             echo "User data is not included."
           } > recovery/RECOVERY-MANIFEST.txt
-          (cd recovery && sha256sum KOMAROVA_CORE-Installers.zip KOMAROVA_CORE-Android-Release-Evidence.zip RELEASE-READINESS.json RELEASE-ARTIFACT-REGISTRY.json RECOVERY-MANIFEST.txt > SHA256SUMS.txt)
+          (cd recovery && sha256sum KOMAROVA_CORE-Installers.zip KOMAROVA_CORE-Android-Release-Evidence.zip RECOVERY-MANIFEST.txt > SHA256SUMS.txt)
           cat recovery/SHA256SUMS.txt
 
       - name: Publish immutable recovery release
@@ -119,8 +117,6 @@ jobs:
           gh release create "$tag" \
             recovery/KOMAROVA_CORE-Installers.zip \
             recovery/KOMAROVA_CORE-Android-Release-Evidence.zip \
-            recovery/RELEASE-READINESS.json \
-            recovery/RELEASE-ARTIFACT-REGISTRY.json \
             recovery/RECOVERY-MANIFEST.txt \
             recovery/SHA256SUMS.txt \
             --target "$SOURCE_SHA" \
