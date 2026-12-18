@@ -158,9 +158,13 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Set up the project-standard JDK
+        uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
       - name: Audit Windows command-line development tools
         shell: pwsh
-        continue-on-error: true
         run: ./scripts/check_windows_dev_environment.ps1
       - uses: actions/setup-node@v7
         with:
