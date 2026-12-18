@@ -13,6 +13,10 @@ assert "indexedDB" in js and "cloud_queue" in js and "material_id" in js and "sh
 assert "IMMUTABLE_VERSIONED_COPY" in js and "data-undo" in page and "data-redo" in page and "data-import" in page
 assert "touch-action:none" in css and "@media(max-width:520px)" in css
 assert "data-pbn" in page and "ira-paint-by-number.js" in page
+assert "data-share-file" in page and "data-share-telegram" in page and "data-share-vk" in page and "data-share-youtube" in page
+assert 'capture="environment"' in page
+assert "navigator.canShare" in js and "navigator.share" in js and "data-share-file" in js
+assert "studio.youtube.com" in js and "web.telegram.org" in js and "vk.com/feed" in js
 assert "quantize" in pbn and "regionAt" in pbn and "fillSelected" in pbn and "pointerdown" in pbn
 assert "ira-paint-by-number.js" in (root/"service-worker.js").read_text(encoding="utf-8")
 assert any(m["module_id"]=="ira-art-space" and m["path"]=="/ira-art/" for m in reg["modules"])
