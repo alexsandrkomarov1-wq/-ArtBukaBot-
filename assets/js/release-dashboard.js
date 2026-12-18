@@ -25,8 +25,10 @@ async function checkRelease(){
 async function checkActions(){
  const root=$("[data-actions-list]");
  try{
-  const data=await json(REPO+"/actions/runs?branch=main&per_page=20");
-  const runs=(data.workflow_runs||[]).filter(r=>r.event==="push"||r.event==="workflow_run");
+  const data=await json(REPO+"/actions/runs?branch=main&per_page=100");
+  const source=(data.workflow_runs||[]).filter(r=>r.event==="push"||r.event==="workflow_run");
+  const latest=new Map();for(const run of source){const key=run.name||run.path||String(run.workflow_id);if(!latest.has(key))latest.set(key,run);}
+  const runs=[...latest.values()].sort((a,b)=>new Date(b.created_at)-new Date(a.created_at));
   if(!runs.length){root.textContent="В журнале GitHub Actions пока нет подходящих запусков.";return [];}
   root.replaceChildren();
   for(const run of runs.slice(0,12)){
@@ -68,6 +70,5 @@ async function refresh(){
  if(button)button.disabled=false;
 }
 $("[data-refresh]")?.addEventListener("click",refresh);
-document.addEventListener("DOMContentLoaded",refresh);
-if(document.readyState!=="loading")refresh();
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",refresh,{once:true});else refresh();
 })();
