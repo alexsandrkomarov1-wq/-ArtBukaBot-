@@ -47,7 +47,7 @@ async function wiki(){
 }
 $("[data-knowledge-wiki]").addEventListener("click",wiki);
 const weatherOut=$("[data-weather-result]"),weatherStatus=$("[data-weather-status]"),weatherCity=$("[data-weather-city]"),weatherCountry=$("[data-weather-country]"),weatherCityChoice=$("[data-weather-city-choice]"),weatherLat=$("[data-weather-lat]"),weatherLon=$("[data-weather-lon]");
-const cacheKey="kcore.weather.last.v1";
+const cacheKey="kcore.weather.last.v2";
 engine.cities.forEach(c=>{const o=document.createElement("option");o.value=c.name+", "+c.country;$("#kc-weather-cities").append(o);});
 const weatherCountries=[...new Set(engine.cities.map(c=>c.country))].sort((a,b)=>a.localeCompare(b,"ru"));
 weatherCountries.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;weatherCountry.append(o);});
