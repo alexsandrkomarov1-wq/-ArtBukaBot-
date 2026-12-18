@@ -3,6 +3,7 @@ import android.Manifest;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.res.ColorStateList;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
@@ -10,6 +11,7 @@ import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
 import android.view.Gravity;
+import android.view.View;
 import android.webkit.CookieManager;
 import android.webkit.GeolocationPermissions;
 import android.webkit.MimeTypeMap;
@@ -18,6 +20,9 @@ import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.Button;
+import android.widget.FrameLayout;
+import android.widget.ScrollView;
+import android.widget.TextView;
 import android.widget.LinearLayout;
 import android.widget.Toast;
 import androidx.activity.ComponentActivity;
@@ -39,6 +44,7 @@ public final class MainActivity extends ComponentActivity {
     private static final String APP_ORIGIN = "https://localhost";
     private static final int GEO_REQUEST = 7214;
     private WebView webView;
+    private View nativeHome;
     private ValueCallback<Uri[]> fileCallback;
     private GeolocationPermissions.Callback geoCallback;
     private String geoOrigin;
@@ -59,7 +65,18 @@ public final class MainActivity extends ComponentActivity {
     private void loadRequestedRoute() {
         String route = getIntent() == null ? "/" : getIntent().getStringExtra("kc_route");
         if (route == null || !route.startsWith("/") || route.contains("..") || route.startsWith("//")) route = "/";
+        if ("/".equals(route)) showNativeHome(); else openRoute(route);
+    }
+    private void openRoute(String route) {
+        if (route == null || !route.startsWith("/") || route.contains("..") || route.startsWith("//")) route = "/";
+        if ("/".equals(route)) { showNativeHome(); return; }
+        nativeHome.setVisibility(View.GONE);
+        webView.setVisibility(View.VISIBLE);
         webView.loadUrl(APP_ORIGIN + route);
+    }
+    private void showNativeHome() {
+        if (webView != null) { webView.stopLoading(); webView.setVisibility(View.GONE); }
+        if (nativeHome != null) nativeHome.setVisibility(View.VISIBLE);
     }
     @Override protected void onNewIntent(Intent intent) {
         super.onNewIntent(intent);
@@ -78,7 +95,7 @@ public final class MainActivity extends ComponentActivity {
         Button home = new Button(this);
         home.setText("ГЛАВНАЯ");
         styleToolbarButton(home);
-        home.setOnClickListener(v -> webView.loadUrl(APP_ORIGIN + "/"));
+        home.setOnClickListener(v -> showNativeHome());
         Button spaces = new Button(this);
         spaces.setText("ПРОСТРАНСТВА");
         styleToolbarButton(spaces);
@@ -92,10 +109,97 @@ public final class MainActivity extends ComponentActivity {
         bar.addView(back, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         webView = new WebView(this);
         configureWebView();
+        FrameLayout content = new FrameLayout(this);
+        content.addView(webView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        nativeHome = buildNativeHome();
+        content.addView(nativeHome, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        webView.setVisibility(View.GONE);
         shell.addView(bar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        shell.addView(webView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+        shell.addView(content, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(shell);
     }
+
+    private int dp(float value) { return Math.round(value * getResources().getDisplayMetrics().density); }
+    private void addHomeSection(LinearLayout parent, String title) {
+        TextView label = new TextView(this);
+        label.setText(title);
+        label.setTextSize(11);
+        label.setTextColor(Color.rgb(139, 113, 143));
+        label.setPadding(0, dp(14), 0, dp(4));
+        parent.addView(label, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+    private Button homeButton(String title, String route) {
+        Button button = new Button(this);
+        button.setAllCaps(false);
+        button.setText(title);
+        button.setTextSize(13);
+        button.setMinHeight(dp(68));
+        button.setTextColor(Color.rgb(54, 45, 59));
+        button.setBackgroundTintList(ColorStateList.valueOf(Color.rgb(245, 239, 247)));
+        button.setOnClickListener(v -> openRoute(route));
+        return button;
+    }
+    private void addHomeRow(LinearLayout parent, String firstTitle, String firstRoute, String secondTitle, String secondRoute) {
+        LinearLayout row = new LinearLayout(this);
+        row.setOrientation(LinearLayout.HORIZONTAL);
+        row.setGravity(Gravity.CENTER_VERTICAL);
+        Button first = homeButton(firstTitle, firstRoute);
+        Button second = homeButton(secondTitle, secondRoute);
+        LinearLayout.LayoutParams firstParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        firstParams.setMargins(0, 0, dp(5), 0);
+        LinearLayout.LayoutParams secondParams = new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1);
+        secondParams.setMargins(dp(5), 0, 0, 0);
+        row.addView(first, firstParams);
+        row.addView(second, secondParams);
+        LinearLayout.LayoutParams rowParams = new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        rowParams.setMargins(0, 0, 0, dp(8));
+        parent.addView(row, rowParams);
+    }
+    private View buildNativeHome() {
+        ScrollView scroll = new ScrollView(this);
+        scroll.setFillViewport(true);
+        scroll.setBackgroundColor(Color.rgb(250, 247, 242));
+        LinearLayout content = new LinearLayout(this);
+        content.setOrientation(LinearLayout.VERTICAL);
+        content.setPadding(dp(18), dp(18), dp(18), dp(24));
+        TextView eyebrow = new TextView(this);
+        eyebrow.setText("KOMAROVA_CORE · СЕМЕЙНОЕ ПРОСТРАНСТВО");
+        eyebrow.setTextSize(11);
+        eyebrow.setTextColor(Color.rgb(151, 123, 151));
+        content.addView(eyebrow);
+        TextView title = new TextView(this);
+        title.setText("Мой мир");
+        title.setTextSize(29);
+        title.setTextColor(Color.rgb(47, 39, 51));
+        title.setTypeface(android.graphics.Typeface.SERIF);
+        title.setPadding(0, dp(5), 0, dp(5));
+        content.addView(title);
+        TextView intro = new TextView(this);
+        intro.setText("Семейная память, личные записи, творчество и путешествия собраны в одном приложении.");
+        intro.setTextSize(14);
+        intro.setTextColor(Color.rgb(91, 82, 94));
+        intro.setPadding(0, 0, 0, dp(12));
+        content.addView(intro);
+        addHomeSection(content, "СЕМЬЯ И ПАМЯТЬ");
+        addHomeRow(content, "Семейный фотоальбом", "/media/", "Семейная история", "/family-board/");
+        addHomeRow(content, "Календарь событий", "/events/", "Документы", "/documents/");
+        Button localArchive = homeButton("Открыть локальный архив устройства", null);
+        localArchive.setOnClickListener(v -> startActivity(new Intent(this, NativeArchiveActivity.class)));
+        content.addView(localArchive, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        addHomeSection(content, "ЗДОРОВЬЕ И ЛИЧНЫЕ ИНСТРУМЕНТЫ");
+        addHomeRow(content, "Здоровье и питание", "/health/", "Движение и йога", "/movement/");
+        addHomeRow(content, "Гороскоп", "/horoscope/", "Сны и Таро", "/dreams/");
+        addHomeSection(content, "ТВОРЧЕСТВО И МЕДИАТЕКА");
+        addHomeRow(content, "IRA ART SPACE", "/ira-art/", "Художественная галерея", "/art-gallery/");
+        addHomeRow(content, "Книги и аудиокниги", "/books/", "Музыка", "/music/");
+        addHomeRow(content, "Фото, видео и плеер", "/media-player/", "Рабочее пространство", "/workspace/");
+        addHomeSection(content, "ПУТЕШЕСТВИЯ И СИСТЕМА");
+        addHomeRow(content, "Путешествия", "/travel/", "Карты и прогулки", "/cartography/");
+        addHomeRow(content, "Настройки", "/settings/", "Состояние системы", "/status/");
+        scroll.addView(content, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
+        return scroll;
+    }
+
     private void styleToolbarButton(Button button) {
         button.setAllCaps(false);
         button.setTextSize(11);
@@ -150,13 +254,13 @@ public final class MainActivity extends ComponentActivity {
             if (selected.archive) {
                 startActivity(new Intent(this, NativeArchiveActivity.class));
             } else if (selected.route != null) {
-                webView.loadUrl(APP_ORIGIN + selected.route);
+                openRoute(selected.route);
             } else if (!selected.children.isEmpty()) {
                 showMenuLevel(selected.title, selected.children, false);
             }
         }).setPositiveButton("Закрыть", (dialog, which) -> dialog.dismiss());
         if (!root) builder.setNegativeButton("Назад", (dialog, which) -> showSpacesMenu());
-        builder.setNeutralButton("Главная", (dialog, which) -> webView.loadUrl(APP_ORIGIN + "/"));
+        builder.setNeutralButton("Главная", (dialog, which) -> showNativeHome());
         builder.show();
     }
 
@@ -292,8 +396,9 @@ public final class MainActivity extends ComponentActivity {
         super.onSaveInstanceState(outState);
     }
     @Override public void onBackPressed() {
+        if (nativeHome != null && nativeHome.getVisibility() == View.VISIBLE) { super.onBackPressed(); return; }
         if (webView != null && webView.canGoBack()) webView.goBack();
-        else super.onBackPressed();
+        else showNativeHome();
     }
     @Override protected void onDestroy() {
         if (fileCallback != null) fileCallback.onReceiveValue(null);
