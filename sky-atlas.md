@@ -130,6 +130,6 @@ permalink: /sky-atlas/
 <script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261218-3" defer></script>
 <script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-3" defer></script>
-<script src="{{ '/assets/js/kc-knowledge-weather.js' | relative_url }}?v=20261218-1" defer></script>
+<script src="{{ '/assets/js/kc-knowledge-weather.js' | relative_url }}?v=20261218-2" defer></script>
 <script src="{{ '/assets/js/kc-horoscope.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-dream-interpreter.js' | relative_url }}?v=20261218-1" defer></script>
