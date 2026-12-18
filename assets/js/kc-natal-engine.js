@@ -97,8 +97,8 @@
     return norm(L+6.289*Math.sin(m)+1.274*Math.sin(2*d-m)+0.658*Math.sin(2*d)+0.214*Math.sin(2*m)-0.186*Math.sin(sm)-0.114*Math.sin(2*f)+0.059*Math.sin(2*d-2*m)+0.057*Math.sin(2*d-m-sm)+0.053*Math.sin(2*d+m)+0.046*Math.sin(2*d-sm)-0.041*Math.sin(m-sm));
   }
   function positions(date){
-    const days=jd(date)-2451543.5,earth=heliocentric("earth",days),sunMean=norm(356.0470+0.9856002585*days);
-    const sunLon=norm(deg(Math.atan2(-earth.y,-earth.x)));
+    const days=jd(date)-2451543.5,sunGeo=heliocentric("earth",days),earth={x:-sunGeo.x,y:-sunGeo.y,z:-sunGeo.z},sunMean=norm(356.0470+0.9856002585*days);
+    const sunLon=norm(deg(Math.atan2(sunGeo.y,sunGeo.x)));
     const out=[{name:"Солнце",longitude:sunLon,latitude:0}];
     out.push({name:"Луна",longitude:moonLongitude(days,sunMean),latitude:0});
     ["mercury","venus","mars","jupiter","saturn","uranus","neptune","pluto"].forEach((key,i)=>{
