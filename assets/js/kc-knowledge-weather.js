@@ -69,22 +69,33 @@ weatherCity.addEventListener("change",()=>applyWeatherCity(weatherCity.value));
 weatherCountry.value=weatherCountries.includes("Нидерланды")?"Нидерланды":weatherCountries[0];
 fillWeatherCities("Амстердам, Нидерланды");
 function renderWeather(data,label,isCached){
- weatherOut.replaceChildren();const h=document.createElement("h3"),p=document.createElement("p"),small=document.createElement("p");
+ weatherOut.replaceChildren();const h=document.createElement("h3"),p=document.createElement("p"),small=document.createElement("p"),warning=document.createElement("p");
  h.textContent="Погода · "+label;
- const c=data.current||data.current_weather||{};
- p.textContent="Температура: "+(c.temperature_2m??c.temperature??"нет данных")+" °C · Ветер: "+(c.wind_speed_10m??c.windspeed??"нет данных")+" км/ч";
- small.className="kc-sky-note";small.textContent="Получено: "+new Date(data.savedAt||Date.now()).toLocaleString("ru-RU")+(isCached?" · сохранённая копия":" · текущие данные");
+ const c=data.current||data.current_weather||{},temperature=c.temperature_2m??c.temperature,wind=c.wind_speed_10m??c.windspeed;
+ p.textContent="Температура: "+(Number.isFinite(Number(temperature))?Number(temperature).toFixed(1):"нет данных")+" °C · Ветер: "+(Number.isFinite(Number(wind))?Number(wind).toFixed(1):"нет данных")+" км/ч";
+ small.className="kc-sky-note";
+ const observed=data.observedAt?data.observedAt+" · "+(data.timezone||"местное время"):"время наблюдения не передано";
+ small.textContent="Измерение: "+observed+" · Получено: "+new Date(data.savedAt||Date.now()).toLocaleString("ru-RU")+(isCached?" · сохранённая копия":" · ответ сервиса");
  weatherOut.append(h,p,small);
+ const month=data.observedAt?Number(data.observedAt.slice(5,7)):null,place=(label+" "+(data.timezone||"")).toLocaleLowerCase("ru");
+ if(month===12&&/(амстердам|europe\/amsterdam)/i.test(place)&&Number(temperature)>20){
+  warning.className="kc-sky-note";warning.setAttribute("role","alert");
+  warning.textContent="Аномально высокая для Амстердама в декабре температура. Не считай это подтверждённым наблюдением: проверь время, координаты и данные KNMI. Показано значение модели Open-Meteo.";
+  weatherOut.append(warning);
+ }
 }
 async function loadWeather(){
  const latitude=Number(weatherLat.value),longitude=Number(weatherLon.value),label=weatherCity.value.trim()||"выбранное место";
  if(!Number.isFinite(latitude)||latitude < -90||latitude>90||!Number.isFinite(longitude)||longitude < -180||longitude>180){weatherStatus.textContent="Сначала выбери город из локального списка или введи координаты.";return;}
  weatherStatus.textContent="Получаю текущие метеоданные…";
  try{
-  const url="https://api.open-meteo.com/v1/forecast?latitude="+latitude+"&longitude="+longitude+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&timezone=auto";
+  const url="https://api.open-meteo.com/v1/forecast?latitude="+latitude+"&longitude="+longitude+"&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,precipitation,weather_code,wind_speed_10m&wind_speed_unit=kmh&timezone=auto";
   const res=await fetch(url);if(!res.ok)throw new Error("HTTP "+res.status);
-  const raw=await res.json(),data={current:raw.current,savedAt:new Date().toISOString(),latitude:latitude,longitude:longitude,label:label};
-  localStorage.setItem(cacheKey,JSON.stringify(data));renderWeather(data,label,false);weatherStatus.textContent="Показаны данные Open-Meteo. Погода не используется для астрологических выводов.";
+  const raw=await res.json(),current=raw.current||{};
+  if(!Number.isFinite(Number(raw.latitude))||!Number.isFinite(Number(raw.longitude))||Math.abs(raw.latitude-latitude)>0.1||Math.abs(raw.longitude-longitude)>0.1)throw new Error("Returned coordinates do not match selected city");
+  if(!current.time||!Number.isFinite(Number(current.temperature_2m))||!Number.isFinite(Number(current.wind_speed_10m)))throw new Error("Weather response is missing observation time or values");
+  const data={current:current,observedAt:current.time,timezone:raw.timezone||"timezone not supplied",units:raw.current_units||{},savedAt:new Date().toISOString(),latitude:raw.latitude,longitude:raw.longitude,label:label};
+  localStorage.setItem(cacheKey,JSON.stringify(data));renderWeather(data,label,false);weatherStatus.textContent="Данные Open-Meteo получены. Время измерения и время ответа показаны отдельно. Погода не используется для астрологических выводов.";
  }catch(e){
   try{const saved=JSON.parse(localStorage.getItem(cacheKey)||"null");if(saved){renderWeather(saved,saved.label||label,true);weatherStatus.textContent="Сеть недоступна. Показана последняя сохранённая погода; время получения указано в карточке.";}else weatherStatus.textContent="Нет подключения и сохранённых метеоданных. Остальные разделы продолжают работать.";}
   catch(err){weatherStatus.textContent="Не удалось загрузить погоду или прочитать локальный кэш.";}
