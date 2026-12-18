@@ -139,9 +139,10 @@ python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8081
 ~~~
 
 Endpoints (all require a valid bearer session):
-- `POST /api/v1/archive/items` — authenticated multipart photo/video upload; owner, moderator and family_member roles only.
+- `POST /api/v1/archive/items` — authenticated multipart photo/video upload; owner, moderator and family_member roles only. Photo uploads now trigger local read-only EXIF extraction and persist the result under migration `0013_photo_metadata`.
 - `GET /api/v1/archive/items` — list archive metadata.
 - `GET /api/v1/archive/items/{archive_item_id}` — read one archive metadata record.
+- `GET /api/v1/archive/items/{archive_item_id}/photo-metadata` — read EXIF GPS/capture-time evidence for a photo, including explicit missing/uncertain statuses.
 - `POST /api/v1/archive/items/{archive_item_id}/links` — link to an existing active PERSON-ID.
 - `GET /api/v1/archive/items/{archive_item_id}/links` — list confirmed person links.
 
