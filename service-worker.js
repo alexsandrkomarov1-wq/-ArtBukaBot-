@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v49";
+const CACHE_NAME = "komarova-core-offline-v50";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -10,7 +10,7 @@ const CORE_PAGES = [
 ].map(scoped);
 const CORE_ASSETS = [
   "/assets/js/core-module-runtime.js", "/assets/js/kc-contextual-panels.js",
-  "/assets/js/kc-natal-engine.js", "/assets/js/kc-natal-chart.js", "/assets/js/kc-tarot.js", "/assets/js/kc-knowledge-weather.js", "/assets/js/kc-horoscope.js", "/assets/js/kc-dream-interpreter.js",
+  "/assets/js/kc-natal-engine.js", "/assets/js/kc-natal-chart.js", "/assets/js/kc-transit-calendar.js", "/assets/js/kc-tarot.js", "/assets/js/kc-knowledge-weather.js", "/assets/js/kc-horoscope.js", "/assets/js/kc-dream-interpreter.js",
   "/assets/css/kc-natal-chart.css", "/assets/css/kc-tarot.css", "/assets/css/kc-personal-symbolic.css",
   "/assets/js/app-update.js", "/assets/css/app-update.css",
   "/assets/js/home-family-gallery.js", "/assets/js/home-favorite-quotes.js", "/assets/js/kc-desktop-wallpaper.js", "/assets/css/kc-desktop-wallpaper.css", "/assets/css/home-family-gallery.css",
