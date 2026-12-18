@@ -53,7 +53,17 @@ public final class MainActivity extends ComponentActivity {
             if (webView.restoreState(savedInstanceState) == null) loadRequestedRoute();
         } else loadRequestedRoute();
     }
-    private void loadRequestedRoute() {\n        String route = getIntent() == null ? "/" : getIntent().getStringExtra("kc_route");\n        if (route == null || !route.startsWith("/") || route.contains("..") || route.startsWith("//")) route = "/";\n        webView.loadUrl(APP_ORIGIN + route);\n    }\n    @Override protected void onNewIntent(Intent intent) {\n        super.onNewIntent(intent);\n        setIntent(intent);\n        if (webView != null) loadRequestedRoute();\n    }\n    private void buildShell() {
+    private void loadRequestedRoute() {
+        String route = getIntent() == null ? "/" : getIntent().getStringExtra("kc_route");
+        if (route == null || !route.startsWith("/") || route.contains("..") || route.startsWith("//")) route = "/";
+        webView.loadUrl(APP_ORIGIN + route);
+    }
+    @Override protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (webView != null) loadRequestedRoute();
+    }
+    private void buildShell() {
         LinearLayout shell = new LinearLayout(this);
         shell.setOrientation(LinearLayout.VERTICAL);
         shell.setBackgroundColor(Color.rgb(250, 248, 252));
