@@ -50,8 +50,8 @@ public final class MainActivity extends ComponentActivity {
         });
         buildShell();
         if (savedInstanceState != null) {
-            if (webView.restoreState(savedInstanceState) == null) webView.loadUrl(APP_ORIGIN + "/workspace/");
-        } else webView.loadUrl(APP_ORIGIN + "/workspace/");
+            if (webView.restoreState(savedInstanceState) == null) webView.loadUrl(APP_ORIGIN + "/");
+        } else webView.loadUrl(APP_ORIGIN + "/");
     }
     private void buildShell() {
         LinearLayout shell = new LinearLayout(this);
@@ -65,7 +65,7 @@ public final class MainActivity extends ComponentActivity {
         Button home = new Button(this);
         home.setText("МЕСТО");
         styleToolbarButton(home);
-        home.setOnClickListener(v -> webView.loadUrl(APP_ORIGIN + "/workspace/"));
+        home.setOnClickListener(v -> webView.loadUrl(APP_ORIGIN + "/"));
         Button archive = new Button(this);
         archive.setText("АРХИВ");
         styleToolbarButton(archive);
@@ -114,6 +114,10 @@ public final class MainActivity extends ComponentActivity {
             @Override public android.webkit.WebResourceResponse shouldInterceptRequest(WebView view, android.webkit.WebResourceRequest request) {
                 android.webkit.WebResourceResponse response = loader.shouldInterceptRequest(request.getUrl());
                 return response != null ? response : super.shouldInterceptRequest(view, request);
+            }
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                view.evaluateJavascript("(function(){document.documentElement.classList.add('kc-android-app');if(document.body)document.body.classList.add('kc-android-app');})();", null);
             }
             @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
                 Uri uri = request.getUrl();
