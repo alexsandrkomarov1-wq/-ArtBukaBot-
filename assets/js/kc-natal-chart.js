@@ -42,6 +42,24 @@ function renderChart(data){
  const sub=el("text",{x:cx,y:cy+14,"text-anchor":"middle","font-size":10,fill:"#81738b"});sub.textContent="NATAL CHART";
  return svg;
 }
+
+const SIGN_THEMES={"Овен":"инициатива, прямота и самостоятельное действие","Телец":"устойчивость, практичность и надёжность","Близнецы":"любознательность, обмен идеями и гибкость мышления","Рак":"забота, память и эмоциональная безопасность","Лев":"творческое самовыражение и щедрость","Дева":"анализ, внимание к деталям и полезность","Весы":"партнёрство, справедливость и равновесие","Скорпион":"глубина, интенсивность и преобразование","Стрелец":"свобода, обучение и расширение горизонтов","Козерог":"ответственность, выдержка и долгосрочные цели","Водолей":"независимость, оригинальность и общественные идеи","Рыбы":"воображение, сочувствие и восприимчивость"};
+function buildInterpretation(data){
+ const by=Object.fromEntries(data.planets.map(p=>[p.name,p])),sun=by.Солнце,moon=by.Луна,venus=by.Венера,mars=by.Марс;
+ const box=node("section","kc-natal-interpretation");box.append(node("h2","","Символический вывод по натальной карте"));
+ box.append(node("p","","Вывод сформирован из положений планет и аспектов этой карты. Это язык астрологической традиции для самонаблюдения, а не научный психологический портрет."));
+ const add=(title,text)=>{const s=node("section","kc-natal-reading");s.append(node("h3","",title),node("p","",text));box.append(s);};
+ if(sun)add("Общий жизненный стиль","Солнце в "+sun.sign+": "+(SIGN_THEMES[sun.sign]||"индивидуальный стиль самовыражения")+". В традиционной трактовке это центральная тема самоощущения и личных целей.");
+ if(moon)add("Эмоциональные потребности","Луна в "+moon.sign+": "+(SIGN_THEMES[moon.sign]||"индивидуальные эмоциональные реакции")+". Это символическое описание привычного эмоционального фона, не диагноз.");
+ if(data.ascendant&&data.ascendant.sign)add("Первое впечатление и способ начинать дела","Асцендент в "+data.ascendant.sign+": "+(SIGN_THEMES[data.ascendant.sign]||"свой способ входить в новые ситуации")+". Точность зависит от точности времени рождения.");
+ if(venus&&mars)add("Отношения и способ действовать","Венера в "+venus.sign+" символически описывает ценности в близости ("+(SIGN_THEMES[venus.sign]||"личные ценности")+"), Марс в "+mars.sign+" — инициативу и способ отстаивать желания ("+(SIGN_THEMES[mars.sign]||"способ действовать")+"). Карта не определяет наличие брака, детей или число отношений.");
+ const aspects=data.aspects.slice().sort((a,b)=>a.orb-b.orb).slice(0,3);
+ if(aspects.length)add("Самые точные аспекты",aspects.map(a=>a.a+" · "+a.type+" · "+a.b+" (орбис "+a.orb+"°)").join("; ")+". Они показывают темы, которые астрологическая традиция рассматривает совместно.");
+ add("Итог","Главный символический акцент: "+(sun?sun.sign:"не определён")+(moon?"; эмоциональная тема: "+moon.sign:"")+(data.ascendant?"; внешний стиль: "+data.ascendant.sign:"")+". Это не приговор и не прогноз неизбежных событий.");
+ box.append(node("p","kc-natal-caveat","Математически из планет нельзя установить доброту, пол, возраст, семейное положение, количество детей или гарантированное будущее. Эти сведения нельзя выдумывать по карте."));
+ return box;
+}
+
 function render(data){
  output.replaceChildren();
  const summary=node("div","kc-natal-summary");
@@ -55,6 +73,7 @@ function render(data){
  const table=node("div","kc-natal-table-wrap"),tableEl=node("table","kc-natal-table"),thead=node("thead"),tr=node("tr");
  ["Объект","Знак","Градус","Дом"].forEach(x=>tr.append(node("th","",x)));thead.append(tr);tableEl.append(thead);
  const body=node("tbody");data.planets.forEach(p=>{const row=node("tr");[p.name,p.sign,formatDeg(p.signDegree),String(p.house)].forEach(v=>row.append(node("td","",v)));body.append(row);});tableEl.append(body);table.append(tableEl);output.append(table);
+ output.append(buildInterpretation(data));
  const ah=node("h3","","Аспекты");output.append(ah);
  const list=node("ul","kc-natal-aspects");if(!data.aspects.length)list.append(node("li","","В выбранном орбисе значимых основных аспектов не найдено."));
  data.aspects.forEach(a=>list.append(node("li","",a.a+" · "+a.type+" · "+a.b+" (орбис "+a.orb+"°)")));output.append(list);
