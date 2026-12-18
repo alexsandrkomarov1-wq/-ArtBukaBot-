@@ -148,6 +148,9 @@ jobs:
           require_marker /tmp/kc-core-runtime-prefixed.js "window.KomCoreSystem"
           fetch_page "/-ArtBukaBot-/travel/" /tmp/kc-travel-prefixed.html
           require_marker /tmp/kc-travel-prefixed.html "kc-travel-globe"
+          fetch_page "/-ArtBukaBot-/media/" /tmp/kc-media-prefixed.html
+          require_marker /tmp/kc-media-prefixed.html 'class="media-page-title"'
+          require_marker /tmp/kc-media-prefixed.html "kc-drive-google-signin"
           fetch_page "/ira-art/" /tmp/kc-ira-art.html
           require_marker /tmp/kc-ira-art.html "IRA ART SPACE"
           require_marker /tmp/kc-ira-art.html "data-canvas"
