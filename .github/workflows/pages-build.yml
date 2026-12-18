@@ -142,6 +142,7 @@ jobs:
           node --check assets/js/media-atmosphere.js
           node --check assets/js/media-studio.js
           node --check assets/js/pwa-install.js
+          node --check assets/js/app-update.js
           node --check assets/js/public-resource-catalog.js
           node --check assets/js/server-discovery.js
           node --check assets/js/server-city-discovery.js
@@ -256,6 +257,23 @@ jobs:
               raise SystemExit("Published GitHub Pages release does not match this workflow commit")
           print("Verified live GitHub Pages release:", expected)
           PY
+      - name: Verify published Sky Atlas and update controls
+        run: |
+          set -euo pipefail
+          BASE="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/sky-atlas/" -o /tmp/kc-sky-atlas.html
+          grep -q 'data-kc-natal' /tmp/kc-sky-atlas.html
+          grep -q 'data-weather-show' /tmp/kc-sky-atlas.html
+          grep -q 'data-natal-country' /tmp/kc-sky-atlas.html
+          grep -q 'data-weather-country' /tmp/kc-sky-atlas.html
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/assets/js/app-update.js" -o /tmp/kc-app-update.js
+          grep -q 'data-update' /tmp/kc-app-update.js
+          grep -q 'refreshSharedRelease' /tmp/kc-app-update.js
+          grep -q 'serviceWorker' /tmp/kc-app-update.js
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/assets/js/kc-knowledge-weather.js" -o /tmp/kc-weather.js
+          grep -q 'observedAt' /tmp/kc-weather.js
+          grep -q 'Returned coordinates do not match selected city' /tmp/kc-weather.js
+          echo "Verified live Sky Atlas, hierarchical geography, weather observation validation and update-button implementation."
       - name: Verify live homepage markup and CSS delivery
         env:
           EXPECTED_RELEASE_SHA: ${{ github.sha }}
