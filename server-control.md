@@ -21,7 +21,7 @@ permalink: /server-control/
   </section>
   <div class="server-control-status" role="status">
     <span class="server-status-indicator" aria-hidden="true"></span>
-    <div><strong>Управляющий узел ещё не подключён.</strong><p>Каталог можно просматривать независимо от собственного сервера. Реальное включение, отключение и переключение заработают после регистрации разрешённого узла и подключения независимого управляющего контура.</p></div>
+    <div><strong>Управляющий узел ещё не подключён.</strong><p>Каталог можно просматривать независимо от собственного сервера. Управляющий контур пока не реализован и не развёрнут. Одна регистрация узла не включит управление: сначала необходим отдельный CORE NODE AGENT, защищённый API, проверка подписи узла, heartbeat, отзыв доступа и журнал AUDIT_LOG. До сквозной проверки этих компонентов управление остаётся недоступным.</p></div>
   </div>
   <section data-public-resource-catalog aria-labelledby="public-resource-catalog-title">
     <h2 id="public-resource-catalog-title">Доступные каталоги и городские ресурсы</h2>
@@ -50,13 +50,13 @@ permalink: /server-control/
   </section>
   <section class="server-control-panel" aria-labelledby="server-control-actions-title">
     <h2 id="server-control-actions-title">Управление подключением</h2>
-    <p data-server-control-state role="status" aria-live="polite">Нет зарегистрированного и проверенного узла. Поэтому команды пока недоступны.</p>
+    <p data-server-control-state role="status" aria-live="polite">Управляющий API не обнаружен. Нет подтверждённого зарегистрированного узла, подписанного heartbeat и работающего журнала AUDIT_LOG. Команды заблокированы.</p>
     <div class="server-control-actions">
       <button type="button" disabled data-server-connect>Подключить сервер</button>
       <button type="button" disabled data-server-disconnect>Отключить сервер</button>
       <button type="button" disabled data-server-switch>Переключить сервер</button>
     </div>
-    <p class="server-city-note">Кнопки не имитируют работу. Они активируются только после появления узла со статусом ENROLLED и подключения защищённого управляющего API. Отключение нашего соединения не выключает чужую инфраструктуру; остановка удалённого процесса возможна только при отдельном разрешении владельца.</p>
+    <p class="server-city-note">Кнопки намеренно заблокированы. Их нельзя активировать только наличием записи в JSON-каталоге: необходимы работающий независимый управляющий API, владелец-авторизованный узел со статусом ENROLLED, проверенный подписанный heartbeat и аудит команд. Эта страница пока не меняет DNS, системный proxy или сетевые маршруты ОС. Отключение нашего соединения не выключает чужую инфраструктуру; остановка удалённого процесса возможна только при отдельном разрешении владельца.</p>
   </section>
   <h2>Правила выбора</h2>
   <ol>
@@ -72,4 +72,4 @@ permalink: /server-control/
 <script src="{{ '/assets/js/public-resource-catalog.js' | relative_url }}?v=20261202-city-discovery-2" defer></script>
 <script src="{{ '/assets/js/server-discovery.js' | relative_url }}?v=20261202-registry-2" defer></script>
 <script src="{{ '/assets/js/server-city-discovery.js' | relative_url }}?v=20261202-city-1" defer></script>
-<script src="{{ '/assets/js/server-control-actions.js' | relative_url }}?v=20261202-control-1" defer></script>
+<script src="{{ '/assets/js/server-control-actions.js' | relative_url }}?v=20261219-control-2" defer></script>
