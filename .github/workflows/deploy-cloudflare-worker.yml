@@ -249,3 +249,11 @@ jobs:
             exit 1
           fi
           echo "Verified resumable Drive chunk endpoint rejects unauthenticated requests."
+
+      - name: Verify synchronized update button in real browsers
+        env:
+          EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+          node scripts/test_live_update_button.mjs
