@@ -13,3 +13,4 @@ timezonefinder>=9.2.0,<10.0; python_version >= "3.12"
 timezonefinder>=9.0,<9.1; python_version >= "3.11" and python_version < "3.12"
 httpx>=0.29.0,<1.0
 cryptography>=50.0.2,<51
+pillow-heif>=1.1.0,<2.0
