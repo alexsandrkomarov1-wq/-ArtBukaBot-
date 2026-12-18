@@ -27,16 +27,28 @@ jobs:
           bundle exec jekyll build --baseurl "" --destination _site_shared
           node --check assets/js/kc-tarot.js
           node --check assets/js/kc-dream-interpreter.js
+          node --check assets/js/kc-natal-engine.js
+          node --check assets/js/kc-natal-chart.js
+          node --check assets/js/kc-knowledge-weather.js
+          node scripts/check_natal_chart.js
           node --check assets/js/kc-horoscope.js
           test -s _site_shared/dreams/index.html
           test -s _site_shared/horoscope/index.html
           grep -q 'data-dream-tool' _site_shared/dreams/index.html
           grep -q 'data-horoscope-tool' _site_shared/horoscope/index.html
+          grep -q 'data-kc-natal' _site_shared/sky-atlas/index.html
+          grep -q 'data-kc-tarot' _site_shared/sky-atlas/index.html
+          grep -q 'data-knowledge-query' _site_shared/sky-atlas/index.html
+          grep -q 'data-weather-show' _site_shared/sky-atlas/index.html
           node --check assets/js/ira-paint-by-number.js
           test -s _site_shared/sky-atlas/index.html
           grep -q 'data-kc-tarot' _site_shared/sky-atlas/index.html
           grep -q 'data-pbn-analyze' _site_shared/ira-art/index.html
           test -s _site_shared/assets/js/kc-tarot.js
+          test -s _site_shared/assets/js/kc-natal-engine.js
+          test -s _site_shared/assets/js/kc-natal-chart.js
+          test -s _site_shared/assets/js/kc-knowledge-weather.js
+          test -s _site_shared/assets/css/kc-natal-chart.css
           test -s _site_shared/assets/js/ira-paint-by-number.js
       - uses: actions/upload-artifact@v7
         with:
