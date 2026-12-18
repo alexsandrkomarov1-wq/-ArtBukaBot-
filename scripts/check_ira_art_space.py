@@ -15,6 +15,11 @@ assert "indexedDB" in js and "cloud_queue" in js and "material_id" in js and "sh
 assert "IMMUTABLE_VERSIONED_COPY" in js and "data-undo" in page and "data-redo" in page and "data-import" in page
 assert "touch-action:none" in css and "@media(max-width:520px)" in css
 assert "data-pbn" in page and "ira-paint-by-number.js" in page
+world=(root/"world-3d/index.md").read_text(encoding="utf-8")
+manifest=json.loads((root/"CORE/registries/workspace_engine_manifest.json").read_text(encoding="utf-8"))
+assert 'id="spb-app"' in world and 'data-canvas' not in world
+assert manifest["modules"]["city-architecture"]["title"] == "Архитектура 2.5D"
+assert "/world-3d/" in world
 assert "data-share-file" in page and "data-share-telegram" in page and "data-share-vk" in page and "data-share-youtube" in page
 assert 'capture="environment"' in page
 assert "navigator.canShare" in js and "navigator.share" in js and "data-share-file" in js
