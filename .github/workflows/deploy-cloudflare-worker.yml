@@ -193,6 +193,21 @@ jobs:
           require_marker /tmp/kc-weather.js "Returned coordinates do not match selected city"
           fetch_page "/status/" /tmp/kc-status.html
           require_marker /tmp/kc-status.html "Состояние"
+          fetch_page "/tasks/" /tmp/kc-tasks.html
+          require_marker /tmp/kc-tasks.html "data-task-delivery"
+          require_marker /tmp/kc-tasks.html "data-task-telegram-send"
+          fetch_page "/assets/js/tasks-notification-delivery.js" /tmp/kc-tasks-delivery.js
+          require_marker /tmp/kc-tasks-delivery.js "/api/telegram/send"
+          require_marker /tmp/kc-tasks-delivery.js "mailto:"
+          fetch_page "/api/telegram/status" /tmp/kc-telegram-status.json
+          node <<'NODE'
+          const fs = require("node:fs");
+          const status = JSON.parse(fs.readFileSync("/tmp/kc-telegram-status.json", "utf8"));
+          if (typeof status.configured !== "boolean" || typeof status.ownerAuthorizationConfigured !== "boolean") {
+            throw new Error("Telegram status contract is incomplete");
+          }
+          console.log("Verified Telegram status contract without exposing credentials.");
+          NODE
           fetch_page "/updates/" /tmp/kc-updates.html
           require_marker /tmp/kc-updates.html "ЦЕНТР ОБНОВЛЕНИЙ"
           require_marker /tmp/kc-updates.html "data-refresh"
