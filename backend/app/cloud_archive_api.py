@@ -16,10 +16,11 @@ from sqlalchemy.exc import IntegrityError
 from sqlalchemy.orm import Session
 
 from . import archive_api as legacy_archive_api
-from .models import ArchiveEntityLink, ArchiveItem, AuditEvent, Material, MediaProcessingJob, Person, StoredBlob, User, new_id, utc_now
+from .models import ArchiveEntityLink, PhotoMetadata, ArchiveItem, AuditEvent, Material, MediaProcessingJob, Person, StoredBlob, User, new_id, utc_now
 from .schemas import ArchiveItemRead, ArchiveLinkCreate, ArchiveLinkRead
 from .storage import PrivateMediaStorage
 from .google_drive_outbox import enqueue_google_drive_replica
+from .photo_metadata import analyze_photo_metadata
 
 MAX_UPLOAD_BYTES = 100 * 1024 * 1024
 CHUNK_SIZE = 1024 * 1024
@@ -175,6 +176,25 @@ def build_archive_router(get_db, require_roles, storage_root: Path) -> APIRouter
                 material_id=new_id("M"), archive_item_id=item.archive_item_id,
                 material_role="original", output_sha256=sha256,
             )
+
+            if item_type == "photo":
+                # EXIF parsing is local and read-only. Missing/invalid EXIF never blocks
+                # preservation of the original upload.
+                try:
+                    photo_metadata = analyze_photo_metadata(temp_path)
+                    db.add(PhotoMetadata(
+                        archive_item_id=item.archive_item_id,
+                        metadata_json=json.dumps(photo_metadata, ensure_ascii=False),
+                    ))
+                except Exception:
+                    db.add(PhotoMetadata(
+                        archive_item_id=item.archive_item_id,
+                        metadata_json=json.dumps({
+                            "analysis_status": "unavailable",
+                            "reason": "metadata_extraction_failed",
+                            "original_file_unchanged": True,
+                        }, ensure_ascii=False),
+                    ))
             db.add(material)
             db.add(MediaProcessingJob(
                 archive_item_id=item.archive_item_id,
@@ -342,6 +362,24 @@ def build_archive_router(get_db, require_roles, storage_root: Path) -> APIRouter
         if row is None:
             raise HTTPException(status_code=404, detail="Archive item not found")
         return _item_payload(row[0], row[1], row[2])
+
+    @router.get("/items/{archive_item_id}/photo-metadata")
+    def get_photo_metadata(
+        archive_item_id: str,
+        db: Session = Depends(get_db),
+        _: User = Depends(require_roles("owner", "moderator", "family_member")),
+    ):
+        item = db.get(ArchiveItem, archive_item_id)
+        if item is None or item.item_type != "photo":
+            raise HTTPException(status_code=404, detail="Photo archive item not found")
+        record = db.get(PhotoMetadata, archive_item_id)
+        if record is None:
+            return {"archive_item_id": archive_item_id, "analysis_status": "not_available"}
+        return {
+            "archive_item_id": archive_item_id,
+            "analysis_status": "completed",
+            "metadata": json.loads(record.metadata_json),
+        }
 
     @router.get("/items/{archive_item_id}/processing")
     def media_processing_status(
