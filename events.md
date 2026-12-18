@@ -51,7 +51,7 @@ description: Реальный календарь KOMAROVA_CORE с текущей
 <section class="year-archive-intro" aria-label="Семейная хронология и архив">
   <div class="year-archive-copy">
     <p class="eyebrow">СЕМЕЙНАЯ ХРОНОЛОГИЯ</p>
-    <h2>Годы, в которых живёт память</h2>
+    <h2 id="year-archive-title">Годы, в которых живёт память</h2>
     <p>Фотографии, видео и документы связываются с подтверждёнными датами, участниками семьи и местами. Оригиналы остаются неизменными. Материалы без подтверждённой даты относятся в папку «Без даты».</p>
     <a class="year-archive-open" href="{{ '/media/#local-media-workspace' | relative_url }}">Перейти к загрузке материалов ↗</a>
     <a class="year-archive-open" href="{{ '/media/#media-local-vault' | relative_url }}">Открыть каталог семейного архива ↗</a>
