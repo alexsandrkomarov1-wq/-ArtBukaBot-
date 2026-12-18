@@ -28,7 +28,67 @@ description: Личный дневник показателей здоровья
       <button class="health-save" type="submit">Сохранить запись</button>
     </form>
     <p class="health-caption">Записывай только реальные измерения. Источник сейчас ручной ввод, а не датчик телефона.</p>
+  
+  <section class="health-panel" id="nutrition" aria-labelledby="nutrition-title">
+    <div class="health-heading"><div><p class="health-kicker">ПИТАНИЕ</p><h2 id="nutrition-title">Дневник питания и рацион</h2></div></div>
+    <form class="health-form" data-nutrition-form>
+      <label>Дата и время<input name="date" type="datetime-local" required></label>
+      <label>Приём пищи<select name="meal"><option>Завтрак</option><option>Обед</option><option>Ужин</option><option>Перекус</option></select></label>
+      <label>Продукт или блюдо<input name="food" maxlength="180" required placeholder="Например, овсяная каша"></label>
+      <label>Порция, г<input name="portion" type="number" min="0" max="10000" step="1"></label>
+      <label>Калории, ккал<input name="calories" type="number" min="0" max="10000"></label>
+      <label>Белки, г<input name="protein" type="number" min="0" max="1000" step="0.1"></label>
+      <label>Жиры, г<input name="fat" type="number" min="0" max="1000" step="0.1"></label>
+      <label>Углеводы, г<input name="carbs" type="number" min="0" max="1000" step="0.1"></label>
+      <button class="health-save" type="submit">Сохранить приём пищи</button>
+    </form>
+    <div class="health-history" data-nutrition-history><p>Записей пока нет.</p></div>
   </section>
+  <section class="health-panel" id="lab-results" aria-labelledby="lab-title">
+    <div class="health-heading"><div><p class="health-kicker">МЕДИЦИНСКИЕ ИССЛЕДОВАНИЯ</p><h2 id="lab-title">Анализы и обследования</h2></div></div>
+    <form class="health-form" data-lab-form>
+      <label>Дата исследования<input name="date" type="date" required></label>
+      <label>Название анализа<input name="test" maxlength="160" required placeholder="Например, общий анализ крови"></label>
+      <label>Показатель<input name="marker" maxlength="120" required placeholder="Например, гемоглобин"></label>
+      <label>Результат<input name="value" maxlength="80" required></label>
+      <label>Единица измерения<input name="unit" maxlength="40"></label>
+      <label>Референс лаборатории<input name="reference" maxlength="100"></label>
+      <label>Комментарий<input name="note" maxlength="300"></label>
+      <button class="health-save" type="submit">Сохранить результат</button>
+    </form>
+    <div class="health-history" data-lab-history><p>Результатов пока нет.</p></div>
+    <p class="health-caption">Сохраняй значения и референсные интервалы из бланка лаборатории. Приложение не ставит диагноз и не заменяет врача.</p>
+  </section>
+  <section class="health-panel" id="medication-plan" aria-labelledby="medication-title">
+    <div class="health-heading"><div><p class="health-kicker">ЛЕКАРСТВА</p><h2 id="medication-title">План приёма и назначения</h2></div></div>
+    <form class="health-form" data-medication-form>
+      <label>Название препарата<input name="name" maxlength="160" required></label>
+      <label>Дозировка<input name="dose" maxlength="100" placeholder="Как указано врачом или на упаковке"></label>
+      <label>Время приёма<input name="times" maxlength="160" placeholder="Например, 08:00 и 20:00"></label>
+      <label>Дата начала<input name="start" type="date"></label>
+      <label>Дата окончания<input name="end" type="date"></label>
+      <label>Назначивший врач / заметка<input name="note" maxlength="300"></label>
+      <button class="health-save" type="submit">Сохранить в план</button>
+    </form>
+    <div class="health-history" data-medication-history><p>План пока пуст.</p></div>
+    <p class="health-caption">Это сохранённый план, а не система уведомлений. Не меняй назначенную дозировку по подсказкам приложения.</p>
+  </section>
+  <section class="health-panel" id="sleep-log" aria-labelledby="sleep-title">
+    <div class="health-heading"><div><p class="health-kicker">ВОССТАНОВЛЕНИЕ</p><h2 id="sleep-title">Дневник сна</h2></div></div>
+    <form class="health-form" data-sleep-form>
+      <label>Дата<input name="date" type="date" required></label>
+      <label>Продолжительность, часов<input name="hours" type="number" min="0" max="24" step="0.1" required></label>
+      <label>Качество сна<select name="quality"><option>Хорошее</option><option>Среднее</option><option>Плохое</option></select></label>
+      <label>Заметка<input name="note" maxlength="300"></label>
+      <button class="health-save" type="submit">Сохранить сон</button>
+    </form>
+    <div class="health-history" data-sleep-history><p>Записей пока нет.</p></div>
+  </section>
+  <section class="health-panel" id="medical-record" aria-labelledby="medical-record-title">
+    <div class="health-heading"><div><p class="health-kicker">ОТДЕЛЬНЫЙ КОНТУР</p><h2 id="medical-record-title">Семейный доктор</h2></div></div>
+    <p>Раздел предусмотрен для медицинской карты, врачей, посещений, рецептов и документов. Защищённое хранилище, разграничение доступа и шифрование ещё не подтверждены в этой сборке. Не сохраняй здесь конфиденциальные медицинские документы до включения и проверки защиты.</p>
+  </section>
+</section>
   <section class="health-panel" aria-labelledby="health-activity-title">
     <div class="health-heading"><div><p class="health-kicker">ДВИЖЕНИЕ</p><h2 id="health-activity-title">Тренировки и прогулки</h2></div><a href="{{ '/movement/' | relative_url }}">Открыть занятия ↗</a></div>
     <div class="health-activity-grid">
