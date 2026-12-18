@@ -72,7 +72,9 @@ assert "Cloudflare Access email one-time PIN remains the only approved candidate
 assert "Cloudflare R2 remains the selected future storage provider" not in READINESS
 assert "SHA-256" in READINESS and "второго устройства" in READINESS
 assert "/api/archive/" in WORKER and "Route retired" in WORKER
-assert "wrangler-action@v4" in (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
+DEPLOY_VERIFY = (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
+assert "workflow_run:" in DEPLOY_VERIFY and "Cloudflare Workers Builds" in DEPLOY_VERIFY
+assert "github.event.workflow_run.head_sha" in DEPLOY_VERIFY and "health.releaseSha === expected" in DEPLOY_VERIFY
 
 for token in ("KCORE-RESILIENCE-001", "no_majority_overwrite", "offline_outbox", "QUARANTINED_PENDING_REVIEW", "google_drive_unavailable", "github_unavailable", "cloudflare_unavailable", "policy_document"):
     assert token in MANIFEST, f"Resilience manifest contract missing: {token}"
