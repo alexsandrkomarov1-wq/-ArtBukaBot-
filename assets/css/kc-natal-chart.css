@@ -19,3 +19,5 @@
 .kc-forecast-probability{font: bold 34px Georgia,serif;color:#315b4b;margin:8px 0}
 .kc-forecast-result p{line-height:1.6}
 @media(max-width:600px){.kc-forecast-form{grid-template-columns:1fr}.kc-forecast-submit{grid-column:auto}}
+
+.kc-natal-form select{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #cfc2d9;border-radius:10px;background:#fff;color:#30283b;font:inherit}
