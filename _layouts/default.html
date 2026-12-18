@@ -11,6 +11,10 @@
 {% if page.url == '/server-control/' %}
 <link rel="stylesheet" href="{{ '/assets/css/server-registry.css' | relative_url }}?v=20261202-public-catalog-1">
 {% endif %}
+{% if page.url == '/events/' %}
+<link rel="stylesheet" href="{{ '/assets/css/family-calendar.css' | relative_url }}?v=20261219-calendar-1">
+<script src="{{ '/assets/js/family-calendar.js' | relative_url }}?v=20261219-calendar-1" defer></script>
+{% endif %}
 {% if page.url == '/health/' %}
 <link rel="stylesheet" href="{{ '/assets/css/health-studio.css' | relative_url }}?v=20261202-health-1">
 <script src="{{ '/assets/js/health-studio.js' | relative_url }}?v=20261202-health-1" defer></script>
