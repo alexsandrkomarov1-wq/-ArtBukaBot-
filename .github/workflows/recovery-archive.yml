@@ -104,7 +104,6 @@ jobs:
           } > recovery/RECOVERY-MANIFEST.txt
           (cd recovery && sha256sum KOMAROVA_CORE-Installers.zip KOMAROVA_CORE-Android-Release-Evidence.zip RELEASE-READINESS.json RELEASE-ARTIFACT-REGISTRY.json RECOVERY-MANIFEST.txt > SHA256SUMS.txt)
           cat recovery/SHA256SUMS.txt
-          echo "short_sha=${SOURCE_SHA:0:12}" >> "$GITHUB_ENV"
 
       - name: Publish immutable recovery release
         env:
@@ -112,7 +111,7 @@ jobs:
           SOURCE_SHA: ${{ steps.source.outputs.sha }}
         run: |
           set -euo pipefail
-          tag="recovery-$${SOURCE_SHA:0:12}"
+          tag="recovery-${SOURCE_SHA:0:12}"
           if gh release view "$tag" >/dev/null 2>&1; then
             echo "::error::Recovery release $tag already exists. Existing archive will not be overwritten."
             exit 1
