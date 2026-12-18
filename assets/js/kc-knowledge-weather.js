@@ -46,13 +46,28 @@ async function wiki(){
  }catch(e){localStatus.textContent="Интернет-справка недоступна. Показываю локальные материалы, если они есть.";showLocal();}
 }
 $("[data-knowledge-wiki]").addEventListener("click",wiki);
-const weatherOut=$("[data-weather-result]"),weatherStatus=$("[data-weather-status]"),weatherCity=$("[data-weather-city]"),weatherLat=$("[data-weather-lat]"),weatherLon=$("[data-weather-lon]");
+const weatherOut=$("[data-weather-result]"),weatherStatus=$("[data-weather-status]"),weatherCity=$("[data-weather-city]"),weatherCountry=$("[data-weather-country]"),weatherCityChoice=$("[data-weather-city-choice]"),weatherLat=$("[data-weather-lat]"),weatherLon=$("[data-weather-lon]");
 const cacheKey="kcore.weather.last.v1";
 engine.cities.forEach(c=>{const o=document.createElement("option");o.value=c.name+", "+c.country;$("#kc-weather-cities").append(o);});
-weatherCity.addEventListener("change",()=>{
- const v=weatherCity.value.trim().toLocaleLowerCase("ru"),c=engine.cities.find(x=>(x.name+", "+x.country).toLocaleLowerCase("ru")===v||x.name.toLocaleLowerCase("ru")===v);
- if(c){weatherLat.value=c.latitude;weatherLon.value=c.longitude;}
-});
+const weatherCountries=[...new Set(engine.cities.map(c=>c.country))].sort((a,b)=>a.localeCompare(b,"ru"));
+weatherCountries.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;weatherCountry.append(o);});
+function fillWeatherCities(preferred){
+ const entries=engine.cities.filter(c=>c.country===weatherCountry.value).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
+ weatherCityChoice.replaceChildren();
+ entries.forEach(c=>{const o=document.createElement("option");o.value=c.name+", "+c.country;o.textContent=c.name;weatherCityChoice.append(o);});
+ if(preferred&&entries.some(c=>c.name+", "+c.country===preferred))weatherCityChoice.value=preferred;
+ else if(entries.length)weatherCityChoice.value=entries[0].name+", "+entries[0].country;
+ if(weatherCityChoice.value)applyWeatherCity(weatherCityChoice.value);
+}
+function applyWeatherCity(value){
+ const v=value.trim().toLocaleLowerCase("ru"),c=engine.cities.find(x=>(x.name+", "+x.country).toLocaleLowerCase("ru")===v||x.name.toLocaleLowerCase("ru")===v);
+ if(c){weatherCity.value=c.name+", "+c.country;weatherLat.value=c.latitude;weatherLon.value=c.longitude;}
+}
+weatherCountry.addEventListener("change",()=>fillWeatherCities());
+weatherCityChoice.addEventListener("change",()=>applyWeatherCity(weatherCityChoice.value));
+weatherCity.addEventListener("change",()=>applyWeatherCity(weatherCity.value));
+weatherCountry.value=weatherCountries.includes("Нидерланды")?"Нидерланды":weatherCountries[0];
+fillWeatherCities("Амстердам, Нидерланды");
 function renderWeather(data,label,isCached){
  weatherOut.replaceChildren();const h=document.createElement("h3"),p=document.createElement("p"),small=document.createElement("p");
  h.textContent="Погода · "+label;
