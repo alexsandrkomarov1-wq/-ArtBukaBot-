@@ -157,6 +157,17 @@ jobs:
           fetch_page "/travel/" /tmp/kc-travel.html
           require_marker /tmp/kc-travel.html "Мир становится ближе"
           require_marker /tmp/kc-travel.html "kc-travel-globe"
+          fetch_page "/sky-atlas/" /tmp/kc-sky-atlas.html
+          require_marker /tmp/kc-sky-atlas.html "data-kc-natal"
+          require_marker /tmp/kc-sky-atlas.html "data-weather-show"
+          require_marker /tmp/kc-sky-atlas.html "data-natal-country"
+          require_marker /tmp/kc-sky-atlas.html "data-weather-country"
+          fetch_page "/assets/js/app-update.js" /tmp/kc-app-update.js
+          require_marker /tmp/kc-app-update.js "refreshSharedRelease"
+          require_marker /tmp/kc-app-update.js "data-update"
+          fetch_page "/assets/js/kc-knowledge-weather.js" /tmp/kc-weather.js
+          require_marker /tmp/kc-weather.js "observedAt"
+          require_marker /tmp/kc-weather.js "Returned coordinates do not match selected city"
           fetch_page "/status/" /tmp/kc-status.html
           require_marker /tmp/kc-status.html "Состояние"
           fetch_page "/assets/js/core-module-runtime.js" /tmp/kc-core-runtime.js
