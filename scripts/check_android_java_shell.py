@@ -8,6 +8,7 @@ for path in (main, manifest, gradle, kotlin):
     if not path.is_file() or path.stat().st_size == 0:
         raise SystemExit(f"Native Android source missing: {path}")
 java = main.read_text(encoding="utf-8")
+kotlin_source = kotlin.read_text(encoding="utf-8")
 if "WebViewAssetLoader" not in java or "https://localhost" not in java or '.setDomain("localhost")' not in java:
     raise SystemExit("Native Java app must load packaged site assets through HTTPS WebViewAssetLoader")
 if "NativeArchiveActivity" not in manifest.read_text(encoding="utf-8"):
@@ -21,7 +22,7 @@ if "showSpacesMenu()" not in java or "IRA ART SPACE" not in java or "/health/#nu
     raise SystemExit("Native unified spaces menu is incomplete")
 if "kc-native-navigation-style" not in java:
     raise SystemExit("Browser menu must be hidden when the native Android navigation is active")
-if "NativeSpaces" in kotlin or "context.startActivity(Intent(context, MainActivity" in kotlin:
+if "NativeSpaces" in kotlin_source or "context.startActivity(Intent(context, MainActivity" in kotlin_source:
     raise SystemExit("Duplicate native spaces navigation still creates another MainActivity")
-if "← Пространства" not in kotlin:
+if "← Пространства" not in kotlin_source:
     raise SystemExit("Native local archive must return to the single main navigation shell")
