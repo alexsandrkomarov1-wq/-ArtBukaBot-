@@ -30,6 +30,7 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.view.WindowCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
 import java.io.ByteArrayInputStream;
@@ -84,14 +85,29 @@ public final class MainActivity extends ComponentActivity {
         if (webView != null) loadRequestedRoute();
     }
     private void buildShell() {
-        LinearLayout shell = new LinearLayout(this);
-        shell.setOrientation(LinearLayout.VERTICAL);
+        // Keep the app content below Android system bars and the camera cutout.
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), true);
+
+        FrameLayout shell = new FrameLayout(this);
         shell.setBackgroundColor(Color.rgb(250, 248, 252));
+
+        webView = new WebView(this);
+        configureWebView();
+        FrameLayout content = new FrameLayout(this);
+        content.addView(webView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        nativeHome = buildNativeHome();
+        content.addView(nativeHome, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+        webView.setVisibility(View.GONE);
+        shell.addView(content, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
+
+        // Compact vertical navigation on the left, below the status bar/camera area.
         LinearLayout bar = new LinearLayout(this);
-        bar.setOrientation(LinearLayout.HORIZONTAL);
-        bar.setGravity(Gravity.CENTER_VERTICAL);
-        int densityPadding = Math.round(6 * getResources().getDisplayMetrics().density);
-        bar.setPadding(densityPadding, densityPadding / 2, densityPadding, densityPadding / 2);
+        bar.setOrientation(LinearLayout.VERTICAL);
+        bar.setGravity(Gravity.CENTER_HORIZONTAL);
+        int sidePadding = dp(4);
+        bar.setPadding(sidePadding, sidePadding, sidePadding, sidePadding);
+        bar.setElevation(dp(8));
+
         Button home = new Button(this);
         home.setText("ГЛАВНАЯ");
         styleToolbarButton(home);
@@ -104,18 +120,19 @@ public final class MainActivity extends ComponentActivity {
         back.setText("НАЗАД");
         styleToolbarButton(back);
         back.setOnClickListener(v -> onBackPressed());
-        bar.addView(home, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        bar.addView(spaces, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        bar.addView(back, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
-        webView = new WebView(this);
-        configureWebView();
-        FrameLayout content = new FrameLayout(this);
-        content.addView(webView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        nativeHome = buildNativeHome();
-        content.addView(nativeHome, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
-        webView.setVisibility(View.GONE);
-        shell.addView(bar, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-        shell.addView(content, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
+
+        LinearLayout.LayoutParams navButtonParams = new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.WRAP_CONTENT);
+        navButtonParams.bottomMargin = dp(5);
+        bar.addView(home, new LinearLayout.LayoutParams(navButtonParams));
+        bar.addView(spaces, new LinearLayout.LayoutParams(navButtonParams));
+        bar.addView(back, new LinearLayout.LayoutParams(navButtonParams));
+
+        FrameLayout.LayoutParams navParams = new FrameLayout.LayoutParams(
+            FrameLayout.LayoutParams.WRAP_CONTENT, FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.TOP | Gravity.START);
+        navParams.leftMargin = dp(6);
+        navParams.topMargin = dp(8);
+        shell.addView(bar, navParams);
         setContentView(shell);
     }
 
@@ -202,11 +219,10 @@ public final class MainActivity extends ComponentActivity {
 
     private void styleToolbarButton(Button button) {
         button.setAllCaps(false);
-        button.setTextSize(11);
-        button.setMinHeight(Math.round(44 * getResources().getDisplayMetrics().density));
+        button.setTextSize(10);
+        button.setMinHeight(dp(42));
         button.setMinWidth(0);
-        int horizontal = Math.round(2 * getResources().getDisplayMetrics().density);
-        button.setPadding(horizontal, 0, horizontal, 0);
+        button.setPadding(dp(7), 0, dp(7), 0);
         button.setSingleLine(true);
     }
 
