@@ -22,4 +22,4 @@ scripts/test_world_geography.js verifies the named China/Russia/Italy/US/Netherl
 
 ## Remaining scope
 
-The current release implements country/territory and city selection in the natal-chart form. The weather city picker still uses the shared city list but has not yet been converted to the same two-level selector. A full worldwide gazetteer, interactive political-boundary map, region/province drill-down and automatic timezone lookup from arbitrary coordinates remain separate follow-up work; they must not be described as already implemented.
+The current release implements country/territory and city selection in both the natal-chart and weather forms, using the same bundled city catalogue. A full worldwide gazetteer, interactive political-boundary map, region/province drill-down and automatic timezone lookup from arbitrary coordinates remain separate follow-up work; they must not be described as already implemented.
