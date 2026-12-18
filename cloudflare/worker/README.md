@@ -22,7 +22,7 @@ Configure the existing Worker `artbukabot` under Cloudflare Dashboard → Worker
 - Git repository: `alexsandrkomarov1-wq/-ArtBukaBot-`.
 - Production branch: `main`.
 - Root directory: `/`.
-- Build command: `bundle install && bundle exec jekyll build`.
+- Build command: `bash cloudflare/worker/build-site-for-workers-builds.sh`.
 - Deploy command: `bash cloudflare/worker/deploy-from-workers-builds.sh`.
 - Disable preview deployments for this production Worker.
 
