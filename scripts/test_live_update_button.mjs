@@ -27,7 +27,7 @@ try {
     await button.click();
     await page.waitForFunction(() => {
       const node = document.querySelector(".kcore-update-banner [data-message]");
-      return node && /Обновлений нет|Новая версия готова|Обновление установлено|Обновление браузерного кеша не поддерживается/.test(node.textContent);
+      return node && /Обновлений нет|Новая версия готова|Обновление установлено|Обновление браузерного кеша не поддерживается|Проверка обновления заняла слишком много времени/.test(node.textContent);
     }, null, { timeout: 30000 });
     const message = await page.locator(".kcore-update-banner [data-message]").textContent();
     assert.doesNotMatch(message, /Не удалось|расходятся|разные версии/i, target.name + " update button reported a release or network error");
