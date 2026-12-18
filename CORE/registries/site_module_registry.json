@@ -525,22 +525,24 @@
       "path": "/sky-atlas/",
       "parent_id": "home",
       "layer": "personal-workspaces",
-      "runtime_state": "TAROT_HOROSCOPE_AND_DREAM_TOOLS_WEB_LOCAL_IMPLEMENTED_CI_AND_DEVICE_VALIDATION_PENDING",
+      "runtime_state": "LOCAL_NATAL_ENGINE_PROTOTYPE_TAROT_HOROSCOPE_DREAMS_LOCAL_ENCYCLOPEDIA_AND_OPTIONAL_WEATHER_ADAPTER_CI_PENDING_CROSS_PLATFORM_VALIDATION",
       "shared_contracts": [
         "PROJECT_UID",
         "device-private profile storage",
         "versioned local astronomy and interpretation datasets"
       ],
       "integrations": [
-        "local sky atlas and ephemeris engine target",
-        "local natal chart calculation target",
-        "symbolic astrology interpretation target",
-        "interactive Tarot deck and spread engine",
+        "local analytical natal-chart engine prototype with explicit approximate-precision label",
+        "offline city coordinates and IANA time-zone catalogue with manual custom-location fields",
+        "local private birth-profile and chart archive in browser storage; native private-storage bridge validation pending",
+        "local Tarot deck and spread engine",
         "local daily horoscope by zodiac sign and date",
         "local dream-symbol interpreter and device-local journal",
-        "versioned offline personal archive target"
+        "offline glossary and optional in-app Russian Wikipedia summary adapter",
+        "optional Open-Meteo current-weather adapter with local last-result cache",
+        "service-worker precache for natal chart, Tarot, horoscope and dream tools"
       ],
-      "data_scope": "private device-local birth profiles, natal charts and readings; no birth data in public assets, shared event bus, repository or CI artifacts"
+      "data_scope": "private device-local birth profiles, natal charts and readings; no birth data in public assets, shared event bus, repository or CI artifacts; optional Wikipedia and weather requests contain only search terms or selected public coordinates"
     }
   ],
   "product_contract": "docs/module-product-contracts.md"
