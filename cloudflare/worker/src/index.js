@@ -299,7 +299,8 @@ export default {
       }
       const identity = await requireIdentity(request, env);
       if (request.method === "POST" && url.pathname === "/api/telegram/send") {
-        if (!telegramOwnerAllowed(identity, env)) throw new Error("Telegram owner authorization is not configured or this account is not allowed");
+        if (!String(env.TELEGRAM_ALLOWED_EMAILS || "").trim()) throw new Error("Telegram owner allowlist is not configured");
+        if (!telegramOwnerAllowed(identity, env)) throw new Error("Telegram owner account is not authorized");
         return json(await sendTelegramText(request, env), 200, headers);
       }
       if (request.method === "POST" && url.pathname === "/api/telegram/upload") {
