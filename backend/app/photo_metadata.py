@@ -10,7 +10,6 @@ from pathlib import Path
 from typing import Any
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
-from PIL import Image
 
 DEFAULT_TIMEZONE = "Europe/Amsterdam"
 
@@ -92,6 +91,8 @@ def _timezone_for_coordinates(latitude: float, longitude: float) -> tuple[str | 
 
 def analyze_photo_metadata(path: str | Path, *, default_timezone: str = DEFAULT_TIMEZONE) -> dict:
     """Extract source metadata without changing the photo or contacting a service."""
+    from PIL import Image
+
     source = Path(path)
     with Image.open(source) as image:
         exif = image.getexif()
