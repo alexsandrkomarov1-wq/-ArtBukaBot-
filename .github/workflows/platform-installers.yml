@@ -25,6 +25,13 @@ jobs:
           python3 -m pip install Pillow
           python3 scripts/generate_pwa_icons.py
           bundle exec jekyll build --baseurl "" --destination _site_shared
+          node --check assets/js/kc-tarot.js
+          node --check assets/js/ira-paint-by-number.js
+          test -s _site_shared/sky-atlas/index.html
+          grep -q 'data-kc-tarot' _site_shared/sky-atlas/index.html
+          grep -q 'data-pbn-analyze' _site_shared/ira-art/index.html
+          test -s _site_shared/assets/js/kc-tarot.js
+          test -s _site_shared/assets/js/ira-paint-by-number.js
       - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-shared-site
