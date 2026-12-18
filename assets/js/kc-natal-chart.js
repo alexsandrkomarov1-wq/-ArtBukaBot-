@@ -27,6 +27,7 @@ function renderChart(data){
   const mid=(i*30+15-90)*Math.PI/180,tx=cx+Math.cos(mid)*198,ty=cy+Math.sin(mid)*198;
   const t=el("text",{x:tx,y:ty+5,"text-anchor":"middle","font-size":13,fill:"#594668"});t.textContent=["♈","♉","♊","♋","♌","♍","♎","♏","♐","♑","♒","♓"][i];
  }
+ for(let h=0;h<12;h++){const ha=(data.ascendant.longitude+h*30-90)*Math.PI/180,x1=cx+Math.cos(ha)*118,y1=cy+Math.sin(ha)*118,x2=cx+Math.cos(ha)*178,y2=cy+Math.sin(ha)*178;el("line",{x1,y1,x2,y2,stroke:"#ded3e4","stroke-width":1});const hx=cx+Math.cos(ha+15*Math.PI/180)*139,hy=cy+Math.sin(ha+15*Math.PI/180)*139,ht=el("text",{x:hx,y:hy+3,"text-anchor":"middle","font-size":9,fill:"#897b91"});ht.textContent=String(h+1);}
  const ascAngle=(data.ascendant.longitude-90)*Math.PI/180;
  const ascX=cx+Math.cos(ascAngle)*178,ascY=cy+Math.sin(ascAngle)*178;
  el("line",{x1:cx,y1:cy,x2:ascX,y2:ascY,stroke:"#7b5b8e","stroke-width":2});
