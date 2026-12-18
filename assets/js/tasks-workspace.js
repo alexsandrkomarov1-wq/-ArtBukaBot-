@@ -62,7 +62,7 @@
       actions.append(change,remove); card.append(actions); list.append(card);
     });
   }
-  async function refresh() { entries = await window.KCoreWritingStore.list("tasks"); render(); }
+  async function refresh() { entries = await window.KCoreWritingStore.list("tasks"); render(); window.dispatchEvent(new CustomEvent("kcore:tasks-updated", { detail: { count: entries.length } })); }
   function dueValue() {
     if (!fields.date.value) return "";
     const time = fields.time.value || "09:00";
