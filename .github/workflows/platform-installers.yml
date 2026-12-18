@@ -52,6 +52,11 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
+      - name: Audit Android runtime dependencies for paid SDK lock-in
+        run: |
+          gradle --no-daemon -p mobile/native-android :app:dependencies --configuration releaseRuntimeClasspath > "$RUNNER_TEMP/android-release-dependencies.txt"
+          python scripts/check_android_paid_dependencies.py --resolved-report "$RUNNER_TEMP/android-release-dependencies.txt" --output mobile/release-evidence/ANDROID-DEPENDENCY-AUDIT.txt
+          cp "$RUNNER_TEMP/android-release-dependencies.txt" mobile/release-evidence/ANDROID-RELEASE-DEPENDENCIES.txt
       - uses: actions/download-artifact@v8
         with:
           name: KOMAROVA_CORE-shared-site
