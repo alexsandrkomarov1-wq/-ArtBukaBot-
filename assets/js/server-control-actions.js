@@ -1,9 +1,25 @@
 (() => {
   const root = document.querySelector(".server-control-panel");
   if (!root) return;
+
   const state = root.querySelector("[data-server-control-state]");
-  const controls = ["[data-server-connect]","[data-server-disconnect]","[data-server-switch]"].map(s => root.querySelector(s));
-  // Keep controls disabled until an authenticated control API and owner-enrolled node exist.
-  controls.forEach(button => { if (button) button.disabled = true; });
-  if (state) state.textContent = "Нет зарегистрированного и проверенного узла. Подключение, отключение и переключение пока не имитируются.";
+  const controls = [
+    root.querySelector("[data-server-connect]"),
+    root.querySelector("[data-server-disconnect]"),
+    root.querySelector("[data-server-switch]")
+  ].filter(Boolean);
+
+  // Fail closed: the static catalogue is not a control plane.
+  controls.forEach((button) => {
+    button.disabled = true;
+    button.setAttribute("aria-disabled", "true");
+  });
+
+  if (state) {
+    state.setAttribute("data-control-plane-state", "NOT_IMPLEMENTED");
+    state.textContent =
+      "Управляющий API и CORE NODE AGENT не подключены. " +
+      "Нет подтверждённого ENROLLED-узла, подписанного heartbeat и AUDIT_LOG. " +
+      "Команды управления заблокированы; каталог остаётся доступен только для просмотра.";
+  }
 })();
