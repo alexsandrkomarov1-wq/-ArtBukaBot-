@@ -252,8 +252,9 @@ jobs:
         run: |
           set -euo pipefail
           python3 - <<'PY'
-          import os
+          import os, time
           from html.parser import HTMLParser
+          from urllib.error import HTTPError, URLError
           from urllib.parse import urljoin, urlsplit, urlunsplit, parse_qsl, urlencode
           from urllib.request import Request, urlopen
           base = "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-"
@@ -270,11 +271,21 @@ jobs:
                       self.styles.append(attrs["href"])
           def get(url):
               request = Request(url, headers={"Cache-Control": "no-cache", "Pragma": "no-cache", "User-Agent": "KOMAROVA_CORE-publication-check"})
-              with urlopen(request, timeout=30) as response:
-                  data = response.read()
-                  if response.status != 200:
-                      raise SystemExit(f"HTTP {response.status}: {url}")
-                  return data
+              for attempt in range(1, 6):
+                  try:
+                      with urlopen(request, timeout=30) as response:
+                          data = response.read()
+                          if response.status != 200:
+                              raise SystemExit(f"HTTP {response.status}: {url}")
+                          return data
+                  except HTTPError as error:
+                      if error.code not in (429, 500, 502, 503, 504) or attempt == 5:
+                          raise
+                  except URLError:
+                      if attempt == 5:
+                          raise
+                  time.sleep(attempt * 2)
+              raise SystemExit(f"Live asset remained unavailable after retries: {url}")
           html = get(base + "/?kcore_release=" + release).decode("utf-8", "replace")
           required = ('id="kc-home-title"', 'class="kc-home-hero"', 'class="kc-route-control"', "Выбор публикации вручную", "kc-architecture-theme.css", "kc-home-navigation-overrides.css")
           missing = [marker for marker in required if marker not in html]
