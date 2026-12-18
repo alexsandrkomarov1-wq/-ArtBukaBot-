@@ -65,8 +65,8 @@ async function refresh(){
  const actionStates=actions||[];
  const overall=$("[data-overall]");
  let state="success",message="Все автоматические проверки публикаций и Actions завершились успешно.";
- if(states.includes("failure")||actionStates.includes("failure")){state="failure";message="Обнаружена ошибка. Откройте карточку сбоя и журнал GitHub Actions.";}
- else if(states.includes("pending")||actionStates.includes("pending")){state="pending";message="Есть неподтверждённые или выполняющиеся проверки. Выполненным релиз не считается.";}
+ if(states.includes("failure")||actionStates.includes("failure")||(platforms||[]).includes("failure")){state="failure";message="Обнаружена ошибка. Откройте карточку сбоя и журнал GitHub Actions.";}
+ else if(states.includes("pending")||actionStates.includes("pending")||(platforms||[]).includes("pending")){state="pending";message="Есть неподтверждённые или выполняющиеся проверки. Выполненным релиз не считается.";}
  overall.dataset.state=state;$("[data-overall-label]").textContent=stateText[state];$("[data-overall-message]").textContent=message;
  $("[data-checked-at]").textContent="Последняя проверка: "+new Date().toLocaleString("ru-RU");
  if(button)button.disabled=false;
