@@ -60,15 +60,19 @@ public final class MainActivity extends ComponentActivity {
         LinearLayout bar = new LinearLayout(this);
         bar.setOrientation(LinearLayout.HORIZONTAL);
         bar.setGravity(Gravity.CENTER_VERTICAL);
-        int densityPadding = Math.round(6 * getResources().getDisplayMetrics().density);\n        bar.setPadding(densityPadding, densityPadding / 2, densityPadding, densityPadding / 2);
+        int densityPadding = Math.round(6 * getResources().getDisplayMetrics().density);
+        bar.setPadding(densityPadding, densityPadding / 2, densityPadding, densityPadding / 2);
         Button home = new Button(this);
-        home.setText("МЕСТО");\n        styleToolbarButton(home);
+        home.setText("МЕСТО");
+        styleToolbarButton(home);
         home.setOnClickListener(v -> webView.loadUrl(APP_ORIGIN + "/workspace/"));
         Button archive = new Button(this);
-        archive.setText("АРХИВ");\n        styleToolbarButton(archive);
+        archive.setText("АРХИВ");
+        styleToolbarButton(archive);
         archive.setOnClickListener(v -> startActivity(new Intent(this, NativeArchiveActivity.class)));
         Button back = new Button(this);
-        back.setText("НАЗАД");\n        styleToolbarButton(back);
+        back.setText("НАЗАД");
+        styleToolbarButton(back);
         back.setOnClickListener(v -> onBackPressed());
         bar.addView(home, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
         bar.addView(archive, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
@@ -79,7 +83,16 @@ public final class MainActivity extends ComponentActivity {
         shell.addView(webView, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, 0, 1));
         setContentView(shell);
     }
-    private void styleToolbarButton(Button button) {\n        button.setAllCaps(false);\n        button.setTextSize(11);\n        button.setMinHeight(Math.round(44 * getResources().getDisplayMetrics().density));\n        button.setMinWidth(0);\n        int horizontal = Math.round(2 * getResources().getDisplayMetrics().density);\n        button.setPadding(horizontal, 0, horizontal, 0);\n        button.setSingleLine(true);\n    }\n    private void configureWebView() {
+    private void styleToolbarButton(Button button) {
+        button.setAllCaps(false);
+        button.setTextSize(11);
+        button.setMinHeight(Math.round(44 * getResources().getDisplayMetrics().density));
+        button.setMinWidth(0);
+        int horizontal = Math.round(2 * getResources().getDisplayMetrics().density);
+        button.setPadding(horizontal, 0, horizontal, 0);
+        button.setSingleLine(true);
+    }
+    private void configureWebView() {
         WebView.setWebContentsDebuggingEnabled(false);
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
