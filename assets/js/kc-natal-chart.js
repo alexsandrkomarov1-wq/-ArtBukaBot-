@@ -3,13 +3,13 @@
 const root=document.querySelector("[data-kc-natal]");
 if(!root||!window.KCNatalEngine)return;
 const $=s=>root.querySelector(s),engine=window.KCNatalEngine;
-const form=$("[data-natal-form]"),city=$("[data-natal-city]"),lat=$("[data-natal-lat]"),lon=$("[data-natal-lon]"),zone=$("[data-natal-zone]"),place=$("[data-natal-place]");
+const form=$("[data-natal-form]"),city=$("[data-natal-city]"),cityList=$("#kc-natal-cities"),lat=$("[data-natal-lat]"),lon=$("[data-natal-lon]"),zone=$("[data-natal-zone]");
 const output=$("[data-natal-output]"),status=$("[data-natal-status]");
 const KEY="kcore.natal.profiles.v1";
-engine.cities.forEach(c=>{const o=document.createElement("option");o.value=c.name+", "+c.country;city.append(o);});
+engine.cities.forEach(c=>{const o=document.createElement("option");o.value=c.name+", "+c.country;cityList.append(o);});
 function syncCity(){
  const v=city.value.trim().toLocaleLowerCase("ru"),c=engine.cities.find(x=>(x.name+", "+x.country).toLocaleLowerCase("ru")===v||x.name.toLocaleLowerCase("ru")===v);
- if(c){lat.value=c.latitude;lon.value=c.longitude;zone.value=c.timeZone;place.value=c.name+", "+c.country;}
+ if(c){lat.value=c.latitude;lon.value=c.longitude;zone.value=c.timeZone;}
 }
 city.addEventListener("change",syncCity);
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
@@ -74,7 +74,7 @@ function loadHistory(){
 form.addEventListener("submit",e=>{
  e.preventDefault();status.textContent="Выполняется локальный расчёт…";
  try{
-  const data=engine.calculate({date:$("[data-natal-date]").value,time:$("[data-natal-time]").value,place:place.value||city.value,latitude:lat.value,longitude:lon.value,timeZone:zone.value.trim()});
+  const data=engine.calculate({date:$("[data-natal-date]").value,time:$("[data-natal-time]").value,place:city.value,latitude:lat.value,longitude:lon.value,timeZone:zone.value.trim()});
   render(data);status.textContent="Карта рассчитана на устройстве. Интернет не использовался.";loadHistory();
  }catch(err){status.textContent=err.message||"Не удалось выполнить расчёт.";}
 });
