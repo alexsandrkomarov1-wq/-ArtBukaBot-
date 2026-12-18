@@ -46,6 +46,7 @@ CORE = (ROOT / "assets/js/core-module-runtime.js").read_text(encoding="utf-8")
 assert "recordTransfer" in CORE and "kcore-network-transfer-ledger" in CORE
 assert "bytes_retried" in CORE and "channel_source" in CORE
 assert "TELEGRAM_BOT_TOKEN" in TELEGRAM and "TELEGRAM_CHAT_ID" in TELEGRAM
+assert "TELEGRAM_ALLOWED_EMAILS" in WORKER and "telegramOwnerAllowed(identity, env)" in WORKER
 assert "sendMessage" in TELEGRAM and "sendDocument" in TELEGRAM
 assert "MAX_TELEGRAM_UPLOAD_BYTES = 10 * 1024 * 1024" in TELEGRAM
 assert "ALLOWED_ORIGINS" in WORKER and "Access-Control-Allow-Origin" in WORKER
