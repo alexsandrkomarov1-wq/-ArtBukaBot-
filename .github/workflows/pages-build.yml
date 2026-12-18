@@ -143,6 +143,7 @@ jobs:
           node --check assets/js/media-studio.js
           node --check assets/js/pwa-install.js
           node --check assets/js/app-update.js
+          node --check assets/js/release-dashboard.js
           node --check assets/js/public-resource-catalog.js
           node --check assets/js/server-discovery.js
           node --check assets/js/server-city-discovery.js
@@ -180,6 +181,9 @@ jobs:
         run: |
           test -s ./_site/travel/index.html
           test -s ./_site/status/index.html
+          test -s ./_site/updates/index.html
+          grep -q "ЦЕНТР ОБНОВЛЕНИЙ" ./_site/updates/index.html
+          grep -q "data-refresh" ./_site/updates/index.html
           test -s ./_site/CORE/registries/site_module_registry.json
           python3 scripts/check_site_clean_celebration.py ./_site
           python3 scripts/check_pages_links.py ./_site
