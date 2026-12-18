@@ -65,6 +65,6 @@ assert "data-kc-desktop-wallpaper" in home and "kc-desktop-wallpaper.css" in hom
 assert wallpaper_js.count("commons.wikimedia.org/wiki/Special:FilePath/")==4,"Four open Commons wallpaper photographs must be available"
 assert all(term in wallpaper_js for term in ("Philip Nalangan","Oliver Ren","Rose Abrams","Quintin Soloviev","CC BY 4.0","CC BY-SA 3.0")),"Wallpaper author and license attribution is incomplete"
 assert "data-kc-wallpaper-prev" in home and "data-kc-wallpaper-next" in home and "data-kc-wallpaper-auto" in home and "45000" in wallpaper_js,"Wallpaper manual and automatic controls are missing"
-assert "kc-desktop-wallpaper.js" in service_worker and "kc-desktop-wallpaper.css" in service_worker and "komarova-core-offline-v53" in service_worker,"Wallpaper shell assets are not included in the offline cache"
+assert "kc-desktop-wallpaper.js" in service_worker and "kc-desktop-wallpaper.css" in service_worker and "komarova-core-offline-v54" in service_worker,"Wallpaper shell assets are not included in the offline cache"
 assert "data-wm-speak" in index and "data-wm-stops" in index and "data-wm-map" in index,"Walk guide controls missing"
 print("Main stability audit passed: contextual workspace navigation, responsive three-area layout, six city tours, offline book shelf and satellite map contracts verified.")
