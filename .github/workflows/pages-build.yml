@@ -103,6 +103,7 @@ jobs:
           node scripts/test_world_geography.js
           node --check assets/js/kc-natal-chart.js
           node --check assets/js/kc-transit-calendar.js
+          node --check assets/js/kc-knowledge-weather.js
           node scripts/test_natal_solar.js
           node --check assets/js/core-module-runtime.js
           node --check assets/js/region-resilience.js
