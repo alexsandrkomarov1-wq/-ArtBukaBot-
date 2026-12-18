@@ -65,8 +65,8 @@
     },
     "natal-and-symbolic-tools": {
       "title": "Натальные карты, гороскопы и Таро",
-      "status": "web_local_tarot_horoscope_dream_tools_implemented_ci_pending_cross_platform_validation",
-      "primary_engine": "local Tarot deck, date-and-zodiac horoscope generator, dream-symbol interpreter; astronomical and natal chart engines remain separate pending implementation",
+      "status": "local_natal_engine_prototype_added_ci_and_cross_platform_validation_pending",
+      "primary_engine": "local analytical natal-chart engine prototype plus local Tarot deck, date-and-zodiac horoscope generator and dream-symbol interpreter; high-precision ephemeris verification and native storage parity remain pending",
       "fallbacks": [
         "static_2d_chart_and_tables",
         "offline_saved_birth_profile"
@@ -93,11 +93,13 @@
       ],
       "engines": {
         "astronomy": "local versioned ephemeris and star-catalog engine; verified against fixed reference cases",
-        "natal_chart": "local birth-time/time-zone/place calculation with explicit uncertainty handling",
+        "natal_chart": "local birth-time/time-zone/place calculation prototype; tropical zodiac and equal houses; approximate orbital elements; precision validation pending",
         "astrology": "separate symbolic interpretation engine; selectable zodiac and house system",
         "tarot": "local 78-card deck and reproducible local reading archive; implemented, CI and device validation pending",
         "horoscope": "local date-and-zodiac symbolic daily text; not an ephemeris or transit calculation",
-        "dream_interpreter": "local keyword-based symbol dictionary and device-local journal; not AI or clinical diagnosis"
+        "dream_interpreter": "local keyword-based symbol dictionary and device-local journal; not AI or clinical diagnosis",
+        "encyclopedia": "offline local glossary with optional in-app Russian Wikipedia summary lookup",
+        "weather": "optional Open-Meteo current-weather adapter with last-result local cache; never used in astrology calculations"
       },
       "storage": "device-private local profiles and versioned offline datasets; no birth data in public assets, repository, CI artifacts or shared event bus",
       "offline": "core calculations, saved charts, deck, spread rules and saved readings available offline",
@@ -115,7 +117,15 @@
         "unknown-birth-time handling",
         "deterministic Tarot interpretation and reproducible archived readings",
         "offline and private-storage tests on every platform",
-        "physical install and update validation before release"
+        "physical install and update validation before release",
+        "natal engine timezone, coordinate, planet and house smoke tests",
+        "offline glossary and cached weather fallback tests"
+      ],
+      "known_limitations": [
+        "current natal positions are approximate and must not be presented as high-precision ephemerides",
+        "offline place catalogue is limited; custom locations require coordinates and an IANA time-zone identifier",
+        "private profiles currently use browser-local storage; native Android and desktop private-storage bridge validation remains pending",
+        "Wikipedia and live weather require internet but are optional and do not block local features"
       ]
     },
     "city-architecture": {
