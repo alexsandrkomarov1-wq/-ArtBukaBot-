@@ -30,6 +30,8 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import kotlin.math.abs
 import java.io.File
+private fun localMediaUri(item: ArchiveItem): Uri = File(item.localPath).takeIf { it.isFile }?.let { Uri.fromFile(it) } ?: Uri.parse(item.uri)
+
 @Composable
 fun NativeMediaWorkspace(items: List<ArchiveItem>) {
     var index by remember(items.map { it.uri }) { mutableIntStateOf(0) }
