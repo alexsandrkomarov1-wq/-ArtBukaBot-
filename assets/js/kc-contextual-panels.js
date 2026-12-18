@@ -382,7 +382,8 @@
     const base = document.documentElement.dataset.baseurl || "";
     if (base && path.startsWith(base)) path = path.slice(base.length) || "/";
     if (!path.startsWith("/")) path = "/" + path;
-    if (path.endsWith(".html")) return path;\n    return path.endsWith("/") ? path : path + "/";
+    if (path.endsWith(".html")) return path;
+    return path.endsWith("/") ? path : path + "/";
   }
 
   function addText(parent, tag, className, value) {
