@@ -186,6 +186,16 @@ def build_archive_router(get_db, require_roles, storage_root: Path) -> APIRouter
                         archive_item_id=item.archive_item_id,
                         metadata_json=json.dumps(photo_metadata, ensure_ascii=False),
                     ))
+                except ImportError:
+                    db.add(PhotoMetadata(
+                        archive_item_id=item.archive_item_id,
+                        metadata_json=json.dumps({
+                            "analysis_status": "unavailable",
+                            "reason": "optional_pillow_dependency_not_installed",
+                            "install_hint": "Install requirements-media.txt to enable photo metadata extraction.",
+                            "original_file_unchanged": True,
+                        }, ensure_ascii=False),
+                    ))
                 except Exception:
                     db.add(PhotoMetadata(
                         archive_item_id=item.archive_item_id,
