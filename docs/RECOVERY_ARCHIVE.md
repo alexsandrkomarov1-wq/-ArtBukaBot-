@@ -2,7 +2,7 @@
 
 ## Purpose
 
-GitHub Actions artifacts are temporary build outputs. They have an expiration date and must never be treated as the permanent version archive. A recovery release is a separate GitHub Release containing a verified installer bundle, Android verification evidence, the source commit identity, readiness records and SHA-256 checksums.
+GitHub Actions artifacts are temporary build outputs. They have an expiration date and must never be treated as the permanent version archive. A recovery release is a separate GitHub Release containing a verified installer bundle, Android verification evidence, the source commit identity and SHA-256 checksums.
 
 ## Create a recovery archive
 
@@ -17,7 +17,7 @@ GitHub Actions artifacts are temporary build outputs. They have an expiration da
    - `RECOVERY-MANIFEST.txt`
    - `SHA256SUMS.txt`
 
-The workflow refuses unsuccessful runs, runs from another workflow or branch, commits no longer contained in `main), missing artifacts, invalid ZIP archives, and replacement of an existing recovery release. The release tag points to the exact source commit. The release is marked prerelease because the readiness registry may still contain platform-specific blockers.
+The workflow refuses unsuccessful runs, runs from another workflow or branch, commits no longer contained in `main`, missing artifacts, invalid ZIP archives, and replacement of an existing recovery release. The release tag points to the exact source commit. The release is marked prerelease because it is a recovery snapshot, not a production approval.
 
 ## Retention and limitations
 
