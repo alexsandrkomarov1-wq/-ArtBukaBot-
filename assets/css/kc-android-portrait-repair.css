@@ -1,0 +1,117 @@
+/* Android/WebView portrait repair: compact navigation that never becomes a full-height side rail. */
+@media (max-width: 760px), (pointer: coarse) {
+  .kc-menu-root {
+    position: fixed !important;
+    inset: 0 !important;
+    z-index: 1500 !important;
+    pointer-events: none !important;
+  }
+  .kc-menu-toggle {
+    position: fixed !important;
+    inset: max(10px, env(safe-area-inset-top)) 10px auto auto !important;
+    left: auto !important;
+    right: 10px !important;
+    top: max(10px, env(safe-area-inset-top)) !important;
+    bottom: auto !important;
+    width: auto !important;
+    height: auto !important;
+    min-width: 0 !important;
+    min-height: 42px !important;
+    max-width: calc(100vw - 20px) !important;
+    padding: 9px 12px !important;
+    display: inline-flex !important;
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: center !important;
+    gap: 8px !important;
+    writing-mode: horizontal-tb !important;
+    white-space: nowrap !important;
+    border-radius: 999px !important;
+    transform: none !important;
+    pointer-events: auto !important;
+    z-index: 1503 !important;
+  }
+  .kc-menu-toggle .kc-menu-glyph {
+    display: inline-block !important;
+    writing-mode: horizontal-tb !important;
+    font-size: 17px !important;
+    line-height: 1 !important;
+  }
+  .kc-menu-drawer.kc-nav-drawer {
+    position: fixed !important;
+    inset: calc(60px + env(safe-area-inset-top)) 10px auto auto !important;
+    left: auto !important;
+    right: 10px !important;
+    width: min(300px, calc(100vw - 20px)) !important;
+    max-width: calc(100vw - 20px) !important;
+    min-width: 0 !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: min(68dvh, 560px) !important;
+    box-sizing: border-box !important;
+    overflow-x: hidden !important;
+    overflow-y: auto !important;
+    padding: 12px !important;
+    border: 1px solid #e8dfed !important;
+    border-radius: 16px !important;
+    background: #fffdfa !important;
+    box-shadow: 0 14px 38px rgba(43,34,55,.18) !important;
+    transform: translateY(-8px) !important;
+    transform-origin: top right !important;
+    opacity: 0 !important;
+    visibility: hidden !important;
+    pointer-events: none !important;
+  }
+  .kc-menu-drawer.kc-nav-drawer.is-open {
+    transform: translateY(0) !important;
+    opacity: 1 !important;
+    visibility: visible !important;
+    pointer-events: auto !important;
+  }
+  .kc-menu-backdrop { display: block !important; }
+  .kc-menu-backdrop[hidden] { display: none !important; }
+  body.kc-menu-open {
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: hidden !important;
+  }
+  .kc-nav-options {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 6px !important;
+  }
+  .kc-nav-card {
+    min-height: 46px !important;
+    padding: 7px 9px !important;
+    gap: 8px !important;
+  }
+  .kc-nav-card-copy { min-width: 0 !important; }
+  .kc-nav-card-copy strong {
+    font-size: 12px !important;
+    overflow-wrap: anywhere !important;
+  }
+  .kc-nav-card-copy small {
+    font-size: 9px !important;
+    line-height: 1.35 !important;
+  }
+  .kc-nav-home-link {
+    max-width: 100% !important;
+    box-sizing: border-box !important;
+    white-space: normal !important;
+  }
+  .kc-desktop-return {
+    top: max(10px, env(safe-area-inset-top)) !important;
+    right: auto !important;
+    left: 10px !important;
+    width: 42px !important;
+    height: 42px !important;
+  }
+}
+@media (max-width: 380px) {
+  .kc-menu-drawer.kc-nav-drawer {
+    inset-inline: 8px !important;
+    width: auto !important;
+    max-width: none !important;
+    right: 8px !important;
+  }
+  .kc-menu-toggle { right: 8px !important; }
+}
