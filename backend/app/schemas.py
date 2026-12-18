@@ -127,6 +127,12 @@ class ArchiveLinkRead(BaseModel):
     source_note: str | None
     created_at: datetime
 
+class PhotoMetadataRead(BaseModel):
+    archive_item_id: str
+    analysis_status: Literal["completed", "not_available"]
+    metadata: dict | None = None
+
+
 class ArchiveItemRead(BaseModel):
     archive_item_id: str
     material_id: str
