@@ -24,11 +24,12 @@ Deploy workflow: `.github/workflows/deploy-cloudflare-worker.yml`
 Каноническая ветка: `main`
 Worker stateless: код не сохраняет семейные файлы на собственный диск. Наличие маршрутов API не доказывает, что внешний провайдер уже подключён.
 ## Безопасное развёртывание
-1. Сверить имя сервиса в Cloudflare Dashboard с `name` в `wrangler.toml`; не создавать второй Worker случайно.
-2. Установить GitHub Actions secret `CLOUDFLARE_API_TOKEN` с минимально необходимыми правами. `account_id` уже указан в `cloudflare/worker/wrangler.toml`; дополнительный secret `CLOUDFLARE_ACCOUNT_ID` текущему workflow не требуется.
-3. Проверить, что workflow `.github/workflows/deploy-cloudflare-worker.yml` публикует только `main` и использует существующий Worker `artbukabot`; не создавать второй Worker.
-4. Хранить Telegram, Google и другие секреты только в Cloudflare Worker Secrets или GitHub Actions Secrets. Не добавлять значения в исходный код, коммиты, логи и переписку.
-5. Разворачивать сначала тестовую версию, проверять `/health`, API, CORS и журналы, затем переключать production.
-6. Для отката использовать предыдущую проверенную версию Worker через Cloudflare Deployments.
+1. Сверить имя существующего сервиса `artbukabot` в Cloudflare Dashboard с `name` в `cloudflare/worker/wrangler.toml`; второй Worker не создавать.
+2. Подключить существующий Worker к репозиторию `alexsandrkomarov1-wq/-ArtBukaBot-` через Cloudflare Workers Builds → GitHub OAuth/app authorization. Production branch — только `main`, preview deployments отключить.
+3. Установить Root directory `/`, Build command `bundle install && bundle exec jekyll build`, Deploy command `bash cloudflare/worker/deploy-from-workers-builds.sh`. Скрипт проверяет `WORKERS_CI_BRANCH` и `WORKERS_CI_COMMIT_SHA` и публикует точный SHA.
+4. Не создавать пользовательский Cloudflare API token и не добавлять `CLOUDFLARE_API_TOKEN` в GitHub Actions. Workers Builds управляет собственным deployment credential после OAuth-подключения репозитория. Для локальной интерактивной работы с Wrangler используется `wrangler login` (Cloudflare OAuth).
+5. Хранить Telegram, Google и другие секреты только в Cloudflare Worker Secrets. Они нужны только соответствующим дополнительным интеграциям, а не для запуска основной программы.
+6. GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml` выполняет постпубликационную проверку: Pages и Worker должны отдавать один project UID и commit SHA; затем выполняются HTTP и браузерные проверки. Сам Worker публикует Cloudflare Workers Builds.
+7. Для отката использовать предыдущую проверенную версию Worker через Cloudflare Deployments.
 ## Публикация на устройствах
 Один и тот же публичный сайт открывается в браузере на всех устройствах: [KOMAROVA_CORE](https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/). На поддерживаемых устройствах браузер предлагает «Установить приложение» или «Добавить на главный экран». Это PWA-установка, а не APK. Android APK собирается отдельным Android workflow и не устанавливается в Cloudflare Worker.
