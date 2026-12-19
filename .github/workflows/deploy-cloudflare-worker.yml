@@ -72,40 +72,68 @@ jobs:
           node --check assets/js/core-module-runtime.js
           python3 scripts/check_serverless_bridge.py
           test -s _site/404.html
-      - name: Verify the independent Cloudflare Worker release identity
+      - name: Wait for the independent Cloudflare Worker build and verify its release identity
         env:
           EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           BASE="https://artbukabot.alexsandr-komarov1.workers.dev"
-          RELEASE_CODE="$(curl --connect-timeout 10 --max-time 30 --silent --show-error -o /tmp/kc-release.json -w '%{http_code}' "$BASE/release.json")"
-          HEALTH_CODE="$(curl --connect-timeout 10 --max-time 30 --silent --show-error -o /tmp/kc-health.json -w '%{http_code}' "$BASE/health")"
-          test "$RELEASE_CODE" = "200"
-          test "$HEALTH_CODE" = "200"
-          node <<'NODE'
+          matched=0
+          # Pages and Workers Builds are separate pipelines. Do not compare
+          # their versions until the independent Worker deployment has caught up.
+          for attempt in $(seq 1 36); do
+            RELEASE_CODE="$(curl --connect-timeout 10 --max-time 20 --silent --show-error -o /tmp/kc-release.json -w '%{http_code}' "$BASE/release.json" 2>/dev/null || true)"
+            HEALTH_CODE="$(curl --connect-timeout 10 --max-time 20 --silent --show-error -o /tmp/kc-health.json -w '%{http_code}' "$BASE/health" 2>/dev/null || true)"
+            if [[ "$RELEASE_CODE" == "200" && "$HEALTH_CODE" == "200" ]]; then
+              if node <<'NODE'
           const fs = require("node:fs");
-          const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
-          const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
-          const expected = process.env.EXPECTED_RELEASE_SHA || "";
-          const validSha = value => typeof value === "string" && /^[0-9a-f]{40}$/.test(value);
-          console.log("Worker identity fields:", JSON.stringify({
-            project_uid: release.project_uid ?? null,
-            commit_sha: release.commit_sha ?? null,
-            runtime_sha: release.runtime_sha ?? null,
-            asset_sha: release.asset_sha ?? null,
-            health_ok: health.ok ?? null,
-            expected_pages_sha: expected
-          }));
-          if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001") throw new Error("Worker project_uid mismatch.");
-          if (!validSha(release.commit_sha) || !validSha(release.runtime_sha) || !validSha(release.asset_sha)) {
-            throw new Error("Worker identity requires valid commit_sha, runtime_sha and asset_sha values.");
+          try {
+            const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
+            const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
+            const expected = process.env.EXPECTED_RELEASE_SHA || "";
+            const validSha = value => typeof value === "string" && /^[0-9a-f]{40}$/.test(value);
+            const identity = {
+              project_uid: release.project_uid ?? null,
+              commit_sha: release.commit_sha ?? null,
+              runtime_sha: release.runtime_sha ?? null,
+              asset_sha: release.asset_sha ?? null,
+              health_ok: health.ok ?? null,
+              expected_pages_sha: expected
+            };
+            console.log("Worker identity fields:", JSON.stringify(identity));
+            if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001") throw new Error("Worker project_uid mismatch.");
+            if (!validSha(expected) || !validSha(release.commit_sha) ||
+                !validSha(release.runtime_sha) || !validSha(release.asset_sha)) {
+              throw new Error("Worker identity contains missing or invalid SHA values.");
+            }
+            if (release.commit_sha !== expected || release.runtime_sha !== expected ||
+                release.asset_sha !== expected || health.ok !== true) {
+              throw new Error("Independent Worker deployment has not reached the Pages source commit.");
+            }
+            console.log("Verified independent Worker deployment:", expected);
+          } catch (error) {
+            console.error(error.message);
+            process.exit(1);
           }
-          if (!validSha(expected) || release.commit_sha !== expected || release.runtime_sha !== expected || release.asset_sha !== expected) {
-            throw new Error("Worker deployment is not synchronized with the exact Pages source commit.");
-          }
-          if (health.ok !== true) throw new Error("Worker health check did not return ok=true.");
-          console.log("Verified synchronized Worker release identity:", expected);
           NODE
+              then
+                matched=1
+                break
+              fi
+            else
+              echo "Worker endpoints not ready yet (release=$RELEASE_CODE health=$HEALTH_CODE; attempt $attempt/36)."
+            fi
+            if [[ "$attempt" -lt 36 ]]; then sleep 10; fi
+          done
+          if [[ "$matched" != "1" ]]; then
+            echo "::error::Cloudflare Worker did not publish the exact Pages commit within 6 minutes."
+            echo "Last Worker release response:"
+            cat /tmp/kc-release.json 2>/dev/null || true
+            echo
+            echo "Last Worker health response:"
+            cat /tmp/kc-health.json 2>/dev/null || true
+            exit 1
+          fi
       - name: Smoke test deployed website and report Drive OAuth readiness separately
         env:
           EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
