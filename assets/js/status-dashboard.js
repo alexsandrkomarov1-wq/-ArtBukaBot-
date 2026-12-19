@@ -18,6 +18,7 @@ async function get(url){
  return r.json();
 }
 function runState(r){if(r.status!=="completed")return "pending";return r.conclusion==="success"?"success":(["failure","timed_out","action_required"].includes(r.conclusion)?"failure":"pending");}
+function unavailableState(error){return error instanceof TypeError||/failed to fetch|network|load failed|timeout|timed out/i.test(String(error?.message||error))?"pending":"failure";}
 async function refresh(){
  const button=$("[data-status-refresh]");if(button)button.disabled=true;
  const overall=$("[data-overall-state]"),title=$("[data-overall-title]"),detail=$("[data-overall-detail]");
@@ -29,16 +30,16 @@ async function refresh(){
   const [commitRes,pagesRes,workerRes,healthRes,actionsRes,releasesRes]=results;
   const sha=commitRes.status==="fulfilled"?commitRes.value.sha:null;
   if(sha)paint("source","success","main HEAD: "+sha);
-  else paint("source","failure","Не удалось получить main: "+commitRes.reason.message);
+  else paint("source",unavailableState(commitRes.reason),"GitHub main не получен: "+commitRes.reason.message);
   const pages=pagesRes.status==="fulfilled"?pagesRes.value:null,worker=workerRes.status==="fulfilled"?workerRes.value:null,health=healthRes.status==="fulfilled"?healthRes.value:null;
   if(pages)paint("pages",pages.project_uid===UID&&/^[0-9a-f]{40}$/.test(pages.commit_sha||"")?"success":"failure","Независимая публикация · "+String(pages.commit_sha||"SHA отсутствует")+" · "+(pages.project_uid||"UID отсутствует"));
-  else paint("pages","failure","Не удалось получить Pages release.json: "+pagesRes.reason.message);
+  else paint("pages",unavailableState(pagesRes.reason),"GitHub Pages не получен: "+pagesRes.reason.message);
   if(worker){
    const identityOk=worker.project_uid===UID&&/^[0-9a-f]{40}$/.test(worker.commit_sha||"");
    const healthOk=healthRes.status==="fulfilled"&&health&&health.ok===true;
    paint("worker",identityOk&&healthOk?"success":identityOk&&healthRes.status!=="fulfilled"?"pending":"failure",
     "Независимая публикация · "+String(worker.commit_sha||"SHA отсутствует")+" · Worker /health: "+(healthRes.status==="fulfilled"?String(health.ok):"не получен"));
-  }else paint("worker","failure","Не удалось получить Worker release.json: "+workerRes.reason.message);
+  }else paint("worker",unavailableState(workerRes.reason),"Cloudflare Worker не получен из этой сети: "+workerRes.reason.message);
   paint("sync","pending","Ручная связка Pages и Worker сейчас отключена. Различие версий не является ошибкой. Сверка выполняется отдельно только при ручном включении.");
   const list=$("[data-actions-list]");let rows=[];
   if(actionsRes.status==="fulfilled"){
@@ -47,12 +48,12 @@ async function refresh(){
    rows=[...latest.values()].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,12);
    if(list){list.replaceChildren();for(const r of rows){const state=runState(r),item=document.createElement("p"),link=document.createElement("a");link.href=r.html_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=r.name+" · "+labels[state]+" · "+String(r.head_sha||"").slice(0,8);item.append(link);list.append(item);}}
    paint("actions",rows.some(r=>runState(r)==="failure")?"failure":rows.some(r=>runState(r)==="pending")?"pending":"success","Последние "+rows.length+" workflow main. Ожидающие задачи не считаются выполненными.");
-  }else paint("actions","failure","GitHub Actions API: "+actionsRes.reason.message);
+  }else paint("actions",unavailableState(actionsRes.reason),"GitHub Actions API недоступен: "+actionsRes.reason.message);
   if(releasesRes.status==="fulfilled"){
    const apk=releasesRes.value.find(x=>!x.draft&&!x.prerelease&&x.assets?.some(a=>a.name==="Ira-Komarova-Android-Release.apk"));
    if(apk){const asset=apk.assets.find(a=>a.name==="Ira-Komarova-Android-Release.apk"),link=$("[data-apk-link]");if(link)link.href=asset.browser_download_url;paint("android","success",apk.name+" · "+asset.name+" · "+asset.size+" bytes. Источник версии APK: GitHub Release.");}
    else paint("android","pending","Опубликованный Android APK в последних релизах не найден.");
-  }else paint("android","failure","GitHub Releases API: "+releasesRes.reason.message);
+  }else paint("android",unavailableState(releasesRes.reason),"GitHub Releases API недоступен: "+releasesRes.reason.message);
   const workerRun=rows.find(r=>/Verify Cloudflare Workers Builds release/i.test(r.name||""));
   const planWorker=$("[data-plan-worker]"),planBrowser=$("[data-plan-browser]");
   if(planWorker){const s=workerRun?runState(workerRun):"pending";planWorker.textContent=labels[s]+(workerRun?" · "+String(workerRun.head_sha||"").slice(0,8):" · проверка не запускалась");planWorker.dataset.state=s;}
