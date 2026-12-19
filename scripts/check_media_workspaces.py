@@ -14,7 +14,7 @@ layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
 media_page = (root / "media.md").read_text(encoding="utf-8")
 menu = (root / "assets/js/assistant-menu.js").read_text(encoding="utf-8")
 player_page = (root / "media-player.md").read_text(encoding="utf-8")
-player_js = (root / "assets/js/media-library.js").read_text(encoding="utf-8")
+player_js = (root / "assets/js/kc-native-media-player.js").read_text(encoding="utf-8")
 cloud_page = (root / "cloud-network.md").read_text(encoding="utf-8")
 registry = json.loads((root / "CORE/registries/storage_target_registry.json").read_text(encoding="utf-8"))
 assert "family-board-tabs.js" in family_page and "ArrowRight" in family_tabs and "aria-selected" in family_tabs
@@ -45,10 +45,11 @@ assert "20261215-contextual-guidance-3" in layout
 assert layout.count("20261215-contextual-guidance-3") == 2, "Both contextual guidance assets must use the refreshed cache version"
 assert 'href="{{ \'/music/\' | relative_url }}"' in layout
 assert (root / "media-player.md").is_file(), "Universal web media player page must remain available"
-assert '/media-player/' in menu and "local-media-workspace" in player_page
-assert 'id="media-source-url"' in player_page and 'id="media-source-open"' in player_page
-assert "new URL(sourceUrlInput.value.trim())" in player_js and "url.protocol !== \"https:\"" in player_js
-assert "remote: true" in player_js and "if (!item.remote) URL.revokeObjectURL(item.url)" in player_js
+assert '/media-player/' in menu and 'class="kc-native-player"' in player_page
+assert 'id="kc-native-url"' in player_page and 'id="kc-native-open-url"' in player_page
+assert 'id="kc-native-video"' in player_page and 'id="kc-native-audio"' in player_page
+assert "new URL(urlInput.value.trim())" in player_js and 'url.protocol !== "https:"' in player_js
+assert "local:true" in player_js and "local:false" in player_js and "if (item.local) URL.revokeObjectURL(item.url)" in player_js
 assert 'id="local-media-workspace"' not in media_page and 'id="media-local-vault"' not in media_page
 assert "Google Диск" in cloud_page and "Общая семейная папка «IRA KOMAROVA»" in cloud_page
 assert "Cloudflare Worker" in cloud_page and "R2 не используется" in cloud_page
