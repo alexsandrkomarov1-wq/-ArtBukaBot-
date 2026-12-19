@@ -31,17 +31,15 @@ async function refresh(){
   if(sha)paint("source","success","main HEAD: "+sha);
   else paint("source","failure","Не удалось получить main: "+commitRes.reason.message);
   const pages=pagesRes.status==="fulfilled"?pagesRes.value:null,worker=workerRes.status==="fulfilled"?workerRes.value:null,health=healthRes.status==="fulfilled"?healthRes.value:null;
-  if(pages)paint("pages",pages.project_uid===UID?"success":"failure","HTTP OK · "+String(pages.commit_sha||"SHA отсутствует")+" · "+(pages.project_uid||"UID отсутствует"));
+  if(pages)paint("pages",pages.project_uid===UID&&/^[0-9a-f]{40}$/.test(pages.commit_sha||"")?"success":"failure","Независимая публикация · "+String(pages.commit_sha||"SHA отсутствует")+" · "+(pages.project_uid||"UID отсутствует"));
   else paint("pages","failure","Не удалось получить Pages release.json: "+pagesRes.reason.message);
-  if(worker)paint("worker",worker.project_uid===UID?"success":"failure","release.json · "+String(worker.commit_sha||"SHA отсутствует")+" · "+(worker.project_uid||"UID отсутствует"));
-  else paint("worker","failure","Не удалось получить Worker release.json: "+workerRes.reason.message);
-  let sync="pending",syncDetail="Недостаточно данных для сверки release.json и /health.";
-  if(sha&&pages&&worker&&health){
-   const ok=pages.project_uid===UID&&worker.project_uid===UID&&pages.commit_sha===sha&&worker.commit_sha===sha&&health.releaseSha===sha&&health.ok===true;
-   sync=ok?"success":"failure";
-   syncDetail=ok?"Pages release.json, Worker release.json и Worker /health подтверждают main: "+sha:"Несовпадение main / Pages / Worker /health. main: "+sha+"; Pages: "+pages.commit_sha+"; Worker: "+worker.commit_sha+"; health.releaseSha: "+health.releaseSha;
-  }else if(!pages||!worker||!health)sync="failure";
-  paint("sync",sync,syncDetail);
+  if(worker){
+   const identityOk=worker.project_uid===UID&&/^[0-9a-f]{40}$/.test(worker.commit_sha||"");
+   const healthOk=healthRes.status==="fulfilled"&&health&&health.ok===true;
+   paint("worker",identityOk&&healthOk?"success":identityOk&&healthRes.status!=="fulfilled"?"pending":"failure",
+    "Независимая публикация · "+String(worker.commit_sha||"SHA отсутствует")+" · Worker /health: "+(healthRes.status==="fulfilled"?String(health.ok):"не получен"));
+  }else paint("worker","failure","Не удалось получить Worker release.json: "+workerRes.reason.message);
+  paint("sync","pending","Ручная связка Pages и Worker сейчас отключена. Различие версий не является ошибкой. Сверка выполняется отдельно только при ручном включении.");
   const list=$("[data-actions-list]");let rows=[];
   if(actionsRes.status==="fulfilled"){
    const runs=actionsRes.value.workflow_runs||[],latest=new Map();
@@ -51,32 +49,32 @@ async function refresh(){
    paint("actions",rows.some(r=>runState(r)==="failure")?"failure":rows.some(r=>runState(r)==="pending")?"pending":"success","Последние "+rows.length+" workflow main. Ожидающие задачи не считаются выполненными.");
   }else paint("actions","failure","GitHub Actions API: "+actionsRes.reason.message);
   if(releasesRes.status==="fulfilled"){
-   const apk=releasesRes.value.find(x=>!x.draft&&!x.prerelease&&x.assets?.some(a=>a.name.endsWith(".apk")));
-   if(apk){const asset=apk.assets.find(a=>a.name.endsWith(".apk")),link=$("[data-apk-link]");if(link)link.href=asset.browser_download_url;paint("android","success",apk.name+" · "+asset.name+" · "+asset.size+" bytes. Установка на устройстве отдельно не подтверждена.");}
-   else paint("android","pending","Опубликованный APK в последних релизах не найден.");
+   const apk=releasesRes.value.find(x=>!x.draft&&!x.prerelease&&x.assets?.some(a=>a.name==="Ira-Komarova-Android-Release.apk"));
+   if(apk){const asset=apk.assets.find(a=>a.name==="Ira-Komarova-Android-Release.apk"),link=$("[data-apk-link]");if(link)link.href=asset.browser_download_url;paint("android","success",apk.name+" · "+asset.name+" · "+asset.size+" bytes. Источник версии APK: GitHub Release.");}
+   else paint("android","pending","Опубликованный Android APK в последних релизах не найден.");
   }else paint("android","failure","GitHub Releases API: "+releasesRes.reason.message);
   const workerRun=rows.find(r=>/Verify Cloudflare Workers Builds release/i.test(r.name||""));
   const planWorker=$("[data-plan-worker]"),planBrowser=$("[data-plan-browser]");
-  if(planWorker){const s=workerRun?runState(workerRun):"pending";planWorker.textContent=labels[s]+(workerRun?" · "+String(workerRun.head_sha||"").slice(0,8):" · запуск не найден");planWorker.dataset.state=s;}
+  if(planWorker){const s=workerRun?runState(workerRun):"pending";planWorker.textContent=labels[s]+(workerRun?" · "+String(workerRun.head_sha||"").slice(0,8):" · проверка не запускалась");planWorker.dataset.state=s;}
   if(planBrowser){
-   let s="pending",note=" · ожидание прохождения SHA-сверки";
+   let s="pending",note=" · ожидание независимого браузерного теста";
    if(workerRun&&workerRun.status==="completed"){
     try{
      const jobData=await get(REPO+"/actions/runs/"+workerRun.id+"/jobs");
      const job=(jobData.jobs||[]).find(x=>x.name==="verify");
-     const step=(job?.steps||[]).find(x=>/Verify synchronized update button in real browsers/i.test(x.name||""));
+     const step=(job?.steps||[]).find(x=>/Verify independent update button in real browsers/i.test(x.name||""));
      if(step?.conclusion==="success"){s="success";note=" · Playwright завершён";}
      else if(step?.conclusion==="failure"){s="failure";note=" · Playwright завершился ошибкой";}
-     else if(step?.conclusion==="skipped"){s="pending";note=" · пропущен из-за незавершённой синхронизации Worker";}
+     else if(step?.conclusion==="skipped"){s="pending";note=" · проверка не запускалась";}
     }catch(e){note=" · не удалось получить статус шага Playwright";}
    }
    planBrowser.textContent=labels[s]+note;planBrowser.dataset.state=s;
   }
-  const states=["source","pages","worker","sync","actions","android"].map(k=>$('[data-status-card="'+k+'"]').dataset.state);
+  const states=["source","pages","worker","actions","android"].map(k=>$('[data-status-card="'+k+'"]').dataset.state);
   const overallState=states.includes("failure")?"failure":states.includes("pending")?"pending":"success";
   if(overall){overall.textContent=labels[overallState];overall.className="status-pill "+(overallState==="success"?"status-green":overallState==="failure"?"status-red":"status-yellow");}
-  if(title)title.textContent=overallState==="success"?"Контур проверен":overallState==="failure"?"Обнаружено расхождение или ошибка":"Есть неподтверждённые проверки";
-  if(detail)detail.textContent="main: "+(sha||"не получен")+". Синхронизация подтверждается только совпадением SHA текущего main, Pages, Worker release.json и Worker /health.";
+  if(title)title.textContent=overallState==="success"?"Независимые контуры проверены":overallState==="failure"?"Обнаружена ошибка компонента":"Есть неподтверждённые проверки";
+  if(detail)detail.textContent="main: "+(sha||"не получен")+". Pages и Worker проверяются независимо. Ручная связка отключена и не влияет на доступность приложения и APK-обновлений.";
  }catch(e){if(overall){overall.textContent="СБОЙ";overall.className="status-pill status-red";}if(title)title.textContent="Не удалось завершить проверку";if(detail)detail.textContent=e.message;}
  const updated=$("[data-status-updated]");if(updated)updated.textContent=new Date().toLocaleString("ru-RU");
  if(button)button.disabled=false;
