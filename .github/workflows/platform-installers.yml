@@ -521,6 +521,9 @@ jobs:
           mkdir -p release-assets/published
           cp "$APK" release-assets/published/Ira-Komarova-Android-Release.apk
           cp "$EXE" release-assets/published/Ira-Komorova-Windows-x64-Setup.exe
+          # electron-updater latest.yml references the electron-builder artifactName.
+          # Publish that exact filename as an additional asset so update downloads resolve.
+          cp "$EXE" release-assets/published/Ira-Komorova-Setup.exe
           cp "$(find release-assets/windows -maxdepth 1 -type f -name 'latest.yml' -print -quit)" release-assets/published/latest.yml
           cp "$(find release-assets/windows -maxdepth 1 -type f -name '*.blockmap' -print -quit)" release-assets/published/
           cp "$APPIMAGE" release-assets/published/ira-komarova-linux-x86_64.AppImage
