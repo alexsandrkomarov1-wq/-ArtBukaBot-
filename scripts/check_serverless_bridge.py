@@ -87,12 +87,14 @@ assert "releaseIdentity:" in WORKER
 assert "cancel-in-progress: false" in DEPLOY_VERIFY
 assert "Pages и Worker работают независимо" in DEPLOY_VERIFY
 WORKER_BUILD = (ROOT / "cloudflare/worker/build-site-for-workers-builds.sh").read_text(encoding="utf-8")
-assert 'KCORE_RELEASE_SHA = "__WORKERS_BUILD_COMMIT_SHA__"' in CONFIG
+assert 'import { WORKER_BUILD_SHA } from "./release-identity.generated.js"' in WORKER
+assert "WORKER_BUILD_SHA" in WORKER and "env.KCORE_RELEASE_SHA" not in WORKER
 assert 'WORKERS_CI_COMMIT_SHA' in WORKER_BUILD
 assert 'WORKERS_CI_BRANCH' in WORKER_BUILD
-assert 're.subn(pattern, replacement, config)' in WORKER_BUILD
-assert 'KCORE_RELEASE_SHA = "{release_sha}"' in WORKER_BUILD
-assert "plain npx wrangler deploy" in WORKER_BUILD
+assert 'src/release-identity.generated.js' in WORKER_BUILD
+assert 'export const WORKER_BUILD_SHA' in WORKER_BUILD
+assert '_site/release.json' in WORKER_BUILD
+assert "plain \"npx wrangler deploy\"" in WORKER_BUILD
 
 
 for token in ("KCORE-RESILIENCE-001", "no_majority_overwrite", "offline_outbox", "QUARANTINED_PENDING_REVIEW", "google_drive_unavailable", "github_unavailable", "cloudflare_unavailable", "policy_document"):
