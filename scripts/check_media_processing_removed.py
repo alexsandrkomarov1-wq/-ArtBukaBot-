@@ -17,7 +17,9 @@ assert "ai_media_worker" not in api
 assert "restore_photo" not in api and "restore_video" not in api
 assert "media-file-input" in media and "media-google-drive.js" in media and "Google Диск" in media
 assert "media-file-input" in media and "media-google-drive.js" in media
-assert (root / "media-player.md").is_file() and "local-media-workspace" in (root / "media-player.md").read_text(encoding="utf-8")
+player = (root / "media-player.md").read_text(encoding="utf-8")
+assert "kc-native-media-player.js" in player and "kc-native-media-player.css" in player
+assert 'id="kc-native-video"' in player and 'id="kc-native-audio"' in player
 assert "ai-media-enhancer.js" not in workflow
 assert "ai_media_worker.py" not in workflow
 assert "normalize_photo" in processor and "normalize_video" in processor
