@@ -62,4 +62,4 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p>«Выполнено» означает, что источник действительно ответил и проверка прошла. «Ожидает» означает, что результат ещё не получен. «Сбой» означает подтверждённую ошибку. GitHub Pages и Worker имеют независимые версии и сетевые пути. Их ручная связка не включена и не блокирует приложение. Android-уведомление об обновлении берёт версию из постоянного GitHub Release APK. Сборка, публикация и физическая проверка устройства учитываются отдельно.</p>
 <p><a href="{{ '/updates/' | relative_url }}">Центр обновлений</a> · <a href="{{ '/install/' | relative_url }}">Установка приложения</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
 </section>
-<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261219-live-status-2" defer></script>
+<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261219-independent-platform-status-3" defer></script>
