@@ -44,7 +44,7 @@ jobs:
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/generate_pwa_icons.py
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
-          bundle exec jekyll build --baseurl "" --destination _site_shared
+          bundle exec jekyll build -d _site_shared --baseurl=
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           if (-not (Test-Path '_site_shared/index.html')) { throw 'Jekyll did not create _site_shared/index.html.' }
           New-Item -ItemType Directory -Force desktop/site | Out-Null
