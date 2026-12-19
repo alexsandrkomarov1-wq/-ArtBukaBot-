@@ -214,7 +214,7 @@ jobs:
             --target "${{ github.sha }}" \
             --title "KOMAROVA_CORE Android v${{ steps.android-release.outputs.version_name }} (code ${{ steps.android-release.outputs.version_code }})" \
             --notes "Подписанный Android APK для KOMAROVA_CORE.\n\nИсходный commit: ${{ github.sha }}\nВерсия: ${{ steps.android-release.outputs.version_name }} (versionCode ${{ steps.android-release.outputs.version_code }})\nSHA-256 APK: ${{ steps.android-release.outputs.sha256 }}\n\nПодпись проверена в задаче build-android существующим владельческим Keystore. Этот файл опубликован как GitHub Release asset и не зависит от срока хранения Actions Artifacts." \
-            --latest
+            
   build-windows:
     needs: [build-site]
     runs-on: windows-latest
@@ -290,19 +290,23 @@ jobs:
           $appSignature = Get-AuthenticodeSignature -FilePath $appExe.FullName
           if ($installerSignature.Status -ne "Valid" -or $appSignature.Status -ne "Valid") { throw "Installer or application Authenticode signature is invalid." }
           if ($installerSignature.SignerCertificate.Subject -ne $appSignature.SignerCertificate.Subject -or $installerSignature.SignerCertificate.Subject -ne $env:WIN_PUBLISHER_NAME) { throw "Unexpected Authenticode publisher identity." }
-      - name: Verify unsigned installer exists
-        if: steps.windows-signing.outputs.enabled != 'true'
+      - name: Validate Windows installer and updater metadata
         shell: pwsh
         run: |
           $installer = Resolve-Path "desktop/dist/Ira-Komorova-Setup.exe"
           if ((Get-Item $installer).Length -lt 1MB) { throw "Windows installer is unexpectedly small." }
-          $signature = Get-AuthenticodeSignature -FilePath $installer
-          if ($signature.Status -eq "Valid") { Write-Host "Installer is signed; signature verification will be handled in the signed path." }
-          else { Write-Host "Windows installer is explicitly unsigned, as configured for this release." }
+          $metadata = Resolve-Path "desktop/dist/latest.yml" -ErrorAction Stop
+          if ((Get-Item $metadata).Length -lt 20) { throw "electron-updater latest.yml is missing or empty." }
+          $blockmap = Get-ChildItem "desktop/dist" -Filter "*.blockmap" | Select-Object -First 1
+          if (-not $blockmap) { throw "electron-updater blockmap is missing." }
+          Write-Host "Installer, latest.yml and blockmap are present."
       - uses: actions/upload-artifact@v7
         with:
           name: Windows-Installer-CI
-          path: desktop/dist/Ira-Komorova-Setup.exe
+          path: |
+            desktop/dist/Ira-Komorova-Setup.exe
+            desktop/dist/latest.yml
+            desktop/dist/*.blockmap
           if-no-files-found: error
           retention-days: 14
   build-linux:
@@ -508,6 +512,8 @@ jobs:
           mkdir -p release-assets/published
           cp "$APK" release-assets/published/Ira-Komarova-Android-Release.apk
           cp "$EXE" release-assets/published/Ira-Komorova-Windows-x64-Setup.exe
+          cp "$(find release-assets/windows -maxdepth 1 -type f -name 'latest.yml' -print -quit)" release-assets/published/latest.yml
+          cp "$(find release-assets/windows -maxdepth 1 -type f -name '*.blockmap' -print -quit)" release-assets/published/
           cp "$APPIMAGE" release-assets/published/ira-komarova-linux-x86_64.AppImage
           cp "$DMG" release-assets/published/Ira-Komorova-macOS-arm64.dmg
           cp "$BUNDLE" release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip
@@ -526,6 +532,8 @@ jobs:
           gh release create "${{ steps.platform-release.outputs.tag }}" \
             "release-assets/published/Ira-Komarova-Android-Release.apk#KOMAROVA_CORE Android APK" \
             "release-assets/published/Ira-Komorova-Windows-x64-Setup.exe#KOMAROVA_CORE Windows x64 installer" \
+            "release-assets/published/latest.yml#Windows electron-updater metadata" \
+            release-assets/published/*.blockmap \
             "release-assets/published/ira-komarova-linux-x86_64.AppImage#KOMAROVA_CORE Linux x86_64 AppImage (unsigned)" \
             "release-assets/published/Ira-Komorova-macOS-arm64.dmg#KOMAROVA_CORE macOS arm64 DMG (unsigned, not notarized)" \
             "release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip#KOMAROVA_CORE complete platform bundle" \
@@ -533,4 +541,5 @@ jobs:
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "KOMAROVA_CORE Platform Packages | Android ${{ steps.platform-release.outputs.android_version }} / Desktop ${{ steps.platform-release.outputs.desktop_version }}" \
+            --latest \
             --notes "Unified cross-platform package set. Source commit: ${{ github.sha }}. Workflow run: ${{ github.run_id }}. Android version: ${{ steps.platform-release.outputs.android_version }} (versionCode ${{ steps.platform-release.outputs.android_code }}). Desktop version: ${{ steps.platform-release.outputs.desktop_version }}.\n\nAndroid signing is verified during build with the configured owner keystore. Windows is unsigned unless Authenticode signing secrets are configured. Linux AppImage is unsigned. macOS DMG is unsigned and not notarized. The ZIP includes all installers, the shared-site payload and installation notes. SHA-256 values are provided in SHA256SUMS.txt.\n\nThis CI publication does not prove physical-device installation, runtime feature parity, cloud synchronization or macOS Gatekeeper acceptance."
