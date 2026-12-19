@@ -281,11 +281,35 @@ export default {
       return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "", pickerApiKey: env.GOOGLE_PICKER_API_KEY || "" }, 200, headers);
     }
     if (request.method === "GET" && url.pathname === "/api/telegram/status") { const botTokenConfigured = Boolean(env.TELEGRAM_BOT_TOKEN); const chatIdConfigured = Boolean(env.TELEGRAM_CHAT_ID); const configured = botTokenConfigured && chatIdConfigured; return json({ service: "telegram-bridge", configured, outbound: configured, botTokenConfigured, chatIdConfigured, ownerAuthorizationConfigured: Boolean(String(env.TELEGRAM_ALLOWED_EMAILS || "").trim()), googleOAuthConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
-    if (request.method === "GET" && url.pathname === "/release.json") {
-      return json({ project_uid: "KCORE-7F3A6B2E-2026-0001", commit_sha: env.KCORE_RELEASE_SHA || "unversioned", artifact: "github-pages" }, 200, headers);
-    }
-    if (request.method === "GET" && url.pathname === "/health") {
-      return json({ ok: true, service: "artbukabot", releaseSha: env.KCORE_RELEASE_SHA || "unversioned", googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID), archiveProvider: "google-drive", r2Archive: "disabled" }, 200, headers);
+    if (request.method === "GET" && (url.pathname === "/release.json" || url.pathname === "/health")) {
+      const assetUrl = new URL("/release.json", request.url);
+      const assetResponse = await env.ASSETS.fetch(new Request(assetUrl, { method: "GET" }));
+      let release = null;
+      if (assetResponse.ok) {
+        try { release = await assetResponse.json(); } catch {}
+      }
+      const assetSha = release && release.project_uid === "KCORE-7F3A6B2E-2026-0001" && /^[0-9a-f]{40}$/.test(release.commit_sha || "") ? release.commit_sha : null;
+      const runtimeSha = /^[0-9a-f]{40}$/.test(env.KCORE_RELEASE_SHA || "") ? env.KCORE_RELEASE_SHA : null;
+      const releaseSha = assetSha || runtimeSha || "unversioned";
+      const identity = {
+        project_uid: "KCORE-7F3A6B2E-2026-0001",
+        commit_sha: releaseSha,
+        artifact: release?.artifact || "worker-runtime",
+        runtime_sha: runtimeSha,
+        asset_sha: assetSha,
+      };
+      if (url.pathname === "/release.json") return json(identity, 200, headers);
+      return json({
+        ok: releaseSha !== "unversioned" && (!runtimeSha || runtimeSha === releaseSha),
+        service: "artbukabot",
+        releaseSha,
+        runtimeReleaseSha: runtimeSha,
+        assetReleaseSha: assetSha,
+        googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID),
+        telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
+        archiveProvider: "google-drive",
+        r2Archive: "disabled"
+      }, 200, headers);
     }
     if ((request.method === "GET" || request.method === "HEAD") && !url.pathname.startsWith("/api/")) {
       return env.ASSETS.fetch(request);
