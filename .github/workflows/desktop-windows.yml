@@ -37,13 +37,20 @@ jobs:
           ruby-version: "3.3"
           bundler-cache: true
       - name: Build the canonical shared site for the desktop runtime
+        shell: pwsh
         run: |
+          $ErrorActionPreference = 'Stop'
           python -m pip install Pillow
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           python scripts/generate_pwa_icons.py
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
           bundle exec jekyll build --baseurl "" --destination _site_shared
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+          if (-not (Test-Path '_site_shared/index.html')) { throw 'Jekyll did not create _site_shared/index.html.' }
           New-Item -ItemType Directory -Force desktop/site | Out-Null
           Copy-Item -Path _site_shared/* -Destination desktop/site -Recurse -Force
           python scripts/check_cartography_workspace.py desktop/site
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
       - name: Check desktop platform configuration
         working-directory: desktop
         run: npm run check:platforms
