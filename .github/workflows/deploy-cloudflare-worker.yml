@@ -87,7 +87,8 @@ jobs:
             const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
             const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
             if (release.project_uid === "KCORE-7F3A6B2E-2026-0001" &&
-                release.commit_sha === expected && health.releaseSha === expected) {
+                release.commit_sha === expected && release.asset_sha === expected &&
+                health.ok === true && health.releaseSha === expected && health.assetReleaseSha === expected) {
               console.log("Cloudflare Workers Builds serves the exact main commit:", expected);
               process.exit(0);
             }
@@ -102,7 +103,7 @@ jobs:
             sleep 5
           done
           if [ "$MATCHED" != "1" ]; then
-            echo "::error::Cloudflare Worker did not publish the exact Pages commit within 5 minutes. Check the existing artbukabot Workers Builds Git integration and its main-branch build/deploy commands. No API token fallback is permitted."
+            echo "::error::Cloudflare Worker did not publish the exact Pages commit within 5 minutes. Inspect the logged release/asset/runtime SHA values and the existing artbukabot Workers Builds build/deploy commands. No API token fallback is permitted."
             exit 1
           fi
       - name: Smoke test deployed website and report Drive OAuth readiness separately
@@ -135,7 +136,13 @@ jobs:
           const expected = process.env.EXPECTED_RELEASE_SHA;
           const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
           const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
-          if (release.commit_sha !== expected || health.releaseSha !== expected) {
+          if (release.commit_sha !== expected || release.asset_sha !== expected ||
+              health.ok !== true || health.releaseSha !== expected || health.assetReleaseSha !== expected) {
+            console.log("Worker identity mismatch:", JSON.stringify({
+              expected, releaseCommit: release.commit_sha, releaseAsset: release.asset_sha,
+              healthOk: health.ok, healthRelease: health.releaseSha, healthAsset: health.assetReleaseSha,
+              healthRuntime: health.runtimeReleaseSha
+            }));
             console.log("Cloudflare release is not visible yet; waiting for deployment propagation.");
             process.exit(1);
           }
