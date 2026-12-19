@@ -202,28 +202,35 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           python -m pip install Pillow
-      - name: Require Windows signing material
+      - name: Detect Windows signing material
+        id: windows-signing
         shell: pwsh
         env:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
           WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
         run: |
-          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK)) { throw "Windows signing certificate is not configured. Unsigned installers are not published." }
-          if ([string]::IsNullOrWhiteSpace($env:WIN_CSC_KEY_PASSWORD)) { throw "Windows signing certificate password is missing." }
-          if ([string]::IsNullOrWhiteSpace($env:WIN_PUBLISHER_NAME)) { throw "Windows update publisher identity is missing." }
+          $enabled = -not [string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK) -and -not [string]::IsNullOrWhiteSpace($env:WIN_CSC_KEY_PASSWORD) -and -not [string]::IsNullOrWhiteSpace($env:WIN_PUBLISHER_NAME)
+          "enabled=$($enabled.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
       - name: Pin update verification to the certificate publisher
+        if: steps.windows-signing.outputs.enabled == 'true'
         working-directory: desktop
         env:
           WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
         run: npm run configure:signing
       - name: Build signed Windows 10/11 x64 installer
+        if: steps.windows-signing.outputs.enabled == 'true'
         working-directory: desktop
         env:
           WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
           WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
         run: npm run dist:win
+      - name: Build unsigned Windows 10/11 x64 installer
+        if: steps.windows-signing.outputs.enabled != 'true'
+        working-directory: desktop
+        run: npm run dist:win
       - name: Verify installer and application Authenticode signatures
+        if: steps.windows-signing.outputs.enabled == 'true'
         shell: pwsh
         env:
           WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
@@ -235,9 +242,18 @@ jobs:
           $appSignature = Get-AuthenticodeSignature -FilePath $appExe.FullName
           if ($installerSignature.Status -ne "Valid" -or $appSignature.Status -ne "Valid") { throw "Installer or application Authenticode signature is invalid." }
           if ($installerSignature.SignerCertificate.Subject -ne $appSignature.SignerCertificate.Subject -or $installerSignature.SignerCertificate.Subject -ne $env:WIN_PUBLISHER_NAME) { throw "Unexpected Authenticode publisher identity." }
+      - name: Verify unsigned installer exists
+        if: steps.windows-signing.outputs.enabled != 'true'
+        shell: pwsh
+        run: |
+          $installer = Resolve-Path "desktop/dist/Ira-Komorova-Setup.exe"
+          if ((Get-Item $installer).Length -lt 1MB) { throw "Windows installer is unexpectedly small." }
+          $signature = Get-AuthenticodeSignature -FilePath $installer
+          if ($signature.Status -eq "Valid") { Write-Host "Installer is signed; signature verification will be handled in the signed path." }
+          else { Write-Host "Windows installer is explicitly unsigned, as configured for this release." }
       - uses: actions/upload-artifact@v7
         with:
-          name: Windows-Installer-Signed-CI
+          name: Windows-Installer-CI
           path: desktop/dist/Ira-Komorova-Setup.exe
           if-no-files-found: error
           retention-days: 14
@@ -319,7 +335,7 @@ jobs:
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
           Android: one canonical hybrid APK. The shared Jekyll client is packaged as local assets and opened by the Java WebView shell at https://localhost; the Kotlin Compose local archive is opened from the app toolbar. The separate Capacitor preview is not included in the release bundle. This is a shared-interface package, not proof of complete cross-platform Core or feature parity. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Samsung device security, physical installation, update/data preservation, and cloud sync require separate verification.
-          Windows 10/11: the CI NSIS installer is published only after Authenticode validation against the configured publisher. The in-app updater obtains signed releases and verifies the same publisher before installation.
+          Windows 10/11: an x64 NSIS installer is built. When Windows signing secrets are configured, Authenticode is validated against the configured publisher; otherwise an explicitly unsigned installer is packaged for private testing. The in-app updater still requires signed releases and does not install unsigned updates.
           Linux: the x64 AppImage is an unsigned CI test artifact; run it on a compatible Linux desktop and validate the target distribution before deployment.
           macOS: the DMG is an unsigned CI test artifact and is not notarized. Public distribution requires Apple Developer ID signing and notarization; this workflow does not bypass Gatekeeper.
           Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
