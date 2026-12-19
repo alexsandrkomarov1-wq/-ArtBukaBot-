@@ -1,8 +1,14 @@
 (()=>{
 "use strict";
 const root=document.querySelector("[data-kc-natal]");
-if(!root||!window.KCNatalEngine)return;
-const $=s=>root.querySelector(s),engine=window.KCNatalEngine;
+if(!root)return;
+const $=s=>root.querySelector(s);
+if(!window.KCNatalEngine){
+ const status=$("[data-natal-status]");
+ if(status)status.textContent="Движок натальной карты не загрузился. Переключение вкладок и независимые инструменты остаются доступными; обнови приложение после восстановления сети.";
+ return;
+}
+const engine=window.KCNatalEngine;
 const form=$("[data-natal-form]"),city=$("[data-natal-city]"),cityList=$("#kc-natal-cities"),countryChoice=$("[data-natal-country]"),cityChoice=$("[data-natal-city-choice]"),lat=$("[data-natal-lat]"),lon=$("[data-natal-lon]"),zone=$("[data-natal-zone]");
 const output=$("[data-natal-output]"),status=$("[data-natal-status]");
 const KEY="kcore.natal.profiles.v1";
