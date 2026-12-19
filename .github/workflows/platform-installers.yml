@@ -167,6 +167,48 @@ jobs:
           path: mobile/KOMAROVA_CORE-Android-Release-Evidence.zip
           if-no-files-found: error
           retention-days: 14
+  publish-android-release:
+    name: Publish signed Android APK to GitHub Releases
+    runs-on: ubuntu-latest
+    needs: [build-android]
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Download the verified Android APK artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: Ira-Komarova-Android-Release
+          path: release-assets
+      - name: Validate release payload and derive immutable version tag
+        id: android-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="release-assets/Ira-Komarova-Android-Release.apk"
+          test -s "$APK"
+          test "$(find release-assets -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 1
+          VERSION_NAME="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' mobile/native-android/app/build.gradle.kts | head -n 1)"
+          VERSION_CODE="$(sed -n 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' mobile/native-android/app/build.gradle.kts | head -n 1)"
+          test -n "$VERSION_NAME"
+          test -n "$VERSION_CODE"
+          TAG="android-v${VERSION_NAME}-code${VERSION_CODE}-run${GITHUB_RUN_NUMBER}"
+          SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version_name=$VERSION_NAME" >> "$GITHUB_OUTPUT"
+          echo "version_code=$VERSION_CODE" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+      - name: Publish APK as a permanent GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.android-release.outputs.tag }}" \
+            "release-assets/Ira-Komarova-Android-Release.apk#KOMAROVA_CORE Android APK" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "KOMAROVA_CORE Android v${{ steps.android-release.outputs.version_name }} (code ${{ steps.android-release.outputs.version_code }})" \
+            --notes "Подписанный Android APK для KOMAROVA_CORE.\n\nИсходный commit: ${{ github.sha }}\nВерсия: ${{ steps.android-release.outputs.version_name }} (versionCode ${{ steps.android-release.outputs.version_code }})\nSHA-256 APK: ${{ steps.android-release.outputs.sha256 }}\n\nПодпись проверена в задаче build-android существующим владельческим Keystore. Этот файл опубликован как GitHub Release asset и не зависит от срока хранения Actions Artifacts." \
+            --latest
   build-windows:
     needs: [build-site]
     runs-on: windows-latest
