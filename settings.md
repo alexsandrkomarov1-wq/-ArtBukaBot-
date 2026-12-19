@@ -2,12 +2,12 @@
 layout: default
 title: Облако и настройки · KOMAROVA_CORE
 permalink: /settings/
-description: Управление подключениями, хранилищами и настройками семейного пространства KOMAROVA_CORE.
+description: Управление подключениями, хранилищами, контрольной точкой выпуска и восстановлением KOMAROVA_CORE.
 ---
 <section class="page-heading">
 <p class="eyebrow">KOMAROVA_CORE · УПРАВЛЕНИЕ</p>
 <h1>Облако и <em>настройки.</em></h1>
-<p class="lead">Центр управления подключениями и параметрами приложения. Состояние каждого внешнего сервиса показывается только после фактической проверки.</p>
+<p class="lead">Центр управления подключениями, параметрами приложения и восстановлением. Состояние каждого внешнего сервиса показывается только после фактической проверки.</p>
 </section>
 <section class="kc-home-grid" aria-label="Облачные сервисы и управление">
 <a class="kc-home-card" href="{{ '/media/#archive-storage' | relative_url }}"><strong>Google Drive</strong><span>Семейная папка и отдельные копии материалов.</span><small>Перейти к настройке ↗</small></a>
@@ -16,3 +16,34 @@ description: Управление подключениями, хранилища
 <a class="kc-home-card" href="{{ '/account/' | relative_url }}"><strong>Личный кабинет</strong><span>Внешние сервисы, почта и настройки доступа.</span><small>Открыть кабинет ↗</small></a>
 </section>
 <p class="kc-home-note">Подключение не считается рабочим по одному названию провайдера. Требуется успешная авторизация и проверка чтения/записи.</p>
+
+<section class="kc-recovery-panel" aria-labelledby="kc-recovery-title">
+<style>
+.kc-recovery-panel{margin:2.5rem 0;padding:1.4rem;border:1px solid var(--line,#ded6ca);border-radius:18px;background:var(--paper,#faf7f2)}
+.kc-recovery-panel h2{margin-top:0}
+.kc-recovery-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin:1rem 0}
+.kc-recovery-button{display:inline-flex;align-items:center;justify-content:center;min-height:46px;padding:.7rem 1.1rem;border-radius:12px;font-weight:700;text-decoration:none;border:1px solid transparent}
+.kc-recovery-button--green{background:#247447;color:#fff}
+.kc-recovery-button--yellow{background:#f2d36b;color:#30260a;border-color:#c5a63e}
+.kc-recovery-note{font-size:.94rem;line-height:1.55}
+.kc-recovery-steps{padding-left:1.25rem}
+.kc-recovery-steps li{margin:.35rem 0}
+</style>
+<h2 id="kc-recovery-title">Контрольная точка и восстановление</h2>
+<p><strong>Зафиксированная версия:</strong> Windows 1.2.4, Android 1.2.3 (versionCode 101343), платформенный выпуск 1343 от 19.12.2026. Старая установленная Windows-программа не заменялась.</p>
+<div class="kc-recovery-actions">
+<a class="kc-recovery-button kc-recovery-button--green" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1343">Восстановить программу · выпуск 1343 ↗</a>
+<a class="kc-recovery-button kc-recovery-button--yellow" href="#offline-restore-algorithm">Автономное восстановление · алгоритм ↓</a>
+</div>
+<p class="kc-recovery-note">Зелёная кнопка открывает проверенную точку выпуска для повторной загрузки при наличии интернета. Само истечение срока или появление уведомления об обновлении не должно удалять программу, локальные файлы или семейный архив.</p>
+<h3 id="offline-restore-algorithm">Если интернет недоступен</h3>
+<ol class="kc-recovery-steps">
+<li>Подключить локальный диск <code>E:</code> и проверить, что это диск KOMAROVA_CORE, а не другой накопитель.</li>
+<li>Найти заранее сохранённый установочный комплект выпуска 1343. Ожидаемая папка для локального комплекта: <code>E:\KOMAROVA_CORE\Recovery\platform-run1343\</code>.</li>
+<li>Сверить файл с <code>SHA256SUMS</code> или контрольной суммой из журнала выпуска. При несовпадении не запускать установщик.</li>
+<li>Установить программу поверх/рядом только после проверки совместимости; не удалять старую рабочую установку и не перезаписывать данные.</li>
+<li>Восстановить архив в отдельную временную папку, проверить содержимое и контрольные суммы, затем подключить его к программе.</li>
+</ol>
+<p class="kc-recovery-note"><strong>Известные локальные материалы:</strong> резервная копия Android release keystore ранее зафиксирована по пути <code>E:\KOMAROVA_CORE\backup\KOMAROVA_CORE-release.jks</code>; каталог Android предназначен для комплектов в <code>E:\KOMAROVA_CORE\Android\</code>. Наличие полного установочного комплекта 1343 в папке Recovery пока не подтверждено. Ключи и пароли не размещать в GitHub.</p>
+<p class="kc-recovery-note"><strong>Важно:</strong> локальная автономная процедура описана как алгоритм, а не как уже проверенная автоматическая функция этой веб-страницы. До восстановления не форматировать диск, не удалять резервные копии и не запускать очистку.</p>
+</section>
