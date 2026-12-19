@@ -47,9 +47,13 @@ A green workflow badge alone does not satisfy these requirements.
 
 ## 6. Certificate providers and costs
 
+The project owner has submitted an application to SignPath Foundation. Its review outcome is pending. Submission is not acceptance, does not issue a certificate, and does not enable signing. No SignPath signing integration or certificate is currently configured in this repository. Windows builds therefore produce an unsigned installer unless separate Authenticode signing material is explicitly configured and verified.
+
+The repository currently has no LICENSE file and does not declare the project open-source. This may affect eligibility for a foundation program that requires an OSI-approved open-source license. No license or rights change is made by this policy; any such change requires a separate decision by the rights holder. The project also has an individual maintainer and does not currently establish independent Author, Reviewer and Approver roles.
+
 No paid certificate, recurring subscription or new registration may be purchased or accepted without the project owner's explicit approval. The project does not claim that it has been accepted by SignPath Foundation or any other certificate provider.
 
-If SignPath Foundation signing is approved and becomes active, the required attribution will be displayed exactly as specified by the provider: **Free code signing provided by SignPath.io, certificate by SignPath Foundation**. This attribution must not be displayed before the service actually signs the relevant release.
+The attribution **Free code signing provided by SignPath.io, certificate by SignPath Foundation** may be displayed only after the provider has approved the project and has actually signed the relevant release.
 
 ## 7. Account security
 
