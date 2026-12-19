@@ -1,6 +1,12 @@
 name: KOMAROVA_CORE platform installers
 on:
   workflow_dispatch:
+    inputs:
+      approve_release:
+        description: "I approve publishing the validated KOMAROVA_CORE platform release from main."
+        required: true
+        type: boolean
+        default: false
   push:
     branches: [main]
 permissions:
@@ -170,6 +176,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   publish-android-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true && github.ref == 'refs/heads/main'
     name: Publish signed Android APK to GitHub Releases
     runs-on: ubuntu-latest
     needs: [build-android]
@@ -343,6 +350,7 @@ jobs:
           if-no-files-found: error
           retention-days: 14
   publish-linux-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true && github.ref == 'refs/heads/main'
     name: Publish Linux AppImage to GitHub Releases
     runs-on: ubuntu-latest
     needs: [build-linux]
@@ -453,6 +461,7 @@ jobs:
           retention-days: 14
 
   publish-platform-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true && github.ref == 'refs/heads/main'
     name: Publish unified Windows, macOS, Linux and Android release
     runs-on: ubuntu-latest
     needs: [build-android, build-windows, build-linux, build-macos, bundle-download]
