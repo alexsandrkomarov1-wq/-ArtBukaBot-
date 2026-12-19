@@ -5,9 +5,6 @@ compatibility_date = "2026-12-02"
 workers_dev = true
 [vars]
 ALLOWED_ORIGINS = "https://alexsandrkomarov1-wq.github.io,https://artbukabot.alexsandr-komarov1.workers.dev,http://localhost:43871,https://localhost"
-# Replaced by build-site-for-workers-builds.sh before the dashboard's
-# plain npx wrangler deploy command runs in the same Workers Builds job.
-KCORE_RELEASE_SHA = "__WORKERS_BUILD_COMMIT_SHA__"
 # Configure these as Worker secrets in Cloudflare, never in this file:
 # GOOGLE_OAUTH_CLIENT_ID
 # TELEGRAM_BOT_TOKEN
