@@ -67,7 +67,8 @@ description: Локальный блокнот заданий, списков и
         <label class="tasks-label" for="task-delivery-email">Адрес получателя</label>
         <input id="task-delivery-email" data-task-email type="email" autocomplete="email" placeholder="name@example.com">
         <button class="tasks-button" type="button" data-task-email-draft>Подготовить письмо</button>
-        <p class="tasks-notification-state">Откроется почтовая программа с готовым списком. Отправку нужно подтвердить в ней.</p>
+        <button class="tasks-button" type="button" data-task-email-copy disabled>Скопировать готовое письмо</button>
+        <p class="tasks-notification-state" data-task-email-state role="status" aria-live="polite">Письмо откроется во внешней почтовой программе. Если она не запускается, можно скопировать готовый текст.</p>
       </section>
     </div>
     <p class="tasks-privacy">Отправка выполняется только по твоей команде. Telegram требует подтверждённый вход Google и настроенный Worker. Почта открывает черновик, но сайт не отправляет письмо самостоятельно. Автоматическая рассылка при закрытом браузере потребует отдельного защищённого серверного расписания и согласованной синхронизации задач.</p>
@@ -76,4 +77,4 @@ description: Локальный блокнот заданий, списков и
 </section>
 <script src="{{ '/assets/js/writing-store.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/tasks-workspace.js' | relative_url }}?v=20261202-tasks-1" defer></script>
-<script src="{{ '/assets/js/tasks-notification-delivery.js' | relative_url }}?v=20261219-delivery-1" defer></script>
+<script src="{{ '/assets/js/tasks-notification-delivery.js' | relative_url }}?v=20261219-delivery-2" defer></script>
