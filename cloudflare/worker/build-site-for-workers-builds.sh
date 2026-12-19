@@ -2,9 +2,12 @@
 set -euo pipefail
 cd "$(dirname "$0")/../.."
 
-# Workers Builds injects the exact Git commit being built. Embed it into the
-# same static asset bundle that the Worker will publish and serve.
+# Workers Builds supplies these values to both the build and deploy commands.
 release_sha="${WORKERS_CI_COMMIT_SHA:-}"
+if [[ "${WORKERS_CI:-}" != "1" ]]; then
+  echo "This build must run inside Cloudflare Workers Builds." >&2
+  exit 1
+fi
 if [[ ! "$release_sha" =~ ^[0-9a-f]{40}$ ]]; then
   echo "Workers Builds did not provide a valid WORKERS_CI_COMMIT_SHA." >&2
   exit 1
@@ -31,11 +34,14 @@ node --check cloudflare/worker/src/index.js
 
 python3 - "$release_sha" <<'PY'
 import json
+import re
 import sys
 from pathlib import Path
+
+release_sha = sys.argv[1]
 release = {
     "project_uid": "KCORE-7F3A6B2E-2026-0001",
-    "commit_sha": sys.argv[1],
+    "commit_sha": release_sha,
     "artifact": "cloudflare-worker-shared-site",
 }
 Path("_site/release.json").write_text(
@@ -43,13 +49,28 @@ Path("_site/release.json").write_text(
     encoding="utf-8",
 )
 
-# Embed the same commit identity in the Worker bundle. The default Wrangler
-# deploy command then publishes runtime code and static assets as one version.
-Path("cloudflare/worker/src/release-identity.generated.js").write_text(
-    'export const WORKER_BUILD_SHA = "' + sys.argv[1] + '";\\n',
-    encoding="utf-8",
-)
+# Workers Builds runs build and deploy commands in the same CI workspace.
+# The dashboard currently deploys with plain npx wrangler deploy, so inject
+# the exact build SHA into Wrangler runtime vars before that command runs.
+config_path = Path("cloudflare/worker/wrangler.toml")
+config = config_path.read_text(encoding="utf-8")
+pattern = r'(?m)^KCORE_RELEASE_SHA = "[^"]+"$'
+replacement = f'KCORE_RELEASE_SHA = "{release_sha}"'
+config, replacements = re.subn(pattern, replacement, config)
+if replacements != 1:
+    raise SystemExit(
+        "Expected exactly one KCORE_RELEASE_SHA entry in wrangler.toml; "
+        f"found {replacements}. Refusing to deploy without an exact runtime identity."
+    )
+config_path.write_text(config, encoding="utf-8")
+
+written_release = json.loads(Path("_site/release.json").read_text(encoding="utf-8"))
+if written_release.get("commit_sha") != release_sha:
+    raise SystemExit("Generated Worker release.json does not match the build commit.")
+if f'KCORE_RELEASE_SHA = "{release_sha}"' not in config_path.read_text(encoding="utf-8"):
+    raise SystemExit("Generated Wrangler runtime SHA does not match the build commit.")
 PY
-test "$(python3 -c 'import json; print(json.load(open("_site/release.json"))["commit_sha"])')" = "$release_sha"
-grep -Fq "WORKER_BUILD_SHA = \"$release_sha\"" cloudflare/worker/src/release-identity.generated.js
-echo "Cloudflare Workers Builds artifact includes the exact main SHA in the shared static site bundle: $release_sha"
+
+test "$(python3 -c 'import json; print(json.load(open("_site/release.json", encoding="utf-8"))["commit_sha"])')" = "$release_sha"
+grep -Fq "KCORE_RELEASE_SHA = \"$release_sha\"" cloudflare/worker/wrangler.toml
+echo "Cloudflare Worker build prepared both asset and runtime identity for commit: $release_sha"
