@@ -26,7 +26,7 @@ permalink: /sky-atlas/
       <label>Дата рождения<input type="date" data-natal-date autocomplete="bday" required></label>
       <label>Местное время рождения<input type="time" data-natal-time required><small>Укажи время по местным часам места рождения. Неизвестное время нельзя заменять значением 12:00.</small></label>
       <label class="wide">Страна или территория рождения<select data-natal-country required><option value="" selected disabled>Сначала выбери страну или территорию</option></select></label>
-      <label class="wide">Город рождения<select data-natal-city-choice required><option value="" selected disabled>Сначала выбери страну</option></select></label>
+      <label class="wide">Город рождения<select data-natal-city-choice><option value="" selected disabled>Сначала выбери страну</option></select></label>
       <label class="wide">Или введи место вручную<input type="text" list="kc-natal-cities" data-natal-city placeholder="Только если города нет в списке" autocomplete="off"><small>Для ручного места обязательно укажи координаты и часовой пояс IANA. Неизвестные данные не подставляются автоматически.</small><datalist id="kc-natal-cities"></datalist></label>
       <label>Широта<input type="number" data-natal-lat min="-90" max="90" step="0.0001" placeholder="52.3676" required></label>
       <label>Долгота<input type="number" data-natal-lon min="-180" max="180" step="0.0001" placeholder="4.9041" required></label>
