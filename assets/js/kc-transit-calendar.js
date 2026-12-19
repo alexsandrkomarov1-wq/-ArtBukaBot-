@@ -1,7 +1,9 @@
 (()=>{"use strict";
 const root=document.querySelector("[data-transit-calendar]");
-if(!root||!window.KCNatalEngine)return;
-const $=s=>root.querySelector(s),profiles=$("[data-transit-profile]"),date=$("[data-transit-date]"),mode=$("[data-transit-mode]"),out=$("[data-transit-result]"),status=$("[data-transit-status]");
+if(!root)return;
+const $=s=>root.querySelector(s);
+if(!window.KCNatalEngine){const status=$("[data-transit-status]");if(status)status.textContent="Движок натальной карты не загружен. Сначала восстанови локальный модуль, затем повтори расчёт транзитов.";return;}
+const profiles=$("[data-transit-profile]"),date=$("[data-transit-date]"),mode=$("[data-transit-mode]"),out=$("[data-transit-result]"),status=$("[data-transit-status]");
 const KEY="kcore.natal.profiles.v1";
 const ASPECTS=[["Соединение",0,3],["Секстиль",60,2],["Квадрат",90,3],["Трин",120,3],["Оппозиция",180,3]];
 const THEMES={Солнце:"самовыражение, воля и личные цели",Луна:"эмоциональные реакции, привычки и чувство безопасности",Меркурий:"мышление, обучение и общение",Венера:"отношения, ценности и удовольствие",Марс:"инициатива, энергия и способ действовать",Юпитер:"рост, мировоззрение и расширение опыта",Сатурн:"ответственность, границы и долгосрочные задачи",Уран:"перемены, независимость и обновление",Нептун:"воображение, идеалы и неопределённость",Плутон:"глубокие перемены и пересмотр контроля"}; 
