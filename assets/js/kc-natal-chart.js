@@ -30,8 +30,10 @@ function fillCountryCities(preferred){
  if(cityChoice.value){city.value=cityChoice.value;syncCity();}
 }
 function syncCity(){
- const v=city.value.trim().toLocaleLowerCase("ru"),c=engine.cities.find(x=>(x.name+", "+x.country).toLocaleLowerCase("ru")===v||x.name.toLocaleLowerCase("ru")===v);
- if(c){lat.value=c.latitude;lon.value=c.longitude;zone.value=c.timeZone;}
+ const v=city.value.trim().toLocaleLowerCase("ru");
+ const c=engine.cities.find(x=>x.country===countryChoice.value&&((x.name+", "+x.country).toLocaleLowerCase("ru")===v||x.name.toLocaleLowerCase("ru")===v));
+ if(c){lat.value=c.latitude;lon.value=c.longitude;zone.value=c.timeZone;cityChoice.value=c.name+", "+c.country;}
+ else{lat.value="";lon.value="";zone.value="";cityChoice.value="";}
 }
 countryChoice.addEventListener("change",()=>fillCountryCities());
 cityChoice.addEventListener("change",()=>{city.value=cityChoice.value;syncCity();});
@@ -161,6 +163,10 @@ form.addEventListener("submit",e=>{
   e.preventDefault();
   const birthDate=$("[data-natal-date]").value,birthTime=$("[data-natal-time]").value,place=city.value.trim();
   if(!birthDate){status.textContent="Укажи дату рождения. Без даты расчёт невозможен.";return;}
+  const parsedDate=new Date(birthDate+"T00:00:00Z");
+  if(Number.isNaN(parsedDate.getTime())||parsedDate.toISOString().slice(0,10)!==birthDate){status.textContent="Дата рождения введена некорректно.";return;}
+  const today=new Date(),todayIso=today.getFullYear()+"-"+String(today.getMonth()+1).padStart(2,"0")+"-"+String(today.getDate()).padStart(2,"0");
+  if(birthDate>todayIso){status.textContent="Дата рождения не может быть в будущем.";return;}
   if(!birthTime){status.textContent="Укажи точное местное время рождения. Неизвестное время нельзя заменять полднем или другой догадкой.";return;}
   if(!place){status.textContent="Выбери город из справочника или введи место вручную.";return;}
   if(!lat.value||!lon.value||!zone.value.trim()){status.textContent="Для выбранного места нужны координаты и часовой пояс IANA. Автоматически угадывать их нельзя.";return;}
