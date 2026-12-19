@@ -175,6 +175,10 @@ jobs:
       contents: write
       actions: read
     steps:
+      - name: Check out the exact release source commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
       - name: Download the verified Android APK artifact
         uses: actions/download-artifact@v8
         with:
