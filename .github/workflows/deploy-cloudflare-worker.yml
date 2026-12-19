@@ -206,7 +206,7 @@ jobs:
           if (typeof status.configured !== "boolean" || typeof status.ownerAuthorizationConfigured !== "boolean" || typeof status.botTokenConfigured !== "boolean" || typeof status.chatIdConfigured !== "boolean" || typeof status.googleOAuthConfigured !== "boolean") {
             throw new Error("Telegram status contract is incomplete");
           }
-          console.log("Verified Telegram status contract without exposing credentials.");
+          console.log("Telegram readiness (booleans only): token=" + status.botTokenConfigured + ", chat=" + status.chatIdConfigured + ", ownerAllowlist=" + status.ownerAuthorizationConfigured + ", googleOAuth=" + status.googleOAuthConfigured + ", outbound=" + status.outbound);
           NODE
           fetch_page "/updates/" /tmp/kc-updates.html
           require_marker /tmp/kc-updates.html "ЦЕНТР ОБНОВЛЕНИЙ"
@@ -244,8 +244,11 @@ jobs:
           require_marker /tmp/kc-family-board.html "Открыть семейную медиастудию"
           fetch_page "/media-player/" /tmp/kc-media-player.html
           require_marker /tmp/kc-media-player.html 'class="kc-native-player"'
-          require_marker /tmp/kc-media-player.html 'id="kc-native-video"'
-          require_marker /tmp/kc-media-player.html 'id="kc-native-audio"'
+          require_marker /tmp/kc-media-player.html 'id="kc-native-media-files"'
+          require_marker /tmp/kc-media-player.html 'id="kc-native-playlist"'
+          require_marker /tmp/kc-media-player.html 'id="kc-native-status"'
+          require_marker /tmp/kc-media-player.html 'id="kc-native-title"'
+          require_marker /tmp/kc-media-player.html 'id="kc-native-launch"'
           require_marker /tmp/kc-media-player.html "kc-native-media-player.js"
           require_marker /tmp/kc-media-player.html "kc-native-media-player.css"
           fetch_page "/assets/js/family-board-tabs.js" /tmp/kc-family-board-tabs.js
