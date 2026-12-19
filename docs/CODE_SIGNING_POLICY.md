@@ -39,6 +39,8 @@ The following status reflects the latest published platform package set reviewed
 
 A latest.yml file and Windows blockmap are update metadata, not a digital signature. The Windows in-app updater requires a valid trusted publisher signature; unsigned packages must not be described as supported signed updates.
 
+The owner has a local self-signed Windows certificate with subject `CN=KOMAROVA_CORE Local Code Signing`. It is not a public OV certificate and is not currently connected to GitHub Actions signing secrets. Its local presence does not make CI-built Windows installers signed or trusted on other computers.
+
 The project UID (`KCORE-7F3A6B2E-2026-0001`), application ID, owner access code and password identify or authorize use of the application; they are not code-signing certificates and do not cryptographically sign executable files. Binary signatures are platform-specific and must be verified with the native platform tooling. A certificate or signature from one platform cannot be substituted for another platform's signing requirement.
 
 ## 5. Verification requirements
