@@ -68,6 +68,8 @@ public final class MainActivity extends ComponentActivity {
         if (savedInstanceState != null) {
             if (webView.restoreState(savedInstanceState) == null) loadRequestedRoute();
         } else loadRequestedRoute();
+        // Discover Android APK updates from the permanent GitHub Releases channel.
+        checkForAndroidRelease(null);
     }
     private void loadRequestedRoute() {
         String route = getIntent() == null ? "/" : getIntent().getStringExtra("kc_route");
@@ -235,7 +237,7 @@ public final class MainActivity extends ComponentActivity {
 
     private void checkForAndroidRelease(Button button) {
         if (button != null) button.setEnabled(false);
-        Toast.makeText(this, "Проверяем GitHub Releases…", Toast.LENGTH_SHORT).show();
+        if (button != null) Toast.makeText(this, "Проверяем GitHub Releases…", Toast.LENGTH_SHORT).show();
         new Thread(() -> {
             String error = null;
             String selectedTag = null;
@@ -299,18 +301,18 @@ public final class MainActivity extends ComponentActivity {
             runOnUiThread(() -> {
                 if (button != null) button.setEnabled(true);
                 if (resultError != null) {
-                    Toast.makeText(this, "Не удалось проверить GitHub Releases: " + resultError, Toast.LENGTH_LONG).show();
+                    if (button != null) Toast.makeText(this, "Не удалось проверить GitHub Releases: " + resultError, Toast.LENGTH_LONG).show();
                     return;
                 }
                 if (releaseUrl == null || releaseCode < 0) {
-                    Toast.makeText(this, "Опубликованного Android APK в GitHub Releases пока нет.", Toast.LENGTH_LONG).show();
+                    if (button != null) Toast.makeText(this, "Опубликованного Android APK в GitHub Releases пока нет.", Toast.LENGTH_LONG).show();
                     return;
                 }
                 int installedCode = 0;
                 try { installedCode = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
                 catch (Exception ignored) { }
                 if (releaseCode <= installedCode) {
-                    Toast.makeText(this, "Установлена актуальная версия. " + releaseTag, Toast.LENGTH_LONG).show();
+                    if (button != null) Toast.makeText(this, "Установлена актуальная версия. " + releaseTag, Toast.LENGTH_LONG).show();
                     return;
                 }
                 new AlertDialog.Builder(this)
@@ -318,7 +320,7 @@ public final class MainActivity extends ComponentActivity {
                     .setMessage(releaseTag + "\\nТекущая версия: " + installedCode + "\\nНовая версия: " + releaseCode
                         + "\\n\\nAPK будет загружен из GitHub Releases в папку «Загрузки». Установка запускается вами после завершения загрузки.")
                     .setNegativeButton("Позже", (dialog, which) -> dialog.dismiss())
-                    .setPositiveButton("Загрузить APK", (dialog, which) -> downloadAndroidRelease(releaseUrl, releaseTag))
+                    .setPositiveButton("Обновить", (dialog, which) -> downloadAndroidRelease(releaseUrl, releaseTag))
                     .show();
             });
         }).start();
