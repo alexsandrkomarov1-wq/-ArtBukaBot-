@@ -83,3 +83,5 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p><strong>Текущий статус:</strong> CI run 1272 собрал и опубликовал основной комплект, но дополнительное прикрепление старого Windows artifact завершилось HTTP 422 из-за immutable Release. Проверка Worker identity в run 50498305329 завершилась ошибкой; браузерные smoke-тесты были пропущены. Физические установки и сквозная синхронизация не подтверждены.</p>
 <p><a href="{{ '/platform-readiness/' | relative_url }}">Полный отчёт: готовность и незавершённые работы по каждой платформе →</a></p>
 </section>
+
+<p><strong>Версия отчёта:</strong> KCORE-PLATFORM-READINESS-2026-12-19 · Реестр возможностей: <code>CORE/registries/platform_capability_registry.json</code> (декларативный контракт, не runtime-диспетчер). Последняя ревизия исходников отчёта: 4881fac4cce21ed0e14d3c219087b744a96eb14a.</p>
