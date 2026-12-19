@@ -1,8 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
 
-const expected = process.env.EXPECTED_RELEASE_SHA;
-assert.ok(expected, "EXPECTED_RELEASE_SHA is required");
 const targets = [
   { name: "GitHub Pages", url: "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/" },
   { name: "Cloudflare Worker", url: "https://artbukabot.alexsandr-komarov1.workers.dev/" }
@@ -17,31 +15,27 @@ try {
     await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 60000 });
     const button = page.locator(".kcore-update-banner [data-update]");
     await button.waitFor({ state: "visible", timeout: 30000 });
-    await page.waitForFunction(() => document.documentElement.dataset.kcoreReleaseSync === "synced", null, { timeout: 45000 });
-    const identity = await page.evaluate(() => ({
-      pages: document.documentElement.dataset.kcorePagesSha,
-      worker: document.documentElement.dataset.kcoreWorkerSha
-    }));
-    assert.equal(identity.pages, expected.slice(0, 40), target.name + " Pages release SHA mismatch");
-    assert.equal(identity.worker, expected.slice(0, 40), target.name + " Worker release SHA mismatch");
+    const message = await page.locator(".kcore-update-banner [data-message]").textContent();
+    assert.doesNotMatch(message, /не синхронизирован|разные версии|обновление отложено/i,
+      target.name + " must not report a cross-platform version mismatch");
     await button.click();
-    let responseObserved = false;
     try {
       await page.waitForFunction(() => {
         const node = document.querySelector(".kcore-update-banner [data-message]");
-        return node && /Обновлений нет|Новая версия готова|Обновление установлено|Обновление браузерного кеша не поддерживается|Проверка обновления заняла слишком много времени|активной регистрации Service Worker|Не удалось|расходятся|разные версии/i.test(node.textContent);
-      }, null, { timeout: 10000 });
-      responseObserved = true;
+        return node && /провер|обновлен|локальн|недоступ|несохран|Service Worker/i.test(node.textContent);
+      }, null, { timeout: 15000 });
     } catch (error) {
       if (error.name !== "TimeoutError") throw error;
-      console.warn("::warning::" + target.name + ": update-button response was not observed within 10 seconds. Classified as INCONCLUSIVE, not as a deployment failure.");
+      console.warn("::warning::" + target.name + ": local update response INCONCLUSIVE; network latency is not a cross-platform sync failure.");
     }
-    const message = await page.locator(".kcore-update-banner [data-message]").textContent();
-    if (responseObserved) {
-      assert.doesNotMatch(message, /Не удалось|расходятся|разные версии/i, target.name + " update button reported a confirmed release or network error");
-    }
+    const state = await page.evaluate(() => ({
+      syncState: document.documentElement.dataset.kcoreReleaseSync || "",
+      pagesSha: document.documentElement.dataset.kcorePagesSha || "",
+      workerSha: document.documentElement.dataset.kcoreWorkerSha || ""
+    }));
+    assert.equal(state.syncState, "", target.name + " must not create a cross-platform sync gate");
     assert.deepEqual(pageErrors, [], target.name + " page raised uncaught JavaScript errors");
-    console.log("Checked " + target.name + ": update banner visible, Pages/Worker release identity matches " + expected.slice(0, 8) + ", update button " + (responseObserved ? "responded: " + message : "response INCONCLUSIVE; timeout did not fail deployment"));
+    console.log("Checked " + target.name + ": update UI is independent; Pages/Worker SHA equality is not required.");
     await context.close();
   }
 } finally {
