@@ -1,15 +1,15 @@
 {
   "schema_version": 1,
   "project": "KOMAROVA_CORE",
-  "status": "architecture_target_not_release_manifest",
+  "status": "platform_release_inventory_with_validation_gaps",
   "platforms": {
     "windows": {
-      "client": "existing-electron-mvp",
-      "status": "local_mvp_only",
+      "client": "Electron desktop client packaged as Windows x64 installer; Authenticode not configured in latest run",
+      "status": "electron_windows_x64_installer_built_in_ci_unsigned_physical_install_and_network_sync_unverified",
       "architectures": [
         "x64"
       ],
-      "network_sync": "not_implemented",
+      "network_sync": "not_implemented_or_verified_end_to_end",
       "requirements": [
         "preserve_originals",
         "bounded_memory",
@@ -17,12 +17,12 @@
       ]
     },
     "linux": {
-      "client": "shared-ui-with-platform-adapter",
-      "status": "planned_not_packaged",
+      "client": "Electron desktop client packaged as Linux x86_64 AppImage",
+      "status": "electron_linux_x64_appimage_built_and_published_ci_unsigned_physical_install_and_network_sync_unverified",
       "architectures": [
         "x64"
       ],
-      "network_sync": "not_implemented",
+      "network_sync": "not_implemented_or_verified_end_to_end",
       "requirements": [
         "separate_packaging",
         "filesystem_case_sensitivity_tests",
@@ -31,7 +31,7 @@
     },
     "android": {
       "client": "native-Java WebView shell with packaged local Jekyll site and Kotlin local-archive companion",
-      "status": "native_java_release_signed_and_artifact_uploaded_physical_install_validation_pending",
+      "status": "native_java_release_signed_and_published_ci_physical_install_update_data_continuity_and_end_to_end_sync_pending",
       "architectures": [
         "arm64-v8a",
         "armeabi-v7a",
@@ -89,7 +89,7 @@
     },
     "web": {
       "client": "existing-Jekyll-browser-site",
-      "status": "existing_browser_client_local_media_features_only",
+      "status": "shared_jekyll_site_built_and_deployed_browser_runtime_and_end_to_end_sync_validation_pending",
       "architectures": [
         "responsive_web",
         "PWA"
@@ -106,13 +106,13 @@
       ]
     },
     "apple": {
-      "client": "native-Swift-target",
-      "status": "planned_no_native_app_confirmed",
+      "client": "macOS arm64 Electron desktop DMG; native iOS/iPadOS target not yet packaged",
+      "status": "macos_arm64_dmg_built_and_published_ci_unsigned_notarization_and_device_validation_pending_ios_ipados_native_app_not_built",
       "architectures": [
         "arm64",
         "arm64e"
       ],
-      "network_sync": "not_implemented",
+      "network_sync": "not_implemented_or_verified_end_to_end",
       "offline_storage": "device-private metadata and app-managed file cache; background URLSession transfer adapter is a target, not a deployed feature",
       "folder_mapping": "folder_uid maps through Files document picker or app-private storage",
       "requirements": [
@@ -204,5 +204,27 @@
     "android",
     "apple"
   ],
-  "platform_contract_version": "1.0.0"
+  "platform_contract_version": "1.0.0",
+  "last_release_evidence": {
+    "workflow_run_id": 50498142329,
+    "workflow_run_number": 1272,
+    "source_commit": "c8cf127e5ed40050ff1bca52dc4b7161c155b5d3",
+    "overall_run_conclusion": "failure",
+    "successful_jobs": [
+      "build-site",
+      "build-android",
+      "build-windows_unsigned",
+      "build-linux",
+      "build-macos",
+      "publish-linux",
+      "publish-android",
+      "publish-unified-platform-release"
+    ],
+    "failed_job": "Attach the requested Windows-Installer-CI artifact to the permanent platform release",
+    "failed_job_reason": "HTTP 422: Cannot upload assets to an immutable release",
+    "worker_identity_run_id": 50498305329,
+    "worker_identity_conclusion": "failure",
+    "device_installation": "not_verified_in_this_release_cycle",
+    "end_to_end_cloud_sync": "not_verified"
+  }
 }
