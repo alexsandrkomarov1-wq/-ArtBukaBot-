@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v56";
+const CACHE_NAME = "komarova-core-offline-v57";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -133,8 +133,8 @@ self.addEventListener("fetch", event => {
   const networkUpdate = refresh(request);
   event.waitUntil(networkUpdate);
   event.respondWith((async () =>
-    (await caches.match(request, { ignoreSearch: true })) ||
     (await networkUpdate) ||
+    (await caches.match(request, { ignoreSearch: true })) ||
     new Response("Ресурс временно недоступен офлайн.", {
       status: 503, headers: { "Content-Type": "text/plain; charset=utf-8" }
     })
