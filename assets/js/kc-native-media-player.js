@@ -28,7 +28,7 @@
     title.textContent = item.name;
     launch.disabled = false;
     status.textContent = (item.local ? "Локальный файл выбран. " : "Ссылка подготовлена. ") +
-      "Нажми «Открыть в Chrome», чтобы запустить отдельный встроенный просмотрщик браузера.";
+      "Нажми «Открыть файл», чтобы открыть его во встроенном просмотрщике браузера.";
     [...list.children].forEach((node, i) => node.setAttribute("aria-current", i === active ? "true" : "false"));
   };
 
@@ -87,9 +87,8 @@
 
   launch.addEventListener("click", () => {
     if (active < 0 || !items[active]) return;
-    const opened = window.open(items[active].url, "_blank");
-    if (opened) status.textContent = "Файл передан отдельной вкладке Chrome. Воспроизведение выполняет встроенный просмотрщик браузера.";
-    else status.textContent = "Браузер заблокировал новую вкладку. Разреши всплывающие окна для этого сайта и повтори запуск.";
+    status.textContent = "Открываем файл во встроенном просмотрщике браузера. Для возврата используй кнопку «Назад».";
+    window.location.assign(items[active].url);
   });
 
   document.getElementById("kc-native-prev")?.addEventListener("click", () => selectItem(active - 1));
