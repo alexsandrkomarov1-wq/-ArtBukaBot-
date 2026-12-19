@@ -52,7 +52,7 @@
         }
       ],
       "artifactName": "Ira-Komorova-Setup.${ext}",
-      "verifyUpdateCodeSignature": false
+      "verifyUpdateCodeSignature": true
     },
     "nsis": {
       "oneClick": false,
