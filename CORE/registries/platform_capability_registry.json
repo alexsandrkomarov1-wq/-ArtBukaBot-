@@ -1,0 +1,202 @@
+{
+  "schema_version": "1.0.0",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "registry_id": "KCORE-PLATFORM-CAPABILITIES-001",
+  "status": "declarative_contract_only_runtime_dispatcher_not_implemented",
+  "updated_utc": "2026-12-19",
+  "rules": {
+    "primary_and_backup_must_be_explicit": true,
+    "backup_requires_authorized_adapter_and_passing_healthcheck": true,
+    "never_bypass_authentication": true,
+    "never_claim_remote_saved_without_readback": true,
+    "operation_id_is_idempotency_key": true,
+    "preserve_source_on_conflict": true,
+    "signatures_are_platform_specific": true
+  },
+  "common_contract": {
+    "identity": [
+      "PROJECT_UID",
+      "NODE_UID",
+      "OPERATION_ID",
+      "OBJECT_UID"
+    ],
+    "revision": [
+      "BASE_REVISION",
+      "REVISION"
+    ],
+    "integrity": [
+      "SHA256",
+      "BYTE_SIZE",
+      "MIME_TYPE"
+    ],
+    "audit": "append_only_utc",
+    "offline_queue": "durable_local_outbox_required",
+    "acknowledgement": "target_readback_and_sha256_match"
+  },
+  "capabilities": [
+    {
+      "capability_id": "site.render",
+      "description": "Render the shared family workspace and static pages",
+      "primary": [
+        "web"
+      ],
+      "backup": [
+        "android"
+      ],
+      "status": "available_shared_site_build_only",
+      "validation_required": [
+        "browser_smoke_test",
+        "android_route_test"
+      ]
+    },
+    {
+      "capability_id": "family.media.local_access",
+      "description": "Browse locally available family media",
+      "primary": [
+        "web",
+        "android"
+      ],
+      "backup": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "status": "partial_platform_local_features",
+      "validation_required": [
+        "device_file_access",
+        "offline_read_test",
+        "permission_test"
+      ]
+    },
+    {
+      "capability_id": "release.distribution",
+      "description": "Distribute platform-specific signed or unsigned packages",
+      "primary": [
+        "github_releases"
+      ],
+      "backup": [],
+      "status": "ci_release_pipeline_available",
+      "validation_required": [
+        "asset_hash_verification",
+        "signature_by_platform",
+        "install_test"
+      ]
+    },
+    {
+      "capability_id": "api.request_routing",
+      "description": "Authenticated request routing and API coordination",
+      "primary": [
+        "cloudflare_worker"
+      ],
+      "backup": [
+        "local_client_mode"
+      ],
+      "status": "worker_identity_validation_failing",
+      "validation_required": [
+        "release_identity",
+        "health_ok_true",
+        "authz_test",
+        "failure_mode_test"
+      ]
+    },
+    {
+      "capability_id": "family.cloud_sync",
+      "description": "Authenticated resumable sync of family originals",
+      "primary": [
+        "google_drive"
+      ],
+      "backup": [],
+      "status": "not_verified_end_to_end",
+      "validation_required": [
+        "durable_outbox",
+        "oauth",
+        "resumable_transfer",
+        "readback_sha256",
+        "conflict_test"
+      ]
+    },
+    {
+      "capability_id": "operation.queue",
+      "description": "Durable offline operation queue and replay",
+      "primary": [
+        "per_device_local_storage"
+      ],
+      "backup": [],
+      "status": "not_verified_as_shared_runtime_capability",
+      "validation_required": [
+        "restart_persistence",
+        "idempotent_replay",
+        "reconciliation_test"
+      ]
+    },
+    {
+      "capability_id": "native_apple_client",
+      "description": "Native iOS/iPadOS client and Apple platform integration",
+      "primary": [
+        "ios_ipados"
+      ],
+      "backup": [
+        "web_pwa"
+      ],
+      "status": "not_built_or_published",
+      "validation_required": [
+        "native_build",
+        "apple_signing",
+        "device_install",
+        "files_background_transfer"
+      ]
+    },
+    {
+      "capability_id": "desktop_runtime",
+      "description": "Desktop application runtime",
+      "primary": [
+        "windows",
+        "linux",
+        "macos"
+      ],
+      "backup": [
+        "web"
+      ],
+      "status": "ci_packages_available_device_validation_pending",
+      "validation_required": [
+        "install_launch_update",
+        "offline_mode",
+        "filesystem_permissions",
+        "platform_trust"
+      ]
+    },
+    {
+      "capability_id": "cross_platform_trust",
+      "description": "Evidence passport for build origin, hashes and platform-specific trust",
+      "primary": [
+        "github_actions"
+      ],
+      "backup": [],
+      "status": "not_implemented",
+      "validation_required": [
+        "commit_run_hash_linkage",
+        "android_certificate",
+        "windows_authenticode",
+        "linux_provenance",
+        "apple_developer_id_notarization"
+      ]
+    }
+  ],
+  "executor_contract": {
+    "required_fields": [
+      "executor_id",
+      "platform",
+      "capability_id",
+      "input_schema",
+      "output_schema",
+      "permissions",
+      "health_probe",
+      "timeout_ms",
+      "retry_policy",
+      "idempotency_policy",
+      "audit_event"
+    ],
+    "failover": "select only a pre-authorized executor whose health probe and compatibility checks pass; otherwise persist locally and report remote operation pending",
+    "conflict": "retain all source versions and require owner resolution for ambiguous or privacy-sensitive data"
+  }
+}
