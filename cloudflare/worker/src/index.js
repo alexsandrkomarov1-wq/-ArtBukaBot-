@@ -1,4 +1,5 @@
 import { sendTelegramText, sendTelegramFile } from "./telegram.js";
+import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
@@ -289,7 +290,7 @@ export default {
         try { release = await assetResponse.json(); } catch {}
       }
       const assetSha = release && release.project_uid === "KCORE-7F3A6B2E-2026-0001" && /^[0-9a-f]{40}$/.test(release.commit_sha || "") ? release.commit_sha : null;
-      const runtimeSha = /^[0-9a-f]{40}$/.test(env.KCORE_RELEASE_SHA || "") ? env.KCORE_RELEASE_SHA : null;
+      const runtimeSha = /^[0-9a-f]{40}$/.test(WORKER_BUILD_SHA || "") ? WORKER_BUILD_SHA : null;
       const releaseSha = assetSha || runtimeSha || "unversioned";
       const identity = {
         project_uid: "KCORE-7F3A6B2E-2026-0001",

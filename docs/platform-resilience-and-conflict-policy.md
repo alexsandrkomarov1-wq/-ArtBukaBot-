@@ -144,9 +144,9 @@ GitHub Actions workflow `.github/workflows/pages-build.yml` отвечает т�
 - **Production branch:** `main`
 - **Build variables:** отдельные переменные SHA не задаются вручную. Workers Builds должен передать системные `WORKERS_CI`, `WORKERS_CI_BRANCH` и `WORKERS_CI_COMMIT_SHA`.
 
-`build-site.sh` является входной точкой именно Worker-процесса и вызывает `build-site-for-workers-builds.sh`. Этот скрипт собирает отдельный статический bundle и записывает в `_site/release.json` точный SHA сборки Cloudflare. `deploy-from-workers-builds.sh` проверяет тот же SHA и передаёт его в Wrangler как `KCORE_RELEASE_SHA` перед публикацией.
+`build-site.sh` является входной точкой именно Worker-процесса и вызывает `build-site-for-workers-builds.sh`. Этот скрипт собирает отдельный статический bundle и записывает в `_site/release.json` точный SHA сборки Cloudflare. Сборочный скрипт записывает SHA одновременно в `_site/release.json` и в генерируемый модуль `src/release-identity.generated.js`. Wrangler включает этот модуль в тот же Worker bundle, поэтому runtime identity и static asset identity происходят из одного Cloudflare build. Прямая команда `npx wrangler deploy` корректна и не требует отдельной переменной `KCORE_RELEASE_SHA`. Дополнительный `deploy-from-workers-builds.sh` повторно проверяет оба артефакта перед deploy, если его явно выбрать в настройках.
 
-Не заменять Deploy command на прямой `npx wrangler deploy`: такая команда обходит проверку SHA и не передаёт runtime release identity. Не запускать Pages workflow как способ развернуть Worker.
+Текущая настройка Deploy command `npx wrangler deploy` допустима: runtime SHA уже встроен в Worker bundle на Build step. Альтернативно можно выбрать `bash deploy-from-workers-builds.sh`, который повторно проверяет SHA. Не запускать Pages workflow как способ развернуть Worker.
 
 ### Смысл статусов
 

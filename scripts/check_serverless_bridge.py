@@ -79,7 +79,9 @@ assert "health.ok !== true" in DEPLOY_VERIFY
 assert "release.commit_sha !== expected" in DEPLOY_VERIFY
 assert "release.runtime_sha !== expected" in DEPLOY_VERIFY
 assert "release.asset_sha !== expected" in DEPLOY_VERIFY
-assert "releaseIdentityValid" in WORKER
+assert 'import { WORKER_BUILD_SHA } from "./release-identity.generated.js"' in WORKER
+assert "WORKER_BUILD_SHA" in WORKER and "env.KCORE_RELEASE_SHA" not in WORKER
+assert "release-identity.generated.js" in (ROOT / "cloudflare/worker/build-site-for-workers-builds.sh").read_text(encoding="utf-8")
 assert "runtimeSha === assetSha" in WORKER
 assert "releaseIdentity:" in WORKER
 assert "cancel-in-progress: false" in DEPLOY_VERIFY

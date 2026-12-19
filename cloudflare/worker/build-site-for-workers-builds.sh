@@ -42,6 +42,14 @@ Path("_site/release.json").write_text(
     json.dumps(release, ensure_ascii=False, indent=2) + "\n",
     encoding="utf-8",
 )
+
+# Embed the same commit identity in the Worker bundle. The default Wrangler
+# deploy command then publishes runtime code and static assets as one version.
+Path("cloudflare/worker/src/release-identity.generated.js").write_text(
+    'export const WORKER_BUILD_SHA = "' + sys.argv[1] + '";\\n',
+    encoding="utf-8",
+)
 PY
 test "$(python3 -c 'import json; print(json.load(open("_site/release.json"))["commit_sha"])')" = "$release_sha"
+grep -Fq "WORKER_BUILD_SHA = \"$release_sha\"" cloudflare/worker/src/release-identity.generated.js
 echo "Cloudflare Workers Builds artifact includes the exact main SHA in the shared static site bundle: $release_sha"
