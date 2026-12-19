@@ -10,4 +10,9 @@ test -s _site/index.html
 test -s _site/media/index.html
 test -s _site/assets/icons/ira-komarova-192.png
 test -s _site/assets/icons/komarova-core-media-192.png
-echo "Cloudflare Workers Builds site artifact is ready."
+test -s _site/status/index.html
+grep -Fq "status-dashboard.js" _site/status/index.html
+test -s _site/assets/js/status-dashboard.js
+node --check assets/js/status-dashboard.js
+node --check assets/js/app-update.js
+echo "Cloudflare Workers Builds site artifact is ready with the shared live status and update controls."
