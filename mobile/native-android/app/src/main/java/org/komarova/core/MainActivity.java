@@ -219,7 +219,7 @@ public final class MainActivity extends ComponentActivity {
         addHomeRow(content, "Книги и аудиокниги", "/books/", "Музыка", "/music/");
         addHomeRow(content, "Фото, видео и плеер", "/media-player/", "Рабочее пространство", "/workspace/");
         addHomeSection(content, "ОБНОВЛЕНИЯ ПРИЛОЖЕНИЯ");
-        Button updateButton = homeButton("Проверить обновления из GitHub Releases", null);
+        Button updateButton = homeButton("Проверить обновления APK", null);
         updateButton.setOnClickListener(v -> checkForAndroidRelease(updateButton));
         content.addView(updateButton, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         TextView updateHint = new TextView(this);
