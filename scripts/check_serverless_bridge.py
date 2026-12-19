@@ -86,6 +86,9 @@ assert "runtimeSha === assetSha" in WORKER
 assert "releaseIdentity:" in WORKER
 assert "cancel-in-progress: false" in DEPLOY_VERIFY
 assert "Pages и Worker работают независимо" in DEPLOY_VERIFY
+assert "for attempt in $(seq 1 36)" in DEPLOY_VERIFY
+assert "sleep 10" in DEPLOY_VERIFY
+assert "Wait for the independent Worker build" in DEPLOY_VERIFY
 WORKER_BUILD = (ROOT / "cloudflare/worker/build-site-for-workers-builds.sh").read_text(encoding="utf-8")
 assert 'import { WORKER_BUILD_SHA } from "./release-identity.generated.js"' in WORKER
 assert "WORKER_BUILD_SHA" in WORKER and "env.KCORE_RELEASE_SHA" not in WORKER
