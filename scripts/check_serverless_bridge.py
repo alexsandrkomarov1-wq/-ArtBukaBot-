@@ -75,7 +75,7 @@ assert "/api/archive/" in WORKER and "Route retired" in WORKER
 DEPLOY_VERIFY = (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
 assert "workflow_run:" in DEPLOY_VERIFY and "Cloudflare Workers Builds" in DEPLOY_VERIFY
 assert "github.event.workflow_run.head_sha" in DEPLOY_VERIFY
-assert "typeof health.ok === \"boolean\"" in DEPLOY_VERIFY
+assert "typeof health.ok !== \"boolean\"" in DEPLOY_VERIFY
 assert "release.commit_sha === expected" not in DEPLOY_VERIFY
 assert "health.releaseSha === expected" not in DEPLOY_VERIFY
 assert "cancel-in-progress: false" in DEPLOY_VERIFY
