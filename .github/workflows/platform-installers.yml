@@ -304,9 +304,518 @@ jobs:
           if ((Get-Item $installer).Length -lt 1MB) { throw "Windows installer is unexpectedly small." }
           $metadata = Resolve-Path "desktop/dist/latest.yml" -ErrorAction Stop
           if ((Get-Item $metadata).Length -lt 20) { throw "electron-updater latest.yml is missing or empty." }
+          $metadataText = Get-Content -Raw $metadata
+          $expectedName = "Ira-Komorova-Setup.exe"
+          $metadataPath = [regex]::Match($metadataText, '(?m)^path:\s*(.+?)\s*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Windows-Installer-CI
+          path: |
+            desktop/dist/Ira-Komorova-Setup.exe
+            desktop/dist/latest.yml
+            desktop/dist/*.blockmap
+          if-no-files-found: error
+          retention-days: 14
+  build-linux:
+    needs: [build-site]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: desktop/package.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-shared-site
+          path: _site_shared
+      - name: Package the canonical shared application
+        run: |
+          mkdir -p desktop/site
+          cp -a _site_shared/. desktop/site/
+      - name: Build Linux x64 AppImage
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          python3 -m pip install Pillow
+          npm run dist:linux
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-Linux-AppImage-Unsigned
+          path: desktop/dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
+  publish-linux-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true && github.ref == 'refs/heads/main'
+    name: Publish Linux AppImage to GitHub Releases
+    runs-on: ubuntu-latest
+    needs: [build-linux]
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the exact release source commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - name: Download the Linux AppImage artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-Linux-AppImage-Unsigned
+          path: release-assets
+      - name: Validate AppImage and derive immutable release identity
+        id: linux-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          APPIMAGE="$(find release-assets -maxdepth 1 -type f -name '*.AppImage' -print -quit)"
+          test -n "$APPIMAGE"
+          test -s "$APPIMAGE"
+          chmod +x "$APPIMAGE"
+          VERSION="$(node -p "require('./desktop/package.json').version")"
+          test -n "$VERSION"
+          SHA256="$(sha256sum "$APPIMAGE" | awk '{print $1}')"
+          TAG="linux-v${VERSION}-code${GITHUB_RUN_NUMBER}-run${GITHUB_RUN_NUMBER}"
+          echo "appimage=$APPIMAGE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+      - name: Publish Linux AppImage as a permanent GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.linux-release.outputs.tag }}" \
+            "${{ steps.linux-release.outputs.appimage }}#KOMAROVA_CORE Linux AppImage x86_64" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "KOMAROVA_CORE Linux v${{ steps.linux-release.outputs.version }} (run ${{ github.run_number }})" \
+            --notes "Linux x86_64 AppImage for KOMAROVA_CORE.\n\nSource commit: ${{ github.sha }}\nWorkflow run: ${{ github.run_id }}\nAppImage SHA-256: ${{ steps.linux-release.outputs.sha256 }}\n\nThis is an unsigned AppImage. Validate it on the target Linux distribution before relying on it."
+  build-macos:
+    needs: [build-site]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: desktop/package.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-shared-site
+          path: _site_shared
+      - name: Package the canonical shared application
+        run: |
+          mkdir -p desktop/site
+          cp -a _site_shared/. desktop/site/
+      - name: Build macOS DMG
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          python3 -m pip install Pillow
+          npm run dist:mac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-macOS-DMG-Unsigned
+          path: desktop/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+  bundle-download:
+    runs-on: ubuntu-latest
+    needs: [build-android, build-windows, build-linux, build-macos]
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: package
+      - name: Create one ZIP with platform installers and instructions
+        run: |
+          cat > package/README-INSTALL.txt <<'EOF'
+          KOMAROVA_CORE platform packages
+          Android: one canonical hybrid APK. The shared Jekyll client is packaged as local assets and opened by the Java WebView shell at https://localhost; the Kotlin Compose local archive is opened from the app toolbar. The separate Capacitor preview is not included in the release bundle. This is a shared-interface package, not proof of complete cross-platform Core or feature parity. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Samsung device security, physical installation, update/data preservation, and cloud sync require separate verification.
+          Windows 10/11: an x64 NSIS installer is built. Authenticode is optional for private releases. The in-app updater accepts unsigned private releases and verifies downloaded package hashes from electron-updater metadata over HTTPS. This does not provide public publisher identity or protection against a compromised release account.
+          Linux: the x64 AppImage is an unsigned CI test artifact; run it on a compatible Linux desktop and validate the target distribution before deployment.
+          macOS: the DMG is an unsigned CI test artifact and is not notarized. Public distribution requires Apple Developer ID signing and notarization; this workflow does not bypass Gatekeeper.
+          Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
+          iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.
+          OFFLINE TEST SCOPE:
+          Android and desktop packages currently use platform-specific local storage paths. Network-backed cloud storage, remote servers, online maps, online AI and synchronization still require connectivity and separate verification.
+          Browser-local data must be tested separately from family cloud archive backup; do not use an installer as the only copy of important files.
+          Keep this ZIP intact until you have copied the installer for your device.
+          EOF
+          cd package
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          zip -r ../KOMAROVA_CORE-Installers.zip .
+          unzip -t ../KOMAROVA_CORE-Installers.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-All-Platform-Installers-ZIP
+          path: KOMAROVA_CORE-Installers.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-platform-release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.approve_release == true))
+    name: Publish unified Windows, macOS, Linux and Android release
+    runs-on: ubuntu-latest
+    needs: [build-android, build-windows, build-linux, build-macos, bundle-download]
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the exact release source commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - name: Download the canonical Android APK
+        uses: actions/download-artifact@v8
+        with:
+          name: Ira-Komarova-Android-Release
+          path: release-assets/android
+      - name: Download the Windows installer
+        uses: actions/download-artifact@v8
+        with:
+          name: Windows-Installer-CI
+          path: release-assets/windows
+      - name: Download the Linux AppImage
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-Linux-AppImage-Unsigned
+          path: release-assets/linux
+      - name: Download the macOS DMG
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-macOS-DMG-Unsigned
+          path: release-assets/macos
+      - name: Download the complete cross-platform bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-All-Platform-Installers-ZIP
+          path: release-assets/bundle
+      - name: Validate every package and calculate release checksums
+        id: platform-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find release-assets/android -type f -name '*.apk' -print -quit)"
+          EXE="$(find release-assets/windows -type f -name '*.exe' -print -quit)"
+          APPIMAGE="$(find release-assets/linux -type f -name '*.AppImage' -print -quit)"
+          DMG="$(find release-assets/macos -type f -name '*.dmg' -print -quit)"
+          BUNDLE="$(find release-assets/bundle -type f -name '*.zip' -print -quit)"
+          for file in "$APK" "$EXE" "$APPIMAGE" "$DMG" "$BUNDLE"; do
+            test -n "$file"
+            test -s "$file"
+          done
+          DESKTOP_VERSION="$(node -p "require('./desktop/package.json').version")"
+          ANDROID_VERSION="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' mobile/native-android/app/build.gradle.kts | head -n 1)"
+          ANDROID_CODE="$((100000 + GITHUB_RUN_NUMBER))"
+          test -n "$DESKTOP_VERSION"
+          test -n "$ANDROID_VERSION"
+          TAG="platform-run${GITHUB_RUN_NUMBER}"
+          mkdir -p release-assets/published
+          cp "$APK" release-assets/published/Ira-Komarova-Android-Release.apk
+          cp "$EXE" release-assets/published/Ira-Komorova-Windows-x64-Setup.exe
+          # electron-updater latest.yml references the electron-builder artifactName.
+          # Publish that exact filename as an additional asset so update downloads resolve.
+          cp "$EXE" release-assets/published/Ira-Komorova-Setup.exe
+          cp "$(find release-assets/windows -maxdepth 1 -type f -name 'latest.yml' -print -quit)" release-assets/published/latest.yml
+          cp "$(find release-assets/windows -maxdepth 1 -type f -name '*.blockmap' -print -quit)" release-assets/published/
+          cp "$APPIMAGE" release-assets/published/ira-komarova-linux-x86_64.AppImage
+          cp "$DMG" release-assets/published/Ira-Komorova-macOS-arm64.dmg
+          cp "$BUNDLE" release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip
+          cd release-assets/published
+          sha256sum * > SHA256SUMS.txt
+          {
+            echo "tag=$TAG"
+            echo "desktop_version=$DESKTOP_VERSION"
+            echo "android_version=$ANDROID_VERSION"
+            echo "android_code=$ANDROID_CODE"
+          } >> "$GITHUB_OUTPUT"
+      - name: Publish all platform packages as one permanent GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.platform-release.outputs.tag }}" \
+            "release-assets/published/Ira-Komarova-Android-Release.apk#KOMAROVA_CORE Android APK" \
+            "release-assets/published/Ira-Komorova-Windows-x64-Setup.exe#KOMAROVA_CORE Windows x64 installer" \
+            "release-assets/published/Ira-Komorova-Setup.exe#Windows updater package (electron-builder filename)" \
+            "release-assets/published/latest.yml#Windows electron-updater metadata" \
+            release-assets/published/*.blockmap \
+            "release-assets/published/ira-komarova-linux-x86_64.AppImage#KOMAROVA_CORE Linux x86_64 AppImage (unsigned)" \
+            "release-assets/published/Ira-Komorova-macOS-arm64.dmg#KOMAROVA_CORE macOS arm64 DMG (unsigned, not notarized)" \
+            "release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip#KOMAROVA_CORE complete platform bundle" \
+            "release-assets/published/SHA256SUMS.txt#SHA-256 checksums" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "KOMAROVA_CORE Platform Packages | Android ${{ steps.platform-release.outputs.android_version }} / Desktop ${{ steps.platform-release.outputs.desktop_version }}" \
+            --latest \
+            --notes "Unified cross-platform package set. Source commit: ${{ github.sha }}. Workflow run: ${{ github.run_id }}. Android version: ${{ steps.platform-release.outputs.android_version }} (versionCode ${{ steps.platform-release.outputs.android_code }}). Desktop version: ${{ steps.platform-release.outputs.desktop_version }}.\n\nAndroid signing is verified during build with the configured owner keystore. Windows Authenticode is optional; the private updater verifies package hashes from release metadata over HTTPS. Linux AppImage is unsigned. macOS DMG is unsigned and not notarized. The ZIP includes all installers, the shared-site payload and installation notes. SHA-256 values are provided in SHA256SUMS.txt.\n\nThis CI publication does not prove physical-device installation, runtime feature parity, cloud synchronization or macOS Gatekeeper acceptance."
+)
+          $metadataHash = [regex]::Match($metadataText, '(?m)^sha512:\s*(.+?)\s*
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Windows-Installer-CI
+          path: |
+            desktop/dist/Ira-Komorova-Setup.exe
+            desktop/dist/latest.yml
+            desktop/dist/*.blockmap
+          if-no-files-found: error
+          retention-days: 14
+  build-linux:
+    needs: [build-site]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: desktop/package.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-shared-site
+          path: _site_shared
+      - name: Package the canonical shared application
+        run: |
+          mkdir -p desktop/site
+          cp -a _site_shared/. desktop/site/
+      - name: Build Linux x64 AppImage
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          python3 -m pip install Pillow
+          npm run dist:linux
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-Linux-AppImage-Unsigned
+          path: desktop/dist/*.AppImage
+          if-no-files-found: error
+          retention-days: 14
+  publish-linux-release:
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true && github.ref == 'refs/heads/main'
+    name: Publish Linux AppImage to GitHub Releases
+    runs-on: ubuntu-latest
+    needs: [build-linux]
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the exact release source commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - name: Download the Linux AppImage artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-Linux-AppImage-Unsigned
+          path: release-assets
+      - name: Validate AppImage and derive immutable release identity
+        id: linux-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          APPIMAGE="$(find release-assets -maxdepth 1 -type f -name '*.AppImage' -print -quit)"
+          test -n "$APPIMAGE"
+          test -s "$APPIMAGE"
+          chmod +x "$APPIMAGE"
+          VERSION="$(node -p "require('./desktop/package.json').version")"
+          test -n "$VERSION"
+          SHA256="$(sha256sum "$APPIMAGE" | awk '{print $1}')"
+          TAG="linux-v${VERSION}-code${GITHUB_RUN_NUMBER}-run${GITHUB_RUN_NUMBER}"
+          echo "appimage=$APPIMAGE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+      - name: Publish Linux AppImage as a permanent GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.linux-release.outputs.tag }}" \
+            "${{ steps.linux-release.outputs.appimage }}#KOMAROVA_CORE Linux AppImage x86_64" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "KOMAROVA_CORE Linux v${{ steps.linux-release.outputs.version }} (run ${{ github.run_number }})" \
+            --notes "Linux x86_64 AppImage for KOMAROVA_CORE.\n\nSource commit: ${{ github.sha }}\nWorkflow run: ${{ github.run_id }}\nAppImage SHA-256: ${{ steps.linux-release.outputs.sha256 }}\n\nThis is an unsigned AppImage. Validate it on the target Linux distribution before relying on it."
+  build-macos:
+    needs: [build-site]
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: desktop/package.json
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-shared-site
+          path: _site_shared
+      - name: Package the canonical shared application
+        run: |
+          mkdir -p desktop/site
+          cp -a _site_shared/. desktop/site/
+      - name: Build macOS DMG
+        working-directory: desktop
+        run: |
+          npm install --no-audit --no-fund
+          python3 -m pip install Pillow
+          npm run dist:mac
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-macOS-DMG-Unsigned
+          path: desktop/dist/*.dmg
+          if-no-files-found: error
+          retention-days: 14
+  bundle-download:
+    runs-on: ubuntu-latest
+    needs: [build-android, build-windows, build-linux, build-macos]
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          path: package
+      - name: Create one ZIP with platform installers and instructions
+        run: |
+          cat > package/README-INSTALL.txt <<'EOF'
+          KOMAROVA_CORE platform packages
+          Android: one canonical hybrid APK. The shared Jekyll client is packaged as local assets and opened by the Java WebView shell at https://localhost; the Kotlin Compose local archive is opened from the app toolbar. The separate Capacitor preview is not included in the release bundle. This is a shared-interface package, not proof of complete cross-platform Core or feature parity. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Samsung device security, physical installation, update/data preservation, and cloud sync require separate verification.
+          Windows 10/11: an x64 NSIS installer is built. Authenticode is optional for private releases. The in-app updater accepts unsigned private releases and verifies downloaded package hashes from electron-updater metadata over HTTPS. This does not provide public publisher identity or protection against a compromised release account.
+          Linux: the x64 AppImage is an unsigned CI test artifact; run it on a compatible Linux desktop and validate the target distribution before deployment.
+          macOS: the DMG is an unsigned CI test artifact and is not notarized. Public distribution requires Apple Developer ID signing and notarization; this workflow does not bypass Gatekeeper.
+          Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
+          iPhone/iPad: open https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/install/ in Safari, then Share > Add to Home Screen. A native signed iOS IPA is not produced by this workflow.
+          OFFLINE TEST SCOPE:
+          Android and desktop packages currently use platform-specific local storage paths. Network-backed cloud storage, remote servers, online maps, online AI and synchronization still require connectivity and separate verification.
+          Browser-local data must be tested separately from family cloud archive backup; do not use an installer as the only copy of important files.
+          Keep this ZIP intact until you have copied the installer for your device.
+          EOF
+          cd package
+          find . -type f ! -name SHA256SUMS -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS
+          zip -r ../KOMAROVA_CORE-Installers.zip .
+          unzip -t ../KOMAROVA_CORE-Installers.zip
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-All-Platform-Installers-ZIP
+          path: KOMAROVA_CORE-Installers.zip
+          if-no-files-found: error
+          retention-days: 14
+
+  publish-platform-release:
+    if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.approve_release == true))
+    name: Publish unified Windows, macOS, Linux and Android release
+    runs-on: ubuntu-latest
+    needs: [build-android, build-windows, build-linux, build-macos, bundle-download]
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the exact release source commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - name: Download the canonical Android APK
+        uses: actions/download-artifact@v8
+        with:
+          name: Ira-Komarova-Android-Release
+          path: release-assets/android
+      - name: Download the Windows installer
+        uses: actions/download-artifact@v8
+        with:
+          name: Windows-Installer-CI
+          path: release-assets/windows
+      - name: Download the Linux AppImage
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-Linux-AppImage-Unsigned
+          path: release-assets/linux
+      - name: Download the macOS DMG
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-macOS-DMG-Unsigned
+          path: release-assets/macos
+      - name: Download the complete cross-platform bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-All-Platform-Installers-ZIP
+          path: release-assets/bundle
+      - name: Validate every package and calculate release checksums
+        id: platform-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK="$(find release-assets/android -type f -name '*.apk' -print -quit)"
+          EXE="$(find release-assets/windows -type f -name '*.exe' -print -quit)"
+          APPIMAGE="$(find release-assets/linux -type f -name '*.AppImage' -print -quit)"
+          DMG="$(find release-assets/macos -type f -name '*.dmg' -print -quit)"
+          BUNDLE="$(find release-assets/bundle -type f -name '*.zip' -print -quit)"
+          for file in "$APK" "$EXE" "$APPIMAGE" "$DMG" "$BUNDLE"; do
+            test -n "$file"
+            test -s "$file"
+          done
+          DESKTOP_VERSION="$(node -p "require('./desktop/package.json').version")"
+          ANDROID_VERSION="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' mobile/native-android/app/build.gradle.kts | head -n 1)"
+          ANDROID_CODE="$((100000 + GITHUB_RUN_NUMBER))"
+          test -n "$DESKTOP_VERSION"
+          test -n "$ANDROID_VERSION"
+          TAG="platform-run${GITHUB_RUN_NUMBER}"
+          mkdir -p release-assets/published
+          cp "$APK" release-assets/published/Ira-Komarova-Android-Release.apk
+          cp "$EXE" release-assets/published/Ira-Komorova-Windows-x64-Setup.exe
+          # electron-updater latest.yml references the electron-builder artifactName.
+          # Publish that exact filename as an additional asset so update downloads resolve.
+          cp "$EXE" release-assets/published/Ira-Komorova-Setup.exe
+          cp "$(find release-assets/windows -maxdepth 1 -type f -name 'latest.yml' -print -quit)" release-assets/published/latest.yml
+          cp "$(find release-assets/windows -maxdepth 1 -type f -name '*.blockmap' -print -quit)" release-assets/published/
+          cp "$APPIMAGE" release-assets/published/ira-komarova-linux-x86_64.AppImage
+          cp "$DMG" release-assets/published/Ira-Komorova-macOS-arm64.dmg
+          cp "$BUNDLE" release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip
+          cd release-assets/published
+          sha256sum * > SHA256SUMS.txt
+          {
+            echo "tag=$TAG"
+            echo "desktop_version=$DESKTOP_VERSION"
+            echo "android_version=$ANDROID_VERSION"
+            echo "android_code=$ANDROID_CODE"
+          } >> "$GITHUB_OUTPUT"
+      - name: Publish all platform packages as one permanent GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.platform-release.outputs.tag }}" \
+            "release-assets/published/Ira-Komarova-Android-Release.apk#KOMAROVA_CORE Android APK" \
+            "release-assets/published/Ira-Komorova-Windows-x64-Setup.exe#KOMAROVA_CORE Windows x64 installer" \
+            "release-assets/published/latest.yml#Windows electron-updater metadata" \
+            release-assets/published/*.blockmap \
+            "release-assets/published/ira-komarova-linux-x86_64.AppImage#KOMAROVA_CORE Linux x86_64 AppImage (unsigned)" \
+            "release-assets/published/Ira-Komorova-macOS-arm64.dmg#KOMAROVA_CORE macOS arm64 DMG (unsigned, not notarized)" \
+            "release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip#KOMAROVA_CORE complete platform bundle" \
+            "release-assets/published/SHA256SUMS.txt#SHA-256 checksums" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "KOMAROVA_CORE Platform Packages | Android ${{ steps.platform-release.outputs.android_version }} / Desktop ${{ steps.platform-release.outputs.desktop_version }}" \
+            --latest \
+            --notes "Unified cross-platform package set. Source commit: ${{ github.sha }}. Workflow run: ${{ github.run_id }}. Android version: ${{ steps.platform-release.outputs.android_version }} (versionCode ${{ steps.platform-release.outputs.android_code }}). Desktop version: ${{ steps.platform-release.outputs.desktop_version }}.\n\nAndroid signing is verified during build with the configured owner keystore. Windows Authenticode is optional; the private updater verifies package hashes from release metadata over HTTPS. Linux AppImage is unsigned. macOS DMG is unsigned and not notarized. The ZIP includes all installers, the shared-site payload and installation notes. SHA-256 values are provided in SHA256SUMS.txt.\n\nThis CI publication does not prove physical-device installation, runtime feature parity, cloud synchronization or macOS Gatekeeper acceptance."
+)
+          if (-not $metadataPath.Success -or $metadataPath.Groups[1].Value -ne $expectedName) {
+            throw "latest.yml path does not match the published Windows installer name."
+          }
+          if (-not $metadataHash.Success) { throw "latest.yml does not contain the SHA-512 package hash." }
+          $actualHash = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes($installer)))
+          if ($actualHash -ne $metadataHash.Groups[1].Value) { throw "latest.yml SHA-512 does not match the Windows installer." }
           $blockmap = Get-ChildItem "desktop/dist" -Filter "*.blockmap" | Select-Object -First 1
           if (-not $blockmap) { throw "electron-updater blockmap is missing." }
-          Write-Host "Installer, latest.yml and blockmap are present."
+          Write-Host "Installer, latest.yml path, SHA-512 and blockmap are verified."
       - uses: actions/upload-artifact@v7
         with:
           name: Windows-Installer-CI
