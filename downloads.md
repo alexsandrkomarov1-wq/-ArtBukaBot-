@@ -42,4 +42,6 @@ A matching SHA-256 digest confirms file integrity relative to the published mani
 - [About KOMAROVA_CORE]({{ '/about/' | relative_url }})
 - [Installation instructions]({{ '/install/' | relative_url }})
 
-**Signing attribution:** KOMAROVA_CORE is not currently claiming SignPath Foundation signing. The statement “Free code signing provided by SignPath.io, certificate by SignPath Foundation” will be shown only if SignPath actually signs a published release.
+**SignPath Foundation status:** the project owner has submitted an application; the review outcome is pending. No SignPath certificate has been issued or configured, and no release is represented as SignPath-signed. The Windows x64 installer is built unsigned unless separate Authenticode signing credentials are configured and the signature is verified. The repository currently has no LICENSE file and is not declared open-source; this may affect eligibility for a program requiring an OSI-approved license. No license change is implied or authorized.
+
+The attribution “Free code signing provided by SignPath.io, certificate by SignPath Foundation” will appear only after actual approval and signing of a release.
