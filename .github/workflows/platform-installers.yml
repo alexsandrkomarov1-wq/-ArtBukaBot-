@@ -338,6 +338,50 @@ jobs:
           path: desktop/dist/*.AppImage
           if-no-files-found: error
           retention-days: 14
+  publish-linux-release:
+    name: Publish Linux AppImage to GitHub Releases
+    runs-on: ubuntu-latest
+    needs: [build-linux]
+    permissions:
+      contents: write
+      actions: read
+    steps:
+      - name: Check out the exact release source commit
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
+      - name: Download the Linux AppImage artifact
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-Linux-AppImage-Unsigned
+          path: release-assets
+      - name: Validate AppImage and derive immutable release identity
+        id: linux-release
+        shell: bash
+        run: |
+          set -euo pipefail
+          APPIMAGE="$(find release-assets -maxdepth 1 -type f -name '*.AppImage' -print -quit)"
+          test -n "$APPIMAGE"
+          test -s "$APPIMAGE"
+          chmod +x "$APPIMAGE"
+          VERSION="$(node -p "require('./desktop/package.json').version")"
+          test -n "$VERSION"
+          SHA256="$(sha256sum "$APPIMAGE" | awk '{print $1}')"
+          TAG="linux-v${VERSION}-code${GITHUB_RUN_NUMBER}-run${GITHUB_RUN_NUMBER}"
+          echo "appimage=$APPIMAGE" >> "$GITHUB_OUTPUT"
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "sha256=$SHA256" >> "$GITHUB_OUTPUT"
+      - name: Publish Linux AppImage as a permanent GitHub Release asset
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ steps.linux-release.outputs.tag }}" \
+            "${{ steps.linux-release.outputs.appimage }}#KOMAROVA_CORE Linux AppImage x86_64" \
+            --repo "${{ github.repository }}" \
+            --target "${{ github.sha }}" \
+            --title "KOMAROVA_CORE Linux v${{ steps.linux-release.outputs.version }} (run ${{ github.run_number }})" \
+            --notes "Linux x86_64 AppImage for KOMAROVA_CORE.\n\nSource commit: ${{ github.sha }}\nWorkflow run: ${{ github.run_id }}\nAppImage SHA-256: ${{ steps.linux-release.outputs.sha256 }}\n\nThis is an unsigned AppImage. Validate it on the target Linux distribution before relying on it."
   build-macos:
     needs: [build-site]
     runs-on: macos-latest
