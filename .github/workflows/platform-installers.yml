@@ -306,7 +306,17 @@ jobs:
           if ((Get-Item $metadata).Length -lt 20) { throw "electron-updater latest.yml is missing or empty." }
           $metadataText = Get-Content -Raw $metadata
           $expectedName = "Ira-Komorova-Setup.exe"
-          $metadataPath = [regex]::Match($metadataText, '(?m)^path:\s*(.+?)\s*
+          $metadataPathLine = $metadataText -split "`r?`n" | Where-Object { $_.StartsWith("path:") } | Select-Object -First 1
+          $metadataHashLine = $metadataText -split "`r?`n" | Where-Object { $_.StartsWith("sha512:") } | Select-Object -First 1
+          if (-not $metadataPathLine -or -not $metadataHashLine) { throw "latest.yml must contain path and sha512 entries." }
+          $metadataPathValue = $metadataPathLine.Substring(5).Trim()
+          $metadataHashValue = $metadataHashLine.Substring(7).Trim()
+          if ($metadataPathValue -ne $expectedName) { throw "latest.yml path does not match the Windows installer name." }
+          $actualHash = [Convert]::ToBase64String([Security.Cryptography.SHA512]::HashData([IO.File]::ReadAllBytes($installer)))
+          if ($actualHash -ne $metadataHashValue) { throw "latest.yml SHA-512 does not match the Windows installer." }
+          $blockmap = Get-ChildItem "desktop/dist" -Filter "*.blockmap" | Select-Object -First 1
+          if (-not $blockmap) { throw "electron-updater blockmap is missing." }
+          Write-Host "Installer, latest.yml path, SHA-512 and blockmap are verified."
       - uses: actions/upload-artifact@v7
         with:
           name: Windows-Installer-CI
