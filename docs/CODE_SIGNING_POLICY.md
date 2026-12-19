@@ -22,11 +22,9 @@ This policy explains how release artifacts are built, checked, signed, approved 
 
 The project maintainer is responsible for reviewing the source commit and relevant workflow changes, checking build and signing evidence, approving publication, disclosing limitations, and retaining the source commit, workflow run, checksums and release URL.
 
-**Current limitation:** the unified platform workflow is triggered by pushes to main and publishes automatically. A manual GitHub Environment approval gate has not yet been verified as configured. Therefore manual approval is **not yet enforced** for every published release.
+**Manual release gate:** the unified platform workflow now builds on pushes to main but will publish only when the maintainer manually starts the workflow from main and checks the explicit approve_release confirmation. The separate signed-Windows workflow uses the same explicit confirmation and no longer publishes merely because a v* tag is pushed. This is a code-level approval gate; it becomes verified only after the updated workflows pass and a test confirms that a normal push skips all publishing jobs while a manually approved run proceeds.
 
-Before claiming that manual approval is active, the repository must have a protected GitHub Environment named release-approval with required reviewers, and the publishing job must reference that environment. The protection settings and an actual waiting-for-approval test must be verified.
-
-The project currently has an individual maintainer. Independent Author, Reviewer and Approver separation is not established. This limitation must not be hidden or represented as a multi-person review process.
+The project currently has an individual maintainer. Independent Author, Reviewer and Approver separation is not established. The owner performs the final release decision; this is not represented as an independent multi-person review process. This limitation may affect eligibility for third-party signing programs that require separate roles.
 
 ## 4. Platform signing status
 
