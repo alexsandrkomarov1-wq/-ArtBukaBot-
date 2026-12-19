@@ -15,7 +15,15 @@ if "NativeArchiveActivity" not in manifest.read_text(encoding="utf-8"):
     raise SystemExit("Kotlin local archive activity is not registered")
 if "androidx.webkit:webkit" not in gradle.read_text(encoding="utf-8"):
     raise SystemExit("AndroidX WebKit dependency is missing")
-print("Native Java Android shell contract: OK")
+if "checkForAndroidRelease(null)" not in java:
+    raise SystemExit("Android APK release channel must be checked automatically at app startup")
+if "https://api.github.com/repos/alexsandrkomarov1-wq/-ArtBukaBot-/releases?per_page=100" not in java:
+    raise SystemExit("Android updater must use the permanent GitHub Releases source")
+if 'Pattern.compile("-code([0-9]+)-run[0-9]+$")' not in java or "releaseCode <= installedCode" not in java:
+    raise SystemExit("Android updater must compare the published APK versionCode with the installed versionCode")
+if '.setPositiveButton("Обновить"' not in java:
+    raise SystemExit("Android release notification must expose the Обновить action")
+print("Native Java Android shell and permanent APK release updater contract: OK")
 
 java = main.read_text(encoding="utf-8")
 if "showSpacesMenu()" not in java or "IRA ART SPACE" not in java or "/health/#nutrition" not in java:
