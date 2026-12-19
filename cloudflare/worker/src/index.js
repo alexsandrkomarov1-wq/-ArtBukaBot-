@@ -280,7 +280,7 @@ export default {
     if (request.method === "GET" && url.pathname === "/api/drive/config") {
       return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "", pickerApiKey: env.GOOGLE_PICKER_API_KEY || "" }, 200, headers);
     }
-    if (request.method === "GET" && url.pathname === "/api/telegram/status") { const configured = Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID); return json({ service: "telegram-bridge", configured, outbound: configured, ownerAuthorizationConfigured: Boolean(String(env.TELEGRAM_ALLOWED_EMAILS || "").trim()), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
+    if (request.method === "GET" && url.pathname === "/api/telegram/status") { const botTokenConfigured = Boolean(env.TELEGRAM_BOT_TOKEN); const chatIdConfigured = Boolean(env.TELEGRAM_CHAT_ID); const configured = botTokenConfigured && chatIdConfigured; return json({ service: "telegram-bridge", configured, outbound: configured, botTokenConfigured, chatIdConfigured, ownerAuthorizationConfigured: Boolean(String(env.TELEGRAM_ALLOWED_EMAILS || "").trim()), googleOAuthConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
     if (request.method === "GET" && url.pathname === "/release.json") {
       return json({ project_uid: "KCORE-7F3A6B2E-2026-0001", commit_sha: env.KCORE_RELEASE_SHA || "unversioned", artifact: "github-pages" }, 200, headers);
     }
