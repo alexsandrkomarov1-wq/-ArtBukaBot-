@@ -297,6 +297,7 @@ jobs:
           $appSignature = Get-AuthenticodeSignature -FilePath $appExe.FullName
           if ($installerSignature.Status -ne "Valid" -or $appSignature.Status -ne "Valid") { throw "Installer or application Authenticode signature is invalid." }
           if ($installerSignature.SignerCertificate.Subject -ne $appSignature.SignerCertificate.Subject -or $installerSignature.SignerCertificate.Subject -ne $env:WIN_PUBLISHER_NAME) { throw "Unexpected Authenticode publisher identity." }
+      # Validate the exact unsigned/signed installer and the updater metadata before release.
       - name: Validate Windows installer and updater metadata
         shell: pwsh
         run: |
