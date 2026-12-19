@@ -48,6 +48,10 @@ Path("_site/release.json").write_text(
     json.dumps(release, ensure_ascii=False, indent=2) + "\n",
     encoding="utf-8",
 )
+Path("cloudflare/worker/src/release-identity.generated.js").write_text(
+    'export const WORKER_BUILD_SHA = "' + release_sha + '";\n',
+    encoding="utf-8",
+)
 
 # Workers Builds runs build and deploy commands in the same CI workspace.
 # The dashboard currently deploys with plain npx wrangler deploy, so inject
@@ -73,4 +77,5 @@ PY
 
 test "$(python3 -c 'import json; print(json.load(open("_site/release.json", encoding="utf-8"))["commit_sha"])')" = "$release_sha"
 grep -Fq "KCORE_RELEASE_SHA = \"$release_sha\"" cloudflare/worker/wrangler.toml
+node --check cloudflare/worker/src/release-identity.generated.js
 echo "Cloudflare Worker build prepared both asset and runtime identity for commit: $release_sha"

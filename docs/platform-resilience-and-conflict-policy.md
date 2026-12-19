@@ -140,7 +140,7 @@ GitHub Actions workflow `.github/workflows/pages-build.yml` отвечает т�
 
 - **Root directory:** `/cloudflare/worker`
 - **Build command:** `bash build-site.sh`
-- **Deploy command:** `bash deploy-from-workers-builds.sh`
+- **Deploy command:** `npx wrangler deploy` (the current dashboard setting)
 - **Production branch:** `main`
 - **Build variables:** отдельные переменные SHA не задаются вручную. Workers Builds должен передать системные `WORKERS_CI`, `WORKERS_CI_BRANCH` и `WORKERS_CI_COMMIT_SHA`.
 
