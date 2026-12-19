@@ -10,6 +10,9 @@ plugins:
   - jekyll-seo-tag
 header_pages:
   - about.md
+  - downloads.md
+  - privacy.md
+  - code-signing-policy.md
 minima:
   skin: classic
 exclude:
