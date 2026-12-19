@@ -299,12 +299,23 @@ export default {
         asset_sha: assetSha,
       };
       if (url.pathname === "/release.json") return json(identity, 200, headers);
+      const releaseIdentityValid = Boolean(
+        assetSha && runtimeSha && assetSha === runtimeSha &&
+        release.project_uid === "KCORE-7F3A6B2E-2026-0001"
+      );
       return json({
-        ok: releaseSha !== "unversioned" && (!runtimeSha || runtimeSha === releaseSha),
+        ok: releaseIdentityValid,
         service: "artbukabot",
         releaseSha,
         runtimeReleaseSha: runtimeSha,
         assetReleaseSha: assetSha,
+        releaseIdentity: {
+          valid: releaseIdentityValid,
+          projectUidValid: release.project_uid === "KCORE-7F3A6B2E-2026-0001",
+          runtimeShaPresent: Boolean(runtimeSha),
+          assetShaPresent: Boolean(assetSha),
+          runtimeMatchesAssets: Boolean(runtimeSha && assetSha && runtimeSha === assetSha)
+        },
         googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID),
         telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
         archiveProvider: "google-drive",
