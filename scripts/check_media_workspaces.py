@@ -48,7 +48,7 @@ assert (root / "media-player.md").is_file(), "Universal web media player page mu
 assert '/media-player/' in menu and 'class="kc-native-player"' in player_page
 assert 'id="kc-native-url"' in player_page and 'id="kc-native-open-url"' in player_page and 'id="kc-native-launch"' in player_page
 assert 'id="kc-native-launch"' in player_page and 'Открыть в Chrome' in player_page
-assert "new URL(urlInput.value.trim())" in player_js and 'url.protocol !== "https:"' in player_js and 'window.open(items[active].url, "_blank")' in player_js
+assert "new URL(urlInput.value.trim())" in player_js and 'url.protocol !== "https:"' in player_js and "window.location.assign(items[active].url)" in player_js and "window.open(" not in player_js
 assert "local: true" in player_js and "local: false" in player_js and "URL.revokeObjectURL(url)" in player_js
 assert 'id="local-media-workspace"' not in media_page and 'id="media-local-vault"' not in media_page
 assert "Google Диск" in cloud_page and "Общая семейная папка «IRA KOMAROVA»" in cloud_page
