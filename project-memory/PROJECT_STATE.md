@@ -151,3 +151,16 @@
 - Полный журнал, IDs артефактов, размеры, границы подтверждений и дальнейшие контрольные пункты: [`docs/RELEASE_RUN_1343_2026-12-19.md`](../docs/RELEASE_RUN_1343_2026-12-19.md).
 - На момент записи единая задача публикации GitHub Release ещё выполнялась. Не объявлять Release `platform-run1343`, целостность опубликованных assets или сквозное автообновление со старой установленной программы подтверждёнными до отдельных проверок.
 - Старая локальная Windows-установка не заменялась и не изменялась.
+
+
+### Итог публикации платформ 1.2.4 — run 1343
+
+- **Постоянный Release опубликован:** [platform-run1343](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1343), не draft.
+- Run `50551525400` завершился `completed / success`; build-site, Windows, Android, Linux, macOS, bundle-download и единая публикация успешны.
+- В Release опубликованы Android APK, Windows x64 installer (два совместимых имени), `latest.yml`, blockmap, Linux AppImage, macOS DMG, полный platform ZIP и SHA256SUMS.
+- Windows updater metadata независимо проверена: версия 1.2.4, размер и SHA-512 совпали с реально скачанным EXE. Windows Authenticode не настроен, установщик unsigned.
+- Android APK независимо проверен: SHA-256 `141a42e6a00184ba860dcb558e66b79e0fbc71c12c29183471766cf6b3faf48c`; apksigner `Verifies`, v2 true, один signer; fingerprint `6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925` совпадает с ранее утверждённым Android release certificate. Android runtime dependency audit PASS.
+- Linux AppImage unsigned; macOS DMG unsigned и не нотариализирован. Эти ограничения явно отражены в Release.
+- Windows desktop version 1.2.4; Android app version 1.2.3 / versionCode 101343.
+- Старая локальная Windows-программа пользователя не заменялась. Установка новой версии и сквозное автообновление со старой установки не тестировались.
+- Подробный протокол, ссылки, размеры, fingerprints и checksum: [`docs/RELEASE_RUN_1343_2026-12-19.md`](../docs/RELEASE_RUN_1343_2026-12-19.md).
