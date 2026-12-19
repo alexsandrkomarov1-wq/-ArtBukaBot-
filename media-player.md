@@ -5,6 +5,8 @@ permalink: /media-player/
 description: Встроенный медиаплеер Chromium для локального и потокового воспроизведения
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-native-media-player.css' | relative_url }}?v=20261219-1">
+<div id="local-media-workspace" class="kc-player-anchor" aria-hidden="true"></div>
+<div id="media-local-vault" class="kc-player-anchor" aria-hidden="true"></div>
 <section class="kc-native-player" aria-label="Медиаплеер KOMAROVA_CORE">
   <h1>Медиаплеер</h1>
   <p>Проигрыватель использует встроенные аудио- и видеовозможности Chromium, как в Google Chrome. Локальные файлы остаются на устройстве.</p>
