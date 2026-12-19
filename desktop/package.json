@@ -1,7 +1,7 @@
 {
   "name": "komarova-core-desktop",
   "version": "1.2.3",
-  "description": "Семейный мир Иры Комаровой",
+  "description": "KOMAROVA_CORE personal cross-platform environment",
   "main": "main.cjs",
   "private": true,
   "scripts": {
@@ -79,6 +79,6 @@
       "category": "public.app-category.lifestyle"
     }
   },
-  "productName": "Ira Komarova KOMAROVA_CORE",
+  "productName": "KOMAROVA_CORE",
   "homepage": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-"
 }
