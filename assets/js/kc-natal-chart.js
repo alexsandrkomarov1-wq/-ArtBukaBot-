@@ -3,6 +3,11 @@
 const root=document.querySelector("[data-kc-natal]");
 if(!root)return;
 const $=s=>root.querySelector(s);
+const tabs=root.querySelectorAll("[data-sky-tab]");
+tabs.forEach(b=>b.addEventListener("click",()=>{
+ tabs.forEach(x=>{const active=x===b;x.setAttribute("aria-selected",active?"true":"false");});
+ root.querySelectorAll("[data-sky-panel]").forEach(p=>p.hidden=p.dataset.skyPanel!==b.dataset.skyTab);
+}));
 if(!window.KCNatalEngine){
  const status=$("[data-natal-status]");
  if(status)status.textContent="Движок натальной карты не загрузился. Переключение вкладок и независимые инструменты остаются доступными; обнови приложение после восстановления сети.";
@@ -159,9 +164,4 @@ form.addEventListener("submit",e=>{
 });
 $("[data-natal-use-city]").addEventListener("click",syncCity);
 loadHistory();
-const tabs=root.querySelectorAll("[data-sky-tab]");
-tabs.forEach(b=>b.addEventListener("click",()=>{
- tabs.forEach(x=>{const active=x===b;x.setAttribute("aria-selected",active?"true":"false");});
- root.querySelectorAll("[data-sky-panel]").forEach(p=>p.hidden=p.dataset.skyPanel!==b.dataset.skyTab);
-}));
 })();
