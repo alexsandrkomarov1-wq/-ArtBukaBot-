@@ -93,13 +93,50 @@ jobs:
       - name: Check JavaScript syntax
         working-directory: desktop
         run: node --check main.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check preload.cjs; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }; node --check renderer.js
-      - name: Build Windows installer with branded desktop and Start Menu shortcuts
+      - name: Detect Windows Authenticode signing material
+        id: windows-signing
+        shell: pwsh
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
+        run: |
+          $enabled = -not [string]::IsNullOrWhiteSpace($env:WIN_CSC_LINK) -and -not [string]::IsNullOrWhiteSpace($env:WIN_CSC_KEY_PASSWORD) -and -not [string]::IsNullOrWhiteSpace($env:WIN_PUBLISHER_NAME)
+          "enabled=$($enabled.ToString().ToLowerInvariant())" >> $env:GITHUB_OUTPUT
+      - name: Pin Windows updater to the configured publisher
+        if: steps.windows-signing.outputs.enabled == 'true'
+        working-directory: desktop
+        env:
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
+        run: npm run configure:signing
+      - name: Build signed Windows installer
+        if: steps.windows-signing.outputs.enabled == 'true'
+        working-directory: desktop
+        env:
+          WIN_CSC_LINK: ${{ secrets.WIN_CSC_LINK }}
+          WIN_CSC_KEY_PASSWORD: ${{ secrets.WIN_CSC_KEY_PASSWORD }}
+        run: npm run dist:win
+      - name: Build unsigned Windows CI test installer
+        if: steps.windows-signing.outputs.enabled != 'true'
         working-directory: desktop
         run: npm run dist:win
-      - name: Upload installer
+      - name: Verify Windows Authenticode signatures
+        if: steps.windows-signing.outputs.enabled == 'true'
+        shell: pwsh
+        env:
+          WIN_PUBLISHER_NAME: ${{ secrets.WIN_PUBLISHER_NAME }}
+        run: |
+          $installer = Resolve-Path "desktop/dist/Ira-Komorova-Setup.exe"
+          $appExe = Get-ChildItem "desktop/dist/win-unpacked" -Filter "*.exe" | Where-Object { $_.Name -eq "Ира Комарова.exe" } | Select-Object -First 1
+          if (-not $appExe) { throw "Packaged application executable was not found." }
+          $installerSignature = Get-AuthenticodeSignature -FilePath $installer
+          $appSignature = Get-AuthenticodeSignature -FilePath $appExe.FullName
+          if ($installerSignature.Status -ne "Valid" -or $appSignature.Status -ne "Valid") { throw "Installer or application Authenticode signature is invalid." }
+          if ($installerSignature.SignerCertificate.Subject -ne $appSignature.SignerCertificate.Subject -or $installerSignature.SignerCertificate.Subject -ne $env:WIN_PUBLISHER_NAME) { throw "Unexpected Authenticode publisher identity." }
+      - name: Upload Windows installer test artifact
         uses: actions/upload-artifact@v7
         with:
-          name: KOMAROVA_CORE-Windows-Installer
+          name: ${{ steps.windows-signing.outputs.enabled == 'true' && 'KOMAROVA_CORE-Windows-Installer-Signed-CI' || 'KOMAROVA_CORE-Windows-Installer-Unsigned-CI' }}
           path: desktop/dist/*.exe
           if-no-files-found: error
           retention-days: 14
