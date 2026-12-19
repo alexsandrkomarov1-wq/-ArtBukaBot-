@@ -124,3 +124,34 @@ Worker не может объявить себя владельцем файла
 Для каждой возможности должны быть явно определены основной исполнитель, разрешённые резервные исполнители, входной/выходной контракт, права, health probe, тайм-аут, retry policy, idempotency и audit event. Резерв выбирается только после успешной проверки готовности и совместимости. Если проверенного резерва нет, Core сохраняет операцию в локальном outbox и сообщает, что удалённая операция ожидает выполнения.
 
 Функции могут резервироваться между платформами только если семантика результата, права доступа, приватность и целостность эквивалентны. Нельзя подменять Android установщик Windows-пакетом, подпись Authenticode сертификатом Android, Apple notarization чужим CI статусом или облачное сохранение локальным HTTP 200.
+
+
+## 8. Независимые процессы публикации GitHub Pages и Cloudflare Worker
+
+GitHub Pages и Cloudflare Worker — два независимых production-процесса. Каждый процесс получает исходный код из `main`, самостоятельно собирает собственный артефакт и публикует его в своей инфраструктуре. Сборка или задержка одного процесса не должна отменять или подменять публикацию другого.
+
+### GitHub Pages
+
+GitHub Actions workflow `.github/workflows/pages-build.yml` отвечает только за Pages: сборку Jekyll, проверку сайта, запись SHA своего артефакта и публикацию Pages. Он не разворачивает Worker.
+
+### Cloudflare Workers Builds
+
+Для production-сервиса `artbukabot` в Cloudflare Dashboard должны быть установлены следующие команды:
+
+- **Root directory:** `/cloudflare/worker`
+- **Build command:** `bash build-site.sh`
+- **Deploy command:** `bash deploy-from-workers-builds.sh`
+- **Production branch:** `main`
+- **Build variables:** отдельные переменные SHA не задаются вручную. Workers Builds должен передать системные `WORKERS_CI`, `WORKERS_CI_BRANCH` и `WORKERS_CI_COMMIT_SHA`.
+
+`build-site.sh` является входной точкой именно Worker-процесса и вызывает `build-site-for-workers-builds.sh`. Этот скрипт собирает отдельный статический bundle и записывает в `_site/release.json` точный SHA сборки Cloudflare. `deploy-from-workers-builds.sh` проверяет тот же SHA и передаёт его в Wrangler как `KCORE_RELEASE_SHA` перед публикацией.
+
+Не заменять Deploy command на прямой `npx wrangler deploy`: такая команда обходит проверку SHA и не передаёт runtime release identity. Не запускать Pages workflow как способ развернуть Worker.
+
+### Смысл статусов
+
+- Pages build/deploy success подтверждает только публикацию Pages.
+- Cloudflare Workers Builds Ready/Deployed подтверждает только соответствующую сборку/публикацию Worker.
+- Состояние `/health` и совпадение release SHA проверяются отдельно после обеих публикаций.
+- Несовпадение версий фиксируется как реальное расхождение артефактов. Оно не устраняется изменением результата проверки или принудительным `health.ok=true`.
+- Статус Skipped у Cloudflare Build означает, что этот commit не был опубликован данным запуском; его нельзя считать успешной публикацией или подменять статусом GitHub Pages.
