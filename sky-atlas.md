@@ -4,8 +4,8 @@ title: Небесная карта, натальная карта и Таро
 permalink: /sky-atlas/
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-tarot.css' | relative_url }}?v=20261218-3">
-<link rel="stylesheet" href="{{ '/assets/css/kc-natal-chart.css' | relative_url }}?v=20261218-3">
-<link rel="stylesheet" href="{{ '/assets/css/kc-personal-symbolic.css' | relative_url }}?v=20261218-1">
+<link rel="stylesheet" href="{{ '/assets/css/kc-natal-chart.css' | relative_url }}?v=20261219-1">
+<link rel="stylesheet" href="{{ '/assets/css/kc-personal-symbolic.css' | relative_url }}?v=20261219-1">
 <section class="kc-sky-workspace" data-kc-natal>
   <p class="kc-sky-eyebrow">ЛИЧНОЕ ПРОСТРАНСТВО · ЛОКАЛЬНЫЕ ИНСТРУМЕНТЫ KOMAROVA_CORE</p>
   <h1>Небесная карта и символические практики</h1>
@@ -23,11 +23,11 @@ permalink: /sky-atlas/
     <h2>Построение натальной карты</h2>
     <p>Введи дату, местное время и место рождения. Сначала выбери страну или территорию, затем реальный город. Координаты и часовой пояс подставятся из локального справочника; для остальных мест можно указать данные вручную.</p>
     <form class="kc-natal-form" data-natal-form>
-      <label>Дата рождения<input type="date" data-natal-date required></label>
-      <label>Местное время рождения<input type="time" data-natal-time value="12:00" required></label>
-      <label class="wide">Страна или территория рождения<select data-natal-country required></select></label>
-      <label class="wide">Город рождения<select data-natal-city-choice required></select></label>
-      <label class="wide">Или введи место вручную<input type="text" list="kc-natal-cities" data-natal-city placeholder="Например, Амстердам, Нидерланды" autocomplete="off" required><datalist id="kc-natal-cities"></datalist></label>
+      <label>Дата рождения<input type="date" data-natal-date autocomplete="bday" required></label>
+      <label>Местное время рождения<input type="time" data-natal-time required><small>Укажи время по местным часам места рождения. Неизвестное время нельзя заменять значением 12:00.</small></label>
+      <label class="wide">Страна или территория рождения<select data-natal-country required><option value="" selected disabled>Сначала выбери страну или территорию</option></select></label>
+      <label class="wide">Город рождения<select data-natal-city-choice required><option value="" selected disabled>Сначала выбери страну</option></select></label>
+      <label class="wide">Или введи место вручную<input type="text" list="kc-natal-cities" data-natal-city placeholder="Только если города нет в списке" autocomplete="off"><small>Для ручного места обязательно укажи координаты и часовой пояс IANA. Неизвестные данные не подставляются автоматически.</small><datalist id="kc-natal-cities"></datalist></label>
       <label>Широта<input type="number" data-natal-lat min="-90" max="90" step="0.0001" placeholder="52.3676" required></label>
       <label>Долгота<input type="number" data-natal-lon min="-180" max="180" step="0.0001" placeholder="4.9041" required></label>
       <label class="wide">Часовой пояс IANA<input type="text" data-natal-zone value="Europe/Amsterdam" placeholder="Europe/Amsterdam" required></label>
@@ -126,8 +126,8 @@ permalink: /sky-atlas/
   </section>
   <p class="kc-sky-note">Натальная карта, Таро и гороскоп относятся к символическим практикам, а не к научным методам предсказания. Интернет-справки и погода являются дополнительными источниками; отсутствие сети не блокирует локальные расчёты и сохранённые данные.</p>
 </section>
-<script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261218-3" defer></script>
-<script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261218-3" defer></script>
+<script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261219-1" defer></script>
+<script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261219-1" defer></script>
 <script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-3" defer></script>
 <script src="{{ '/assets/js/kc-knowledge-weather.js' | relative_url }}?v=20261218-4" defer></script>
