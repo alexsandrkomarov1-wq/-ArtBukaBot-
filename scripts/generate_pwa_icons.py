@@ -4,7 +4,21 @@ import math
 
 OUT = Path("assets/icons")
 OUT.mkdir(parents=True, exist_ok=True)
-FONT = "/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"
+FONT_CANDIDATES = (
+    Path("/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf"),
+    Path("/usr/share/fonts/dejavu/DejaVuSans-Bold.ttf"),
+    Path("C:/Windows/Fonts/arialbd.ttf"),
+    Path("C:/Windows/Fonts/segoeuib.ttf"),
+)
+
+def load_brand_font(size: int):
+    for candidate in FONT_CANDIDATES:
+        if candidate.is_file():
+            try:
+                return ImageFont.truetype(str(candidate), size)
+            except OSError:
+                continue
+    return ImageFont.load_default()
 
 def render(size: int) -> Image.Image:
     image = Image.new("RGB", (size, size), (250, 246, 251))
@@ -34,7 +48,7 @@ def render(size: int) -> Image.Image:
                  fill=(255, 251, 253), outline=(214, 194, 224),
                  width=max(2, size//90))
 
-    font = ImageFont.truetype(FONT, int(size*.235))
+    font = load_brand_font(int(size*.235))
     label = "ИК"
     box = draw.textbbox((0, 0), label, font=font)
     draw.text((center-(box[2]-box[0])/2,
