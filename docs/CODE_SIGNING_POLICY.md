@@ -3,7 +3,7 @@
 **Policy owner:** KOMAROVA_CORE project maintainer (alexsandrkomarov1-wq).
 **Scope:** Windows, Android, Linux and macOS release artifacts.
 **Status:** Published policy; controls are only active where explicitly marked verified below.
-**Last reviewed:** 2026-12-19.
+**Last reviewed:** 2026-12-20.
 
 ## 1. Purpose
 
@@ -38,6 +38,8 @@ The following status reflects the latest published platform package set reviewed
 | macOS | arm64 DMG | Unsigned and not notarized. |
 
 A latest.yml file and Windows blockmap are update metadata, not a digital signature. The Windows in-app updater requires a valid trusted publisher signature; unsigned packages must not be described as supported signed updates.
+
+The project UID (`KCORE-7F3A6B2E-2026-0001`), application ID, owner access code and password identify or authorize use of the application; they are not code-signing certificates and do not cryptographically sign executable files. Binary signatures are platform-specific and must be verified with the native platform tooling. A certificate or signature from one platform cannot be substituted for another platform's signing requirement.
 
 ## 5. Verification requirements
 
