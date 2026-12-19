@@ -22,7 +22,7 @@ This policy explains how release artifacts are built, checked, signed, approved 
 
 The project maintainer is responsible for reviewing the source commit and relevant workflow changes, checking build and signing evidence, approving publication, disclosing limitations, and retaining the source commit, workflow run, checksums and release URL.
 
-**Manual release gate:** the unified platform workflow now builds on pushes to main but will publish only when the maintainer manually starts the workflow from main and checks the explicit approve_release confirmation. The separate signed-Windows workflow uses the same explicit confirmation and no longer publishes merely because a v* tag is pushed. This is a code-level approval gate; it becomes verified only after the updated workflows pass and a test confirms that a normal push skips all publishing jobs while a manually approved run proceeds.
+**Publication trigger:** the unified platform workflow builds on pushes to main and publishes the combined platform release only after every required platform build and the installer bundle succeed. A workflow_dispatch run still requires the explicit approve_release confirmation. A normal push is therefore a release trigger, not a SignPath approval or certificate event. Individual platform publication jobs that retain their own manual gate are separate from the unified release.
 
 The project currently has an individual maintainer. Independent Author, Reviewer and Approver separation is not established. The owner performs the final release decision; this is not represented as an independent multi-person review process. This limitation may affect eligibility for third-party signing programs that require separate roles.
 
