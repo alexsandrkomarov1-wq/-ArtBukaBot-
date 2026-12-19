@@ -73,6 +73,8 @@ jobs:
           python3 scripts/check_serverless_bridge.py
           test -s _site/404.html
       - name: Verify the independent Cloudflare Worker release identity
+        env:
+          EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           BASE="https://artbukabot.alexsandr-komarov1.workers.dev"
@@ -84,15 +86,29 @@ jobs:
           const fs = require("node:fs");
           const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
           const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
-          if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001" ||
-              !/^[0-9a-f]{40}$/.test(release.commit_sha || "") ||
-              typeof health.ok !== "boolean") {
-            throw new Error("Cloudflare Worker returned an invalid independent release identity.");
+          const expected = process.env.EXPECTED_RELEASE_SHA || "";
+          const validSha = value => typeof value === "string" && /^[0-9a-f]{40}$/.test(value);
+          console.log("Worker identity fields:", JSON.stringify({
+            project_uid: release.project_uid ?? null,
+            commit_sha: release.commit_sha ?? null,
+            runtime_sha: release.runtime_sha ?? null,
+            asset_sha: release.asset_sha ?? null,
+            health_ok: health.ok ?? null,
+            expected_pages_sha: expected
+          }));
+          if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001") throw new Error("Worker project_uid mismatch.");
+          if (!validSha(release.commit_sha) || !validSha(release.runtime_sha) || !validSha(release.asset_sha)) {
+            throw new Error("Worker identity requires valid commit_sha, runtime_sha and asset_sha values.");
           }
-          console.log("Verified Worker-local release identity:", release.commit_sha);
-          console.log("Worker-local health status:", health.ok);
+          if (!validSha(expected) || release.commit_sha !== expected || release.runtime_sha !== expected || release.asset_sha !== expected) {
+            throw new Error("Worker deployment is not synchronized with the exact Pages source commit.");
+          }
+          if (health.ok !== true) throw new Error("Worker health check did not return ok=true.");
+          console.log("Verified synchronized Worker release identity:", expected);
           NODE
       - name: Smoke test deployed website and report Drive OAuth readiness separately
+        env:
+          EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           BASE="https://artbukabot.alexsandr-komarov1.workers.dev"
@@ -118,12 +134,25 @@ jobs:
           const fs = require("node:fs");
           const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
           const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
-          if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001" ||
-              !/^[0-9a-f]{40}$/.test(release.commit_sha || "") ||
-              typeof health.ok !== "boolean") {
-            throw new Error("Worker-local release identity is invalid.");
+          const expected = process.env.EXPECTED_RELEASE_SHA || "";
+          const validSha = value => typeof value === "string" && /^[0-9a-f]{40}$/.test(value);
+          console.log("Worker identity fields:", JSON.stringify({
+            project_uid: release.project_uid ?? null,
+            commit_sha: release.commit_sha ?? null,
+            runtime_sha: release.runtime_sha ?? null,
+            asset_sha: release.asset_sha ?? null,
+            health_ok: health.ok ?? null,
+            expected_pages_sha: expected
+          }));
+          if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001") throw new Error("Worker project_uid mismatch.");
+          if (!validSha(release.commit_sha) || !validSha(release.runtime_sha) || !validSha(release.asset_sha)) {
+            throw new Error("Worker identity requires valid commit_sha, runtime_sha and asset_sha values.");
           }
-          console.log("Worker release identity verified independently:", release.commit_sha);
+          if (!validSha(expected) || release.commit_sha !== expected || release.runtime_sha !== expected || release.asset_sha !== expected) {
+            throw new Error("Worker deployment is not synchronized with the exact Pages source commit.");
+          }
+          if (health.ok !== true) throw new Error("Worker health check did not return ok=true.");
+          console.log("Verified synchronized Worker release identity:", expected);
           NODE
           fetch_page "/" /tmp/kc-home.html
           require_marker /tmp/kc-home.html 'id="kc-home-title"'
