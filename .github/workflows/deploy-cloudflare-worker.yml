@@ -203,7 +203,7 @@ jobs:
           node <<'NODE'
           const fs = require("node:fs");
           const status = JSON.parse(fs.readFileSync("/tmp/kc-telegram-status.json", "utf8"));
-          if (typeof status.configured !== "boolean" || typeof status.ownerAuthorizationConfigured !== "boolean") {
+          if (typeof status.configured !== "boolean" || typeof status.ownerAuthorizationConfigured !== "boolean" || typeof status.botTokenConfigured !== "boolean" || typeof status.chatIdConfigured !== "boolean" || typeof status.googleOAuthConfigured !== "boolean") {
             throw new Error("Telegram status contract is incomplete");
           }
           console.log("Verified Telegram status contract without exposing credentials.");
