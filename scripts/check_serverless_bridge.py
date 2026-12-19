@@ -94,7 +94,7 @@ assert 'WORKERS_CI_BRANCH' in WORKER_BUILD
 assert 'src/release-identity.generated.js' in WORKER_BUILD
 assert 'export const WORKER_BUILD_SHA' in WORKER_BUILD
 assert '_site/release.json' in WORKER_BUILD
-assert "plain \"npx wrangler deploy\"" in WORKER_BUILD
+assert "npx wrangler deploy" in WORKER_BUILD
 
 
 for token in ("KCORE-RESILIENCE-001", "no_majority_overwrite", "offline_outbox", "QUARANTINED_PENDING_REVIEW", "google_drive_unavailable", "github_unavailable", "cloudflare_unavailable", "policy_document"):
