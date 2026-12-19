@@ -1,8 +1,12 @@
 name: KOMAROVA_CORE signed Windows Release
 on:
   workflow_dispatch:
-  push:
-    tags: ["v*"]
+    inputs:
+      approve_release:
+        description: "I approve publishing the signed Windows release from main."
+        required: true
+        type: boolean
+        default: false
 permissions:
   contents: write
 concurrency:
@@ -10,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   release-windows:
+    if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true && github.ref == 'refs/heads/main'
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@v7
