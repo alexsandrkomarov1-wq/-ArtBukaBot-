@@ -148,7 +148,7 @@
 
 - Commit в `main`: `442e73f6f2fb7205b18b3f4cabeb9e7162b96a1e`; версия Windows desktop повышена с 1.2.3 до 1.2.4, чтобы updater мог распознать новый выпуск.
 - GitHub Actions run 1343: `50551525400`. Сборки `build-site`, `build-windows`, `build-android`, `build-linux`, `build-macos` и `bundle-download` завершились success.
-- Полный журнал, IDs артефактов, размеры, границы подтверждений и дальнейшие контрольные пункты: [`docs/RELEASE_RUN_1343_2026-12-19.md`](../docs/RELEASE_RUN_1343_2026-12-19.md).
+- Полный журнал, IDs артефактов, размеры, границы подтверждений и дальнейшие контрольные пункты: [`docs/RELEASE_RUN_1343_2026-12-19.md`](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/RELEASE_RUN_1343_2026-12-19.md).
 - На момент записи единая задача публикации GitHub Release ещё выполнялась. Не объявлять Release `platform-run1343`, целостность опубликованных assets или сквозное автообновление со старой установленной программы подтверждёнными до отдельных проверок.
 - Старая локальная Windows-установка не заменялась и не изменялась.
 
@@ -163,7 +163,7 @@
 - Linux AppImage unsigned; macOS DMG unsigned и не нотариализирован. Эти ограничения явно отражены в Release.
 - Windows desktop version 1.2.4; Android app version 1.2.3 / versionCode 101343.
 - Старая локальная Windows-программа пользователя не заменялась. Установка новой версии и сквозное автообновление со старой установки не тестировались.
-- Подробный протокол, ссылки, размеры, fingerprints и checksum: [`docs/RELEASE_RUN_1343_2026-12-19.md`](../docs/RELEASE_RUN_1343_2026-12-19.md).
+- Подробный протокол, ссылки, размеры, fingerprints и checksum: [`docs/RELEASE_RUN_1343_2026-12-19.md`](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/RELEASE_RUN_1343_2026-12-19.md).
 
 
 ## Контрольная точка восстановления 1343 — 2026-12-20
