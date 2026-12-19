@@ -1,75 +1,98 @@
 (() => {
   "use strict";
   const input = document.getElementById("kc-native-media-files");
-  const audio = document.getElementById("kc-native-audio");
-  const video = document.getElementById("kc-native-video");
-  const image = document.getElementById("kc-native-image");
   const list = document.getElementById("kc-native-playlist");
   const status = document.getElementById("kc-native-status");
   const title = document.getElementById("kc-native-title");
   const urlInput = document.getElementById("kc-native-url");
   const openUrl = document.getElementById("kc-native-open-url");
-  if (!input || !audio || !video || !list || !status) return;
+  const launch = document.getElementById("kc-native-launch");
+  if (!input || !list || !status || !title || !launch) return;
+
   let items = [];
   let active = -1;
-  const revoke = () => items.forEach(item => { if (item.local) URL.revokeObjectURL(item.url); });
-  const stop = () => { audio.pause(); video.pause(); audio.removeAttribute("src"); video.removeAttribute("src"); audio.load(); video.load(); audio.hidden = true; video.hidden = true; image.hidden = true; };
-  const kind = file => {
-    const type = (file.type || "").toLowerCase();
-    const ext = (file.name.split(".").pop() || "").toLowerCase();
-    if (type.startsWith("video/") || /^(mp4|m4v|webm|ogv|mov|mpeg|mpg|3gp)$/.test(ext)) return "video";
-    if (type.startsWith("audio/") || /^(mp3|wav|ogg|oga|opus|m4a|aac|flac)$/.test(ext)) return "audio";
-    if (type.startsWith("image/") || /^(jpg|jpeg|png|gif|webp|avif|bmp)$/.test(ext)) return "image";
-    return "";
+  const objectUrls = new Set();
+
+  const kindFrom = (name, mime = "") => {
+    const ext = (name.split(".").pop() || "").toLowerCase();
+    if (mime.startsWith("audio/") || /^(mp3|wav|ogg|oga|opus|m4a|aac|flac)$/.test(ext)) return "audio";
+    if (mime.startsWith("image/") || /^(jpg|jpeg|png|gif|webp|avif|bmp|svg)$/.test(ext)) return "image";
+    if (mime.startsWith("video/") || /^(mp4|m4v|webm|ogv|mov|mpeg|mpg|3gp|mkv)$/.test(ext)) return "video";
+    return "media";
   };
-  const show = index => {
+
+  const selectItem = index => {
     if (!items.length) return;
     active = (index + items.length) % items.length;
     const item = items[active];
-    stop();
     title.textContent = item.name;
-    if (item.kind === "video") { video.hidden = false; video.src = item.url; video.load(); }
-    else if (item.kind === "audio") { audio.hidden = false; audio.src = item.url; audio.load(); }
-    else if (item.kind === "image") { image.hidden = false; image.src = item.url; image.alt = item.name; }
-    status.textContent = "Файл открыт во встроенном проигрывателе Chromium. " + (active + 1) + " из " + items.length + ".";
-    [...list.children].forEach((node, i) => { node.setAttribute("aria-current", i === active ? "true" : "false"); });
+    launch.disabled = false;
+    status.textContent = (item.local ? "Локальный файл выбран. " : "Ссылка подготовлена. ") +
+      "Нажми «Открыть в Chrome», чтобы запустить отдельный встроенный просмотрщик браузера.";
+    [...list.children].forEach((node, i) => node.setAttribute("aria-current", i === active ? "true" : "false"));
   };
+
   const render = () => {
     list.replaceChildren();
     items.forEach((item, i) => {
       const button = document.createElement("button");
       button.type = "button";
       button.className = "kc-native-media-item";
-      button.textContent = (item.kind === "video" ? "▶ Видео · " : item.kind === "audio" ? "♫ Аудио · " : "▧ Фото · ") + item.name;
+      const prefix = item.kind === "video" ? "Видео · " : item.kind === "audio" ? "Аудио · " : item.kind === "image" ? "Фото · " : "Файл · ";
+      button.textContent = prefix + item.name;
       button.setAttribute("aria-current", i === active ? "true" : "false");
-      button.addEventListener("click", () => show(i));
+      button.addEventListener("click", () => selectItem(i));
       list.append(button);
     });
   };
+
   const addFiles = files => {
-    revoke(); stop(); items = []; active = -1;
+    const added = [];
     Array.from(files || []).forEach(file => {
-      const type = kind(file);
-      if (type) items.push({name:file.name, kind:type, url:URL.createObjectURL(file), local:true});
+      const kind = kindFrom(file.name, (file.type || "").toLowerCase());
+      if (kind === "media" && !file.type) return;
+      const url = URL.createObjectURL(file);
+      objectUrls.add(url);
+      added.push({ name: file.name, kind, url, local: true });
     });
-    render();
-    if (items.length) show(0);
-    else status.textContent = "Поддерживаемые аудио-, видео- и фотофайлы не найдены.";
+    if (added.length) {
+      items = added;
+      active = -1;
+      render();
+      selectItem(0);
+    } else {
+      status.textContent = "Не удалось определить тип выбранного файла.";
+    }
   };
-  input.addEventListener("change", () => { addFiles(input.files); input.value = ""; });
-  document.getElementById("kc-native-prev")?.addEventListener("click", () => show(active - 1));
-  document.getElementById("kc-native-next")?.addEventListener("click", () => show(active + 1));
+
+  input.addEventListener("change", () => {
+    addFiles(input.files);
+    input.value = "";
+  });
+
   openUrl?.addEventListener("click", () => {
     let url;
-    try { url = new URL(urlInput.value.trim()); } catch (_) { status.textContent = "Введи полную прямую HTTPS-ссылку на медиафайл."; return; }
-    if (url.protocol !== "https:") { status.textContent = "Разрешены только HTTPS-ссылки."; return; }
-    revoke(); stop(); items = [{name:decodeURIComponent(url.pathname.split("/").pop() || "Внешний медиафайл"),kind:/\.(mp3|wav|ogg|oga|opus|m4a|aac|flac)$/i.test(url.pathname)?"audio":"video",url:url.href,local:false}];
-    render(); show(0);
-    status.textContent = "Открыта прямая ссылка. Доступность зависит от сервера источника, MIME-типа и поддерживаемого кодека.";
+    try { url = new URL(urlInput.value.trim()); }
+    catch (_) { status.textContent = "Введи полную прямую HTTPS-ссылку на файл."; return; }
+    if (url.protocol !== "https:") {
+      status.textContent = "Разрешены только HTTPS-ссылки.";
+      return;
+    }
+    const name = decodeURIComponent(url.pathname.split("/").pop() || "Внешний файл");
+    items = [{ name, kind: kindFrom(name), url: url.href, local: false }];
+    active = -1;
+    render();
+    selectItem(0);
   });
-  [audio, video].forEach(player => player.addEventListener("error", () => {
-    const err = player.error;
-    status.textContent = err && err.code === 4 ? "Chrome не поддерживает кодек или формат этого файла." : "Не удалось получить или прочитать медиафайл. Проверь источник и подключение.";
-  }));
-  window.addEventListener("pagehide", () => { stop(); revoke(); });
+
+  launch.addEventListener("click", () => {
+    if (active < 0 || !items[active]) return;
+    const opened = window.open(items[active].url, "_blank");
+    if (opened) status.textContent = "Файл передан отдельной вкладке Chrome. Воспроизведение выполняет встроенный просмотрщик браузера.";
+    else status.textContent = "Браузер заблокировал новую вкладку. Разреши всплывающие окна для этого сайта и повтори запуск.";
+  });
+
+  document.getElementById("kc-native-prev")?.addEventListener("click", () => selectItem(active - 1));
+  document.getElementById("kc-native-next")?.addEventListener("click", () => selectItem(active + 1));
+  window.addEventListener("pagehide", () => objectUrls.forEach(url => URL.revokeObjectURL(url)));
 })();
