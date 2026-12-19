@@ -48,23 +48,10 @@
   });
 
   if (status) {
-    if (current === "worker") status.textContent = "Активен основной адрес Cloudflare Worker.";
-    else if (current === "pages") status.textContent = "Активен резерв статических страниц GitHub Pages.";
+    if (current === "worker") status.textContent = "Активен основной адрес Cloudflare Worker. Pages остаётся отдельной резервной публикацией.";
+    else if (current === "pages") status.textContent = "Активен резерв статических страниц GitHub Pages. Worker остаётся отдельной публикацией.";
     else status.textContent = "Адрес не распознан. Переключение отключено во избежание неверного перехода.";
-    const localStatus = status.textContent;
-    Promise.all([
-      fetch(PAGES_ORIGIN + PAGES_PREFIX + "/release.json?_" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("Pages release unavailable"); return r.json(); }),
-      fetch(WORKER_ORIGIN + "/release.json?_" + Date.now(), { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("Worker release unavailable"); return r.json(); })
-    ]).then(([pages, worker]) => {
-      if (!pages.commit_sha || !worker.commit_sha || pages.project_uid !== worker.project_uid) throw new Error("Release identity mismatch");
-      const a = pages.commit_sha.slice(0, 8), b = worker.commit_sha.slice(0, 8);
-      status.textContent = pages.commit_sha === worker.commit_sha
-        ? localStatus + " Обе публикации синхронизированы · " + a + "."
-        : localStatus + " ВЕРСИИ РАСХОДЯТСЯ · Pages " + a + " · Worker " + b + ".";
-      root.dataset.kcoreReleaseSync = pages.commit_sha === worker.commit_sha ? "synced" : "different";
-    }).catch(() => {
-      status.textContent = localStatus + " Общий реестр версий временно недоступен.";
-      root.dataset.kcoreReleaseSync = "unavailable";
-    });
+    // The two deployments have independent versions and network paths.
+    // Cross-platform linking is performed manually when the owner enables it.
   }
 })();
