@@ -259,7 +259,7 @@ private fun NativeCoreApp() {
                             "Книги" -> NativeBooksLibrary()
                             "Музыка" -> NativeMusicPlayer(archive)
                             "Творчество" -> NativeArtStudio()
-                            else -> NativeSystemWorkspace(thermal)
+                            else -> NativeInfo("Состояние устройства", "Режим: локальный\n$thermal\nОблачная синхронизация: не подключена")
                         }
                     }
                     Text("Локальные данные остаются на устройстве до явного экспорта.", style = MaterialTheme.typography.labelSmall)
@@ -269,105 +269,6 @@ private fun NativeCoreApp() {
     }
 }
 
-
-@Composable
-private fun NativeSystemWorkspace(thermal: String) {
-    val context = LocalContext.current
-    var status by remember { mutableStateOf("Канал обновлений: GitHub Releases. Нажмите «Проверить обновления».") }
-    var downloadUrl by remember { mutableStateOf<String?>(null) }
-    var remoteVersion by remember { mutableStateOf("") }
-    var checking by remember { mutableStateOf(false) }
-
-    fun checkRelease() {
-        if (checking) return
-        checking = true
-        downloadUrl = null
-        status = "Проверяем опубликованные Android-релизы GitHub…"
-        Thread {
-            try {
-                val connection = (java.net.URL("https://api.github.com/repos/alexsandrkomarov1-wq/-ArtBukaBot-/releases?per_page=100").openConnection() as java.net.HttpURLConnection).apply {
-                    requestMethod = "GET"
-                    connectTimeout = 12000
-                    readTimeout = 12000
-                    setRequestProperty("Accept", "application/vnd.github+json")
-                    setRequestProperty("X-GitHub-Api-Version", "2022-11-28")
-                }
-                val payload = try {
-                    if (connection.responseCode !in 200..299) throw IllegalStateException("GitHub HTTP ${connection.responseCode}")
-                    connection.inputStream.bufferedReader().use { it.readText() }
-                } finally {
-                    connection.disconnect()
-                }
-                val releases = org.json.JSONArray(payload)
-                var selectedTag = ""
-                var selectedCode = -1
-                var selectedName = ""
-                var selectedUrl: String? = null
-                for (index in 0 until releases.length()) {
-                    val release = releases.getJSONObject(index)
-                    if (release.optBoolean("draft") || release.optBoolean("prerelease")) continue
-                    val tag = release.optString("tag_name")
-                    if (!tag.startsWith("android-v")) continue
-                    val match = Regex("-code([0-9]+)-run[0-9]+$").find(tag) ?: continue
-                    val code = match.groupValues[1].toIntOrNull() ?: continue
-                    if (code <= selectedCode) continue
-                    val assets = release.optJSONArray("assets") ?: continue
-                    for (assetIndex in 0 until assets.length()) {
-                        val asset = assets.getJSONObject(assetIndex)
-                        if (asset.optString("name") == "Ira-Komarova-Android-Release.apk") {
-                            selectedCode = code
-                            selectedTag = tag
-                            selectedName = release.optString("name", tag)
-                            selectedUrl = asset.optString("browser_download_url").takeIf { it.startsWith("https://") }
-                            break
-                        }
-                    }
-                }
-                val installedCode = context.packageManager.getPackageInfo(context.packageName, 0).versionCode.toLong()
-                val resolvedUrl = selectedUrl
-                (context as? ComponentActivity)?.runOnUiThread {
-                    checking = false
-                    if (resolvedUrl == null || selectedCode < 0) {
-                        status = "В GitHub Releases пока нет опубликованного Android APK. Сборка Actions сама по себе не считается релизом."
-                    } else if (selectedCode <= installedCode) {
-                        remoteVersion = selectedName
-                        status = "Установлена актуальная версия. GitHub Release: $selectedTag (versionCode $selectedCode)."
-                    } else {
-                        remoteVersion = selectedName
-                        downloadUrl = resolvedUrl
-                        status = "Доступно обновление: $selectedTag (versionCode $selectedCode). Текущая версия: $installedCode."
-                    }
-                }
-            } catch (error: Exception) {
-                (context as? ComponentActivity)?.runOnUiThread {
-                    checking = false
-                    status = "Не удалось проверить GitHub Releases: ${error.message ?: "ошибка сети"}"
-                }
-            }
-        }.start()
-    }
-
-    Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text("Состояние устройства", style = MaterialTheme.typography.headlineSmall)
-        Text("Режим: локальный\n$thermal\nОблачная синхронизация: не подключена")
-        Divider()
-        Text("Обновление приложения", style = MaterialTheme.typography.titleMedium)
-        Text("Источник: GitHub Releases. Actions Artifacts не используются как канал установки.")
-        Button(onClick = { checkRelease() }, enabled = !checking) {
-            Text(if (checking) "Проверяем…" else "Проверить обновления")
-        }
-        Text(status, style = MaterialTheme.typography.bodySmall)
-        if (downloadUrl != null) {
-            Button(onClick = {
-                runCatching {
-                    context.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl)))
-                }.onFailure { status = "Не удалось открыть загрузку APK: ${it.message ?: "ошибка"}" }
-            }) { Text("Загрузить APK из GitHub Release") }
-            Text("После загрузки Android попросит подтвердить установку обновления. Не удаляйте старое приложение: установщик должен обновить его поверх, сохранив данные.")
-        }
-        Text("Канал: https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases", style = MaterialTheme.typography.labelSmall)
-    }
-}
 
 @Composable
 private fun NativeInfo(title: String, body: String) {
