@@ -107,6 +107,8 @@ jobs:
           test -n "$ANDROID_KEY_PASSWORD" || { echo "Owner release key password is missing."; exit 1; }
           test "$ANDROID_KEY_ALIAS" = "komarova-core-android" || { echo "Unexpected Android release key alias."; exit 1; }
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/android-release.p12"
+          export ANDROID_VERSION_CODE="$((100000 + GITHUB_RUN_NUMBER))"
+          echo "Building Android upgrade versionCode=$ANDROID_VERSION_CODE"
           gradle --no-daemon -p mobile/native-android assembleRelease
           mkdir -p mobile/native-android/dist
           test -s mobile/native-android/app/build/outputs/apk/release/app-release.apk
@@ -193,7 +195,7 @@ jobs:
           test -s "$APK"
           test "$(find release-assets -maxdepth 1 -type f -name '*.apk' | wc -l)" -eq 1
           VERSION_NAME="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' mobile/native-android/app/build.gradle.kts | head -n 1)"
-          VERSION_CODE="$(sed -n 's/^[[:space:]]*versionCode[[:space:]]*=[[:space:]]*\([0-9][0-9]*\).*/\1/p' mobile/native-android/app/build.gradle.kts | head -n 1)"
+          VERSION_CODE="$((100000 + GITHUB_RUN_NUMBER))"
           test -n "$VERSION_NAME"
           test -n "$VERSION_CODE"
           TAG="android-v${VERSION_NAME}-code${VERSION_CODE}-run${GITHUB_RUN_NUMBER}"
