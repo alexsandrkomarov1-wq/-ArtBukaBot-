@@ -56,10 +56,22 @@ async function refresh(){
    else paint("android","pending","Опубликованный APK в последних релизах не найден.");
   }else paint("android","failure","GitHub Releases API: "+releasesRes.reason.message);
   const workerRun=rows.find(r=>/Verify Cloudflare Workers Builds release/i.test(r.name||""));
-  const browserRun=rows.find(r=>/Verify Cloudflare Workers Builds release/i.test(r.name||""));
   const planWorker=$("[data-plan-worker]"),planBrowser=$("[data-plan-browser]");
   if(planWorker){const s=workerRun?runState(workerRun):"pending";planWorker.textContent=labels[s]+(workerRun?" · "+String(workerRun.head_sha||"").slice(0,8):" · запуск не найден");planWorker.dataset.state=s;}
-  if(planBrowser){const s=browserRun?runState(browserRun):"pending";planBrowser.textContent=labels[s]+(browserRun?" · шаг Playwright выполняется только после SHA-сверки":" · запуск не найден");planBrowser.dataset.state=s;}
+  if(planBrowser){
+   let s="pending",note=" · ожидание прохождения SHA-сверки";
+   if(workerRun&&workerRun.status==="completed"){
+    try{
+     const jobData=await get(REPO+"/actions/runs/"+workerRun.id+"/jobs");
+     const job=(jobData.jobs||[]).find(x=>x.name==="verify");
+     const step=(job?.steps||[]).find(x=>/Verify synchronized update button in real browsers/i.test(x.name||""));
+     if(step?.conclusion==="success"){s="success";note=" · Playwright завершён";}
+     else if(step?.conclusion==="failure"){s="failure";note=" · Playwright завершился ошибкой";}
+     else if(step?.conclusion==="skipped"){s="pending";note=" · пропущен из-за незавершённой синхронизации Worker";}
+    }catch(e){note=" · не удалось получить статус шага Playwright";}
+   }
+   planBrowser.textContent=labels[s]+note;planBrowser.dataset.state=s;
+  }
   const states=["source","pages","worker","sync","actions","android"].map(k=>$('[data-status-card="'+k+'"]').dataset.state);
   const overallState=states.includes("failure")?"failure":states.includes("pending")?"pending":"success";
   if(overall){overall.textContent=labels[overallState];overall.className="status-pill "+(overallState==="success"?"status-green":overallState==="failure"?"status-red":"status-yellow");}
