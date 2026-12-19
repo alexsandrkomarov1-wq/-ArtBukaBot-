@@ -272,7 +272,7 @@ jobs:
           grep -q 'data-weather-country' /tmp/kc-sky-atlas.html
           curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/assets/js/app-update.js" -o /tmp/kc-app-update.js
           grep -q 'data-update' /tmp/kc-app-update.js
-          grep -q 'refreshSharedRelease' /tmp/kc-app-update.js
+          grep -q 'Pages и Worker работают независимо' /tmp/kc-app-update.js
           grep -q 'serviceWorker' /tmp/kc-app-update.js
           curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/assets/js/kc-knowledge-weather.js" -o /tmp/kc-weather.js
           grep -q 'observedAt' /tmp/kc-weather.js
