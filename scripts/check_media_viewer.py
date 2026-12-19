@@ -5,9 +5,12 @@ player = (root / "media-player.md").read_text(encoding="utf-8")
 layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
 assert 'id="local-media-workspace"' not in archive and 'id="media-local-vault"' not in archive
 assert "window.location.replace" in archive and "/media-player/" in archive
-assert "local-media-workspace" in player and "media-local-vault" in player
+assert 'class="kc-native-player"' in player
+assert 'id="kc-native-video"' in player and 'id="kc-native-audio"' in player
+assert 'controls' in player and 'playsinline' in player
+assert "kc-native-media-player.js" in player and "kc-native-media-player.css" in player
 for token in ("media-library.js", "media-vault.js", "kc-media-compression.js", "camera-studio.js", "media-studio-light.js"):
-    assert token in player, f"Restored player dependency missing: {token}"
+    assert token not in player, f"Legacy media studio must stay isolated from the Chromium player: {token}"
 assert 'id="media-file-input"' in archive and "media-google-drive.js" in archive and "Google Диск" in archive
 assert 'id="archive-storage"' in archive and "Выбрать папку «IRA KOMAROVA»" in archive
 assert "kc-drive-connect-start" in archive and "accounts.google.com/gsi/client" not in archive
