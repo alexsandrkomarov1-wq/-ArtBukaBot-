@@ -30,7 +30,7 @@ The deploy script checks Cloudflare's injected `WORKERS_CI_BRANCH` and `WORKERS_
 
 **Do not create a Cloudflare API token for this repository. Do not add `CLOUDFLARE_API_TOKEN` to GitHub Actions secrets.** Workers Builds manages its own deployment credential after the Git integration is authorized; the credential is not placed in this repository or exposed to the user. Local interactive Wrangler work may use `wrangler login` (Cloudflare OAuth).
 
-The GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml` is now a post-deployment verifier: after Pages succeeds, it waits for the Worker to serve the same project UID and commit SHA, then runs the live HTTP and browser checks. It no longer deploys the Worker itself.
+The GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml` is a post-deployment verifier. Pages and Worker are independent deployments with independent release identities and network paths. The verifier checks the Worker’s own release identity, health endpoint, live routes, and browser update UI; it does not require the Pages SHA and Worker SHA to match and it does not deploy the Worker. Cloudflare Workers Builds may skip superseded commits when several commits arrive close together; a skipped obsolete build is not by itself a runtime failure. The current `main` deployment must be checked separately.
 
 ## Runtime secrets
 
