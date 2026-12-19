@@ -12,7 +12,7 @@ assert "Загрузка в Google Диск создаёт отдельную к
 PLAYER = (ROOT / "media-player.md").read_text(encoding="utf-8")
 assert 'id="local-media-workspace"' not in PAGE and 'id="media-local-vault"' not in PAGE, "The photo archive page must not embed the local media workspace or vault"
 assert "window.location.replace" in PAGE and "/media-player/" in PAGE, "Legacy media workspace links must redirect to the separate player"
-assert 'class="kc-native-player"' in PLAYER and 'id="kc-native-video"' in PLAYER and 'id="kc-native-audio"' in PLAYER, "The separate Chromium media player must expose native audio/video controls"
+assert 'class="kc-native-player"' in PLAYER and 'id="kc-native-launch"' in PLAYER and 'Открыть в Chrome' in PLAYER, "The separate browser media player must expose the Chrome viewer launch control"
 assert "kc-native-media-player.js" in PLAYER and "kc-native-media-player.css" in PLAYER, "The Chromium media player assets are missing"
 for token in ("media-library.js", "media-vault.js", "kc-media-compression.js", "camera-studio.js", "media-studio-light.js"):
     assert token not in PLAYER, f"Legacy media studio must remain isolated from the Chromium player: {token}"
