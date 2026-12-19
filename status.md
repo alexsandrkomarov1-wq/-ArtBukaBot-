@@ -63,3 +63,23 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p><a href="{{ '/updates/' | relative_url }}">Центр обновлений</a> · <a href="{{ '/install/' | relative_url }}">Установка приложения</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
 </section>
 <script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261219-independent-platform-status-3" defer></script>
+
+
+<section class="status-summary" id="platform-readiness">
+<h2>Готовность платформ и незавершённые работы</h2>
+<p>Платформы KOMAROVA_CORE должны помогать друг другу через общий Core и проверенные адаптеры. Если основной исполнитель недоступен, допускается только заранее зарегистрированный и проверенный резерв. Если резерва нет, операция остаётся в локальной очереди. Исходные данные не удаляются и не перезаписываются автоматически.</p>
+<p><strong>Доверие не переносится между платформами:</strong> Android signing, Windows Authenticode, Linux provenance, Apple Developer ID и Apple notarization проверяются раздельно. Общий паспорт доверия показывает commit, SHA-256, подпись, нотариализацию и тест запуска независимо. Отсутствие подписи отображается как отсутствие подписи.</p>
+<h3>Краткий список незавершённого</h3>
+<ul>
+<li><strong>Android:</strong> установка актуального APK на Samsung M55 поверх предыдущей версии; проверка сохранности данных, офлайн-режима, всех разделов и end-to-end синхронизации.</li>
+<li><strong>Windows:</strong> Authenticode для установщика и EXE; реальная установка/обновление; реализация и проверка сетевой синхронизации.</li>
+<li><strong>Linux:</strong> запуск AppImage на реальных дистрибутивах; подтверждение происхождения/подписи; файловые права и синхронизация.</li>
+<li><strong>macOS:</strong> Developer ID, notarization, проверка Gatekeeper на Mac; доступ к Files и синхронизация.</li>
+<li><strong>iOS/iPadOS:</strong> нативная сборка ещё не подтверждена; нужны Files, background URLSession, подпись и device tests.</li>
+<li><strong>Web/PWA:</strong> независимые браузерные тесты обновления, офлайн-кэш, durable outbox, OAuth и приватность медиа.</li>
+<li><strong>Cloudflare Worker:</strong> исправить release identity verifier, требовать <code>health.ok === true</code>, проверить происхождение runtime SHA и авторизацию. HTTP 200 не подтверждает синхронизацию.</li>
+<li><strong>Общий Core:</strong> реализовать capability registry/executor, резервирование, единый outbox, конфликт-менеджер, read-back/SHA-256 и паспорт доверия.</li>
+</ul>
+<p><strong>Текущий статус:</strong> CI run 1272 собрал и опубликовал основной комплект, но дополнительное прикрепление старого Windows artifact завершилось HTTP 422 из-за immutable Release. Проверка Worker identity в run 50498305329 завершилась ошибкой; браузерные smoke-тесты были пропущены. Физические установки и сквозная синхронизация не подтверждены.</p>
+<p><a href="{{ '/docs/platform-completion-report.md' | relative_url }}">Полный отчёт: готовность и незавершённые работы по каждой платформе →</a></p>
+</section>
