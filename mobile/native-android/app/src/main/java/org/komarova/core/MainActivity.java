@@ -41,6 +41,12 @@ import java.util.Collections;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.List;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import org.json.JSONArray;
+import org.json.JSONObject;
 public final class MainActivity extends ComponentActivity {
     private static final String APP_ORIGIN = "https://localhost";
     private static final int GEO_REQUEST = 7214;
@@ -210,11 +216,132 @@ public final class MainActivity extends ComponentActivity {
         addHomeRow(content, "IRA ART SPACE", "/ira-art/", "Художественная галерея", "/art-gallery/");
         addHomeRow(content, "Книги и аудиокниги", "/books/", "Музыка", "/music/");
         addHomeRow(content, "Фото, видео и плеер", "/media-player/", "Рабочее пространство", "/workspace/");
+        addHomeSection(content, "ОБНОВЛЕНИЯ ПРИЛОЖЕНИЯ");
+        Button updateButton = homeButton("Проверить обновления из GitHub Releases", null);
+        updateButton.setOnClickListener(v -> checkForAndroidRelease(updateButton));
+        content.addView(updateButton, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        TextView updateHint = new TextView(this);
+        updateHint.setText("Проверяется опубликованный APK-релиз, не временные Actions Artifacts. Перед установкой Android попросит подтверждение.");
+        updateHint.setTextSize(12);
+        updateHint.setTextColor(Color.rgb(110, 101, 113));
+        content.addView(updateHint);
         addHomeSection(content, "ПУТЕШЕСТВИЯ И СИСТЕМА");
         addHomeRow(content, "Путешествия", "/travel/", "Карты и прогулки", "/cartography/");
         addHomeRow(content, "Настройки", "/settings/", "Состояние системы", "/status/");
         scroll.addView(content, new ScrollView.LayoutParams(ScrollView.LayoutParams.MATCH_PARENT, ScrollView.LayoutParams.WRAP_CONTENT));
         return scroll;
+    }
+
+
+    private void checkForAndroidRelease(Button button) {
+        if (button != null) button.setEnabled(false);
+        Toast.makeText(this, "Проверяем GitHub Releases…", Toast.LENGTH_SHORT).show();
+        new Thread(() -> {
+            String error = null;
+            String selectedTag = null;
+            String selectedUrl = null;
+            int selectedCode = -1;
+            try {
+                HttpURLConnection connection = (HttpURLConnection) new URL(
+                    "https://api.github.com/repos/alexsandrkomarov1-wq/-ArtBukaBot-/releases?per_page=100"
+                ).openConnection();
+                connection.setRequestMethod("GET");
+                connection.setConnectTimeout(12000);
+                connection.setReadTimeout(12000);
+                connection.setRequestProperty("Accept", "application/vnd.github+json");
+                connection.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+                try {
+                    int responseCode = connection.getResponseCode();
+                    if (responseCode < 200 || responseCode >= 300) throw new IllegalStateException("GitHub HTTP " + responseCode);
+                    StringBuilder body = new StringBuilder();
+                    try (java.io.BufferedReader reader = new java.io.BufferedReader(
+                        new java.io.InputStreamReader(connection.getInputStream(), java.nio.charset.StandardCharsets.UTF_8))) {
+                        String line;
+                        while ((line = reader.readLine()) != null) body.append(line);
+                    }
+                    JSONArray releases = new JSONArray(body.toString());
+                    Pattern tagPattern = Pattern.compile("-code([0-9]+)-run[0-9]+$");
+                    for (int i = 0; i < releases.length(); i++) {
+                        JSONObject release = releases.getJSONObject(i);
+                        if (release.optBoolean("draft") || release.optBoolean("prerelease")) continue;
+                        String tag = release.optString("tag_name", "");
+                        if (!tag.startsWith("android-v")) continue;
+                        Matcher matcher = tagPattern.matcher(tag);
+                        if (!matcher.find()) continue;
+                        int code;
+                        try { code = Integer.parseInt(matcher.group(1)); }
+                        catch (NumberFormatException ignored) { continue; }
+                        if (code <= selectedCode) continue;
+                        JSONArray assets = release.optJSONArray("assets");
+                        if (assets == null) continue;
+                        for (int j = 0; j < assets.length(); j++) {
+                            JSONObject asset = assets.getJSONObject(j);
+                            if (!"Ira-Komarova-Android-Release.apk".equals(asset.optString("name"))) continue;
+                            String url = asset.optString("browser_download_url", "");
+                            if (url.startsWith("https://github.com/") || url.startsWith("https://objects.githubusercontent.com/")) {
+                                selectedCode = code;
+                                selectedTag = tag;
+                                selectedUrl = url;
+                            }
+                            break;
+                        }
+                    }
+                } finally {
+                    connection.disconnect();
+                }
+            } catch (Exception ex) {
+                error = ex.getMessage() == null ? "ошибка сети" : ex.getMessage();
+            }
+            final String resultError = error;
+            final String releaseTag = selectedTag;
+            final String releaseUrl = selectedUrl;
+            final int releaseCode = selectedCode;
+            runOnUiThread(() -> {
+                if (button != null) button.setEnabled(true);
+                if (resultError != null) {
+                    Toast.makeText(this, "Не удалось проверить GitHub Releases: " + resultError, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                if (releaseUrl == null || releaseCode < 0) {
+                    Toast.makeText(this, "Опубликованного Android APK в GitHub Releases пока нет.", Toast.LENGTH_LONG).show();
+                    return;
+                }
+                int installedCode = 0;
+                try { installedCode = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
+                catch (Exception ignored) { }
+                if (releaseCode <= installedCode) {
+                    Toast.makeText(this, "Установлена актуальная версия. " + releaseTag, Toast.LENGTH_LONG).show();
+                    return;
+                }
+                new AlertDialog.Builder(this)
+                    .setTitle("Доступно обновление KOMAROVA_CORE")
+                    .setMessage(releaseTag + "\\nТекущая версия: " + installedCode + "\\nНовая версия: " + releaseCode
+                        + "\\n\\nAPK будет загружен из GitHub Releases в папку «Загрузки». Установка запускается вами после завершения загрузки.")
+                    .setNegativeButton("Позже", (dialog, which) -> dialog.dismiss())
+                    .setPositiveButton("Загрузить APK", (dialog, which) -> downloadAndroidRelease(releaseUrl, releaseTag))
+                    .show();
+            });
+        }).start();
+    }
+
+    private void downloadAndroidRelease(String url, String tag) {
+        try {
+            if (url == null || !(url.startsWith("https://github.com/") || url.startsWith("https://objects.githubusercontent.com/"))) {
+                throw new IllegalArgumentException("Недопустимый адрес APK");
+            }
+            DownloadManager.Request request = new DownloadManager.Request(Uri.parse(url));
+            request.setTitle("KOMAROVA_CORE " + tag);
+            request.setDescription("Загрузка подписанного APK из GitHub Releases");
+            request.setMimeType("application/vnd.android.package-archive");
+            request.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+            request.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS, "KOMAROVA_CORE-" + tag + ".apk");
+            DownloadManager manager = (DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+            if (manager == null) throw new IllegalStateException("DownloadManager недоступен");
+            manager.enqueue(request);
+            Toast.makeText(this, "Загрузка APK началась. После завершения откройте уведомление и подтвердите установку.", Toast.LENGTH_LONG).show();
+        } catch (Exception ex) {
+            Toast.makeText(this, "Не удалось загрузить обновление: " + (ex.getMessage() == null ? "ошибка" : ex.getMessage()), Toast.LENGTH_LONG).show();
+        }
     }
 
     private void styleToolbarButton(Button button) {
