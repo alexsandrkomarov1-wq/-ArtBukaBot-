@@ -81,5 +81,5 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <li><strong>Общий Core:</strong> реализовать capability registry/executor, резервирование, единый outbox, конфликт-менеджер, read-back/SHA-256 и паспорт доверия.</li>
 </ul>
 <p><strong>Текущий статус:</strong> CI run 1272 собрал и опубликовал основной комплект, но дополнительное прикрепление старого Windows artifact завершилось HTTP 422 из-за immutable Release. Проверка Worker identity в run 50498305329 завершилась ошибкой; браузерные smoke-тесты были пропущены. Физические установки и сквозная синхронизация не подтверждены.</p>
-<p><a href="{{ '/docs/platform-completion-report.md' | relative_url }}">Полный отчёт: готовность и незавершённые работы по каждой платформе →</a></p>
+<p><a href="{{ '/platform-readiness/' | relative_url }}">Полный отчёт: готовность и незавершённые работы по каждой платформе →</a></p>
 </section>
