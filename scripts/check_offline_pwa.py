@@ -53,10 +53,11 @@ if "ignoreSearch: true" not in source:
 
 # Versioned scripts/styles must prefer the network; ignoreSearch is fallback only.
 asset_handler = source.split('const isShellAsset =', 1)[-1]
-network_first = '(await networkUpdate) ||\\n    (await caches.match(request, { ignoreSearch: true }))'
+fresh_index = asset_handler.find("(await networkUpdate)")
+cached_index = asset_handler.find("(await caches.match(request, { ignoreSearch: true }))")
 if 'const CACHE_NAME = "komarova-core-offline-v57";' not in source:
     raise SystemExit("offline worker cache must be bumped when asset delivery changes")
-if network_first not in asset_handler:
+if fresh_index < 0 or cached_index < 0 or fresh_index > cached_index:
     raise SystemExit("offline worker serves stale cached scripts before fresh network assets")
 if not any(marker in source for marker in (
     'url.pathname.startsWith("/api/")',
