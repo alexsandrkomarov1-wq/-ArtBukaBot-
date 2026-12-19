@@ -13,7 +13,7 @@
   let items = [];
   let active = -1;
   const revoke = () => items.forEach(item => { if (item.local) URL.revokeObjectURL(item.url); });
-  const stop = () => { audio.pause(); video.pause(); audio.removeAttribute("src"); video.removeAttribute("src"); audio.load(); video.load(); image.hidden = true; };
+  const stop = () => { audio.pause(); video.pause(); audio.removeAttribute("src"); video.removeAttribute("src"); audio.load(); video.load(); audio.hidden = true; video.hidden = true; image.hidden = true; };
   const kind = file => {
     const type = (file.type || "").toLowerCase();
     const ext = (file.name.split(".").pop() || "").toLowerCase();
