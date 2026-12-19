@@ -9,7 +9,7 @@ description: Official KOMAROVA_CORE releases, platform installers, version and d
 
 Download packages are published through the project's [GitHub Releases](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/latest). The release page contains the current installers, the complete platform ZIP and SHA-256 checksums.
 
-**Current published release checked on 19 December 2026:** platform-run1310, Android 1.2.3 / Desktop 1.2.3.
+**Latest confirmed published release checked on 20 December 2026:** platform-run1350, Android 1.2.3 / Desktop 1.2.4. Newer CI artifacts are not treated as published until a permanent Release and its assets are verified.
 
 ## Platform packages
 
