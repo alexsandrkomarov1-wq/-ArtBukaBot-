@@ -18,8 +18,21 @@ assert "restore_photo" not in api and "restore_video" not in api
 assert "media-file-input" in media and "media-google-drive.js" in media and "Google Диск" in media
 assert "media-file-input" in media and "media-google-drive.js" in media
 player = (root / "media-player.md").read_text(encoding="utf-8")
+player_js = (root / "assets/js/kc-native-media-player.js").read_text(encoding="utf-8")
+for selector in (
+    'id="kc-native-media-files"',
+    'id="kc-native-playlist"',
+    'id="kc-native-status"',
+    'id="kc-native-title"',
+    'id="kc-native-launch"',
+):
+    assert selector in player, f"Current media player shell is missing {selector}"
 assert "kc-native-media-player.js" in player and "kc-native-media-player.css" in player
-assert 'id="kc-native-video"' in player and 'id="kc-native-audio"' in player
+assert 'getElementById("kc-native-media-files")' in player_js
+assert 'getElementById("kc-native-playlist")' in player_js
+assert 'window.location.assign(items[active].url)' in player_js
+assert 'window.open(' not in player_js
+assert 'id="kc-native-video"' not in player and 'id="kc-native-audio"' not in player
 assert "ai-media-enhancer.js" not in workflow
 assert "ai_media_worker.py" not in workflow
 assert "normalize_photo" in processor and "normalize_video" in processor
