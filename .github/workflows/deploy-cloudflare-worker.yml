@@ -24,7 +24,23 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Check that this Pages completion is still the current main commit
+        id: freshness
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PAGES_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          set -euo pipefail
+          latest_sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          if [[ "$latest_sha" != "$PAGES_SHA" ]]; then
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping stale Pages event $PAGES_SHA; current main is $latest_sha."
+          else
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+            echo "Pages event matches current main: $latest_sha"
+          fi
       - name: Download the exact artifact deployed to GitHub Pages
+        if: steps.freshness.outputs.stale != 'true'
         uses: actions/download-artifact@v4
         with:
           name: github-pages
@@ -32,6 +48,7 @@ jobs:
           github-token: ${{ secrets.GITHUB_TOKEN }}
           path: ./pages-artifact
       - name: Restore and verify the shared site artifact
+        if: steps.freshness.outputs.stale != 'true'
         env:
           EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
@@ -52,6 +69,7 @@ jobs:
           print("Verified shared Pages artifact:", expected)
           PY
       - name: Verify generated homepage and assets
+        if: steps.freshness.outputs.stale != 'true'
         run: |
           test -s _site/index.html
           test -d _site/assets
@@ -73,6 +91,7 @@ jobs:
           python3 scripts/check_serverless_bridge.py
           test -s _site/404.html
       - name: Wait for the independent Cloudflare Worker build and verify its release identity
+        if: steps.freshness.outputs.stale != 'true'
         env:
           EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
@@ -135,6 +154,7 @@ jobs:
             exit 1
           fi
       - name: Smoke test deployed website and report Drive OAuth readiness separately
+        if: steps.freshness.outputs.stale != 'true'
         env:
           EXPECTED_RELEASE_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
@@ -331,6 +351,7 @@ jobs:
           echo "Verified resumable Drive chunk endpoint rejects unauthenticated requests."
 
       - name: Verify independent update button in real browsers
+        if: steps.freshness.outputs.stale != 'true'
         run: |
           npm install --no-save --no-package-lock playwright@1.58.2
           npx playwright install --with-deps chromium
