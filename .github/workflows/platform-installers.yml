@@ -307,8 +307,9 @@ jobs:
           if ((Get-Item $metadata).Length -lt 20) { throw "electron-updater latest.yml is missing or empty." }
           $metadataText = Get-Content -Raw $metadata
           $expectedName = "Ira-Komorova-Setup.exe"
-          $metadataPathLine = $metadataText -split "`r?`n" | Where-Object { $_.StartsWith("path:") } | Select-Object -First 1
-          $metadataHashLine = $metadataText -split "`r?`n" | Where-Object { $_.StartsWith("sha512:") } | Select-Object -First 1
+          $metadataLines = Get-Content $metadata
+          $metadataPathLine = $metadataLines | Where-Object { $_ -like "path:*" } | Select-Object -First 1
+          $metadataHashLine = $metadataLines | Where-Object { $_ -like "sha512:*" } | Select-Object -First 1
           if (-not $metadataPathLine -or -not $metadataHashLine) { throw "latest.yml must contain path and sha512 entries." }
           $metadataPathValue = $metadataPathLine.Substring(5).Trim()
           $metadataHashValue = $metadataHashLine.Substring(7).Trim()
