@@ -334,7 +334,7 @@ private fun NativeSystemWorkspace(thermal: String) {
                         status = "Установлена актуальная версия. GitHub Release: $selectedTag (versionCode $selectedCode)."
                     } else {
                         remoteVersion = selectedName
-                        downloadUrl = selectedUrl
+                        downloadUrl = resolvedUrl
                         status = "Доступно обновление: $selectedTag (versionCode $selectedCode). Текущая версия: $installedCode."
                     }
                 }
