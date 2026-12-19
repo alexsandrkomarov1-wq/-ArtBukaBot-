@@ -1,7 +1,7 @@
 (()=>{
 "use strict";
-const root=document.querySelector("[data-kc-natal]");if(!root||!window.KCNatalEngine)return;
-const $=s=>root.querySelector(s),engine=window.KCNatalEngine;
+const root=document.querySelector("[data-kc-natal]");if(!root)return;
+const $=s=>root.querySelector(s),engine=window.KCNatalEngine||{cities:[]};
 const glossary=[
 ["солнце","В астрономии Солнце — звезда в центре Солнечной системы. В астрологии его положение используют как один из символических элементов карты."],
 ["луна","Луна — естественный спутник Земли. Её фазы и положение рассчитываются астрономически; астрологические трактовки относятся к символической традиции."],
