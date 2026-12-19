@@ -15,4 +15,5 @@ grep -Fq "status-dashboard.js" _site/status/index.html
 test -s _site/assets/js/status-dashboard.js
 node --check assets/js/status-dashboard.js
 node --check assets/js/app-update.js
-echo "Cloudflare Workers Builds site artifact is ready with the shared live status and update controls."
+node --check cloudflare/worker/src/index.js
+echo "Cloudflare Workers Builds artifact passed shared release, status dashboard, update control and Worker runtime checks."
