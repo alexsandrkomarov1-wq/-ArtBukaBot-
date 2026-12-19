@@ -72,6 +72,10 @@ assert "Cloudflare Access email one-time PIN remains the only approved candidate
 assert "Cloudflare R2 remains the selected future storage provider" not in READINESS
 assert "SHA-256" in READINESS and "второго устройства" in READINESS
 assert "/api/archive/" in WORKER and "Route retired" in WORKER
+TRIGGER_POLICY = (ROOT / "docs/cloudflare-workers-build-trigger-policy.md").read_text(encoding="utf-8")
+for token in ("Include paths:", "`*`", "Exclude paths:", "WORKERS_CI_COMMIT_SHA", "commit_sha", "runtime_sha", "asset_sha", "not yet confirmed"):
+    assert token in TRIGGER_POLICY, f"Cloudflare Workers Build trigger policy missing: {token}"
+
 DEPLOY_VERIFY = (ROOT / ".github/workflows/deploy-cloudflare-worker.yml").read_text(encoding="utf-8")
 assert "workflow_run:" in DEPLOY_VERIFY and "Cloudflare Workers Builds" in DEPLOY_VERIFY
 assert "github.event.workflow_run.head_sha" in DEPLOY_VERIFY
