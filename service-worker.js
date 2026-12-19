@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v57";
+const CACHE_NAME = "komarova-core-offline-v58";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -19,7 +19,7 @@ const CORE_ASSETS = [
   "/assets/js/family-portraits.js", "/assets/js/family-board-tabs.js", "/assets/js/kc-link-routing.js",
   "/assets/js/family-helper-popup.js", "/assets/js/kc-chinese-ui.js",
   "/assets/js/no-ads.js", "/assets/js/pwa-install.js",
-  "/assets/js/media-archive-gallery.js", "/assets/js/media-vault.js", "/assets/js/media-library.js", "/assets/js/kc-media-compression.js", "/assets/js/camera-studio.js", "/assets/js/media-studio-light.js",
+  "/assets/js/media-archive-gallery.js", "/assets/js/media-vault.js", "/assets/js/media-library.js", "/assets/js/kc-media-compression.js", "/assets/js/camera-studio.js", "/assets/js/media-studio-light.js", "/assets/js/kc-native-media-player.js",
   "/assets/js/ira-art-space.js", "/assets/js/ira-paint-by-number.js", "/assets/js/ira-art-gallery.js",
   "/assets/css/style.css", "/assets/css/assistant-menu.css", "/assets/css/experience-shell.css", "/assets/css/book-world.css",
   "/assets/css/family-board.css", "/assets/css/pwa-install.css", "/assets/css/ira-soft-theme.css",
@@ -29,7 +29,7 @@ const CORE_ASSETS = [
   "/assets/css/site-clean-celebration.css", "/assets/css/mini-product-polish.css",
   "/assets/css/kc-contextual-panels.css", "/assets/css/kc-mobile-experience.css",
   "/assets/css/kc-workspace.css", "/assets/css/kc-home-navigation-overrides.css",
-  "/assets/css/media-amethyst-gallery.css", "/assets/css/media-archive-gallery.css", "/assets/css/media-readability.css", "/assets/css/media-studio-light.css", "/assets/css/media-interactions.css", "/assets/css/media-interactions.css",
+  "/assets/css/media-amethyst-gallery.css", "/assets/css/media-archive-gallery.css", "/assets/css/media-readability.css", "/assets/css/media-studio-light.css", "/assets/css/media-interactions.css", "/assets/css/kc-native-media-player.css",
   "/assets/css/ira-art-space.css", "/assets/css/ira-home-responsive.css",
   "/assets/data/art-gallery/catalog.json",
   "/assets/icons/ira-komarova.svg", "/assets/icons/ira-komarova-180.png",
