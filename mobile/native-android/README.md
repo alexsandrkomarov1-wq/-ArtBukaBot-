@@ -36,4 +36,6 @@ The app-private archive is not a second backup. Uninstalling the app or clearing
 - The package identifier remains `org.komarova.core`; version and signing identity must be preserved unless the owner explicitly approves a change.
 - Release signing uses the owner's existing protected keystore only. Private signing material must never be committed or exported in artifacts.
 - CI signature verification proves APK signature integrity, not Samsung approval, installation safety, runtime correctness or data preservation.
+- The Android system workspace checks the GitHub Releases API for the newest published `android-v...` release and opens the release APK asset for download. It never uses Actions Artifacts as an update source. Android still requires the user to confirm installation; the app does not silently install packages.
+- The release workflow publishes the verified `Ira-Komarova-Android-Release.apk` as a GitHub Release asset after the Android build succeeds. Actions Artifacts remain temporary CI handoff files only.
 - A successful CI build proves compilation and packaging only. It is not a final release acceptance.
