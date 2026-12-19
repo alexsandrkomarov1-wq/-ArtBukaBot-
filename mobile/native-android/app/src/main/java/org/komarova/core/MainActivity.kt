@@ -324,9 +324,10 @@ private fun NativeSystemWorkspace(thermal: String) {
                     }
                 }
                 val installedCode = context.packageManager.getPackageInfo(context.packageName, 0).versionCode.toLong()
+                val resolvedUrl = selectedUrl
                 (context as? ComponentActivity)?.runOnUiThread {
                     checking = false
-                    if (selectedUrl == null || selectedCode < 0) {
+                    if (resolvedUrl == null || selectedCode < 0) {
                         status = "В GitHub Releases пока нет опубликованного Android APK. Сборка Actions сама по себе не считается релизом."
                     } else if (selectedCode <= installedCode) {
                         remoteVersion = selectedName
