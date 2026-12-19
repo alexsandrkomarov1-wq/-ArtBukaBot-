@@ -243,8 +243,11 @@ jobs:
           require_marker /tmp/kc-family-board.html "family-board-tabs.js"
           require_marker /tmp/kc-family-board.html "Открыть семейную медиастудию"
           fetch_page "/media-player/" /tmp/kc-media-player.html
-          require_marker /tmp/kc-media-player.html "media-edit-tools"
-          require_marker /tmp/kc-media-player.html "Сохранить копию"
+          require_marker /tmp/kc-media-player.html 'class="kc-native-player"'
+          require_marker /tmp/kc-media-player.html 'id="kc-native-video"'
+          require_marker /tmp/kc-media-player.html 'id="kc-native-audio"'
+          require_marker /tmp/kc-media-player.html "kc-native-media-player.js"
+          require_marker /tmp/kc-media-player.html "kc-native-media-player.css"
           fetch_page "/assets/js/family-board-tabs.js" /tmp/kc-family-board-tabs.js
           require_marker /tmp/kc-family-board-tabs.js "ArrowRight"
           fetch_page "/assets/css/media-readability.css" /tmp/kc-media-readability.css
