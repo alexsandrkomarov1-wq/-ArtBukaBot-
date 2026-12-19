@@ -468,6 +468,9 @@ jobs:
     permissions:
       contents: write
       actions: read
+    concurrency:
+      group: komarova-core-platform-release-publication
+      cancel-in-progress: false
     steps:
       - name: Check out the exact release source commit
         uses: actions/checkout@v7
@@ -498,7 +501,22 @@ jobs:
         with:
           name: KOMAROVA_CORE-All-Platform-Installers-ZIP
           path: release-assets/bundle
+      - name: Ensure only the current main commit can become the latest release
+        id: release-freshness
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          current_sha="$(gh api "repos/${GITHUB_REPOSITORY}/commits/main" --jq .sha)"
+          if [[ "$current_sha" != "$GITHUB_SHA" ]]; then
+            echo "stale=true" >> "$GITHUB_OUTPUT"
+            echo "Skipping stale release build $GITHUB_SHA; current main is $current_sha."
+          else
+            echo "stale=false" >> "$GITHUB_OUTPUT"
+            echo "Release source matches current main: $current_sha"
+          fi
       - name: Validate every package and calculate release checksums
+        if: steps.release-freshness.outputs.stale != 'true'
         id: platform-release
         shell: bash
         run: |
@@ -536,6 +554,7 @@ jobs:
             echo "android_code=$ANDROID_CODE"
           } >> "$GITHUB_OUTPUT"
       - name: Publish all platform packages as one permanent GitHub Release
+        if: steps.release-freshness.outputs.stale != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
