@@ -21,7 +21,8 @@
     "electron-builder": "^26.0.12"
   },
   "build": {
-    "productName": "Ира Комарова",
+    "productName": "KOMAROVA_CORE",
+    "executableName": "Ира Комарова",
     "appId": "org.komarova.core",
     "directories": {
       "output": "dist"
