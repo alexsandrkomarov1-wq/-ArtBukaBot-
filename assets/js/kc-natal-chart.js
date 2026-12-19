@@ -19,10 +19,11 @@ const output=$("[data-natal-output]"),status=$("[data-natal-status]");
 const KEY="kcore.natal.profiles.v1";
 engine.cities.forEach(c=>{const o=document.createElement("option");o.value=c.name+", "+c.country;cityList.append(o);});
 const countryNames=[...new Set(engine.cities.map(c=>c.country))].sort((a,b)=>a.localeCompare(b,"ru"));
+countryChoice.replaceChildren(new Option("Сначала выбери страну или территорию",""));
 countryNames.forEach(name=>{const o=document.createElement("option");o.value=name;o.textContent=name;countryChoice.append(o);});
 function fillCountryCities(preferred){
  const entries=engine.cities.filter(c=>c.country===countryChoice.value).sort((a,b)=>a.name.localeCompare(b.name,"ru"));
- cityChoice.replaceChildren();
+ cityChoice.replaceChildren(new Option(entries.length?"Выбери город":"В этом локальном списке нет городов для выбранной территории",""));
  entries.forEach(c=>{const o=document.createElement("option");o.value=c.name+", "+c.country;o.textContent=c.name;cityChoice.append(o);});
  if(preferred&&entries.some(c=>c.name+", "+c.country===preferred))cityChoice.value=preferred;
  else if(entries.length)cityChoice.value=entries[0].name+", "+entries[0].country;
@@ -35,8 +36,9 @@ function syncCity(){
 countryChoice.addEventListener("change",()=>fillCountryCities());
 cityChoice.addEventListener("change",()=>{city.value=cityChoice.value;syncCity();});
 city.addEventListener("change",syncCity);
-countryChoice.value=countryNames.includes("Нидерланды")?"Нидерланды":countryNames[0];
-fillCountryCities("Амстердам, Нидерланды");
+countryChoice.value=countryNames.includes("Нидерланды")?"Нидерланды":"";
+if(countryChoice.value)fillCountryCities(countryChoice.value==="Нидерланды"?"Амстердам, Нидерланды":undefined);
+else cityChoice.replaceChildren(new Option("Сначала выбери страну",""));
 function node(tag,cls,text){const e=document.createElement(tag);if(cls)e.className=cls;if(text!==undefined)e.textContent=text;return e;}
 function formatDeg(v){return v.toFixed(1)+"°";}
 function renderChart(data){
@@ -156,12 +158,17 @@ function loadHistory(){
  catch(e){box.append(node("p","","История пока недоступна."));}
 }
 form.addEventListener("submit",e=>{
- e.preventDefault();status.textContent="Выполняется локальный расчёт…";
- try{
-  const data=engine.calculate({date:$("[data-natal-date]").value,time:$("[data-natal-time]").value,place:city.value,latitude:lat.value,longitude:lon.value,timeZone:zone.value.trim()});
-  render(data);status.textContent="Карта рассчитана на устройстве. Интернет не использовался.";loadHistory();
- }catch(err){status.textContent=err.message||"Не удалось выполнить расчёт.";}
+  e.preventDefault();
+  const birthDate=$("[data-natal-date]").value,birthTime=$("[data-natal-time]").value,place=city.value.trim();
+  if(!birthDate){status.textContent="Укажи дату рождения. Без даты расчёт невозможен.";return;}
+  if(!birthTime){status.textContent="Укажи точное местное время рождения. Неизвестное время нельзя заменять полднем или другой догадкой.";return;}
+  if(!place){status.textContent="Выбери город из справочника или введи место вручную.";return;}
+  if(!lat.value||!lon.value||!zone.value.trim()){status.textContent="Для выбранного места нужны координаты и часовой пояс IANA. Автоматически угадывать их нельзя.";return;}
+  status.textContent="Выполняется локальный расчёт…";
+  try{
+    const data=engine.calculate({date:birthDate,time:birthTime,place:place,latitude:lat.value,longitude:lon.value,timeZone:zone.value.trim()});
+    render(data);status.textContent="Карта рассчитана на устройстве. Интернет не использовался.";loadHistory();
+  }catch(err){status.textContent=err.message||"Не удалось выполнить расчёт.";}
 });
-$("[data-natal-use-city]").addEventListener("click",syncCity);
 loadHistory();
 })();
