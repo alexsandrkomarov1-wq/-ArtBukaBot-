@@ -16,7 +16,8 @@ android {
         applicationId = "org.komarova.core"
         minSdk = 26
         targetSdk = 35
-        versionCode = 6
+        // CI assigns a strictly increasing versionCode so installed apps can receive every release.
+        versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 6
         versionName = "1.2.3"
     }
     signingConfigs {
