@@ -9,10 +9,8 @@ if (!publisher) {
   process.exit(2);
 }
 
-// Keep the configured publisher metadata for signed builds, but do not
-// enable electron-updater Authenticode enforcement. KOMAROVA_CORE's unified
-// identity supplements Windows security and must not replace its signing
-// or certificate mechanisms.
+// Keep the existing Windows signing environment unchanged. The updater
+// opt-out is separate from Authenticode signing and does not replace it.
 packageJson.build.win.verifyUpdateCodeSignature = false;
 
 fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + "\n");
