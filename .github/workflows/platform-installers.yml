@@ -337,7 +337,12 @@ jobs:
           if (-not $blockmap) { throw "electron-updater blockmap is missing." }
           $packageVersion = (Get-Content "desktop/package.json" -Raw | ConvertFrom-Json).version
           $metadataText = Get-Content $metadata -Raw
-          if ($metadataText -notmatch '(?m)^version:\s*([0-9]+\.[0-9]+\.[0-9]+)\s*
+          $versionLine = $metadataText -split "\r?\n" | Where-Object { $_.StartsWith("version: ") } | Select-Object -First 1
+          if (-not $versionLine) { throw "latest.yml version field is missing." }
+          $metadataVersion = $versionLine.Substring("version: ".Length).Trim()
+          if ([version]$metadataVersion -ne [version]$packageVersion) { throw "latest.yml version $metadataVersion does not match desktop/package.json version $packageVersion." }
+          Write-Host "Verified Windows updater metadata version $metadataVersion matches the packaged application."
+          Write-Host "Installer, latest.yml and blockmap are present."
       - uses: actions/upload-artifact@v7
         with:
           name: Windows-Installer-CI
