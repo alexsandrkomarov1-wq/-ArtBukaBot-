@@ -52,10 +52,7 @@
         }
       ],
       "artifactName": "Ira-Komorova-Setup.${ext}",
-      "verifyUpdateCodeSignature": false,
-      "publisherName": [
-        "CN=KOMAROVA_CORE Local Code Signing"
-      ]
+      "verifyUpdateCodeSignature": false
     },
     "nsis": {
       "oneClick": false,
