@@ -48,6 +48,6 @@ desktop = json.loads((root / "desktop/package.json").read_text(encoding="utf-8")
 android_gradle = (root / "mobile/native-android/app/build.gradle.kts").read_text(encoding="utf-8")
 android_version = re.search(r'versionName\s*=\s*"([^"]+)"', android_gradle)
 assert android_version, "Android versionName must be declared"
-assert desktop["version"] == android_version.group(1) == "1.2.8", "Desktop and Android versions must be aligned for the next release"
+assert desktop["version"] == android_version.group(1), "Desktop and Android versions must be aligned for the next release"
 assert desktop["build"]["win"]["verifyUpdateCodeSignature"] is False, "Preserve the owner's Windows updater policy"
 assert "не продаётся" in support, "Support page must describe direct non-commercial family distribution"
