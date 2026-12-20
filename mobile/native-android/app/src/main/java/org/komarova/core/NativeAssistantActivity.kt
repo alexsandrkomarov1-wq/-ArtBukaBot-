@@ -57,7 +57,7 @@ class NativeAssistantActivity : ComponentActivity() {
         }
         assistantWebView = webView
         setContentView(webView)
-        webView.loadUrl("https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/assistant/")
+        webView.loadUrl("https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/assistant/?native=1")
     }
 
     override fun onDestroy() {
