@@ -1,4 +1,4 @@
-const { app, BrowserWindow, dialog, ipcMain } = require("electron");
+const { app, BrowserWindow, dialog, ipcMain, session } = require("electron");
 const { autoUpdater } = require("electron-updater");
 const http = require("node:http");
 const fs = require("node:fs");
@@ -30,6 +30,17 @@ function startServer() {
     server = http.createServer(serve);
     server.once("error", reject);
     server.listen(43871, "127.0.0.1", () => resolve(43871));
+  });
+}
+function configureVoicePermissions() {
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
+    let origin = "";
+    try { origin = new URL(webContents.getURL()).origin; } catch (_) {}
+    const audioOnly = permission === "media" && Array.isArray(details?.mediaTypes) && details.mediaTypes.includes("audio") && !details.mediaTypes.includes("video");
+    callback(origin === "http://127.0.0.1:43871" && audioOnly);
+  });
+  session.defaultSession.setPermissionCheckHandler((_webContents, permission, origin, details) => {
+    return permission === "media" && origin === "http://127.0.0.1:43871" && details?.mediaType === "audio";
   });
 }
 function reportUpdate(state, message, extra = {}) {
@@ -112,6 +123,7 @@ async function createWindow(port) {
 }
 app.whenReady().then(async () => {
   app.setName("Ира Комарова");
+  configureVoicePermissions();
   const port = await startServer();
   configureAutoUpdates();
   await createWindow(port);

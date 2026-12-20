@@ -1,10 +1,11 @@
 (() => {
   "use strict";
-  const assistantMode = new URLSearchParams(window.location.search).get("embed") === "1" || new URLSearchParams(window.location.search).get("native") === "1";
-  if (assistantMode || window.__KCAssistantFloatReady) return;
+  const params = new URLSearchParams(window.location.search);
+  if (params.has("embed") || params.has("native") || window.__KCAssistantFloatReady) return;
   window.__KCAssistantFloatReady = true;
 
-  const base = document.documentElement.dataset.baseurl || "";
+  const base = (document.documentElement.dataset.baseurl || "").replace(/\/$/, "");
+  const assistantUrl = new URL(base + "/assistant/?embed=1", window.location.origin).href;
   const launcher = document.createElement("button");
   launcher.type = "button";
   launcher.className = "kc-ira-launcher";
@@ -17,7 +18,7 @@
   panel.hidden = true;
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", "Голосовой помощник Ирочка");
-  panel.innerHTML = '<header class="kc-ira-panel__head"><span class="kc-ira-panel__title">Ирочка · помощник</span><span class="kc-ira-panel__hint">Перетащите за заголовок</span><button type="button" class="kc-ira-panel__close" aria-label="Закрыть помощника">×</button></header><iframe class="kc-ira-panel__frame" title="Голосовой помощник Ирочка" loading="lazy" allow="microphone"></iframe>';
+  panel.innerHTML = '<header class="kc-ira-panel__head"><span class="kc-ira-panel__title">Ирочка · помощник</span><span class="kc-ira-panel__hint">Голосовой режим · нажмите микрофон</span><button type="button" class="kc-ira-panel__close" aria-label="Закрыть помощника">×</button></header><iframe class="kc-ira-panel__frame" title="Голосовой помощник Ирочка" loading="eager" allow="microphone; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 
   const style = document.createElement("style");
   style.textContent = `
@@ -37,43 +38,14 @@
   document.body.append(launcher, panel);
 
   const frame = panel.querySelector("iframe");
-  const close = () => { panel.hidden = true; launcher.setAttribute("aria-expanded","false"); launcher.focus(); };
+  const close = () => { panel.hidden = true; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
   launcher.addEventListener("click", () => {
     panel.hidden = !panel.hidden;
     launcher.setAttribute("aria-expanded", String(!panel.hidden));
-    if (!frame.src) frame.src = base + "/assistant/?embed=1";
+    if (!frame.src) frame.src = assistantUrl;
   });
   panel.querySelector(".kc-ira-panel__close").addEventListener("click", close);
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !panel.hidden) close(); });
-
-  frame.addEventListener("load", () => {
-    try {
-      const doc = frame.contentDocument;
-      if (!doc || doc.getElementById("kc-ira-embed-style")) return;
-      const embedStyle = doc.createElement("style");
-      embedStyle.id = "kc-ira-embed-style";
-      embedStyle.textContent = `
-        html,body{background:#fff!important}
-        .kc-architecture-backdrop,.site-header,.kc-desktop-return,.kc-page-return,.kc-menu-root{display:none!important}
-        main.page-content{width:auto!important;max-width:none!important;margin:0!important;padding:10px!important}
-        .assistant{max-width:none!important}
-        .assistant-hero{gap:6px}.assistant-hero h1{font-size:1.45rem}
-        .assistant-grid{display:block!important;margin:.5rem 0}
-        .assistant-grid>.assistant-card:nth-child(2){display:none!important}
-        .assistant-card{padding:.7rem;box-shadow:none}
-        .assistant-avatar{display:grid!important;min-height:180px!important}
-        .assistant-face{width:150px!important}
-        .assistant-answer{min-height:70px;margin-top:.5rem;padding:.7rem}
-        .assistant-quick{gap:5px;margin:.5rem 0}
-        .assistant-chip,.assistant-controls button{padding:.55rem .65rem}
-        .assistant-note:last-child{font-size:.68rem}
-      `;
-      doc.head.append(embedStyle);
-      doc.documentElement.classList.add("kc-ira-embedded");
-    } catch (error) {
-      // If the host blocks iframe styling, the assistant remains usable as a full page.
-    }
-  });
 
   const head = panel.querySelector(".kc-ira-panel__head");
   let drag = null;
