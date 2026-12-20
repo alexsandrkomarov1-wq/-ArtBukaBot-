@@ -52,3 +52,11 @@ This file records two preserved recovery positions. It does not modify applicati
 - Linux AppImage is unsigned; macOS DMG is unsigned and not notarized.
 - Preserve all earlier recovery points. Do not replace Android signing material, package identity, or prior checkpoints.
 - This checkpoint proves CI publication and the owner's Android/browser acceptance. It does not claim manual Windows EXE installation or end-to-end desktop auto-update verification.
+
+
+## 6. Owner-reported Windows desktop installation evidence — 2026-12-20
+- Owner-provided installation path: `C:\Program Files\komarova-core-desktop`.
+- Owner reports that the Windows x64 EXE installs on the PC, the update popup/menu appears, and the application can be downloaded through the browser.
+- Evidence classification: owner-reported, not independently inspected on the user's PC. The supplied path supports the reported installation location; it does not by itself prove the contents/version of the installed executable.
+- Scope: Windows desktop installation and update-prompt appearance are owner-confirmed. Successful download, application of an update, and relaunch into the updated version have not yet been confirmed end-to-end.
+- Preserve the prior checkpoints and signing identity. Do not mark the updater E2E test complete until the updated version is actually installed and launched.
