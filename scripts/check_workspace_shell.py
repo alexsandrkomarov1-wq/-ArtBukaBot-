@@ -12,6 +12,7 @@ for path in required:
         raise SystemExit(f"Workspace output missing or empty: {path}")
 html = page.read_text(encoding="utf-8")
 family_html = family_page.read_text(encoding="utf-8")
+service_worker = (root / "service-worker.js").read_text(encoding="utf-8")
 journalism_html = journalism_page.read_text(encoding="utf-8")
 for target, source in ((page, html), (family_page, family_html), (journalism_page, journalism_html)):
     if "assistant-floating-panel.js" not in source:
@@ -21,6 +22,8 @@ if 'class="fb-ira-watermark"' not in family_html or "ira-board-portrait.webp" no
 board_css = (assets / "css/family-board.css").read_text(encoding="utf-8")
 if ".fb-ira-watermark" not in board_css or "pointer-events:none" not in board_css or "opacity:.24" not in board_css:
     raise SystemExit("Family-board portrait must remain translucent and non-interactive")
+if "komarova-core-offline-v59" not in service_worker or "/assets/images/ira-board-portrait.webp" not in service_worker:
+    raise SystemExit("Offline cache must refresh and precache the translucent family-board portrait")
 if '<section class="journalism-ira"' in journalism_html or '<a class="journalism-ira__portrait"' in journalism_html:
     raise SystemExit("A permanent assistant portrait must not appear in the journalism workspace")
 if "kc-ira-launcher" not in (assets / "js/assistant-floating-panel.js").read_text(encoding="utf-8"):
