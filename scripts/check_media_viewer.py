@@ -8,7 +8,7 @@ layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
 support = (root / "support.md").read_text(encoding="utf-8")
 config = (root / "_config.yml").read_text(encoding="utf-8")
 assert "support.md" in config, "Support page must be reachable from the primary site navigation"
-for section in ("Быстрые действия", "Что можно попробовать самостоятельно", "Диагностика Windows", "Официальные пакеты и передача Ире", "Контакты поддержки", "Статус подачи и распространения"):
+for section in ("Быстрые действия", "Что можно попробовать самостоятельно", "Диагностика Windows", "Официальные пакеты и передача Ире", "Контакты поддержки", "Семейное распространение"):
     assert section in support, f"Missing required support section: {section}"
 for target in ("/status/", "/updates/", "/downloads/", "/platform-readiness/", "/install/", "/privacy/"):
     assert target in support, f"Missing support navigation target: {target}"
