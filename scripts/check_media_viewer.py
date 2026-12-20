@@ -23,7 +23,8 @@ assert "data-fc-upload" not in archive and "data-fc-items" not in archive and "f
 native_media = (root / "mobile/native-android/app/src/main/java/org/komarova/core/NativeMediaWorkspace.kt").read_text(encoding="utf-8")
 assert "ExoPlayer" in native_media
 assert "LazyVerticalGrid" in native_media and "BUCKET_DISPLAY_NAME" in native_media and "rememberTransformableState" in native_media
+assert "DialogProperties(usePlatformDefaultWidth = false)" in native_media and "Закрыть ✕" in native_media
 assert "READ_MEDIA_VISUAL_USER_SELECTED" in (root / "mobile/native-android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
 player_js = (root / "assets/js/kc-native-media-player.js").read_text(encoding="utf-8")
 assert "webkitdirectory" in player and "pointerdown" in player_js and "requestFullscreen()" in player_js
-print("Media contract passed: browser-native viewer handoff, family gallery remains independent, native Android player preserved.")
+print("Media contract passed: browser file/folder viewer, Windows directory picker, Android album grid/full-screen viewer and isolated family archive.")
