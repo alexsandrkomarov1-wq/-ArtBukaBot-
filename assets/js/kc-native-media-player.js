@@ -148,7 +148,7 @@
       if (items.some(item => item.identity === identity)) return;
       const url = URL.createObjectURL(file);
       objectUrls.add(url);
-      added.push({ name:file.name, kind, file, url, folder, identity });
+      added.push({ name:file.name, kind, file, url, folder, identity, local:true });
     });
     if (!added.length) {
       status.textContent = "Новых поддерживаемых фото, видео или аудио не найдено.";
@@ -172,7 +172,7 @@
     const name = decodeURIComponent(url.pathname.split("/").pop() || "Внешний файл");
     const kind = kindFrom(name);
     if (!kind) { status.textContent = "Поддерживаются ссылки на фото, видео и аудио."; return; }
-    items.push({ name, kind, url:url.href, folder:"Внешние источники", identity:url.href, file:{size:0} });
+    items.push({ name, kind, url:url.href, folder:"Внешние источники", identity:url.href, file:{size:0}, local:false });
     activeFolder = "Все папки";
     applyFilter();
     show(visible.length - 1);
@@ -249,8 +249,8 @@
 
   document.addEventListener("keydown", event => {
     if (event.altKey || event.ctrlKey || event.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(event.target?.tagName || "")) return;
-    if (event.key === "ArrowLeft" && visible.length > 1) show(active - 1);
-    if (event.key === "ArrowRight" && visible.length > 1) show(active + 1);
+    if (event.key === "ArrowLeft" && visible.length > 1) { stopSlideshow(); show(active - 1); }
+    if (event.key === "ArrowRight" && visible.length > 1) { stopSlideshow(); show(active + 1); }
     if (event.key === "Escape") stopSlideshow();
   });
   document.addEventListener("visibilitychange", () => { if (document.hidden) stopSlideshow(); });
