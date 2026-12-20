@@ -280,24 +280,29 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                         Text("${index + 1} / ${visibleItems.size} · ${galleryAlbums[current.uri] ?: "Фото"}", color = Color.White)
                         Button(onClick = { galleryViewingPhoto = false; imageScale = 1f; imagePan = Offset.Zero }) { Text("Закрыть ✕") }
                     }
-                    DeviceGalleryImage(current, Modifier.fillMaxWidth().weight(1f).graphicsLayer {
-                        scaleX = imageScale
-                        scaleY = imageScale
-                        translationX = imagePan.x
-                        translationY = imagePan.y
-                    }.transformable(imageTransform).pointerInput(index, visibleItems.size) {
-                        detectDragGestures(onDragEnd = {
-                            if (abs(swipeDistance) > 65f && visibleItems.size > 1) {
-                                index = (index + (if (swipeDistance < 0f) 1 else -1) + visibleItems.size) % visibleItems.size
-                                imageScale = 1f
-                                imagePan = Offset.Zero
-                            }
-                            swipeDistance = 0f
-                        }, onDragCancel = { swipeDistance = 0f }, onDrag = { change, amount ->
-                            change.consume()
-                            swipeDistance += amount.x
-                        })
-                    , ImageView.ScaleType.FIT_CENTER, 2048)
+                    DeviceGalleryImage(
+                        current,
+                        Modifier.fillMaxWidth().weight(1f).graphicsLayer {
+                            scaleX = imageScale
+                            scaleY = imageScale
+                            translationX = imagePan.x
+                            translationY = imagePan.y
+                        }.transformable(imageTransform).pointerInput(index, visibleItems.size) {
+                            detectDragGestures(onDragEnd = {
+                                if (abs(swipeDistance) > 65f && visibleItems.size > 1) {
+                                    index = (index + (if (swipeDistance < 0f) 1 else -1) + visibleItems.size) % visibleItems.size
+                                    imageScale = 1f
+                                    imagePan = Offset.Zero
+                                }
+                                swipeDistance = 0f
+                            }, onDragCancel = { swipeDistance = 0f }, onDrag = { change, amount ->
+                                change.consume()
+                                swipeDistance += amount.x
+                            })
+                        },
+                        ImageView.ScaleType.FIT_CENTER,
+                        2048
+                    )
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Button(onClick = { index = (index - 1 + visibleItems.size) % visibleItems.size; imageScale = 1f; imagePan = Offset.Zero }, enabled = visibleItems.size > 1) { Text("‹ Назад") }
                         Button(onClick = { imageScale = 1f; imagePan = Offset.Zero }) { Text("100%") }
