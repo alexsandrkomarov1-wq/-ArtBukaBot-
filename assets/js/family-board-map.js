@@ -38,17 +38,21 @@
     const viewport = boardViewport();
     if (!viewport || viewport.dataset.fbReady === "true") return;
     viewport.dataset.fbReady = "true";
-    const pointers = new Map();
-    let gesture = null;
-    const clampScale = value => Math.min(1.8, Math.max(.55, value));
-    const setScaleAt = (nextScale, clientX, clientY) => {
-      const rect = viewport.getBoundingClientRect();
-      const px = clientX - rect.left, py = clientY - rect.top;
-      const ratio = clampScale(nextScale) / boardLayout.scale;
-      boardLayout.x = px - (px - boardLayout.x) * ratio;
-      boardLayout.y = py - (py - boardLayout.y) * ratio;
-      boardLayout.scale = clampScale(nextScale);
-      applyBoardTransform();
+    if (!window.KCWorkspaceInteraction) return;
+    window.KCWorkspaceInteraction.bindSurface({
+      element: viewport,
+      itemSelector: ".fb-post",
+      minScale: 0.55,
+      maxScale: 1.8,
+      threshold: 6,
+      getState: () => boardLayout,
+      applyState: next => {
+        boardLayout = { ...boardLayout, ...next };
+        applyBoardTransform();
+      },
+      saveState: saveBoardLayout
+    });
+
       saveBoardLayout();
     };
     const updateZoom = factor => {
