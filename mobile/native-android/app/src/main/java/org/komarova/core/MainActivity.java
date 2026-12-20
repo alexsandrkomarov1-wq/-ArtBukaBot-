@@ -245,6 +245,7 @@ public final class MainActivity extends ComponentActivity {
             String error = null;
             String selectedTag = null;
             String selectedUrl = null;
+            String selectedVersionName = null;
             int selectedCode = -1;
             try {
                 HttpURLConnection connection = (HttpURLConnection) new URL(
@@ -290,6 +291,15 @@ public final class MainActivity extends ComponentActivity {
                                 selectedCode = code;
                                 selectedTag = tag;
                                 selectedUrl = url;
+                                String versionName = "";
+                                if (tag.startsWith("android-v") && tag.contains("-code")) {
+                                    versionName = tag.substring("android-v".length(), tag.indexOf("-code"));
+                                }
+                                if (versionName.isEmpty()) {
+                                    Matcher titleVersion = Pattern.compile("(?i)\\bv?([0-9]+\\.[0-9]+\\.[0-9]+)\\b").matcher(release.optString("name", ""));
+                                    if (titleVersion.find()) versionName = titleVersion.group(1);
+                                }
+                                selectedVersionName = versionName;
                             }
                             break;
                         }
@@ -303,6 +313,7 @@ public final class MainActivity extends ComponentActivity {
             final String resultError = error;
             final String releaseTag = selectedTag;
             final String releaseUrl = selectedUrl;
+            final String releaseVersionName = selectedVersionName;
             final int releaseCode = selectedCode;
             runOnUiThread(() -> {
                 if (button != null) button.setEnabled(true);
@@ -315,8 +326,12 @@ public final class MainActivity extends ComponentActivity {
                     return;
                 }
                 int installedCode = 0;
-                try { installedCode = getPackageManager().getPackageInfo(getPackageName(), 0).versionCode; }
-                catch (Exception ignored) { }
+                String installedVersionName = "не определена";
+                try {
+                    android.content.pm.PackageInfo installedInfo = getPackageManager().getPackageInfo(getPackageName(), 0);
+                    installedCode = installedInfo.versionCode;
+                    if (installedInfo.versionName != null) installedVersionName = installedInfo.versionName;
+                } catch (Exception ignored) { }
                 if (releaseCode <= installedCode) {
                     if (button != null) Toast.makeText(this, "Установлена актуальная версия. " + releaseTag, Toast.LENGTH_LONG).show();
                     return;
