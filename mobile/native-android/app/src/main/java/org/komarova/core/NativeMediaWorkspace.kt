@@ -297,7 +297,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                             change.consume()
                             swipeDistance += amount.x
                         })
-                    })
+                    , ImageView.ScaleType.FIT_CENTER, 2048)
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                         Button(onClick = { index = (index - 1 + visibleItems.size) % visibleItems.size; imageScale = 1f; imagePan = Offset.Zero }, enabled = visibleItems.size > 1) { Text("‹ Назад") }
                         Button(onClick = { imageScale = 1f; imagePan = Offset.Zero }) { Text("100%") }
