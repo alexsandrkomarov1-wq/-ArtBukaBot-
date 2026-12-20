@@ -9,6 +9,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <h1>Состояние <span>системы.</span></h1>
 <p class="lead">Страница отдельно проверяет GitHub main, GitHub Pages, Cloudflare Worker, GitHub Actions и опубликованный Android APK. Pages и Worker собираются независимо; после завершения обоих процессов проверяется идентичность исходного commit и release SHA.</p>
 <p><strong>Источник:</strong> <code>main</code> · <strong>Последняя проверка:</strong> <time data-status-updated>получение данных…</time></p>
+<p><a href="{{ '/assistant/' | relative_url }}">Открыть живую диагностику и голосового помощника ↗</a></p>
 </section>
 <section class="status-summary" aria-live="polite">
 <div class="status-card">
