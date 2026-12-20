@@ -9,7 +9,7 @@ description: Official KOMAROVA_CORE releases, platform installers, version and d
 
 Download packages are published through the project's [GitHub Releases](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/latest). The release page contains the current installers, the complete platform ZIP and SHA-256 checksums.
 
-**Current published release (20 December 2026):** `platform-run1516`, built from source commit `164f363cdba7356709c41301613e493f3e82ab9a` (platform installers workflow run `50651217748`, run number `1499`). Android is version **1.2.9**, versionCode **101516**. Windows Desktop is version **1.2.9**. The release is published as a permanent GitHub Release. Use the [explicit platform-run1516 release page](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1516) to inspect all assets and the SHA-256 manifest.
+**Current published release (20 December 2026):** `platform-run1516`, built from source commit `86c4e0c071f3de9c0ceecd68b1c613c406a7ac3d` (platform installers workflow run `50654307702`, run number `1516`). Android is version **1.2.9**, versionCode **101516**. Windows Desktop is version **1.2.9**. The release is published as a permanent GitHub Release. Use the [explicit platform-run1516 release page](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1516) to inspect all assets and the SHA-256 manifest.
 
 The previous release references to platform-run1349 and platform-run1350 described an earlier release-ordering incident and are no longer current. They must not be used to identify the current package.
 
