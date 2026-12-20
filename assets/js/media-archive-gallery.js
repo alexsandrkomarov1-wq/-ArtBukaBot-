@@ -36,6 +36,53 @@ stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--kc-media-t
 stage.addEventListener("pointerdown",event=>{if(event.pointerType==="touch"){startX=event.clientX;startY=event.clientY;}});
 stage.addEventListener("pointerup",event=>{if(event.pointerType!=="touch")return;const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2)paint(dx<0?1:-1);});
 }
+const lightbox=document.createElement("dialog");
+lightbox.className="archive-photo-lightbox";
+lightbox.setAttribute("aria-label","Полноэкранный семейный фотоальбом");
+const lightboxBar=document.createElement("div");
+lightboxBar.className="archive-photo-lightbox__bar";
+const lightboxCaption=document.createElement("span");
+const lightboxClose=document.createElement("button");
+lightboxClose.type="button";lightboxClose.textContent="Закрыть ✕";lightboxClose.setAttribute("aria-label","Закрыть просмотр");
+const lightboxImage=document.createElement("img");
+lightboxImage.alt="Фотография семейного альбома";
+const lightboxControls=document.createElement("div");
+lightboxControls.className="archive-photo-lightbox__controls";
+const lightboxPrev=document.createElement("button"),lightboxNext=document.createElement("button"),lightboxZoomOut=document.createElement("button"),lightboxZoomIn=document.createElement("button"),lightboxZoomReset=document.createElement("button");
+lightboxPrev.type=lightboxNext.type=lightboxZoomOut.type=lightboxZoomIn.type=lightboxZoomReset.type="button";
+lightboxPrev.textContent="‹ Назад";lightboxNext.textContent="Вперёд ›";lightboxZoomOut.textContent="−";lightboxZoomIn.textContent="＋";lightboxZoomReset.textContent="100%";
+lightboxBar.append(lightboxCaption,lightboxClose);
+lightboxControls.append(lightboxPrev,lightboxZoomOut,lightboxZoomReset,lightboxZoomIn,lightboxNext);
+lightbox.append(lightboxBar,lightboxImage,lightboxControls);
+document.body.append(lightbox);
+let lightboxIndex=0,lightboxZoom=1,lightboxStartX=0;
+const paintLightbox=()=>{
+lightboxIndex=(lightboxIndex+photos.length)%photos.length;
+lightboxImage.src=photos[lightboxIndex];
+lightboxCaption.textContent="Фотография "+(lightboxIndex+1)+" из "+photos.length+" · семейная коллекция";
+lightboxZoom=1;lightboxImage.style.transform="scale(1)";lightboxZoomReset.textContent="100%";
+};
+const openLightbox=idx=>{
+if(!photos.length)return;
+stop();lightboxIndex=idx;paintLightbox();
+if(!lightbox.open)lightbox.showModal();
+};
+frames.forEach((frame,i)=>{
+frame.tabIndex=0;frame.setAttribute("role","button");frame.setAttribute("aria-label","Открыть фотографию "+(i+1)+" в полном размере");
+frame.style.cursor="zoom-in";
+frame.addEventListener("click",()=>openLightbox(position+i));
+frame.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openLightbox(position+i);}});
+});
+lightboxClose.addEventListener("click",()=>lightbox.close());
+lightboxPrev.addEventListener("click",()=>{lightboxIndex--;paintLightbox();});
+lightboxNext.addEventListener("click",()=>{lightboxIndex++;paintLightbox();});
+lightboxZoomIn.addEventListener("click",()=>{lightboxZoom=Math.min(4,lightboxZoom+.25);lightboxImage.style.transform="scale("+lightboxZoom+")";lightboxZoomReset.textContent=Math.round(lightboxZoom*100)+"%";});
+lightboxZoomOut.addEventListener("click",()=>{lightboxZoom=Math.max(1,lightboxZoom-.25);lightboxImage.style.transform="scale("+lightboxZoom+")";lightboxZoomReset.textContent=Math.round(lightboxZoom*100)+"%";});
+lightboxZoomReset.addEventListener("click",()=>{lightboxZoom=1;lightboxImage.style.transform="scale(1)";lightboxZoomReset.textContent="100%";});
+lightbox.addEventListener("click",event=>{if(event.target===lightbox)lightbox.close();});
+lightbox.addEventListener("pointerdown",event=>{lightboxStartX=event.clientX;});
+lightbox.addEventListener("pointerup",event=>{const dx=event.clientX-lightboxStartX;if(Math.abs(dx)>55){if(dx<0)lightboxIndex++;else lightboxIndex--;paintLightbox();}});
+document.addEventListener("keydown",event=>{if(!lightbox.open)return;if(event.key==="ArrowLeft"){lightboxIndex--;paintLightbox();}if(event.key==="ArrowRight"){lightboxIndex++;paintLightbox();}});
 const viewer=controls.querySelector("[data-archive-open-viewer]");
 if(viewer)viewer.addEventListener("click",()=>{const base=document.documentElement.dataset.baseurl||"";location.assign(base+"/media-player/#local-media-workspace");});
 document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(!reduce)start();});
