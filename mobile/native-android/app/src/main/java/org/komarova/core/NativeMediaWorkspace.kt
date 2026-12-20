@@ -9,6 +9,19 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.mutableStateListOf
 import android.widget.ImageView
+import androidx.compose.foundation.gestures.transformable
+import androidx.compose.foundation.gestures.rememberTransformableState
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.material3.FilterChip
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.grid.items as gridItems
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -49,13 +62,20 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
     var swipeDistance by remember { mutableFloatStateOf(0f) }
     val context = LocalContext.current
     val galleryItems = remember { mutableStateListOf<ArchiveItem>() }
+    val galleryAlbums = remember { mutableStateMapOf<String, String>() }
+    var selectedAlbum by remember { mutableStateOf("Все альбомы") }
+    var galleryViewingPhoto by remember { mutableStateOf(false) }
+    var imageScale by remember { mutableFloatStateOf(1f) }
+    var imagePan by remember { mutableStateOf(Offset.Zero) }
+    val imageTransform = rememberTransformableState { zoomChange, panChange, _ -> imageScale = (imageScale * zoomChange).coerceIn(1f, 5f); imagePan += panChange }
     var showingGallery by remember { mutableStateOf(false) }
-    val visibleItems = if (showingGallery) galleryItems.toList() else items
+    val visibleItems = if (showingGallery) galleryItems.filter { selectedAlbum == "Все альбомы" || galleryAlbums[it.uri] == selectedAlbum } else items
     var galleryStatus by remember { mutableStateOf("Галерея устройства открывается только после разрешения пользователя.") }
     fun loadDeviceGallery() {
         galleryItems.clear()
-        val collection = MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        val projection = arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DISPLAY_NAME, MediaStore.Images.Media.MIME_TYPE, MediaStore.Images.Media.DATE_ADDED, MediaStore.Images.Media.SIZE)
+        galleryAlbums.clear()
+        val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL) else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+        val projection = arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DISPLAY_NAME, MediaStore.Images.Media.MIME_TYPE, MediaStore.Images.Media.DATE_ADDED, MediaStore.Images.Media.SIZE, MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
         runCatching {
             context.contentResolver.query(collection, projection, null, null, MediaStore.Images.Media.DATE_ADDED + " DESC")?.use { cursor ->
                 val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
@@ -63,14 +83,18 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                 val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
                 val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
                 val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
+                val albumColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
                 while (cursor.moveToNext()) {
                     val id = cursor.getLong(idColumn)
                     val uri = Uri.withAppendedPath(collection, id.toString()).toString()
+                    galleryAlbums[uri] = cursor.getString(albumColumn) ?: "Без альбома"
                     galleryItems += ArchiveItem(uri, cursor.getString(nameColumn) ?: "Фото", cursor.getString(mimeColumn) ?: "image/*", cursor.getLong(dateColumn) * 1000L, "", "", cursor.getLong(sizeColumn))
                 }
             }
             galleryStatus = if (galleryItems.isEmpty()) "Доступных фотографий не найдено. Проверьте выбранный доступ к фото." else "Найдено фотографий: ${galleryItems.size}. Оригиналы не копируются и не изменяются."
             showingGallery = true
+            galleryViewingPhoto = false
+            selectedAlbum = "Все альбомы"
             index = 0
         }.onFailure { galleryStatus = "Не удалось прочитать галерею: ${it.message ?: "ошибка доступа"}" }
     }
@@ -104,11 +128,39 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
         Text("Медиатека", style = MaterialTheme.typography.headlineSmall)
         Text("Локальная коллекция · ${items.size} материалов · 2.5D · Media3")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            Button(onClick = { showingGallery = false; index = 0 }) { Text("Семейный архив") }
+            Button(onClick = { showingGallery = false; galleryViewingPhoto = false; index = 0 }) { Text("Семейный архив") }
             Button(onClick = { openDeviceGallery() }) { Text("Галерея устройства") }
+            Button(onClick = { loadDeviceGallery() }, enabled = showingGallery) { Text("Обновить") }
         }
         Text(if (showingGallery) galleryStatus else "Архив приложения и системная галерея разделены.")
-        if (current == null) {
+        if (showingGallery && !galleryViewingPhoto) {
+            val albums = listOf("Все альбомы") + galleryAlbums.values.distinct().sorted()
+            Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                albums.forEach { album ->
+                    FilterChip(selected = selectedAlbum == album, onClick = { selectedAlbum = album; index = 0 }, label = { Text(album) })
+                }
+            }
+            Text("Фотографий: \${visibleItems.size} · Оригиналы остаются на устройстве")
+            if (visibleItems.isEmpty()) {
+                Card(Modifier.fillMaxWidth()) { Text(galleryStatus, Modifier.padding(16.dp)) }
+            } else {
+                LazyVerticalGrid(columns = GridCells.Adaptive(112.dp), modifier = Modifier.fillMaxSize(), contentPadding = PaddingValues(4.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                    gridItems(visibleItems, key = { it.uri }) { photo ->
+                        Card(Modifier.fillMaxWidth().clickable {
+                            index = visibleItems.indexOfFirst { it.uri == photo.uri }
+                            galleryViewingPhoto = true
+                            imageScale = 1f
+                            imagePan = Offset.Zero
+                        }) {
+                            Column {
+                                AndroidView(factory = { viewContext -> ImageView(viewContext).apply { scaleType = ImageView.ScaleType.CENTER_CROP; tag = photo.uri; setImageURI(localMediaUri(photo)) } }, update = { view -> if (view.tag != photo.uri) { view.tag = photo.uri; view.setImageURI(localMediaUri(photo)) } }, modifier = Modifier.fillMaxWidth().height(116.dp))
+                                Text(photo.name, Modifier.padding(6.dp), maxLines = 1)
+                            }
+                        }
+                    }
+                }
+            }
+        } else if (current == null) {
             Card(Modifier.fillMaxWidth()) { Text("Добавьте фото или видео через кнопку ＋. Материалы останутся на устройстве.", Modifier.padding(20.dp)) }
         } else {
             Card(Modifier.fillMaxWidth().height(360.dp).graphicsLayer {
@@ -139,7 +191,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                             scaleType = ImageView.ScaleType.FIT_CENTER
                             tag = current.uri
                             setImageURI(localMediaUri(current))
-                        } }, update = { view -> if (view.tag != current.uri) { view.tag = current.uri; view.setImageURI(Uri.parse(current.uri)) } }, modifier = Modifier.fillMaxWidth().weight(1f))
+                        } }, update = { view -> if (view.tag != current.uri) { view.tag = current.uri; view.setImageURI(localMediaUri(current)) } }, modifier = Modifier.fillMaxWidth().weight(1f).graphicsLayer { scaleX = imageScale; scaleY = imageScale; translationX = imagePan.x; translationY = imagePan.y }.transformable(imageTransform))
                     } else if (current.mime.startsWith("video/") || current.mime.startsWith("audio/")) {
                         AndroidView(factory = { viewContext -> PlayerView(viewContext).apply {
                             useController = true
@@ -153,10 +205,10 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { index = (index - 1 + visibleItems.size) % visibleItems.size; tiltX = 0f; tiltY = 0f }, enabled = visibleItems.size > 1) { Text("‹ Назад") }
-                Button(onClick = { index = (index + 1) % visibleItems.size; tiltX = 0f; tiltY = 0f }, enabled = visibleItems.size > 1) { Text("Вперёд ›") }
+                Button(onClick = { index = (index - 1 + visibleItems.size) % visibleItems.size; tiltX = 0f; tiltY = 0f; imageScale = 1f; imagePan = Offset.Zero }, enabled = visibleItems.size > 1) { Text("‹ Назад") }
+                Button(onClick = { index = (index + 1) % visibleItems.size; tiltX = 0f; tiltY = 0f; imageScale = 1f; imagePan = Offset.Zero }, enabled = visibleItems.size > 1) { Text("Вперёд ›") }
             }
         }
-        Text("Галерея устройства доступна только на Android. Фото читаются без копирования и изменения оригиналов; семейный архив остаётся отдельным.", style = MaterialTheme.typography.bodySmall)
+        Text("Android: альбомы, сетка, просмотр, свайп, кнопки и масштабирование двумя пальцами. Windows использует системный выбор папки и файлов; браузеры и iOS используют собственный системный выбор. Оригиналы не изменяются.", style = MaterialTheme.typography.bodySmall)
     }
 }
