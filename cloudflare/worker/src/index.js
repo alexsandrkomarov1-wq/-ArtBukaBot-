@@ -371,3 +371,5 @@ export default {
     }
   },
 };
+
+// Release synchronization checkpoint: record the owner-accepted platform baseline and publish this exact main revision.
