@@ -5,6 +5,8 @@ player = (root / "media-player.md").read_text(encoding="utf-8")
 layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
 assert 'id="local-media-workspace"' not in archive and 'id="media-local-vault"' not in archive
 assert "window.location.replace" in archive and "/media-player/" in archive
+archive_gallery_js = (root / "assets/js/media-archive-gallery.js").read_text(encoding="utf-8")
+assert "archive-photo-lightbox" in archive_gallery_js and "showModal()" in archive_gallery_js and "lightboxNext" in archive_gallery_js
 assert 'class="kc-native-player"' in player
 assert 'id="kc-native-launch"' in player and 'Полноэкранный просмотр' in player
 assert 'id="kc-native-media-files"' in player and 'id="kc-native-open-url"' in player
