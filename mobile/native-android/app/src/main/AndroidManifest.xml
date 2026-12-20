@@ -17,6 +17,7 @@
                 android:resource="@xml/provider_paths" />
         </provider>
         <activity android:name=".NativeArchiveActivity" android:exported="false" />
+        <activity android:name=".NativeToolsActivity" android:exported="false" />
         <activity
             android:name=".MainActivity"
             android:exported="true">
