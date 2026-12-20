@@ -74,7 +74,7 @@ permalink: /family-board/
     <span data-fb-storage-state>Локальное сохранение включено</span>
   </div>
   <div class="fb-board-tools" role="group" aria-label="Управление доской">
-    <span>Перемещение: перетащите свободное место или карточку. Масштаб: колесо мыши или кнопки.</span>
+    <span>Перемещение: тяните свободное место или карточку. Кнопки, комментарии и поля остаются обычными элементами управления. Масштаб: два пальца, колесо мыши или кнопки.</span>
     <div class="fb-board-zoom">
       <button class="fb-small-button" type="button" data-fb-zoom-out aria-label="Уменьшить масштаб">−</button>
       <button class="fb-small-button" type="button" data-fb-zoom-reset>Сбросить вид</button>
