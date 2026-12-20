@@ -93,3 +93,15 @@ KOMAROVA_CORE — личный семейный проект, не продаё�
 8. После публикации пользователь проверяет на телефоне прокрутку страниц и рабочий стол. Не удалять старую версию до успешного теста.
 
 **Критерий:** следующий этап начинается с этого файла и docs/RECOVERY_CHECKPOINT_1343.md; повторно создавать проект, восстанавливать уже имеющиеся модули или пересобирать память с нуля не требуется.
+## 9. Последний опубликованный выпуск — platform-run1460
+
+- Постоянный Release: https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460.
+- Workflow run 50621135048 / run number 1460 / completed success.
+- Source commit: 5d559aa445d6393199bd1312d294bb3852af8dc0.
+- Android: versionName 1.2.7, versionCode 101460, applicationId org.komarova.core; APK Ira-Komarova-Android-Release.apk, 68,698,702 bytes, SHA-256 648e73da7b8bf4ac9382004a5cf5e7caa2b601f43c1cd75991a52c2717ff13a6.
+- Android signing: apksigner v2 verified; signer DN CN=KOMAROVA_CORE Android, OU=Release, O=KOMAROVA_CORE; certificate SHA-256 6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925; RSA 3072. Это тот же сертификат, не новый.
+- Desktop Windows/Linux/macOS: 1.2.7. Windows installer unsigned без Authenticode; Linux AppImage unsigned; macOS arm64 DMG unsigned/not notarized.
+- Pages run 3370 success; Worker identity run 1702 success на том же source commit. Backend tests 3470, Main stability audit 1509, agent self-test 2583 и registry validation 101 success.
+- Полный перечень файлов, размеров и SHA-256: CORE/registries/release_artifact_registry_1460.json и SHA256SUMS.txt внутри Release.
+- Новая версия готова к скачиванию, но не считается физически установленной или проверенной на Samsung M55. Перед установкой скачивать только один APK из Release 1460; не скачивать повторно старые версии и не удалять установленную программу.
+- Не проверены физически: обновление поверх старой установки, сохранность локального архива, все страницы/жесты/рабочий стол, автоматическое получение следующего обновления и сквозная облачная передача. Это следующий этап проверки владельца.
