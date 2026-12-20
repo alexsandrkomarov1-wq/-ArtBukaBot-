@@ -20,6 +20,7 @@ android {
         versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 6
         // v1.2.9 release: family-board visual update and verified APK update controls.
         // The family-board portrait is a lightweight alpha-WebP and never captures input.
+        // Offline cache v59 includes the portrait for first launch without a network.
         versionName = "1.2.9"
     }
     signingConfigs {
