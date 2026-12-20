@@ -42,6 +42,8 @@ jobs:
           node --check assets/js/kc-natal-chart.js
           node --check assets/js/kc-knowledge-weather.js
           node --check assets/js/app-update.js
+          node --check assets/js/kc-workspace-interaction.js
+          node --check assets/js/family-board-map.js
           node scripts/test_world_geography.js
           node scripts/check_natal_chart.js
           node --check assets/js/kc-horoscope.js
@@ -63,6 +65,8 @@ jobs:
           test -s _site_shared/assets/js/kc-knowledge-weather.js
           test -s _site_shared/assets/css/kc-natal-chart.css
           test -s _site_shared/assets/js/ira-paint-by-number.js
+          test -s _site_shared/assets/js/kc-workspace-interaction.js
+          grep -q "kc-workspace-interaction.js" _site_shared/family-board/index.html
       - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-shared-site
