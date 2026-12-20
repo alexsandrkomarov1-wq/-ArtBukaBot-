@@ -34,7 +34,7 @@ description: Полноценный просмотр выбранных лока
     <button id="kc-native-zoom-out" type="button" disabled>−</button>
     <button id="kc-native-zoom-reset" type="button" disabled>100%</button>
     <button id="kc-native-zoom-in" type="button" disabled>＋</button>
-    <button id="kc-native-launch" type="button" disabled>Открыть в Chrome / на весь экран</button>
+    <button id="kc-native-launch" type="button" disabled>Полноэкранный просмотр</button>
     <button id="kc-native-slideshow" type="button" disabled>▶ Слайдшоу</button>
   </div>
   <h2>Альбом и папки</h2>
