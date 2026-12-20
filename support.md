@@ -24,6 +24,7 @@ description: Понятная помощь для Иры, диагностика
 <div class="support-actions">
 <a class="support-action" href="{{ '/status/' | relative_url }}#live-diagnostics">Живая диагностика и обходной путь</a>
 <a class="support-action" href="{{ '/status/' | relative_url }}">Состояние системы</a>
+<a class="support-action" href="{{ '/assistant/' | relative_url }}">Голосовой помощник</a>
 <a class="support-action" href="{{ '/updates/' | relative_url }}">Центр обновлений</a>
 <a class="support-action" href="{{ '/downloads/' | relative_url }}">Все загрузки</a>
 <a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460">Релиз Android 1.2.7</a>
