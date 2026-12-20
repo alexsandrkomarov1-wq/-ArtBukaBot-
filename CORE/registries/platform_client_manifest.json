@@ -18,7 +18,7 @@
       "updater": {
         "source": "GitHub Releases",
         "verifyUpdateCodeSignature": false,
-        "installer_authenticode": "unsigned_in_platform_run1418",
+        "installer_authenticode": "unsigned_in_platform_run1460",
         "update_over_existing_install": "not_physically_verified",
         "preserve_app_data_on_uninstall": true
       }
@@ -83,7 +83,7 @@
         "github_actions": "conditional_signed_release_when_ANDROID_KEYSTORE_BASE64_PASSWORD_ALIAS_AND_KEY_PASSWORD_secrets_are_configured",
         "private_key_storage": "local_owner_keystore_and_github_actions_encrypted_secrets_only",
         "verification": "apksigner_verify_and_print_certs_in_release_workflow",
-        "note": "Release artifact from GitHub Actions run 50615927224 (platform-run1418), version 1.2.5 / versionCode 101418, was signed with the previously verified owner certificate. apksigner verified APK Signature Scheme v2 and certificate SHA-256 6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925. Physical update installation and data continuity on Samsung M55 remain untested."
+        "note": "Release artifact from GitHub Actions run 50621135048 (platform-run1460), version 1.2.7 / versionCode 101460, was signed with the unchanged owner certificate. apksigner verified APK Signature Scheme v2 and certificate SHA-256 6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925. Physical update installation and data continuity on Samsung M55 remain untested."
       },
       "requirements": [
         "shared_folder_uid_and_sync_contract",
@@ -261,21 +261,17 @@
     "end_to_end_cloud_sync": "not_verified"
   },
   "latest_published_release": {
-    "tag": "platform-run1418",
-    "workflow_run_id": 50615927224,
-    "source_commit": "984ac49820e2bf7815db9497397ef4f137015c0a",
-    "published_at": "2026-12-20T11:03:10Z",
-    "android_version": "1.2.5",
-    "android_version_code": 101418,
-    "desktop_version": "1.2.5",
-    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1418",
+    "tag": "platform-run1460",
+    "workflow_run_id": 50621135048,
+    "source_commit": "5d559aa445d6393199bd1312d294bb3852af8dc0",
+    "published_at": "2026-12-20T11:52:39Z",
+    "android_version": "1.2.7",
+    "android_version_code": 101460,
+    "desktop_version": "1.2.7",
+    "android_asset": "Ira-Komarova-Android-Release.apk",
+    "android_asset_sha256": "648e73da7b8bf4ac9382004a5cf5e7caa2b601f43c1cd75991a52c2717ff13a6",
+    "release_artifact_record": "CORE/registries/release_artifact_registry_1460.json",
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460",
     "physical_device_validation": "pending"
-  },
-  "next_candidate": {
-    "target_version": "1.2.7",
-    "android_source_version": "1.2.7",
-    "desktop_source_version": "1.2.7",
-    "status": "pending_platform_build_from_latest_main",
-    "note": "Candidate only. The next platform workflow must build the current main tree; do not reuse an older queued run or label this version as published."
   }
 }
