@@ -99,3 +99,9 @@ Commit проверок и архива: `855130a9d226e789544fe496ae3b28a2ab9c9a
 - В `.github/workflows/platform-installers.yml` источник архива теперь скачивается с GitHub codeload по точному `${GITHUB_SHA}`. Шаг проверяет, что архив существует, не пустой и читается `tar`.
 - Общий ZIP и отдельная точка восстановления остаются отдельными Actions artifacts и постоянными GitHub Release assets. В ZIP входят платформенные пакеты, исходный snapshot, инструкции и SHA-256.
 - Это изменение исправляет причину сбоя упаковки, но не считается опубликованным до успешного workflow и проверки свежего Release. Pages/Worker и физическая установка на Samsung M55 проверяются отдельно.
+
+## Синхронизация Cloudflare Worker с новым release SHA
+
+- GitHub Pages build/deploy запускается для релизного commit, а отдельный Cloudflare Workers Build запускается по изменениям Worker source/build paths. Одного обновления workflow/документации недостаточно, чтобы создать новую Workers Build.
+- В Worker source добавлена короткая release-contract отметка, чтобы текущий релизный commit затронул путь Workers Builds и Worker получил точный SHA того же `main` commit.
+- Production verification проверяет совпадение Pages SHA, Worker `commit_sha`, `runtime_sha` и `asset_sha`, а также HTTP 200 на `/release.json` и `/health`. До успешного результата Worker не считается обновлённым.
