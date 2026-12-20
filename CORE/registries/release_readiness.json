@@ -1,20 +1,21 @@
 {
   "schema_version": 1,
   "project": "KOMAROVA_CORE",
-  "status": "blocked_pending_unified_rebuild_and_sync_verification",
-  "updated_at": "2026-12-18",
-  "canonical_target_version": "1.2.0",
+  "status": "next_release_candidate_pending_ci_and_physical_validation",
+  "updated_at": "2026-12-20",
+  "canonical_target_version": "1.2.7",
   "version_alignment": {
     "android": {
-      "source_version": "1.2.0",
-      "verified_artifact_version": "1.2.0",
-      "verified_artifact_source_commit": "53ea3e8874a039cece97c78ab69121f5442ca2ba"
+      "source_version": "1.2.7",
+      "verified_artifact_version": "1.2.5",
+      "verified_artifact_source_commit": "984ac49820e2bf7815db9497397ef4f137015c0a",
+      "required_action": "build_and_publish_version_1_2_7_from_current_main_then_verify_apksigner_certificate_version_code_sha256_and_device_update"
     },
     "windows_macos_linux": {
-      "source_version": "1.2.0",
-      "last_verified_artifact_version": "1.0.1",
-      "last_verified_artifact_source_commit": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
-      "required_action": "rebuild_all_desktop_targets_from_current_main_before_release"
+      "source_version": "1.2.7",
+      "last_verified_artifact_version": "1.2.5",
+      "last_verified_artifact_source_commit": "984ac49820e2bf7815db9497397ef4f137015c0a",
+      "required_action": "build_and_publish_desktop_1_2_7_from_current_main_then_verify_windows_latest_yml_sha_and_platform_assets"
     }
   },
   "verified_builds": {
@@ -46,8 +47,8 @@
     }
   ],
   "blocking_gates": {
-    "rebuild_desktop_packages_from_current_main": "pending",
-    "rerun_main_stability_audit_after_cache_assertion_fix": "pending",
+    "rebuild_desktop_packages_from_current_main": "pending_run_1453",
+    "rerun_main_stability_audit_after_cache_assertion_fix": "pending_run_1502",
     "end_to_end_authenticated_cloud_sync": "not_implemented_or_not_verified",
     "durable_offline_outbox_and_cross_device_reconciliation": "not_verified",
     "windows_macos_linux_signing": "not_configured",
@@ -63,5 +64,38 @@
     "live_backend_state": "not_inspected_through_connected_supabase_project"
   },
   "distribution_policy": "Do not label or distribute this as a complete synchronized cross-platform release until all blocking gates relevant to the target platform matrix pass.",
-  "last_code_change_commit": "d5171e243b71bce95371380f0a43bae8ecbfe8b1"
+  "last_code_change_commit": "a93e377673bd0dfafc21ca1f8e5a2d622308b25f",
+  "latest_published_release": {
+    "tag": "platform-run1418",
+    "workflow_run_id": 50615927224,
+    "workflow_run_number": 1418,
+    "source_commit": "984ac49820e2bf7815db9497397ef4f137015c0a",
+    "published_at": "2026-12-20T11:03:10Z",
+    "android": {
+      "version": "1.2.5",
+      "version_code": 101418,
+      "package_id": "org.komarova.core",
+      "asset": "Ira-Komarova-Android-Release.apk",
+      "size_bytes": 68638714,
+      "sha256": "6597dbc66e94d494b48ce5d673f618d11b47a063455e4c22f39feaae79aa5e2f",
+      "certificate_sha256": "6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925",
+      "apksigner": "verified_v2"
+    },
+    "desktop": {
+      "version": "1.2.5",
+      "windows_authenticode": "unsigned",
+      "linux_appimage": "unsigned",
+      "macos_arm64_dmg": "unsigned_notarization_not_performed"
+    },
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1418"
+  },
+  "next_candidate": {
+    "target_version": "1.2.7",
+    "source_branch": "main",
+    "source_commit": "a93e377673bd0dfafc21ca1f8e5a2d622308b25f",
+    "platform_installer_run_id": 50620789302,
+    "platform_installer_run_number": 1453,
+    "status": "queued_at_record_time",
+    "note": "Candidate only. Do not mark as released until the workflow finishes, release assets appear, and source SHA/version/signature/checksums are verified."
+  }
 }
