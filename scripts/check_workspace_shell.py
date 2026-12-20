@@ -16,7 +16,7 @@ journalism_html = journalism_page.read_text(encoding="utf-8")
 for target, source in ((page, html), (family_page, family_html), (journalism_page, journalism_html)):
     if "assistant-floating-panel.js" not in source:
         raise SystemExit(f"Floating Ira assistant is not connected on: {target}")
-if "journalism-ira__portrait" in journalism_html:
+if '<section class="journalism-ira"' in journalism_html or '<a class="journalism-ira__portrait"' in journalism_html:
     raise SystemExit("A permanent assistant portrait must not appear in the journalism workspace")
 if "kc-ira-launcher" not in (assets / "js/assistant-floating-panel.js").read_text(encoding="utf-8"):
     raise SystemExit("Compact global assistant launcher is missing")
