@@ -236,7 +236,9 @@ jobs:
           require_marker /tmp/kc-sky-atlas.html "data-natal-country"
           require_marker /tmp/kc-sky-atlas.html "data-weather-country"
           fetch_page "/assets/js/app-update.js" /tmp/kc-app-update.js
-          require_marker /tmp/kc-app-update.js "Pages и Worker работают независимо"
+          require_marker /tmp/kc-app-update.js "Windows: отдельный desktop-релиз GitHub"
+          require_marker /tmp/kc-app-update.js "Android: только подписанный APK из GitHub Releases"
+          require_marker /tmp/kc-app-update.js "Браузер: обновляются только файлы PWA"
           require_marker /tmp/kc-app-update.js "data-update"
           fetch_page "/assets/js/kc-knowledge-weather.js" /tmp/kc-weather.js
           require_marker /tmp/kc-weather.js "observedAt"
