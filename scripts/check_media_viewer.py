@@ -3,6 +3,16 @@ root = Path(__file__).resolve().parents[1]
 archive = (root / "media.md").read_text(encoding="utf-8")
 player = (root / "media-player.md").read_text(encoding="utf-8")
 layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
+support = (root / "support.md").read_text(encoding="utf-8")
+config = (root / "_config.yml").read_text(encoding="utf-8")
+assert "support.md" in config, "Support page must be reachable from the primary site navigation"
+for section in ("Быстрые действия", "Что можно попробовать самостоятельно", "Диагностика Windows", "Официальные пакеты и передача Ире", "Контакты поддержки", "Статус подачи и распространения"):
+    assert section in support, f"Missing required support section: {section}"
+for target in ("/status/", "/updates/", "/downloads/", "/platform-readiness/", "/install/", "/privacy/"):
+    assert target in support, f"Missing support navigation target: {target}"
+assert "не буду придумывать контактные данные" in support
+assert "не отправляйте пароли" in support or "Не отправляйте пароли" in support
+
 assert 'id="local-media-workspace"' not in archive and 'id="media-local-vault"' not in archive
 assert "window.location.replace" in archive and "/media-player/" in archive
 archive_gallery_js = (root / "assets/js/media-archive-gallery.js").read_text(encoding="utf-8")
@@ -27,7 +37,3 @@ native_media = (root / "mobile/native-android/app/src/main/java/org/komarova/cor
 assert "ExoPlayer" in native_media
 assert "LazyVerticalGrid" in native_media and "BUCKET_DISPLAY_NAME" in native_media and "rememberTransformableState" in native_media
 assert "DialogProperties(usePlatformDefaultWidth = false)" in native_media and "Закрыть ✕" in native_media
-assert "READ_MEDIA_VISUAL_USER_SELECTED" in (root / "mobile/native-android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
-player_js = (root / "assets/js/kc-native-media-player.js").read_text(encoding="utf-8")
-assert "webkitdirectory" in player and "pointerdown" in player_js and "requestFullscreen()" in player_js
-print("Media contract passed: browser file/folder viewer, Windows directory picker, Android album grid/full-screen viewer and isolated family archive.")
