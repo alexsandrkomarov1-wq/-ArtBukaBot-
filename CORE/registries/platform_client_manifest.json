@@ -14,7 +14,14 @@
         "preserve_originals",
         "bounded_memory",
         "resumable_sync_before_enablement"
-      ]
+      ],
+      "updater": {
+        "source": "GitHub Releases",
+        "verifyUpdateCodeSignature": false,
+        "installer_authenticode": "unsigned_in_platform_run1418",
+        "update_over_existing_install": "not_physically_verified",
+        "preserve_app_data_on_uninstall": false
+      }
     },
     "linux": {
       "client": "Electron desktop client packaged as Linux x86_64 AppImage",
@@ -57,7 +64,13 @@
           "storage_access_framework_multi_file_picker",
           "persisted_read_uri_grants",
           "system_file_open_intents",
-          "thermal_status_readout"
+          "thermal_status_readout",
+          "media_store_external_volume_gallery",
+          "thumbnail_grid_loading",
+          "full_screen_photo_viewer",
+          "swipe_next_previous",
+          "pinch_zoom",
+          "read_only_original_media"
         ],
         "network_sync": "not_implemented"
       },
@@ -70,7 +83,7 @@
         "github_actions": "conditional_signed_release_when_ANDROID_KEYSTORE_BASE64_PASSWORD_ALIAS_AND_KEY_PASSWORD_secrets_are_configured",
         "private_key_storage": "local_owner_keystore_and_github_actions_encrypted_secrets_only",
         "verification": "apksigner_verify_and_print_certs_in_release_workflow",
-        "note": "Release artifact from GitHub Actions run 49752875734 was signed; apksigner verification and SHA-256 certificate comparison against the previously verified installed-app certificate passed. Physical update installation and data continuity on Samsung M55 remain untested."
+        "note": "Release artifact from GitHub Actions run 50615927224 (platform-run1418), version 1.2.5 / versionCode 101418, was signed with the previously verified owner certificate. apksigner verified APK Signature Scheme v2 and certificate SHA-256 6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925. Physical update installation and data continuity on Samsung M55 remain untested."
       },
       "requirements": [
         "shared_folder_uid_and_sync_contract",
@@ -246,5 +259,25 @@
     },
     "device_installation": "not_verified_in_this_release_cycle",
     "end_to_end_cloud_sync": "not_verified"
+  },
+  "latest_published_release": {
+    "tag": "platform-run1418",
+    "workflow_run_id": 50615927224,
+    "source_commit": "984ac49820e2bf7815db9497397ef4f137015c0a",
+    "published_at": "2026-12-20T11:03:10Z",
+    "android_version": "1.2.5",
+    "android_version_code": 101418,
+    "desktop_version": "1.2.5",
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1418",
+    "physical_device_validation": "pending"
+  },
+  "next_candidate": {
+    "target_version": "1.2.7",
+    "android_source_version": "1.2.7",
+    "desktop_source_version": "1.2.7",
+    "source_commit": "a93e377673bd0dfafc21ca1f8e5a2d622308b25f",
+    "platform_installer_run_id": 50620789302,
+    "platform_installer_run_number": 1453,
+    "status": "queued_not_released"
   }
 }
