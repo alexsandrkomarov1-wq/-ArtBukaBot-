@@ -25,6 +25,8 @@ if '.setPositiveButton("Обновить"' not in java or "Android провер�
     raise SystemExit("Android release notification must expose safe same-certificate in-place update conditions")
 if "installedVersionName" not in java or "releaseVersionName" not in java or "Проверить обновление Android APK" not in java:
     raise SystemExit("Android update button must compare and display installed/new versionName and versionCode")
+if "NativeAssistantActivity" not in java or "Открыть Ирочку" not in java:
+    raise SystemExit("Native Android home must expose the assistant through a compact button, not a persistent figure")
 print("Native Java Android shell and permanent APK release updater contract: OK")
 
 java = main.read_text(encoding="utf-8")
