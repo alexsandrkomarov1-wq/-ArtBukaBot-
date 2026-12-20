@@ -11,7 +11,24 @@
   launcher.className = "kc-ira-launcher";
   launcher.setAttribute("aria-label", "Открыть голосового помощника Ирочку");
   launcher.setAttribute("aria-expanded", "false");
-  launcher.innerHTML = '<span class="kc-ira-launcher__face" aria-hidden="true">И</span><span class="kc-ira-launcher__label">Ирочка</span>';
+  const portrait = document.createElement("img");
+  portrait.className = "kc-ira-launcher__face";
+  portrait.src = new URL(base + "/assets/images/ira-board-portrait.webp", window.location.origin).href;
+  portrait.alt = "";
+  portrait.setAttribute("aria-hidden", "true");
+  portrait.loading = "eager";
+  portrait.decoding = "async";
+  portrait.addEventListener("error", () => {
+    const fallback = document.createElement("span");
+    fallback.className = "kc-ira-launcher__face kc-ira-launcher__face--fallback";
+    fallback.setAttribute("aria-hidden", "true");
+    fallback.textContent = "И";
+    portrait.replaceWith(fallback);
+  }, { once: true });
+  const launcherLabel = document.createElement("span");
+  launcherLabel.className = "kc-ira-launcher__label";
+  launcherLabel.textContent = "Ирочка";
+  launcher.append(portrait, launcherLabel);
 
   const panel = document.createElement("section");
   panel.className = "kc-ira-panel";
@@ -23,7 +40,7 @@
   const style = document.createElement("style");
   style.textContent = `
     .kc-ira-launcher{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:10020;display:flex;align-items:center;gap:9px;min-height:54px;padding:7px 16px 7px 8px;border:1px solid #d8c8e5;border-radius:999px;background:#fff;color:#51415f;box-shadow:0 8px 28px rgba(48,35,63,.2);font:700 14px system-ui,sans-serif;cursor:pointer}
-    .kc-ira-launcher__face{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:linear-gradient(145deg,#8b70a5,#5d4775);color:white;font:500 22px Georgia,serif}
+    .kc-ira-launcher__face{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:cover;object-position:center 35%;border:2px solid #fff;border-radius:50%;background:#eee5f4;box-shadow:0 2px 8px rgba(48,35,63,.18)}.kc-ira-launcher__face--fallback{display:grid;place-items:center;background:linear-gradient(145deg,#8b70a5,#5d4775);color:white;font:500 22px Georgia,serif}
     .kc-ira-panel{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:82px;z-index:10021;width:min(440px,calc(100vw - 24px));height:min(690px,calc(100dvh - 112px));min-height:340px;overflow:hidden;border:1px solid #d8c8e5;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(37,27,48,.28)}
     .kc-ira-panel[hidden]{display:none}
     .kc-ira-panel__head{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px 8px 14px;background:#f4eff8;border-bottom:1px solid #e3d8eb;cursor:grab;touch-action:none;user-select:none}

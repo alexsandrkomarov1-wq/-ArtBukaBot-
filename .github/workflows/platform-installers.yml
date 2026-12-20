@@ -121,6 +121,12 @@ jobs:
         run: |
           mkdir -p mobile/native-android/app/src/main/assets
           cp -a _site_shared/. mobile/native-android/app/src/main/assets/
+          test -s _site_shared/assistant/index.html
+          test -s _site_shared/assets/images/ira-board-portrait.webp
+          grep -q 'assistant-avatar' _site_shared/assistant/index.html
+          grep -q 'ira-board-portrait.webp' _site_shared/assistant/index.html
+          test -s mobile/native-android/app/src/main/assets/assistant/index.html
+          test -s mobile/native-android/app/src/main/assets/assets/images/ira-board-portrait.webp
       - name: Validate unified Android navigation contract
         run: python scripts/check_android_java_shell.py
       - name: Build the production Android application

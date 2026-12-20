@@ -12,9 +12,14 @@ runtime = read("assets/js/live-assistant.js")
 android = read("mobile/native-android/app/src/main/java/org/komarova/core/NativeAssistantActivity.kt")
 manifest = read("mobile/native-android/app/src/main/AndroidManifest.xml")
 desktop = read("desktop/main.cjs")
+desktop_package = read("desktop/package.json")
+android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
 checks = {
     "Ira portrait is wired to the existing family portrait asset": "assets/images/ira-board-portrait.webp" in page and "assistant-portrait" in page,
-    "assistant avatar is visible by default": ".assistant-avatar{display:grid" in page,
+    "assistant avatar is visible by default and cannot be hidden by its base CSS": ".assistant-avatar{display:grid!important;visibility:visible!important;opacity:1!important" in page and ".assistant-portrait{display:block!important;visibility:visible!important;opacity:1!important" in page and ".assistant-avatar{display:none" not in page,
+    "desktop and web launcher displays the real Ira portrait": "ira-board-portrait.webp" in panel and 'createElement("img")' in panel and "kc-ira-launcher__face" in panel,
+    "Android home shows the portrait as a direct assistant entry": "buildAssistantEntry()" in android_home and "assets/images/ira-board-portrait.webp" in android_home and "NativeAssistantActivity.class" in android_home,
+    "protected product identity remains unchanged": '"appId": "org.komarova.core"' in desktop_package and '"productName": "KOMAROVA_CORE"' in desktop_package and '"executableName": "Ира Комарова"' in desktop_package and 'android:label="Ира Комарова"' in manifest,
     "embedded assistant owns its layout": "html.kc-ira-embedded .kc-menu-root" in page and "html.kc-ira-embedded .assistant-grid" in page,
     "launcher opens the dedicated assistant route": 'base + "/assistant/?embed=1"' in panel and 'allow="microphone; autoplay"' in panel,
     "runtime supports Android native voice and browser speech recognition": "KCNativeVoiceBridge" in runtime and "SpeechRecognition" in runtime,

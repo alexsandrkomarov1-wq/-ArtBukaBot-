@@ -7,6 +7,8 @@ import android.content.res.ColorStateList;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.graphics.Color;
+import android.graphics.BitmapFactory;
+import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Environment;
@@ -21,6 +23,7 @@ import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.widget.Button;
 import android.widget.FrameLayout;
+import android.widget.ImageView;
 import android.widget.ScrollView;
 import android.widget.TextView;
 import android.widget.LinearLayout;
@@ -180,6 +183,55 @@ public final class MainActivity extends ComponentActivity {
         rowParams.setMargins(0, 0, 0, dp(8));
         parent.addView(row, rowParams);
     }
+    private View buildAssistantEntry() {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.HORIZONTAL);
+        card.setGravity(Gravity.CENTER_VERTICAL);
+        card.setPadding(dp(12), dp(10), dp(12), dp(10));
+        GradientDrawable background = new GradientDrawable();
+        background.setColor(Color.rgb(244, 239, 248));
+        background.setCornerRadius(dp(18));
+        background.setStroke(dp(1), Color.rgb(216, 205, 226));
+        card.setBackground(background);
+        card.setClickable(true);
+        card.setFocusable(true);
+        card.setContentDescription("Открыть голосового помощника Ирочку с портретом");
+        ImageView portrait = new ImageView(this);
+        portrait.setContentDescription("Портрет Ирочки");
+        portrait.setScaleType(ImageView.ScaleType.CENTER_CROP);
+        GradientDrawable portraitBackground = new GradientDrawable();
+        portraitBackground.setColor(Color.rgb(238, 229, 244));
+        portraitBackground.setCornerRadius(dp(14));
+        portrait.setBackground(portraitBackground);
+        portrait.setClipToOutline(true);
+        try (java.io.InputStream input = getAssets().open("assets/images/ira-board-portrait.webp")) {
+            android.graphics.Bitmap bitmap = BitmapFactory.decodeStream(input);
+            if (bitmap == null) throw new IOException("Портрет Ирочки не удалось декодировать");
+            portrait.setImageBitmap(bitmap);
+        } catch (IOException error) {
+            portrait.setContentDescription("Портрет Ирочки недоступен в пакете приложения");
+        }
+        card.addView(portrait, new LinearLayout.LayoutParams(dp(82), dp(82)));
+        LinearLayout text = new LinearLayout(this);
+        text.setOrientation(LinearLayout.VERTICAL);
+        text.setPadding(dp(12), 0, 0, 0);
+        TextView name = new TextView(this);
+        name.setText("Ирочка");
+        name.setTextSize(19);
+        name.setTypeface(android.graphics.Typeface.SERIF, android.graphics.Typeface.BOLD);
+        name.setTextColor(Color.rgb(68, 54, 83));
+        text.addView(name);
+        TextView action = new TextView(this);
+        action.setText("Открыть голосового помощника · микрофон и разговор");
+        action.setTextSize(12);
+        action.setTextColor(Color.rgb(91, 82, 99));
+        action.setPadding(0, dp(4), 0, 0);
+        text.addView(action);
+        card.addView(text, new LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1));
+        card.setOnClickListener(v -> startActivity(new Intent(this, NativeAssistantActivity.class)));
+        return card;
+    }
+
     private View buildNativeHome() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -206,9 +258,7 @@ public final class MainActivity extends ComponentActivity {
         intro.setPadding(0, 0, 0, dp(12));
         content.addView(intro);
         addHomeSection(content, "ГОЛОСОВОЙ ПОМОЩНИК");
-        Button assistantButton = homeButton("Открыть Ирочку", null);
-        assistantButton.setOnClickListener(v -> startActivity(new Intent(this, NativeAssistantActivity.class)));
-        content.addView(assistantButton, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        content.addView(buildAssistantEntry(), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         addHomeSection(content, "СЕМЬЯ И ПАМЯТЬ");
         addHomeRow(content, "Семейный фотоальбом", "/media/", "Семейная история", "/family-board/");
         addHomeRow(content, "Календарь событий", "/events/", "Документы", "/documents/");
