@@ -56,3 +56,4 @@ description: Рабочая мастерская идей, интервью, р�
 </section>
 <script src="{{ '/assets/js/writing-store.js' | relative_url }}" defer></script>
 <script src="{{ '/assets/js/journalism-studio.js' | relative_url }}" defer></script>
+<script src="{{ '/assets/js/journalism-ira-search.js' | relative_url }}?v=20261220-ira-editor-1" defer></script>
