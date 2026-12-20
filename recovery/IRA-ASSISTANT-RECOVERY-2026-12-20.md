@@ -47,3 +47,5 @@ Commit проверок и архива: `855130a9d226e789544fe496ae3b28a2ab9c9a
 - Публикация отдельного recovery ZIP в постоянном GitHub Release добавлена отдельным workflow-изменением.
 
 - Android `NativeAssistantActivity` теперь открывает `/assistant/` из тех же локальных APK assets, что и основное приложение, через HTTPS WebViewAssetLoader (`https://localhost`). Это устраняет зависимость аватара и интерфейса помощника от отдельной удалённой Pages-загрузки.
+
+- В AndroidManifest добавлены package-visibility queries для системных RecognitionService и TTS_SERVICE, чтобы Android 11+ мог обнаружить службы распознавания и синтеза речи.

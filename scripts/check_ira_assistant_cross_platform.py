@@ -23,6 +23,7 @@ checks = {
     "Android implements native speech recognition and TTS": "SpeechRecognizer.createSpeechRecognizer" in android and "TextToSpeech(this)" in android,
     "Android bridge exposes startListening and speak": "fun startListening()" in android and "fun speak(text: String)" in android,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
+    "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
     "Windows grants audio permission only to its local origin": "setPermissionRequestHandler" in desktop and "audioOnly" in desktop and "127.0.0.1:43871" in desktop,
 }
 failed = [name for name, ok in checks.items() if not ok]
