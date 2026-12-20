@@ -373,3 +373,5 @@ export default {
 };
 
 // Release synchronization checkpoint: publish the exact current main revision and verify Pages/Worker identity.
+
+// Windows updater 1.2.10 release: rebuild the Worker from the same main revision as Pages.
