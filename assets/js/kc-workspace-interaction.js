@@ -28,7 +28,8 @@
     const onDown = event => {
       suppressClick = false;
       if (event.pointerType === "mouse" && event.button !== 0) return;
-      const target = event.target instanceof Element ? event.target : event.target.parentElement;
+      const target = event.target instanceof Element ? event.target : event.target && event.target.parentElement;
+      if (!target || typeof target.closest !== "function") return;
       const item = itemSelector ? target.closest(itemSelector) : null;
       if (target.closest(interactiveSelector)) return;
       element.setPointerCapture(event.pointerId);
