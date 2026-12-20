@@ -211,6 +211,9 @@ public final class MainActivity extends ComponentActivity {
         Button localArchive = homeButton("Открыть локальный архив устройства", null);
         localArchive.setOnClickListener(v -> startActivity(new Intent(this, NativeArchiveActivity.class)));
         content.addView(localArchive, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        Button localTools = homeButton("Заметки · Календарь · Задачи", null);
+        localTools.setOnClickListener(v -> startActivity(new Intent(this, NativeToolsActivity.class)));
+        content.addView(localTools, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         addHomeSection(content, "ЗДОРОВЬЕ И ЛИЧНЫЕ ИНСТРУМЕНТЫ");
         addHomeRow(content, "Здоровье и питание", "/health/", "Движение и йога", "/movement/");
         addHomeRow(content, "Гороскоп", "/horoscope/", "Сны и Таро", "/dreams/");
