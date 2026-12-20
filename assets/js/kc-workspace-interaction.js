@@ -30,9 +30,7 @@
       if (event.pointerType === "mouse" && event.button !== 0) return;
       const target = event.target instanceof Element ? event.target : event.target.parentElement;
       const item = itemSelector ? target.closest(itemSelector) : null;
-      if (target.closest(interactiveSelector)) {
-        if (item) return;
-      }
+      if (target.closest(interactiveSelector)) return;
       element.setPointerCapture(event.pointerId);
       pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
       if (pointers.size >= 2) {
