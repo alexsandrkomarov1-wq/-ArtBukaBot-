@@ -6,7 +6,7 @@ layout = (root / "_layouts/default.html").read_text(encoding="utf-8")
 assert 'id="local-media-workspace"' not in archive and 'id="media-local-vault"' not in archive
 assert "window.location.replace" in archive and "/media-player/" in archive
 assert 'class="kc-native-player"' in player
-assert 'id="kc-native-launch"' in player and 'Открыть в Chrome' in player
+assert 'id="kc-native-launch"' in player and 'Полноэкранный просмотр' in player
 assert 'id="kc-native-media-files"' in player and 'id="kc-native-open-url"' in player
 assert "kc-native-media-player.js" in player and "kc-native-media-player.css" in player
 for token in ("media-library.js", "media-vault.js", "kc-media-compression.js", "camera-studio.js", "media-studio-light.js"):
@@ -22,4 +22,8 @@ assert 'id="family-r2-archive"' not in archive and "Cloudflare R2" not in archiv
 assert "data-fc-upload" not in archive and "data-fc-items" not in archive and "family-cloud.js" not in archive
 native_media = (root / "mobile/native-android/app/src/main/java/org/komarova/core/NativeMediaWorkspace.kt").read_text(encoding="utf-8")
 assert "ExoPlayer" in native_media
+assert "LazyVerticalGrid" in native_media and "BUCKET_DISPLAY_NAME" in native_media and "rememberTransformableState" in native_media
+assert "READ_MEDIA_VISUAL_USER_SELECTED" in (root / "mobile/native-android/app/src/main/AndroidManifest.xml").read_text(encoding="utf-8")
+player_js = (root / "assets/js/kc-native-media-player.js").read_text(encoding="utf-8")
+assert "webkitdirectory" in player and "pointerdown" in player_js and "requestFullscreen()" in player_js
 print("Media contract passed: browser-native viewer handoff, family gallery remains independent, native Android player preserved.")
