@@ -35,7 +35,11 @@ try {
     });
     const page = await context.newPage();
     const pageErrors = [];
+    const portraitRequestFailures = [];
     page.on("pageerror", error => pageErrors.push(error.message));
+    page.on("requestfailed", request => {
+      if (request.url().includes("ira-board-portrait.webp")) portraitRequestFailures.push(request.url() + " · " + (request.failure()?.errorText || "failed"));
+    });
     await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 60000 });
     const button = page.locator(".kcore-update-banner [data-update]");
     await button.waitFor({ state: "visible", timeout: 30000 });
@@ -67,8 +71,17 @@ try {
     await portrait.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
       target.name + " popup must open the assistant page, not the homepage");
-    assert.equal(await portrait.evaluate(img => img.complete && img.naturalWidth > 0), true,
-      target.name + " assistant portrait must load");
+    const portraitInfo = await portrait.evaluate(async img => {
+      try {
+        await img.decode();
+        return { loaded: img.complete && img.naturalWidth > 0, src: img.currentSrc, width: img.naturalWidth };
+      } catch (error) {
+        return { loaded: false, src: img.currentSrc, width: img.naturalWidth, error: String(error) };
+      }
+    });
+    assert.equal(portraitInfo.loaded, true,
+      target.name + " assistant portrait must load: " + JSON.stringify(portraitInfo) +
+      (portraitRequestFailures.length ? " request failures: " + portraitRequestFailures.join("; ") : ""));
     const mic = assistantFrame.locator("#assistant-mic");
     await mic.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");

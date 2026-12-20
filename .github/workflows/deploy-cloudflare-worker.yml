@@ -220,6 +220,12 @@ jobs:
           require_marker /tmp/kc-assistant.html 'id="assistant-mic"'
           require_marker /tmp/kc-assistant.html 'id="assistant-input"'
           require_marker /tmp/kc-assistant.html 'id="assistant-answer"'
+          PORTRAIT_PATH="$(grep -oE 'src="[^"]*ira-board-portrait\.webp"' /tmp/kc-assistant.html | head -1 | cut -d '"' -f 2)"
+          if [[ -z "$PORTRAIT_PATH" ]]; then echo "::error::Assistant page does not declare the Ira portrait path."; exit 1; fi
+          fetch_page "$PORTRAIT_PATH" /tmp/kc-ira-portrait.webp
+          test -s /tmp/kc-ira-portrait.webp
+          file /tmp/kc-ira-portrait.webp
+          echo "Verified live assistant portrait asset at $PORTRAIT_PATH"
           fetch_page "/assets/js/assistant-floating-panel.js" /tmp/kc-assistant-panel.js
           require_marker /tmp/kc-assistant-panel.js '/assistant/?embed=1'
           require_marker /tmp/kc-assistant-panel.js 'microphone; autoplay'
