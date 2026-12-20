@@ -45,7 +45,7 @@ const lightboxCaption=document.createElement("span");
 const lightboxClose=document.createElement("button");
 lightboxClose.type="button";lightboxClose.textContent="Закрыть ✕";lightboxClose.setAttribute("aria-label","Закрыть просмотр");
 const lightboxImage=document.createElement("img");
-lightboxImage.alt="Фотография семейного альбома";
+lightboxImage.alt="Фотография семейного альбома";lightboxImage.draggable=false;lightboxImage.decoding="async";
 const lightboxControls=document.createElement("div");
 lightboxControls.className="archive-photo-lightbox__controls";
 const lightboxPrev=document.createElement("button"),lightboxNext=document.createElement("button"),lightboxZoomOut=document.createElement("button"),lightboxZoomIn=document.createElement("button"),lightboxZoomReset=document.createElement("button");
@@ -62,6 +62,7 @@ lightboxImage.src=photos[lightboxIndex];
 lightboxCaption.textContent="Фотография "+(lightboxIndex+1)+" из "+photos.length+" · семейная коллекция";
 lightboxZoom=1;lightboxImage.style.transform="scale(1)";lightboxZoomReset.textContent="100%";
 };
+lightboxImage.addEventListener("dragstart",event=>event.preventDefault());
 const openLightbox=idx=>{
 if(!photos.length)return;
 stop();lightboxIndex=idx;paintLightbox();
