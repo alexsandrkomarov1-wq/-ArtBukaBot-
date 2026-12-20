@@ -30,16 +30,17 @@ description: Управление подключениями, хранилища
 .kc-recovery-steps li{margin:.35rem 0}
 </style>
 <h2 id="kc-recovery-title">Контрольная точка и восстановление</h2>
-<p><strong>Зафиксированная версия:</strong> Windows 1.2.4, Android 1.2.3 (versionCode 101343), платформенный выпуск 1343 от 19.12.2026. Старая установленная Windows-программа не заменялась.</p>
+<p><strong>Последний опубликованный комплект:</strong> Android 1.2.4 (versionCode 101406), Windows Desktop 1.2.5, выпуск <code>platform-run1406</code> от 20.12.2026. Это текущая публикация, а не подтверждение установки на каждом устройстве.</p>
+<p><strong>Отдельная контрольная точка восстановления:</strong> выпуск <code>platform-run1343</code> от 19.12.2026, Android 1.2.3 (versionCode 101343), Windows 1.2.4. Она сохранена как прежняя точка возврата и намеренно не переименована в текущую версию.</p>
 <div class="kc-recovery-actions">
-<a class="kc-recovery-button kc-recovery-button--green" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1343">Восстановить программу · выпуск 1343 ↗</a>
-<a class="kc-recovery-button kc-recovery-button--yellow" href="#offline-restore-algorithm">Автономное восстановление · алгоритм ↓</a>
+<a class="kc-recovery-button kc-recovery-button--green" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1343">Контрольная точка восстановления · 1343 ↗</a>
+<a class="kc-recovery-button kc-recovery-button--yellow" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1406">Текущий опубликованный комплект · 1406 ↗</a>
 </div>
-<p class="kc-recovery-note">Зелёная кнопка открывает проверенную точку выпуска для повторной загрузки при наличии интернета. Само истечение срока или появление уведомления об обновлении не должно удалять программу, локальные файлы или семейный архив.</p>
+<p class="kc-recovery-note">Наличие нового выпуска не должно удалять программу, локальные файлы или семейный архив. Контрольная точка 1343 остаётся отдельной возможностью возврата.</p>
 <h3 id="offline-restore-algorithm">Если интернет недоступен</h3>
 <ol class="kc-recovery-steps">
 <li>Подключить локальный диск <code>E:</code> и проверить, что это диск KOMAROVA_CORE, а не другой накопитель.</li>
-<li>Найти заранее сохранённый установочный комплект выпуска 1343. Ожидаемая папка для локального комплекта: <code>E:\KOMAROVA_CORE\Recovery\platform-run1343\</code>.</li>
+<li>Найти заранее сохранённый установочный комплект контрольной точки 1343. Ожидаемая папка для локального комплекта: <code>E:\KOMAROVA_CORE\Recovery\platform-run1343\</code>.</li>
 <li>Сверить файл с <code>SHA256SUMS</code> или контрольной суммой из журнала выпуска. При несовпадении не запускать установщик.</li>
 <li>Установить программу поверх/рядом только после проверки совместимости; не удалять старую рабочую установку и не перезаписывать данные.</li>
 <li>Восстановить архив в отдельную временную папку, проверить содержимое и контрольные суммы, затем подключить его к программе.</li>
