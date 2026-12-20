@@ -5,7 +5,8 @@ permalink: /media-player/
 description: Полноценный просмотр выбранных локальных фотографий, видео и аудио на Windows, Android, iOS и в браузере
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-native-media-player.css' | relative_url }}?v=20261220-gallery-1">
-<section class="kc-native-player" id="kc-native-viewer" aria-label="Медиатека KOMAROVA_CORE">
+<section class="kc-native-player" id="local-media-workspace" aria-label="Медиатека KOMAROVA_CORE">
+  <span id="media-local-vault" aria-hidden="true"></span>
   <h1>Медиатека</h1>
   <p>Выбери фотографии, видео и аудио или целую папку. Просмотр выполняется на устройстве. Исходные файлы не загружаются на сервер и не изменяются.</p>
   <div class="kc-player-tools">
