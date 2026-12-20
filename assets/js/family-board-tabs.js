@@ -1,10 +1,12 @@
 (() => {
   "use strict";
 
+  const heading = document.querySelector(".family-board-heading");
+  const root = heading?.closest("main") || document;
   const tabSelector = "[data-fb-tab]";
   const panelSelector = "[data-fb-panel]";
-  const tabs = Array.from(document.querySelectorAll(tabSelector));
-  const panels = Array.from(document.querySelectorAll(panelSelector));
+  const tabs = Array.from(root.querySelectorAll(tabSelector));
+  const panels = Array.from(root.querySelectorAll(panelSelector));
   if (!tabs.length || !panels.length) return;
 
   const validNames = new Set(tabs.map(tab => tab.dataset.fbTab));
