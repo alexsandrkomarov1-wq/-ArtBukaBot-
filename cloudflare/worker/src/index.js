@@ -324,7 +324,15 @@ export default {
       }, 200, headers);
     }
     if ((request.method === "GET" || request.method === "HEAD") && !url.pathname.startsWith("/api/")) {
-      return env.ASSETS.fetch(request);
+      let assetResponse = await env.ASSETS.fetch(request);
+      // Resolve folder indexes explicitly for prefixed Workers URLs. Do not
+      // turn unrelated missing routes into the homepage.
+      if (assetResponse.status === 404 && url.pathname.endsWith("/") && url.pathname !== "/") {
+        const indexUrl = new URL(url);
+        indexUrl.pathname += "index.html";
+        assetResponse = await env.ASSETS.fetch(new Request(indexUrl, request));
+      }
+      return assetResponse;
     }
     try {
       if (url.pathname.startsWith("/api/archive/") || url.pathname.startsWith("/api/walks")) {
