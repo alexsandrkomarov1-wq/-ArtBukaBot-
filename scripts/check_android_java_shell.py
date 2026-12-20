@@ -27,6 +27,9 @@ if "installedVersionName" not in java or "releaseVersionName" not in java or "П
     raise SystemExit("Android update button must compare and display installed/new versionName and versionCode")
 if "NativeAssistantActivity" not in java or "Открыть Ирочку" not in java:
     raise SystemExit("Native Android home must expose the assistant through a compact button, not a persistent figure")
+assistant_activity = root / "app/src/main/java/org/komarova/core/NativeAssistantActivity.kt"
+if not assistant_activity.is_file() or 'assistant/?native=1' not in assistant_activity.read_text(encoding="utf-8"):
+    raise SystemExit("Native assistant activity must open the dedicated native assistant mode")
 print("Native Java Android shell and permanent APK release updater contract: OK")
 
 java = main.read_text(encoding="utf-8")
