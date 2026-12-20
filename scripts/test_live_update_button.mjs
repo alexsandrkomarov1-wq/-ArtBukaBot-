@@ -90,10 +90,17 @@ try {
     assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");
     await assistantFrame.locator('[data-assistant-prompt="Проверь диагностику"]').click();
     await assistantFrame.locator("#assistant-answer").waitFor({ state: "visible" });
-    await page.waitForFunction(() => {
-      const frame = document.querySelector(".kc-ira-panel__frame");
-      return frame && frame.contentWindow && frame.contentWindow.__kcSpeechCalls > 0;
-    }, null, { timeout: 10000 });
+    const speechCalled = await assistantFrame.locator("#assistant-answer").evaluate(async node => {
+      const view = node.ownerDocument.defaultView;
+      const deadline = Date.now() + 10000;
+      while (Date.now() < deadline) {
+        if (view && view.__kcSpeechCalls > 0) return true;
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      return false;
+    });
+    assert.equal(speechCalled, true,
+      target.name + " assistant must invoke the speech output path inside its own frame");
     console.log("Checked " + target.name + ": Ira popup, portrait, microphone control and speech-output path.");
     assert.deepEqual(pageErrors, [], target.name + " page raised uncaught JavaScript errors");
     console.log("Checked " + target.name + ": update UI is independent; Pages/Worker SHA equality is not required.");

@@ -105,3 +105,9 @@ Commit проверок и архива: `855130a9d226e789544fe496ae3b28a2ab9c9a
 - GitHub Pages build/deploy запускается для релизного commit, а отдельный Cloudflare Workers Build запускается по изменениям Worker source/build paths. Одного обновления workflow/документации недостаточно, чтобы создать новую Workers Build.
 - В Worker source добавлена короткая release-contract отметка, чтобы текущий релизный commit затронул путь Workers Builds и Worker получил точный SHA того же `main` commit.
 - Production verification проверяет совпадение Pages SHA, Worker `commit_sha`, `runtime_sha` и `asset_sha`, а также HTTP 200 на `/release.json` и `/health`. До успешного результата Worker не считается обновлённым.
+
+## Исправление браузерной проверки TTS внутри iframe
+
+- Cloudflare Worker identity и production smoke checks для commit `75cf3dc8` прошли; общий browser verification остановился на проверке вызова `speechSynthesis` из родительского окна.
+- Голосовой помощник выполняется внутри iframe, поэтому smoke test теперь читает счётчик `__kcSpeechCalls` непосредственно в контексте iframe. Это устраняет ошибочное предположение о прямом cross-frame доступе.
+- Результат теста подтверждает вызов браузерного speech output path, но не доказывает физическую работу системного TTS на Samsung M55. Это остаётся отдельной ручной проверкой.
