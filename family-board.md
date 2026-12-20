@@ -10,6 +10,8 @@ permalink: /family-board/
   <p class="lead">Объявления, идеи совместных прогулок, места, где уже побывали разные участники семьи, и открытия, которые ещё впереди.</p>
 </section>
 
+<aside class="fb-ira-watermark" aria-hidden="true"><img src="{{ '/assets/images/ira-board-portrait.webp' | relative_url }}" alt="" width="220" height="220" loading="eager" decoding="async"></aside>
+
 <section class="fb-demo-notice" aria-label="Статус демонстрационной версии">
   <strong>Демонстрационный режим</strong>
   <p>Здесь можно оставить семейное объявление или отметить памятное место. Пока записи видны только в этом браузере и не появляются у остальных членов семьи. Не добавляйте сюда пароли и другие секретные данные.</p>
