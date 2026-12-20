@@ -19,13 +19,16 @@ try {
       window.__kcSpeechCalls = 0;
       try {
         const synth = window.speechSynthesis;
+        const prototype = Object.getPrototypeOf(synth);
         const fakeSpeak = function(utterance) {
           window.__kcSpeechCalls += 1;
           if (typeof utterance.onstart === "function") utterance.onstart();
           if (typeof utterance.onend === "function") utterance.onend();
         };
-        Object.defineProperty(synth, "speak", { configurable: true, writable: true, value: fakeSpeak });
-      } catch (_) {}
+        Object.defineProperty(prototype, "speak", { configurable: true, writable: true, value: fakeSpeak });
+      } catch (_) {
+        window.__kcSpeechCalls = -1;
+      }
     });
     const page = await context.newPage();
     const pageErrors = [];
