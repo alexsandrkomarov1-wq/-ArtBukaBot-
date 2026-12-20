@@ -2,35 +2,45 @@
 layout: default
 title: Медиаплеер
 permalink: /media-player/
-description: Запуск локальных и сетевых медиафайлов во встроенном просмотрщике браузера Chrome
+description: Полноценный просмотр выбранных локальных фотографий, видео и аудио на Windows, Android, iOS и в браузере
 ---
-<link rel="stylesheet" href="{{ '/assets/css/kc-native-media-player.css' | relative_url }}?v=20261219-2">
-<div id="local-media-workspace" class="kc-player-anchor" aria-hidden="true"></div>
-<div id="media-local-vault" class="kc-player-anchor" aria-hidden="true"></div>
-<section class="kc-native-player" aria-label="Медиаплеер KOMAROVA_CORE">
-  <h1>Медиаплеер</h1>
-  <p>Файлы открываются в отдельной вкладке встроенного медиапросмотрщика Google Chrome. Локальные файлы не загружаются на сервер и остаются на устройстве.</p>
+<link rel="stylesheet" href="{{ '/assets/css/kc-native-media-player.css' | relative_url }}?v=20261220-gallery-1">
+<section class="kc-native-player" id="kc-native-viewer" aria-label="Медиатека KOMAROVA_CORE">
+  <h1>Медиатека</h1>
+  <p>Выбери фотографии, видео и аудио или целую папку. Просмотр выполняется на устройстве. Исходные файлы не загружаются на сервер и не изменяются.</p>
   <div class="kc-player-tools">
-    <label class="kc-player-pick" for="kc-native-media-files">Выбрать аудио, видео или фото</label>
+    <label class="kc-player-pick" for="kc-native-media-files">Выбрать файлы / фотографии</label>
     <input id="kc-native-media-files" type="file" accept="audio/*,video/*,image/*" multiple>
+    <label class="kc-player-pick" for="kc-native-media-folder">Выбрать папку целиком (Windows / Chrome / Edge)</label>
+    <input id="kc-native-media-folder" type="file" webkitdirectory directory multiple>
   </div>
   <div class="kc-player-tools">
     <input id="kc-native-url" type="url" inputmode="url" placeholder="Прямая HTTPS-ссылка на медиафайл" aria-label="HTTPS-ссылка на медиафайл">
     <button id="kc-native-open-url" type="button">Добавить ссылку</button>
+    <button id="kc-native-clear" type="button">Очистить список</button>
   </div>
-  <p id="kc-native-status" class="kc-native-status" role="status" aria-live="polite">Выбери локальный файл или добавь прямую HTTPS-ссылку.</p>
-  <div class="kc-native-screen">
+  <p id="kc-native-status" class="kc-native-status" role="status" aria-live="polite">Выбери файлы или папку. На телефоне откроется системный выбор фотографий и файлов; на Windows можно выбрать целую папку.</p>
+  <div class="kc-native-screen" id="kc-native-stage">
     <strong id="kc-native-title">Сейчас ничего не выбрано</strong>
-    <button id="kc-native-launch" type="button" disabled>Открыть в Chrome</button>
+    <img id="kc-native-image" alt="" hidden>
+    <video id="kc-native-video" controls playsinline preload="metadata" hidden></video>
+    <audio id="kc-native-audio" controls preload="metadata" hidden></audio>
+    <p id="kc-native-empty">Выбранные материалы появятся здесь.</p>
   </div>
-  <div class="kc-player-tools">
-    <button id="kc-native-prev" type="button">← Предыдущий</button>
-    <button id="kc-native-next" type="button">Следующий →</button>
-    <a href="{{ '/media/' | relative_url }}">Вернуться в семейную медиатеку</a>
-    <a href="{{ '/' | relative_url }}">На главный экран</a>
+  <div class="kc-player-tools kc-player-controls">
+    <button id="kc-native-prev" type="button" disabled>← Предыдущий</button>
+    <span id="kc-native-counter">0 / 0</span>
+    <button id="kc-native-next" type="button" disabled>Следующий →</button>
+    <button id="kc-native-zoom-out" type="button" disabled>−</button>
+    <button id="kc-native-zoom-reset" type="button" disabled>100%</button>
+    <button id="kc-native-zoom-in" type="button" disabled>＋</button>
+    <button id="kc-native-launch" type="button" disabled>Открыть в Chrome / на весь экран</button>
+    <button id="kc-native-slideshow" type="button" disabled>▶ Слайдшоу</button>
   </div>
+  <h2>Альбом и папки</h2>
+  <div id="kc-native-albums" class="kc-native-albums" aria-label="Папки выбранной коллекции"></div>
   <h2>Список файлов</h2>
   <div id="kc-native-playlist" class="kc-native-playlist" aria-label="Список выбранных медиафайлов"></div>
-  <p><small>Chrome открывает файл собственным просмотрщиком. Поддержка форматов и кодеков зависит от браузера и операционной системы. Для внешних ссылок нужен прямой адрес файла, а не страница сайта.</small></p>
+  <p><small>Windows: выбор папки использует системный диалог через Chromium/Electron. Android: используется системный выбор файлов/фотографий или отдельный нативный просмотрщик галереи с разрешением пользователя. iPhone/iPad: системный выбор фото и файлов. Браузер показывает только то, что пользователь выбрал; скрытый доступ к диску или библиотеке не запрашивается.</small></p>
 </section>
-<script src="{{ '/assets/js/kc-native-media-player.js' | relative_url }}?v=20261219-2" defer></script>
+<script src="{{ '/assets/js/kc-native-media-player.js' | relative_url }}?v=20261220-gallery-1" defer></script>
