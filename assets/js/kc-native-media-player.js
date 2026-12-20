@@ -100,7 +100,7 @@
       button.className = "kc-native-media-item";
       button.textContent = ({image:"Фото",video:"Видео",audio:"Аудио"}[item.kind]) + " · " + item.name + " · " + formatSize(item.file?.size || 0);
       button.setAttribute("aria-current", String(index === active));
-      button.addEventListener("click", () => show(index));
+      button.addEventListener("click", () => { stopSlideshow(); show(index); });
       list.append(button);
     });
   };
@@ -115,7 +115,6 @@
     if (!visible.length) { renderEmpty(); return; }
     active = (index + visible.length) % visible.length;
     const item = visible[active];
-    stopSlideshow();
     video.pause(); audio.pause();
     video.removeAttribute("src"); video.load();
     audio.removeAttribute("src"); audio.load();
@@ -179,8 +178,8 @@
     show(visible.length - 1);
   });
 
-  previous.addEventListener("click", () => show(active - 1));
-  next.addEventListener("click", () => show(active + 1));
+  previous.addEventListener("click", () => { stopSlideshow(); show(active - 1); });
+  next.addEventListener("click", () => { stopSlideshow(); show(active + 1); });
   zoomIn.addEventListener("click", () => setZoom(zoom + .25));
   zoomOut.addEventListener("click", () => setZoom(zoom - .25));
   zoomReset.addEventListener("click", () => setZoom(1));
@@ -206,17 +205,7 @@
     slideshow.setAttribute("aria-pressed","true");
     slideshowTimer = window.setInterval(() => {
       position = (position + 1) % photos.length;
-      const target = photos[position];
-      active = target;
-      show(target);
-      slideshow.textContent = "Ⅱ Пауза";
-      slideshow.setAttribute("aria-pressed","true");
-      slideshowTimer = window.setInterval(() => {
-        position = (position + 1) % photos.length;
-        show(photos[position]);
-        slideshow.textContent = "Ⅱ Пауза";
-        slideshow.setAttribute("aria-pressed","true");
-      }, 4500);
+      show(photos[position]);
     }, 4500);
   });
 
@@ -245,7 +234,7 @@
     pointers.delete(event.pointerId);
     if (pointers.size < 2) pinchStartDistance = 0;
     if (start && point && pointers.size === 0 && Math.abs(point.x-start.x) > 55 && Math.abs(point.x-start.x) > Math.abs(point.y-start.y)*1.25 && visible.length > 1) {
-      show(active + (point.x < start.x ? 1 : -1));
+      stopSlideshow(); show(active + (point.x < start.x ? 1 : -1));
     }
     if (!pointers.size) pointerStart = null;
   };
