@@ -18,7 +18,7 @@ android {
         targetSdk = 35
         // CI assigns a strictly increasing versionCode so installed apps can receive every release.
         versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 6
-        versionName = "1.2.6"
+        versionName = "1.2.7"
     }
     signingConfigs {
         if (ownerReleaseSigningReady) {
