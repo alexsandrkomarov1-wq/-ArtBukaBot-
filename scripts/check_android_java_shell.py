@@ -19,10 +19,10 @@ if "checkForAndroidRelease(null)" not in java:
     raise SystemExit("Android APK release channel must be checked automatically at app startup")
 if "https://api.github.com/repos/alexsandrkomarov1-wq/-ArtBukaBot-/releases?per_page=100" not in java:
     raise SystemExit("Android updater must use the permanent GitHub Releases source")
-if 'Pattern.compile("-code([0-9]+)-run[0-9]+$")' not in java or "releaseCode <= installedCode" not in java:
-    raise SystemExit("Android updater must compare the published APK versionCode with the installed versionCode")
-if '.setPositiveButton("Обновить"' not in java:
-    raise SystemExit("Android release notification must expose the Обновить action")
+if 'Pattern.compile("-code([0-9]+)-run[0-9]+$")' not in java or 'Pattern.compile("^platform-run([0-9]+)$")' not in java or "100000 + Integer.parseInt(platformMatcher.group(1))" not in java or "releaseCode <= installedCode" not in java:
+    raise SystemExit("Android updater must compare both permanent Android and unified platform Release versionCodes with the installed versionCode")
+if '.setPositiveButton("Обновить"' not in java or "Android проверяет, что сертификат совпадает" not in java or "не очищайте данные" not in java:
+    raise SystemExit("Android release notification must expose safe same-certificate in-place update conditions")
 print("Native Java Android shell and permanent APK release updater contract: OK")
 
 java = main.read_text(encoding="utf-8")
