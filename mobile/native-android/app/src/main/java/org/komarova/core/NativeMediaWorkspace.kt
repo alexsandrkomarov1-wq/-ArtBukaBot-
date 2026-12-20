@@ -69,10 +69,10 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                     galleryItems += ArchiveItem(uri, cursor.getString(nameColumn) ?: "Фото", cursor.getString(mimeColumn) ?: "image/*", cursor.getLong(dateColumn) * 1000L, "", "", cursor.getLong(sizeColumn))
                 }
             }
-            galleryStatus = if (galleryItems.isEmpty()) "Доступных фотографий не найдено. Проверьте выбранный доступ к фото." else "Найдено фотографий: \${galleryItems.size}. Оригиналы не копируются и не изменяются."
+            galleryStatus = if (galleryItems.isEmpty()) "Доступных фотографий не найдено. Проверьте выбранный доступ к фото." else "Найдено фотографий: ${galleryItems.size}. Оригиналы не копируются и не изменяются."
             showingGallery = true
             index = 0
-        }.onFailure { galleryStatus = "Не удалось прочитать галерею: \${it.message ?: "ошибка доступа"}" }
+        }.onFailure { galleryStatus = "Не удалось прочитать галерею: ${it.message ?: "ошибка доступа"}" }
     }
     val galleryPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         val allowed = grants.values.any { it } || (Build.VERSION.SDK_INT >= 34 && ContextCompat.checkSelfPermission(context, "android.permission.READ_MEDIA_VISUAL_USER_SELECTED") == PackageManager.PERMISSION_GRANTED)
@@ -102,7 +102,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
     }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text("Медиатека", style = MaterialTheme.typography.headlineSmall)
-        Text("Локальная коллекция · \${items.size} материалов · 2.5D · Media3")
+        Text("Локальная коллекция · ${items.size} материалов · 2.5D · Media3")
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { showingGallery = false; index = 0 }) { Text("Семейный архив") }
             Button(onClick = { openDeviceGallery() }) { Text("Галерея устройства") }
@@ -115,9 +115,9 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                 rotationX = tiltX
                 rotationY = tiltY
                 cameraDistance = 24f * density
-            }.pointerInput(items.size) {
+            }.pointerInput(showingGallery, visibleItems.size) {
                 detectDragGestures(onDragEnd = {
-                    if (abs(swipeDistance) > 72f && visibleItems.size > 1) index = (index + (if (swipeDistance < 0f) 1 else -1) + items.size) % items.size
+                    if (abs(swipeDistance) > 72f && visibleItems.size > 1) index = (index + (if (swipeDistance < 0f) 1 else -1) + visibleItems.size) % visibleItems.size
                     swipeDistance = 0f
                     tiltX = 0f
                     tiltY = 0f
@@ -153,8 +153,8 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                Button(onClick = { index = (index - 1 + items.size) % items.size; tiltX = 0f; tiltY = 0f }, enabled = items.size > 1) { Text("‹ Назад") }
-                Button(onClick = { index = (index + 1) % items.size; tiltX = 0f; tiltY = 0f }, enabled = items.size > 1) { Text("Вперёд ›") }
+                Button(onClick = { index = (index - 1 + visibleItems.size) % visibleItems.size; tiltX = 0f; tiltY = 0f }, enabled = visibleItems.size > 1) { Text("‹ Назад") }
+                Button(onClick = { index = (index + 1) % visibleItems.size; tiltX = 0f; tiltY = 0f }, enabled = items.size > 1) { Text("Вперёд ›") }
             }
         }
         Text("Галерея устройства доступна только на Android. Фото читаются без копирования и изменения оригиналов; семейный архив остаётся отдельным.", style = MaterialTheme.typography.bodySmall)
