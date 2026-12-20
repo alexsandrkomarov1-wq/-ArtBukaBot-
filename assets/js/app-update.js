@@ -104,7 +104,7 @@ async function checkBrowserUpdate(button,message){
  }catch(_){
   message.textContent="Не удалось проверить браузерное обновление. Проверьте соединение и повторите попытку.";
  }finally{
-  if(!reg?.waiting){button.disabled=false;}
+  button.disabled=false;
  }
 }
 function show(){
