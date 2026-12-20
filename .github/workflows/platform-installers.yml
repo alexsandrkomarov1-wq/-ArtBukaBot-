@@ -47,6 +47,9 @@ jobs:
           node --check assets/js/kc-natal-chart.js
           node --check assets/js/kc-knowledge-weather.js
           node --check assets/js/app-update.js
+          node --check assets/js/assistant-floating-panel.js
+          python scripts/check_workspace_shell.py _site_shared
+          python scripts/check_android_java_shell.py
           node --check assets/js/kc-workspace-interaction.js
           node --check assets/js/family-board-map.js
           node --check assets/js/kc-native-media-player.js
