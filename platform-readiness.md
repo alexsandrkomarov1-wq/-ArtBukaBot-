@@ -215,3 +215,16 @@ description: Подтверждённое состояние и незаверш
 - GitHub Pages build/deploy run 3455 завершился success; live publication verification также success. После обновления страниц с release metadata требуется отдельный Pages прогон.
 - Windows x64 installer остаётся unsigned без Authenticode; Linux AppImage unsigned; macOS arm64 DMG unsigned/not notarized.
 - Физическая установка APK поверх старой версии на Samsung M55, проверка фактического нажатия кнопок на телефоне и сохранность локальных данных после обновления не подтверждены CI и остаются отдельным тестом устройства.
+
+
+## Актуальное состояние выпуска — 20 декабря 2026, platform-run1516
+
+- **Исходный commit:** `86c4e0c071f3de9c0ceecd68b1c613c406a7ac3d`.
+- **Постоянный GitHub Release:** https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1516.
+- **Android:** версия 1.2.9, versionCode 101516, package ID `org.komarova.core`. APK SHA-256: `402c403c3c852bc468a15127161c637ce83c619784ad145414e6d54dbca99933`.
+- **Подпись Android:** APK Signature Scheme v2 подтверждена; SHA-256 сертификата `6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925`, тот же ранее проверенный сертификат.
+- **Windows:** версия 1.2.9, x64 Setup.exe SHA-256: `677f04f06013b1ca61d771c9734db6995ee1a6950eb35767268ba86728acc77b`. Установщик не подписан Authenticode; `latest.yml` и blockmap присутствуют и проверены.
+- **Семейная доска:** добавлен постоянный декоративный портрет с альфа-прозрачностью, `pointer-events:none`; в редакции постоянного портрета нет.
+- **Офлайн:** service worker обновлён до `komarova-core-offline-v59`, портрет добавлен в precache; CSS получил новую cache-busting версию.
+- **Проверки:** build-site, Android, Windows, Linux и macOS jobs завершились success; backend tests, main stability audit и Pages deploy завершились success. Cloudflare Worker release verification подтвердила совпадение текущего main SHA, live routes и независимой кнопки обновления в браузере.
+- **Не подтверждено:** физическая установка на Samsung M55 и реальный запуск Windows Setup на пользовательском ПК. CI не заменяет тест на этих устройствах.
