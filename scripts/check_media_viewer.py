@@ -1,4 +1,6 @@
 from pathlib import Path
+import json
+import re
 root = Path(__file__).resolve().parents[1]
 archive = (root / "media.md").read_text(encoding="utf-8")
 player = (root / "media-player.md").read_text(encoding="utf-8")
@@ -37,3 +39,15 @@ native_media = (root / "mobile/native-android/app/src/main/java/org/komarova/cor
 assert "ExoPlayer" in native_media
 assert "LazyVerticalGrid" in native_media and "BUCKET_DISPLAY_NAME" in native_media and "rememberTransformableState" in native_media
 assert "DialogProperties(usePlatformDefaultWidth = false)" in native_media and "Закрыть ✕" in native_media
+
+cloud_network = (root / "cloud-network.md").read_text(encoding="utf-8")
+assert "/ai-control/" not in cloud_network, "Cloud network page must not link to the removed AI control route"
+assert "/status/" in cloud_network, "Cloud network page must link to the live system status"
+
+desktop = json.loads((root / "desktop/package.json").read_text(encoding="utf-8"))
+android_gradle = (root / "mobile/native-android/app/build.gradle.kts").read_text(encoding="utf-8")
+android_version = re.search(r'versionName\\s*=\\s*"([^"]+)"', android_gradle)
+assert android_version, "Android versionName must be declared"
+assert desktop["version"] == android_version.group(1) == "1.2.7", "Desktop and Android versions must be aligned for the next release"
+assert desktop["build"]["win"]["verifyUpdateCodeSignature"] is False, "Preserve the owner's Windows updater policy"
+assert "не продаётся" in support, "Support page must describe direct non-commercial family distribution"
