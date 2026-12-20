@@ -45,3 +45,5 @@ Commit проверок и архива: `855130a9d226e789544fe496ae3b28a2ab9c9a
 - PWA cache v60 и precache маршрута помощника: commit `7263ad59b63ec6c32fb08b6359a1841aec6396f2`.
 - Обновление проверок под cache v60 и запись CHG-0038: commit `c64c2baec18720e94308d63ce4ee7d63dca6abcc`.
 - Публикация отдельного recovery ZIP в постоянном GitHub Release добавлена отдельным workflow-изменением.
+
+- Android `NativeAssistantActivity` теперь открывает `/assistant/` из тех же локальных APK assets, что и основное приложение, через HTTPS WebViewAssetLoader (`https://localhost`). Это устраняет зависимость аватара и интерфейса помощника от отдельной удалённой Pages-загрузки.

@@ -19,6 +19,7 @@ checks = {
     "launcher opens the dedicated assistant route": 'base + "/assistant/?embed=1"' in panel and 'allow="microphone; autoplay"' in panel,
     "runtime supports Android native voice and browser speech recognition": "KCNativeVoiceBridge" in runtime and "SpeechRecognition" in runtime,
     "runtime supports spoken responses": "speechSynthesis" in runtime and "nativeVoice.speak" in runtime,
+    "Android loads the packaged assistant over the local HTTPS asset origin": "https://localhost/assistant/?native=1" in android and "WebViewAssetLoader.Builder()" in android,
     "Android implements native speech recognition and TTS": "SpeechRecognizer.createSpeechRecognizer" in android and "TextToSpeech(this)" in android,
     "Android bridge exposes startListening and speak": "fun startListening()" in android and "fun speak(text: String)" in android,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,

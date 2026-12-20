@@ -3,6 +3,7 @@ package org.komarova.core
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
@@ -10,15 +11,21 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.webkit.JavascriptInterface
+import android.webkit.MimeTypeMap
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewClientCompat
 import org.json.JSONObject
+import java.io.IOException
+import java.util.Collections
 import java.util.Locale
 
 class NativeAssistantActivity : ComponentActivity() {
@@ -90,21 +97,37 @@ class NativeAssistantActivity : ComponentActivity() {
         val webView = WebView(this)
         webView.settings.javaScriptEnabled = true
         webView.settings.domStorageEnabled = true
-        webView.settings.mediaPlaybackRequiresUserGesture = true
+        webView.settings.databaseEnabled = true
         webView.settings.allowFileAccess = false
         webView.settings.allowContentAccess = false
+        webView.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        webView.settings.mediaPlaybackRequiresUserGesture = true
+        webView.settings.safeBrowsingEnabled = true
         webView.addJavascriptInterface(NativeVoiceBridge(), "KCNativeVoiceBridge")
-        webView.webViewClient = object : WebViewClient() {
+
+        val loader = WebViewAssetLoader.Builder()
+            .setDomain("localhost")
+            .addPathHandler("/", SiteAssetsHandler())
+            .build()
+
+        webView.webViewClient = object : WebViewClientCompat() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val response = loader.shouldInterceptRequest(request.url)
+                return response ?: super.shouldInterceptRequest(view, request)
+            }
+
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                if (request.url.host == "alexsandrkomarov1-wq.github.io") return false
-                runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
+                val uri = request.url
+                if (uri.scheme == "https" && uri.host == "localhost") return false
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
                 return true
             }
         }
+
         webView.webChromeClient = object : WebChromeClient() {
             override fun onPermissionRequest(request: PermissionRequest) {
                 runOnUiThread {
-                    val trustedOrigin = request.origin.host == "alexsandrkomarov1-wq.github.io"
+                    val trustedOrigin = request.origin.scheme == "https" && request.origin.host == "localhost"
                     val wantsAudio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
                     if (!trustedOrigin || !wantsAudio) request.deny()
                     else if (ContextCompat.checkSelfPermission(this@NativeAssistantActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
@@ -116,10 +139,41 @@ class NativeAssistantActivity : ComponentActivity() {
                 }
             }
         }
+
         assistantWebView = webView
         setContentView(webView)
-        webView.loadUrl("https://alexsandrkomarova1-wq.github.io/-ArtBukaBot-/assistant/?native=1")
+        webView.loadUrl("https://localhost/assistant/?native=1")
     }
+
+    private inner class SiteAssetsHandler : WebViewAssetLoader.PathHandler {
+        override fun handle(rawPath: String): WebResourceResponse {
+            return try {
+                var path = Uri.decode(rawPath).replace('\\', '/')
+                while (path.startsWith("/")) path = path.substring(1)
+                if (path.isEmpty() || path.endsWith("/")) path += "index.html"
+                if (path.contains("../") || path == "..") return errorResponse(403, "Forbidden")
+                val stream = assets.open(path)
+                val extension = path.substringAfterLast('.', "").lowercase(Locale.ROOT)
+                var mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+                if (mime == null) mime = when (extension) {
+                    "svg" -> "image/svg+xml"
+                    "webmanifest" -> "application/manifest+json"
+                    "js" -> "text/javascript"
+                    "css" -> "text/css"
+                    "html" -> "text/html"
+                    "json" -> "application/json"
+                    else -> "application/octet-stream"
+                }
+                val encoding = if (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime == "image/svg+xml") "UTF-8" else null
+                WebResourceResponse(mime, encoding, 200, "OK", Collections.emptyMap(), stream)
+            } catch (_: IOException) {
+                errorResponse(404, "Not Found")
+            }
+        }
+    }
+
+    private fun errorResponse(status: Int, reason: String) =
+        WebResourceResponse("text/plain", "UTF-8", status, reason, Collections.emptyMap(), null)
 
     private fun startNativeRecognition() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
