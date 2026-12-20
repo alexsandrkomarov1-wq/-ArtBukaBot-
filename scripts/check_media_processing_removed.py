@@ -28,11 +28,12 @@ for selector in (
 ):
     assert selector in player, f"Current media player shell is missing {selector}"
 assert "kc-native-media-player.js" in player and "kc-native-media-player.css" in player
-assert 'getElementById("kc-native-media-files")' in player_js
-assert 'getElementById("kc-native-playlist")' in player_js
-assert 'window.location.assign(items[active].url)' in player_js
+assert 'byId("kc-native-media-files")' in player_js and 'byId("kc-native-media-folder")' in player_js
+assert 'byId("kc-native-playlist")' in player_js
+assert 'requestFullscreen()' in player_js and 'window.location.assign(' not in player_js
 assert 'window.open(' not in player_js
-assert 'id="kc-native-video"' not in player and 'id="kc-native-audio"' not in player
+assert 'id="kc-native-video"' in player and 'id="kc-native-audio"' in player
+assert 'webkitdirectory' in player and 'id="kc-native-slideshow"' in player
 assert "ai-media-enhancer.js" not in workflow
 assert "ai_media_worker.py" not in workflow
 assert "normalize_photo" in processor and "normalize_video" in processor
