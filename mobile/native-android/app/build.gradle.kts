@@ -18,6 +18,7 @@ android {
         targetSdk = 35
         // CI assigns a strictly increasing versionCode so installed apps can receive every release.
         versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 6
+        // v1.2.9 release: family-board visual update and verified APK update controls.
         versionName = "1.2.9"
     }
     signingConfigs {
