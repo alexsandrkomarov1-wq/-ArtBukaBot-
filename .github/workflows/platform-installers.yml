@@ -539,6 +539,11 @@ jobs:
         with:
           name: KOMAROVA_CORE-All-Platform-Installers-ZIP
           path: release-assets/bundle
+      - name: Download the dedicated recovery checkpoint bundle
+        uses: actions/download-artifact@v8
+        with:
+          name: KOMAROVA_CORE-Recovery-Checkpoint-ZIP
+          path: release-assets/recovery
       - name: Ensure only the current main commit can become the latest release
         id: release-freshness
         env:
@@ -564,7 +569,8 @@ jobs:
           APPIMAGE="$(find release-assets/linux -type f -name '*.AppImage' -print -quit)"
           DMG="$(find release-assets/macos -type f -name '*.dmg' -print -quit)"
           BUNDLE="$(find release-assets/bundle -type f -name '*.zip' -print -quit)"
-          for file in "$APK" "$EXE" "$APPIMAGE" "$DMG" "$BUNDLE"; do
+          RECOVERY="$(find release-assets/recovery -type f -name '*.zip' -print -quit)"
+          for file in "$APK" "$EXE" "$APPIMAGE" "$DMG" "$BUNDLE" "$RECOVERY"; do
             test -n "$file"
             test -s "$file"
           done
@@ -583,6 +589,7 @@ jobs:
           cp "$APPIMAGE" release-assets/published/ira-komarova-linux-x86_64.AppImage
           cp "$DMG" release-assets/published/Ira-Komorova-macOS-arm64.dmg
           cp "$BUNDLE" release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip
+          cp "$RECOVERY" release-assets/published/KOMAROVA_CORE-Recovery-Checkpoint.zip
           cd release-assets/published
           sha256sum * > SHA256SUMS.txt
           {
@@ -605,6 +612,7 @@ jobs:
             "release-assets/published/ira-komarova-linux-x86_64.AppImage#KOMAROVA_CORE Linux x86_64 AppImage (unsigned)" \
             "release-assets/published/Ira-Komorova-macOS-arm64.dmg#KOMAROVA_CORE macOS arm64 DMG (unsigned, not notarized)" \
             "release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip#KOMAROVA_CORE complete platform bundle" \
+            "release-assets/published/KOMAROVA_CORE-Recovery-Checkpoint.zip#KOMAROVA_CORE source recovery checkpoint with platform installers" \
             "release-assets/published/SHA256SUMS.txt#SHA-256 checksums" \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
