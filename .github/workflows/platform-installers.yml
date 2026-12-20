@@ -502,10 +502,32 @@ jobs:
           path: KOMAROVA_CORE-Installers.zip
           if-no-files-found: error
           retention-days: 14
+      - name: Build a separate source-and-state recovery checkpoint
+        run: |
+          set -euo pipefail
+          mkdir -p recovery-checkpoint/recovery recovery-checkpoint/docs recovery-checkpoint/project-memory
+          cp package/KOMAROVA_CORE-Source-Recovery.tar.gz recovery-checkpoint/
+          cp package/RECOVERY-IDENTITY.txt recovery-checkpoint/
+          cp recovery/*.md recovery-checkpoint/recovery/
+          cp docs/AGENT_CHANGE_REGISTER.md recovery-checkpoint/docs/
+          cp project-memory/PROJECT_STATE.md recovery-checkpoint/project-memory/
+          cat > recovery-checkpoint/RESTORE-INSTRUCTIONS.txt <<EOF
+          KOMAROVA_CORE independent recovery checkpoint
+          Source commit: ${GITHUB_SHA}
+          Workflow run: ${GITHUB_RUN_ID}
+          Restore source from KOMAROVA_CORE-Source-Recovery.tar.gz.
+          Read recovery/RESTORE-POINTS-2026-12-20.md before selecting a rollback point.
+          This archive is intentionally separate from the platform installer bundle.
+          It contains source and project-state records, not signing secrets or private keys.
+          EOF
+          cd recovery-checkpoint
+          find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
+          zip -r ../KOMAROVA_CORE-Recovery-Checkpoint.zip .
+          unzip -t ../KOMAROVA_CORE-Recovery-Checkpoint.zip
       - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-Recovery-Checkpoint-ZIP
-          path: KOMAROVA_CORE-Installers.zip
+          path: KOMAROVA_CORE-Recovery-Checkpoint.zip
           if-no-files-found: error
           retention-days: 14
 
