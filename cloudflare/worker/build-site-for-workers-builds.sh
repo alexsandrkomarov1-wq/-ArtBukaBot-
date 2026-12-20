@@ -45,9 +45,11 @@ from pathlib import Path
 
 release_sha = sys.argv[1]
 project_uid = "KCORE-7F3A6B2E-2026-0001"
+app_name = "Ира Комарова"
 
 release = {
     "project_uid": project_uid,
+    "app_name": app_name,
     "commit_sha": release_sha,
     "artifact": "cloudflare-worker-shared-site",
 }

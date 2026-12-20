@@ -71,3 +71,9 @@ Commit проверок и архива: `855130a9d226e789544fe496ae3b28a2ab9c9a
 
 - Все проверки offline cache, Pages/Worker smoke и главный HTML-шаблон обновлены с v60 на v61 и с прежнего URL runtime на `20261220-ira-portrait-4`.
 - Причина предыдущей остановки сборки была в оставшихся проверочных строках v60 в `check_workspace_shell.py`, `check_main_stability.py` и workflow Cloudflare. Рабочие пользовательские данные и архивы не затрагивались.
+
+
+## Защита имени приложения в Cloudflare release identity
+
+- В manifest Pages/Worker добавлено неизменяемое имя продукта `Ира Комарова`; Worker `/release.json` и `/health` возвращают это имя вместе с project UID и commit SHA.
+- Cloudflare verification теперь отказывает при несовпадении app_name. Это защищает имя от незаметного переименования и одновременно создаёт явный source change для Workers Builds, чтобы Worker собрал тот же main commit.

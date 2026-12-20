@@ -294,6 +294,7 @@ export default {
       const releaseSha = assetSha || runtimeSha || "unversioned";
       const identity = {
         project_uid: "KCORE-7F3A6B2E-2026-0001",
+        app_name: "Ира Комарова",
         commit_sha: releaseSha,
         artifact: release?.artifact || "worker-runtime",
         runtime_sha: runtimeSha,
@@ -307,6 +308,7 @@ export default {
       return json({
         ok: releaseIdentityValid,
         service: "artbukabot",
+        app_name: "Ира Комарова",
         releaseSha,
         runtimeReleaseSha: runtimeSha,
         assetReleaseSha: assetSha,

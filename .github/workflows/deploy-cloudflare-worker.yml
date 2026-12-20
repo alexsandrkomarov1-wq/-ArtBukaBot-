@@ -121,6 +121,7 @@ jobs:
             };
             console.log("Worker identity fields:", JSON.stringify(identity));
             if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001") throw new Error("Worker project_uid mismatch.");
+            if (release.app_name !== "Ира Комарова") throw new Error("Worker app_name mismatch.");
             if (!validSha(expected) || !validSha(release.commit_sha) ||
                 !validSha(release.runtime_sha) || !validSha(release.asset_sha)) {
               throw new Error("Worker identity contains missing or invalid SHA values.");
@@ -193,6 +194,7 @@ jobs:
             expected_pages_sha: expected
           }));
           if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001") throw new Error("Worker project_uid mismatch.");
+            if (release.app_name !== "Ира Комарова") throw new Error("Worker app_name mismatch.");
           if (!validSha(release.commit_sha) || !validSha(release.runtime_sha) || !validSha(release.asset_sha)) {
             throw new Error("Worker identity requires valid commit_sha, runtime_sha and asset_sha values.");
           }
