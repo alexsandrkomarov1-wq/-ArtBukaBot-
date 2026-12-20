@@ -372,4 +372,4 @@ export default {
   },
 };
 
-// Release synchronization checkpoint: record the owner-accepted platform baseline and publish this exact main revision.
+// Release synchronization checkpoint: publish the exact current main revision and verify Pages/Worker identity.
