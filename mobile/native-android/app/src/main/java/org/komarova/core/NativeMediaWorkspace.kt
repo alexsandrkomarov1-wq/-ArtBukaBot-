@@ -52,6 +52,10 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.ui.PlayerView
 import kotlin.math.abs
 import java.io.File
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import androidx.compose.runtime.rememberCoroutineScope
 private fun localMediaUri(item: ArchiveItem): Uri = File(item.localPath).takeIf { it.isFile }?.let { Uri.fromFile(it) } ?: Uri.parse(item.uri)
 
 @Composable
@@ -61,6 +65,8 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
     var tiltY by remember { mutableFloatStateOf(0f) }
     var swipeDistance by remember { mutableFloatStateOf(0f) }
     val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var galleryLoading by remember { mutableStateOf(false) }
     val galleryItems = remember { mutableStateListOf<ArchiveItem>() }
     val galleryAlbums = remember { mutableStateMapOf<String, String>() }
     var selectedAlbum by remember { mutableStateOf("Все альбомы") }
@@ -72,31 +78,45 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
     val visibleItems = if (showingGallery) galleryItems.filter { selectedAlbum == "Все альбомы" || galleryAlbums[it.uri] == selectedAlbum } else items
     var galleryStatus by remember { mutableStateOf("Галерея устройства открывается только после разрешения пользователя.") }
     fun loadDeviceGallery() {
-        galleryItems.clear()
-        galleryAlbums.clear()
-        val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL) else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
-        val projection = arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DISPLAY_NAME, MediaStore.Images.Media.MIME_TYPE, MediaStore.Images.Media.DATE_ADDED, MediaStore.Images.Media.SIZE, MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
-        runCatching {
-            context.contentResolver.query(collection, projection, null, null, MediaStore.Images.Media.DATE_ADDED + " DESC")?.use { cursor ->
-                val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
-                val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
-                val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
-                val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
-                val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
-                val albumColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
-                while (cursor.moveToNext()) {
-                    val id = cursor.getLong(idColumn)
-                    val uri = Uri.withAppendedPath(collection, id.toString()).toString()
-                    galleryAlbums[uri] = cursor.getString(albumColumn) ?: "Без альбома"
-                    galleryItems += ArchiveItem(uri, cursor.getString(nameColumn) ?: "Фото", cursor.getString(mimeColumn) ?: "image/*", cursor.getLong(dateColumn) * 1000L, "", "", cursor.getLong(sizeColumn))
+        galleryLoading = true
+        scope.launch {
+            val loaded = runCatching {
+                withContext(Dispatchers.IO) {
+                    val collection = if (Build.VERSION.SDK_INT >= 29) MediaStore.Images.Media.getContentUri(MediaStore.VOLUME_EXTERNAL) else MediaStore.Images.Media.EXTERNAL_CONTENT_URI
+                    val projection = arrayOf(MediaStore.Images.Media._ID, MediaStore.Images.Media.DISPLAY_NAME, MediaStore.Images.Media.MIME_TYPE, MediaStore.Images.Media.DATE_ADDED, MediaStore.Images.Media.SIZE, MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
+                    val result = mutableListOf<Pair<ArchiveItem, String>>()
+                    context.contentResolver.query(collection, projection, null, null, MediaStore.Images.Media.DATE_ADDED + " DESC")?.use { cursor ->
+                        val idColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media._ID)
+                        val nameColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DISPLAY_NAME)
+                        val mimeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.MIME_TYPE)
+                        val dateColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.DATE_ADDED)
+                        val sizeColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.SIZE)
+                        val albumColumn = cursor.getColumnIndexOrThrow(MediaStore.Images.Media.BUCKET_DISPLAY_NAME)
+                        while (cursor.moveToNext()) {
+                            val id = cursor.getLong(idColumn)
+                            val uri = Uri.withAppendedPath(collection, id.toString()).toString()
+                            val item = ArchiveItem(uri, cursor.getString(nameColumn) ?: "Фото", cursor.getString(mimeColumn) ?: "image/*", cursor.getLong(dateColumn) * 1000L, "", "", cursor.getLong(sizeColumn))
+                            result += item to (cursor.getString(albumColumn) ?: "Без альбома")
+                        }
+                    }
+                    result
                 }
             }
-            galleryStatus = if (galleryItems.isEmpty()) "Доступных фотографий не найдено. Проверьте выбранный доступ к фото." else "Найдено фотографий: ${galleryItems.size}. Оригиналы не копируются и не изменяются."
-            showingGallery = true
-            galleryViewingPhoto = false
-            selectedAlbum = "Все альбомы"
-            index = 0
-        }.onFailure { galleryStatus = "Не удалось прочитать галерею: ${it.message ?: "ошибка доступа"}" }
+            loaded.onSuccess { result ->
+                galleryItems.clear()
+                galleryAlbums.clear()
+                result.forEach { (item, album) ->
+                    galleryItems += item
+                    galleryAlbums[item.uri] = album
+                }
+                galleryStatus = if (result.isEmpty()) "Доступных фотографий не найдено. Проверьте выбранный доступ к фото." else "Найдено фотографий: \${result.size}. Оригиналы не копируются и не изменяются."
+                showingGallery = true
+                galleryViewingPhoto = false
+                selectedAlbum = "Все альбомы"
+                index = 0
+            }.onFailure { galleryStatus = "Не удалось прочитать галерею: \${it.message ?: "ошибка доступа"}" }
+            galleryLoading = false
+        }
     }
     val galleryPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { grants ->
         val allowed = grants.values.any { it } || (Build.VERSION.SDK_INT >= 34 && ContextCompat.checkSelfPermission(context, "android.permission.READ_MEDIA_VISUAL_USER_SELECTED") == PackageManager.PERMISSION_GRANTED)
@@ -130,7 +150,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { showingGallery = false; galleryViewingPhoto = false; index = 0 }) { Text("Семейный архив") }
             Button(onClick = { openDeviceGallery() }) { Text("Галерея устройства") }
-            Button(onClick = { loadDeviceGallery() }, enabled = showingGallery) { Text("Обновить") }
+            Button(onClick = { loadDeviceGallery() }, enabled = showingGallery && !galleryLoading) { Text(if (galleryLoading) "Обновление…" else "Обновить") }
         }
         Text(if (showingGallery) galleryStatus else "Архив приложения и системная галерея разделены.")
         if (showingGallery && !galleryViewingPhoto) {
@@ -140,7 +160,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                     FilterChip(selected = selectedAlbum == album, onClick = { selectedAlbum = album; index = 0 }, label = { Text(album) })
                 }
             }
-            Text("Фотографий: \${visibleItems.size} · Оригиналы остаются на устройстве")
+            Text("Фотографий: ${visibleItems.size} · Оригиналы остаются на устройстве")
             if (visibleItems.isEmpty()) {
                 Card(Modifier.fillMaxWidth()) { Text(galleryStatus, Modifier.padding(16.dp)) }
             } else {
