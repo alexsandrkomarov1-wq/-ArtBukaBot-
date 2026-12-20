@@ -263,3 +263,5 @@ body.kc-menu-open{padding:0!important;margin:0!important;overflow:hidden!importa
  .kc-menu-toggle{left:7px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important}
  .kc-menu-drawer.kc-nav-drawer{inset:10px auto 10px 46px!important;left:46px!important;right:auto!important;width:min(300px,calc(100vw - 54px))!important;max-width:300px!important;max-height:calc(100dvh - 20px)!important}
 }
+
+html:has(body.kc-menu-open){overflow:hidden!important;overscroll-behavior:none!important}
