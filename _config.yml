@@ -11,6 +11,7 @@ plugins:
 header_pages:
   - about.md
   - downloads.md
+  - support.md
   - privacy.md
   - code-signing-policy.md
 minima:
@@ -37,7 +38,6 @@ exclude:
   - ai-control.md
   - changes.md
   - china-mainland.md
-  - cloud-network.md
   - tv.md
   - .github
   - .git
