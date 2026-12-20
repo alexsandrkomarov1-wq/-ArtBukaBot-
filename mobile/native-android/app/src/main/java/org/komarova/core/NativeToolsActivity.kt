@@ -49,7 +49,7 @@ private data class LocalEntry(
     val done: Boolean
 )
 
-private class LocalToolsDb(context: Context, moduleName: String) : SQLiteOpenHelper(context, "komarova_${moduleName}_local.db", null, 1) {
+private class LocalToolsDb(context: Context) : SQLiteOpenHelper(context, "komarova_local_tools.db", null, 1) {
     override fun onCreate(db: SQLiteDatabase) {
         db.execSQL("CREATE TABLE entries (id INTEGER PRIMARY KEY AUTOINCREMENT, module TEXT NOT NULL, title TEXT NOT NULL, body TEXT NOT NULL DEFAULT '', date TEXT NOT NULL DEFAULT '', done INTEGER NOT NULL DEFAULT 0, created_at INTEGER NOT NULL)")
         db.execSQL("CREATE INDEX entries_module_idx ON entries(module, created_at DESC)")
@@ -95,13 +95,13 @@ private data class ToolModule(val key: String, val title: String, val descriptio
 @Composable
 private fun LocalToolsScreen(onClose: () -> Unit) {
     val context = LocalContext.current
+    val db = remember { LocalToolsDb(context) }
     val modules = listOf(
         ToolModule("notes", "Заметки", "Личные записи, идеи и списки."),
         ToolModule("calendar", "Календарь", "События и даты на устройстве."),
         ToolModule("tasks", "Задачи", "Дела, сроки и отметки выполнения.")
     )
     var selected by remember { mutableStateOf("notes") }
-    val db = remember(selected) { LocalToolsDb(context, selected) }
     val entries = remember { mutableStateListOf<LocalEntry>() }
     var error by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf<LocalEntry?>(null) }
