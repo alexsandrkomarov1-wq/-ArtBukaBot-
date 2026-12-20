@@ -64,7 +64,7 @@ try { (Invoke-RestMethod "https://api.github.com/repos/alexsandrkomarov1-wq/-Art
 
 <h2>5. Официальные пакеты и передача Ире</h2>
 <p>Пакет считается готовым к передаче только после успешной сборки, проверки подписи, публикации в GitHub Releases и сверки контрольной суммы. Пока эти условия не выполнены, не используйте старый APK как замену новой версии.</p>
-<p><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/latest">Открыть последний опубликованный релиз</a>. На момент обновления этой страницы последний постоянный релиз — <strong>platform-run1418</strong> (Android 1.2.5). Новая сборка Android 1.2.7 находится в CI и ещё не должна считаться опубликованной, пока не появится новый Release с APK.</p>
+<p><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460">Открыть последний опубликованный релиз</a>. На момент обновления этой страницы последний постоянный релиз — <strong>platform-run1460</strong> (Android 1.2.7, versionCode 101460; Desktop 1.2.7). Новый APK 1.2.7 опубликован в постоянном Release 1460. Перед установкой сверяйте подпись и SHA-256; физическая проверка на Samsung M55 ещё ожидает подтверждения.</p>
 <ol>
 <li>Откройте последний опубликованный релиз и найдите файл <code>Ira-Komarova-Android-Release.apk</code>.</li>
 <li>Скачайте файл полностью. Не используйте временную ссылку на Actions Artifact.</li>
