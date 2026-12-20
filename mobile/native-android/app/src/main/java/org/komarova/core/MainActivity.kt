@@ -108,6 +108,15 @@ private fun NativeCoreApp() {
     val sections = listOf("Главная", "Семья", "Медиатека", "Путешествия", "Книги", "Музыка", "Творчество", "Система")
     var page by remember { mutableStateOf("Семья") }
     var message by remember { mutableStateOf("Локальный режим готов. Файлы остаются на этом устройстве.") }
+    var archiveTreeUri by remember { mutableStateOf(context.getSharedPreferences("kcore_archive_storage", Context.MODE_PRIVATE).getString("tree_uri", null)) }
+    val archiveFolderPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocumentTree()) { uri ->
+        if (uri != null) runCatching {
+            context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+            context.getSharedPreferences("kcore_archive_storage", Context.MODE_PRIVATE).edit().putString("tree_uri", uri.toString()).apply()
+            archiveTreeUri = uri.toString()
+            message = "Папка архива на устройстве подключена. Новые материалы будут сохраняться туда и в локальный каталог приложения."
+        }.onFailure { message = "Не удалось закрепить доступ к папке: ${it.message ?: "ошибка доступа"}" }
+    }
     var toolsExpanded by remember { mutableStateOf(false) }
     var cameraTarget by remember { mutableStateOf<java.io.File?>(null) }
     val camera = rememberLauncherForActivityResult(ActivityResultContracts.TakePicture()) { captured ->
@@ -136,6 +145,8 @@ private fun NativeCoreApp() {
     }
     val picker = rememberLauncherForActivityResult(ActivityResultContracts.OpenMultipleDocuments()) { uris ->
         var imported = 0
+        var savedToDeviceFolder = 0
+        var deviceFolderErrors = 0
         uris.forEach { uri ->
             runCatching {
                 context.contentResolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION)
@@ -158,11 +169,26 @@ private fun NativeCoreApp() {
                     }
                 } ?: throw IllegalStateException("Источник не открылся")
                 db.add(ArchiveItem(uri.toString(), displayName, file?.type ?: "application/octet-stream", System.currentTimeMillis(), destination.absolutePath, digest.digest().joinToString("") { "%02x".format(it) }, copied))
+                archiveTreeUri?.let { selectedTree ->
+                    runCatching {
+                        val tree = DocumentFile.fromTreeUri(context, Uri.parse(selectedTree)) ?: throw IllegalStateException("Папка недоступна")
+                        val externalCopy = tree.createFile(file?.type ?: "application/octet-stream", "${System.currentTimeMillis()}-${displayName}") ?: throw IllegalStateException("Не удалось создать файл в выбранной папке")
+                        context.contentResolver.openInputStream(uri)?.use { input ->
+                            context.contentResolver.openOutputStream(externalCopy.uri)?.use { output -> input.copyTo(output) }
+                                ?: throw IllegalStateException("Не удалось записать файл в выбранную папку")
+                        } ?: throw IllegalStateException("Источник не открылся для копирования")
+                        savedToDeviceFolder++
+                    }.onFailure { deviceFolderErrors++ }
+                }
                 imported++
             }.onFailure { message = "Не удалось добавить файл: ${it.message ?: "ошибка доступа"}" }
         }
         archive.clear(); archive.addAll(db.all())
-        if (uris.isNotEmpty()) message = "Импортировано: $imported из ${uris.size}. Созданы локальные копии; облачная синхронизация не включена."
+        if (uris.isNotEmpty()) message = if (archiveTreeUri != null) {
+            "Импортировано: $imported из ${uris.size}. Во внутренний каталог приложения сохранены локальные копии; в выбранную папку устройства записано: $savedToDeviceFolder. Ошибок записи в папку: $deviceFolderErrors. Облако не используется."
+        } else {
+            "Импортировано: $imported из ${uris.size}. Созданы локальные копии приложения. Для дополнительного хранения в доступной папке устройства выберите «Папка архива»; облако не требуется."
+        }
     }
     LaunchedEffect(Unit) { archive.addAll(db.all()) }
     val thermal = remember {
@@ -194,6 +220,10 @@ private fun NativeCoreApp() {
                             }.onFailure { message = "Не удалось открыть камеру: ${it.message ?: "ошибка доступа"}" }
                         })
                         DropdownMenuItem(text = { Text("Открыть медиатеку") }, onClick = { toolsExpanded = false; page = "Медиатека" })
+                        DropdownMenuItem(text = { Text("Папка архива на устройстве") }, onClick = {
+                            toolsExpanded = false
+                            archiveFolderPicker.launch(null)
+                        })
                         DropdownMenuItem(text = { Text("Добавить материалы") }, onClick = {
                             toolsExpanded = false
                             page = "Семья"
@@ -235,6 +265,8 @@ private fun NativeCoreApp() {
                             }
                             "Семья" -> Column(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
                                 Text("Семейный архив · ${archive.size} записей", style = MaterialTheme.typography.titleMedium)
+                                Button(onClick = { archiveFolderPicker.launch(archiveTreeUri?.let { Uri.parse(it) }) }) { Text(if (archiveTreeUri == null) "Выбрать папку архива на устройстве" else "Изменить папку архива") }
+                                Text(if (archiveTreeUri == null) "Дополнительная папка не выбрана. Локальные копии сохраняются внутри приложения." else "Подключена пользовательская папка Android. Доступ закреплён системой.")
                                 Button(onClick = { picker.launch(arrayOf("*/*")) }) { Text("＋ Добавить файлы") }
                                 Text(message, style = MaterialTheme.typography.bodySmall)
                                 LazyColumn(Modifier.fillMaxSize(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
