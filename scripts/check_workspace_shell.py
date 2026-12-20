@@ -3,7 +3,7 @@ import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 page = root / "workspace" / "index.html"
 assets = root / "assets"
-required = [page, assets / "css/kc-workspace.css", assets / "js/kc-workspace.js", assets / "js/kc-link-routing.js", assets / "icons/ira-komarova-180.png", assets / "icons/ira-komarova-192.png", assets / "icons/komarova-core-media-180.png", assets / "icons/komarova-core-media-192.png"]
+required = [page, assets / "css/kc-workspace.css", assets / "js/kc-workspace.js", assets / "js/kc-workspace-interaction.js", assets / "js/kc-link-routing.js", assets / "icons/ira-komarova-180.png", assets / "icons/ira-komarova-192.png", assets / "icons/komarova-core-media-180.png", assets / "icons/komarova-core-media-192.png"]
 for path in required:
     if not path.is_file() or path.stat().st_size == 0:
         raise SystemExit(f"Workspace output missing or empty: {path}")
@@ -11,13 +11,13 @@ html = page.read_text(encoding="utf-8")
 for panel in ("library", "desk", "media"):
     if f'data-kc-workspace-pane="{panel}"' not in html:
         raise SystemExit(f"Missing native workspace: {panel}")
-for tool in ("kc-library-files", "kc-library-search", "kc-desk-note-save", "kc-desk-task-form", "kc-workspace-media-files", "kc-workspace-media-stage"):
+for tool in ("kc-library-files", "kc-library-search", "kc-library-device-folder", "kc-desk-note-save", "kc-desk-task-form", "kc-desk-task-status", "kc-workspace-reset-layout", "kc-workspace-media-files", "kc-workspace-media-stage"):
     if tool not in html:
         raise SystemExit(f"Missing workspace tool: {tool}")
 if "<iframe" in html or "data-kc-workspace-frame=" in html:
     raise SystemExit("Workspace must use native tool panels, not copied embedded pages")
 js = (assets / "js/kc-workspace.js").read_text(encoding="utf-8")
-for token in ("localStorage", "URL.createObjectURL", "kc-desk-task-form", "kc-workspace-media-prev"):
+for token in ("localStorage", "indexedDB", "showDirectoryPicker", "KCWorkspaceInteraction.bindSurface", "kc-desk-task-form", "kc-desk-task-status", "kc-workspace-media-prev"):
     if token not in js:
         raise SystemExit(f"Workspace behavior missing: {token}")
 print("Three native workspace panels verified: local library tools, desk notes/tasks and local media player.")
