@@ -1,6 +1,7 @@
 (() => {
   "use strict";
-  if (window.__KCAssistantFloatReady) return;
+  const assistantMode = new URLSearchParams(window.location.search).get("embed") === "1" || new URLSearchParams(window.location.search).get("native") === "1";
+  if (assistantMode || window.__KCAssistantFloatReady) return;
   window.__KCAssistantFloatReady = true;
 
   const base = document.documentElement.dataset.baseurl || "";
@@ -28,6 +29,7 @@
     .kc-ira-panel__head:active{cursor:grabbing}.kc-ira-panel__title{font:600 14px Georgia,serif;color:#443653}.kc-ira-panel__hint{margin-left:auto;color:#887b91;font:10px system-ui,sans-serif}
     .kc-ira-panel__close{width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#51415f;font-size:23px;cursor:pointer}
     .kc-ira-panel__frame{display:block;width:100%;height:calc(100% - 49px);border:0;background:#fff}
+    body:has(.kcore-update-banner:not([hidden])) .kc-ira-launcher{top:max(72px,env(safe-area-inset-top));bottom:auto}
     @media(max-width:600px){.kc-ira-panel{right:8px;bottom:74px;width:calc(100vw - 16px);height:min(74dvh,650px);min-height:320px}.kc-ira-launcher{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.kc-ira-panel__hint{display:none}}
     @media(prefers-reduced-motion:no-preference){.kc-ira-launcher,.kc-ira-panel{transition:box-shadow .16s ease,transform .16s ease}}
   `;
