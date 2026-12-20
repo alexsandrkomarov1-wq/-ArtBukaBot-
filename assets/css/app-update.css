@@ -3,3 +3,5 @@
 @media(max-width:560px){.kcore-update-actions a[data-install]{flex:1}}
 
 .kcore-update-copy a[data-status]{font-size:12px;color:#5e456f;text-decoration:underline;text-underline-offset:3px;width:max-content}
+
+.kcore-update-rules{margin:2px 0 0;font-size:11px;line-height:1.45;color:#655b6c;max-width:560px}
