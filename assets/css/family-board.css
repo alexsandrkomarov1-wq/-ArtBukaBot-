@@ -135,3 +135,19 @@
     font-size:16px;
   }
 }
+
+
+/* Movable announcement workspace, isolated to the existing board tab. */
+.fb-board-tools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:18px 0 10px;color:var(--muted);font-size:10px}
+.fb-board-zoom{display:flex;flex-wrap:wrap;gap:6px}
+.fb-board-zoom .fb-small-button{min-height:36px}
+.fb-board-viewport{position:relative;height:min(70vh,680px);min-height:430px;overflow:hidden;border:1px solid var(--line);background-color:#f1eee6;background-image:radial-gradient(#d7d0c3 1px,transparent 1px);background-size:22px 22px;touch-action:none;cursor:grab;overscroll-behavior:contain}
+.fb-board-viewport:active{cursor:grabbing}
+.fb-board-world{position:absolute;left:0;top:0;width:1800px;height:1400px;transform-origin:0 0;will-change:transform}
+.fb-board-viewport .fb-feed{display:block;position:relative;width:100%;height:100%}
+.fb-board-viewport .fb-post{position:absolute;width:330px;min-height:190px;box-shadow:0 5px 18px rgba(48,48,38,.07);cursor:grab;user-select:none;-webkit-user-select:none}
+.fb-board-viewport .fb-post.is-dragging{z-index:5;cursor:grabbing;box-shadow:0 12px 28px rgba(48,48,38,.18)}
+.fb-board-viewport .fb-post input,.fb-board-viewport .fb-post button{user-select:auto;-webkit-user-select:auto}
+.fb-board-viewport .fb-post h3,.fb-board-viewport .fb-post-body,.fb-board-viewport .fb-post-meta{user-select:text;-webkit-user-select:text}
+.fb-board-viewport .fb-empty{position:absolute;left:24px;top:24px;width:300px}
+@media(max-width:560px){.fb-board-viewport{height:62vh;min-height:390px}.fb-board-viewport .fb-post{width:min(310px,calc(100vw - 64px))}.fb-board-tools{align-items:flex-start;flex-direction:column}}
