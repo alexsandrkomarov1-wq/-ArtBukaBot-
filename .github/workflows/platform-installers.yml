@@ -454,6 +454,10 @@ jobs:
     runs-on: ubuntu-latest
     needs: [build-android, build-windows, build-linux, build-macos]
     steps:
+      - name: Check out the exact source commit for the recovery archive
+        uses: actions/checkout@v7
+        with:
+          ref: ${{ github.sha }}
       - uses: actions/download-artifact@v8
         with:
           path: package

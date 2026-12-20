@@ -9,6 +9,30 @@ const browser = await chromium.launch({ headless: true });
 try {
   for (const target of targets) {
     const context = await browser.newContext({ serviceWorkers: "allow" });
+    await context.addInitScript(() => {
+      if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
+        window.webkitSpeechRecognition = class {
+          start() { if (typeof this.onstart === "function") this.onstart(); }
+          stop() {}
+        };
+      }
+      window.__kcSpeechCalls = 0;
+      try {
+        Object.defineProperty(window, "speechSynthesis", {
+          configurable: true,
+          value: {
+            cancel() {},
+            getVoices() { return [{ lang: "ru-RU", name: "CI Russian voice" }]; },
+            speak(utterance) {
+              window.__kcSpeechCalls += 1;
+              if (typeof utterance.onstart === "function") utterance.onstart();
+              if (typeof utterance.onend === "function") utterance.onend();
+            }
+          }
+        });
+        window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+      } catch (_) {}
+    });
     const page = await context.newPage();
     const pageErrors = [];
     page.on("pageerror", error => pageErrors.push(error.message));
@@ -34,6 +58,24 @@ try {
       workerSha: document.documentElement.dataset.kcoreWorkerSha || ""
     }));
     assert.equal(state.syncState, "", target.name + " must not create a cross-platform sync gate");
+
+    const iraLauncher = page.locator(".kc-ira-launcher");
+    await iraLauncher.waitFor({ state: "visible", timeout: 30000 });
+    await iraLauncher.click();
+    const assistantFrame = page.frameLocator(".kc-ira-panel__frame");
+    const portrait = assistantFrame.locator(".assistant-portrait");
+    await portrait.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
+      target.name + " popup must open the assistant page, not the homepage");
+    assert.equal(await portrait.evaluate(img => img.complete && img.naturalWidth > 0), true,
+      target.name + " assistant portrait must load");
+    const mic = assistantFrame.locator("#assistant-mic");
+    await mic.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");
+    await assistantFrame.locator('[data-assistant-prompt="Проверь диагностику"]').click();
+    await assistantFrame.locator("#assistant-answer").waitFor({ state: "visible" });
+    await page.waitForFunction(() => window.__kcSpeechCalls > 0, null, { timeout: 10000 });
+    console.log("Checked " + target.name + ": Ira popup, portrait, microphone control and speech-output path.");
     assert.deepEqual(pageErrors, [], target.name + " page raised uncaught JavaScript errors");
     console.log("Checked " + target.name + ": update UI is independent; Pages/Worker SHA equality is not required.");
     await context.close();

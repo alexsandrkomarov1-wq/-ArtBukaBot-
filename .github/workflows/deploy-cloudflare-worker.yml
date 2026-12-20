@@ -215,6 +215,19 @@ jobs:
           fi
           echo "Verified homepage references the Core runtime script (root or Pages-prefixed path)."
 
+          fetch_page "/assistant/" /tmp/kc-assistant.html
+          require_marker /tmp/kc-assistant.html 'class="assistant-portrait"'
+          require_marker /tmp/kc-assistant.html 'id="assistant-mic"'
+          require_marker /tmp/kc-assistant.html 'id="assistant-input"'
+          require_marker /tmp/kc-assistant.html 'id="assistant-answer"'
+          fetch_page "/assets/js/assistant-floating-panel.js" /tmp/kc-assistant-panel.js
+          require_marker /tmp/kc-assistant-panel.js '/assistant/?embed=1'
+          require_marker /tmp/kc-assistant-panel.js 'microphone; autoplay'
+          fetch_page "/service-worker.js" /tmp/kc-service-worker.js
+          require_marker /tmp/kc-service-worker.js 'komarova-core-offline-v60'
+          require_marker /tmp/kc-service-worker.js '"/assistant/"'
+          require_marker /tmp/kc-service-worker.js '"/assets/js/live-assistant.js"'
+
           fetch_page "/-ArtBukaBot-/" /tmp/kc-home-prefixed.html
           require_marker /tmp/kc-home-prefixed.html 'id="kc-home-title"'
           fetch_page "/-ArtBukaBot-/assets/js/core-module-runtime.js" /tmp/kc-core-runtime-prefixed.js
