@@ -18,11 +18,11 @@ android {
         targetSdk = 35
         // CI assigns a strictly increasing versionCode so installed apps can receive every release.
         versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 6
-        // v1.2.9 release: family-board visual update and verified APK update controls.
+        // v1.2.10 release: align Android and Windows desktop update channels.
         // The family-board portrait is a lightweight alpha-WebP and never captures input.
         // Offline cache v59 includes the portrait for first launch without a network.
         // Stability and PWA audits now assert the same cache contract.
-        versionName = "1.2.9"
+        versionName = "1.2.10"
     }
     signingConfigs {
         if (ownerReleaseSigningReady) {
