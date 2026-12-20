@@ -23,16 +23,17 @@ Configure the existing Worker `artbukabot` under Cloudflare Dashboard → Worker
 - Production branch: `main`.
 - Root directory: `/cloudflare/worker`.
 - Build command: `bash build-site.sh`.
-- Deploy command: `bash deploy-from-workers-builds.sh`.
+- Deploy command: `npx wrangler deploy`.
+- Build watch paths: Include `*`; Exclude empty. These CI settings are stored by Workers Builds, not in `wrangler.toml`.
 
 The `build-site.sh` entry point is intentionally located in this root. It resolves the repository root (`../..`) and invokes `build-site-for-workers-builds.sh`; do not replace it with a root-relative command while keeping this Root directory.
 - Disable preview deployments for this production Worker.
 
-The deploy entry point resolves the repository root itself. The deploy script checks Cloudflare's injected `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`, then deploys that exact commit and writes the SHA into `KCORE_RELEASE_SHA`. The Worker exposes it through `/release.json` and `/health`.
+The build entry point resolves the repository root itself. It checks Cloudflare's injected `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`, then generates the asset and runtime release identities from that exact commit. The configured deploy command publishes the generated Worker and assets. The Worker exposes the release identity through `/release.json` and `/health`. The optional `deploy-from-workers-builds.sh` remains available for an explicit guarded deployment, but it is not the configured dashboard deploy command.
 
 **Do not create a Cloudflare API token for this repository. Do not add `CLOUDFLARE_API_TOKEN` to GitHub Actions secrets.** Workers Builds manages its own deployment credential after the Git integration is authorized; the credential is not placed in this repository or exposed to the user. Local interactive Wrangler work may use `wrangler login` (Cloudflare OAuth).
 
-The GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml` is a post-deployment verifier. Pages and Worker are independent deployments with independent release identities and network paths. The verifier checks the Worker’s own release identity, health endpoint, live routes, and browser update UI; it does not require the Pages SHA and Worker SHA to match and it does not deploy the Worker. Cloudflare Workers Builds may skip superseded commits when several commits arrive close together; a skipped obsolete build is not by itself a runtime failure. The current `main` deployment must be checked separately.
+The GitHub Actions workflow `.github/workflows/deploy-cloudflare-worker.yml` is a post-deployment verifier. Pages and Worker deploy independently, but both must publish the exact same `main` source SHA for the release to be accepted. The verifier checks `commit_sha`, `runtime_sha`, and `asset_sha`, the health endpoint, live routes, and browser update UI; it does not deploy the Worker. Workers Builds watch paths must include `*` with no excludes so every repository commit, including shared pages and registries outside this root directory, triggers a build. A skipped current-main build is not an acceptable release state.
 
 ## Runtime secrets
 
