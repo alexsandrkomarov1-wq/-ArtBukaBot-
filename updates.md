@@ -10,7 +10,7 @@ description: Автоматическая проверка версии, пуб�
 <h1>Версии и <span>состояние.</span></h1>
 <p class="lead">Страница автоматически сверяет Pages, Cloudflare Worker, последние GitHub Actions и матрицу платформ. Результаты проверок не заменяются ручными обещаниями.</p>
 <p><strong>Единый источник кода:</strong> <code>main</code> · <span data-checked-at>Проверка ещё не запускалась.</span></p>
-<p><strong>Последний опубликованный Android APK:</strong> версия <strong>1.2.8</strong>, versionCode <strong>101499</strong>, выпуск <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1499">platform-run1499</a>. <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1499/Ira-Komarova-Android-Release.apk">Скачать APK</a>. В Android откройте главный экран и нажмите «Проверить обновление Android APK»; перед установкой сравните обе версии в диалоге.</p>
+<p><strong>Последний опубликованный Android APK:</strong> версия <strong>1.2.9</strong>, versionCode <strong>101516</strong>, выпуск <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1516">platform-run1516</a>. <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1516/Ira-Komarova-Android-Release.apk">Скачать APK</a>. В Android откройте главный экран и нажмите «Проверить обновление Android APK»; перед установкой сравните обе версии в диалоге.</p>
 </section>
 <section class="release-dashboard" aria-live="polite">
 <div class="release-overall" data-overall data-state="pending">
