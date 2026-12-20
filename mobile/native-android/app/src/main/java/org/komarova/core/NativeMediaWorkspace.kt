@@ -9,6 +9,9 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
 import androidx.compose.runtime.mutableStateListOf
 import android.widget.ImageView
+import androidx.compose.runtime.produceState
+import android.util.Size
+import android.graphics.Bitmap
 import androidx.compose.foundation.gestures.transformable
 import androidx.compose.foundation.gestures.rememberTransformableState
 import androidx.compose.ui.geometry.Offset
@@ -61,6 +64,36 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import androidx.compose.runtime.rememberCoroutineScope
+
+@Composable
+private fun DeviceGalleryImage(item: ArchiveItem, modifier: Modifier, scaleType: ImageView.ScaleType, edgePx: Int) {
+    val context = LocalContext.current
+    val bitmap by produceState<Bitmap?>(null, item.uri, edgePx) {
+        value = withContext(Dispatchers.IO) {
+            val uri = Uri.parse(item.uri)
+            runCatching {
+                if (Build.VERSION.SDK_INT >= 29) {
+                    context.contentResolver.loadThumbnail(uri, Size(edgePx, edgePx), null)
+                } else {
+                    val mediaId = uri.lastPathSegment?.toLongOrNull()
+                    if (mediaId != null) MediaStore.Images.Thumbnails.getThumbnail(context.contentResolver, mediaId, MediaStore.Images.Thumbnails.MINI_KIND, null) else null
+                }
+            }.getOrNull()
+        }
+    }
+    AndroidView(
+        factory = { viewContext -> ImageView(viewContext).apply { this.scaleType = scaleType; if (bitmap != null) setImageBitmap(bitmap) } },
+        update = { view ->
+            view.scaleType = scaleType
+            if (bitmap != null && view.tag != bitmap) {
+                view.tag = bitmap
+                view.setImageBitmap(bitmap)
+            }
+        },
+        modifier = modifier
+    )
+}
+
 private fun localMediaUri(item: ArchiveItem): Uri = File(item.localPath).takeIf { it.isFile }?.let { Uri.fromFile(it) } ?: Uri.parse(item.uri)
 
 @Composable
@@ -179,7 +212,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                             imagePan = Offset.Zero
                         }) {
                             Column {
-                                AndroidView(factory = { viewContext -> ImageView(viewContext).apply { scaleType = ImageView.ScaleType.CENTER_CROP; tag = photo.uri; setImageURI(localMediaUri(photo)) } }, update = { view -> if (view.tag != photo.uri) { view.tag = photo.uri; view.setImageURI(localMediaUri(photo)) } }, modifier = Modifier.fillMaxWidth().height(116.dp))
+                                DeviceGalleryImage(photo, Modifier.fillMaxWidth().height(116.dp), ImageView.ScaleType.CENTER_CROP, 360)
                                 Text(photo.name, Modifier.padding(6.dp), maxLines = 1)
                             }
                         }
@@ -247,11 +280,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                         Text("${index + 1} / ${visibleItems.size} · ${galleryAlbums[current.uri] ?: "Фото"}", color = Color.White)
                         Button(onClick = { galleryViewingPhoto = false; imageScale = 1f; imagePan = Offset.Zero }) { Text("Закрыть ✕") }
                     }
-                    AndroidView(factory = { viewContext -> ImageView(viewContext).apply {
-                        scaleType = ImageView.ScaleType.FIT_CENTER
-                        tag = current.uri
-                        setImageURI(localMediaUri(current))
-                    } }, update = { view -> if (view.tag != current.uri) { view.tag = current.uri; view.setImageURI(localMediaUri(current)) } }, modifier = Modifier.fillMaxWidth().weight(1f).graphicsLayer {
+                    DeviceGalleryImage(current, Modifier.fillMaxWidth().weight(1f).graphicsLayer {
                         scaleX = imageScale
                         scaleY = imageScale
                         translationX = imagePan.x
