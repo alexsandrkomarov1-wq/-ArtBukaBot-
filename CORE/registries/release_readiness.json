@@ -19,14 +19,17 @@
     }
   },
   "verified_builds": {
-    "platform_installer_run": 50180703611,
-    "platform_installer_run_number": 926,
-    "source_commit": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
+    "platform_installer_run": 50615927224,
+    "platform_installer_run_number": 1418,
+    "source_commit": "984ac49820e2bf7815db9497397ef4f137015c0a",
     "all_native_build_jobs": "success",
-    "bundle_artifact_id": 17174244798,
-    "bundle_sha256": "53c5d776f3eb0e121b459861d75b55a7139bc35cc69f3e0f4a9cc2fcd3441ad0",
-    "verified_checksum_entries": 294,
-    "checksum_failures": 0
+    "release_tag": "platform-run1418",
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1418",
+    "android_apksigner": "verified_v2_expected_certificate",
+    "windows_authenticode": "unsigned",
+    "linux_signing": "unsigned",
+    "macos_signing_and_notarization": "unsigned_notarized_no",
+    "physical_device_validation": "pending"
   },
   "implemented_repository_corrections": [
     {
@@ -94,5 +97,15 @@
     "source_branch": "main",
     "status": "pending_platform_build_from_latest_main",
     "note": "Candidate only. The next platform workflow must build the current main tree; do not reuse an older queued run or label this version as published."
+  },
+  "historical_verified_builds_2026_12_18": {
+    "platform_installer_run": 50180703611,
+    "platform_installer_run_number": 926,
+    "source_commit": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
+    "all_native_build_jobs": "success",
+    "bundle_artifact_id": 17174244798,
+    "bundle_sha256": "53c5d776f3eb0e121b459861d75b55a7139bc35cc69f3e0f4a9cc2fcd3441ad0",
+    "verified_checksum_entries": 294,
+    "checksum_failures": 0
   }
 }
