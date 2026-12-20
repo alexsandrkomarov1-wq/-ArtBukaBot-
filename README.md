@@ -61,16 +61,15 @@
 ## Документы проекта
 
 - [Единый стандарт интерактивного меню и вкладок для PUBLIC / LOCAL / ONLINE](docs/ui-navigation-standard.md)
-
 - [Краткое описание проекта и технические задачи](docs/project-brief-and-support-case.md)
 - [Переносимая архитектура, офлайн-режим и дорожная карта сообщества](docs/portable-platform-and-community-roadmap.md)
 - [Главный паспорт серверной архитектуры и подключения](docs/server-architecture.md)
+- [Распределённая устойчивость и коллегиальное управление: обязательные правила](docs/DISTRIBUTED_GOVERNANCE_AND_RESILIENCE.md)
 - [Правила участия](CONTRIBUTING.md)
 - [Backend setup and API](backend/README.md)
 - [Cloud replication operations and current limitations](docs/cloud-replication-operations.md)
 - [Supabase organization membership and access](docs/supabase-organization-access.md)
 - [Supabase ↔ GitHub integration record](docs/supabase-github-integration.md)
-
 - [Региональная устойчивость: Россия / Китай / Европа / США](docs/REGIONAL_RESILIENCE.md)
 
 ## Архитектурные документы
