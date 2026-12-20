@@ -39,3 +39,14 @@ The app-private archive is not a second backup. Uninstalling the app or clearing
 - The Android system workspace checks the GitHub Releases API for the newest published `android-v...` release and opens the release APK asset for download. It never uses Actions Artifacts as an update source. Android still requires the user to confirm installation; the app does not silently install packages.
 - The release workflow publishes the verified `Ira-Komarova-Android-Release.apk` as a GitHub Release asset after the Android build succeeds. Actions Artifacts remain temporary CI handoff files only.
 - A successful CI build proves compilation and packaging only. It is not a final release acceptance.
+
+## Native offline mini-apps
+
+The launcher exposes a separate native workspace for **Notes**, **Calendar**, and **Tasks**. These modules use an app-private SQLite database and do not require accounts, cloud services, or network access for their core operations. Each module has isolated load/save error handling so a local data error in one section does not intentionally disable the others.
+
+- Notes: create, edit, and delete entries.
+- Calendar: create, edit, and delete dated events.
+- Tasks: create, edit, delete, and mark tasks complete.
+- Local archive: remains a separate native workspace with its existing local file-copy workflow.
+
+The mini-app workspace uses a compact tab layout on phones and a two-column workspace on wider tablet screens. The existing application ID, release version, signing configuration, launcher shell, and archive implementation are preserved. The mini-app database is separate from the existing family archive database.
