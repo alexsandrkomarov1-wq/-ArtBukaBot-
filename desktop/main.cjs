@@ -44,15 +44,17 @@ function configureAutoUpdates() {
   autoUpdater.logger = console;
   autoUpdater.on("checking-for-update", () => reportUpdate("checking", "Проверяем наличие новой версии…"));
   autoUpdater.on("update-available", info => {
+    updateCheckInProgress = false;
     reportUpdate("downloading", "Доступна версия " + info.version + ". Начинаем безопасную загрузку…", { version: info.version });
     autoUpdater.downloadUpdate().catch(error => {
       console.error("KOMAROVA_CORE update download failed:", error);
       reportUpdate("error", "Не удалось загрузить обновление: " + error.message);
     });
   });
-  autoUpdater.on("update-not-available", info => reportUpdate("not-available", "Установлена последняя версия (" + app.getVersion() + ").", { version: info.version }));
+  autoUpdater.on("update-not-available", info => { updateCheckInProgress = false; reportUpdate("not-available", "Установлена последняя версия (" + app.getVersion() + ").", { version: info.version }); });
   autoUpdater.on("download-progress", progress => reportUpdate("downloading", "Загрузка обновления: " + Math.round(progress.percent) + "%", { percent: progress.percent }));
   autoUpdater.on("update-downloaded", info => {
+    updateCheckInProgress = false;
     updateDownloaded = true;
     reportUpdate("downloaded", "Версия " + info.version + " загружена и готова к установке.", { version: info.version });
   });
@@ -66,7 +68,12 @@ function configureAutoUpdates() {
     if (updateDownloaded) return { ok: true, message: "Обновление уже загружено." };
     updateCheckInProgress = true;
     try {
-      const result = await autoUpdater.checkForUpdates();
+      let timeout;
+      const result = await Promise.race([
+        autoUpdater.checkForUpdates(),
+        new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Проверка обновлений превысила лимит времени.")), 60000); })
+      ]);
+      clearTimeout(timeout);
       updateCheckInProgress = false;
       if (!result || !result.updateInfo) return { ok: false, message: "Сервер не вернул сведения о версии." };
       return { ok: true, version: result.updateInfo.version };
