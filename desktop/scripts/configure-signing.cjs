@@ -13,8 +13,7 @@ if (!publisher) {
 // enable electron-updater Authenticode enforcement. KOMAROVA_CORE's unified
 // identity supplements Windows security and must not replace its signing
 // or certificate mechanisms.
-packageJson.build.win.publisherName = [publisher];
 packageJson.build.win.verifyUpdateCodeSignature = false;
 
 fs.writeFileSync(packagePath, JSON.stringify(packageJson, null, 2) + "\n");
-console.log("Configured Windows publisher metadata; update signature enforcement remains disabled.");
+console.log("Configured Windows signing environment; update signature enforcement remains disabled.");
