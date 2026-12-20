@@ -205,6 +205,10 @@ public final class MainActivity extends ComponentActivity {
         intro.setTextColor(Color.rgb(91, 82, 94));
         intro.setPadding(0, 0, 0, dp(12));
         content.addView(intro);
+        addHomeSection(content, "ГОЛОСОВОЙ ПОМОЩНИК");
+        Button assistantButton = homeButton("Открыть Ирочку", null);
+        assistantButton.setOnClickListener(v -> startActivity(new Intent(this, NativeAssistantActivity.class)));
+        content.addView(assistantButton, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         addHomeSection(content, "СЕМЬЯ И ПАМЯТЬ");
         addHomeRow(content, "Семейный фотоальбом", "/media/", "Семейная история", "/family-board/");
         addHomeRow(content, "Календарь событий", "/events/", "Документы", "/documents/");
