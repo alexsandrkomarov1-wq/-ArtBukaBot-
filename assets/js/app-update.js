@@ -113,7 +113,7 @@ function show(){
   banner.className="kcore-update-banner";
   banner.setAttribute("role","region");
   banner.setAttribute("aria-label","Обновление и установка KOMAROVA_CORE");
-  banner.innerHTML='<div class="kcore-update-copy"><strong>Обновление и установка KOMAROVA_CORE</strong><span data-message></span><a data-status href="'+basePath+'/updates/">Состояние версий и платформ</a></div><div class="kcore-update-actions"><button type="button" data-update>Обновить</button><a data-install href="'+installPath+'">Загрузки Windows / APK</a><button type="button" data-later>Позже</button></div>';
+  banner.innerHTML='<div class="kcore-update-copy"><strong>Обновление и установка KOMAROVA_CORE</strong><span data-message></span><p class="kcore-update-rules" data-rules>Windows: отдельный desktop-релиз GitHub, установка поверх текущей программы без удаления пользовательских данных. Android: только подписанный APK из GitHub Releases, поверх прежней версии с тем же сертификатом; установку подтверждаете вы. Браузер: обновляются только файлы PWA, не Windows и не APK.</p><a data-status href="'+basePath+'/updates/">Состояние версий и платформ</a></div><div class="kcore-update-actions"><button type="button" data-update>Обновить</button><a data-install href="'+installPath+'">Загрузки Windows / APK</a><button type="button" data-later>Позже</button></div>';
   document.body.append(banner);
   const message=banner.querySelector("[data-message]");
   const button=banner.querySelector("[data-update]");
