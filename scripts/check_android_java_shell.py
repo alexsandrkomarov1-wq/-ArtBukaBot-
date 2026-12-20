@@ -23,6 +23,8 @@ if 'Pattern.compile("-code([0-9]+)-run[0-9]+$")' not in java or 'Pattern.compile
     raise SystemExit("Android updater must compare both permanent Android and unified platform Release versionCodes with the installed versionCode")
 if '.setPositiveButton("Обновить"' not in java or "Android проверяет, что сертификат совпадает" not in java or "не очищайте данные" not in java:
     raise SystemExit("Android release notification must expose safe same-certificate in-place update conditions")
+if "installedVersionName" not in java or "releaseVersionName" not in java or "Проверить обновление Android APK" not in java:
+    raise SystemExit("Android update button must compare and display installed/new versionName and versionCode")
 print("Native Java Android shell and permanent APK release updater contract: OK")
 
 java = main.read_text(encoding="utf-8")
