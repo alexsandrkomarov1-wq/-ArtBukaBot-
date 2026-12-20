@@ -25,5 +25,6 @@ description: "Три самостоятельные рабочие среды KO
 </div>
 <p class="kc-workspace__note">Заметки, задачи и расположение окон сохраняются локально в профиле браузера. Выбранные файлы не отправляются в сеть автоматически. Для постоянного доступа к папкам и общему семейному архиву используйте локальный архив устройства или отдельное подключение хранилища.</p>
 </section>
+<script src="{{ '/assets/js/assistant-floating-panel.js' | relative_url }}?v=20261220-ira-floating-1" defer></script>
 <script src="{{ '/assets/js/kc-workspace-interaction.js' | relative_url }}?v=20261220-workspace-gestures-1" defer></script>
 <script src="{{ '/assets/js/kc-workspace.js' | relative_url }}?v=20261220-workspace-repair-1" defer></script>
