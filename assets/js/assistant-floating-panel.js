@@ -59,7 +59,7 @@
         .assistant-grid{display:block!important;margin:.5rem 0}
         .assistant-grid>.assistant-card:nth-child(2){display:none!important}
         .assistant-card{padding:.7rem;box-shadow:none}
-        .assistant-avatar{min-height:180px!important}
+        .assistant-avatar{display:grid!important;min-height:180px!important}
         .assistant-face{width:150px!important}
         .assistant-answer{min-height:70px;margin-top:.5rem;padding:.7rem}
         .assistant-quick{gap:5px;margin:.5rem 0}
