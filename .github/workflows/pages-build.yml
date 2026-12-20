@@ -81,6 +81,8 @@ jobs:
         run: python3 scripts/check_pwa_install.py ./_site
       - name: Validate offline-first PWA shell
         run: python3 scripts/check_offline_pwa.py ./_site
+      - name: Validate Ira assistant across browser, Windows and Android
+        run: python3 scripts/check_ira_assistant_cross_platform.py .
       - name: Check JavaScript syntax
         run: |
           node --check assets/js/kc-workspace.js

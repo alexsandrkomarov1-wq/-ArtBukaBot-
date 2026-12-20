@@ -50,6 +50,7 @@ jobs:
           node --check assets/js/assistant-floating-panel.js
           node --check assets/js/live-assistant.js
           python scripts/check_workspace_shell.py _site_shared
+          python scripts/check_ira_assistant_cross_platform.py .
           python scripts/check_android_java_shell.py
           node --check assets/js/kc-workspace-interaction.js
           node --check assets/js/family-board-map.js
@@ -458,6 +459,14 @@ jobs:
           path: package
       - name: Create one ZIP with platform installers and instructions
         run: |
+          git archive --format=tar.gz --prefix="KOMAROVA_CORE-source-${GITHUB_SHA}/" "$GITHUB_SHA" > package/KOMAROVA_CORE-Source-Recovery.tar.gz
+          cat > package/RECOVERY-IDENTITY.txt <<EOF
+          KOMAROVA_CORE recovery checkpoint
+          Source commit: ${GITHUB_SHA}
+          Workflow run: ${GITHUB_RUN_ID}
+          Branch: ${GITHUB_REF_NAME}
+          The source archive is a Git snapshot of this exact commit. SHA-256 values are listed in SHA256SUMS.
+          EOF
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
           Android: one canonical hybrid APK. The shared Jekyll client is packaged as local assets and opened by the Java WebView shell at https://localhost; the Kotlin Compose local archive is opened from the app toolbar. The separate Capacitor preview is not included in the release bundle. This is a shared-interface package, not proof of complete cross-platform Core or feature parity. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Samsung device security, physical installation, update/data preservation, and cloud sync require separate verification.
@@ -478,6 +487,12 @@ jobs:
       - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-All-Platform-Installers-ZIP
+          path: KOMAROVA_CORE-Installers.zip
+          if-no-files-found: error
+          retention-days: 14
+      - uses: actions/upload-artifact@v7
+        with:
+          name: KOMAROVA_CORE-Recovery-Checkpoint-ZIP
           path: KOMAROVA_CORE-Installers.zip
           if-no-files-found: error
           retention-days: 14
