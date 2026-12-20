@@ -38,6 +38,12 @@ try {
       if (request.url().includes("ira-board-portrait.webp")) portraitRequestFailures.push(request.url() + " · " + (request.failure()?.errorText || "failed"));
     });
     await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 60000 });
+    const menuToggle = page.locator(".kc-menu-toggle");
+    const menuLabel = (await menuToggle.textContent()) || "";
+    assert.match(menuLabel, /РАЗДЕЛЫ/, target.name + " must expose the current Sections menu label");
+    assert.doesNotMatch(menuLabel, /ПРОСТРАНСТВА/i, target.name + " must not expose the legacy Spaces menu label");
+    const menuBackLabel = (await page.locator('[data-kc-nav-back="1"]').textContent()) || "";
+    assert.equal(menuBackLabel.trim(), "← Разделы", target.name + " must use the current Sections back label");
     const button = page.locator(".kcore-update-banner [data-update]");
     await button.waitFor({ state: "visible", timeout: 30000 });
     const message = await page.locator(".kcore-update-banner [data-message]").textContent();

@@ -1,6 +1,6 @@
 ---
 layout: default
-title: Ира Комарова · Семейное пространство
+title: Ира Комарова · Мой мир
 description: Семейная история, фотографии, памятные даты и места, которые объединяют поколения.
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-route-control.css' | relative_url }}?v=20261217-manual-route-1">

@@ -240,10 +240,9 @@ public final class MainActivity extends ComponentActivity {
         content.setOrientation(LinearLayout.VERTICAL);
         content.setPadding(dp(18), dp(18), dp(18), dp(24));
         TextView eyebrow = new TextView(this);
-        eyebrow.setText("KOMAROVA_CORE · СЕМЕЙНОЕ ПРОСТРАНСТВО");
+        eyebrow.setText("KOMAROVA_CORE · МОЙ МИР");
         eyebrow.setTextSize(11);
         eyebrow.setTextColor(Color.rgb(151, 123, 151));
-        eyebrow.setText("KOMAROVA_CORE · МОЙ МИР");
         content.addView(eyebrow);
         TextView title = new TextView(this);
         title.setText("Мой мир");
