@@ -15,6 +15,7 @@
 Implemented in source:
 - Local file intake through Android's Storage Access Framework.
 - App-private copies, byte size and SHA-256 metadata.
+- Optional second local copy into a user-selected Android folder through the Storage Access Framework; the folder permission is persisted by Android and cloud sync is not required.
 - Local archive catalog and native section shell.
 - Local books, media, map and audio workspaces in their current implemented scope.
 - One-time location permission flow; no background location tracking.
