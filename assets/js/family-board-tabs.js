@@ -33,6 +33,6 @@ tabs[next].focus();
 activate(tabs[next].dataset.fbTab);
 });
 });
-const initial=location.hash==="#fb-board-panel"?"board":location.hash==="#fb-map-panel"?"map":"album";
+const initial=location.hash==="#fb-album-panel"?"album":location.hash==="#fb-map-panel"?"map":"board";
 activate(initial);
 })();
