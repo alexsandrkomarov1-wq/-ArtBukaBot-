@@ -30,11 +30,11 @@ description: Управление подключениями, хранилища
 .kc-recovery-steps li{margin:.35rem 0}
 </style>
 <h2 id="kc-recovery-title">Контрольная точка и восстановление</h2>
-<p><strong>Последний опубликованный комплект:</strong> Android 1.2.4 (versionCode 101406), Windows Desktop 1.2.5, выпуск <code>platform-run1406</code> от 20.12.2026. Это текущая публикация, а не подтверждение установки на каждом устройстве.</p>
+<p><strong>Последний опубликованный комплект:</strong> Android 1.2.4 (versionCode 101411), Windows Desktop 1.2.5, выпуск <code>platform-run1411</code> от 20.12.2026. Это текущая публикация, а не подтверждение установки на каждом устройстве.</p>
 <p><strong>Отдельная контрольная точка восстановления:</strong> выпуск <code>platform-run1343</code> от 19.12.2026, Android 1.2.3 (versionCode 101343), Windows 1.2.4. Она сохранена как прежняя точка возврата и намеренно не переименована в текущую версию.</p>
 <div class="kc-recovery-actions">
 <a class="kc-recovery-button kc-recovery-button--green" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1343">Контрольная точка восстановления · 1343 ↗</a>
-<a class="kc-recovery-button kc-recovery-button--yellow" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1406">Текущий опубликованный комплект · 1406 ↗</a>
+<a class="kc-recovery-button kc-recovery-button--yellow" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1411">Текущий опубликованный комплект · 1411 ↗</a>
 </div>
 <p class="kc-recovery-note">Наличие нового выпуска не должно удалять программу, локальные файлы или семейный архив. Контрольная точка 1343 остаётся отдельной возможностью возврата.</p>
 <h3 id="offline-restore-algorithm">Если интернет недоступен</h3>
