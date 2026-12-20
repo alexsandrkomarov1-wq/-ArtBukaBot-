@@ -151,3 +151,10 @@
 .fb-board-viewport .fb-post h3,.fb-board-viewport .fb-post-body,.fb-board-viewport .fb-post-meta{user-select:text;-webkit-user-select:text}
 .fb-board-viewport .fb-empty{position:absolute;left:24px;top:24px;width:300px}
 @media(max-width:560px){.fb-board-viewport{height:62vh;min-height:390px}.fb-board-viewport .fb-post{width:min(310px,calc(100vw - 64px))}.fb-board-tools{align-items:flex-start;flex-direction:column}}
+
+/* Decorative Ira portrait stays visible only on the family boards.
+   It is translucent and cannot intercept taps, clicks, text selection or map gestures. */
+.fb-ira-watermark{position:fixed;right:clamp(12px,2vw,28px);bottom:clamp(12px,2vh,24px);z-index:5;width:clamp(88px,11vw,148px);aspect-ratio:1;overflow:hidden;border:1px solid rgba(202,180,215,.42);border-radius:50%;background:rgba(255,255,255,.18);box-shadow:0 6px 24px rgba(48,35,63,.12);opacity:.24;pointer-events:none;user-select:none;-webkit-user-select:none}
+.fb-ira-watermark img{display:block;width:100%;height:100%;object-fit:cover;pointer-events:none}
+@media(max-width:560px){.fb-ira-watermark{right:8px;bottom:8px;width:88px;opacity:.20}}
+@media(prefers-reduced-motion:reduce){.fb-ira-watermark{transition:none}}
