@@ -13,7 +13,7 @@ on:
       - "*.md"
       - "**/*.md"
       - "docs/**"
-      - ".github/workflows/**"
+      # Workflow edits must run the platform validation pipeline; never ignore them.
       # Release inventory and readiness metadata are published through Pages
       # and validated separately; changing them must not create duplicate APKs.
       - "CORE/registries/platform_client_manifest.json"
