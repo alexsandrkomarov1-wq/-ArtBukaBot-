@@ -9,18 +9,30 @@ description: Official KOMAROVA_CORE releases, platform installers, version and d
 
 Download packages are published through the project's [GitHub Releases](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/latest). The release page contains the current installers, the complete platform ZIP and SHA-256 checksums.
 
-**Release ordering audit (20 December 2026):** GitHub's `/releases/latest` endpoint currently resolves to `platform-run1349` (Android versionCode 101349), although the higher run `platform-run1350` (versionCode 101350) is also published. This is an out-of-order publication caused by concurrent release jobs. Use the explicit `platform-run1350` release link while the pipeline is being corrected; newer CI artifacts are not published until a permanent Release and its assets are verified.
+**Current published release (20 December 2026):** `platform-run1406`, built from source commit `0e3855d48ffa6ffb962b9130b47f988ddef5cbd5` (workflow run `50565567660`). Android is version **1.2.4**, versionCode **101406**. Windows Desktop is version **1.2.5**. The release is published as the latest GitHub Release. Use the [explicit platform-run1406 release page](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1406) to inspect its assets and SHA-256 manifest.
+
+The previous release references to platform-run1349 and platform-run1350 described an earlier release-ordering incident and are no longer current. They must not be used to identify the current package.
 
 ## Platform packages
 
-| Platform | Package | Signature status |
-|---|---|---|
-| Android | Android APK | Build workflow verifies the release signing certificate against the expected certificate fingerprint. |
-| Windows | Windows x64 Setup.exe | Latest unified package is unsigned unless Authenticode secrets are configured and signature verification passes. |
-| Linux | x86_64 AppImage | Unsigned. |
-| macOS | arm64 DMG | Unsigned and not notarized. |
+| Platform | Current published version | Package | Signature status |
+|---|---:|---|---|
+| Android | 1.2.4 · versionCode 101406 | Android APK | Build workflow verifies the release signing certificate against the expected certificate fingerprint. APK signature verification passed with one signer using APK Signature Scheme v2. |
+| Windows | 1.2.5 | Windows x64 Setup.exe | Unsigned unless Authenticode secrets are configured and signature verification passes. |
+| Linux | 1.2.5 | x86_64 AppImage | Unsigned. |
+| macOS | 1.2.5 | arm64 DMG | Unsigned and not notarized. |
+
+The Android build log reports the previously verified certificate SHA-256 fingerprint:
+`6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925`.
+This confirms the build used the expected certificate. It does not prove that the APK has been installed on every device.
 
 The macOS package is for Apple Silicon (arm64); it is not an Intel macOS installer.
+
+## Publication and device status
+
+The release workflow completed package creation and published the release assets. GitHub Pages and Cloudflare Worker publication are separate deployment targets. A GitHub Release does not by itself prove that the Worker is serving the same release metadata or that already-installed devices have received an update.
+
+Worker live status and update receipt on physical devices must be marked confirmed only after direct endpoint checks and device-side version/signature checks. No device-wide installation or automatic update is claimed by this page.
 
 ## Important Windows update notice
 
@@ -28,7 +40,7 @@ The release includes latest.yml and a .blockmap for the Windows updater. These f
 
 ## Verify a download
 
-1. Download the required installer from the official GitHub Releases page.
+1. Download the required installer from the [explicit platform-run1406 release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1406).
 2. Download SHA256SUMS.txt from the same release.
 3. Calculate the local SHA-256 digest and compare it with the matching entry in the manifest.
 4. Check the signature status stated above before running the installer.
