@@ -33,6 +33,11 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Card
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.graphics.Color
+import androidx.compose.material3.Surface
+import androidx.compose.foundation.layout.Box
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
@@ -150,6 +155,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(onClick = { showingGallery = false; galleryViewingPhoto = false; index = 0 }) { Text("Семейный архив") }
             Button(onClick = { openDeviceGallery() }) { Text("Галерея устройства") }
+            Button(onClick = { if (Build.VERSION.SDK_INT >= 34) galleryPermission.launch(arrayOf(Manifest.permission.READ_MEDIA_IMAGES, Manifest.permission.READ_MEDIA_VISUAL_USER_SELECTED)) else openDeviceGallery() }, enabled = showingGallery) { Text("Доступ") }
             Button(onClick = { loadDeviceGallery() }, enabled = showingGallery && !galleryLoading) { Text(if (galleryLoading) "Обновление…" else "Обновить") }
         }
         Text(if (showingGallery) galleryStatus else "Архив приложения и системная галерея разделены.")
@@ -180,6 +186,8 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                     }
                 }
             }
+        } else if (showingGallery && galleryViewingPhoto) {
+            Text("Полноэкранный просмотр фотографии открыт.")
         } else if (current == null) {
             Card(Modifier.fillMaxWidth()) { Text("Добавьте фото или видео через кнопку ＋. Материалы останутся на устройстве.", Modifier.padding(20.dp)) }
         } else {
@@ -229,6 +237,45 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                 Button(onClick = { index = (index + 1) % visibleItems.size; tiltX = 0f; tiltY = 0f; imageScale = 1f; imagePan = Offset.Zero }, enabled = visibleItems.size > 1) { Text("Вперёд ›") }
             }
         }
-        Text("Android: альбомы, сетка, просмотр, свайп, кнопки и масштабирование двумя пальцами. Windows использует системный выбор папки и файлов; браузеры и iOS используют собственный системный выбор. Оригиналы не изменяются.", style = MaterialTheme.typography.bodySmall)
+        Text("Android: альбомы, сетка, полноэкранный просмотр, свайп, кнопки и масштабирование двумя пальцами. Windows использует системный выбор папки и файлов; браузеры и iOS используют собственный системный выбор. Оригиналы не изменяются.", style = MaterialTheme.typography.bodySmall)
+    }
+    if (showingGallery && galleryViewingPhoto && current != null) {
+        Dialog(onDismissRequest = { galleryViewingPhoto = false; imageScale = 1f; imagePan = Offset.Zero }, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+            Surface(Modifier.fillMaxSize(), color = Color.Black) {
+                Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Text("\${index + 1} / \${visibleItems.size} · \${galleryAlbums[current.uri] ?: "Фото"}", color = Color.White)
+                        Button(onClick = { galleryViewingPhoto = false; imageScale = 1f; imagePan = Offset.Zero }) { Text("Закрыть ✕") }
+                    }
+                    AndroidView(factory = { viewContext -> ImageView(viewContext).apply {
+                        scaleType = ImageView.ScaleType.FIT_CENTER
+                        tag = current.uri
+                        setImageURI(localMediaUri(current))
+                    } }, update = { view -> if (view.tag != current.uri) { view.tag = current.uri; view.setImageURI(localMediaUri(current)) } }, modifier = Modifier.fillMaxWidth().weight(1f).graphicsLayer {
+                        scaleX = imageScale
+                        scaleY = imageScale
+                        translationX = imagePan.x
+                        translationY = imagePan.y
+                    }.transformable(imageTransform).pointerInput(index, visibleItems.size) {
+                        detectDragGestures(onDragEnd = {
+                            if (abs(swipeDistance) > 65f && visibleItems.size > 1) {
+                                index = (index + (if (swipeDistance < 0f) 1 else -1) + visibleItems.size) % visibleItems.size
+                                imageScale = 1f
+                                imagePan = Offset.Zero
+                            }
+                            swipeDistance = 0f
+                        }, onDragCancel = { swipeDistance = 0f }, onDrag = { change, amount ->
+                            change.consume()
+                            swipeDistance += amount.x
+                        })
+                    })
+                    Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+                        Button(onClick = { index = (index - 1 + visibleItems.size) % visibleItems.size; imageScale = 1f; imagePan = Offset.Zero }, enabled = visibleItems.size > 1) { Text("‹ Назад") }
+                        Button(onClick = { imageScale = 1f; imagePan = Offset.Zero }) { Text("100%") }
+                        Button(onClick = { index = (index + 1) % visibleItems.size; imageScale = 1f; imagePan = Offset.Zero }, enabled = visibleItems.size > 1) { Text("Вперёд ›") }
+                    }
+                }
+            }
+        }
     }
 }
