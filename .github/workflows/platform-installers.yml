@@ -48,6 +48,7 @@ jobs:
           node --check assets/js/kc-knowledge-weather.js
           node --check assets/js/app-update.js
           node --check assets/js/assistant-floating-panel.js
+          node --check assets/js/live-assistant.js
           python scripts/check_workspace_shell.py _site_shared
           python scripts/check_android_java_shell.py
           node --check assets/js/kc-workspace-interaction.js
