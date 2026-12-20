@@ -145,6 +145,7 @@ jobs:
           node --check assets/js/app-update.js
           node --check assets/js/status-dashboard.js
           node --check assets/js/live-assistant.js
+          node --check assets/js/assistant-floating-panel.js
           node --check assets/js/kc-route-control.js
           node --check assets/js/release-dashboard.js
           node --check assets/js/public-resource-catalog.js
