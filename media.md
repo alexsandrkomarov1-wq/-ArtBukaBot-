@@ -5,7 +5,7 @@ permalink: /media/
 description: Семейный фото- и видеоархив KOMAROVA_CORE
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-gallery-25d-ux.css' | relative_url }}?v=20261203-gallery-ux-1">
-<link rel="stylesheet" href="{{ '/assets/css/media-archive-gallery.css' | relative_url }}?v=20261216-media-25d-1">
+<link rel="stylesheet" href="{{ '/assets/css/media-archive-gallery.css' | relative_url }}?v=20261220-lightbox-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-google-drive.css' | relative_url }}?v=20261210-drive-3">
 <style>
 .media-details{margin:18px 0;border:1px solid #e7dfd6;border-radius:16px;background:#fffdf9;overflow:hidden}
@@ -101,5 +101,5 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 <script>if(location.hash==="#local-media-workspace"||location.hash==="#media-local-vault")window.location.replace("{{ '/media-player/' | relative_url }}"+location.hash);</script>
 <script src="{{ '/assets/js/drive-fingerprint.js' | relative_url }}?v=20261217-content-fingerprint-progress-2" defer></script>
 <script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261217-drive-lazy-init-1" defer></script>
-<script src="{{ '/assets/js/media-archive-gallery.js' | relative_url }}?v=20261217-gallery-isolated-2" defer></script>
+<script src="{{ '/assets/js/media-archive-gallery.js' | relative_url }}?v=20261220-full-viewer-1" defer></script>
 <script src="{{ '/assets/js/kc-gallery-25d-ux.js' | relative_url }}?v=20261203-gallery-ux-1" defer></script>
