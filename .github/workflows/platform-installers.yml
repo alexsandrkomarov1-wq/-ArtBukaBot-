@@ -469,7 +469,9 @@ jobs:
           path: package
       - name: Create one ZIP with platform installers and instructions
         run: |
-          git archive --format=tar.gz --prefix="KOMAROVA_CORE-source-${GITHUB_SHA}/" "$GITHUB_SHA" > package/KOMAROVA_CORE-Source-Recovery.tar.gz
+          curl --fail --location --retry 3 --retry-all-errors "https://codeload.github.com/${GITHUB_REPOSITORY}/tar.gz/${GITHUB_SHA}" --output package/KOMAROVA_CORE-Source-Recovery.tar.gz
+          test -s package/KOMAROVA_CORE-Source-Recovery.tar.gz
+          tar -tzf package/KOMAROVA_CORE-Source-Recovery.tar.gz | head -n 5
           cat > package/RECOVERY-IDENTITY.txt <<EOF
           KOMAROVA_CORE recovery checkpoint
           Source commit: ${GITHUB_SHA}
