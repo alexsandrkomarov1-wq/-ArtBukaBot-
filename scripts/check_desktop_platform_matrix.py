@@ -7,6 +7,7 @@ ROOT = Path(__file__).resolve().parents[1]
 package = json.loads((ROOT / "desktop/package.json").read_text(encoding="utf-8"))
 icons = (ROOT / "desktop/windows/generate_brand_icon.py").read_text(encoding="utf-8")
 workflow = (ROOT / ".github/workflows/platform-installers.yml").read_text(encoding="utf-8")
+desktop_workflow = (ROOT / ".github/workflows/desktop-windows.yml").read_text(encoding="utf-8")
 android = (ROOT / "mobile/native-android/app/build.gradle.kts").read_text(encoding="utf-8")
 desktop_main = (ROOT / "desktop/main.cjs").read_text(encoding="utf-8")
 for script in ("dist:win", "dist:linux", "dist:mac"):
@@ -21,7 +22,7 @@ for job in ("build-windows:", "build-linux:", "build-macos:"):
 for artifact in ("KOMAROVA_CORE-Linux-AppImage-Unsigned", "KOMAROVA_CORE-macOS-DMG-Unsigned"):
     assert artifact in workflow, f"Missing platform artifact: {artifact}"
 assert "build-linux, build-macos" in workflow, "Combined installer bundle does not wait for Linux and macOS"
-assert "check_cartography_workspace.py desktop/site" in workflow, "Desktop builds do not validate the three-window map bundle"
+assert "check_cartography_workspace.py desktop/site" in desktop_workflow, "Desktop builds do not validate the three-window map bundle"
 assert 'applicationId = "org.komarova.core"' in android
 assert 'media3-exoplayer:1.9.4' in android and 'media3-ui:1.9.4' in android
 assert "mobile/native-android/app/src/main/assets" in workflow
