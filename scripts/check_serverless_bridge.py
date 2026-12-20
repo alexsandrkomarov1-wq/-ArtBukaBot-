@@ -89,7 +89,9 @@ assert "release-identity.generated.js" in (ROOT / "cloudflare/worker/build-site-
 assert "runtimeSha === assetSha" in WORKER
 assert "releaseIdentity:" in WORKER
 assert "cancel-in-progress: false" in DEPLOY_VERIFY
-assert "Pages и Worker работают независимо" in DEPLOY_VERIFY
+assert "Windows: отдельный desktop-релиз GitHub" in DEPLOY_VERIFY
+assert "Android: только подписанный APK из GitHub Releases" in DEPLOY_VERIFY
+assert "Браузер: обновляются только файлы PWA" in DEPLOY_VERIFY
 assert "for attempt in $(seq 1 36)" in DEPLOY_VERIFY
 assert "sleep 10" in DEPLOY_VERIFY
 assert "Wait for the independent Cloudflare Worker build" in DEPLOY_VERIFY
