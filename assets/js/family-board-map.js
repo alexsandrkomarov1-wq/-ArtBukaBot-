@@ -4,6 +4,134 @@
   const $ = (selector, scope = document) => scope.querySelector(selector);
   const $$ = (selector, scope = document) => Array.from(scope.querySelectorAll(selector));
   const STORAGE_KEY = "komarova-core-family-board-demo-v1";
+  const BOARD_LAYOUT_KEY = "komarova-core-family-board-layout-v1";
+  let boardLayout = { positions: {}, x: 0, y: 0, scale: 1 };
+  try {
+    const savedLayout = JSON.parse(localStorage.getItem(BOARD_LAYOUT_KEY) || "null");
+    if (savedLayout && savedLayout.positions && typeof savedLayout.positions === "object") {
+      boardLayout = { positions: savedLayout.positions, x: Number(savedLayout.x) || 0, y: Number(savedLayout.y) || 0, scale: Math.min(1.8, Math.max(.55, Number(savedLayout.scale) || 1)) };
+    }
+  } catch (_) {}
+  const saveBoardLayout = () => {
+    try { localStorage.setItem(BOARD_LAYOUT_KEY, JSON.stringify(boardLayout)); } catch (_) {}
+  };
+  const boardViewport = () => $("[data-fb-board-viewport]");
+  const boardWorld = () => $("[data-fb-board-world]");
+  const applyBoardTransform = () => {
+    const world = boardWorld();
+    if (world) world.style.transform = "translate(" + boardLayout.x + "px," + boardLayout.y + "px) scale(" + boardLayout.scale + ")";
+  };
+  const layoutBoardCards = () => {
+    const feed = $("[data-fb-feed]");
+    if (!feed) return;
+    Array.from(feed.querySelectorAll(".fb-post")).forEach((card, index) => {
+      const id = card.querySelector(".fb-post-meta")?.textContent.match(/POST-[A-Z0-9-]+/)?.[0] || "card-" + index;
+      const fallback = { x: 24 + (index % 3) * 370, y: 24 + Math.floor(index / 3) * 300 };
+      const pos = boardLayout.positions[id] || fallback;
+      card.dataset.fbPostId = id;
+      card.style.left = pos.x + "px";
+      card.style.top = pos.y + "px";
+    });
+    applyBoardTransform();
+  };
+  const initBoardControls = () => {
+    const viewport = boardViewport();
+    if (!viewport || viewport.dataset.fbReady === "true") return;
+    viewport.dataset.fbReady = "true";
+    const pointers = new Map();
+    let gesture = null;
+    const clampScale = value => Math.min(1.8, Math.max(.55, value));
+    const setScaleAt = (nextScale, clientX, clientY) => {
+      const rect = viewport.getBoundingClientRect();
+      const px = clientX - rect.left, py = clientY - rect.top;
+      const ratio = clampScale(nextScale) / boardLayout.scale;
+      boardLayout.x = px - (px - boardLayout.x) * ratio;
+      boardLayout.y = py - (py - boardLayout.y) * ratio;
+      boardLayout.scale = clampScale(nextScale);
+      applyBoardTransform();
+      saveBoardLayout();
+    };
+    const updateZoom = factor => {
+      const rect = viewport.getBoundingClientRect();
+      setScaleAt(boardLayout.scale * factor, rect.left + rect.width / 2, rect.top + rect.height / 2);
+    };
+    $("[data-fb-zoom-in]")?.addEventListener("click", () => updateZoom(1.12));
+    $("[data-fb-zoom-out]")?.addEventListener("click", () => updateZoom(1 / 1.12));
+    $("[data-fb-zoom-reset]")?.addEventListener("click", () => {
+      boardLayout.x = 0; boardLayout.y = 0; boardLayout.scale = 1; applyBoardTransform(); saveBoardLayout();
+    });
+    $("[data-fb-layout-reset]")?.addEventListener("click", () => {
+      boardLayout.positions = {}; boardLayout.x = 0; boardLayout.y = 0; boardLayout.scale = 1;
+      layoutBoardCards(); saveBoardLayout();
+    });
+    viewport.addEventListener("wheel", event => {
+      event.preventDefault();
+      const factor = Math.exp(-event.deltaY * .0015);
+      setScaleAt(boardLayout.scale * factor, event.clientX, event.clientY);
+    }, { passive: false });
+    viewport.addEventListener("pointerdown", event => {
+      if (event.button !== 0 && event.pointerType === "mouse") return;
+      const card = event.target.closest(".fb-post");
+      const interactive = event.target.closest("button,a,input,textarea,select,form,label,[contenteditable='true']");
+      if (card && interactive) return;
+      viewport.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size === 2) {
+        const pts = Array.from(pointers.values());
+        const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
+        gesture = { type: "pinch", distance: Math.hypot(dx, dy), scale: boardLayout.scale, centerX: (pts[0].x + pts[1].x) / 2, centerY: (pts[0].y + pts[1].y) / 2 };
+      } else if (card) {
+        const id = card.dataset.fbPostId;
+        const pos = boardLayout.positions[id] || { x: parseFloat(card.style.left) || 0, y: parseFloat(card.style.top) || 0 };
+        gesture = { type: "card", id, card, startX: event.clientX, startY: event.clientY, originX: pos.x, originY: pos.y, moved: false };
+        card.classList.add("is-dragging");
+      } else {
+        gesture = { type: "pan", startX: event.clientX, startY: event.clientY, originX: boardLayout.x, originY: boardLayout.y };
+      }
+    });
+    viewport.addEventListener("pointermove", event => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+      if (pointers.size >= 2 && gesture?.type === "pinch") {
+        const pts = Array.from(pointers.values()).slice(0, 2);
+        const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
+        const distance = Math.max(1, Math.hypot(dx, dy));
+        const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
+        const rect = viewport.getBoundingClientRect();
+        const ratio = clampScale(gesture.scale * distance / gesture.distance) / boardLayout.scale;
+        const px = cx - rect.left, py = cy - rect.top;
+        boardLayout.x = px - (px - boardLayout.x) * ratio;
+        boardLayout.y = py - (py - boardLayout.y) * ratio;
+        boardLayout.scale = clampScale(gesture.scale * distance / gesture.distance);
+        applyBoardTransform();
+        return;
+      }
+      if (!gesture || gesture.type === "pinch") return;
+      const dx = event.clientX - gesture.startX, dy = event.clientY - gesture.startY;
+      if (Math.abs(dx) + Math.abs(dy) > 4) gesture.moved = true;
+      if (gesture.type === "card") {
+        const pos = { x: gesture.originX + dx / boardLayout.scale, y: gesture.originY + dy / boardLayout.scale };
+        boardLayout.positions[gesture.id] = pos;
+        gesture.card.style.left = pos.x + "px"; gesture.card.style.top = pos.y + "px";
+      } else {
+        boardLayout.x = gesture.originX + dx; boardLayout.y = gesture.originY + dy; applyBoardTransform();
+      }
+    });
+    const finishPointer = event => {
+      pointers.delete(event.pointerId);
+      if (gesture?.type === "card") gesture.card.classList.remove("is-dragging");
+      if (gesture?.type === "pinch" && pointers.size === 1) {
+        const remaining = Array.from(pointers.values())[0];
+        gesture = { type: "pan", startX: remaining.x, startY: remaining.y, originX: boardLayout.x, originY: boardLayout.y };
+      } else if (!pointers.size) {
+        if (gesture && gesture.moved) saveBoardLayout();
+        gesture = null;
+      }
+    };
+    viewport.addEventListener("pointerup", finishPointer);
+    viewport.addEventListener("pointercancel", finishPointer);
+    applyBoardTransform();
+  };
   const demoPerson = "PERSON-DEMO-01";
   const now = () => new Date().toISOString();
   const makeId = prefix => prefix + "-" + (window.crypto && crypto.randomUUID ? crypto.randomUUID().slice(0, 8).toUpperCase() : Date.now().toString(36).toUpperCase());
@@ -80,6 +208,7 @@
       commentForm.addEventListener("submit",event=>{event.preventDefault();if(!input.value.trim())return;if(post.id.startsWith("POST-SEED-")){const note=document.createElement("div");note.className="fb-comment";note.textContent="Демо: комментарии к примеру не сохраняются.";comments.append(note);input.value="";return;}post.comments=post.comments||[];post.comments.push(input.value.trim());persist();renderPosts();});
       article.append(top,title,body,meta,actions,comments,commentForm);feed.append(article);
     });
+    layoutBoardCards();
   };
   $("[data-fb-compose]").addEventListener("submit", event => {
     event.preventDefault();
@@ -92,6 +221,7 @@
   });
   $("[data-fb-filter]").addEventListener("change",renderPosts);
   renderPosts();
+  initBoardControls();
 
   let map = null, markerLayer = null, selectedPlace = null;
   let map3d = null, map3dLoading = false, mapMode = "2d";
