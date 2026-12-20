@@ -22,7 +22,7 @@ if 'class="fb-ira-watermark"' not in family_html or "ira-board-portrait.webp" no
 board_css = (assets / "css/family-board.css").read_text(encoding="utf-8")
 if ".fb-ira-watermark" not in board_css or "pointer-events:none" not in board_css or "opacity:.24" not in board_css:
     raise SystemExit("Family-board portrait must remain translucent and non-interactive")
-if "komarova-core-offline-v59" not in service_worker or "/assets/images/ira-board-portrait.webp" not in service_worker:
+if "komarova-core-offline-v60" not in service_worker or "/assets/images/ira-board-portrait.webp" not in service_worker or "/assistant/" not in service_worker or "/assets/js/live-assistant.js" not in service_worker or "/assets/js/assistant-floating-panel.js" not in service_worker:
     raise SystemExit("Offline cache must refresh and precache the translucent family-board portrait")
 if '<section class="journalism-ira"' in journalism_html or '<a class="journalism-ira__portrait"' in journalism_html:
     raise SystemExit("A permanent assistant portrait must not appear in the journalism workspace")
