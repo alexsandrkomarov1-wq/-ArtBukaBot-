@@ -4,6 +4,15 @@ title: Помощь и устранение неполадок
 permalink: /support/
 description: Понятная помощь для Иры, диагностика KOMAROVA_CORE, загрузка пакетов и контакты поддержки.
 ---
+<style>
+.support-actions{display:flex;flex-wrap:wrap;gap:.65rem;margin:1rem 0}
+.support-action{display:inline-flex;align-items:center;justify-content:center;min-height:42px;padding:.65rem 1rem;border-radius:11px;background:#314b62;color:#fff!important;text-decoration:none!important;font-weight:700;border:1px solid #263d52}
+.support-action:hover{background:#263d52}
+.support-action:focus-visible{outline:3px solid #c7a76c;outline-offset:3px}
+.support-link-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:.65rem;list-style:none;padding:0}
+.support-link-list li{padding:.75rem .9rem;border:1px solid rgba(80,100,120,.2);border-radius:11px;background:rgba(255,255,255,.7)}
+.support-link-list a{font-weight:700}
+</style>
 <section class="page-heading">
 <p class="eyebrow">KOMAROVA_CORE · ПОМОЩЬ</p>
 <h1>Если что-то <span>не работает.</span></h1>
@@ -12,8 +21,15 @@ description: Понятная помощь для Иры, диагностика
 
 <section class="status-summary">
 <h2>Быстрые действия</h2>
-<p><a href="{{ '/status/' | relative_url }}">Открыть живой статус системы</a> · <a href="{{ '/updates/' | relative_url }}">Центр обновлений</a> · <a href="{{ '/downloads/' | relative_url }}">Официальные загрузки</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases">Все опубликованные версии</a></p>
-<p><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions">Открыть проверки и сборки GitHub Actions</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/issues/new?title=KOMAROVA_CORE%3A%20%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%B2%20%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B8">Сообщить об ошибке</a></p>
+<div class="support-actions">
+<a class="support-action" href="{{ '/status/' | relative_url }}">Состояние системы</a>
+<a class="support-action" href="{{ '/updates/' | relative_url }}">Центр обновлений</a>
+<a class="support-action" href="{{ '/downloads/' | relative_url }}">Все загрузки</a>
+<a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460">Релиз Android 1.2.7</a>
+<a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1460/Ira-Komarova-Android-Release.apk">Скачать APK для Android</a>
+<a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions">Проверки и сборки</a>
+<a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/issues/new?title=KOMAROVA_CORE%3A%20%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%B2%20%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B8">Сообщить об ошибке</a>
+</div>
 </section>
 
 <section class="prose">
@@ -37,7 +53,7 @@ description: Понятная помощь для Иры, диагностика
 <p>Зелёная сборка не означает, что приложение проверено на телефоне. Для каждой платформы отдельно учитываются сборка, публикация, подпись, установка и реальная проверка устройства.</p>
 
 <h2>3. Полезные ссылки</h2>
-<ul>
+<ul class="support-link-list">
 <li><a href="{{ '/status/' | relative_url }}">Состояние системы</a> — проверка main, Pages, Worker, Actions и APK.</li>
 <li><a href="{{ '/platform-readiness/' | relative_url }}">Отчёт готовности платформ</a> — что подтверждено и что ещё не проверено.</li>
 <li><a href="{{ '/updates/' | relative_url }}">Центр обновлений</a> — сведения об обновлениях.</li>
@@ -49,7 +65,8 @@ description: Понятная помощь для Иры, диагностика
 
 <h2>4. Диагностика Windows</h2>
 <p>Команды ниже только читают сведения о системе и доступности сайта. Они не удаляют файлы, не меняют настройки и не отправляют личные данные.</p>
-<pre><code>Write-Host "=== KOMAROVA_CORE diagnostics ==="
+<div class="support-actions"><button type="button" class="support-action" onclick="navigator.clipboard.writeText(document.getElementById(&quot;windows-diagnostics&quot;).innerText)">Скопировать PowerShell-команды</button></div>
+<pre id="windows-diagnostics"><code>Write-Host "=== KOMAROVA_CORE diagnostics ==="
 Write-Host "Date:" (Get-Date -Format o)
 Write-Host "Windows:" (Get-CimInstance Win32_OperatingSystem | Select-Object -ExpandProperty Caption)
 Write-Host "App process:"
