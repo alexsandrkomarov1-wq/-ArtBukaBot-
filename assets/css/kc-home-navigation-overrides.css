@@ -251,3 +251,15 @@ body.kc-menu-open .kc-menu-toggle{left:8px!important;right:auto!important}
 @media(max-width:760px){.kc-desktop-return{top:10px!important;right:154px!important;width:42px!important;height:42px!important;font-size:27px!important}}
 @media(max-width:420px){.kc-desktop-return{right:148px!important;width:40px!important;height:40px!important}}
 @media(prefers-reduced-motion:reduce){.kc-desktop-return{transition:none!important}}
+
+
+/* Windows desktop correction: keep the contextual section rail on the left. */
+.kc-menu-root{position:fixed!important;inset:0!important;z-index:1500!important;pointer-events:none!important}
+.kc-menu-toggle{position:fixed!important;left:8px!important;right:auto!important;top:50%!important;bottom:auto!important;transform:translateY(-50%)!important;writing-mode:vertical-rl!important;z-index:1503!important;pointer-events:auto!important;border-radius:0 12px 12px 0!important}
+.kc-menu-drawer.kc-nav-drawer{position:fixed!important;inset:12px auto 12px 52px!important;right:auto!important;left:52px!important;width:min(330px,calc(100vw - 64px))!important;max-width:330px!important;height:auto!important;max-height:calc(100dvh - 24px)!important;transform:translateX(calc(-100% - 20px))!important;transform-origin:left center!important;overflow-y:auto!important;overflow-x:hidden!important}
+.kc-menu-drawer.kc-nav-drawer.is-open{transform:translateX(0)!important}
+body.kc-menu-open{padding:0!important;margin:0!important;overflow:hidden!important;overflow-x:hidden!important}
+@media(max-width:640px){
+ .kc-menu-toggle{left:7px!important;right:auto!important;top:50%!important;transform:translateY(-50%)!important}
+ .kc-menu-drawer.kc-nav-drawer{inset:10px auto 10px 46px!important;left:46px!important;right:auto!important;width:min(300px,calc(100vw - 54px))!important;max-width:300px!important;max-height:calc(100dvh - 20px)!important}
+}
