@@ -1,8 +1,29 @@
 const {contextBridge,ipcRenderer}=require("electron");
 contextBridge.exposeInMainWorld("komarovaDesktop",Object.freeze({chooseFolder:()=>ipcRenderer.invoke("folder:choose"),chooseArchive:()=>ipcRenderer.invoke("archive:choose"),scanFolder:p=>ipcRenderer.invoke("folder:scan",p),importFiles:p=>ipcRenderer.invoke("archive:import",p),openPath:p=>ipcRenderer.invoke("archive:open",p),openMedia:p=>ipcRenderer.invoke("media:open",p),listTelegramBots:()=>ipcRenderer.invoke("telegram:list"),saveTelegramBot:p=>ipcRenderer.invoke("telegram:save",p),sendTelegramTest:p=>ipcRenderer.invoke("telegram:send-test",p),removeTelegramBot:id=>ipcRenderer.invoke("telegram:remove",id)}));
+function invokeWithTimeout(channel, timeoutMs) {
+  return new Promise(resolve => {
+    let settled = false;
+    const timer = setTimeout(() => {
+      if (settled) return;
+      settled = true;
+      resolve({ ok: false, message: "Операция заняла слишком много времени. Проверьте соединение и повторите попытку." });
+    }, timeoutMs);
+    ipcRenderer.invoke(channel).then(result => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve(result);
+    }).catch(error => {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timer);
+      resolve({ ok: false, message: error?.message || "Не удалось связаться с модулем обновления." });
+    });
+  });
+}
 contextBridge.exposeInMainWorld("komarovaUpdater", Object.freeze({
-  check: () => ipcRenderer.invoke("updater:check"),
-  install: () => ipcRenderer.invoke("updater:install"),
+  check: () => invokeWithTimeout("updater:check", 60000),
+  install: () => invokeWithTimeout("updater:install", 30000),
   onStatus: callback => {
     if (typeof callback !== "function") return () => {};
     const listener = (_event, payload) => callback(payload);
@@ -34,15 +55,23 @@ window.addEventListener("DOMContentLoaded", () => {
     if (downloaded) {
       button.disabled = true;
       status.textContent = "Установка обновления…";
-      const result = await window.komarovaUpdater.install();
-      if (!result?.ok) { button.disabled = false; status.textContent = result?.message || "Не удалось запустить установку."; }
+      let result;
+      try { result = await window.komarovaUpdater.install(); }
+      catch (error) { result = { ok: false, message: error?.message }; }
+      if (!result?.ok) { button.disabled = false; button.textContent = "Повторить установку"; status.textContent = result?.message || "Не удалось запустить установку."; }
       return;
     }
     button.disabled = true;
     button.textContent = "Проверяем…";
     status.textContent = "Связываемся с сервером выпусков";
-    const result = await window.komarovaUpdater.check();
-    if (!result?.ok) { button.disabled = false; button.textContent = "Повторить проверку"; status.textContent = result?.message || "Проверка обновлений не удалась."; }
+    let result;
+    try { result = await window.komarovaUpdater.check(); }
+    catch (error) { result = { ok: false, message: error?.message }; }
+    if (!result?.ok) {
+      button.disabled = false;
+      button.textContent = "Повторить проверку";
+      status.textContent = result?.message || "Проверка обновлений не удалась.";
+    }
   });
   window.komarovaUpdater.onStatus(payload => {
     if (!payload || typeof payload.message !== "string") return;
