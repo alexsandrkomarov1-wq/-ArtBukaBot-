@@ -188,3 +188,13 @@
 - Windows run 1418 unsigned; Linux AppImage unsigned; macOS arm64 DMG unsigned/not notarized. iOS IPA не подтверждён.
 - Физическая проверка Android на Samsung M55, безопасное обновление поверх прежней установки, проверка всех страниц/рабочего стола, облачный end-to-end transfer и автономное восстановление с E: остаются открытыми.
 - Проект семейный, не продаётся и не предполагает платную подписку. Прямое семейное распространение выполняется через GitHub Releases.
+
+## Публикация platform-run1460 — 2026-12-20
+
+- Последний постоянный релиз: platform-run1460, source commit 5d559aa445d6393199bd1312d294bb3852af8dc0, Actions run 50621135048, статус completed/success.
+- Android 1.2.7 / versionCode 101460 / applicationId org.komarova.core; APK SHA-256 648e73da7b8bf4ac9382004a5cf5e7caa2b601f43c1cd75991a52c2717ff13a6; apksigner v2 verified; certificate SHA-256 6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925 unchanged.
+- Desktop Windows/Linux/macOS version 1.2.7. Windows Authenticode unsigned, Linux AppImage unsigned, macOS arm64 DMG unsigned/not notarized.
+- Pages run 3370 и Worker identity run 1702 success на том же source commit. Backend tests 3470, Main stability audit 1509, agent self-test 2583 и registry validation 101 success.
+- Новый release artifact record: CORE/registries/release_artifact_registry_1460.json. Актуальный continuation: docs/RECOVERY_CONTINUATION_2026-12-20.md. Точка возврата 1343 остаётся отдельной и неизменной.
+- Нельзя считать физическую установку поверх старого APK, сохранность архива, плавность интерфейса, проверку всех экранов и облачную синхронизацию выполненными до теста владельца на Samsung M55 и других целевых устройствах.
+- Проект остаётся личным семейным, не продаётся, платной подписки нет; семейная передача — через постоянный GitHub Release.
