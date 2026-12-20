@@ -1,6 +1,7 @@
 package org.komarova.core
 
 import android.Manifest
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Bundle
 import android.webkit.PermissionRequest
@@ -14,6 +15,7 @@ import androidx.core.content.ContextCompat
 
 class NativeAssistantActivity : ComponentActivity() {
     private var pendingAudioRequest: PermissionRequest? = null
+    private var assistantWebView: WebView? = null
     private val requestAudioPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val request = pendingAudioRequest
         pendingAudioRequest = null
@@ -32,7 +34,9 @@ class NativeAssistantActivity : ComponentActivity() {
         webView.settings.allowContentAccess = false
         webView.webViewClient = object : WebViewClient() {
             override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
-                return request.url.host != "alexsandrkomarov1-wq.github.io"
+                if (request.url.host == "alexsandrkomarov1-wq.github.io") return false
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, request.url)) }
+                return true
             }
         }
         webView.webChromeClient = object : WebChromeClient() {
@@ -51,6 +55,7 @@ class NativeAssistantActivity : ComponentActivity() {
                 }
             }
         }
+        assistantWebView = webView
         setContentView(webView)
         webView.loadUrl("https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/assistant/")
     }
@@ -58,7 +63,7 @@ class NativeAssistantActivity : ComponentActivity() {
     override fun onDestroy() {
         pendingAudioRequest?.deny()
         pendingAudioRequest = null
-        (window.decorView.findViewById<WebView>(android.R.id.content))?.let { view ->
+        assistantWebView?.let { view ->
             view.stopLoading()
             view.destroy()
         }
