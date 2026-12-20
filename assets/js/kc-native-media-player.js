@@ -137,6 +137,7 @@
     status.textContent = item.folder + " · " + ({image:"Фотография",video:"Видео",audio:"Аудио"}[item.kind]) + ". Локальный оригинал не изменяется.";
   };
   const addFiles = fileList => {
+    stopSlideshow();
     const added = [];
     Array.from(fileList || []).forEach(file => {
       const kind = kindFrom(file.name, (file.type || "").toLowerCase());
@@ -165,6 +166,7 @@
   folderInput.addEventListener("change", () => { addFiles(folderInput.files); folderInput.value = ""; });
 
   openUrl?.addEventListener("click", () => {
+    stopSlideshow();
     let url;
     try { url = new URL(urlInput.value.trim()); }
     catch (_) { status.textContent = "Введи полную прямую HTTPS-ссылку на файл."; return; }
@@ -214,6 +216,7 @@
     pointers.set(event.pointerId, {x:event.clientX,y:event.clientY});
     if (pointers.size === 1) pointerStart = {x:event.clientX,y:event.clientY};
     if (pointers.size === 2) {
+      pointerStart = null;
       const points = [...pointers.values()];
       pinchStartDistance = Math.hypot(points[0].x-points[1].x, points[0].y-points[1].y);
       pinchStartZoom = zoom;
