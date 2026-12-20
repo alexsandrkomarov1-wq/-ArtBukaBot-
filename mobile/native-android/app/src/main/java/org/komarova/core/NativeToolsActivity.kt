@@ -95,13 +95,13 @@ private data class ToolModule(val key: String, val title: String, val descriptio
 @Composable
 private fun LocalToolsScreen(onClose: () -> Unit) {
     val context = LocalContext.current
-    val db = remember(selected) { LocalToolsDb(context, selected) }
     val modules = listOf(
         ToolModule("notes", "Заметки", "Личные записи, идеи и списки."),
         ToolModule("calendar", "Календарь", "События и даты на устройстве."),
         ToolModule("tasks", "Задачи", "Дела, сроки и отметки выполнения.")
     )
     var selected by remember { mutableStateOf("notes") }
+    val db = remember(selected) { LocalToolsDb(context, selected) }
     val entries = remember { mutableStateListOf<LocalEntry>() }
     var error by remember { mutableStateOf("") }
     var editing by remember { mutableStateOf<LocalEntry?>(null) }
