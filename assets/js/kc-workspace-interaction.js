@@ -36,7 +36,7 @@
       if (pointers.size >= 2) {
         const points = Array.from(pointers.values()).slice(0, 2);
         const dx = points[1].x - points[0].x, dy = points[1].y - points[0].y;
-        gesture = { type: "pinch", distance: Math.max(1, Math.hypot(dx, dy)), scale: state().scale };
+        gesture = { type: "pinch", distance: Math.max(1, Math.hypot(dx, dy)), scale: state().scale, moved: true };
       } else if (item) {
         const current = state();
         const id = item.dataset.fbPostId || item.dataset.kcGestureId;
@@ -81,7 +81,7 @@
       if (gesture && gesture.type === "pinch" && pointers.size === 1) {
         const remaining = Array.from(pointers.values())[0];
         const current = state();
-        gesture = { type: "pan", startX: remaining.x, startY: remaining.y, originX: current.x, originY: current.y, moved: false };
+        gesture = { type: "pan", startX: remaining.x, startY: remaining.y, originX: current.x, originY: current.y, moved: true };
       } else if (!pointers.size) gesture = null;
     };
     const onClick = event => {
