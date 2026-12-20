@@ -18,19 +18,13 @@ try {
       }
       window.__kcSpeechCalls = 0;
       try {
-        Object.defineProperty(window, "speechSynthesis", {
-          configurable: true,
-          value: {
-            cancel() {},
-            getVoices() { return [{ lang: "ru-RU", name: "CI Russian voice" }]; },
-            speak(utterance) {
-              window.__kcSpeechCalls += 1;
-              if (typeof utterance.onstart === "function") utterance.onstart();
-              if (typeof utterance.onend === "function") utterance.onend();
-            }
-          }
-        });
-        window.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+        const synth = window.speechSynthesis;
+        const fakeSpeak = function(utterance) {
+          window.__kcSpeechCalls += 1;
+          if (typeof utterance.onstart === "function") utterance.onstart();
+          if (typeof utterance.onend === "function") utterance.onend();
+        };
+        Object.defineProperty(synth, "speak", { configurable: true, writable: true, value: fakeSpeak });
       } catch (_) {}
     });
     const page = await context.newPage();
