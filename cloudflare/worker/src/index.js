@@ -1,3 +1,4 @@
+// Release synchronization: keep this file in every platform-release commit so Workers Builds stamps the exact main SHA.
 import { sendTelegramText, sendTelegramFile } from "./telegram.js";
 import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // Release contract: each production main revision must rebuild this Worker so runtime and Pages asset SHAs converge.
