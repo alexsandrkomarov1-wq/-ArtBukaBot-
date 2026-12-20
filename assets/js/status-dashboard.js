@@ -19,6 +19,31 @@ async function get(url){
 }
 function runState(r){if(r.status!=="completed")return "pending";return r.conclusion==="success"?"success":(["failure","timed_out","action_required"].includes(r.conclusion)?"failure":"pending");}
 function unavailableState(error){return error instanceof TypeError||/failed to fetch|network|load failed|timeout|timed out/i.test(String(error?.message||error))?"pending":"failure";}
+async function updateDiagnostics(runs){
+ const state=$("[data-diagnostic-state]"),error=$("[data-diagnostic-error]"),workaround=$("[data-diagnostic-workaround]"),link=$("[data-diagnostic-log-link]");
+ if(!state||!error||!workaround)return;
+ const relevant=(runs||[]).filter(r=>r.event==="push"||r.event==="workflow_run");
+ const failed=relevant.find(r=>r.status==="completed"&&["failure","timed_out","action_required"].includes(r.conclusion));
+ const active=relevant.find(r=>r.status!=="completed");
+ const chosen=failed||active;
+ if(!chosen){state.textContent="СБОЕВ В ПОСЛЕДНИХ ПРОВЕРКАХ НЕ ОБНАРУЖЕНО";state.dataset.state="success";error.textContent="Последние проверки main не содержат завершённых ошибок.";workaround.textContent="Если проблема видна только на устройстве, сохраните данные, запишите модель устройства и версию приложения. CI не заменяет проверку телефона.";if(link)link.hidden=true;return;}
+ if(link){link.href=chosen.html_url;link.hidden=false;link.textContent="Открыть полный лог GitHub Actions · run "+chosen.run_number;}
+ state.textContent=failed?"ОБНАРУЖЕН СБОЙ":"ПРОВЕРКА ЕЩЁ ВЫПОЛНЯЕТСЯ";state.dataset.state=failed?"failure":"pending";
+ if(!failed){error.textContent=chosen.name+" · run "+chosen.run_number+" · выполняется. Итоговый лог ещё не сформирован.";workaround.textContent="Не устанавливайте промежуточный пакет и не удаляйте локальные данные. Дождитесь завершения сборки; обновление этого блока выполняется автоматически.";return;}
+ try{
+  const data=await get(REPO+"/actions/runs/"+chosen.id+"/jobs");
+  const bad=(data.jobs||[]).find(j=>j.conclusion==="failure")||(data.jobs||[]).find(j=>j.conclusion==="timed_out");
+  const step=(bad?.steps||[]).find(s=>s.conclusion==="failure"||s.conclusion==="timed_out");
+  const label=[chosen.name,"run "+chosen.run_number,bad?.name,step?.name].filter(Boolean).join(" → ");
+  error.textContent=label+". Подробный текст консоли доступен в полном логе GitHub Actions.";
+  const hay=(String(bad?.name||"")+" "+String(step?.name||"")).toLowerCase();
+  let fix="Откройте полный лог по ссылке, найдите первую ошибку (не последнюю строку сводки), сохраните её текст и SHA коммита. Не откатывайте весь main и не удаляйте архивы. После исправления повторяется только соответствующая проверка.";
+  if(hay.includes("media viewer")||hay.includes("media_viewer"))fix="Проверить контракт медиапросмотра и соответствующий раздел поддержки. Исправить реальное расхождение кода и документации, затем повторить media-viewer check; не отключать проверку и не откатывать NativeMediaWorkspace без воспроизводимой ошибки.";
+  else if(hay.includes("android")||hay.includes("gradle")||hay.includes("kotlin"))fix="Проверить первую ошибку Gradle/Kotlin, согласованность версий плагинов и библиотек. Сохранить applicationId, прежний keystore, alias и сертификат. Не устанавливать неподписанный APK поверх старого.";
+  else if(hay.includes("cloudflare")||hay.includes("worker"))fix="Проверить Worker Build и /release.json отдельно от Pages. Сверить project_uid, commit_sha, runtime_sha и asset_sha; HTTP 200 и статус Skipped сами по себе не доказывают сбой или синхронизацию.";
+  workaround.textContent=fix;
+ }catch(e){error.textContent=chosen.name+" · run "+chosen.run_number+" · не удалось получить список job/step: "+e.message;workaround.textContent="Откройте полный лог GitHub Actions по ссылке. Автоматический опрос продолжится, когда страница доступна и открыта.";}
+}
 async function refresh(){
  const button=$("[data-status-refresh]");if(button)button.disabled=true;
  const overall=$("[data-overall-state]"),title=$("[data-overall-title]"),detail=$("[data-overall-detail]");
@@ -54,6 +79,7 @@ async function refresh(){
    if(apk){const asset=apk.assets.find(a=>a.name==="Ira-Komarova-Android-Release.apk"),link=$("[data-apk-link]");if(link)link.href=asset.browser_download_url;paint("android","success",apk.name+" · "+asset.name+" · "+asset.size+" bytes. Источник версии APK: GitHub Release.");}
    else paint("android","pending","Опубликованный Android APK в последних релизах не найден.");
   }else paint("android",unavailableState(releasesRes.reason),"GitHub Releases API недоступен: "+releasesRes.reason.message);
+  await updateDiagnostics(actionsRes.status==="fulfilled"?(actionsRes.value.workflow_runs||[]):[]);
   const workerRun=rows.find(r=>/Verify Cloudflare Workers Builds release/i.test(r.name||""));
   const planWorker=$("[data-plan-worker]"),planBrowser=$("[data-plan-browser]");
   if(planWorker){const s=workerRun?runState(workerRun):"pending";planWorker.textContent=labels[s]+(workerRun?" · "+String(workerRun.head_sha||"").slice(0,8):" · проверка не запускалась");planWorker.dataset.state=s;}
@@ -82,4 +108,7 @@ async function refresh(){
 }
 $("[data-status-refresh]")?.addEventListener("click",refresh);
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",refresh,{once:true});else refresh();
+const pollHandle=setInterval(()=>{if(!document.hidden)refresh();},30000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+window.addEventListener("pagehide",()=>clearInterval(pollHandle),{once:true});
 })();

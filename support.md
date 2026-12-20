@@ -22,6 +22,7 @@ description: Понятная помощь для Иры, диагностика
 <section class="status-summary">
 <h2>Быстрые действия</h2>
 <div class="support-actions">
+<a class="support-action" href="{{ '/status/' | relative_url }}#live-diagnostics">Живая диагностика и обходной путь</a>
 <a class="support-action" href="{{ '/status/' | relative_url }}">Состояние системы</a>
 <a class="support-action" href="{{ '/updates/' | relative_url }}">Центр обновлений</a>
 <a class="support-action" href="{{ '/downloads/' | relative_url }}">Все загрузки</a>

@@ -46,6 +46,14 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p><a data-apk-link href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases">Открыть GitHub Releases</a></p>
 </article>
 </section>
+<section class="status-summary" id="live-diagnostics" aria-live="polite">
+<h2>Последняя ошибка сборки и короткий обходной путь</h2>
+<p><strong data-diagnostic-state data-state="pending">ПОЛУЧЕНИЕ ДАННЫХ</strong></p>
+<p><strong>Ошибка / шаг:</strong> <span data-diagnostic-error>Загружаем последние проверки main…</span></p>
+<p><strong>Что делать сейчас:</strong> <span data-diagnostic-workaround>Ожидаем данные GitHub Actions.</span></p>
+<p><a data-diagnostic-log-link href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions" target="_blank" rel="noopener noreferrer" hidden>Открыть полный лог GitHub Actions</a></p>
+<p><small>Проверка обновляется автоматически каждые 30 секунд, пока страница открыта. При закрытии приложения опрос прекращается; при следующем открытии проверка запускается снова. Полный текст консоли остаётся в журнале соответствующего запуска GitHub Actions.</small></p>
+</section>
 <section class="status-summary" aria-label="План работ">
 <h2>План работ по фактическому состоянию</h2>
 <ol>
@@ -62,7 +70,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p>«Выполнено» означает, что источник действительно ответил и проверка прошла. «Ожидает» означает, что результат ещё не получен. «Сбой» означает подтверждённую ошибку. GitHub Pages и Worker имеют независимые процессы сборки и сетевые пути. Время их завершения может различаться, но release SHA опубликованных артефактов одного main commit должны совпадать. HTTP 200 без совпадения release identity не является подтверждением синхронизации. Android-уведомление об обновлении берёт версию из постоянного GitHub Release APK. Сборка, публикация и физическая проверка устройства учитываются отдельно.</p>
 <p><a href="{{ '/updates/' | relative_url }}">Центр обновлений</a> · <a href="{{ '/install/' | relative_url }}">Установка приложения</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
 </section>
-<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261219-independent-platform-status-3" defer></script>
+<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261220-live-diagnostics-4" defer></script>
 
 
 <section class="status-summary" id="platform-readiness">
