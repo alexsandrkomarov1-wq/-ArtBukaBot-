@@ -189,3 +189,16 @@ description: Подтверждённое состояние и незаверш
 - Установка нового APK на Samsung M55, перелистывание всех экранов, плавность рабочего стола, обновление поверх старой версии, сохранность данных и сквозная синхронизация пока не подтверждены физическим тестом.
 - Точка восстановления 1343 и правила неразрушающего восстановления сохраняются. Полный автономный комплект на физическом E: и тест восстановления данных в staging не подтверждены; наличие пути в документе не является доказательством наличия файлов.
 - KOMAROVA_CORE распространяется как личный семейный проект без продажи, платной подписки или коммерческого магазина. Для семьи использовать постоянные GitHub Releases; не объявлять временные Actions artifacts постоянной раздачей.
+
+## Актуализация после публикации platform-run1460 — 2026-12-20
+
+- Постоянный Release: https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460.
+- Workflow run 1460 (ID 50621135048) завершился success на source commit 5d559aa445d6393199bd1312d294bb3852af8dc0; Release создан и опубликован.
+- Android 1.2.7, versionCode 101460, package ID org.komarova.core. APK size 68,698,702 bytes; SHA-256 648e73da7b8bf4ac9382004a5cf5e7caa2b601f43c1cd75991a52c2717ff13a6.
+- Android apksigner: APK Signature Scheme v2 verified; certificate SHA-256 6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925 совпадает с прежним владельческим сертификатом. Keystore, alias и сертификат не менялись.
+- Desktop Windows/Linux/macOS версии 1.2.7 собраны. Windows installer unsigned без Authenticode; Linux AppImage unsigned; macOS arm64 DMG unsigned/not notarized.
+- Pages run 3370 success и Worker identity run 1702 success на том же source commit 5d559aa445d6393199bd1312d294bb3852af8dc0. Backend tests 3470, Main stability audit 1509, agent self-test 2583 и registry validation 101 также success.
+- В workflow platform-installers.yml добавлены path-ignore правила для release inventory metadata-only JSON, чтобы обновление реестра выпусков не создавало дублирующие APK. Изменения реестров по-прежнему публикуются через Pages и проверяются отдельно.
+- Текущие метаданные и страницы после публикации обновляются отдельным Pages/Worker прогоном; бинарный Release 1460 остаётся неизменным.
+- Физическая установка APK поверх старой версии на Samsung M55, сохранность локальных данных, реальное перелистывание всех экранов, плавность рабочего стола и end-to-end облачная передача не подтверждены CI и остаются пользовательской проверкой.
+- Полный автономный комплект на физическом E: и тест восстановления данных в staging по-прежнему не подтверждены.
