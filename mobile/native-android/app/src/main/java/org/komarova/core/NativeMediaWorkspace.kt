@@ -154,7 +154,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Button(onClick = { index = (index - 1 + visibleItems.size) % visibleItems.size; tiltX = 0f; tiltY = 0f }, enabled = visibleItems.size > 1) { Text("‹ Назад") }
-                Button(onClick = { index = (index + 1) % visibleItems.size; tiltX = 0f; tiltY = 0f }, enabled = items.size > 1) { Text("Вперёд ›") }
+                Button(onClick = { index = (index + 1) % visibleItems.size; tiltX = 0f; tiltY = 0f }, enabled = visibleItems.size > 1) { Text("Вперёд ›") }
             }
         }
         Text("Галерея устройства доступна только на Android. Фото читаются без копирования и изменения оригиналов; семейный архив остаётся отдельным.", style = MaterialTheme.typography.bodySmall)
