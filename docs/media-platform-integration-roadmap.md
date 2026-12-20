@@ -166,7 +166,7 @@ The current Supabase web preview now requests a short-lived signed object URL (6
 
 The cross-platform selection and acceptance gates are recorded in [docs/media-ai-runtime-decision.md](media-ai-runtime-decision.md).
 
-- Android source integration now declares AndroidX Media3 / ExoPlayer 1.9.4 and uses PlayerView in NativeMediaWorkspace instead of VideoView. This remains build-pending until Gradle CI and real-device playback pass; 1.9.4 is selected to preserve compileSdk 35.
+- Android source integration declares AndroidX Media3 / ExoPlayer 1.9.4 and uses PlayerView in `NativeMediaWorkspace` instead of VideoView. Gradle CI passed in platform installer run 1460: `:app:compileReleaseKotlin`, `:app:compileReleaseJavaWithJavac` and `:app:assembleRelease` completed successfully. Physical-device playback and interaction remain unverified; 1.9.4 is selected to preserve compileSdk 35.
 - Web/PWA retains HTML5 media playback. Desktop Electron still opens local media through the OS; libmpv is selected but not integrated yet. libVLC is deferred unless a reproducible format gap requires it.
 - Local AI candidates: Qwen3 1.7B Q4_K_M via llama.cpp, whisper.cpp multilingual Base Q5_0, and ONNX Runtime with task-specific models. None is claimed installed or live-verified.
 - Model weights remain optional downloads after explicit user action, never inside installers. Only one heavy local inference task runs at a time by default.

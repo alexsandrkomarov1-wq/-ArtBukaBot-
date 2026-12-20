@@ -17,6 +17,7 @@
 |---|---|
 | `LIVE_VERIFIED` | Подключение реально выполнено; проверены авторизация, запись, чтение, целостность и обработка отказа |
 | `IMPLEMENTED_LOCAL` | Код работает локально/в тестах, но нет подтверждённого рабочего подключения в production |
+| `BUILD_VERIFIED_DEVICE_PENDING` | Сборка приложения прошла в CI; реальная работа на физическом устройстве ещё не подтверждена |
 | `ADAPTER_CONFIGURED` | Есть адаптер или конфигурационная поддержка; реальные учётные данные и проверка провайдера отсутствуют |
 | `DESIGNED` | Архитектура и контракт описаны; реализация не завершена |
 | `RESEARCH` | Требуется проверить официальный API, OAuth, квоты и условия автоматизации |
@@ -228,7 +229,7 @@ Explorer — предварительная версия рабочего про
 | Plugin ID | Инструмент / класс | Роль | Интеграция | Статус |
 |---|---|---|---|---|
 | `video.html5-player` | Встроенный HTML5 video/audio | Воспроизведение в web/PWA | Системный браузерный media stack; поддерживаемые браузером форматы | `IMPLEMENTED_WEB_BASELINE` |
-| `video.android-media3` | AndroidX Media3 / ExoPlayer 1.9.4 | Нативное воспроизведение Android | NativeMediaWorkspace использует ExoPlayer и PlayerView; Gradle dependency добавлена; сборка и устройство ещё не проверены | `SOURCE_INTEGRATION_BUILD_PENDING` |
+| `video.android-media3` | AndroidX Media3 / ExoPlayer 1.9.4 | Нативное воспроизведение Android | `NativeMediaWorkspace` использует ExoPlayer и PlayerView; `assembleRelease` и `:app:compileReleaseKotlin` прошли в workflow run 50621135048 (platform-run1460); физическое воспроизведение на устройстве ещё не проверено | `BUILD_VERIFIED_DEVICE_PENDING` |
 | `video.desktop-libmpv` | libmpv | Встроенное воспроизведение Windows/Linux/macOS | Отдельный platform adapter; не включать libVLC одновременно без подтверждённого пробела | `SELECTED_IMPLEMENTATION_PENDING` |
 | `video.videojs` | Video.js | Расширенный веб-плеер, субтитры, дорожки и адаптивное воспроизведение | UI-компонент портала; URL выдаёт только защищённый backend | `RESEARCH` |
 | `video.vlc` | VLC / libVLC | Резерв совместимости и диагностика | Не входит в первую сборку; включать только после воспроизводимого тест-кейса, который не закрывает libmpv | `DEFERRED_FALLBACK` |
