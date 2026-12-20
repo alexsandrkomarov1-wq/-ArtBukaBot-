@@ -114,12 +114,12 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
                     galleryItems += item
                     galleryAlbums[item.uri] = album
                 }
-                galleryStatus = if (result.isEmpty()) "Доступных фотографий не найдено. Проверьте выбранный доступ к фото." else "Найдено фотографий: \${result.size}. Оригиналы не копируются и не изменяются."
+                galleryStatus = if (result.isEmpty()) "Доступных фотографий не найдено. Проверьте выбранный доступ к фото." else "Найдено фотографий: ${result.size}. Оригиналы не копируются и не изменяются."
                 showingGallery = true
                 galleryViewingPhoto = false
                 selectedAlbum = "Все альбомы"
                 index = 0
-            }.onFailure { galleryStatus = "Не удалось прочитать галерею: \${it.message ?: "ошибка доступа"}" }
+            }.onFailure { galleryStatus = "Не удалось прочитать галерею: ${it.message ?: "ошибка доступа"}" }
             galleryLoading = false
         }
     }
@@ -244,7 +244,7 @@ fun NativeMediaWorkspace(items: List<ArchiveItem>) {
             Surface(Modifier.fillMaxSize(), color = Color.Black) {
                 Column(Modifier.fillMaxSize().padding(12.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text("\${index + 1} / \${visibleItems.size} · \${galleryAlbums[current.uri] ?: "Фото"}", color = Color.White)
+                        Text("${index + 1} / ${visibleItems.size} · ${galleryAlbums[current.uri] ?: "Фото"}", color = Color.White)
                         Button(onClick = { galleryViewingPhoto = false; imageScale = 1f; imagePan = Offset.Zero }) { Text("Закрыть ✕") }
                     }
                     AndroidView(factory = { viewContext -> ImageView(viewContext).apply {
