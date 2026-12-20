@@ -47,7 +47,7 @@
     }
   ],
   "blocking_gates": {
-    "rebuild_desktop_packages_from_current_main": "pending_run_1453",
+    "rebuild_desktop_packages_from_current_main": "pending_latest_main_platform_build",
     "rerun_main_stability_audit_after_cache_assertion_fix": "pending_run_1502",
     "end_to_end_authenticated_cloud_sync": "not_implemented_or_not_verified",
     "durable_offline_outbox_and_cross_device_reconciliation": "not_verified",
@@ -92,10 +92,7 @@
   "next_candidate": {
     "target_version": "1.2.7",
     "source_branch": "main",
-    "source_commit": "a93e377673bd0dfafc21ca1f8e5a2d622308b25f",
-    "platform_installer_run_id": 50620789302,
-    "platform_installer_run_number": 1453,
-    "status": "queued_at_record_time",
-    "note": "Candidate only. Do not mark as released until the workflow finishes, release assets appear, and source SHA/version/signature/checksums are verified."
+    "status": "pending_platform_build_from_latest_main",
+    "note": "Candidate only. The next platform workflow must build the current main tree; do not reuse an older queued run or label this version as published."
   }
 }
