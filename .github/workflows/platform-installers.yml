@@ -9,6 +9,11 @@ on:
         default: false
   push:
     branches: [main]
+    paths-ignore:
+      - "*.md"
+      - "**/*.md"
+      - "docs/**"
+      - ".github/workflows/**"
 permissions:
   contents: read
 concurrency:
