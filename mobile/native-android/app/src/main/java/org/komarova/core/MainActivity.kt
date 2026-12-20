@@ -243,7 +243,7 @@ private fun NativeCoreApp() {
         ) { padding ->
             Surface(Modifier.fillMaxSize().padding(padding)) {
                 Column(Modifier.fillMaxSize().padding(horizontal = 14.dp, vertical = 10.dp), verticalArrangement = Arrangement.spacedBy(10.dp)) {
-                    Button(onClick = { (context as? ComponentActivity)?.finish() }) { Text("← Пространства") }
+                    Button(onClick = { (context as? ComponentActivity)?.finish() }) { Text("← Главная") }
                     Text("ЛОКАЛЬНЫЙ СЕМЕЙНЫЙ АРХИВ", style = MaterialTheme.typography.titleLarge)
                     Text("Ира Комарова · файлы остаются на устройстве", style = MaterialTheme.typography.bodyMedium)
                     Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {

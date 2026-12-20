@@ -124,7 +124,7 @@ public final class MainActivity extends ComponentActivity {
         styleToolbarButton(home);
         home.setOnClickListener(v -> showNativeHome());
         Button spaces = new Button(this);
-        spaces.setText("ПРОСТРАНСТВА");
+        spaces.setText("РАЗДЕЛЫ");
         styleToolbarButton(spaces);
         spaces.setOnClickListener(v -> showSpacesMenu());
         Button back = new Button(this);
@@ -243,6 +243,7 @@ public final class MainActivity extends ComponentActivity {
         eyebrow.setText("KOMAROVA_CORE · СЕМЕЙНОЕ ПРОСТРАНСТВО");
         eyebrow.setTextSize(11);
         eyebrow.setTextColor(Color.rgb(151, 123, 151));
+        eyebrow.setText("KOMAROVA_CORE · МОЙ МИР");
         content.addView(eyebrow);
         TextView title = new TextView(this);
         title.setText("Мой мир");
@@ -465,7 +466,7 @@ public final class MainActivity extends ComponentActivity {
         );
     }
 
-    private void showSpacesMenu() { showMenuLevel("Пространства", createSpacesMenu(), true); }
+    private void showSpacesMenu() { showMenuLevel("Разделы", createSpacesMenu(), true); }
     private void showMenuLevel(String title, List<NavEntry> entries, boolean root) {
         String[] labels = new String[entries.size()];
         for (int i = 0; i < entries.size(); i++) labels[i] = entries.get(i).title;

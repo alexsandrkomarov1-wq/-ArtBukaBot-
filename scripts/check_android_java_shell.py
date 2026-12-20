@@ -39,8 +39,12 @@ if "kc-native-navigation-style" not in java:
     raise SystemExit("Browser menu must be hidden when the native Android navigation is active")
 if "NativeSpaces" in kotlin_source or "context.startActivity(Intent(context, MainActivity" in kotlin_source:
     raise SystemExit("Duplicate native spaces navigation still creates another MainActivity")
-if "← Пространства" not in kotlin_source:
+if "← Главная" not in kotlin_source:
     raise SystemExit("Native local archive must return to the single main navigation shell")
+if 'spaces.setText("РАЗДЕЛЫ")' not in java or 'showMenuLevel("Разделы"' not in java:
+    raise SystemExit("Native Android navigation must use the current Sections entry, not the legacy Spaces label")
+if 'spaces.setText("ПРОСТРАНСТВА")' in java:
+    raise SystemExit("Legacy Android Spaces label must not remain in the visible toolbar")
 
 if "buildNativeHome()" not in java or "showNativeHome()" not in java or "openRoute(route)" not in java:
     raise SystemExit("Native Android home screen and route controller are incomplete")

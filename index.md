@@ -11,7 +11,7 @@ description: Семейная история, фотографии, памятн
 <div class="kc-desktop-wallpaper" data-kc-desktop-wallpaper aria-hidden="true"><img data-kc-wallpaper-image alt="" decoding="async" fetchpriority="high"></div>
 <header class="kc-home-hero">
 <div class="kc-home-copy">
-<p class="kc-home-eyebrow">KOMAROVA_CORE · СЕМЕЙНОЕ ПРОСТРАНСТВО</p>
+<p class="kc-home-eyebrow">KOMAROVA_CORE · МОЙ МИР</p>
 <h1 id="kc-home-title">Ира Комарова</h1>
 <p class="kc-home-lead">Семейная история, поколения, дорогие фотографии и места, к которым хочется возвращаться. Единое пространство памяти, творчества и общих открытий.</p><div class="kc-wallpaper-controls" data-kc-wallpaper-controls><div class="kc-wallpaper-controls__buttons"><button type="button" data-kc-wallpaper-prev aria-label="Предыдущая фотография заставки">←</button><button type="button" data-kc-wallpaper-next>Следующая фотография</button><button type="button" data-kc-wallpaper-auto aria-pressed="true">Автосмена включена</button></div><p data-kc-wallpaper-credit aria-live="polite">Заставка рабочего стола · открытые фотографии Wikimedia Commons</p></div>
 <p class="kc-subsection-link"><a href="{{ '/cartography/' | relative_url }}">Картографическая система · Земля, города и небо ↗</a></p>
