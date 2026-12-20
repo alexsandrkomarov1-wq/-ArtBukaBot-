@@ -263,16 +263,19 @@ public final class MainActivity extends ComponentActivity {
                     }
                     JSONArray releases = new JSONArray(body.toString());
                     Pattern tagPattern = Pattern.compile("-code([0-9]+)-run[0-9]+$");
+                    Pattern platformTagPattern = Pattern.compile("^platform-run([0-9]+)$");
                     for (int i = 0; i < releases.length(); i++) {
                         JSONObject release = releases.getJSONObject(i);
                         if (release.optBoolean("draft") || release.optBoolean("prerelease")) continue;
                         String tag = release.optString("tag_name", "");
-                        if (!tag.startsWith("android-v")) continue;
                         Matcher matcher = tagPattern.matcher(tag);
-                        if (!matcher.find()) continue;
+                        Matcher platformMatcher = platformTagPattern.matcher(tag);
                         int code;
-                        try { code = Integer.parseInt(matcher.group(1)); }
-                        catch (NumberFormatException ignored) { continue; }
+                        try {
+                            if (tag.startsWith("android-v") && matcher.find()) code = Integer.parseInt(matcher.group(1));
+                            else if (platformMatcher.matches()) code = 100000 + Integer.parseInt(platformMatcher.group(1));
+                            else continue;
+                        } catch (NumberFormatException ignored) { continue; }
                         if (code <= selectedCode) continue;
                         JSONArray assets = release.optJSONArray("assets");
                         if (assets == null) continue;
@@ -317,8 +320,8 @@ public final class MainActivity extends ComponentActivity {
                 }
                 new AlertDialog.Builder(this)
                     .setTitle("Доступно обновление KOMAROVA_CORE")
-                    .setMessage(releaseTag + "\\nТекущая версия: " + installedCode + "\\nНовая версия: " + releaseCode
-                        + "\\n\\nAPK будет загружен из GitHub Releases в папку «Загрузки». Установка запускается вами после завершения загрузки.")
+                    .setMessage(releaseTag + "\nТекущая версия: " + installedCode + "\nНовая версия: " + releaseCode
+                        + "\n\nПодписанный APK загружается из постоянного GitHub Releases. Android проверяет, что сертификат совпадает с установленной версией. Установка выполняется поверх текущего приложения; не удаляйте его и не очищайте данные. После загрузки подтвердите установку вручную.")
                     .setNegativeButton("Позже", (dialog, which) -> dialog.dismiss())
                     .setPositiveButton("Обновить", (dialog, which) -> downloadAndroidRelease(releaseUrl, releaseTag))
                     .show();
