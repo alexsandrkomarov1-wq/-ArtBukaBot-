@@ -222,7 +222,7 @@ public final class MainActivity extends ComponentActivity {
         addHomeRow(content, "Книги и аудиокниги", "/books/", "Музыка", "/music/");
         addHomeRow(content, "Фото, видео и плеер", "/media-player/", "Рабочее пространство", "/workspace/");
         addHomeSection(content, "ОБНОВЛЕНИЯ ПРИЛОЖЕНИЯ");
-        Button updateButton = homeButton("Проверить обновления APK", null);
+        Button updateButton = homeButton("Проверить обновление Android APK", null);
         updateButton.setOnClickListener(v -> checkForAndroidRelease(updateButton));
         content.addView(updateButton, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         TextView updateHint = new TextView(this);
@@ -338,7 +338,7 @@ public final class MainActivity extends ComponentActivity {
                 }
                 new AlertDialog.Builder(this)
                     .setTitle("Доступно обновление KOMAROVA_CORE")
-                    .setMessage(releaseTag + "\nТекущая версия: " + installedCode + "\nНовая версия: " + releaseCode
+                    .setMessage(releaseTag + "\nТекущая версия: " + installedVersionName + " (code " + installedCode + ")\nНовая версия: " + (releaseVersionName == null || releaseVersionName.isEmpty() ? "не указана" : releaseVersionName) + " (code " + releaseCode + ")"
                         + "\n\nПодписанный APK загружается из постоянного GitHub Releases. Android проверяет, что сертификат совпадает с установленной версией. Установка выполняется поверх текущего приложения; не удаляйте его и не очищайте данные. После загрузки подтвердите установку вручную.")
                     .setNegativeButton("Позже", (dialog, which) -> dialog.dismiss())
                     .setPositiveButton("Обновить", (dialog, which) -> downloadAndroidRelease(releaseUrl, releaseTag))
