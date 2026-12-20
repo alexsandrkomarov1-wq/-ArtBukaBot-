@@ -55,8 +55,10 @@ if "ignoreSearch: true" not in source:
 asset_handler = source.split('const isShellAsset =', 1)[-1]
 fresh_index = asset_handler.find("(await networkUpdate)")
 cached_index = asset_handler.find("(await caches.match(request, { ignoreSearch: true }))")
-if 'const CACHE_NAME = "komarova-core-offline-v58";' not in source:
-    raise SystemExit("offline worker cache must be bumped when asset delivery changes")
+if int(cache_version.group(1)) < 59:
+    raise SystemExit("offline worker cache must be v59 or newer after the family-board asset update")
+if '"/assets/images/ira-board-portrait.webp"' not in source:
+    raise SystemExit("offline worker does not precache the translucent family-board portrait")
 if fresh_index < 0 or cached_index < 0 or fresh_index > cached_index:
     raise SystemExit("offline worker serves stale cached scripts before fresh network assets")
 if not any(marker in source for marker in (
