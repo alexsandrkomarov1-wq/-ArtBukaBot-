@@ -40,7 +40,7 @@ The release includes latest.yml and a .blockmap for the Windows updater. These f
 
 ## Verify a download
 
-1. Download the required installer from the [explicit platform-run1406 release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1406).
+1. Download the required installer from the [explicit platform-run1411 release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1411).
 2. Download SHA256SUMS.txt from the same release.
 3. Calculate the local SHA-256 digest and compare it with the matching entry in the manifest.
 4. Check the signature status stated above before running the installer.
