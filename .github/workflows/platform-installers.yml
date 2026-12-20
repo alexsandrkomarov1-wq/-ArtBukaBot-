@@ -14,6 +14,11 @@ on:
       - "**/*.md"
       - "docs/**"
       - ".github/workflows/**"
+      # Release inventory and readiness metadata are published through Pages
+      # and validated separately; changing them must not create duplicate APKs.
+      - "CORE/registries/platform_client_manifest.json"
+      - "CORE/registries/release_readiness.json"
+      - "CORE/registries/release_artifact_registry_*.json"
 permissions:
   contents: read
 concurrency:
