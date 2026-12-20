@@ -27,8 +27,8 @@ description: Понятная помощь для Иры, диагностика
 <a class="support-action" href="{{ '/assistant/' | relative_url }}">Голосовой помощник</a>
 <a class="support-action" href="{{ '/updates/' | relative_url }}">Центр обновлений</a>
 <a class="support-action" href="{{ '/downloads/' | relative_url }}">Все загрузки</a>
-<a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460">Релиз Android 1.2.7</a>
-<a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1460/Ira-Komarova-Android-Release.apk">Скачать APK для Android</a>
+<a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1499">Релиз Android 1.2.8</a>
+<a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1499/Ira-Komarova-Android-Release.apk">Скачать APK для Android</a>
 <a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions">Проверки и сборки</a>
 <a class="support-action" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/issues/new?title=KOMAROVA_CORE%3A%20%D0%9E%D1%88%D0%B8%D0%B1%D0%BA%D0%B0%20%D0%B2%20%D0%BF%D1%80%D0%B8%D0%BB%D0%BE%D0%B6%D0%B5%D0%BD%D0%B8%D0%B8">Сообщить об ошибке</a>
 </div>
@@ -83,7 +83,7 @@ try { (Invoke-RestMethod "https://api.github.com/repos/alexsandrkomarov1-wq/-Art
 
 <h2>5. Официальные пакеты и передача Ире</h2>
 <p>Пакет считается готовым к передаче только после успешной сборки, проверки подписи, публикации в GitHub Releases и сверки контрольной суммы. Пока эти условия не выполнены, не используйте старый APK как замену новой версии.</p>
-<p><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460">Открыть последний опубликованный релиз</a>. На момент обновления этой страницы последний постоянный релиз — <strong>platform-run1460</strong> (Android 1.2.7, versionCode 101460; Desktop 1.2.7). Новый APK 1.2.7 опубликован в постоянном Release 1460. Перед установкой сверяйте подпись и SHA-256; физическая проверка на Samsung M55 ещё ожидает подтверждения.</p>
+<p><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1499">Открыть последний опубликованный релиз</a>. На момент обновления этой страницы последний постоянный релиз — <strong>platform-run1499</strong> (Android 1.2.8, versionCode 101499; Desktop 1.2.8). Новый APK 1.2.8 опубликован в постоянном Release 1460. Перед установкой сверяйте подпись и SHA-256; физическая проверка на Samsung M55 ещё ожидает подтверждения.</p>
 <ol>
 <li>Откройте последний опубликованный релиз и найдите файл <code>Ira-Komarova-Android-Release.apk</code>.</li>
 <li>Скачайте файл полностью. Не используйте временную ссылку на Actions Artifact.</li>
