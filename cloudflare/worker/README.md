@@ -21,12 +21,14 @@ Configure the existing Worker `artbukabot` under Cloudflare Dashboard → Worker
 
 - Git repository: `alexsandrkomarov1-wq/-ArtBukaBot-`.
 - Production branch: `main`.
-- Root directory: `/`.
-- Build command: `bash cloudflare/worker/build-site-for-workers-builds.sh`.
-- Deploy command: `bash cloudflare/worker/deploy-from-workers-builds.sh`.
+- Root directory: `/cloudflare/worker`.
+- Build command: `bash build-site.sh`.
+- Deploy command: `bash deploy-from-workers-builds.sh`.
+
+The `build-site.sh` entry point is intentionally located in this root. It resolves the repository root (`../..`) and invokes `build-site-for-workers-builds.sh`; do not replace it with a root-relative command while keeping this Root directory.
 - Disable preview deployments for this production Worker.
 
-The deploy script checks Cloudflare's injected `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`, then deploys that exact commit and writes the SHA into `KCORE_RELEASE_SHA`. The Worker exposes it through `/release.json` and `/health`.
+The deploy entry point resolves the repository root itself. The deploy script checks Cloudflare's injected `WORKERS_CI_BRANCH` and `WORKERS_CI_COMMIT_SHA`, then deploys that exact commit and writes the SHA into `KCORE_RELEASE_SHA`. The Worker exposes it through `/release.json` and `/health`.
 
 **Do not create a Cloudflare API token for this repository. Do not add `CLOUDFLARE_API_TOKEN` to GitHub Actions secrets.** Workers Builds manages its own deployment credential after the Git integration is authorized; the credential is not placed in this repository or exposed to the user. Local interactive Wrangler work may use `wrangler login` (Cloudflare OAuth).
 
