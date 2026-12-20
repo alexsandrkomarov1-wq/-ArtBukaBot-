@@ -291,7 +291,12 @@ private fun NativeCoreApp() {
                             "Книги" -> NativeBooksLibrary()
                             "Музыка" -> NativeMusicPlayer(archive)
                             "Творчество" -> NativeArtStudio()
-                            else -> NativeInfo("Состояние устройства", "Режим: локальный\n$thermal\nОблачная синхронизация: не подключена")
+                            else -> Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                                NativeInfo("Состояние устройства", "Режим: локальный\n$thermal\nОблачная синхронизация: не подключена")
+                                Text("Живая диагностика и голосовой помощник", style = MaterialTheme.typography.titleMedium)
+                                Text("Проверка GitHub Actions, Pages и Worker. Голосовые функции зависят от возможностей WebView и системных языковых пакетов.")
+                                Button(onClick = { context.startActivity(Intent(context, NativeAssistantActivity::class.java)) }) { Text("Открыть помощника") }
+                            }
                         }
                     }
                     Text("Локальные данные остаются на устройстве до явного экспорта.", style = MaterialTheme.typography.labelSmall)
