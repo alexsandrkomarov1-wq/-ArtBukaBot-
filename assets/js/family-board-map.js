@@ -55,7 +55,7 @@
       const article = document.createElement("article");
       article.className = "fb-post" + (post.pinned ? " is-pinned" : "");
       const top = document.createElement("div"); top.className = "fb-post-top";
-      const kind = document.createElement("span"); kind.className = "fb-post-kind"; kind.textContent = post.kind + (post.id.startsWith("POST-DEMO") ? " · пример" : "");
+      const kind = document.createElement("span"); kind.className = "fb-post-kind"; kind.textContent = post.kind + (post.id.startsWith("POST-SEED-") ? " · пример" : "");
       const date = document.createElement("time"); date.className = "fb-post-date"; date.dateTime = post.createdAt; date.textContent = formatDate(post.createdAt);
       top.append(kind,date);
       const title = document.createElement("h3"); title.textContent = post.title;
@@ -63,9 +63,9 @@
       const meta = document.createElement("div"); meta.className = "fb-post-meta"; meta.textContent = "Автор: " + post.author + " · " + post.id;
       const actions = document.createElement("div"); actions.className = "fb-post-actions";
       const vote = document.createElement("button"); vote.type="button"; vote.className="fb-small-button"; vote.textContent="Поддержать · " + (post.votes || 0);
-      vote.addEventListener("click", () => { if (!post.id.startsWith("POST-DEMO")) { post.votes=(post.votes||0)+1; persist(); renderPosts(); } else { vote.textContent="Пример голосования · " + ((post.votes||0)+1); } });
+      vote.addEventListener("click", () => { if (!post.id.startsWith("POST-SEED-")) { post.votes=(post.votes||0)+1; persist(); renderPosts(); } else { vote.textContent="Пример голосования · " + ((post.votes||0)+1); } });
       actions.append(vote);
-      if (!post.id.startsWith("POST-DEMO")) {
+      if (!post.id.startsWith("POST-SEED-")) {
         const pin = document.createElement("button"); pin.type="button"; pin.className="fb-small-button"; pin.textContent=post.pinned?"Открепить":"Закрепить";
         pin.addEventListener("click",()=>{post.pinned=!post.pinned;persist();renderPosts();}); actions.append(pin);
         const remove = document.createElement("button"); remove.type="button"; remove.className="fb-small-button"; remove.textContent="Удалить";
@@ -77,7 +77,7 @@
       const input=document.createElement("input");input.maxLength=300;input.placeholder="Добавить комментарий";input.setAttribute("aria-label","Комментарий");
       const submit=document.createElement("button");submit.type="submit";submit.className="fb-small-button";submit.textContent="Ответить";
       commentForm.append(input,submit);
-      commentForm.addEventListener("submit",event=>{event.preventDefault();if(!input.value.trim())return;if(post.id.startsWith("POST-DEMO")){const note=document.createElement("div");note.className="fb-comment";note.textContent="Демо: комментарии к примеру не сохраняются.";comments.append(note);input.value="";return;}post.comments=post.comments||[];post.comments.push(input.value.trim());persist();renderPosts();});
+      commentForm.addEventListener("submit",event=>{event.preventDefault();if(!input.value.trim())return;if(post.id.startsWith("POST-SEED-")){const note=document.createElement("div");note.className="fb-comment";note.textContent="Демо: комментарии к примеру не сохраняются.";comments.append(note);input.value="";return;}post.comments=post.comments||[];post.comments.push(input.value.trim());persist();renderPosts();});
       article.append(top,title,body,meta,actions,comments,commentForm);feed.append(article);
     });
   };
@@ -87,7 +87,7 @@
     const data = new FormData(form);
     const title = safeText(data.get("title")).trim(), body = safeText(data.get("body")).trim();
     if (!title || !body) return;
-    state.posts.push({ id:makeId("POST-DEMO"), title, body, kind:safeText(data.get("kind")), author:"Участник 1 · демо", createdAt:now(), pinned:false, votes:0, comments:[] });
+    state.posts.push({ id:makeId("POST-LOCAL"), title, body, kind:safeText(data.get("kind")), author:"Участник 1 · демо", createdAt:now(), pinned:false, votes:0, comments:[] });
     persist(); form.reset(); renderPosts();
   });
   $("[data-fb-filter]").addEventListener("change",renderPosts);
