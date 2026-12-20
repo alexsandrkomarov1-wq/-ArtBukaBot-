@@ -67,6 +67,7 @@ class NativeAssistantActivity : ComponentActivity() {
             view.stopLoading()
             view.destroy()
         }
+        assistantWebView = null
         super.onDestroy()
     }
 }
