@@ -34,3 +34,21 @@ This file records two preserved recovery positions. It does not modify applicati
 - The recovery checkpoint must be a separate archive from the installer bundle.
 - Never include private signing keys, passwords, tokens or secrets in a recovery archive.
 - Do not claim physical installation or device runtime verification from CI results alone.
+
+## 5. Owner-confirmed and CI-verified platform checkpoint — 2026-12-20
+- Source branch: main
+- Source commit: d072ccc16e1bc60d34ac1f55e1b1984d9d9941fc
+- Unified release: [platform-run1540](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1540)
+- Android-only release: [android-v1.2.9-code101540-run1540](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/android-v1.2.9-code101540-run1540)
+- Android package: version 1.2.9 / versionCode 101540; signed with the existing owner keystore.
+- Android APK SHA-256: fc024f87579b6a8697a7f3a22cafd788bae44edcf4c3fcced9ef7b22b3c9204e.
+- Owner acceptance: Android application and Windows-PC browser web application were both reported working by the owner on 2026-12-20. The Windows confirmation is for the browser web app, not the standalone desktop EXE.
+- GitHub Actions: main stability #1654, Pages build/deploy/live verification #3515, platform installers #1540 — all success.
+- Cloudflare Workers verification #1847: commit_sha, runtime_sha, and asset_sha all equal the source commit above; health_ok=true.
+- Windows x64 installer was built and its updater metadata (latest.yml and blockmap) validated. It is unsigned because Authenticode signing material was not configured; no owner-side installation test is recorded.
+- Separate Recovery ZIP Actions artifact digest: sha256:6006cbf8ec3b903078245a9f11171f5df7000a09a7ef8fdb43d07350a2235b7a (4,447,928 bytes).
+- Separate all-platform ZIP Actions artifact digest: sha256:9e300ff30d7253c8092ba8192a5612acc704c93caa564417ac960c4eec2bb51c (368,080,999 bytes).
+- The two archives are separate artifacts with different digests. Both are attached to the unified GitHub Release.
+- Linux AppImage is unsigned; macOS DMG is unsigned and not notarized.
+- Preserve all earlier recovery points. Do not replace Android signing material, package identity, or prior checkpoints.
+- This checkpoint proves CI publication and the owner's Android/browser acceptance. It does not claim manual Windows EXE installation or end-to-end desktop auto-update verification.
