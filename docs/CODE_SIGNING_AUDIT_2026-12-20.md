@@ -99,3 +99,11 @@
 - Android package ID остаётся `org.komarova.core`; ожидаемый release certificate SHA-256 остаётся `6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925`. Keystore, alias и сертификат не заменялись.
 - Windows `verifyUpdateCodeSignature: false` — настройка updater, не доказательство подписи; Windows run 1418 unsigned. Linux AppImage unsigned. macOS DMG unsigned and not notarized.
 - Android 1.2.7 и Desktop 1.2.7 — целевая версия следующей сборки; до успешной сборки, apksigner-проверки, постоянной публикации и сверки assets она не считается выпущенной.
+
+## Проверка подписи выпуска 1460 — 2026-12-20
+
+- Android release run 1460 (50621135048): Gradle BUILD SUCCESSFUL; versionCode 101460; apksigner verified APK Signature Scheme v2; signer certificate SHA-256 6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925; RSA 3072. Сертификат совпадает с ранее подтверждённым владельческим сертификатом.
+- Опубликованный APK: Ira-Komarova-Android-Release.apk, SHA-256 648e73da7b8bf4ac9382004a5cf5e7caa2b601f43c1cd75991a52c2717ff13a6.
+- Windows run 1460 installer unsigned: Authenticode credentials are not configured. Windows updater verifyUpdateCodeSignature remains false by owner instruction; this does not imply a binary signature.
+- Linux AppImage unsigned. macOS arm64 DMG unsigned and not notarized. Не переносить Android сертификат на Windows/macOS/Linux и не менять существующие ключи.
+- Physical installation/update and data continuity remain unverified.
