@@ -9,7 +9,7 @@ description: Official KOMAROVA_CORE releases, platform installers, version and d
 
 Download packages are published through the project's [GitHub Releases](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/latest). The release page contains the current installers, the complete platform ZIP and SHA-256 checksums.
 
-**Current published release (20 December 2026):** `platform-run1406`, built from source commit `0e3855d48ffa6ffb962b9130b47f988ddef5cbd5` (workflow run `50565567660`). Android is version **1.2.4**, versionCode **101406**. Windows Desktop is version **1.2.5**. The release is published as the latest GitHub Release. Use the [explicit platform-run1406 release page](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1406) to inspect its assets and SHA-256 manifest.
+**Current published release (20 December 2026):** `platform-run1411`, built from source commit `c30eaf60b6e1442f2bdeef49ec4070c4322b4123` (workflow run `50566843626`). Android is version **1.2.4**, versionCode **101411**. Windows Desktop is version **1.2.5**. The release is published as the latest GitHub Release. Use the [explicit platform-run1411 release page](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1411) to inspect its assets and SHA-256 manifest.
 
 The previous release references to platform-run1349 and platform-run1350 described an earlier release-ordering incident and are no longer current. They must not be used to identify the current package.
 
@@ -17,7 +17,7 @@ The previous release references to platform-run1349 and platform-run1350 describ
 
 | Platform | Current published version | Package | Signature status |
 |---|---:|---|---|
-| Android | 1.2.4 · versionCode 101406 | Android APK | Build workflow verifies the release signing certificate against the expected certificate fingerprint. APK signature verification passed with one signer using APK Signature Scheme v2. |
+| Android | 1.2.4 · versionCode 101411 | Android APK | Build workflow verifies the release signing certificate against the expected certificate fingerprint. APK signature verification passed with one signer using APK Signature Scheme v2. |
 | Windows | 1.2.5 | Windows x64 Setup.exe | Unsigned unless Authenticode secrets are configured and signature verification passes. |
 | Linux | 1.2.5 | x86_64 AppImage | Unsigned. |
 | macOS | 1.2.5 | arm64 DMG | Unsigned and not notarized. |
