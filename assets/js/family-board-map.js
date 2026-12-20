@@ -38,21 +38,15 @@
     const viewport = boardViewport();
     if (!viewport || viewport.dataset.fbReady === "true") return;
     viewport.dataset.fbReady = "true";
-    if (!window.KCWorkspaceInteraction) return;
-    window.KCWorkspaceInteraction.bindSurface({
-      element: viewport,
-      itemSelector: ".fb-post",
-      minScale: 0.55,
-      maxScale: 1.8,
-      threshold: 6,
-      getState: () => boardLayout,
-      applyState: next => {
-        boardLayout = { ...boardLayout, ...next };
-        applyBoardTransform();
-      },
-      saveState: saveBoardLayout
-    });
-
+    const setScaleAt = (nextScale, clientX, clientY) => {
+      const rect = viewport.getBoundingClientRect();
+      const px = clientX - rect.left, py = clientY - rect.top;
+      const scale = Math.min(1.8, Math.max(.55, nextScale));
+      const ratio = scale / boardLayout.scale;
+      boardLayout.x = px - (px - boardLayout.x) * ratio;
+      boardLayout.y = py - (py - boardLayout.y) * ratio;
+      boardLayout.scale = scale;
+      applyBoardTransform();
       saveBoardLayout();
     };
     const updateZoom = factor => {
@@ -70,70 +64,23 @@
     });
     viewport.addEventListener("wheel", event => {
       event.preventDefault();
-      const factor = Math.exp(-event.deltaY * .0015);
-      setScaleAt(boardLayout.scale * factor, event.clientX, event.clientY);
+      setScaleAt(boardLayout.scale * Math.exp(-event.deltaY * .0015), event.clientX, event.clientY);
     }, { passive: false });
-    viewport.addEventListener("pointerdown", event => {
-      if (event.button !== 0 && event.pointerType === "mouse") return;
-      const card = event.target.closest(".fb-post");
-      const interactive = event.target.closest("button,a,input,textarea,select,form,label,[contenteditable='true']");
-      if (card && interactive) return;
-      viewport.setPointerCapture(event.pointerId);
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      if (pointers.size === 2) {
-        const pts = Array.from(pointers.values());
-        const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
-        gesture = { type: "pinch", distance: Math.hypot(dx, dy), scale: boardLayout.scale, centerX: (pts[0].x + pts[1].x) / 2, centerY: (pts[0].y + pts[1].y) / 2 };
-      } else if (card) {
-        const id = card.dataset.fbPostId;
-        const pos = boardLayout.positions[id] || { x: parseFloat(card.style.left) || 0, y: parseFloat(card.style.top) || 0 };
-        gesture = { type: "card", id, card, startX: event.clientX, startY: event.clientY, originX: pos.x, originY: pos.y, moved: false };
-        card.classList.add("is-dragging");
-      } else {
-        gesture = { type: "pan", startX: event.clientX, startY: event.clientY, originX: boardLayout.x, originY: boardLayout.y };
-      }
-    });
-    viewport.addEventListener("pointermove", event => {
-      if (!pointers.has(event.pointerId)) return;
-      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
-      if (pointers.size >= 2 && gesture?.type === "pinch") {
-        const pts = Array.from(pointers.values()).slice(0, 2);
-        const dx = pts[1].x - pts[0].x, dy = pts[1].y - pts[0].y;
-        const distance = Math.max(1, Math.hypot(dx, dy));
-        const cx = (pts[0].x + pts[1].x) / 2, cy = (pts[0].y + pts[1].y) / 2;
-        const rect = viewport.getBoundingClientRect();
-        const ratio = clampScale(gesture.scale * distance / gesture.distance) / boardLayout.scale;
-        const px = cx - rect.left, py = cy - rect.top;
-        boardLayout.x = px - (px - boardLayout.x) * ratio;
-        boardLayout.y = py - (py - boardLayout.y) * ratio;
-        boardLayout.scale = clampScale(gesture.scale * distance / gesture.distance);
-        applyBoardTransform();
-        return;
-      }
-      if (!gesture || gesture.type === "pinch") return;
-      const dx = event.clientX - gesture.startX, dy = event.clientY - gesture.startY;
-      if (Math.abs(dx) + Math.abs(dy) > 4) gesture.moved = true;
-      if (gesture.type === "card") {
-        const pos = { x: gesture.originX + dx / boardLayout.scale, y: gesture.originY + dy / boardLayout.scale };
-        boardLayout.positions[gesture.id] = pos;
-        gesture.card.style.left = pos.x + "px"; gesture.card.style.top = pos.y + "px";
-      } else {
-        boardLayout.x = gesture.originX + dx; boardLayout.y = gesture.originY + dy; applyBoardTransform();
-      }
-    });
-    const finishPointer = event => {
-      pointers.delete(event.pointerId);
-      if (gesture?.type === "card") gesture.card.classList.remove("is-dragging");
-      if (gesture?.type === "pinch" && pointers.size === 1) {
-        const remaining = Array.from(pointers.values())[0];
-        gesture = { type: "pan", startX: remaining.x, startY: remaining.y, originX: boardLayout.x, originY: boardLayout.y };
-      } else if (!pointers.size) {
-        if (gesture && gesture.moved) saveBoardLayout();
-        gesture = null;
-      }
-    };
-    viewport.addEventListener("pointerup", finishPointer);
-    viewport.addEventListener("pointercancel", finishPointer);
+    if (window.KCWorkspaceInteraction) {
+      window.KCWorkspaceInteraction.bindSurface({
+        element: viewport,
+        itemSelector: ".fb-post",
+        minScale: .55,
+        maxScale: 1.8,
+        threshold: 6,
+        getState: () => boardLayout,
+        applyState: next => {
+          boardLayout = { ...boardLayout, ...next };
+          applyBoardTransform();
+        },
+        saveState: saveBoardLayout
+      });
+    }
     applyBoardTransform();
   };
   const demoPerson = "PERSON-DEMO-01";
