@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v58";
+const CACHE_NAME = "komarova-core-offline-v59";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -22,7 +22,7 @@ const CORE_ASSETS = [
   "/assets/js/media-archive-gallery.js", "/assets/js/media-vault.js", "/assets/js/media-library.js", "/assets/js/kc-media-compression.js", "/assets/js/camera-studio.js", "/assets/js/media-studio-light.js", "/assets/js/kc-native-media-player.js",
   "/assets/js/ira-art-space.js", "/assets/js/ira-paint-by-number.js", "/assets/js/ira-art-gallery.js",
   "/assets/css/style.css", "/assets/css/assistant-menu.css", "/assets/css/experience-shell.css", "/assets/css/book-world.css",
-  "/assets/css/family-board.css", "/assets/css/pwa-install.css", "/assets/css/ira-soft-theme.css",
+  "/assets/css/family-board.css", "/assets/images/ira-board-portrait.webp", "/assets/css/pwa-install.css", "/assets/css/ira-soft-theme.css",
   "/assets/css/kc-floral-workspaces.css", "/assets/css/kc-festive-responsive.css",
   "/assets/css/kc-architecture-theme.css", "/assets/css/ira-home-responsive.css",
   "/assets/css/kc-museum-interiors.css", "/assets/css/kc-atelier-visual.css",
