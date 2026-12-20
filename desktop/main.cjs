@@ -5,7 +5,7 @@ const fs = require("node:fs");
 const path = require("node:path");
 const root = path.resolve(__dirname, "site");
 const mime = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".webmanifest":"application/manifest+json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".webp":"image/webp", ".gif":"image/gif", ".ico":"image/x-icon", ".woff":"font/woff", ".woff2":"font/woff2", ".ttf":"font/ttf", ".mp3":"audio/mpeg", ".m4a":"audio/mp4", ".ogg":"audio/ogg", ".wav":"audio/wav", ".mp4":"video/mp4", ".webm":"video/webm", ".pdf":"application/pdf" };
-let server, windowRef, updateDownloaded = false, updateCheckInProgress = false;
+let server, windowRef, updateDownloaded = false, updateCheckInProgress = false, updateDownloadWatchdog;
 function send(res, status, message) { res.writeHead(status, { "Content-Type":"text/plain; charset=utf-8", "X-Content-Type-Options":"nosniff" }); res.end(message); }
 function serve(req, res) {
   let pathname;
@@ -35,6 +35,13 @@ function startServer() {
 function reportUpdate(state, message, extra = {}) {
   if (windowRef && !windowRef.isDestroyed()) windowRef.webContents.send("updater:status", { state, message, ...extra });
 }
+function armUpdateDownloadWatchdog() {
+  clearTimeout(updateDownloadWatchdog);
+  updateDownloadWatchdog = setTimeout(() => {
+    updateDownloadWatchdog = null;
+    reportUpdate("error", "Загрузка обновления не отвечает. Кнопка разблокирована, проверку можно повторить.");
+  }, 120000);
+}
 function configureAutoUpdates() {
   if (!app.isPackaged || process.platform !== "win32") return;
   autoUpdater.autoDownload = false;
@@ -45,20 +52,27 @@ function configureAutoUpdates() {
   autoUpdater.on("checking-for-update", () => reportUpdate("checking", "Проверяем наличие новой версии…"));
   autoUpdater.on("update-available", info => {
     updateCheckInProgress = false;
+    armUpdateDownloadWatchdog();
     reportUpdate("downloading", "Доступна версия " + info.version + ". Начинаем безопасную загрузку…", { version: info.version });
     autoUpdater.downloadUpdate().catch(error => {
+      clearTimeout(updateDownloadWatchdog);
+      updateDownloadWatchdog = null;
       console.error("KOMAROVA_CORE update download failed:", error);
       reportUpdate("error", "Не удалось загрузить обновление: " + error.message);
     });
   });
   autoUpdater.on("update-not-available", info => { updateCheckInProgress = false; reportUpdate("not-available", "Установлена последняя версия (" + app.getVersion() + ").", { version: info.version }); });
-  autoUpdater.on("download-progress", progress => reportUpdate("downloading", "Загрузка обновления: " + Math.round(progress.percent) + "%", { percent: progress.percent }));
+  autoUpdater.on("download-progress", progress => { armUpdateDownloadWatchdog(); reportUpdate("downloading", "Загрузка обновления: " + Math.round(progress.percent) + "%", { percent: progress.percent }); });
   autoUpdater.on("update-downloaded", info => {
+    clearTimeout(updateDownloadWatchdog);
+    updateDownloadWatchdog = null;
     updateCheckInProgress = false;
     updateDownloaded = true;
     reportUpdate("downloaded", "Версия " + info.version + " загружена и готова к установке.", { version: info.version });
   });
   autoUpdater.on("error", error => {
+    clearTimeout(updateDownloadWatchdog);
+    updateDownloadWatchdog = null;
     console.error("KOMAROVA_CORE updater error:", error);
     updateCheckInProgress = false;
     reportUpdate("error", "Ошибка обновления: " + error.message);
@@ -67,20 +81,20 @@ function configureAutoUpdates() {
     if (updateCheckInProgress) return { ok: false, message: "Проверка уже выполняется." };
     if (updateDownloaded) return { ok: true, message: "Обновление уже загружено." };
     updateCheckInProgress = true;
+    let timeout;
     try {
-      let timeout;
       const result = await Promise.race([
         autoUpdater.checkForUpdates(),
         new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Проверка обновлений превысила лимит времени.")), 60000); })
       ]);
-      clearTimeout(timeout);
-      updateCheckInProgress = false;
       if (!result || !result.updateInfo) return { ok: false, message: "Сервер не вернул сведения о версии." };
       return { ok: true, version: result.updateInfo.version };
     } catch (error) {
-      updateCheckInProgress = false;
       reportUpdate("error", "Не удалось проверить обновления: " + error.message);
       return { ok: false, message: error.message };
+    } finally {
+      clearTimeout(timeout);
+      updateCheckInProgress = false;
     }
   });
   ipcMain.handle("updater:install", async () => {
