@@ -58,7 +58,7 @@ $("assistant-send").addEventListener("click",()=>submit($("assistant-input").val
 $("assistant-input").addEventListener("keydown",event=>{if(event.key==="Enter")submit($("assistant-input").value);});
 document.querySelectorAll("[data-assistant-prompt]").forEach(button=>button.addEventListener("click",()=>submit(button.dataset.assistantPrompt)));
 $("assistant-refresh").addEventListener("click",refresh);
-window.KCNativeVoice={onResult:transcript=>{avatarState("idle");submit(transcript);},onError:message=>{avatarState("idle");$("assistant-voice-note").textContent="Голосовой ввод: "+String(message||"ошибка");},onListening:()=>{avatarState("listening");$("assistant-voice-note").textContent="Слушаю. Говорите после системного сигнала.";}}
+window.KCNativeVoice={onResult:transcript=>{avatarState("idle");submit(transcript);},onError:message=>{avatarState("idle");$("assistant-voice-note").textContent="Голосовая функция: "+String(message||"ошибка");},onListening:()=>{avatarState("listening");$("assistant-voice-note").textContent="Слушаю. Говорите после системного сигнала.";},onSpeechDone:()=>avatarState("idle")}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mic=$("assistant-mic");
 if(nativeVoice&&typeof nativeVoice.startListening==="function"){

@@ -8,6 +8,7 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
 import android.webkit.JavascriptInterface
 import android.webkit.PermissionRequest
 import android.webkit.WebChromeClient
@@ -74,6 +75,15 @@ class NativeAssistantActivity : ComponentActivity() {
                     ttsReady = false
                     notifyJsError("На устройстве не установлен русский голос TTS")
                 }
+                textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {}
+                    override fun onDone(utteranceId: String?) {
+                        if (utteranceId == "ira-assistant") evaluateVoiceCallback("onSpeechDone", "")
+                    }
+                    override fun onError(utteranceId: String?) {
+                        evaluateVoiceCallback("onError", "Не удалось воспроизвести голосовой ответ")
+                    }
+                })
             }
         }
 
@@ -138,7 +148,6 @@ class NativeAssistantActivity : ComponentActivity() {
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
                     putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ru-RU")
                     putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
-                    putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
                 }
                 recognizer.startListening(intent)
             }
