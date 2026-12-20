@@ -73,7 +73,20 @@ permalink: /family-board/
     </label>
     <span data-fb-storage-state>Локальное сохранение включено</span>
   </div>
-  <div class="fb-feed" data-fb-feed aria-live="polite"></div>
+  <div class="fb-board-tools" role="group" aria-label="Управление доской">
+    <span>Перемещение: перетащите свободное место или карточку. Масштаб: колесо мыши или кнопки.</span>
+    <div class="fb-board-zoom">
+      <button class="fb-small-button" type="button" data-fb-zoom-out aria-label="Уменьшить масштаб">−</button>
+      <button class="fb-small-button" type="button" data-fb-zoom-reset>Сбросить вид</button>
+      <button class="fb-small-button" type="button" data-fb-zoom-in aria-label="Увеличить масштаб">+</button>
+      <button class="fb-small-button" type="button" data-fb-layout-reset>Вернуть карточки</button>
+    </div>
+  </div>
+  <div class="fb-board-viewport" data-fb-board-viewport aria-label="Рабочее поле доски объявлений">
+    <div class="fb-board-world" data-fb-board-world>
+      <div class="fb-feed" data-fb-feed aria-live="polite"></div>
+    </div>
+  </div>
 </section>
 
 <section id="fb-map-panel" class="fb-panel" data-fb-panel="map" hidden>
