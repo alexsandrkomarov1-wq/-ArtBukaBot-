@@ -1,7 +1,7 @@
 title: "KOMAROVA_CORE · Мой мир"
 description: "KOMAROVA_CORE — личная цифровая среда для семьи, медиатеки, документов, путешествий, творчества и повседневной жизни."
 lang: ru
-url: ""
+url: "https://alexsandrkomarov1-wq.github.io"
 baseurl: "/-ArtBukaBot-"
 markdown: kramdown
 theme: minima
@@ -51,7 +51,7 @@ exclude:
   - tmp
   - temp
   - coverage
-  - "*.pyc"
+  - " *.pyc"
   - "*.pyo"
   - "*.log"
   - "*.tmp"
