@@ -16,6 +16,9 @@ for path in (worker, home, offline, manifest):
         raise SystemExit(f"missing offline PWA output: {path}")
 
 source = worker.read_text(encoding="utf-8")
+installer = (site / "assets/js/pwa-install.js").read_text(encoding="utf-8")
+if "isLocalPackage" not in installer or "navigator.serviceWorker.getRegistrations()" not in installer or "if (!isLocalPackage && \"serviceWorker\" in navigator" not in installer:
+    raise SystemExit("local Windows package must unregister/skip PWA workers to avoid the network-offline fallback")
 required = (
     'request.mode === "navigate"',
     'caches.match(request',
