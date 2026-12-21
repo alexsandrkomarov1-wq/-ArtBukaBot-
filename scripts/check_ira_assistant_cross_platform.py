@@ -12,6 +12,7 @@ runtime = read("assets/js/live-assistant.js")
 android = read("mobile/native-android/app/src/main/java/org/komarova/core/NativeAssistantActivity.kt")
 manifest = read("mobile/native-android/app/src/main/AndroidManifest.xml")
 desktop = read("desktop/main.cjs")
+pwa_install = read("assets/js/pwa-install.js")
 desktop_package = read("desktop/package.json")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
 checks = {
@@ -38,6 +39,8 @@ checks = {
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
     "Windows grants audio permission only to its local origin": "setPermissionRequestHandler" in desktop and "audioOnly" in desktop and "127.0.0.1:43871" in desktop,
+    "Windows desktop clears only its loopback PWA worker/cache before opening the packaged site": 'clearStorageData({' in desktop and '"serviceworkers", "cachestorage"' in desktop and 'origin: "http://127.0.0.1:" + port' in desktop,
+    "Local Windows package unregisters and skips browser PWA workers": "isLocalPackage" in pwa_install and "navigator.serviceWorker.getRegistrations()" in pwa_install and 'if (!isLocalPackage && "serviceWorker" in navigator' in pwa_install,
 }
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
