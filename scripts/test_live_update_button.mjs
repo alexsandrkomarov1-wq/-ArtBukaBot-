@@ -75,6 +75,13 @@ try {
     assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
       target.name + " popup must open the assistant page, not the homepage");
     const portraitInfo = await portrait.evaluate(async img => {
+      const deadline = Date.now() + 20000;
+      while (Date.now() < deadline && (!img.currentSrc || img.naturalWidth <= 0)) {
+        await new Promise(resolve => setTimeout(resolve, 100));
+      }
+      if (!img.currentSrc || img.naturalWidth <= 0) {
+        return { loaded: false, src: img.currentSrc, width: img.naturalWidth, error: "portrait source did not finish loading within 20 seconds" };
+      }
       try {
         await img.decode();
         return { loaded: img.complete && img.naturalWidth > 0, src: img.currentSrc, width: img.naturalWidth };
