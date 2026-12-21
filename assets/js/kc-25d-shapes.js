@@ -15,7 +15,9 @@ function validate(mesh,projected){
  if(!mesh||!Array.isArray(mesh.v)||!Array.isArray(mesh.e)||!Array.isArray(mesh.f))throw Error("Геометрия фигуры неполная.");
  if(mesh.v.length<4||mesh.e.length<4||mesh.f.length<4)throw Error("Недостаточно элементов для замкнутой фигуры.");
  for(const edge of mesh.e)if(!Array.isArray(edge)||edge.length!==2||edge.some(i=>!Number.isInteger(i)||i<0||i>=mesh.v.length))throw Error("Нарушена связность рёбер.");
- for(const face of mesh.f)if(!Array.isArray(face)||face.length<3||face.some(i=>!Number.isInteger(i)||i<0||i>=mesh.v.length))throw Error("Нарушена целостность грани.");
+ const declared=new Set(mesh.e.map(edge=>edge.slice().sort((a,b)=>a-b).join(":"))),uses=new Map();
+ for(const face of mesh.f){if(!Array.isArray(face)||face.length<3||face.some(i=>!Number.isInteger(i)||i<0||i>=mesh.v.length))throw Error("Нарушена целостность грани.");for(let i=0;i<face.length;i++){const key=[face[i],face[(i+1)%face.length]].sort((a,b)=>a-b).join(":");if(!declared.has(key))throw Error("Грань содержит ребро, отсутствующее в каркасе.");uses.set(key,(uses.get(key)||0)+1);}}
+ for(const key of declared)if(uses.get(key)!==2)throw Error("Каркас не замкнут: каждое ребро должно принадлежать двум граням.");
  if(projected.length!==mesh.v.length||projected.some(p=>!p||!Number.isFinite(p.x)||!Number.isFinite(p.y)||!Number.isFinite(p.depth)))throw Error("Проекция содержит некорректные координаты.");
  return true;
 }
