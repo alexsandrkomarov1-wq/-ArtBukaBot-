@@ -1,0 +1,105 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import path from "node:path";
+import http from "node:http";
+import { chromium } from "playwright";
+
+const root = path.resolve(process.argv[2] || "_site_shared");
+assert.ok(fs.existsSync(path.join(root, "index.html")), "built site root index.html must exist");
+assert.ok(fs.existsSync(path.join(root, "assistant", "index.html")), "assistant route must be packaged");
+assert.ok(fs.existsSync(path.join(root, "assets", "images", "ira-fullbody.webp.b64")), "full-body Ira portrait payload must be packaged");
+
+const mime = {
+  ".html": "text/html; charset=utf-8",
+  ".css": "text/css; charset=utf-8",
+  ".js": "text/javascript; charset=utf-8",
+  ".json": "application/json; charset=utf-8",
+  ".webmanifest": "application/manifest+json; charset=utf-8",
+  ".svg": "image/svg+xml",
+  ".png": "image/png",
+  ".webp": "image/webp",
+  ".b64": "text/plain; charset=utf-8",
+  ".ico": "image/x-icon"
+};
+const server = http.createServer((req, res) => {
+  let pathname;
+  try { pathname = decodeURIComponent(new URL(req.url, "http://127.0.0.1").pathname); }
+  catch { res.writeHead(400).end("Bad request"); return; }
+  let target = path.resolve(root, "." + pathname);
+  const relative = path.relative(root, target);
+  if (relative.startsWith("..") || path.isAbsolute(relative)) { res.writeHead(403).end("Forbidden"); return; }
+  try {
+    if (fs.statSync(target).isDirectory()) target = path.join(target, "index.html");
+    const stat = fs.statSync(target);
+    if (!stat.isFile()) throw new Error("not a file");
+    res.writeHead(200, {
+      "Content-Type": mime[path.extname(target).toLowerCase()] || "application/octet-stream",
+      "Cache-Control": "no-store",
+      "X-Content-Type-Options": "nosniff"
+    });
+    fs.createReadStream(target).pipe(res);
+  } catch {
+    res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" }).end("Not found");
+  }
+});
+
+await new Promise((resolve, reject) => {
+  server.once("error", reject);
+  server.listen(0, "127.0.0.1", resolve);
+});
+const address = server.address();
+const base = "http://127.0.0.1:" + address.port;
+const browser = await chromium.launch({ headless: true });
+try {
+  const context = await browser.newContext({ serviceWorkers: "allow" });
+  const page = await context.newPage();
+  const errors = [];
+  page.on("pageerror", error => errors.push(error.message));
+
+  const home = await page.goto(base + "/", { waitUntil: "domcontentloaded", timeout: 30000 });
+  assert.equal(home.status(), 200, "local home page must load from the packaged site");
+  assert.doesNotMatch(await page.locator("body").innerText(), /Страница временно недоступна\. Проверьте соединение/,
+    "local package must not be replaced by the PWA network-offline fallback");
+  await page.waitForTimeout(300);
+  assert.equal(await page.evaluate(() => navigator.serviceWorker?.getRegistrations().then(x => x.length) ?? 0), 0,
+    "local Windows package must not register a browser Service Worker");
+
+  const assistant = await page.goto(base + "/assistant/", { waitUntil: "domcontentloaded", timeout: 30000 });
+  assert.equal(assistant.status(), 200, "assistant route must load from the packaged site");
+  const portrait = page.locator(".assistant-fullbody");
+  await portrait.waitFor({ state: "visible", timeout: 15000 });
+  await page.waitForFunction(() => {
+    const img = document.querySelector(".assistant-fullbody");
+    return img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
+  }, null, { timeout: 15000 });
+  const image = await portrait.evaluate(img => ({
+    visible: !img.hidden && getComputedStyle(img).display !== "none",
+    width: img.naturalWidth,
+    height: img.naturalHeight,
+    source: img.currentSrc.startsWith("blob:")
+  }));
+  assert.equal(image.visible, true, "real full-body portrait must be visible");
+  assert.ok(image.width > 0 && image.height > 0 && image.source, "portrait must decode from the local bundled payload: " + JSON.stringify(image));
+  assert.equal(await page.locator("canvas[data-ira-3d]").evaluate(canvas => canvas.hidden), true,
+    "synthetic canvas must not replace the supplied portrait");
+  const box = await portrait.boundingBox();
+  assert.ok(box && box.width > 0 && box.height > 0, "portrait must have a real interaction surface");
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width / 2 + 35, box.y + box.height / 2 - 12);
+  await page.mouse.up();
+  assert.match(await portrait.evaluate(img => img.style.transform), /rotateY\(/,
+    "portrait must respond to pointer movement");
+  await page.mouse.wheel(0, -120);
+  assert.match(await portrait.evaluate(img => img.style.transform), /scale\(1\.08\)/,
+    "portrait must respond to wheel zoom");
+  await portrait.dblclick();
+  assert.match(await portrait.evaluate(img => img.style.transform), /scale\(1\)/,
+    "double click must reset portrait perspective and zoom");
+  assert.deepEqual(errors, [], "local package must not throw uncaught JavaScript errors");
+  await context.close();
+  console.log("PASS: local home route, no PWA fallback/worker, bundled Ira portrait decode, pointer rotation, wheel zoom and reset.");
+} finally {
+  await browser.close();
+  await new Promise(resolve => server.close(resolve));
+}
