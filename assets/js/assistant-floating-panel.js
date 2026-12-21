@@ -55,6 +55,13 @@
   document.body.append(launcher, panel);
 
   const frame = panel.querySelector("iframe");
+  const allowedAssistantRoutes = new Set(["/sky-atlas/","/health/","/books/","/walk/","/walks-module/","/real-map/"]);
+  window.addEventListener("message", event => {
+    if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
+    const data = event.data;
+    if (!data || data.type !== "kc-ira-navigate" || !allowedAssistantRoutes.has(data.path)) return;
+    window.location.assign(new URL(base + data.path, window.location.origin).href);
+  });
   const close = () => { panel.hidden = true; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
   launcher.addEventListener("click", () => {
     panel.hidden = !panel.hidden;
