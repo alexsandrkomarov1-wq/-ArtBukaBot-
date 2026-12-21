@@ -608,6 +608,59 @@ jobs:
             echo "stale=false" >> "$GITHUB_OUTPUT"
             echo "Release source matches current main: $current_sha"
           fi
+      - name: Verify live Pages and Worker identities before release publication
+        if: steps.release-freshness.outputs.stale != 'true'
+        env:
+          EXPECTED_RELEASE_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import json, os, time
+          from urllib.request import Request, urlopen
+
+          expected = os.environ["EXPECTED_RELEASE_SHA"]
+          pages_url = "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/release.json?release_sha=" + expected
+          worker_base = "https://artbukabot.alexsandr-komarov1.workers.dev"
+          last_error = "Worker deployment has not caught up yet"
+
+          def get_json(url):
+              request = Request(url, headers={
+                  "Cache-Control": "no-cache",
+                  "Pragma": "no-cache",
+                  "User-Agent": "KOMAROVA_CORE-release-gate"
+              })
+              with urlopen(request, timeout=30) as response:
+                  if response.status != 200:
+                      raise RuntimeError(f"HTTP {response.status}: {url}")
+                  return json.loads(response.read().decode("utf-8"))
+
+          for attempt in range(1, 37):
+              try:
+                  pages = get_json(pages_url)
+                  worker = get_json(worker_base + "/release.json?release_sha=" + expected)
+                  health = get_json(worker_base + "/health?release_sha=" + expected)
+                  if pages.get("project_uid") != "KCORE-7F3A6B2E-2026-0001":
+                      raise RuntimeError("Pages project identity mismatch")
+                  if pages.get("commit_sha") != expected:
+                      raise RuntimeError("Pages SHA does not match the release source")
+                  if worker.get("project_uid") != "KCORE-7F3A6B2E-2026-0001":
+                      raise RuntimeError("Worker project identity mismatch")
+                  if worker.get("app_name") != "Ира Комарова":
+                      raise RuntimeError("Worker application identity mismatch")
+                  for field in ("commit_sha", "runtime_sha", "asset_sha"):
+                      if worker.get(field) != expected:
+                          raise RuntimeError(f"Worker {field} does not match the release source")
+                  if health.get("ok") is not True:
+                      raise RuntimeError("Worker health did not return ok=true")
+                  print("Release gate passed: Pages, Worker runtime, Worker assets and health match", expected)
+                  break
+              except Exception as error:
+                  last_error = str(error)
+                  print(f"Waiting for exact Pages/Worker release identity ({attempt}/36): {last_error}")
+                  if attempt == 36:
+                      raise SystemExit("Release blocked: " + last_error)
+                  time.sleep(10)
+          PY
       - name: Validate every package and calculate release checksums
         if: steps.release-freshness.outputs.stale != 'true'
         id: platform-release
