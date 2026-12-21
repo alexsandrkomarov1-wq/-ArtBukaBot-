@@ -50,6 +50,9 @@ jobs:
           node --check assets/js/app-update.js
           node --check assets/js/assistant-floating-panel.js
           node --check assets/js/live-assistant.js
+          node --check assets/js/ira-avatar-3d.js
+          node --check assets/js/pwa-install.js
+          node --check desktop/main.cjs
           python scripts/check_workspace_shell.py _site_shared
           python scripts/check_ira_assistant_cross_platform.py .
           python scripts/check_android_java_shell.py
