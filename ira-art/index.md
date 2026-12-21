@@ -26,6 +26,6 @@ description: "Личная художественная мастерская И�
 <script>
 (()=>{const root=document.querySelector('[data-ira-art]');if(!root)return;const select=root.querySelector('[data-ira-quote-mood]'),text=root.querySelector('[data-ira-quote-text]'),source=root.querySelector('[data-ira-quote-source]');if(!select||!text||!source)return;const entries={reflection:{text:'Чтобы сберечь время, придумывают технологии, а времени становится всё меньше.',source:'По мотивам мысли Даниила Гранина. Пересказ, не дословная цитата.'},inspiration:{text:'Жизнь спешит, если мы сами медлим.',source:'Даниил Гранин, «Эта странная жизнь».'},action:{text:'Я давно заметил, что людям, умеющим работать, времени хватает.',source:'Даниил Гранин, «Эта странная жизнь».'}};select.addEventListener('change',()=>{const item=entries[select.value]||entries.reflection;text.textContent=item.text;source.textContent=item.source;});})();
 </script>
-<script src="{{ '/assets/js/ira-art-space.js' | relative_url }}?v=20261218-art-input-2" defer></script>
+<script src="{{ '/assets/js/ira-art-space.js' | relative_url }}?v=20261221-spatial-1" defer></script>
 <script src="{{ '/assets/js/kc-25d-shapes.js' | relative_url }}?v=20261221-spatial-1" defer></script>
 <script src="{{ '/assets/js/ira-paint-by-number.js' | relative_url }}?v=20261218-pbn-local-3" defer></script>
