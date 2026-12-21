@@ -19,7 +19,7 @@ html.kc-ira-embedded .assistant-portrait{width:142px!important}
 html.kc-ira-embedded .assistant-answer{min-height:70px;margin-top:.5rem;padding:.7rem}
 html.kc-ira-embedded .assistant-quick{gap:5px;margin:.5rem 0}
 html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls button{padding:.55rem .65rem}
- .assistant-3d-model{display:block;width:min(100%,340px);height:100%;min-height:390px;max-height:520px;touch-action:none;cursor:grab;outline-offset:-4px}.assistant-3d-model:active{cursor:grabbing}.assistant-3d-model[hidden]{display:none!important}.assistant-fullbody[hidden],.ira-eye-overlay[hidden]{display:none!important}
+ .assistant-3d-model{display:block;width:min(100%,340px);height:100%;min-height:390px;max-height:520px;touch-action:none;cursor:grab;outline-offset:-4px}.assistant-3d-model:active{cursor:grabbing}.assistant-3d-model[hidden]{display:none!important}html.kc-ira-embedded .assistant-3d-model{min-height:270px;max-height:300px}html.kc-ira-embedded .assistant-figure{aspect-ratio:2/3}.assistant-fullbody[hidden],.ira-eye-overlay[hidden]{display:none!important}
 </style>
 <script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('kc-ira-embedded');</script>
 <section class="assistant">
