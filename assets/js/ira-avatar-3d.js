@@ -6,6 +6,7 @@ const ctx=canvas.getContext("2d",{alpha:true});if(!ctx)return;
 const portrait=panel.querySelector(".assistant-fullbody"),overlay=panel.querySelector(".ira-eye-overlay");
 const camera={x:-.10,y:.16,zoom:1},pointers=new Map();let drag=null,pinch=0,raf=0,last=0;
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const syncCamera=()=>{canvas.dataset.rotationX=camera.x.toFixed(3);canvas.dataset.rotationY=camera.y.toFixed(3);canvas.dataset.zoom=camera.zoom.toFixed(2);};
 const colors={skin:"#e7b69e",skinShade:"#c98e79",hair:"#49333b",hairLight:"#67464a",dress:"#a95f51",dressLight:"#c77e69",dressDark:"#75413e",gold:"#c8a05b",eye:"#46333a",white:"#fff8ef",shoe:"#57414c"};
 function sphere(cx,cy,cz,rx,ry,rz,color,detail=18){
  const v=[],f=[];
@@ -68,14 +69,14 @@ function draw(now){
  ctx.globalAlpha=1;
 }
 canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX,y:e.clientY,rx:camera.x,ry:camera.y};if(pointers.size===2){const a=[...pointers.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);drag=null;}e.preventDefault();});
-canvas.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0&&d>0)camera.zoom=clamp(camera.zoom*d/pinch,.65,2.2);pinch=d;}else if(drag){camera.y=clamp(drag.ry+(e.clientX-drag.x)*.009,-Math.PI,Math.PI);camera.x=clamp(drag.rx+(e.clientY-drag.y)*.009,-Math.PI,Math.PI);}e.preventDefault();});
+canvas.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0&&d>0)camera.zoom=clamp(camera.zoom*d/pinch,.65,2.2);pinch=d;}else if(drag){camera.y=clamp(drag.ry+(e.clientX-drag.x)*.009,-Math.PI,Math.PI);camera.x=clamp(drag.rx+(e.clientY-drag.y)*.009,-Math.PI,Math.PI);}syncCamera();e.preventDefault();});
 const end=e=>{pointers.delete(e.pointerId);drag=null;pinch=0;};canvas.addEventListener("pointerup",end);canvas.addEventListener("pointercancel",end);canvas.addEventListener("lostpointercapture",end);
-canvas.addEventListener("wheel",e=>{e.preventDefault();camera.zoom=clamp(camera.zoom+(e.deltaY<0?.08:-.08),.65,2.2);},{passive:false});
-canvas.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")camera.y-=.08;else if(e.key==="ArrowRight")camera.y+=.08;else if(e.key==="ArrowUp")camera.x=clamp(camera.x-.08,-Math.PI,Math.PI);else if(e.key==="ArrowDown")camera.x=clamp(camera.x+.08,-Math.PI,Math.PI);else if(e.key==="Home"){camera.x=-.10;camera.y=.16;camera.zoom=1;}else return;e.preventDefault();});
+canvas.addEventListener("wheel",e=>{e.preventDefault();camera.zoom=clamp(camera.zoom+(e.deltaY<0?.08:-.08),.65,2.2);syncCamera();},{passive:false});
+canvas.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")camera.y-=.08;else if(e.key==="ArrowRight")camera.y+=.08;else if(e.key==="ArrowUp")camera.x=clamp(camera.x-.08,-Math.PI,Math.PI);else if(e.key==="ArrowDown")camera.x=clamp(camera.x+.08,-Math.PI,Math.PI);else if(e.key==="Home"){camera.x=-.10;camera.y=.16;camera.zoom=1;}else return;syncCamera();e.preventDefault();});
 const resizeObserver=window.ResizeObserver?new ResizeObserver(()=>{}):null;if(resizeObserver)resizeObserver.observe(canvas);
 if(portrait)portrait.hidden=true;if(overlay)overlay.hidden=true;
 const note=panel.querySelector("[data-ira-3d-note]");if(note)note.textContent="Объёмная процедурная 2.5D-модель · вращение на 360° · масштабирование · анимация речи и прослушивания.";
 canvas.setAttribute("aria-label","Объёмная модель Ирочки. Перетаскивайте мышью или пальцем для вращения на 360 градусов. Колесо или щипок меняет масштаб. Клавиши стрелок вращают, Home сбрасывает вид.");
-draw(0);
+syncCamera();draw(0);
 window.addEventListener("pagehide",()=>cancelAnimationFrame(raf),{once:true});
 })();
