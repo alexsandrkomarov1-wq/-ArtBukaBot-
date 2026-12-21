@@ -30,8 +30,8 @@ body[data-kc-theme="lavender"] :is(button:focus-visible,a:focus-visible,input:fo
 @media(max-width:760px){.kc-menu-drawer{inset:calc(10px + env(safe-area-inset-top)) auto calc(10px + env(safe-area-inset-bottom)) 10px!important;width:min(320px,calc(100vw - 30px))!important;max-width:calc(100vw - 30px)!important;border:1px solid var(--kc-line)!important;border-radius:20px!important;padding:18px 14px 20px!important;box-shadow:8px 12px 34px rgba(55,43,35,.16)!important;transform:translateX(calc(-100% - 24px))!important;overflow-y:auto!important;overscroll-behavior:contain}.kc-menu-drawer.is-open{transform:translateX(0)!important}}
 .kc-menu-backdrop{display:none!important}
 .kc-menu-list{gap:8px!important}
-.kc-menu-primary{min-height:52px!important}
-.kc-menu-group-links .kc-menu-item{min-height:40px!important}
+.kc-menu-primary{min-height:52px!important;touch-action:manipulation}
+.kc-menu-group-links .kc-menu-item{min-height:44px!important;touch-action:manipulation}
 .site-header .header-inner{padding-right:clamp(112px,16vw,150px)}
 .site-footer .footer-inner{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 18px;padding:22px 14px calc(22px + env(safe-area-inset-bottom))}
 .site-footer a{min-height:40px;display:inline-flex;align-items:center;color:var(--kc-plum-deep)}
