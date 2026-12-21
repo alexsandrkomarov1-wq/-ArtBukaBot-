@@ -235,7 +235,11 @@ jobs:
           require_marker /tmp/kc-assistant-panel.js '/assistant/?embed=1'
           require_marker /tmp/kc-assistant-panel.js 'microphone; autoplay'
           fetch_page "/service-worker.js" /tmp/kc-service-worker.js
-          require_marker /tmp/kc-service-worker.js 'komarova-core-offline-v61'
+          if ! grep -Eq 'komarova-core-offline-v[0-9]+' /tmp/kc-service-worker.js; then
+            echo "::error::Service worker cache version marker is missing."
+            exit 1
+          fi
+          echo "Verified service worker cache version marker."
           require_marker /tmp/kc-service-worker.js '"/assistant/"'
           require_marker /tmp/kc-service-worker.js '"/assets/js/live-assistant.js"'
 
