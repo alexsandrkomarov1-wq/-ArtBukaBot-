@@ -33,6 +33,9 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: "3.3"
@@ -85,6 +88,12 @@ jobs:
           test -s _site_shared/assets/js/ira-paint-by-number.js
           test -s _site_shared/assets/js/kc-workspace-interaction.js
           grep -q "kc-workspace-interaction.js" _site_shared/family-board/index.html
+      - name: Install Chromium for local desktop-package smoke test
+        run: |
+          npm install --no-save --no-package-lock playwright@1.58.2
+          npx playwright install --with-deps chromium
+      - name: Test local package navigation and the real Ira portrait in Chromium
+        run: node scripts/test_local_assistant_package.mjs _site_shared
       - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-shared-site
