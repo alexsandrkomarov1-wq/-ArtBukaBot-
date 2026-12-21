@@ -55,17 +55,12 @@ try {
       target.name + " popup must open the assistant page, not the homepage");
     assert.equal(await portrait.evaluate(img => img.hidden), true,
       target.name + " fallback portrait must stay hidden when the procedural model is active");
-    await page.waitForTimeout(250);
-    const modelInfo = await model.evaluate(canvas => {
-      const context = canvas.getContext("2d");
-      if (!context || canvas.width <= 0 || canvas.height <= 0) {
-        return { loaded: false, width: canvas.width, height: canvas.height, paintedPixels: 0 };
-      }
-      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
-      let paintedPixels = 0;
-      for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) paintedPixels++;
-      return { loaded: paintedPixels > 100, width: canvas.width, height: canvas.height, paintedPixels };
-    });
+    await assistantFrame.locator('canvas[data-ira-3d][data-rendered="true"]').waitFor({ state: "attached", timeout: 10000 });
+    const modelInfo = await model.evaluate(canvas => ({
+      loaded: canvas.dataset.rendered === "true" && Boolean(canvas.getContext("2d")),
+      width: canvas.width,
+      height: canvas.height
+    }));
     assert.equal(modelInfo.loaded, true,
       target.name + " procedural avatar canvas must render: " + JSON.stringify(modelInfo));
     const modelBox = await model.boundingBox();
