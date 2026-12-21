@@ -49,43 +49,47 @@ try {
     await iraLauncher.click();
     const assistantFrame = page.frameLocator(".kc-ira-panel__frame");
     const portrait = assistantFrame.locator(".assistant-fullbody");
-    await portrait.waitFor({ state: "visible", timeout: 30000 });
+    const model = assistantFrame.locator("canvas[data-ira-3d]");
+    await model.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
       target.name + " popup must open the assistant page, not the homepage");
-    const portraitInfo = await portrait.evaluate(async img => {
-      const deadline = Date.now() + 20000;
-      while (Date.now() < deadline && (!img.currentSrc || img.naturalWidth <= 0)) {
-        await new Promise(resolve => setTimeout(resolve, 100));
+    assert.equal(await portrait.evaluate(img => img.hidden), true,
+      target.name + " fallback portrait must stay hidden when the procedural model is active");
+    const modelInfo = await model.evaluate(async canvas => {
+      await new Promise(resolve => setTimeout(resolve, 500));
+      const context = canvas.getContext("2d");
+      if (!context || canvas.width <= 0 || canvas.height <= 0) {
+        return { loaded: false, width: canvas.width, height: canvas.height, paintedPixels: 0 };
       }
-      if (!img.currentSrc || img.naturalWidth <= 0) {
-        return { loaded: false, src: img.currentSrc, width: img.naturalWidth, error: "portrait source did not finish loading within 20 seconds" };
-      }
-      try {
-        await img.decode();
-        return { loaded: img.complete && img.naturalWidth > 0, src: img.currentSrc, width: img.naturalWidth };
-      } catch (error) {
-        return { loaded: false, src: img.currentSrc, width: img.naturalWidth, error: String(error) };
-      }
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let paintedPixels = 0;
+      for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 0) paintedPixels++;
+      return { loaded: paintedPixels > 100, width: canvas.width, height: canvas.height, paintedPixels };
     });
-    assert.equal(portraitInfo.loaded, true,
-      target.name + " assistant portrait must load: " + JSON.stringify(portraitInfo) +
-      (portraitRequestFailures.length ? " request failures: " + portraitRequestFailures.join("; ") : ""));
-    const portraitBox = await portrait.boundingBox();
-    assert.ok(portraitBox && portraitBox.width > 0, target.name + " portrait must have a visible interaction surface");
-    await page.mouse.move(portraitBox.x + portraitBox.width / 2, portraitBox.y + portraitBox.height / 2);
+    assert.equal(modelInfo.loaded, true,
+      target.name + " procedural avatar canvas must render: " + JSON.stringify(modelInfo));
+    const modelBox = await model.boundingBox();
+    assert.ok(modelBox && modelBox.width > 0, target.name + " 3D model must have a visible interaction surface");
+    await page.mouse.move(modelBox.x + modelBox.width / 2, modelBox.y + modelBox.height / 2);
     await page.mouse.down();
-    await page.mouse.move(portraitBox.x + portraitBox.width / 2 + 35, portraitBox.y + portraitBox.height / 2 - 12);
+    await page.mouse.move(modelBox.x + modelBox.width / 2 + 35, modelBox.y + modelBox.height / 2 - 12);
     await page.mouse.up();
-    const rotatedStyle = await portrait.evaluate(img => img.style.transform);
-    assert.match(rotatedStyle, /rotateY\(/, target.name + " portrait must respond to pointer rotation");
+    const rotatedState = await model.evaluate(canvas => Number(canvas.dataset.rotationY));
+    assert.ok(Number.isFinite(rotatedState) && Math.abs(rotatedState - 0.16) > 0.01,
+      target.name + " procedural avatar must respond to pointer rotation");
     await page.mouse.wheel(0, -120);
-    const zoomedStyle = await portrait.evaluate(img => img.style.transform);
-    assert.match(zoomedStyle, /scale\(1\.08\)/, target.name + " portrait must respond to wheel zoom");
-    await portrait.evaluate(img => img.dispatchEvent(new MouseEvent("dblclick", {
-      bubbles: true, cancelable: true, view: img.ownerDocument.defaultView
-    })));
-    const resetStyle = await portrait.evaluate(img => img.style.transform);
-    assert.match(resetStyle, /scale\(1\)/, target.name + " portrait double-click must reset its perspective and zoom");
+    const zoomedState = await model.evaluate(canvas => Number(canvas.dataset.zoom));
+    assert.ok(Number.isFinite(zoomedState) && zoomedState > 1,
+      target.name + " procedural avatar must respond to wheel zoom");
+    await model.focus();
+    await model.press("Home");
+    const resetState = await model.evaluate(canvas => ({
+      rotationX: Number(canvas.dataset.rotationX),
+      rotationY: Number(canvas.dataset.rotationY),
+      zoom: Number(canvas.dataset.zoom)
+    }));
+    assert.ok(Math.abs(resetState.rotationY - 0.16) < 0.001 && Math.abs(resetState.rotationX + 0.10) < 0.001 && resetState.zoom === 1,
+      target.name + " procedural avatar Home key must reset its perspective and zoom");
     const mic = assistantFrame.locator("#assistant-mic");
     await mic.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");
