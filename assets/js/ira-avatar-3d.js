@@ -8,16 +8,16 @@ const camera={x:-.10,y:.16,zoom:1},pointers=new Map();let drag=null,pinch=0,raf=
 const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const syncCamera=()=>{canvas.dataset.rotationX=camera.x.toFixed(3);canvas.dataset.rotationY=camera.y.toFixed(3);canvas.dataset.zoom=camera.zoom.toFixed(2);};
 const colors={skin:"#e7b69e",skinShade:"#c98e79",hair:"#49333b",hairLight:"#67464a",dress:"#a95f51",dressLight:"#c77e69",dressDark:"#75413e",gold:"#c8a05b",eye:"#46333a",white:"#fff8ef",shoe:"#57414c"};
-function sphere(cx,cy,cz,rx,ry,rz,color,detail=18){
+function sphere(cx,cy,cz,rx,ry,rz,color,detail=12){
  const v=[],f=[];
  for(let j=0;j<=detail;j++){const phi=Math.PI*j/detail;for(let i=0;i<=detail*2;i++){const t=2*Math.PI*i/(detail*2);v.push([cx+rx*Math.sin(phi)*Math.cos(t),cy+ry*Math.cos(phi),cz+rz*Math.sin(phi)*Math.sin(t)]);}}
  for(let j=0;j<detail;j++)for(let i=0;i<detail*2;i++){const a=j*(detail*2+1)+i,b=a+detail*2+1;f.push([a,b,a+1],[a+1,b,b+1]);}
  return {v,f,color};
 }
-function capsule(a,b,r,color){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),angle=Math.atan2(dx,dy),mesh=sphere(0,0,0,r,len*.57,r*.88,color,12);mesh.v=mesh.v.map(([x,y,z])=>[a[0]+x*Math.cos(angle)+y*Math.sin(angle)+dx*.0,(a[1]+b[1])/2-x*Math.sin(angle)+y*Math.cos(angle),(a[2]+b[2])/2+z]);return mesh;}
+function capsule(a,b,r,color){const dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],len=Math.hypot(dx,dy,dz),angle=Math.atan2(dx,dy),mesh=sphere(0,0,0,r,len*.57,r*.88,color,8);mesh.v=mesh.v.map(([x,y,z])=>[a[0]+x*Math.cos(angle)+y*Math.sin(angle)+dx*.0,(a[1]+b[1])/2-x*Math.sin(angle)+y*Math.cos(angle),(a[2]+b[2])/2+z]);return mesh;}
 function dress(){
  const v=[],f=[],rings=[[-.62,.36,.25],[-.35,.46,.29],[.15,.42,.26],[.62,.29,.21],[.82,.24,.18]];
- const n=28;for(const [y,rx,rz] of rings)for(let i=0;i<n;i++){const t=2*Math.PI*i/n;v.push([Math.cos(t)*rx,y,Math.sin(t)*rz]);}
+ const n=20;for(const [y,rx,rz] of rings)for(let i=0;i<n;i++){const t=2*Math.PI*i/n;v.push([Math.cos(t)*rx,y,Math.sin(t)*rz]);}
  for(let j=0;j<rings.length-1;j++)for(let i=0;i<n;i++){const a=j*n+i,b=j*n+(i+1)%n,c=(j+1)*n+i,d=(j+1)*n+(i+1)%n;f.push([a,c,b],[b,c,d]);}
  return {v,f,color:colors.dress};
 }
@@ -35,29 +35,29 @@ function build(t){
  const blinkPhase=t%5100,eyeOpen=(blinkPhase>4680&&blinkPhase<4780) ? .004 : .027;
  const armLift=listening ? .05 : speaking ? Math.sin(t*.009)*.09 : Math.sin(t*.001)*.018;
  const meshes=[];
- meshes.push(sphere(0,1.02,0,.29*breath,.38,.20,colors.skin,16));
+ meshes.push(sphere(0,1.02,0,.29*breath,.38,.20,colors.skin,12));
  meshes.push(dress());
  meshes.push(capsule([-.16,.72,0],[-.18,-.34,.01],.105,colors.skin));
  meshes.push(capsule([.16,.72,0],[.18,-.34,.01],.105,colors.skin));
- meshes.push(sphere(-.18,-.42,.015,.12,.13,.14,colors.shoe,12),sphere(.18,-.42,.015,.12,.13,.14,colors.shoe,12));
+ meshes.push(sphere(-.18,-.42,.015,.12,.13,.14,colors.shoe,8),sphere(.18,-.42,.015,.12,.13,.14,colors.shoe,12));
  const shoulders=[[-.30,1.68,0],[.30,1.68,0]],elbows=[[-.48,1.15+armLift,.02],[.48,1.15+armLift,.02]],hands=[[-.42,.82+armLift,.10],[.42,.82+armLift,.10]];
  for(let i=0;i<2;i++){meshes.push(capsule(shoulders[i],elbows[i],.105,colors.skin),capsule(elbows[i],hands[i],.085,colors.skin),sphere(hands[i][0],hands[i][1],hands[i][2],.095,.11,.08,colors.skin,12));}
- meshes.push(sphere(0,1.98+sway,0,.20,.16,.15,colors.skin,14));
- meshes.push(sphere(0,2.38+sway,.015,.39,.48,.32,colors.skin,22));
- meshes.push(sphere(0,2.62+sway,-.015,.405,.30,.34,colors.hair,20));
+ meshes.push(sphere(0,1.98+sway,0,.20,.16,.15,colors.skin,10));
+ meshes.push(sphere(0,2.38+sway,.015,.39,.48,.32,colors.skin,14));
+ meshes.push(sphere(0,2.62+sway,-.015,.405,.30,.34,colors.hair,8));
  meshes.push(sphere(-.32,2.34+sway,.03,.13,.39,.23,colors.hair,14),sphere(.32,2.34+sway,.03,.13,.39,.23,colors.hair,14));
- meshes.push(sphere(-.14,2.62+sway,.27,.22,.13,.12,colors.hairLight,14),sphere(.13,2.65+sway,.27,.22,.12,.12,colors.hair,14));
- meshes.push(sphere(0,2.12+sway,.245,.045,.07,.045,colors.skinShade,10));
- meshes.push(sphere(-.145,2.43+sway,.286,.043,eyeOpen,.018,colors.white,10),sphere(.145,2.43+sway,.286,.043,eyeOpen,.018,colors.white,10));
- meshes.push(sphere(-.145,2.43+sway,.305,.018,Math.min(.022,eyeOpen*.82),.012,colors.eye,10),sphere(.145,2.43+sway,.305,.018,Math.min(.022,eyeOpen*.82),.012,colors.eye,10));
+ meshes.push(sphere(-.14,2.62+sway,.27,.22,.13,.12,colors.hairLight,10),sphere(.13,2.65+sway,.27,.22,.12,.12,colors.hair,14));
+ meshes.push(sphere(0,2.12+sway,.245,.045,.07,.045,colors.skinShade,8));
+ meshes.push(sphere(-.145,2.43+sway,.286,.043,eyeOpen,.018,colors.white,8),sphere(.145,2.43+sway,.286,.043,eyeOpen,.018,colors.white,10));
+ meshes.push(sphere(-.145,2.43+sway,.305,.018,Math.min(.022,eyeOpen*.82),.012,colors.eye,8),sphere(.145,2.43+sway,.305,.018,Math.min(.022,eyeOpen*.82),.012,colors.eye,10));
  meshes.push(sphere(-.15,2.50+sway,.292,.065,.018,.014,colors.hair,10),sphere(.15,2.50+sway,.292,.065,.018,.014,colors.hair,10));
  meshes.push(sphere(0,2.31+sway,.318,.025,.04,.025,colors.skinShade,10));
- meshes.push(sphere(0,2.22+sway-mouth*.1,.309,.038,mouth,.018,"#8d4e51",10));
- meshes.push(sphere(-.23,1.68,.005,.12,.12,.13,colors.gold,10),sphere(.23,1.68,.005,.12,.12,.13,colors.gold,10));
+ meshes.push(sphere(0,2.22+sway-mouth*.1,.309,.038,mouth,.018,"#8d4e51",8));
+ meshes.push(sphere(-.23,1.68,.005,.12,.12,.13,colors.gold,8),sphere(.23,1.68,.005,.12,.12,.13,colors.gold,10));
  return meshes;
 }
 function draw(now){
- raf=requestAnimationFrame(draw);if(now-last<30)return;last=now;
+ raf=requestAnimationFrame(draw);if(now-last<50)return;last=now;
  const rect=canvas.getBoundingClientRect(),dpr=Math.min(devicePixelRatio||1,1.5),w=Math.max(1,Math.round(rect.width*dpr)),h=Math.max(1,Math.round(rect.height*dpr));
  if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h;}
  ctx.clearRect(0,0,w,h);
