@@ -125,6 +125,13 @@ app.whenReady().then(async () => {
   app.setName("Ира Комарова");
   configureVoicePermissions();
   const port = await startServer();
+  // The packaged desktop site is served from a private loopback origin. Remove only
+  // stale PWA worker/cache entries for this exact origin before Electron loads it;
+  // the desktop package has its own files and must never show the browser offline fallback.
+  await session.defaultSession.clearStorageData({
+    origin: "http://127.0.0.1:" + port,
+    storages: ["serviceworkers", "cachestorage"]
+  });
   configureAutoUpdates();
   await createWindow(port);
   app.on("activate", () => { if (!windowRef) createWindow(port); });
