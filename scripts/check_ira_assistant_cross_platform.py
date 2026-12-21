@@ -48,8 +48,8 @@ print("Cross-platform Ira assistant contract passed.")
 
 avatar3d = read("assets/js/ira-avatar-3d.js")
 checks.update({
-    "assistant uses a procedural spatial full-body model rather than only a flat portrait": "data-ira-3d" in page and "assets/js/ira-avatar-3d.js" in page and "function build(t)" in avatar3d,
-    "avatar model supports full spatial rotation and pinch/wheel zoom": "camera.y" in avatar3d and "camera.x" in avatar3d and "pointerdown" in avatar3d and "pointermove" in avatar3d and "wheel" in avatar3d,
+    "assistant preserves the supplied full-body portrait instead of hiding it behind a synthetic model": "canvas.hidden=true" in avatar3d and "portrait.hidden=false" in avatar3d,
+    "visible portrait supports pointer perspective adjustment and wheel zoom": "pointerdown" in runtime and "pointermove" in runtime and "addEventListener(\"wheel\"" in runtime,
     "avatar animates while listening and speaking": "is-speaking" in avatar3d and "is-listening" in avatar3d and "const mouth=" in avatar3d,
     "avatar geometry is cached offline": "/assets/js/ira-avatar-3d.js" in read("service-worker.js"),
 })
