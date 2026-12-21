@@ -31,5 +31,5 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 <p class="assistant-note">Голосовой ввод в Chrome использует доступный браузерный SpeechRecognition; его поставщик может требовать интернет и зависит от браузера. Android использует системные службы распознавания речи и синтеза речи. Ответы формируются локально по ограниченному набору команд и статусам, а не большой языковой моделью. Микрофон запускается только после нажатия кнопки. Экран работает в режиме чтения: он не изменяет main, не запускает сборки, не устанавливает обновления и не загружает пользовательские файлы.</p>
 <p><a href="{{ '/status/' | relative_url }}">Полная страница состояния системы ↗</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
 </section>
-<script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261221-ira-3d-1" defer></script>
+<script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261221-ira-3d-2" defer></script>
 <script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261221-ira-3d-1" defer></script>
