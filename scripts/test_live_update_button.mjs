@@ -44,28 +44,6 @@ try {
     assert.doesNotMatch(menuLabel, /ПРОСТРАНСТВА/i, target.name + " must not expose the legacy Spaces menu label");
     const menuBackLabel = (await page.locator('[data-kc-nav-back="1"]').textContent()) || "";
     assert.equal(menuBackLabel.trim(), "← Разделы", target.name + " must use the current Sections back label");
-    const button = page.locator(".kcore-update-banner [data-update]");
-    await button.waitFor({ state: "visible", timeout: 30000 });
-    const message = await page.locator(".kcore-update-banner [data-message]").textContent();
-    assert.doesNotMatch(message, /не синхронизирован|разные версии|обновление отложено/i,
-      target.name + " must not report a cross-platform version mismatch");
-    await button.click();
-    try {
-      await page.waitForFunction(() => {
-        const node = document.querySelector(".kcore-update-banner [data-message]");
-        return node && /провер|обновлен|локальн|недоступ|несохран|Service Worker/i.test(node.textContent);
-      }, null, { timeout: 15000 });
-    } catch (error) {
-      if (error.name !== "TimeoutError") throw error;
-      console.warn("::warning::" + target.name + ": local update response INCONCLUSIVE; network latency is not a cross-platform sync failure.");
-    }
-    const state = await page.evaluate(() => ({
-      syncState: document.documentElement.dataset.kcoreReleaseSync || "",
-      pagesSha: document.documentElement.dataset.kcorePagesSha || "",
-      workerSha: document.documentElement.dataset.kcoreWorkerSha || ""
-    }));
-    assert.equal(state.syncState, "", target.name + " must not create a cross-platform sync gate");
-
     const iraLauncher = page.locator(".kc-ira-launcher");
     await iraLauncher.waitFor({ state: "visible", timeout: 30000 });
     await iraLauncher.click();
@@ -125,6 +103,29 @@ try {
     await page.waitForURL(url => url.pathname.endsWith("/health/"), { timeout: 15000 });
     console.log("Checked " + target.name + ": Ira popup, full-body portrait, microphone, speech and app-section navigation.");
     assert.deepEqual(pageErrors, [], target.name + " page raised uncaught JavaScript errors");
+    const updatePage = await context.newPage();
+    await updatePage.goto(target.url, { waitUntil: "domcontentloaded", timeout: 60000 });
+    const button = updatePage.locator(".kcore-update-banner [data-update]");
+    await button.waitFor({ state: "visible", timeout: 30000 });
+    const message = await updatePage.locator(".kcore-update-banner [data-message]").textContent();
+    assert.doesNotMatch(message, /не синхронизирован|разные версии|обновление отложено/i,
+      target.name + " must not report a cross-platform version mismatch");
+    await button.click();
+    try {
+      await updatePage.waitForFunction(() => {
+        const node = document.querySelector(".kcore-update-banner [data-message]");
+        return node && /провер|обновлен|локальн|недоступ|несохран|Service Worker/i.test(node.textContent);
+      }, null, { timeout: 15000 });
+    } catch (error) {
+      if (error.name !== "TimeoutError") throw error;
+      console.warn("::warning::" + target.name + ": local update response INCONCLUSIVE; network latency is not a cross-platform sync failure.");
+    }
+    const state = await updatePage.evaluate(() => ({
+      syncState: document.documentElement.dataset.kcoreReleaseSync || "",
+      pagesSha: document.documentElement.dataset.kcorePagesSha || "",
+      workerSha: document.documentElement.dataset.kcoreWorkerSha || ""
+    }));
+    assert.equal(state.syncState, "", target.name + " must not create a cross-platform sync gate");
     console.log("Checked " + target.name + ": update UI is independent; Pages/Worker SHA equality is not required.");
     await context.close();
   }
