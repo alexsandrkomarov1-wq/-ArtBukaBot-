@@ -51,7 +51,7 @@ exclude:
   - tmp
   - temp
   - coverage
-  - " *.pyc"
+  - "*.pyc"
   - "*.pyo"
   - "*.log"
   - "*.tmp"
