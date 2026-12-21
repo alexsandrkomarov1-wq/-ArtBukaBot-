@@ -1,8 +1,7 @@
 name: MINI app builds
 on:
-  push:
-    branches:
-      - main
+  # Separate MINI packages are retained for deliberate manual builds.
+  # The unified platform installer owns automatic platform packaging.
   workflow_dispatch:
 permissions:
   contents: read
