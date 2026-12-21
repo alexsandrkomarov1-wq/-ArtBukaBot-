@@ -101,7 +101,10 @@ try {
     });
     assert.equal(speechCalled, true,
       target.name + " assistant must invoke the speech output path inside its own frame");
-    console.log("Checked " + target.name + ": Ira popup, portrait, microphone control and speech-output path.");
+    await assistantFrame.locator("#assistant-input").fill("Открой раздел здоровья");
+    await assistantFrame.locator("#assistant-input").press("Enter");
+    await page.waitForURL(url => url.pathname.endsWith("/health/"), { timeout: 15000 });
+    console.log("Checked " + target.name + ": Ira popup, full-body portrait, microphone, speech and app-section navigation.");
     assert.deepEqual(pageErrors, [], target.name + " page raised uncaught JavaScript errors");
     console.log("Checked " + target.name + ": update UI is independent; Pages/Worker SHA equality is not required.");
     await context.close();
