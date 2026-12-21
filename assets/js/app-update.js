@@ -54,55 +54,70 @@ async function checkDesktopUpdate(button,message){
   message.textContent="Получен ответ канала Windows. Проверяем доступность установщика версии "+result.version+"…";
  }
 }
+async function waitForWorkerInstall(registration, timeoutMs = 20000) {
+ const existing=registration.installing;
+ if(!existing)return registration.waiting||null;
+ return new Promise(resolve=>{
+  let settled=false;
+  const finish=value=>{if(settled)return;settled=true;clearTimeout(timer);existing.removeEventListener("statechange",onChange);resolve(value);};
+  const onChange=()=>{if(existing.state==="installed")finish(registration.waiting||existing);else if(existing.state==="redundant")finish(null);};
+  const timer=setTimeout(()=>finish(null),timeoutMs);
+  existing.addEventListener("statechange",onChange);
+  onChange();
+ });
+}
+async function activateBrowserUpdate(registration,button,message){
+ if(dirty){message.textContent="Есть несохранённая работа. Сохраните её перед перезапуском.";return false;}
+ if(!registration.waiting)return false;
+ message.textContent="Новая версия PWA установлена. Активируем её и перезапустим только браузерное приложение…";
+ const changed=new Promise(resolve=>{
+  const timer=setTimeout(()=>resolve(false),15000);
+  navigator.serviceWorker.addEventListener("controllerchange",()=>{clearTimeout(timer);resolve(true);},{once:true});
+ });
+ registration.waiting.postMessage({type:"KCORE_SKIP_WAITING"});
+ const activated=await changed;
+ if(activated){window.__KCORE_RELOADING=true;location.reload();return true;}
+ message.textContent="Новая версия подготовлена, но браузер не подтвердил переключение. Закройте и снова откройте PWA; данные приложения не очищаются.";
+ button.disabled=false;
+ return true;
+}
 async function checkBrowserUpdate(button,message){
  button.disabled=true;
  try{
   if(!("serviceWorker"in navigator)){
-   message.textContent="Это не браузерная PWA-установка. Для Windows используйте desktop-обновление, для Android APK проверяется отдельно через GitHub Releases.";
+   message.textContent="Service Worker недоступен. Это окружение не поддерживает обновление PWA; Windows и Android обновляются отдельно.";
    return;
   }
   if(!reg){
-   let readyTimer;
-   const readyRegistration=await Promise.race([navigator.serviceWorker.ready,new Promise(resolve=>{readyTimer=setTimeout(()=>resolve(null),5000);})]);
-   clearTimeout(readyTimer);
-   reg=readyRegistration;
+   reg=await navigator.serviceWorker.getRegistration(basePath+"/")||await Promise.race([
+    navigator.serviceWorker.ready,
+    new Promise(resolve=>setTimeout(()=>resolve(null),8000))
+   ]);
   }
   if(!reg){
-   message.textContent="Не найдена регистрация браузерного обновления. Текущая версия продолжает работать.";
+   message.textContent="Регистрация PWA не найдена. Откройте сайт через HTTPS и повторите проверку.";
    return;
   }
   if(reg.waiting&&navigator.serviceWorker.controller){
-   if(dirty){message.textContent="Есть несохранённая работа. Сначала сохраните её.";return;}
-   reg.waiting.postMessage({type:"KCORE_SKIP_WAITING"});
-   message.textContent="Браузерное обновление готово. Перезапускаем PWA…";
+   await activateBrowserUpdate(reg,button,message);
    return;
   }
-  message.textContent="Браузер/PWA: проверяем только файлы сайта. Установщики Windows и Android APK обновляются отдельно через GitHub Releases.";
-  let found=false;
-  reg.addEventListener("updatefound",()=>{
-   found=true;
-   const installing=reg.installing;
-   installing?.addEventListener("statechange",()=>{
-    if(installing.state==="installed"&&navigator.serviceWorker.controller){
-     message.textContent="Новая версия браузерных файлов загружена. Нажмите «Обновить» для перезапуска.";
-     button.textContent="Перезапустить PWA";
-     button.disabled=false;
-    }
-   });
-  },{once:true});
-  const result=await Promise.race([reg.update().then(()=>"completed"),new Promise(resolve=>setTimeout(()=>resolve("timeout"),12000))]);
-  if(result==="timeout"){
-   message.textContent="Проверка браузерного обновления заняла слишком много времени. Текущая версия остаётся доступной.";
-  }else if(reg.waiting&&navigator.serviceWorker.controller){
-   message.textContent="Новая версия браузерных файлов готова. Нажмите «Обновить».";
-   button.textContent="Обновить";
-  }else if(!found&&!reg.installing){
-   message.textContent="Браузерные файлы этой PWA уже актуальны. Это не проверяет Windows-установщик или Android APK.";
-  }else if(found){
-   message.textContent="Новая версия браузерных файлов загружается. После завершения появится кнопка перезапуска.";
+  message.textContent="Проверяем новые файлы PWA на сервере. Windows-установщик и Android APK не затрагиваются.";
+  await reg.update();
+  let waiting=reg.waiting;
+  if(!waiting&&reg.installing)waiting=await waitForWorkerInstall(reg,20000);
+  if(!waiting&&reg.waiting)waiting=reg.waiting;
+  if(waiting&&navigator.serviceWorker.controller){
+   await activateBrowserUpdate(reg,button,message);
+  }else if(waiting){
+   message.textContent="Новая версия загружена. Перезагрузите страницу для первого запуска обновлённой PWA.";
+  }else if(reg.installing){
+   message.textContent="Загрузка файлов новой версии ещё выполняется. Повторите проверку через несколько секунд.";
+  }else{
+   message.textContent="Браузерные файлы PWA актуальны. Windows и Android проверяются отдельно.";
   }
- }catch(_){
-  message.textContent="Не удалось проверить браузерное обновление. Проверьте соединение и повторите попытку.";
+ }catch(error){
+  message.textContent="Не удалось проверить PWA: "+(error?.message||"ошибка сети")+". Текущая версия и локальные данные сохранены.";
  }finally{
   button.disabled=false;
  }
