@@ -218,16 +218,19 @@ jobs:
           echo "Verified homepage references the Core runtime script (root or Pages-prefixed path)."
 
           fetch_page "/assistant/" /tmp/kc-assistant.html
-          require_marker /tmp/kc-assistant.html 'class="assistant-portrait"'
+          require_marker /tmp/kc-assistant.html 'class="assistant-fullbody"'
+          require_marker /tmp/kc-assistant.html 'class="ira-eye-overlay"'
           require_marker /tmp/kc-assistant.html 'id="assistant-mic"'
           require_marker /tmp/kc-assistant.html 'id="assistant-input"'
           require_marker /tmp/kc-assistant.html 'id="assistant-answer"'
-          PORTRAIT_PATH="$(grep -oE 'src="[^"]*ira-board-portrait\.webp"' /tmp/kc-assistant.html | head -1 | cut -d '"' -f 2)"
-          if [[ -z "$PORTRAIT_PATH" ]]; then echo "::error::Assistant page does not declare the Ira portrait path."; exit 1; fi
-          fetch_page "$PORTRAIT_PATH" /tmp/kc-ira-portrait.webp
+          require_marker /tmp/kc-assistant.html 'ira-fullbody.webp.b64'
+          PORTRAIT_PATH="$(grep -oE 'data-avatar-source="[^"]*ira-fullbody\.webp\.b64"' /tmp/kc-assistant.html | head -1 | cut -d '"' -f 2)"
+          if [[ -z "$PORTRAIT_PATH" ]]; then echo "::error::Assistant page does not declare the bundled full-body Ira portrait."; exit 1; fi
+          fetch_page "$PORTRAIT_PATH" /tmp/kc-ira-portrait.b64
+          base64 -d /tmp/kc-ira-portrait.b64 > /tmp/kc-ira-portrait.webp
           test -s /tmp/kc-ira-portrait.webp
           file /tmp/kc-ira-portrait.webp
-          echo "Verified live assistant portrait asset at $PORTRAIT_PATH"
+          echo "Verified live full-body assistant portrait asset at $PORTRAIT_PATH"
           fetch_page "/assets/js/assistant-floating-panel.js" /tmp/kc-assistant-panel.js
           require_marker /tmp/kc-assistant-panel.js '/assistant/?embed=1'
           require_marker /tmp/kc-assistant-panel.js 'microphone; autoplay'
