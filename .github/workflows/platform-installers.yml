@@ -534,6 +534,12 @@ jobs:
           find . -type f ! -name SHA256SUMS.txt -print0 | sort -z | xargs -0 sha256sum > SHA256SUMS.txt
           zip -r ../KOMAROVA_CORE-Recovery-Checkpoint.zip .
           unzip -t ../KOMAROVA_CORE-Recovery-Checkpoint.zip
+          mkdir -p ../recovery-verify
+          unzip -q ../KOMAROVA_CORE-Recovery-Checkpoint.zip -d ../recovery-verify
+          (cd ../recovery-verify && sha256sum -c SHA256SUMS.txt)
+          test -s ../recovery-verify/KOMAROVA_CORE-Source-Recovery.tar.gz
+          test -s ../recovery-verify/RECOVERY-IDENTITY.txt
+          echo "Recovery archive contents and every embedded SHA-256 verified."
       - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-Recovery-Checkpoint-ZIP
