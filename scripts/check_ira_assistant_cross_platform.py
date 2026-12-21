@@ -15,7 +15,7 @@ desktop = read("desktop/main.cjs")
 desktop_package = read("desktop/package.json")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
 checks = {
-    "Ira portrait is wired to the existing family portrait asset": "assets/images/ira-board-portrait.webp" in page and "assistant-portrait" in page,
+    "Ira assistant page uses the supplied full-body portrait asset": "ira-fullbody.webp.b64" in page and "assistant-fullbody" in page and "Полноразмерный образ Ирочки" in page,
     "assistant avatar is visible by default and cannot be hidden by its base CSS": ".assistant-avatar{display:grid!important;visibility:visible!important;opacity:1!important" in page and ".assistant-portrait{display:block!important;visibility:visible!important;opacity:1!important" in page and ".assistant-avatar{display:none" not in page,
     "desktop and web launcher displays the real Ira portrait": "ira-board-portrait.webp" in panel and 'createElement("img")' in panel and "kc-ira-launcher__face" in panel,
     "Android home shows the portrait as a direct assistant entry": "buildAssistantEntry()" in android_home and "assets/images/ira-board-portrait.webp" in android_home and "NativeAssistantActivity.class" in android_home,
@@ -30,9 +30,11 @@ checks = {
     "Android queues speech until TTS initialization completes": "private var pendingSpeech: String? = null" in android and "pendingSpeech?.let" in android and "speakNative(message)" in android,
     "Android reports real speech start and completion to the avatar": 'evaluateVoiceCallback("onSpeechStart", "")' in android and 'evaluateVoiceCallback("onSpeechDone", "")' in android,
     "Web runtime displays actual native speech lifecycle": "onTtsQueued:" in runtime and "onSpeechStart:" in runtime and "onTtsReady:" in runtime and "Ирочка говорит…" in runtime,
-    "Assistant portrait has idle breathing and subtle sway animations": "@keyframes ira-breathe" in page and "@keyframes ira-sway" in page,
-    "Assistant reacts to listening and speech with distinct motion states": ".assistant-avatar.is-speaking .assistant-portrait" in page and ".assistant-avatar.is-listening .assistant-portrait" in page and "@keyframes ira-speaking" in page,
-    "Assistant page cache-busts the updated voice runtime": "20261221-ira-motion-1" in page,
+    "Assistant full-body figure has idle breathing and subtle sway animations": "@keyframes ira-breathe" in page and "@keyframes ira-sway" in page and ".assistant-figure" in page,
+    "Assistant reacts to listening and speech with distinct motion states": ".assistant-avatar.is-speaking .assistant-figure" in page and ".assistant-avatar.is-listening .assistant-figure" in page and "@keyframes ira-speaking" in page,
+    "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
+    "Assistant runtime loads the local full-body WebP without external image services": "assistant-fullbody" in runtime and "data-avatar-source" in runtime and "image/webp" in runtime,
+    "Assistant page cache-busts the updated voice runtime": "20261221-ira-motion-2" in page,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
     "Windows grants audio permission only to its local origin": "setPermissionRequestHandler" in desktop and "audioOnly" in desktop and "127.0.0.1:43871" in desktop,
