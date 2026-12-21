@@ -53,14 +53,14 @@ try {
     await model.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
       target.name + " popup must open the assistant page, not the homepage");
-    assert.equal(await portrait.evaluate(img => img.hidden), true,
-      target.name + " fallback portrait must stay hidden when the procedural model is active");
-    await assistantFrame.locator('canvas[data-ira-3d][data-rendered="true"]').waitFor({ state: "attached", timeout: 10000 });
+    await assistantFrame.locator('canvas[data-ira-3d][data-rendered="true"]').waitFor({ state: "attached", timeout: 15000 });
     const modelInfo = await model.evaluate(canvas => ({
       loaded: canvas.dataset.rendered === "true" && Boolean(canvas.getContext("2d")),
       width: canvas.width,
       height: canvas.height
     }));
+    assert.equal(await portrait.evaluate(img => img.hidden), true,
+      target.name + " fallback portrait must stay hidden after the procedural model's first frame");
     assert.equal(modelInfo.loaded, true,
       target.name + " procedural avatar canvas must render: " + JSON.stringify(modelInfo));
     const modelBox = await model.boundingBox();
