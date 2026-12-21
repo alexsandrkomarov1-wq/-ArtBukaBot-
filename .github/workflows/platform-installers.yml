@@ -424,42 +424,9 @@ jobs:
             --target "${{ github.sha }}" \
             --title "KOMAROVA_CORE Linux v${{ steps.linux-release.outputs.version }} (run ${{ github.run_number }})" \
             --notes "Linux x86_64 AppImage for KOMAROVA_CORE.\n\nSource commit: ${{ github.sha }}\nWorkflow run: ${{ github.run_id }}\nAppImage SHA-256: ${{ steps.linux-release.outputs.sha256 }}\n\nThis is an unsigned AppImage. Validate it on the target Linux distribution before relying on it."
-  build-macos:
-    needs: [build-site]
-    runs-on: macos-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: actions/setup-node@v7
-        with:
-          node-version: "24"
-          cache: npm
-          cache-dependency-path: desktop/package.json
-      - uses: actions/setup-python@v7
-        with:
-          python-version: "3.12"
-      - uses: actions/download-artifact@v8
-        with:
-          name: KOMAROVA_CORE-shared-site
-          path: _site_shared
-      - name: Package the canonical shared application
-        run: |
-          mkdir -p desktop/site
-          cp -a _site_shared/. desktop/site/
-      - name: Build macOS DMG
-        working-directory: desktop
-        run: |
-          npm install --no-audit --no-fund
-          python3 -m pip install Pillow
-          npm run dist:mac
-      - uses: actions/upload-artifact@v7
-        with:
-          name: KOMAROVA_CORE-macOS-DMG-Unsigned
-          path: desktop/dist/*.dmg
-          if-no-files-found: error
-          retention-days: 14
   bundle-download:
     runs-on: ubuntu-latest
-    needs: [build-android, build-windows, build-linux, build-macos]
+    needs: [build-android, build-windows, build-linux]
     steps:
       - name: Check out the exact source commit for the recovery archive
         uses: actions/checkout@v7
@@ -503,8 +470,7 @@ jobs:
           test "$(find ../bundle-verify -type f -name '*.apk' | wc -l)" -eq 1
           test "$(find ../bundle-verify -type f -name '*.exe' | wc -l)" -eq 1
           test "$(find ../bundle-verify -type f -name '*.AppImage' | wc -l)" -eq 1
-          test "$(find ../bundle-verify -type f -name '*.dmg' | wc -l)" -eq 1
-          echo "Bundle payload counts and every embedded SHA-256 verified."
+          echo "Bundle payload counts and every embedded SHA-256 verified (Android, Windows, Linux; macOS excluded)."
 
       - uses: actions/upload-artifact@v7
         with:
@@ -550,9 +516,9 @@ jobs:
   # Normal pushes validate packages; only an explicitly tagged release commit publishes installers.
   publish-platform-release:
     if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')) || (github.event_name == 'workflow_dispatch' && inputs.approve_release == true))
-    name: Publish unified Windows, macOS, Linux and Android release
+    name: Publish unified Windows, Linux and Android release
     runs-on: ubuntu-latest
-    needs: [build-android, build-windows, build-linux, build-macos, bundle-download]
+    needs: [build-android, build-windows, build-linux, bundle-download]
     permissions:
       contents: write
       actions: read
@@ -579,11 +545,6 @@ jobs:
         with:
           name: KOMAROVA_CORE-Linux-AppImage-Unsigned
           path: release-assets/linux
-      - name: Download the macOS DMG
-        uses: actions/download-artifact@v8
-        with:
-          name: KOMAROVA_CORE-macOS-DMG-Unsigned
-          path: release-assets/macos
       - name: Download the complete cross-platform bundle
         uses: actions/download-artifact@v8
         with:
@@ -670,10 +631,9 @@ jobs:
           APK="$(find release-assets/android -type f -name '*.apk' -print -quit)"
           EXE="$(find release-assets/windows -type f -name '*.exe' -print -quit)"
           APPIMAGE="$(find release-assets/linux -type f -name '*.AppImage' -print -quit)"
-          DMG="$(find release-assets/macos -type f -name '*.dmg' -print -quit)"
           BUNDLE="$(find release-assets/bundle -type f -name '*.zip' -print -quit)"
           RECOVERY="$(find release-assets/recovery -type f -name '*.zip' -print -quit)"
-          for file in "$APK" "$EXE" "$APPIMAGE" "$DMG" "$BUNDLE" "$RECOVERY"; do
+          for file in "$APK" "$EXE" "$APPIMAGE" "$BUNDLE" "$RECOVERY"; do
             test -n "$file"
             test -s "$file"
           done
@@ -690,7 +650,6 @@ jobs:
           cp "$(find release-assets/windows -maxdepth 1 -type f -name 'latest.yml' -print -quit)" release-assets/published/latest.yml
           cp "$(find release-assets/windows -maxdepth 1 -type f -name '*.blockmap' -print -quit)" release-assets/published/
           cp "$APPIMAGE" release-assets/published/ira-komarova-linux-x86_64.AppImage
-          cp "$DMG" release-assets/published/Ira-Komorova-macOS-arm64.dmg
           cp "$BUNDLE" release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip
           cp "$RECOVERY" release-assets/published/KOMAROVA_CORE-Recovery-Checkpoint.zip
           cd release-assets/published
@@ -713,7 +672,6 @@ jobs:
             "release-assets/published/latest.yml#Windows electron-updater metadata" \
             release-assets/published/*.blockmap \
             "release-assets/published/ira-komarova-linux-x86_64.AppImage#KOMAROVA_CORE Linux x86_64 AppImage (unsigned)" \
-            "release-assets/published/Ira-Komorova-macOS-arm64.dmg#KOMAROVA_CORE macOS arm64 DMG (unsigned, not notarized)" \
             "release-assets/published/KOMAROVA_CORE-All-Platform-Installers.zip#KOMAROVA_CORE complete platform bundle" \
             "release-assets/published/KOMAROVA_CORE-Recovery-Checkpoint.zip#KOMAROVA_CORE source recovery checkpoint with platform installers" \
             "release-assets/published/SHA256SUMS.txt#SHA-256 checksums" \
@@ -721,4 +679,4 @@ jobs:
             --target "${{ github.sha }}" \
             --title "KOMAROVA_CORE Platform Packages | Android ${{ steps.platform-release.outputs.android_version }} / Desktop ${{ steps.platform-release.outputs.desktop_version }}" \
             --latest \
-            --notes "Unified cross-platform package set. Source commit: ${{ github.sha }}. Workflow run: ${{ github.run_id }}. Android version: ${{ steps.platform-release.outputs.android_version }} (versionCode ${{ steps.platform-release.outputs.android_code }}). Desktop version: ${{ steps.platform-release.outputs.desktop_version }}.\n\nAndroid signing is verified during build with the configured owner keystore. Windows is unsigned unless Authenticode signing secrets are configured. Linux AppImage is unsigned. macOS DMG is unsigned and not notarized. The ZIP includes all installers, the shared-site payload and installation notes. SHA-256 values are provided in SHA256SUMS.txt.\n\nThis CI publication does not prove physical-device installation, runtime feature parity, cloud synchronization or macOS Gatekeeper acceptance."
+            --notes "Unified Android, Windows and Linux package set. macOS DMG is intentionally excluded. Source commit: ${{ github.sha }}. Workflow run: ${{ github.run_id }}. Android version: ${{ steps.platform-release.outputs.android_version }} (versionCode ${{ steps.platform-release.outputs.android_code }}). Desktop version: ${{ steps.platform-release.outputs.desktop_version }}.\n\nAndroid signing is verified during build with the configured owner keystore. Windows is unsigned unless Authenticode signing secrets are configured. Linux AppImage is unsigned. The ZIP includes Android, Windows and Linux installers, the shared-site payload and installation notes. SHA-256 values are provided in SHA256SUMS.txt.\n\nThis CI publication does not prove physical-device installation, runtime feature parity or cloud synchronization."
