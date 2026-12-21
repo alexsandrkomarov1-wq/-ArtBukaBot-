@@ -82,7 +82,7 @@
     const basePath = isWorkerHost ? "" : (baseSegments.length ? "/" + baseSegments.join("/") : "");
     const workerPath = `${basePath}/service-worker.js`;
     const workerScope = `${basePath}/`;
-    window.addEventListener("load", () => navigator.serviceWorker.register(workerPath, {scope: workerScope}).then(async registration => {
+    window.addEventListener("load", () => navigator.serviceWorker.register(workerPath, {scope: workerScope, updateViaCache: "none"}).then(async registration => {
       if (isWorkerHost) {
         const registrations = await navigator.serviceWorker.getRegistrations();
         await Promise.all(registrations.filter(item => item !== registration &&
