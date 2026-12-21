@@ -1,15 +1,8 @@
 name: KOMAROVA_CORE Desktop Windows
 on:
-  push:
-    branches: [main]
-    paths:
-      - "desktop/**"
-      - ".github/workflows/desktop-windows.yml"
-  pull_request:
-    branches: [main]
-    paths:
-      - "desktop/**"
-      - ".github/workflows/desktop-windows.yml"
+  # Windows-specific diagnostic build is manual to avoid duplicating the
+  # Windows installer already produced by platform-installers.yml and the
+  # Windows smoke build in main-stability-audit.yml.
   workflow_dispatch:
 permissions:
   contents: read
