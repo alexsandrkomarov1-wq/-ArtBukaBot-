@@ -81,7 +81,11 @@ try {
     await page.mouse.wheel(0, -120);
     const zoomedStyle = await portrait.evaluate(img => img.style.transform);
     assert.match(zoomedStyle, /scale\(1\.08\)/, target.name + " portrait must respond to wheel zoom");
-    await portrait.dblclick();
+    await portrait.evaluate(img => img.dispatchEvent(new MouseEvent("dblclick", {
+      bubbles: true, cancelable: true, view: img.ownerDocument.defaultView
+    })));
+    const resetStyle = await portrait.evaluate(img => img.style.transform);
+    assert.match(resetStyle, /scale\(1\)/, target.name + " portrait double-click must reset its perspective and zoom");
     const mic = assistantFrame.locator("#assistant-mic");
     await mic.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");
