@@ -45,3 +45,11 @@ for name, ok in checks.items():
 if failed:
     raise SystemExit("Assistant cross-platform contract failed: " + "; ".join(failed))
 print("Cross-platform Ira assistant contract passed.")
+
+avatar3d = read("assets/js/ira-avatar-3d.js")
+checks.update({
+    "assistant uses a procedural spatial full-body model rather than only a flat portrait": "data-ira-3d" in page and "assets/js/ira-avatar-3d.js" in page and "function build(t)" in avatar3d,
+    "avatar model supports full spatial rotation and pinch/wheel zoom": "camera.y" in avatar3d and "camera.x" in avatar3d and "pointerdown" in avatar3d and "pointermove" in avatar3d and "wheel" in avatar3d,
+    "avatar animates while listening and speaking": "is-speaking" in avatar3d and "is-listening" in avatar3d and "const mouth=" in avatar3d,
+    "avatar geometry is cached offline": "/assets/js/ira-avatar-3d.js" in read("service-worker.js"),
+})
