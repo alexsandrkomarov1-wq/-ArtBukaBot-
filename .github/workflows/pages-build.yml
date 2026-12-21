@@ -9,8 +9,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: pages
-  cancel-in-progress: false
+  # Publish only the newest main revision; prevent older deployments overtaking it.
+  group: komarova-core-pages-main
+  cancel-in-progress: true
 jobs:
   build:
     runs-on: ubuntu-latest

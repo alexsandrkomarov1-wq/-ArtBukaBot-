@@ -22,8 +22,9 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: platform-installers-${{ github.sha }}
-  cancel-in-progress: false
+  # One canonical production build lane for main. New commits supersede queued or stale builds.
+  group: komarova-core-platform-installers-main
+  cancel-in-progress: true
 jobs:
   build-site:
     runs-on: ubuntu-latest
