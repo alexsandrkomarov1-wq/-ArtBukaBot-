@@ -61,7 +61,22 @@
       refresh();
     });
   }
-  if ("serviceWorker" in navigator && window.isSecureContext) {
+  const isLocalPackage = location.hostname === "localhost" || location.hostname === "127.0.0.1";
+  if (isLocalPackage && "serviceWorker" in navigator) {
+    // Local Windows packages and desktop Electron serve the complete site from disk.
+    // A PWA worker must not replace a valid local page with its network-offline fallback.
+    navigator.serviceWorker.getRegistrations().then(registrations => {
+      const localRegistrations = registrations.filter(item => new URL(item.scope).origin === location.origin);
+      if (!localRegistrations.length) return;
+      Promise.all(localRegistrations.map(item => item.unregister())).then(() => {
+        if (navigator.serviceWorker.controller && !sessionStorage.getItem("kcore-local-worker-cleared")) {
+          sessionStorage.setItem("kcore-local-worker-cleared", "1");
+          location.reload();
+        }
+      });
+    }).catch(() => {});
+  }
+  if (!isLocalPackage && "serviceWorker" in navigator && window.isSecureContext) {
     const baseSegments = (document.documentElement.dataset.baseurl || "").split("/").filter(Boolean);
     const isWorkerHost = location.hostname === "artbukabot.alexsandr-komarov1.workers.dev";
     const basePath = isWorkerHost ? "" : (baseSegments.length ? "/" + baseSegments.join("/") : "");
