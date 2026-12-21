@@ -99,10 +99,10 @@ try {
     await page.mouse.move(portraitBox.x + portraitBox.width / 2 + 35, portraitBox.y + portraitBox.height / 2 - 12);
     await page.mouse.up();
     const rotatedStyle = await portrait.evaluate(img => img.style.transform);
-    assert.match(rotatedStyle, /rotateY\\(/, target.name + " portrait must respond to pointer rotation");
+    assert.match(rotatedStyle, /rotateY\(/, target.name + " portrait must respond to pointer rotation");
     await page.mouse.wheel(0, -120);
     const zoomedStyle = await portrait.evaluate(img => img.style.transform);
-    assert.match(zoomedStyle, /scale\\(1\\.08\\)/, target.name + " portrait must respond to wheel zoom");
+    assert.match(zoomedStyle, /scale\(1\.08\)/, target.name + " portrait must respond to wheel zoom");
     await portrait.dblclick();
     const mic = assistantFrame.locator("#assistant-mic");
     await mic.waitFor({ state: "visible", timeout: 30000 });
