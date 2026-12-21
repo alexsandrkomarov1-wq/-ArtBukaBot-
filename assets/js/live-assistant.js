@@ -48,17 +48,29 @@ function statusText(){const lines=[];lines.push("Живая диагностик
 function answer(question){const q=question.toLocaleLowerCase("ru-RU");if(/статус|сборк|диагност|провер/.test(q))return statusText()+"\n\n"+(state.lastError?"Обнаружен последний сбой: "+state.lastError.name+". "+diagnosticWorkaround(state.lastError):"Последний сбой среди полученных запусков не обнаружен. Проверка устройства отдельно не подтверждена.");if(/main|коммит|изменени|нов(ое|ого)/.test(q))return "Последний SHA запуска GitHub Actions: "+(state.runs[0]?.head_sha||"нет данных")+". Это не обязательно HEAD main. Текущий код и коммиты: https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/commits/main";if(/ошиб|лог|обход/.test(q))return $("assistant-diagnostic").textContent+"\n\nПолный журнал доступен по ссылке «Открыть лог GitHub Actions».";if(/голос|микрофон|говор/.test(q))return "Микрофон включается только после нажатия кнопки. На Android используются системные службы распознавания и синтеза речи. В браузере доступность распознавания зависит от SpeechRecognition и разрешений.";if(/помощ|что уме|возможност/.test(q))return "Я могу отвечать на вопросы о статусе KOMAROVA_CORE, последних проверках и известных сбоях. Свободный диалог с большой языковой моделью в эту сборку не подключён.";return "Я локальный помощник диагностики. Могу проверить статус сборки, Pages, Worker и объяснить последние ошибки. Для свободного AI-диалога в приложении пока нет подключённой языковой модели.";}
 function stopSpeaking(){avatarState("idle");if(nativeVoice&&typeof nativeVoice.stopSpeaking==="function")nativeVoice.stopSpeaking();if("speechSynthesis"in window)speechSynthesis.cancel();}
 function say(text){
- $("assistant-answer").textContent=text;
- if(nativeVoice&&typeof nativeVoice.speak==="function"){try{nativeVoice.speak(String(text).slice(0,1800));avatarState("speaking");$("assistant-voice-note").textContent="Используется системный голос Android.";return;}catch(error){$("assistant-voice-note").textContent="Системная озвучка недоступна: "+error.message;}}
+ const message=String(text||"").slice(0,1800);
+ $("assistant-answer").textContent=message;
+ if(nativeVoice&&typeof nativeVoice.speak==="function"){
+  try{nativeVoice.speak(message);$("assistant-voice-note").textContent="Передаю ответ системному голосу Android…";return;}
+  catch(error){$("assistant-voice-note").textContent="Системная озвучка Android недоступна: "+error.message;}
+ }
  if(!("speechSynthesis"in window)||!("SpeechSynthesisUtterance"in window)){$("assistant-voice-note").textContent="Синтез речи недоступен на этом устройстве.";return;}
- speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(text);utterance.lang="ru-RU";utterance.rate=1;utterance.pitch=1.03;const voices=speechSynthesis.getVoices();const ru=voices.find(v=>v.lang.toLowerCase().startsWith("ru"));if(ru)utterance.voice=ru;utterance.onstart=()=>avatarState("speaking");utterance.onend=()=>avatarState("idle");utterance.onerror=()=>{avatarState("idle");$("assistant-voice-note").textContent="Системный голос не смог воспроизвести ответ.";};speechSynthesis.speak(utterance);$("assistant-voice-note").textContent=ru?"Русский системный голос: "+ru.name:"Используется голос по умолчанию. Русский голос может отсутствовать.";
+ speechSynthesis.cancel();
+ const utterance=new SpeechSynthesisUtterance(message);utterance.lang="ru-RU";utterance.rate=1;utterance.pitch=1.03;
+ const selectRussianVoice=()=>{const voices=speechSynthesis.getVoices();return voices.find(v=>(v.lang||"").toLowerCase().startsWith("ru"))||null;};
+ const ru=selectRussianVoice();if(ru)utterance.voice=ru;
+ utterance.onstart=()=>{avatarState("speaking");$("assistant-voice-note").textContent=utterance.voice?"Русский системный голос: "+utterance.voice.name:"Воспроизводится системным голосом устройства.";};
+ utterance.onend=()=>avatarState("idle");
+ utterance.onerror=event=>{avatarState("idle");$("assistant-voice-note").textContent="Системный голос не смог воспроизвести ответ"+(event.error?": "+event.error:".");};
+ speechSynthesis.speak(utterance);
+ if(!ru)$("assistant-voice-note").textContent="Запрошен русский язык. Если русский голос не установлен, проверьте голоса в настройках устройства.";
 }
 function submit(value){const text=String(value||"").trim();if(!text)return;const reply=answer(text);$("assistant-input").value="";say(reply);}
 $("assistant-send").addEventListener("click",()=>submit($("assistant-input").value));
 $("assistant-input").addEventListener("keydown",event=>{if(event.key==="Enter")submit($("assistant-input").value);});
 document.querySelectorAll("[data-assistant-prompt]").forEach(button=>button.addEventListener("click",()=>submit(button.dataset.assistantPrompt)));
 $("assistant-refresh").addEventListener("click",refresh);
-window.KCNativeVoice={onResult:transcript=>{avatarState("idle");submit(transcript);},onError:message=>{avatarState("idle");$("assistant-voice-note").textContent="Голосовая функция: "+String(message||"ошибка");},onListening:()=>{avatarState("listening");$("assistant-voice-note").textContent="Слушаю. Говорите после системного сигнала.";},onSpeechDone:()=>avatarState("idle")}
+window.KCNativeVoice={onResult:transcript=>{avatarState("idle");submit(transcript);},onError:message=>{avatarState("idle");$("assistant-voice-note").textContent="Голосовая функция: "+String(message||"ошибка");},onListening:()=>{avatarState("listening");$("assistant-voice-note").textContent="Слушаю. Говорите после системного сигнала.";},onTtsReady:()=>{$("assistant-voice-note").textContent="Системный голос Android готов.";},onSpeechStart:()=>{avatarState("speaking");$("assistant-voice-note").textContent="Ирочка говорит…";},onSpeechDone:()=>{avatarState("idle");$("assistant-voice-note").textContent="Ответ произнесён.";}}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mic=$("assistant-mic");
 if(nativeVoice&&typeof nativeVoice.startListening==="function"){
