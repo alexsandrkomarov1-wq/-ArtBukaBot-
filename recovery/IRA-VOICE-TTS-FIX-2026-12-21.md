@@ -36,8 +36,8 @@
 
 ## Проверки и публикация
 
-- Platform installers run #1552 (`50826891903`) для HEAD `7c3128490e9a4a1995a2f5b0a44a875fbf62918`: общий сайт, Linux, Windows и Android завершились успешно; macOS ещё ожидает runner на момент записи. Android versionCode `101552`; сертификат APK совпал с ранее проверенным `6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925`.
+- Platform installers run #1552 (`50826891903`) для HEAD `7c3128490e9a4a1995a2f5b0a44a875fbf62918`: общий сайт, Linux, Windows и Android завершились успешно; macOS job всё ещё queued из-за ожидания runner. Android versionCode `101552`; сертификат APK совпал с ранее проверенным `6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925`. Windows installer artifact `Windows-Installer-CI` (95,623,116 bytes) собран, `latest.yml` и blockmap присутствуют, но Authenticode signing secrets не настроены, поэтому installer unsigned.
 - Pages build/deploy/live verification run #3539 (`50826892090`) завершился success на HEAD `7c3128490e9a4a1995a2f5b0a44a875fbf62918`.
-- Backend tests Python 3.11/3.12 и repository audit завершились success; PowerShell self-test также success. Windows desktop stability job ещё выполняется на момент записи.
+- Backend tests Python 3.11/3.12 и repository audit завершились success; PowerShell self-test также success. Windows desktop stability audit завершился success.
 - Push workflow создаёт временные проверочные артефакты; постоянный релиз 1.2.10 не перезаписывается, новый release tag не создавался.
 - Физическое воспроизведение русского голоса на Windows и Android остаётся ручной проверкой владельца устройства.
