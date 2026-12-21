@@ -29,3 +29,13 @@ First incremental visual-motion pass for the KOMAROVA_CORE assistant. Changes ar
 
 ## Recovery
 To revert only the first motion pass, restore `assistant/index.md` and `scripts/check_ira_assistant_cross_platform.py` from the parent commit immediately before `dca97c6b`, or revert the two motion commits in reverse order. Do not revert unrelated main history.
+
+## Follow-up — full-body portrait and first blink pass
+- `c7b9dfb06fb26c26714fa5fa17e00d4e5804a668` — added the supplied full-body portrait as a local WebP payload in `assets/images/ira-fullbody.webp.b64` (192×288 optimized image; no external image host).
+- `1e3f4b7079db4929ac61523ed7bb592ce90693b9` — replaced the circular portrait on the assistant page with a full-body figure and SVG eyelid overlay; added an automatic blink animation.
+- `ae935b6ea0c0c16a8154ff3cc29bdb91e5916915` — added local decoding/loading of the bundled WebP asset in the assistant runtime.
+- `25bf6ed3616c2d543ab3305cbf66c998fffc5667` — updated cross-platform contract tests for the supplied image, local asset loading, and blink overlay.
+- The source image is bundled locally; the page does not fetch it from a third-party image host.
+- The eyelid motion is a lightweight 2D overlay, not a trained face rig or photorealistic facial animation. Eye tracking and lip-sync remain unimplemented.
+- GitHub Actions for the latest test commit were queued when checked; runtime appearance and blink timing still require device verification.
+- Telegram model and files on C: remain untouched; Qwen model download on E: remains independent.
