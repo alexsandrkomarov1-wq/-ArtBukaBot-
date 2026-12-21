@@ -55,8 +55,8 @@ try {
       target.name + " popup must open the assistant page, not the homepage");
     assert.equal(await portrait.evaluate(img => img.hidden), true,
       target.name + " fallback portrait must stay hidden when the procedural model is active");
-    const modelInfo = await model.evaluate(async canvas => {
-      await new Promise(resolve => setTimeout(resolve, 500));
+    await page.waitForTimeout(250);
+    const modelInfo = await model.evaluate(canvas => {
       const context = canvas.getContext("2d");
       if (!context || canvas.width <= 0 || canvas.height <= 0) {
         return { loaded: false, width: canvas.width, height: canvas.height, paintedPixels: 0 };
