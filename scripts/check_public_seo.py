@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Validate the intentionally small public SEO surface in a built Jekyll site."""
+from html.parser import HTMLParser
 from pathlib import Path
-import re
 import sys
 import xml.etree.ElementTree as ET
 
@@ -12,6 +12,23 @@ NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
 def fail(message):
     raise SystemExit("SEO VALIDATION FAILED: " + message)
+
+class HeadAudit(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.canonicals = []
+        self.noindex = False
+
+    def handle_starttag(self, tag, attrs):
+        values = dict(attrs)
+        if tag.lower() == "link":
+            rel = values.get("rel", "").lower().split()
+            if "canonical" in rel:
+                self.canonicals.append(values.get("href", ""))
+        elif tag.lower() == "meta":
+            if values.get("name", "").lower() == "robots":
+                if "noindex" in values.get("content", "").lower():
+                    self.noindex = True
 
 robots_path = ROOT / "robots.txt"
 sitemap_path = ROOT / "sitemap.xml"
@@ -38,11 +55,11 @@ for path, canonical in zip(PUBLIC, expected):
     output = ROOT / ("index.html" if path == "/" else path.lstrip("/") + "index.html")
     if not output.is_file():
         fail("public sitemap page was not generated: " + str(output))
-    html = output.read_text(encoding="utf-8", errors="replace")
-    canonicals = re.findall(r'<link[^>]*rel=["\\']canonical["\\'][^>]*href=["\\']([^"\\']+)["\\']', html, re.I)
-    if canonicals != [canonical]:
-        fail(f"{path} canonical mismatch: {canonicals!r}, expected {canonical!r}")
-    if re.search(r'<meta[^>]*name=["\\']robots["\\'][^>]*content=["\\'][^"\\']*noindex', html, re.I):
+    parser = HeadAudit()
+    parser.feed(output.read_text(encoding="utf-8", errors="replace"))
+    if parser.canonicals != [canonical]:
+        fail(f"{path} canonical mismatch: {parser.canonicals!r}, expected {canonical!r}")
+    if parser.noindex:
         fail(f"{path} is marked noindex")
 
 print(f"SEO validation passed: robots.txt, valid sitemap ({len(locs)} public URLs), canonicals and indexability.")
