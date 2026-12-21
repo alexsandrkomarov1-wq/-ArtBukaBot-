@@ -53,7 +53,12 @@ try {
     await portrait.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
       target.name + " popup must open the assistant page, not the homepage");
-    await portrait.evaluate(img => img.decode());
+    await portrait.evaluate(img => new Promise((resolve, reject) => {
+      if (img.complete && img.naturalWidth > 0) return resolve();
+      const timer = setTimeout(() => reject(new Error("Ira portrait did not finish loading within 15 seconds.")), 15000);
+      img.addEventListener("load", () => { clearTimeout(timer); resolve(); }, { once: true });
+      img.addEventListener("error", () => { clearTimeout(timer); reject(new Error("Ira portrait image failed to load.")); }, { once: true });
+    }));
     const portraitInfo = await portrait.evaluate(img => ({
       visible: !img.hidden && getComputedStyle(img).display !== "none",
       loaded: img.complete && img.naturalWidth > 0,
