@@ -81,7 +81,7 @@ try {
     await page.mouse.wheel(0, -120);
     const zoomedState = await portrait.evaluate(img => img.style.transform);
     assert.match(zoomedState, /scale\(1\.08\)/, target.name + " portrait must respond to wheel zoom");
-    await portrait.dblclick();
+    await page.mouse.dblclick(portraitBox.x + portraitBox.width / 2, portraitBox.y + portraitBox.height / 2);
     const resetState = await portrait.evaluate(img => img.style.transform);
     assert.match(resetState, /scale\(1\)/, target.name + " portrait double-click must reset its view");
     const mic = assistantFrame.locator("#assistant-mic");
