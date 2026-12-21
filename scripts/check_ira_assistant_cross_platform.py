@@ -34,7 +34,7 @@ checks = {
     "Assistant reacts to listening and speech with distinct motion states": ".assistant-avatar.is-speaking .assistant-figure" in page and ".assistant-avatar.is-listening .assistant-figure" in page and "@keyframes ira-speaking" in page,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the updated voice runtime": "20261221-ira-3d-1" in page,
+    "Assistant page cache-busts the updated voice runtime": "20261221-ira-3d-2" in page,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
     "Windows grants audio permission only to its local origin": "setPermissionRequestHandler" in desktop and "audioOnly" in desktop and "127.0.0.1:43871" in desktop,
