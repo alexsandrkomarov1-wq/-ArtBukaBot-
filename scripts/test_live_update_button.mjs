@@ -35,7 +35,7 @@ try {
     const portraitRequestFailures = [];
     page.on("pageerror", error => pageErrors.push(error.message));
     page.on("requestfailed", request => {
-      if (request.url().includes("ira-board-portrait.webp")) portraitRequestFailures.push(request.url() + " · " + (request.failure()?.errorText || "failed"));
+      if (request.url().includes("ira-fullbody.webp.b64")) portraitRequestFailures.push(request.url() + " · " + (request.failure()?.errorText || "failed"));
     });
     await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 60000 });
     const menuToggle = page.locator(".kc-menu-toggle");
@@ -70,7 +70,7 @@ try {
     await iraLauncher.waitFor({ state: "visible", timeout: 30000 });
     await iraLauncher.click();
     const assistantFrame = page.frameLocator(".kc-ira-panel__frame");
-    const portrait = assistantFrame.locator(".assistant-portrait");
+    const portrait = assistantFrame.locator(".assistant-fullbody");
     await portrait.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
       target.name + " popup must open the assistant page, not the homepage");
