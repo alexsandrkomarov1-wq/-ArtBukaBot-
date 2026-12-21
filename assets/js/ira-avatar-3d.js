@@ -76,7 +76,7 @@ canvas.addEventListener("wheel",e=>{e.preventDefault();camera.zoom=clamp(camera.
 canvas.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")camera.y-=.08;else if(e.key==="ArrowRight")camera.y+=.08;else if(e.key==="ArrowUp")camera.x=clamp(camera.x-.08,-Math.PI,Math.PI);else if(e.key==="ArrowDown")camera.x=clamp(camera.x+.08,-Math.PI,Math.PI);else if(e.key==="Home"){camera.x=-.10;camera.y=.16;camera.zoom=1;}else return;syncCamera();e.preventDefault();});
 const resizeObserver=window.ResizeObserver?new ResizeObserver(()=>{}):null;if(resizeObserver)resizeObserver.observe(canvas);
 canvas.hidden=true;if(portrait)portrait.hidden=false;if(overlay)overlay.hidden=false;cancelAnimationFrame(raf);
-const note=panel.querySelector("[data-ira-3d-note]");if(note)note.textContent="Полноразмерный портрет Ирочки. Перетаскивайте мышью или пальцем для изменения перспективы, используйте колесо или двойное нажатие для масштаба и сброса.";
+const note=panel.querySelector("[data-ira-3d-note]");if(note)note.textContent="Полноразмерный портрет Ирочки. Перетаскивайте мышью или пальцем для изменения перспективы, используйте колесо для масштаба, двойное нажатие для сброса вида.";
 canvas.setAttribute("aria-label","Объёмная модель Ирочки. Перетаскивайте мышью или пальцем для вращения на 360 градусов. Колесо или щипок меняет масштаб. Клавиши стрелок вращают, Home сбрасывает вид.");
 syncCamera();draw(0);
 window.addEventListener("pagehide",()=>cancelAnimationFrame(raf),{once:true});
