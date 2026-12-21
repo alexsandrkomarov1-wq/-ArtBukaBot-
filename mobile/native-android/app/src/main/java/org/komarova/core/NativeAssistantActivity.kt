@@ -35,6 +35,7 @@ class NativeAssistantActivity : ComponentActivity() {
     private var speechRecognizer: SpeechRecognizer? = null
     private var textToSpeech: TextToSpeech? = null
     private var ttsReady = false
+    private var pendingSpeech: String? = null
 
     private val requestAudioPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         val webRequest = pendingWebPermission
@@ -63,13 +64,24 @@ class NativeAssistantActivity : ComponentActivity() {
         @JavascriptInterface
         fun speak(text: String) {
             runOnUiThread {
-                if (ttsReady) textToSpeech?.speak(text.take(1800), TextToSpeech.QUEUE_FLUSH, null, "ira-assistant")
-                else notifyJsError("Системный русский голос ещё не готов")
+                val message = text.take(1800)
+                if (ttsReady) speakNative(message)
+                else {
+                    pendingSpeech = message
+                    assistantWebView?.post {
+                        assistantWebView?.evaluateJavascript("window.KCNativeVoice&&window.KCNativeVoice.onTtsQueued&&window.KCNativeVoice.onTtsQueued()", null)
+                    }
+                }
             }
         }
 
         @JavascriptInterface
-        fun stopSpeaking() { runOnUiThread { textToSpeech?.stop() } }
+        fun stopSpeaking() {
+            runOnUiThread {
+                pendingSpeech = null
+                textToSpeech?.stop()
+            }
+        }
     }
 
     override fun onCreate(savedInstanceState: Bundle?) {
@@ -83,7 +95,9 @@ class NativeAssistantActivity : ComponentActivity() {
                     notifyJsError("На устройстве не установлен русский голос TTS")
                 }
                 textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
-                    override fun onStart(utteranceId: String?) {}
+                    override fun onStart(utteranceId: String?) {
+                        if (utteranceId == "ira-assistant") evaluateVoiceCallback("onSpeechStart", "")
+                    }
                     override fun onDone(utteranceId: String?) {
                         if (utteranceId == "ira-assistant") evaluateVoiceCallback("onSpeechDone", "")
                     }
@@ -91,6 +105,15 @@ class NativeAssistantActivity : ComponentActivity() {
                         evaluateVoiceCallback("onError", "Не удалось воспроизвести голосовой ответ")
                     }
                 })
+                if (ttsReady) {
+                    evaluateVoiceCallback("onTtsReady", "")
+                    pendingSpeech?.let { message ->
+                        pendingSpeech = null
+                        speakNative(message)
+                    }
+                }
+            } else {
+                notifyJsError("Не удалось запустить системный синтез речи Android")
             }
         }
 
@@ -208,6 +231,13 @@ class NativeAssistantActivity : ComponentActivity() {
         }.onFailure { notifyJsError(it.message ?: "Не удалось запустить распознавание речи") }
     }
 
+    private fun speakNative(message: String) {
+        val result = textToSpeech?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "ira-assistant")
+        if (result == TextToSpeech.ERROR) {
+            evaluateVoiceCallback("onError", "Android не смог запустить системный голос")
+        }
+    }
+
     private fun evaluateVoiceCallback(function: String, value: String) {
         val quoted = JSONObject.quote(value)
         assistantWebView?.post { assistantWebView?.evaluateJavascript("window.KCNativeVoice&&window.KCNativeVoice.$function($quoted)", null) }
@@ -221,6 +251,7 @@ class NativeAssistantActivity : ComponentActivity() {
     override fun onDestroy() {
         pendingWebPermission?.deny()
         pendingWebPermission = null
+        pendingSpeech = null
         speechRecognizer?.cancel()
         speechRecognizer?.destroy()
         speechRecognizer = null
