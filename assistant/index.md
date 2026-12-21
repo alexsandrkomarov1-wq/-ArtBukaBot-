@@ -32,4 +32,4 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 <p><a href="{{ '/status/' | relative_url }}">Полная страница состояния системы ↗</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
 </section>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261221-ira-3d-3" defer></script>
-<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261221-ira-3d-1" defer></script>
+<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261221-ira-3d-3" defer></script>
