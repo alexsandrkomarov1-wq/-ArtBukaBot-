@@ -29,3 +29,11 @@ assert "ira-paint-by-number.js" in (root/"service-worker.js").read_text(encoding
 assert any(m["module_id"]=="ira-art-space" and m["path"]=="/ira-art/" for m in reg["modules"])
 assert "kcore-ira-art" in drive and "cloud_queue" in drive
 print("IRA ART SPACE contract passed.")
+
+spatial=(root/"assets/js/kc-25d-shapes.js").read_text(encoding="utf-8")
+assert "function validate(mesh,projected)" in spatial and "Number.isFinite" in spatial
+assert "camera.focal+z" in spatial and "den<1.25" in spatial
+assert all(x in spatial for x in ["pointerdown","pointermove","wheel","ArrowLeft","insertProjection"])
+assert "data-spatial-studio" in page and "kc-25d-shapes.js" in page
+assert "insertProjection=source" in js and "snap()" in js
+assert "/assets/js/kc-25d-shapes.js" in (root/"service-worker.js").read_text(encoding="utf-8")
