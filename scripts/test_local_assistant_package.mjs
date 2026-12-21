@@ -93,7 +93,7 @@ try {
   await page.mouse.wheel(0, -120);
   assert.match(await portrait.evaluate(img => img.style.transform), /scale\(1\.08\)/,
     "portrait must respond to wheel zoom");
-  await portrait.dblclick();
+  await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
   assert.match(await portrait.evaluate(img => img.style.transform), /scale\(1\)/,
     "double click must reset portrait perspective and zoom");
   assert.deepEqual(errors, [], "local package must not throw uncaught JavaScript errors");
