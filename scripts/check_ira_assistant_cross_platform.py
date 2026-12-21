@@ -16,7 +16,7 @@ desktop_package = read("desktop/package.json")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
 checks = {
     "Ira assistant page uses the supplied full-body portrait asset": "ira-fullbody.webp.b64" in page and "assistant-fullbody" in page and "Полноразмерный образ Ирочки" in page,
-    "assistant avatar is visible by default and cannot be hidden by its base CSS": ".assistant-avatar{display:grid!important;visibility:visible!important;opacity:1!important" in page and ".assistant-portrait{display:block!important;visibility:visible!important;opacity:1!important" in page and ".assistant-avatar{display:none" not in page,
+    "assistant avatar is visible by default and cannot be hidden by its base CSS": ".assistant-avatar{display:grid!important;visibility:visible!important;opacity:1!important" in page and ".assistant-fullbody{display:block!important;visibility:visible!important;opacity:1!important" in page and ".assistant-avatar{display:none" not in page,
     "desktop and web launcher displays the real Ira portrait": "ira-board-portrait.webp" in panel and 'createElement("img")' in panel and "kc-ira-launcher__face" in panel,
     "Android home shows the portrait as a direct assistant entry": "buildAssistantEntry()" in android_home and "assets/images/ira-board-portrait.webp" in android_home and "NativeAssistantActivity.class" in android_home,
     "protected product identity remains unchanged": '"appId": "org.komarova.core"' in desktop_package and '"productName": "KOMAROVA_CORE"' in desktop_package and '"executableName": "Ира Комарова"' in desktop_package and 'android:label="Ира Комарова"' in manifest,
@@ -33,7 +33,7 @@ checks = {
     "Assistant full-body figure has idle breathing and subtle sway animations": "@keyframes ira-breathe" in page and "@keyframes ira-sway" in page and ".assistant-figure" in page,
     "Assistant reacts to listening and speech with distinct motion states": ".assistant-avatar.is-speaking .assistant-figure" in page and ".assistant-avatar.is-listening .assistant-figure" in page and "@keyframes ira-speaking" in page,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
-    "Assistant runtime loads the local full-body WebP without external image services": "assistant-fullbody" in runtime and "data-avatar-source" in runtime and "image/webp" in runtime,
+    "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
     "Assistant page cache-busts the updated voice runtime": "20261221-ira-motion-2" in page,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
