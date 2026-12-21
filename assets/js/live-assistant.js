@@ -104,7 +104,7 @@ if(nativeVoice&&typeof nativeVoice.startListening==="function"){
  recognition.onresult=event=>submit(event.results[0][0].transcript);
  recognition.onerror=event=>{$("assistant-voice-note").textContent="Голосовой ввод недоступен: "+event.error+". Проверьте разрешение микрофона и подключение.";};
  recognition.onend=()=>{avatarState("idle");mic.textContent="🎤 Начать разговор";delete mic.dataset.listening;};
- mic.addEventListener("click",()=>{try{recognition.start();}catch(error){$("assistant-voice-note").textContent="Не удалось запустить микрофон: "+error.message;}});
+ mic.addEventListener("click",()=>{try{if(mic.dataset.listening==="true"){recognition.stop();return;}recognition.start();}catch(error){$("assistant-voice-note").textContent="Не удалось запустить микрофон: "+error.message;}});
 }else{
  mic.disabled=true;mic.textContent="Голос недоступен";$("assistant-voice-note").textContent="Это окружение не предоставляет распознавание речи. Используйте текстовое поле; озвучивание ответа доступно отдельно, если в системе установлен голос.";
 }
