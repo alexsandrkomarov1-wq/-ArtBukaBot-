@@ -30,7 +30,7 @@ function transform(p,pose){
 }
 function build(t){
  const sway=Math.sin(t*.0012)*.025,breath=1+Math.sin(t*.0018)*.008,speaking=panel.classList.contains("is-speaking"),listening=panel.classList.contains("is-listening");
- const mouth=speaking?(0.025+Math.abs(Math.sin(t*.018))*.055):.012;
+ const mouth=speaking?(0.025+Math.abs(Math.sin(t*.018))*.055):.012;\n const blinkPhase=t%5100,eyeOpen=(blinkPhase>4680&&blinkPhase<4780)?.004:.027;
  const armLift=listening?.05:speaking?Math.sin(t*.009)*.09:Math.sin(t*.001)*.018;
  const meshes=[];
  meshes.push(sphere(0,1.02,0,.29*breath,.38,.20,colors.skin,16));
@@ -46,8 +46,8 @@ function build(t){
  meshes.push(sphere(-.32,2.34+sway,.03,.13,.39,.23,colors.hair,14),sphere(.32,2.34+sway,.03,.13,.39,.23,colors.hair,14));
  meshes.push(sphere(-.14,2.62+sway,.27,.22,.13,.12,colors.hairLight,14),sphere(.13,2.65+sway,.27,.22,.12,.12,colors.hair,14));
  meshes.push(sphere(0,2.12+sway,.245,.045,.07,.045,colors.skinShade,10));
- meshes.push(sphere(-.145,2.43+sway,.286,.043,.027,.018,colors.white,10),sphere(.145,2.43+sway,.286,.043,.027,.018,colors.white,10));
- meshes.push(sphere(-.145,2.43+sway,.305,.018,.022,.012,colors.eye,10),sphere(.145,2.43+sway,.305,.018,.022,.012,colors.eye,10));
+ meshes.push(sphere(-.145,2.43+sway,.286,.043,eyeOpen,.018,colors.white,10),sphere(.145,2.43+sway,.286,.043,eyeOpen,.018,colors.white,10));
+ meshes.push(sphere(-.145,2.43+sway,.305,.018,Math.min(.022,eyeOpen*.82),.012,colors.eye,10),sphere(.145,2.43+sway,.305,.018,Math.min(.022,eyeOpen*.82),.012,colors.eye,10));
  meshes.push(sphere(-.15,2.50+sway,.292,.065,.018,.014,colors.hair,10),sphere(.15,2.50+sway,.292,.065,.018,.014,colors.hair,10));
  meshes.push(sphere(0,2.31+sway,.318,.025,.04,.025,colors.skinShade,10));
  meshes.push(sphere(0,2.22+sway-mouth*.1,.309,.038,mouth,.018,"#8d4e51",10));
@@ -67,10 +67,10 @@ function draw(now){
  ctx.globalAlpha=1;
 }
 canvas.addEventListener("pointerdown",e=>{canvas.setPointerCapture(e.pointerId);pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===1)drag={x:e.clientX,y:e.clientY,rx:camera.x,ry:camera.y};if(pointers.size===2){const a=[...pointers.values()];pinch=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);drag=null;}e.preventDefault();});
-canvas.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0&&d>0)camera.zoom=clamp(camera.zoom*d/pinch,.65,2.2);pinch=d;}else if(drag){camera.y=clamp(drag.ry+(e.clientX-drag.x)*.009,-Math.PI,Math.PI);camera.x=clamp(drag.rx+(e.clientY-drag.y)*.009,-1.45,1.45);}e.preventDefault();});
+canvas.addEventListener("pointermove",e=>{if(!pointers.has(e.pointerId))return;pointers.set(e.pointerId,{x:e.clientX,y:e.clientY});if(pointers.size===2){const a=[...pointers.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pinch>0&&d>0)camera.zoom=clamp(camera.zoom*d/pinch,.65,2.2);pinch=d;}else if(drag){camera.y=clamp(drag.ry+(e.clientX-drag.x)*.009,-Math.PI,Math.PI);camera.x=clamp(drag.rx+(e.clientY-drag.y)*.009,-Math.PI,Math.PI);}e.preventDefault();});
 const end=e=>{pointers.delete(e.pointerId);drag=null;pinch=0;};canvas.addEventListener("pointerup",end);canvas.addEventListener("pointercancel",end);canvas.addEventListener("lostpointercapture",end);
 canvas.addEventListener("wheel",e=>{e.preventDefault();camera.zoom=clamp(camera.zoom+(e.deltaY<0?.08:-.08),.65,2.2);},{passive:false});
-canvas.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")camera.y-=.08;else if(e.key==="ArrowRight")camera.y+=.08;else if(e.key==="ArrowUp")camera.x=clamp(camera.x-.08,-1.45,1.45);else if(e.key==="ArrowDown")camera.x=clamp(camera.x+.08,-1.45,1.45);else if(e.key==="Home"){camera.x=-.10;camera.y=.16;camera.zoom=1;}else return;e.preventDefault();});
+canvas.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")camera.y-=.08;else if(e.key==="ArrowRight")camera.y+=.08;else if(e.key==="ArrowUp")camera.x=clamp(camera.x-.08,-Math.PI,Math.PI);else if(e.key==="ArrowDown")camera.x=clamp(camera.x+.08,-Math.PI,Math.PI);else if(e.key==="Home"){camera.x=-.10;camera.y=.16;camera.zoom=1;}else return;e.preventDefault();});
 const resizeObserver=window.ResizeObserver?new ResizeObserver(()=>{}):null;if(resizeObserver)resizeObserver.observe(canvas);
 if(portrait)portrait.hidden=true;if(overlay)overlay.hidden=true;
 const note=panel.querySelector("[data-ira-3d-note]");if(note)note.textContent="Объёмная процедурная 2.5D-модель · вращение на 360° · масштабирование · анимация речи и прослушивания.";
