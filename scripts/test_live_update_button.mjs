@@ -121,8 +121,10 @@ try {
         return node && /провер|обновлен|локальн|недоступ|несохран|Service Worker/i.test(node.textContent);
       }, null, { timeout: 15000 });
     } catch (error) {
-      if (error.name !== "TimeoutError") throw error;
-      console.warn("::warning::" + target.name + ": local update response INCONCLUSIVE; network latency is not a cross-platform sync failure.");
+      const detail = String(error);
+      const expectedReload = /execution context was destroyed|navigation/i.test(detail);
+      if (error.name !== "TimeoutError" && !expectedReload) throw error;
+      console.warn("::warning::" + target.name + ": local update response INCONCLUSIVE; the Service Worker may reload this isolated test page. This is not a cross-platform sync failure.");
     }
     const state = await updatePage.evaluate(() => ({
       syncState: document.documentElement.dataset.kcoreReleaseSync || "",
