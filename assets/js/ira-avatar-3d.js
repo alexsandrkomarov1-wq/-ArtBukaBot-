@@ -30,8 +30,9 @@ function transform(p,pose){
 }
 function build(t){
  const sway=Math.sin(t*.0012)*.025,breath=1+Math.sin(t*.0018)*.008,speaking=panel.classList.contains("is-speaking"),listening=panel.classList.contains("is-listening");
- const mouth=speaking?(0.025+Math.abs(Math.sin(t*.018))*.055):.012;\n const blinkPhase=t%5100,eyeOpen=(blinkPhase>4680&&blinkPhase<4780)?.004:.027;
- const armLift=listening?.05:speaking?Math.sin(t*.009)*.09:Math.sin(t*.001)*.018;
+ const mouth=speaking ? (0.025+Math.abs(Math.sin(t*.018))*.055) : .012;
+ const blinkPhase=t%5100,eyeOpen=(blinkPhase>4680&&blinkPhase<4780) ? .004 : .027;
+ const armLift=listening ? .05 : speaking ? Math.sin(t*.009)*.09 : Math.sin(t*.001)*.018;
  const meshes=[];
  meshes.push(sphere(0,1.02,0,.29*breath,.38,.20,colors.skin,16));
  meshes.push(dress());
