@@ -37,3 +37,5 @@ assert all(x in spatial for x in ["pointerdown","pointermove","wheel","ArrowLeft
 assert "data-spatial-studio" in page and "kc-25d-shapes.js" in page
 assert "insertProjection=source" in js and "snap()" in js
 assert "/assets/js/kc-25d-shapes.js" in (root/"service-worker.js").read_text(encoding="utf-8")
+
+assert "Каркас не замкнут" in spatial and "uses.get(key)!==2" in spatial
