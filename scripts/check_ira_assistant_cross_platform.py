@@ -67,7 +67,7 @@ checks.update({
     "avatar animates while listening and speaking": "is-speaking" in avatar3d and "is-listening" in avatar3d and "const mouth=" in avatar3d,
     "avatar geometry is cached offline": "/assets/js/ira-avatar-3d.js" in read("service-worker.js"),
     "assistant exposes a visible stop-speaking button": 'id="assistant-stop"' in page and "Остановить рассказ" in page,
-    "stop button cancels browser speech and Android native TTS": '$("assistant-stop").addEventListener("click"' in runtime and "speechSynthesis.cancel()" in runtime and "nativeVoice.stopSpeaking()" in runtime,
+    "stop button cancels browser speech and Android native TTS": 'stopButton.addEventListener("click"' in runtime and "speechSynthesis.cancel()" in runtime and "nativeVoice.stopSpeaking()" in runtime,
     "assistant character remains independent of Telegram and the separate LLM": "function randomChatter()" in runtime and "telegram" not in runtime.lower() and "window.komarovaDesktop.chat" not in runtime,
 })
 failed = [name for name, ok in checks.items() if not ok]
