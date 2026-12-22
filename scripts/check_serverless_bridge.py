@@ -98,8 +98,8 @@ assert "node scripts/check_desktop_updater.cjs" in DEPLOY_VERIFY
 assert "preload exposes the updater bridge" in UPDATER_CHECK
 assert "main process handles updater IPC" in UPDATER_CHECK
 assert "Android updater checks permanent GitHub Releases" in UPDATER_CHECK
-assert "Android: только подписанный APK из GitHub Releases" in DEPLOY_VERIFY
-assert "Браузер: обновляются только файлы PWA" in DEPLOY_VERIFY
+for token in ("Service Worker недоступен. Это окружение не поддерживает обновление PWA; Windows и Android обновляются отдельно.", "Сайт обновляется автоматически. Для установленной программы скачайте новую версию отдельно."):
+    assert token in DEPLOY_VERIFY, f"Browser updater smoke test missing current marker: {token}"
 assert "for attempt in $(seq 1 36)" in DEPLOY_VERIFY
 assert "sleep 10" in DEPLOY_VERIFY
 assert "Wait for the independent Cloudflare Worker build" in DEPLOY_VERIFY
