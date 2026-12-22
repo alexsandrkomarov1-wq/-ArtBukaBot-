@@ -48,10 +48,10 @@ checks = {
     "assistant routes Windows desktop dialogue through the local model and keeps voice output": 'window.komarovaDesktop.chat' in runtime and 'conversation.push' in runtime and 'say(result.text)' in runtime and 'nativeVoice.speak(message)' in runtime,
     "Windows desktop clears only its loopback PWA worker/cache before opening the packaged site": 'clearStorageData({' in desktop and '"serviceworkers", "cachestorage"' in desktop and 'origin: "http://127.0.0.1:" + port' in desktop,
     "Local Windows package unregisters and skips browser PWA workers": "isLocalPackage" in pwa_install and "navigator.serviceWorker.getRegistrations()" in pwa_install and 'if (!isLocalPackage && "serviceWorker" in navigator' in pwa_install,
-}
     "media page embeds the live Ira assistant with microphone permission": 'data-ira-media-embed' in media and 'id="media-ira-assistant-frame"' in media and 'assistant/?embed=1&amp;family=1' in media and 'allow="microphone; autoplay"' in media,
     "media page connects the assistant to family tools and the existing family helper": 'data-family-helper-open' in media and 'family-board/' in media and 'events/' in media and 'tasks/' in media and 'books/' in media and 'travel/' in media,
     "global floating launcher does not duplicate the assistant already embedded in media": 'document.querySelector("[data-ira-media-embed]")' in panel,
+}
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
