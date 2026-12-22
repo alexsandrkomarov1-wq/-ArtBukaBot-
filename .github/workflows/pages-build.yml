@@ -305,7 +305,7 @@ jobs:
           echo "Verified live Sky Atlas, hierarchical geography, weather observation validation and update-button implementation."
       - name: Verify live homepage markup and CSS delivery
         env:
-          EXPECTED_RELEASE_SHA: ${{ github.sha }}
+          EXPECTED_RELEASE_SHA: ${{ needs.build.outputs.release_sha }}
         run: |
           set -euo pipefail
           python3 - <<'PY'
