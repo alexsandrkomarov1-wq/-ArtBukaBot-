@@ -6,6 +6,11 @@ on:
   pull_request:
     branches:
       - main
+  workflow_run:
+    workflows:
+      - Build IRA photo-guided 3D avatar
+    types:
+      - completed
 permissions:
   contents: read
 concurrency:
@@ -14,6 +19,7 @@ concurrency:
   cancel-in-progress: true
 jobs:
   build:
+    if: github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
