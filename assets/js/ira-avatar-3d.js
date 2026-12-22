@@ -76,6 +76,26 @@ canvas.addEventListener("wheel",e=>{e.preventDefault();camera.zoom=clamp(camera.
 canvas.addEventListener("keydown",e=>{if(e.key==="ArrowLeft")camera.y-=.08;else if(e.key==="ArrowRight")camera.y+=.08;else if(e.key==="ArrowUp")camera.x=clamp(camera.x-.08,-Math.PI,Math.PI);else if(e.key==="ArrowDown")camera.x=clamp(camera.x+.08,-Math.PI,Math.PI);else if(e.key==="Home"){camera.x=-.10;camera.y=.16;camera.zoom=1;}else return;syncCamera();e.preventDefault();});
 const resizeObserver=window.ResizeObserver?new ResizeObserver(()=>{}):null;if(resizeObserver)resizeObserver.observe(canvas);
 canvas.hidden=true;if(portrait)portrait.hidden=false;if(overlay)overlay.hidden=false;cancelAnimationFrame(raf);
+const modelViewer=panel.querySelector("[data-ira-model]");
+const modelToggle=panel.querySelector("[data-ira-model-toggle]");
+const modelNote=panel.querySelector("[data-ira-3d-note]");
+if(modelViewer&&modelToggle){
+ modelViewer.hidden=true;
+ modelViewer.addEventListener("load",()=>{
+  modelToggle.hidden=false;
+  modelNote.textContent="Доступен первый фотоориентированный 3D-прототип. Это анатомическая заготовка для проверки, не финальная копия внешности.";
+ },{once:true});
+ modelViewer.addEventListener("error",()=>{
+  modelNote.textContent="3D-прототип пока не загрузился. Исходный портрет оставлен без изменений.";
+ });
+ modelToggle.addEventListener("click",()=>{
+  const show=modelViewer.hidden;
+  modelViewer.hidden=!show;
+  if(portrait)portrait.hidden=show;
+  if(overlay)overlay.hidden=show;
+  modelToggle.textContent=show?"Вернуться к портрету":"Показать 3D-прототип";
+ });
+}
 const note=panel.querySelector("[data-ira-3d-note]");if(note)note.textContent="Полноразмерный портрет Ирочки. Перетаскивайте мышью или пальцем для изменения перспективы, используйте колесо для масштаба, двойное нажатие для сброса вида.";
 canvas.setAttribute("aria-label","Объёмная модель Ирочки. Перетаскивайте мышью или пальцем для вращения на 360 градусов. Колесо или щипок меняет масштаб. Клавиши стрелок вращают, Home сбрасывает вид.");
 syncCamera();draw(0);
