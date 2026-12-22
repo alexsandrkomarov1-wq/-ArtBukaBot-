@@ -1,4 +1,4 @@
-name: Build IRA photo-guided 3D avatar
+name: Build IRA avatar review candidate
 on:
   push:
     branches: [main]
@@ -7,45 +7,36 @@ on:
       - ".github/workflows/build-ira-avatar.yml"
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
-  group: ira-avatar-3d-main
+  group: ira-avatar-3d-candidate
   cancel-in-progress: false
 jobs:
-  build:
+  build-candidate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
           ref: main
-          fetch-depth: 0
+          fetch-depth: 1
       - name: Install Blender
         run: |
           sudo apt-get update
           sudo apt-get install -y blender python3-numpy
-      - name: Generate photo-guided GLB
+      - name: Generate isolated review candidate
         run: |
-          mkdir -p assets/models/ira
+          mkdir -p artifacts/ira-avatar-candidate
+          IRA_AVATAR_OUT=artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.glb \
+          IRA_AVATAR_BLEND_OUT=artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.blend \
           blender -b --python tools/ira-avatar-3d/build_ira_avatar.py
-          test -s assets/models/ira/ira-avatar.glb
-          test -s assets/models/ira/ira-avatar.json
-          ls -lh assets/models/ira/
-      - name: Vendor local model viewer
-        run: |
-          npm pack @google/model-viewer@4.1.0
-          mkdir -p assets/vendor
-          tar -xzf google-model-viewer-4.1.0.tgz package/dist/model-viewer.min.js
-          cp package/dist/model-viewer.min.js assets/vendor/model-viewer.min.js
-      - name: Commit generated model to main
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/models/ira/ira-avatar.glb assets/models/ira/ira-avatar.json && git add -f assets/vendor/model-viewer.min.js
-          if git diff --cached --quiet; then
-            echo "Generated model is unchanged."
-          else
-            git commit -m "Build photo-guided IRA 3D avatar blockout"
-            git fetch origin main
-            git rebase origin/main
-            git push origin HEAD:main
-          fi
+          test -s artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.glb
+          test -s artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.json
+          test -s artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.blend
+          ls -lh artifacts/ira-avatar-candidate/
+      - name: Upload candidate for visual review
+        uses: actions/upload-artifact@v4
+        with:
+          name: ira-avatar-sculpt-candidate
+          path: artifacts/ira-avatar-candidate/
+          if-no-files-found: error
+          retention-days: 30
