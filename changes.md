@@ -42,7 +42,7 @@ description: Хронология проверенных изменений пу
     <div class="status-card-heading"><span class="status-pill status-yellow">ЛОКАЛЬНЫЙ ПРОСМОТР</span><span class="status-index">24–25.11.2026</span></div>
     <h2>Фотографии и документы</h2>
     <p>Опубликован просмотр фотографий и видео, выбранных на текущем устройстве. На странице медиатеки указано, что API закрытого архива пока недоступен, а содержимое Google Drive в интерфейсе ещё не отображается.</p>
-    <p class="status-links"><a href="https://alexsandrkomarov1-wq/-ArtBukaBot-/media/">Открыть медиатеку</a></p>
+    <p class="status-links"><a href="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/media/">Открыть медиатеку</a></p>
   </article>
   <article class="status-card">
     <div class="status-card-heading"><span class="status-pill status-green">ОПУБЛИКОВАНО</span><span class="status-index">23.11.2026</span></div>
