@@ -15,26 +15,6 @@ function avatarState(state){
 }
 if(avatarPanel){avatarPanel.style.display="grid";const portrait=avatarPanel.querySelector(".assistant-fullbody");if(portrait){const source=avatarPanel.dataset.avatarSource;if(source){fetch(source,{cache:"force-cache",credentials:"omit"}).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.text();}).then(encoded=>{const binary=atob(encoded.trim());const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const objectUrl=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));portrait.onload=()=>URL.revokeObjectURL(objectUrl);portrait.src=objectUrl;}).catch(error=>{$("assistant-voice-note").textContent="Не удалось загрузить полноразмерный образ Ирочки: "+error.message;});}}}
 
- // Interactive perspective controls for the supplied portrait (2.5D, not a 3D mesh).
- if(avatarPanel){
-  const portrait=avatarPanel.querySelector(".assistant-fullbody");
-  if(portrait){
-   let drag=null,rotateX=0,rotateY=0,zoom=1;
-   const render=()=>{portrait.style.transform="perspective(900px) rotateX("+rotateX+"deg) rotateY("+rotateY+"deg) scale("+zoom+")";};
-   const reset=()=>{rotateX=0;rotateY=0;zoom=1;render();};
-   portrait.setAttribute("tabindex","0");
-   portrait.setAttribute("role","img");
-   portrait.setAttribute("aria-label","Полноразмерный образ Ирочки. Перетаскивайте для поворота перспективы, используйте колесо для приближения.");
-   portrait.addEventListener("pointerdown",event=>{if(event.button!==0)return;drag={x:event.clientX,y:event.clientY,rx:rotateX,ry:rotateY};portrait.setPointerCapture(event.pointerId);portrait.style.cursor="grabbing";event.preventDefault();});
-   portrait.addEventListener("pointermove",event=>{if(!drag)return;rotateY=Math.max(-65,Math.min(65,drag.ry+(event.clientX-drag.x)*.55));rotateX=Math.max(-35,Math.min(35,drag.rx-(event.clientY-drag.y)*.35));render();});
-   const endDrag=()=>{drag=null;portrait.style.cursor="grab";};
-   portrait.addEventListener("pointerup",endDrag);portrait.addEventListener("pointercancel",endDrag);
-   portrait.addEventListener("wheel",event=>{event.preventDefault();zoom=Math.max(.75,Math.min(2.2,zoom+(event.deltaY<0?.08:-.08)));render();},{passive:false});
-   portrait.addEventListener("dblclick",reset);
-   portrait.addEventListener("keydown",event=>{if(event.key==="Home"){reset();event.preventDefault();}else if(event.key==="ArrowLeft"){rotateY=Math.max(-65,rotateY-5);render();}else if(event.key==="ArrowRight"){rotateY=Math.min(65,rotateY+5);render();}});
-  }
- }
-
 const state={runs:[],pages:null,worker:null,health:null,lastError:null,updated:null,busy:false};
 const labels={success:"Работает",failure:"Ошибка",pending:"Ожидает",unknown:"Нет данных"};
 function paint(id,status,detail){const el=$(id);if(!el)return;el.dataset.state=status;el.textContent=detail;if(id==="assistant-live-state"&&avatarPanel)avatarPanel.dataset.mood=status;}
