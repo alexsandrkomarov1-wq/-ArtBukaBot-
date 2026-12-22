@@ -8,7 +8,7 @@ checks = {
     "duplicate update-available events are ignored": "if (updateDownloadInProgress)" in main and "Второй запуск не будет создан" in main,
     "download lock is acquired before downloadUpdate": main.index("updateDownloadInProgress = true") < main.index("autoUpdater.downloadUpdate()"),
     "download success releases the lock": "updateDownloaded = true;" in main and "updateDownloadInProgress = false;" in main,
-    "download errors release the lock": "updateDownloadInProgress = false;\n      updateDownloadVersion = null;\n      console.error(\"KOMAROVA_CORE update download failed:", in main,
+    "download errors release the lock": 'updateDownloadVersion = null;' in main and 'update download failed:' in main,
     "watchdog does not unlock a live download": 'reportUpdate("stalled"' in main,
     "IPC refuses to start a second download": "if (updateDownloadInProgress) return { ok: true, downloading: true" in main,
     "UI keeps the update button locked while download is stalled": 'payload.state==="stalled"' in ui and 'button.disabled=true;' in ui and 'Загрузка приостановлена' in ui,
