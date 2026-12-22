@@ -49,7 +49,7 @@ checks = {
     "assistant UI reports GPU discovery separately from confirmed model offload": 'id="assistant-local-runtime"' in page and 'Ускорение инференса GPU: не подтверждено сервером.' in runtime,
     "Windows desktop exposes a loopback-only local LLM chat IPC": 'ipcMain.handle("assistant:chat"' in desktop and 'hostname: "127.0.0.1"' in desktop and 'port: 8080' in desktop and 'senderOrigin !== "http://127.0.0.1:43871"' in desktop,
     "desktop preload exposes the assistant chat bridge without Node access": 'chat: payload => ipcRenderer.invoke("assistant:chat", payload)' in read("desktop/preload.cjs"),
-    "Ira voice dialogue uses the existing local model bridge": "window.komarovaDesktop.chat" in runtime and "127.0.0.1:8765/chat" in runtime and "function randomChatter()" not in runtime,
+    "Ira voice dialogue uses the existing local model bridge": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8765/chat" in runtime and "function randomChatter()" not in runtime,
     "separate AI page is published as its own route": "permalink: /ai/" in ai_page and "local-ai-chat.js" in ai_page and "local-ai-bridge.ps1" in ai_page,
     "separate AI page supports the desktop IPC bridge and browser loopback bridge": "window.komarovaDesktop.chat" in ai_runtime and "127.0.0.1:8765" in ai_runtime and '/chat' in ai_runtime,
     "browser local AI bridge binds only to loopback and forwards to local model": '$ListenPrefix = "http://127.0.0.1:8765/"' in ai_bridge and '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and '/v1/chat/completions' in ai_bridge and "Access-Control-Allow-Private-Network" in ai_bridge,
