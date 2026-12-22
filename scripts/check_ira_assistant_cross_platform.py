@@ -10,6 +10,9 @@ page = read("assistant/index.md")
 media = read("media.md")
 panel = read("assets/js/assistant-floating-panel.js")
 runtime = read("assets/js/live-assistant.js")
+ai_page = read("ai/index.md")
+ai_runtime = read("assets/js/local-ai-chat.js")
+ai_bridge = read("tools/local-ai-bridge.ps1")
 android = read("mobile/native-android/app/src/main/java/org/komarova/core/NativeAssistantActivity.kt")
 manifest = read("mobile/native-android/app/src/main/AndroidManifest.xml")
 desktop = read("desktop/main.cjs")
@@ -36,7 +39,7 @@ checks = {
     "Assistant reacts to listening and speech with distinct motion states": ".assistant-avatar.is-speaking .assistant-figure" in page and ".assistant-avatar.is-listening .assistant-figure" in page and "@keyframes ira-speaking" in page,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local LLM and GPU diagnostics runtime": "20261222-local-llm-gpu-2" in page,
+    "Assistant page cache-busts the independent character runtime": "20261222-ira-independent-1" in page,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
     "Windows grants audio permission only to its local origin": "setPermissionRequestHandler" in desktop and "audioOnly" in desktop and "127.0.0.1:43871" in desktop,
@@ -45,7 +48,10 @@ checks = {
     "assistant UI reports GPU discovery separately from confirmed model offload": 'id="assistant-local-runtime"' in page and 'Ускорение инференса GPU: не подтверждено сервером.' in runtime,
     "Windows desktop exposes a loopback-only local LLM chat IPC": 'ipcMain.handle("assistant:chat"' in desktop and 'hostname: "127.0.0.1"' in desktop and 'port: 8080' in desktop and 'senderOrigin !== "http://127.0.0.1:43871"' in desktop,
     "desktop preload exposes the assistant chat bridge without Node access": 'chat: payload => ipcRenderer.invoke("assistant:chat", payload)' in read("desktop/preload.cjs"),
-    "assistant routes Windows desktop dialogue through the local model and keeps voice output": 'window.komarovaDesktop.chat' in runtime and 'conversation.push' in runtime and 'say(result.text)' in runtime and 'nativeVoice.speak(message)' in runtime,
+    "Ira character dialogue is independent from the language model": "function randomChatter()" in runtime and "Ирочка болтает сама по себе" in runtime and "window.komarovaDesktop.chat" not in runtime,
+    "separate AI page is published as its own route": "permalink: /ai/" in ai_page and "local-ai-chat.js" in ai_page and "local-ai-bridge.ps1" in ai_page,
+    "separate AI page supports the desktop IPC bridge and browser loopback bridge": "window.komarovaDesktop.chat" in ai_runtime and "127.0.0.1:8765" in ai_runtime and '/chat' in ai_runtime,
+    "browser local AI bridge binds only to loopback and forwards to local model": '$ListenPrefix = "http://127.0.0.1:8765/"' in ai_bridge and '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and '/v1/chat/completions' in ai_bridge and "Access-Control-Allow-Private-Network" in ai_bridge,
     "Windows desktop clears only its loopback PWA worker/cache before opening the packaged site": 'clearStorageData({' in desktop and '"serviceworkers", "cachestorage"' in desktop and 'origin: "http://127.0.0.1:" + port' in desktop,
     "Local Windows package unregisters and skips browser PWA workers": "isLocalPackage" in pwa_install and "navigator.serviceWorker.getRegistrations()" in pwa_install and 'if (!isLocalPackage && "serviceWorker" in navigator' in pwa_install,
     "media page keeps the assistant separate from the photo archive": "media-ira-family" not in media and "media-ira-assistant-frame" not in media and "assistant/?embed" not in media,
