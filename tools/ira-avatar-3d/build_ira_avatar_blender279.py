@@ -73,7 +73,7 @@ def tube(name, points, radius, material, bevel_res=5):
     sp=cu.splines.new("BEZIER"); sp.bezier_points.add(len(points)-1)
     for bp,co in zip(sp.bezier_points,points):
         bp.co=co; bp.handle_left_type="AUTO"; bp.handle_right_type="AUTO"
-    ob=bpy.data.objects.new(name,cu); bpy.context.collection.objects.link(ob); ob.data.materials.append(material)
+    ob=bpy.data.objects.new(name,cu); bpy.context.scene.objects.link(ob); ob.data.materials.append(material)
     return ob
 
 # Body surface: one continuous torso/neck/pelvis loft, not a stack of decorative spheres.
@@ -159,7 +159,7 @@ for s in (-1,1):
 
 # Rig: major human joints; all geometry receives proximity-based weights to the nearest bones.
 arm_data=bpy.data.armatures.new("IRA_Rig")
-rig=bpy.data.objects.new("IRA_Rig",arm_data); bpy.context.collection.objects.link(rig)
+rig=bpy.data.objects.new("IRA_Rig",arm_data); bpy.context.scene.objects.link(rig)
 bpy.context.scene.objects.active=rig; rig.select=True; bpy.ops.object.mode_set(mode="EDIT")
 bones=[
  ("root",(0,0,.05),(0,0,.88),None),
