@@ -83,31 +83,48 @@ function say(text){
  if(!ru)$("assistant-voice-note").textContent="Запрошен русский язык. Если русский голос не установлен, проверьте голоса в настройках устройства.";
 }
 function routeForQuestion(value){const q=String(value||"").toLocaleLowerCase("ru-RU");if(/таро|торо|натальн|астролог|гороскоп|зодиак/.test(q))return {path:"/sky-atlas/",label:"небесный атлас, натальная карта и Таро"};if(/здоров|медицин|самочувств|пульс/.test(q))return {path:"/health/",label:"раздел здоровья"};if(/сказк|на ночь|почитай|прочитай.*(истори|сказ)/.test(q))return {path:"/books/",label:"книжный мир для выбора сказки"};if(/пеш(ую|ей|ком)|прогулк|маршрут|экскурс/.test(q))return {path:"/walk/",label:"пешеходную экскурсию"};if(/городск.*гид|гид пешком/.test(q))return {path:"/walks-module/",label:"городской гид"};if(/карт(а|ы|у|е)|места на карте/.test(q))return {path:"/real-map/",label:"интерактивную карту"};return null;}
-function randomChatter(){
- const lines=[
-  "Я тут. Наблюдаю за семейной цифровой жизнью. Дел много, а чай мне опять не налили.",
-  "Сегодня у меня настроение как у браузера с сорока вкладками. Вроде всё открыто, а зачем, уже никто не помнит.",
-  "Я подумала о важном: если папка называется «Новая папка (7)», значит, у неё уже богатая биография.",
-  "Сижу красиво, моргаю по расписанию и делаю вид, что всё под контролем.",
-  "Мне кажется, компьютеры были бы спокойнее, если бы люди перестали нажимать одну кнопку по восемь раз.",
-  "Я могу поддержать разговор. Например, почему носки исчезают после стирки? У меня есть подозреваемые.",
-  "Пока ты работаешь, я тренирую выразительный взгляд. Модель пока не умеет закатывать глаза, но мы над этим подумаем.",
-  "Новости семейной цифровой среды: пиксели на месте, настроение бодрое, драматических обновлений не замечено.",
-  "Я бы приготовила кофе, но у меня вместо рук пока только программная логика. Неидеальный бытовой помощник.",
-  "Иногда лучший план на день это ничего не сломать. Очень недооценённая стратегия."
- ];
- return lines[Math.floor(Math.random()*lines.length)];
+const dialogueHistory=[];
+let dialogueBusy=false;
+async function askLocalModel(prompt){
+ const payload={prompt,history:dialogueHistory};
+ const desktop=window.komarovaDesktop;
+ if(desktop&&typeof desktop.chat==="function")return await desktop.chat(payload);
+ if(nativeVoice&&typeof nativeVoice.chat==="function")return await nativeVoice.chat(payload);
+ const response=await fetch("http://127.0.0.1:8765/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
+ let result={};try{result=await response.json();}catch(_){}
+ if(!response.ok||!result.ok)throw new Error(result.message||result.error||"Локальная модель не ответила.");
+ return result;
 }
 async function submit(value){
- const text=String(value||"").trim();if(!text)return;
+ const prompt=String(value||"").trim();
+ if(!prompt||dialogueBusy)return;
+ const route=routeForQuestion(prompt);
+ if(route){$("assistant-answer").textContent="Открываю нужный раздел…";const message={type:"kc-ira-navigate",path:route.path};if(window.parent!==window)window.parent.postMessage(message,window.location.origin);else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}
  $("assistant-input").value="";
- const route=routeForQuestion(text);
- if(route){$("assistant-answer").textContent="Открываю "+route.label+"…";const message={type:"kc-ira-navigate",path:route.path};if(window.parent!==window)window.parent.postMessage(message,window.location.origin);else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}
- const reply=randomChatter();
- stopSpeaking();
- say(reply);
- $("assistant-voice-note").textContent="Ирочка болтает сама по себе. Для фактических вопросов откройте отдельный модуль ИИ.";
+ dialogueBusy=true;
+ const sendButton=$("assistant-send");
+ if(sendButton)sendButton.disabled=true;
+ $("assistant-answer").textContent="Слушаю вопрос и обращаюсь к локальной модели…";
+ try{
+  stopSpeaking();
+  const result=await askLocalModel(prompt);
+  if(!result||!result.ok||!result.text)throw new Error(result?.message||result?.error||"Локальная модель не вернула ответ.");
+  const answer=String(result.text).trim().slice(0,6000);
+  dialogueHistory.push({role:"user",content:prompt},{role:"assistant",content:answer});
+  if(dialogueHistory.length>20)dialogueHistory.splice(0,dialogueHistory.length-20);
+  say(answer);
+  $("assistant-voice-note").textContent="Ответ подготовлен локальной моделью и передан голосу.";
+ }catch(error){
+  const message="Сейчас локальная модель недоступна. "+(error?.message||"Проверьте, запущена ли Qwen3 и работает ли локальный мост.");
+  $("assistant-answer").textContent=message;
+  $("assistant-voice-note").textContent="Голосовой ввод работает, но для умного ответа нужна доступная локальная модель.";
+  say(message);
+ }finally{
+  dialogueBusy=false;
+  if(sendButton)sendButton.disabled=false;
+ }
 }
+
 $("assistant-send").addEventListener("click",()=>submit($("assistant-input").value));
 const stopButton=$("assistant-stop");
 if(stopButton){stopButton.addEventListener("click",()=>{stopSpeaking();$("assistant-voice-note").textContent="Рассказ остановлен. Ирочка не будет продолжать текущую озвучку.";stopButton.textContent="Остановлено";});}
