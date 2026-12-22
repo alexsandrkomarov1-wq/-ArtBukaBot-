@@ -217,21 +217,82 @@ for ob in list(bpy.context.scene.objects):
     mod=ob.modifiers.new("IRA_Skinning","ARMATURE"); mod.object=rig
     ob.parent=rig
 
+# Add the actual full-body photo as a packed Blender reference plane for review.
+# It is deliberately excluded from the exported GLB.
+reference_path=os.path.abspath(os.environ.get("IRA_REFERENCE_IMAGE","references/22.jpg"))
+reference_collection=bpy.data.collections.new("PHOTO_REFERENCE_22_ONLY")
+scene=bpy.context.scene
+scene.collection.children.link(reference_collection)
+if os.path.isfile(reference_path):
+    ref_image=bpy.data.images.load(reference_path,check_existing=True)
+    ref_image.pack()
+    rw,rh=ref_image.size
+    plane_h=3.43
+    plane_w=plane_h*rw/max(1,rh)
+    mesh=bpy.data.meshes.new("Photo22ReferenceMesh")
+    mesh.from_pydata([(-plane_w/2,.42,0),(plane_w/2,.42,0),(plane_w/2,.42,plane_h),(-plane_w/2,.42,plane_h)],[],[(0,1,2,3)])
+    mesh.update()
+    uv=mesh.uv_layers.new(name="UVMap")
+    for poly in mesh.polygons:
+        for li in poly.loop_indices:
+            vi=mesh.loops[li].vertex_index
+            uv.data[li].uv=[(0,0),(1,0),(1,1),(0,1)][vi]
+    photo=bpy.data.objects.new("REFERENCE_ONLY_22_jpg",mesh)
+    reference_collection.objects.link(photo)
+    photo_mat=bpy.data.materials.new("Photo22ReferenceEmission")
+    photo_mat.use_nodes=True
+    nodes=photo_mat.node_tree.nodes; links=photo_mat.node_tree.links
+    nodes.clear()
+    tex=nodes.new("ShaderNodeTexImage"); tex.image=ref_image
+    emission=nodes.new("ShaderNodeEmission")
+    output=nodes.new("ShaderNodeOutputMaterial")
+    links.new(tex.outputs["Color"],emission.inputs["Color"])
+    links.new(emission.outputs[0],output.inputs["Surface"])
+    mesh.materials.append(photo_mat)
+    photo["purpose"]="visual comparison reference only; never export into avatar GLB"
+else:
+    print("WARNING: reference photo not found:",reference_path)
+
+# Keep the photo plane behind the model and create a straight-on review camera.
+camera_data=bpy.data.cameras.new("IRA_ReferenceReviewCamera")
+camera=bpy.data.objects.new("IRA_ReferenceReviewCamera",camera_data)
+bpy.context.collection.objects.link(camera)
+camera.location=(0,-6,1.715)
+target=Vector((0,0,1.715))
+camera.rotation_euler=(target-Vector(camera.location)).to_track_quat("-Z","Y").to_euler()
+camera_data.type="ORTHO"; camera_data.ortho_scale=2.70
+scene.camera=camera
+key_data=bpy.data.lights.new("IRA_Review_Key","AREA"); key_data.energy=500; key_data.shape="DISK"; key_data.size=4
+key=bpy.data.objects.new("IRA_Review_Key",key_data); bpy.context.collection.objects.link(key); key.location=(-3,-4,4)
+fill_data=bpy.data.lights.new("IRA_Review_Fill","AREA"); fill_data.energy=250; fill_data.size=3
+fill=bpy.data.objects.new("IRA_Review_Fill",fill_data); bpy.context.collection.objects.link(fill); fill.location=(3,-2,2.5)
+scene.render.engine="BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items.keys() else "BLENDER_EEVEE"
+scene.render.resolution_x=900; scene.render.resolution_y=1200; scene.render.resolution_percentage=100
+scene.render.image_settings.file_format="PNG"
+scene.render.film_transparent=False
+scene.render.filepath=os.path.abspath(os.environ.get("IRA_AVATAR_PREVIEW_OUT",os.path.splitext(OUT)[0]+"-photo-review.png"))
+scene.view_settings.view_transform="Standard"
+
 # Neutral pose, metadata and export.
 rig["character"]="Ira Komarova avatar"
 rig["stage"]="manual photo-referenced anatomical blockout; proportions require visual review"
 rig["references"]="22.jpg; 3.jpg; 4.jpg; 5.jpg; 6.jpg; 10.jpg; 18.jpg"
 rig["depth_note"]="Body depth is estimated from front/three-quarter photographs; not measured."
 scene=bpy.context.scene
+# Render the photo overlay for human review before accepting any geometry.
+bpy.ops.render.render(write_still=True)
+# Export only avatar objects; the photograph, camera and review lights stay in .blend.
 bpy.ops.object.select_all(action="DESELECT")
-rig.select_set(True); bpy.context.view_layer.objects.active=rig
-# Save the complete editable Blender scene before exporting the runtime GLB.
+avatar_objects=[o for o in scene.objects if o.type in {"MESH","CURVE","ARMATURE"} and o.name!="REFERENCE_ONLY_22_jpg"]
+for ob in avatar_objects: ob.select_set(True)
+bpy.context.view_layer.objects.active=rig
+# Save the editable scene with the packed reference photo and review camera.
 bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
-bpy.ops.export_scene.gltf(filepath=OUT,export_format="GLB",use_selection=False,export_apply=True)
+bpy.ops.export_scene.gltf(filepath=OUT,export_format="GLB",use_selection=True,export_apply=True)
 with open(os.path.splitext(OUT)[0]+".json","w",encoding="utf-8") as f:
-    json.dump({"name":"Ирочка","stage":"separate review candidate; procedural blockout, not a finished likeness sculpt","height_m":H,
+    json.dump({"name":"Ирочка","stage":"photo-overlay review candidate; procedural blockout, not a finished likeness sculpt","height_m":H,
       "references":["22.jpg","3.jpg","4.jpg","5.jpg","6.jpg","10.jpg","18.jpg"],
-      "measurement_method":"manual starting estimates; photographs are not automatically loaded or measured; visual acceptance required",
+      "measurement_method":"manual starting estimates; 22.jpg is packed as a visual Blender reference and review render; no automatic photogrammetry",
       "depth_note":"Body depth and hidden surfaces are estimated; no calibrated side/back views.",
       "not_final":True},f,ensure_ascii=False,indent=2)
 print("IRA_AVATAR_EXPORTED",OUT)
