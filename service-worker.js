@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v73";
+const CACHE_NAME = "komarova-core-offline-v74";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -124,6 +124,11 @@ self.addEventListener("fetch", event => {
   if (url.origin !== self.location.origin ||
       (scopePath && !url.pathname.startsWith(scopePath + "/") && url.pathname !== scopePath)) return;
   if (/\/(api|auth|private|uploads)(\/|$)/i.test(url.pathname)) return;
+  // Google Search Console verification is a plain root HTML file. Never replace it with an offline page or cached site document.
+  if (/\/google[a-f0-9]{16,}\.html$/i.test(url.pathname)) {
+    event.respondWith(fetch(request, { cache: "no-store" }));
+    return;
+  }
   if (request.mode === "navigate") {
     const networkUpdate = refresh(request, 12000);
     event.waitUntil(networkUpdate);
