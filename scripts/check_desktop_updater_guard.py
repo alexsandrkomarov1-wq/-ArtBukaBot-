@@ -11,7 +11,7 @@ checks = {
     "download errors release the lock": 'updateDownloadVersion = null;' in main and 'update download failed:' in main,
     "watchdog does not unlock a live download": 'reportUpdate("stalled"' in main,
     "IPC refuses to start a second download": "if (updateDownloadInProgress) return { ok: true, downloading: true" in main,
-    "UI keeps the update button locked while download is stalled": 'payload.state==="stalled"' in ui and 'button.disabled=true;' in ui and 'Загрузка приостановлена' in ui,
+    "stalled download exposes controlled app-restart recovery": 'payload.state==="stalled"' in ui and 'desktopStalled=true;' in ui and 'Перезапустить и повторить' in ui and 'window.komarovaUpdater.restart()' in ui and 'ipcMain.handle("updater:restart"' in main and 'app.relaunch()' in main,
 }
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
