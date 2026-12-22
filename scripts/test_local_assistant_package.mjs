@@ -92,24 +92,38 @@ try {
   const assistant = await page.goto(base + "/assistant/", { waitUntil: "domcontentloaded", timeout: 30000 });
   assert.equal(assistant.status(), 200, "assistant route must load from the packaged site");
   const portrait = page.locator(".assistant-fullbody");
-  await portrait.waitFor({ state: "visible", timeout: 15000 });
+  const canvas = page.locator("canvas[data-ira-3d]");
+  await canvas.waitFor({ state: "visible", timeout: 15000 });
   await page.waitForFunction(() => {
     const img = document.querySelector(".assistant-fullbody");
-    return img && img.complete && img.naturalWidth > 0 && img.naturalHeight > 0;
+    const stage = document.querySelector("canvas[data-ira-3d]");
+    return img && img.complete && img.naturalWidth > 0 && stage?.dataset.rendered === "true";
   }, null, { timeout: 15000 });
   const image = await portrait.evaluate(img => ({
-    visible: !img.hidden && getComputedStyle(img).display !== "none",
+    loaded: img.complete && img.naturalWidth > 0,
+    hiddenAsCanvasTexture: img.hidden,
     width: img.naturalWidth,
     height: img.naturalHeight,
     source: img.currentSrc.startsWith("blob:")
   }));
-  assert.equal(image.visible, true, "full-body portrait must be visible");
+  assert.equal(image.loaded, true, "full-body source portrait must decode from the local bundled payload");
+  assert.equal(image.hiddenAsCanvasTexture, true, "source portrait must be used as the canvas texture rather than displayed as a separate flat image");
   assert.ok(image.width > 0 && image.height > 0 && image.source, "portrait must decode from the local bundled payload: " + JSON.stringify(image));
-
+  const avatar = await canvas.evaluate(node => ({
+    visible: !node.hidden && getComputedStyle(node).display !== "none",
+    rendered: node.dataset.rendered === "true",
+    source: node.dataset.source,
+    width: node.width,
+    height: node.height,
+    appearance: node.dataset.appearance
+  }));
+  assert.equal(avatar.visible, true, "full-height photo canvas must be visible");
+  assert.equal(avatar.rendered, true, "canvas must draw the real full-body portrait");
+  assert.equal(avatar.source, "bundled-fullbody-photo", "canvas must not generate a doll from procedural geometry");
+  assert.ok(avatar.height >= 300 && avatar.width > 0, "canvas must render a full-height character");
   assert.equal(await page.locator("model-viewer[data-ira-model]").count(), 0,
     "unfinished GLB viewer must not be part of the voice companion");
-  assert.equal(await page.locator("canvas[data-ira-3d]").count(), 0,
-    "procedural canvas must not replace the supplied portrait");
+  assert.equal(await canvas.count(), 1, "the visible photo avatar canvas must be present exactly once");
   assert.equal(await page.locator("[data-ira-model-toggle]").count(), 0,
     "there must be no control for the unfinished walking model");
   assert.equal(await page.locator(".assistant-grid > .assistant-card:nth-child(2)").isVisible(), false,
@@ -117,16 +131,24 @@ try {
   assert.doesNotMatch(await page.locator(".assistant").innerText(), /Cloudflare Worker|GitHub Actions|Проверка платформ/,
     "technical report text must stay out of Ira's conversation window");
 
-  const initialTransform = await portrait.evaluate(img => img.style.transform);
-  const box = await portrait.boundingBox();
-  assert.ok(box && box.width > 0 && box.height > 0, "portrait must have a visible display surface");
-  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  const appearance = page.locator("#ira-appearance");
+  const initialAppearance = await canvas.getAttribute("data-appearance");
+  await appearance.click();
+  assert.notEqual(await canvas.getAttribute("data-appearance"), initialAppearance,
+    "appearance button must switch the photo stage look");
+  const rotationBefore = await canvas.getAttribute("data-rotation-y");
+  const canvasBox = await canvas.boundingBox();
+  assert.ok(canvasBox && canvasBox.height >= 300, "canvas must have a visible full-body interaction surface");
+  await page.mouse.move(canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2);
   await page.mouse.down();
-  await page.mouse.move(box.x + box.width / 2 + 35, box.y + box.height / 2 - 12);
+  await page.mouse.move(canvasBox.x + canvasBox.width / 2 + 35, canvasBox.y + canvasBox.height / 2 - 12);
   await page.mouse.up();
-  assert.equal(await portrait.evaluate(img => img.style.transform), initialTransform,
-    "portrait must not rotate as a fake 2.5D object");
-
+  assert.notEqual(await canvas.getAttribute("data-rotation-y"), rotationBefore,
+    "photo canvas must respond to bounded pointer perspective adjustment");
+  const zoomBefore = await canvas.getAttribute("data-zoom");
+  await page.mouse.wheel(0, -120);
+  assert.notEqual(await canvas.getAttribute("data-zoom"), zoomBefore,
+    "photo canvas must respond to wheel zoom");
   await page.locator("#assistant-input").fill("Привет, Ирочка");
   await page.locator("#assistant-send").click();
   await page.waitForFunction(() => window.__chatTest.calls.length === 1 && window.__ttsTest.spoken > 0, null, { timeout: 10000 });
@@ -150,7 +172,9 @@ try {
   assert.match(stoppedSpeech.note, /Рассказ остановлен/, "stop action must report that speaking has stopped");
   assert.deepEqual(errors, [], "local package must not throw uncaught JavaScript errors");
   await context.close();
-  console.log("PASS: local home route, bundled Ira portrait, still photo companion, local model bridge, speech playback and stop button.");
+  await page.locator('[data-assistant-prompt="Открой путешествия"]').click();
+  await page.waitForURL(url => url.pathname.endsWith("/travel/"), { timeout: 15000 });
+  console.log("PASS: local home route, persistent photo canvas avatar, appearance presets, site navigation, local model bridge, speech playback and stop button.");
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
