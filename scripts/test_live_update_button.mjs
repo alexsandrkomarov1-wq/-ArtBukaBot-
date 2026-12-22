@@ -52,6 +52,7 @@ try {
     const canvas = assistantFrame.locator("canvas[data-ira-3d]");
     await portrait.waitFor({ state: "attached", timeout: 30000 });
     await canvas.waitFor({ state: "visible", timeout: 30000 });
+    await assistantFrame.locator('canvas[data-ira-3d][data-rendered="true"]').waitFor({ state: "visible", timeout: 15000 });
     assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
       target.name + " popup must open the assistant page, not the homepage");
     await portrait.evaluate(img => new Promise((resolve, reject) => {

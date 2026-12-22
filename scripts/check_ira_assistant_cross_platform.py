@@ -37,7 +37,7 @@ checks = {
     "Android queues speech until TTS initialization completes": "private var pendingSpeech: String? = null" in android and "pendingSpeech?.let" in android and "speakNative(message)" in android,
     "Android reports real speech start and completion to the avatar": 'evaluateVoiceCallback("onSpeechStart", "")' in android and 'evaluateVoiceCallback("onSpeechDone", "")' in android,
     "Web runtime displays actual native speech lifecycle": "onTtsQueued:" in runtime and "onSpeechStart:" in runtime and "onTtsReady:" in runtime and "Ирочка говорит…" in runtime,
-    "avatar canvas uses the supplied full-body photo instead of procedural doll geometry": "ctx.drawImage(portrait" in avatar and "function sphere(" not in avatar and "assets/images/ira-fullbody.webp.b64" in runtime,
+    "avatar canvas uses the supplied full-body photo instead of procedural doll geometry": "ctx.drawImage(portrait" in avatar and "function sphere(" not in avatar and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
     "assistant voice state is reflected in the photo stage without generated facial geometry": ".assistant-avatar.is-speaking{" in page and ".assistant-avatar.is-listening{" in page and "stage.classList.contains(\"is-speaking\")" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
