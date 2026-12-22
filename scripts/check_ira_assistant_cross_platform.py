@@ -59,8 +59,7 @@ checks = {
     "dedicated assistant page uses the supplied portrait without a 3D doll": "assistant-fullbody" in page and "data-avatar-source" in page and "data-ira-model" not in page and "model-viewer" not in page,
     "global floating launcher does not duplicate the assistant already embedded in media": 'document.querySelector("[data-ira-media-embed]")' in panel,
 }
-# Validate the opt-in 3D view and the explicit speech-stop control before reporting success.
-avatar3d = read("assets/js/ira-avatar-3d.js")
+# Validate the portrait-only assistant and the explicit speech-stop control before reporting success.
 checks.update({
     "assistant portrait remains the primary visible character": "assistant-fullbody" in page and "data-avatar-source" in page,
     "assistant does not expose the unfinished GLB model": "data-ira-model" not in page and "ira-avatar-3d.js" not in page,
