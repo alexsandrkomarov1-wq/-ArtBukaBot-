@@ -24,3 +24,5 @@ The CI export job also vendors `@google/model-viewer` locally for the optional i
 The GitHub Actions Blender job is a reproducible CPU build. It does not configure CUDA, OptiX, HIP, or a workstation GPU. GPU discovery in the Windows desktop is a separate diagnostic and does not imply that llama.cpp is offloading model layers.
 
 The exported GLB currently carries a humanoid rig but no verified facial blend shapes or phoneme-driven lip-sync clips. The UI can animate the avatar's listening/speaking state; this is not yet skeletal speech animation. Keep the original portrait available until proportions and likeness are reviewed.
+
+**Important measurement note:** the current builder uses manually authored starting proportions. It references the photographs by filename but does not open, measure, or reconstruct them automatically. The output is a reviewable blockout, not a photogrammetric or biometric copy. Do not describe the dimensions as measured from the photos.
