@@ -4,7 +4,7 @@
 import bpy, math, json, os
 from mathutils import Vector
 
-OUT = os.path.abspath(os.environ.get("IRA_AVATAR_OUT", "assets/models/ira/ira-avatar.glb"))
+OUT = os.path.abspath(os.environ.get("IRA_AVATAR_OUT", "assets/models/ira/ira-avatar-sculpt-candidate.glb"))
 BLEND_OUT = os.path.abspath(os.environ.get("IRA_AVATAR_BLEND_OUT", os.path.splitext(OUT)[0] + ".blend"))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 os.makedirs(os.path.dirname(BLEND_OUT), exist_ok=True)
@@ -229,9 +229,9 @@ rig.select_set(True); bpy.context.view_layer.objects.active=rig
 bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
 bpy.ops.export_scene.gltf(filepath=OUT,export_format="GLB",use_selection=False,export_apply=True)
 with open(os.path.splitext(OUT)[0]+".json","w",encoding="utf-8") as f:
-    json.dump({"name":"Ирочка","stage":"manual photo-referenced anatomical blockout","height_m":H,
+    json.dump({"name":"Ирочка","stage":"separate review candidate; procedural blockout, not a finished likeness sculpt","height_m":H,
       "references":["22.jpg","3.jpg","4.jpg","5.jpg","6.jpg","10.jpg","18.jpg"],
-      "measurement_method":"manual starting estimates; photographs are not automatically loaded or measured",
+      "measurement_method":"manual starting estimates; photographs are not automatically loaded or measured; visual acceptance required",
       "depth_note":"Body depth and hidden surfaces are estimated; no calibrated side/back views.",
       "not_final":True},f,ensure_ascii=False,indent=2)
 print("IRA_AVATAR_EXPORTED",OUT)
