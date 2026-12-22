@@ -9,7 +9,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: ira-avatar-3d-candidate
+  group: ira-avatar-3d-photo22-review-1
   cancel-in-progress: false
 jobs:
   build-candidate:
