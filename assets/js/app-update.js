@@ -33,6 +33,7 @@ function desktopStatus(payload){
   button.disabled=false;
   button.textContent="Повторить проверку";
  }else{
+  desktopStalled=false;
   button.disabled=true;
   button.textContent=payload.state==="downloading"?"Загрузка обновления…":"Проверяем…";
  }
