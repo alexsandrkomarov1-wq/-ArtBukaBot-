@@ -24,8 +24,8 @@ TEXT_SUFFIXES = {
 
 def self_test() -> None:
     bad = [
-        "https://alexsandrkomarov1-wq/-ArtBukaBot-/ai/",
-        "http://alexsandrkomarov1-wq:8080/path",
+        "https://" + "alexsandrkomarov1-wq" + "/-ArtBukaBot-/ai/",
+        "http://" + "alexsandrkomarov1-wq" + ":8080/path",
     ]
     good = [
         "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/ai/",
