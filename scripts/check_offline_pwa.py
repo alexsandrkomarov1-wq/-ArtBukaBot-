@@ -37,7 +37,7 @@ if 'KCORE_SKIP_WAITING' not in source or 'await self.skipWaiting();' in source:
 
 cache_version = re.search(r'const CACHE_NAME = "komarova-core-offline-v(\d+)";', source)
 if not cache_version or int(cache_version.group(1)) < 73:
-    raise SystemExit("offline worker cache version must be v31 or newer")
+    raise SystemExit("offline worker cache version must be v73 or newer")
 if "CORE_PAGES.slice" in source or "CORE_ASSETS.slice" in source:
     raise SystemExit("offline worker must precache the complete declared app shell")
 if "[...CORE_PAGES, ...CORE_ASSETS].map(cacheOne)" not in source:
@@ -62,7 +62,7 @@ if int(cache_version.group(1)) < 73:
     raise SystemExit("offline worker cache must be v73 or newer after the photo-avatar and home-fallback update")
 if '"/assets/js/ira-avatar-3d.js"' not in source:
     raise SystemExit("offline worker does not precache the photo-based Ira avatar canvas renderer")
-offline_page = (ROOT / "offline.html").read_text(encoding="utf-8")
+offline_page = offline.read_text(encoding="utf-8")
 if "/assistant/" not in offline_page or "Повторить подключение" not in offline_page or "onclick=" in offline_page:
     raise SystemExit("offline screen must offer a safe retry and direct Ira link without inline scripts")
 for technical in ("Cloudflare", "GitHub Actions", "локальная модель", "Google Drive"):
