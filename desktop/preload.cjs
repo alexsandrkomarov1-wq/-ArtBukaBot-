@@ -40,6 +40,7 @@ function invokeWithTimeout(channel, timeoutMs) {
 contextBridge.exposeInMainWorld("komarovaUpdater", Object.freeze({
   check: () => invokeWithTimeout("updater:check", 60000),
   install: () => invokeWithTimeout("updater:install", 30000),
+  restart: () => invokeWithTimeout("updater:restart", 15000),
   onStatus: callback => {
     if (typeof callback !== "function") return () => {};
     const listener = (_event, payload) => callback(payload);
