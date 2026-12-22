@@ -300,10 +300,30 @@ jobs:
           grep -q 'data-weather-country' /tmp/kc-sky-atlas.html
           curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/assets/js/app-update.js" -o /tmp/kc-app-update.js
           grep -q 'data-update' /tmp/kc-app-update.js
-          grep -q 'Windows: отдельный desktop-релиз GitHub' /tmp/kc-app-update.js
-          grep -q 'Android: только подписанный APK из GitHub Releases' /tmp/kc-app-update.js
-          grep -q 'Браузер: обновляются только файлы PWA' /tmp/kc-app-update.js
+          grep -q 'Сайт обновляется автоматически' /tmp/kc-app-update.js
+          grep -q 'скачайте новую версию отдельно' /tmp/kc-app-update.js
           grep -q 'serviceWorker' /tmp/kc-app-update.js
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/" -o /tmp/kc-home.html
+          grep -q 'data-kc-search-open' /tmp/kc-home.html
+          grep -q 'data-kc-exit' /tmp/kc-home.html
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/assets/js/kc-site-search.js" -o /tmp/kc-site-search.js
+          grep -q 'Поиск по KOMAROVA_CORE' /tmp/kc-site-search.js
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/assets/js/assistant-floating-panel.js" -o /tmp/kc-ira-launcher.js
+          grep -q 'kc-ira-launcher-position' /tmp/kc-ira-launcher.js
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/search-index.json" -o /tmp/kc-search-index.json
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          pages = json.loads(Path("/tmp/kc-search-index.json").read_text(encoding="utf-8"))
+          if not isinstance(pages, list) or not pages:
+              raise SystemExit("Site search index is empty or invalid")
+          urls = [str(page.get("url", "")) for page in pages]
+          if not any(url.endswith("/music/") for url in urls):
+              raise SystemExit("Site search index does not contain the music page")
+          if not any(url.endswith("/media/") for url in urls):
+              raise SystemExit("Site search index does not contain the media page")
+          print("Verified searchable pages:", len(pages))
+          PY
           curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/assets/js/kc-knowledge-weather.js" -o /tmp/kc-weather.js
           grep -q 'observedAt' /tmp/kc-weather.js
           grep -q 'Returned coordinates do not match selected city' /tmp/kc-weather.js
