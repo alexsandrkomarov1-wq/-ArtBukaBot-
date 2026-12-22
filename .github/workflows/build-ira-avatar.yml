@@ -1,0 +1,43 @@
+name: Build IRA photo-guided 3D avatar
+on:
+  push:
+    branches: [main]
+    paths:
+      - "tools/ira-avatar-3d/**"
+      - ".github/workflows/build-ira-avatar.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: ira-avatar-3d-main
+  cancel-in-progress: false
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Install Blender
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y blender
+      - name: Generate photo-guided GLB
+        run: |
+          mkdir -p assets/models/ira
+          blender -b --python tools/ira-avatar-3d/build_ira_avatar.py
+          test -s assets/models/ira/ira-avatar.glb
+          test -s assets/models/ira/ira-avatar.json
+          ls -lh assets/models/ira/
+      - name: Commit generated model to main
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add assets/models/ira/ira-avatar.glb assets/models/ira/ira-avatar.json
+          if git diff --cached --quiet; then
+            echo "Generated model is unchanged."
+          else
+            git commit -m "Build photo-guided IRA 3D avatar blockout"
+            git push origin HEAD:main
+          fi
