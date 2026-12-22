@@ -39,6 +39,9 @@ checks = {
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
     "Windows grants audio permission only to its local origin": "setPermissionRequestHandler" in desktop and "audioOnly" in desktop and "127.0.0.1:43871" in desktop,
+    "Windows desktop exposes a loopback-only local LLM chat IPC": 'ipcMain.handle("assistant:chat"' in desktop and 'hostname: "127.0.0.1"' in desktop and 'port: 8080' in desktop and 'senderOrigin !== "http://127.0.0.1:43871"' in desktop,
+    "desktop preload exposes the assistant chat bridge without Node access": 'chat: payload => ipcRenderer.invoke("assistant:chat", payload)' in read("desktop/preload.cjs"),
+    "assistant routes Windows desktop dialogue through the local model and keeps voice output": 'window.komarovaDesktop.chat' in runtime and 'conversation.push' in runtime and 'say(result.text)' in runtime and 'nativeVoice.speak(message)' in runtime,
     "Windows desktop clears only its loopback PWA worker/cache before opening the packaged site": 'clearStorageData({' in desktop and '"serviceworkers", "cachestorage"' in desktop and 'origin: "http://127.0.0.1:" + port' in desktop,
     "Local Windows package unregisters and skips browser PWA workers": "isLocalPackage" in pwa_install and "navigator.serviceWorker.getRegistrations()" in pwa_install and 'if (!isLocalPackage && "serviceWorker" in navigator' in pwa_install,
 }
