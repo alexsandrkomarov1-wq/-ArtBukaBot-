@@ -18,12 +18,12 @@ android {
         targetSdk = 35
         // CI assigns a strictly increasing versionCode so installed apps can receive every release.
         versionCode = System.getenv("ANDROID_VERSION_CODE")?.toIntOrNull() ?: 6
-        // v1.2.14 release: keep Android and desktop update channels aligned.
+        // v1.2.15 release: keep Android and desktop update channels aligned.
         // The family-board portrait is a lightweight alpha-WebP and never captures input.
         // Offline cache v59 includes the portrait for first launch without a network.
         // Stability and PWA audits now assert the same cache contract.
         // Release pipeline explicitly requested by repository owner on 2026-12-22.
-        versionName = "1.2.14"
+        versionName = "1.2.15"
     }
     signingConfigs {
         if (ownerReleaseSigningReady) {
