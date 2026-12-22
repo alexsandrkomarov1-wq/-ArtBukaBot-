@@ -5,7 +5,9 @@ import bpy, math, json, os
 from mathutils import Vector
 
 OUT = os.path.abspath(os.environ.get("IRA_AVATAR_OUT", "assets/models/ira/ira-avatar.glb"))
+BLEND_OUT = os.path.abspath(os.environ.get("IRA_AVATAR_BLEND_OUT", os.path.splitext(OUT)[0] + ".blend"))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
+os.makedirs(os.path.dirname(BLEND_OUT), exist_ok=True)
 
 # Remove Blender startup cube, camera and light so only the avatar is exported.
 bpy.ops.object.select_all(action="SELECT")
@@ -204,6 +206,8 @@ rig["depth_note"]="Body depth is estimated from front/three-quarter photographs;
 scene=bpy.context.scene
 bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True); bpy.context.view_layer.objects.active=rig
+# Save the complete editable Blender scene before exporting the runtime GLB.
+bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
 bpy.ops.export_scene.gltf(filepath=OUT,export_format="GLB",use_selection=False,export_apply=True)
 with open(os.path.splitext(OUT)[0]+".json","w",encoding="utf-8") as f:
     json.dump({"name":"Ирочка","stage":"manual photo-referenced anatomical blockout","height_m":H,
