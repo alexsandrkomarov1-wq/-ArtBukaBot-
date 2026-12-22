@@ -1,11 +1,11 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v67";
+const CACHE_NAME = "komarova-core-offline-v68";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
-  "/world-3d/", "/music/", "/journalism/", "/assistant/", "/family-board/", "/events/", "/health/", "/ai-control/", "/sky-atlas/", "/horoscope/", "/dreams/",
+  "/world-3d/", "/music/", "/journalism/", "/assistant/", "/ira-avatar-3d/", "/family-board/", "/events/", "/health/", "/ai-control/", "/sky-atlas/", "/horoscope/", "/dreams/",
   "/ira-art/", "/art-gallery/", "/account/", "/status/", "/server-control/", "/cloud-network/"
 ].map(scoped);
 const CORE_ASSETS = [
@@ -13,7 +13,9 @@ const CORE_ASSETS = [
   "/assets/js/kc-natal-engine.js", "/assets/js/kc-natal-chart.js", "/assets/js/kc-transit-calendar.js", "/assets/js/kc-tarot.js", "/assets/js/kc-knowledge-weather.js", "/assets/js/kc-horoscope.js", "/assets/js/kc-dream-interpreter.js",
   "/assets/css/kc-natal-chart.css", "/assets/css/kc-tarot.css", "/assets/css/kc-personal-symbolic.css",
   "/assets/js/app-update.js", "/assets/css/app-update.css",
-  "/assets/js/assistant-floating-panel.js", "/assets/js/ira-avatar-3d.js", "/assets/js/live-assistant.js",
+  "/assets/js/assistant-floating-panel.js", "/assets/js/ira-avatar-3d.js", "/assets/js/ira-avatar-scene.mjs", "/assets/js/live-assistant.js",
+  "/assets/js/kc-compact-player.js", "/assets/js/music-workspace.js", "/assets/js/music-rest-mode.js",
+  "/assets/models/ira/ira-avatar.glb",
   "/assets/js/home-family-gallery.js", "/assets/js/home-favorite-quotes.js", "/assets/js/kc-desktop-wallpaper.js", "/assets/css/kc-desktop-wallpaper.css", "/assets/css/home-family-gallery.css",
   "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js", "/assets/js/book-engine.js", "/assets/js/ira-books-home.js", "/assets/css/kc-books-home.css", "/assets/data/family-album-sources.js",
   "/assets/js/kc-architecture-backdrop.js", "/assets/js/places-gallery.js",
@@ -29,7 +31,7 @@ const CORE_ASSETS = [
   "/assets/css/kc-museum-interiors.css", "/assets/css/kc-atelier-visual.css",
   "/assets/css/site-clean-celebration.css", "/assets/css/mini-product-polish.css",
   "/assets/css/kc-contextual-panels.css", "/assets/css/kc-mobile-experience.css",
-  "/assets/css/kc-workspace.css", "/assets/css/kc-home-navigation-overrides.css",
+  "/assets/css/kc-workspace.css", "/assets/css/kc-home-navigation-overrides.css", "/assets/css/kc-compact-ui.css",
   "/assets/css/media-amethyst-gallery.css", "/assets/css/media-archive-gallery.css", "/assets/css/media-readability.css", "/assets/css/media-studio-light.css", "/assets/css/media-interactions.css", "/assets/css/kc-native-media-player.css",
   "/assets/css/ira-art-space.css", "/assets/css/ira-home-responsive.css",
   "/assets/data/art-gallery/catalog.json",

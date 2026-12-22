@@ -154,6 +154,9 @@ jobs:
           node --check assets/js/family-cloud.js
           node --check cloudflare/worker/src/family-cloud.js
           node --check assets/js/music-workspace.js
+          node --check assets/js/music-rest-mode.js
+          node --check assets/js/kc-compact-player.js
+          node --check assets/js/ira-avatar-scene.mjs
           node --check assets/js/places-gallery.js
           node --check assets/js/family-board-map.js
           node --check assets/js/family-board-tabs.js

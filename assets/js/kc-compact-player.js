@@ -1,0 +1,13 @@
+(() => {"use strict";
+if(window.__KCCompactPlayerReady)return;window.__KCCompactPlayerReady=true;
+const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,""),makeUrl=path=>new URL(base+path,window.location.origin).href;
+const root=document.createElement("div");root.className="kc-compact-player";
+const button=document.createElement("button");button.type="button";button.className="kc-compact-player__toggle";button.setAttribute("aria-label","Открыть меню музыки");button.setAttribute("aria-expanded","false");button.textContent="♫";
+const menu=document.createElement("section");menu.className="kc-compact-player__menu";menu.hidden=true;menu.setAttribute("role","dialog");menu.setAttribute("aria-label","Источники музыки");
+menu.innerHTML='<header class="kc-compact-player__head"><span>Музыка</span><button type="button" class="kc-compact-player__close" aria-label="Закрыть">×</button></header><nav class="kc-compact-player__links" aria-label="Музыкальные источники"><a href="https://music.youtube.com/" target="_blank" rel="noopener noreferrer">YouTube Music · слушать</a><a href="'+makeUrl("/music/")+'">Моя библиотека · слушать и добавить файлы</a><a href="https://www.videolan.org/vlc/" target="_blank" rel="noopener noreferrer">VLC · скачать плеер</a><a href="https://play.google.com/store/apps/details?id=in.krosbits.musicolet" target="_blank" rel="noopener noreferrer">Musicolet · Android</a></nav><p class="kc-compact-player__note">YouTube Music управляет офлайн-загрузками в своём приложении. Musicolet воспроизводит только локальные файлы. Ничего не запускается автоматически.</p>';
+root.append(button,menu);document.body.append(root);
+const close=()=>{menu.hidden=true;button.setAttribute("aria-expanded","false")},open=()=>{menu.hidden=false;button.setAttribute("aria-expanded","true")};
+button.addEventListener("click",()=>menu.hidden?open():close());menu.querySelector(".kc-compact-player__close").addEventListener("click",close);
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!menu.hidden)close()});
+document.addEventListener("pointerdown",e=>{if(!menu.hidden&&!root.contains(e.target))close()});
+})();
