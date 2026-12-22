@@ -30,11 +30,17 @@ jobs:
           test -s assets/models/ira/ira-avatar.glb
           test -s assets/models/ira/ira-avatar.json
           ls -lh assets/models/ira/
+      - name: Vendor local model viewer
+        run: |
+          npm pack @google/model-viewer@4.1.0
+          mkdir -p assets/vendor
+          tar -xzf google-model-viewer-4.1.0.tgz package/dist/model-viewer.min.js
+          cp package/dist/model-viewer.min.js assets/vendor/model-viewer.min.js
       - name: Commit generated model to main
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/models/ira/ira-avatar.glb assets/models/ira/ira-avatar.json
+          git add assets/models/ira/ira-avatar.glb assets/models/ira/ira-avatar.json assets/vendor/model-viewer.min.js
           if git diff --cached --quiet; then
             echo "Generated model is unchanged."
           else
