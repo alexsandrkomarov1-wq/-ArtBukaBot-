@@ -37,7 +37,7 @@ async function checkDesktopUpdate(button,message){
  if(desktopDownloaded){
   button.disabled=true;
   button.textContent="Запускаем установку…";
-  message.textContent="Обновление уже загружено. Перезапускаем приложение; локальные пользовательские данные не удаляются.";
+  message.textContent="Новая версия загружена. Устанавливаем…";
   const result=await window.komarovaUpdater.install();
   if(!result?.ok){
    button.disabled=false;
@@ -48,7 +48,7 @@ async function checkDesktopUpdate(button,message){
  }
  button.disabled=true;
  button.textContent="Проверяем…";
- message.textContent="Windows: проверяем desktop-выпуск в GitHub Releases. Браузерный Service Worker и APK здесь не используются.";
+ message.textContent="Проверяем обновление Windows…";
  const result=await window.komarovaUpdater.check();
  if(!result?.ok){
   button.disabled=false;
@@ -73,7 +73,7 @@ async function waitForWorkerInstall(registration, timeoutMs = 20000) {
 async function activateBrowserUpdate(registration,button,message){
  if(dirty){message.textContent="Есть несохранённая работа. Сохраните её перед перезапуском.";return false;}
  if(!registration.waiting)return false;
- message.textContent="Новая версия PWA установлена. Активируем её и перезапустим только браузерное приложение…";
+ message.textContent="Обновление сайта готово. Перезапускаем…";
  const changed=new Promise(resolve=>{
   const timer=setTimeout(()=>resolve(false),15000);
   navigator.serviceWorker.addEventListener("controllerchange",()=>{clearTimeout(timer);resolve(true);},{once:true});
@@ -106,7 +106,7 @@ async function checkBrowserUpdate(button,message){
    await activateBrowserUpdate(reg,button,message);
    return;
   }
-  message.textContent="Проверяем новые файлы PWA на сервере. Windows-установщик и Android APK не затрагиваются.";
+  message.textContent="Проверяем обновление сайта…";
   await reg.update();
   let waiting=reg.waiting;
   if(!waiting&&reg.installing)waiting=await waitForWorkerInstall(reg,20000);
@@ -118,7 +118,7 @@ async function checkBrowserUpdate(button,message){
   }else if(reg.installing){
    message.textContent="Загрузка файлов новой версии ещё выполняется. Повторите проверку через несколько секунд.";
   }else{
-   message.textContent="Браузерные файлы PWA актуальны. Windows и Android проверяются отдельно.";
+   message.textContent="Сайт обновлён. Для Windows или Android скачайте новую версию приложения.";
   }
  }catch(error){
   message.textContent="Не удалось проверить PWA: "+(error?.message||"ошибка сети")+". Текущая версия и локальные данные сохранены.";
@@ -132,19 +132,19 @@ function show(){
   banner.className="kcore-update-banner";
   banner.setAttribute("role","region");
   banner.setAttribute("aria-label","Обновление и установка KOMAROVA_CORE");
-  banner.innerHTML='<div class="kcore-update-copy"><strong>Обновление и установка KOMAROVA_CORE</strong><span data-message></span><p class="kcore-update-rules" data-rules>Windows: отдельный desktop-релиз GitHub, установка поверх текущей программы без удаления пользовательских данных. Android: только подписанный APK из GitHub Releases, поверх прежней версии с тем же сертификатом; установку подтверждаете вы. Браузер: обновляются только файлы PWA, не Windows и не APK.</p><a data-status href="'+basePath+'/updates/">Состояние версий и платформ</a></div><div class="kcore-update-actions"><button type="button" data-update>Обновить</button><a data-install href="'+installPath+'">Загрузки Windows / APK</a><button type="button" data-later>Позже</button></div>';
+  banner.innerHTML='<div class="kcore-update-copy"><strong>Обновление</strong><span data-message></span><a data-status href="'+basePath+'/updates/">Версии приложений</a></div><div class="kcore-update-actions"><button type="button" data-update>Проверить</button><a data-install href="'+installPath+'">Скачать приложение</a><button type="button" data-later>Закрыть</button></div>';
   document.body.append(banner);
   const message=banner.querySelector("[data-message]");
   const button=banner.querySelector("[data-update]");
   if(desktopUpdater){
-   message.textContent="Windows: отдельная проверка desktop-версии через GitHub Releases. Установка выполняется поверх текущей программы; пользовательские данные не удаляются.";
+   message.textContent="Windows: проверьте новую версию программы. После загрузки нажмите «Установить».";
    button.textContent="Проверить Windows";
    removeDesktopListener=window.komarovaUpdater.onStatus(desktopStatus);
    button.addEventListener("click",()=>checkDesktopUpdate(button,message).catch(error=>{
     button.disabled=false;button.textContent="Повторить проверку";message.textContent=error?.message||"Ошибка проверки Windows-обновления.";
    }));
   }else{
-   message.textContent="Браузер/PWA: проверка файлов сайта. Windows-установщик и Android APK проверяются и устанавливаются отдельно из GitHub Releases.";
+   message.textContent="Сайт обновляется автоматически. Для установленной программы скачайте новую версию отдельно.";
    button.addEventListener("click",()=>checkBrowserUpdate(button,message));
   }
   banner.querySelector("[data-later]").addEventListener("click",()=>{banner.hidden=true;});

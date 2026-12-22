@@ -52,7 +52,7 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    .kc-ira-launcher{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:10020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:108px;min-height:150px;padding:8px 7px 7px;border:1px solid #d8c8e5;border-radius:22px;background:linear-gradient(160deg,#fff 0%,#f4edf9 100%);color:#51415f;box-shadow:0 8px 28px rgba(48,35,63,.22);font:700 14px system-ui,sans-serif;cursor:pointer}
+    .kc-ira-launcher{touch-action:none;user-select:none;-webkit-user-select:none;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:10020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:108px;min-height:150px;padding:8px 7px 7px;border:1px solid #d8c8e5;border-radius:22px;background:linear-gradient(160deg,#fff 0%,#f4edf9 100%);color:#51415f;box-shadow:0 8px 28px rgba(48,35,63,.22);font:700 14px system-ui,sans-serif;cursor:pointer}
     .kc-ira-launcher__face{display:block;width:86px;height:112px;flex:0 0 112px;object-fit:contain;object-position:center bottom;border:1px solid rgba(255,255,255,.9);border-radius:15px;background:radial-gradient(ellipse at 50% 42%,#eee5f5,#fff 76%);box-shadow:0 2px 8px rgba(48,35,63,.12)}.kc-ira-launcher__face--fullbody{width:90px;height:116px;object-fit:contain}.kc-ira-launcher__face--fallback{display:grid;place-items:center;background:linear-gradient(145deg,#8b70a5,#5d4775);color:white;font:500 22px Georgia,serif}
     .kc-ira-launcher__label{display:block;line-height:1.2;font-size:13px}
     .kc-ira-panel{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:164px;z-index:10021;width:min(440px,calc(100vw - 24px));height:min(690px,calc(100dvh - 194px));min-height:320px;overflow:hidden;border:1px solid #d8c8e5;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(37,27,48,.28)}
@@ -68,6 +68,14 @@
   document.head.append(style);
   document.body.append(launcher, panel);
 
+  // Drag the portrait launcher with a mouse or finger and retain its position.
+  let launcherDrag=null,ignoreLauncherClick=false;
+  try{const saved=JSON.parse(localStorage.getItem("kc-ira-launcher-position")||"null");if(saved&&Number.isFinite(saved.left)&&Number.isFinite(saved.top)){launcher.style.left=Math.max(4,Math.min(innerWidth-launcher.offsetWidth-4,saved.left))+"px";launcher.style.top=Math.max(4,Math.min(innerHeight-launcher.offsetHeight-4,saved.top))+"px";launcher.style.right="auto";launcher.style.bottom="auto";}}catch(_){}
+  launcher.addEventListener("pointerdown",event=>{if(event.button!==undefined&&event.button!==0)return;const rect=launcher.getBoundingClientRect();launcherDrag={pointerId:event.pointerId,startX:event.clientX,startY:event.clientY,left:rect.left,top:rect.top,moved:false};try{launcher.setPointerCapture(event.pointerId);}catch(_){}});
+  launcher.addEventListener("pointermove",event=>{if(!launcherDrag||launcherDrag.pointerId!==event.pointerId)return;const dx=event.clientX-launcherDrag.startX,dy=event.clientY-launcherDrag.startY;if(!launcherDrag.moved&&Math.hypot(dx,dy)<6)return;launcherDrag.moved=true;const left=Math.max(4,Math.min(innerWidth-launcher.offsetWidth-4,launcherDrag.left+dx));const top=Math.max(4,Math.min(innerHeight-launcher.offsetHeight-4,launcherDrag.top+dy));launcher.style.left=left+"px";launcher.style.top=top+"px";launcher.style.right="auto";launcher.style.bottom="auto";});
+  const finishLauncherDrag=event=>{if(!launcherDrag||launcherDrag.pointerId!==event.pointerId)return;if(launcherDrag.moved){ignoreLauncherClick=true;try{localStorage.setItem("kc-ira-launcher-position",JSON.stringify({left:parseFloat(launcher.style.left),top:parseFloat(launcher.style.top)}));}catch(_){}setTimeout(()=>{ignoreLauncherClick=false;},350);}launcherDrag=null;};
+  launcher.addEventListener("pointerup",finishLauncherDrag);launcher.addEventListener("pointercancel",finishLauncherDrag);
+  window.addEventListener("resize",()=>{if(!launcher.style.left)return;const rect=launcher.getBoundingClientRect();launcher.style.left=Math.max(4,Math.min(innerWidth-launcher.offsetWidth-4,rect.left))+"px";launcher.style.top=Math.max(4,Math.min(innerHeight-launcher.offsetHeight-4,rect.top))+"px";});
   const frame = panel.querySelector("iframe");
   const allowedAssistantRoutes = new Set(["/sky-atlas/","/health/","/books/","/walk/","/walks-module/","/real-map/"]);
   window.addEventListener("message", event => {

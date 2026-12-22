@@ -5,3 +5,4 @@
 .kcore-update-copy a[data-status]{font-size:12px;color:#5e456f;text-decoration:underline;text-underline-offset:3px;width:max-content}
 
 .kcore-update-rules{margin:2px 0 0;font-size:11px;line-height:1.45;color:#655b6c;max-width:560px}
+.kcore-update-banner{max-width:560px;padding:12px 14px;gap:12px}.kcore-update-copy{gap:4px}.kcore-update-copy strong{font:600 17px Georgia,serif}.kcore-update-copy span{font-size:12px}.kcore-update-copy a[data-status]{font-size:11px}.kcore-update-actions{gap:6px}.kcore-update-actions button,.kcore-update-actions a[data-install]{padding:8px 10px;font-size:11px}

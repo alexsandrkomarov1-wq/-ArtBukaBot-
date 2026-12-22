@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v70";
+const CACHE_NAME = "komarova-core-offline-v71";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -12,7 +12,7 @@ const CORE_ASSETS = [
   "/assets/js/core-module-runtime.js", "/assets/js/kc-contextual-panels.js",
   "/assets/js/kc-natal-engine.js", "/assets/js/kc-natal-chart.js", "/assets/js/kc-transit-calendar.js", "/assets/js/kc-tarot.js", "/assets/js/kc-knowledge-weather.js", "/assets/js/kc-horoscope.js", "/assets/js/kc-dream-interpreter.js",
   "/assets/css/kc-natal-chart.css", "/assets/css/kc-tarot.css", "/assets/css/kc-personal-symbolic.css",
-  "/assets/js/app-update.js", "/assets/css/app-update.css",
+  "/assets/js/app-update.js", "/assets/css/app-update.css", "/assets/js/kc-site-search.js", "/search-index.json",
   "/assets/js/assistant-floating-panel.js", "/assets/images/ira-fullbody.webp.b64", "/assets/js/ira-avatar-3d.js", "/assets/js/ira-avatar-scene.mjs", "/assets/js/live-assistant.js",
   "/assets/js/kc-compact-player.js", "/assets/js/music-workspace.js", "/assets/js/music-rest-mode.js",
   "/assets/models/ira/ira-avatar.glb",
