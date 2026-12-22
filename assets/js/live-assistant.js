@@ -90,6 +90,7 @@ async function askLocalModel(prompt){
  const desktop=window.komarovaDesktop;
  if(desktop&&typeof desktop.chat==="function")return await desktop.chat(payload);
  if(nativeVoice&&typeof nativeVoice.chat==="function")return await nativeVoice.chat(payload);
+ if(nativeVoice)throw new Error("На Android сейчас доступны голосовой ввод и озвучивание, но локальная Qwen3 к этому устройству не подключена.");
  const response=await fetch("http://127.0.0.1:8765/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
  let result={};try{result=await response.json();}catch(_){}
  if(!response.ok||!result.ok)throw new Error(result.message||result.error||"Локальная модель не ответила.");
@@ -115,7 +116,9 @@ async function submit(value){
   say(answer);
   $("assistant-voice-note").textContent="Ответ подготовлен локальной моделью и передан голосу.";
  }catch(error){
-  const message="Сейчас локальная модель недоступна. "+(error?.message||"Проверьте, запущена ли Qwen3 и работает ли локальный мост.");
+  const detail=error?.message||"";
+  const hint=/failed to fetch|networkerror|load failed|econnrefused|connection refused/i.test(detail)?"Проверьте, что Qwen3 запущена; в браузере дополнительно нужен локальный мост.":detail;
+  const message="Сейчас локальная модель недоступна. "+(hint||"Проверьте подключение Qwen3.");
   $("assistant-answer").textContent=message;
   $("assistant-voice-note").textContent="Голосовой ввод работает, но для умного ответа нужна доступная локальная модель.";
   say(message);
