@@ -5,7 +5,7 @@ const pagePath=location.pathname.replace(/\/$/,"")||"/";
 const isHome=pagePath==="/"||pagePath===basePath||pagePath===basePath+"/";
 const installPath=basePath+"/downloads/";
 const desktopUpdater=window.komarovaUpdater&&typeof window.komarovaUpdater.check==="function";
-let reg=null,dirty=false,banner=null,desktopDownloaded=false,removeDesktopListener=null;
+let reg=null,dirty=false,banner=null,desktopDownloaded=false,desktopStalled=false,removeDesktopListener=null;
 const mark=value=>{dirty=!!value;document.documentElement.dataset.kcoreUnsaved=dirty?"true":"false";};
 function desktopStatus(payload){
  if(!payload||typeof payload.message!=="string"||!banner)return;
@@ -14,17 +14,21 @@ function desktopStatus(payload){
  message.textContent=payload.message;
  if(payload.state==="downloaded"){
   desktopDownloaded=true;
+  desktopStalled=false;
   button.disabled=false;
   button.textContent="Перезапустить и обновить";
  }else if(payload.state==="stalled"){
   desktopDownloaded=false;
-  button.disabled=true;
-  button.textContent="Загрузка приостановлена";
+  desktopStalled=true;
+  button.disabled=false;
+  button.textContent="Перезапустить и повторить";
  }else if(payload.state==="not-available"){
+  desktopStalled=false;
   desktopDownloaded=false;
   button.disabled=false;
   button.textContent="Проверить снова";
  }else if(payload.state==="error"||payload.state==="idle"){
+  desktopStalled=false;
   desktopDownloaded=false;
   button.disabled=false;
   button.textContent="Повторить проверку";
@@ -34,6 +38,20 @@ function desktopStatus(payload){
  }
 }
 async function checkDesktopUpdate(button,message){
+ if(desktopStalled){
+  button.disabled=true;
+  button.textContent="Перезапуск…";
+  message.textContent="Перезапускаем Windows-приложение, чтобы безопасно сбросить зависшую загрузку. После запуска проверка повторится один раз.";
+  try{localStorage.setItem("kc-desktop-update-retry","1");}catch(_){}
+  const result=await window.komarovaUpdater.restart();
+  if(!result?.ok){
+   try{localStorage.removeItem("kc-desktop-update-retry");}catch(_){}
+   button.disabled=false;
+   button.textContent="Повторить проверку";
+   message.textContent=result?.message||"Не удалось перезапустить приложение.";
+  }
+  return;
+ }
  if(desktopDownloaded){
   button.disabled=true;
   button.textContent="Запускаем установку…";
@@ -162,7 +180,16 @@ if(!desktopUpdater&&"serviceWorker"in navigator){
 }
 window.addEventListener("load",async()=>{
  if(isHome)show();
- if(desktopUpdater||!("serviceWorker"in navigator))return;
+ if(desktopUpdater){
+  let retry=false;
+  try{retry=localStorage.getItem("kc-desktop-update-retry")==="1";localStorage.removeItem("kc-desktop-update-retry");}catch(_){}
+  if(retry&&banner){
+   const button=banner.querySelector("[data-update]"),message=banner.querySelector("[data-message]");
+   setTimeout(()=>checkDesktopUpdate(button,message).catch(error=>{button.disabled=false;button.textContent="Повторить проверку";message.textContent=error?.message||"Не удалось повторить проверку Windows-обновления.";}),1200);
+  }
+  return;
+ }
+ if(!("serviceWorker"in navigator))return;
  try{
   reg=await navigator.serviceWorker.ready;
   reg.addEventListener("updatefound",()=>{const installing=reg.installing;installing?.addEventListener("statechange",()=>{if(installing.state==="installed"&&navigator.serviceWorker.controller&&banner){banner.hidden=false;banner.querySelector("[data-message]").textContent="Новая версия браузерных файлов готова. Сохраните работу и нажмите «Обновить».";banner.querySelector("[data-update]").textContent="Обновить";}});});
