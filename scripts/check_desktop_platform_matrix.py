@@ -13,6 +13,10 @@ desktop_main = (ROOT / "desktop/main.cjs").read_text(encoding="utf-8")
 for script in ("dist:win", "dist:linux", "dist:mac"):
     assert script in package["scripts"], f"Missing desktop build script: {script}"
 assert package["build"]["appId"] == "org.komarova.core"
+assert package["version"] == re.search(r'versionName = "([^"]+)"', android).group(1), "Desktop and Android release versions must match"
+assert package["build"]["win"]["verifyUpdateCodeSignature"] is False, "Windows Authenticode must not be required"
+assert "sha256sum --check SHA256SUMS.txt" in workflow, "Linux AppImage SHA-256 verification is missing"
+assert "Linux AppImage SHA-256" in workflow, "Linux checksum evidence must be published"
 assert "AppImage" in package["build"]["linux"]["target"]
 assert "dmg" in package["build"]["mac"]["target"]
 assert "icon.icns" in package["build"]["mac"]["icon"]

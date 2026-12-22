@@ -386,10 +386,23 @@ jobs:
           npm install --no-audit --no-fund
           python3 -m pip install Pillow
           npm run dist:linux
+      - name: Verify Linux AppImage format and SHA-256
+        run: |
+          set -euo pipefail
+          cd desktop/dist
+          APPIMAGE="$(find . -maxdepth 1 -type f -name '*.AppImage' -print -quit)"
+          test -n "$APPIMAGE"
+          test -s "$APPIMAGE"
+          chmod +x "$APPIMAGE"
+          file "$APPIMAGE" | grep -q 'ELF'
+          sha256sum "$APPIMAGE" > SHA256SUMS.txt
+          sha256sum --check SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
         with:
           name: KOMAROVA_CORE-Linux-AppImage-Unsigned
-          path: desktop/dist/*.AppImage
+          path: |
+            desktop/dist/*.AppImage
+            desktop/dist/SHA256SUMS.txt
           if-no-files-found: error
           retention-days: 14
   publish-linux-release:
@@ -421,7 +434,8 @@ jobs:
           chmod +x "$APPIMAGE"
           VERSION="$(node -p "require('./desktop/package.json').version")"
           test -n "$VERSION"
-          SHA256="$(sha256sum "$APPIMAGE" | awk '{print $1}')"
+          (cd release-assets && sha256sum --check SHA256SUMS.txt)
+          SHA256="$(awk 'NR==1 {print $1}' release-assets/SHA256SUMS.txt)"
           TAG="linux-v${VERSION}-code${GITHUB_RUN_NUMBER}-run${GITHUB_RUN_NUMBER}"
           echo "appimage=$APPIMAGE" >> "$GITHUB_OUTPUT"
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
@@ -433,10 +447,11 @@ jobs:
         run: |
           gh release create "${{ steps.linux-release.outputs.tag }}" \
             "${{ steps.linux-release.outputs.appimage }}#KOMAROVA_CORE Linux AppImage x86_64" \
+            "release-assets/SHA256SUMS.txt#Linux AppImage SHA-256 verification" \
             --repo "${{ github.repository }}" \
             --target "${{ github.sha }}" \
             --title "KOMAROVA_CORE Linux v${{ steps.linux-release.outputs.version }} (run ${{ github.run_number }})" \
-            --notes "Linux x86_64 AppImage for KOMAROVA_CORE.\n\nSource commit: ${{ github.sha }}\nWorkflow run: ${{ github.run_id }}\nAppImage SHA-256: ${{ steps.linux-release.outputs.sha256 }}\n\nThis is an unsigned AppImage. Validate it on the target Linux distribution before relying on it."
+            --notes "Linux x86_64 AppImage for KOMAROVA_CORE.\n\nSource commit: ${{ github.sha }}\nWorkflow run: ${{ github.run_id }}\nAppImage SHA-256: ${{ steps.linux-release.outputs.sha256 }}\n\nThis AppImage is not digitally signed. Linux CI verified its ELF format and SHA-256 against the published SHA256SUMS.txt. Validate runtime compatibility on the target Linux distribution."
   bundle-download:
     runs-on: ubuntu-latest
     needs: [build-android, build-windows, build-linux]
@@ -463,7 +478,7 @@ jobs:
           cat > package/README-INSTALL.txt <<'EOF'
           KOMAROVA_CORE platform packages
           Android: one canonical hybrid APK. The shared Jekyll client is packaged as local assets and opened by the Java WebView shell at https://localhost; the Kotlin Compose local archive is opened from the app toolbar. The separate Capacitor preview is not included in the release bundle. This is a shared-interface package, not proof of complete cross-platform Core or feature parity. Signing is verified with apksigner when owner signing secrets are configured; otherwise the release is explicitly unsigned. Samsung device security, physical installation, update/data preservation, and cloud sync require separate verification.
-          Windows 10/11: an x64 NSIS installer is built. Authenticode signing is required for trusted in-app updates. The updater verifies the Windows publisher signature; unsigned installers may be used only for a separately approved manual test and must not be treated as trusted updates. latest.yml, blockmaps and SHA-256 hashes provide update metadata and integrity checks, not publisher identity.
+          Windows 10/11: an x64 NSIS installer is built. Windows Authenticode is not required. The updater keeps verifyUpdateCodeSignature=false; unsigned installers are supported. No paid certificate is required. latest.yml, blockmaps and SHA-256 hashes provide update metadata and integrity checks.
           Linux: the x64 AppImage is an unsigned CI test artifact; run it on a compatible Linux desktop and validate the target distribution before deployment.
           macOS: intentionally excluded from this release workflow; no DMG is built or published.
           Windows 7: not supported by the current Electron runtime; no unsafe legacy build is included.
