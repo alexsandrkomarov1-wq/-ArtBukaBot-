@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v66";
+const CACHE_NAME = "komarova-core-offline-v67";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -95,6 +95,8 @@ const cacheOne = async path => {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     await Promise.allSettled([...CORE_PAGES, ...CORE_ASSETS].map(cacheOne));
+    // Activate the corrected network-first worker immediately; stale offline workers must not keep controlling tabs.
+    await self.skipWaiting();
   })());
 });
 self.addEventListener("message", event => {
@@ -118,7 +120,7 @@ self.addEventListener("fetch", event => {
       (scopePath && !url.pathname.startsWith(scopePath + "/") && url.pathname !== scopePath)) return;
   if (/\/(api|auth|private|uploads)(\/|$)/i.test(url.pathname)) return;
   if (request.mode === "navigate") {
-    const networkUpdate = refresh(request, 2500);
+    const networkUpdate = refresh(request, 12000);
     event.waitUntil(networkUpdate);
     event.respondWith((async () => {
       const fresh = await networkUpdate;
