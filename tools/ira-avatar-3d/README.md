@@ -15,3 +15,6 @@ Output: `assets/models/ira/ira-avatar.glb` plus a JSON provenance file.
 The script creates a first articulated anatomical blockout with a lofted torso, tapered limbs, a separate dress, hair volumes, facial features, shoes and a humanoid armature. It is not a finished digital double. The source set has a full-body perspective view and face portraits, but no calibrated side/back orthographic views; body depth is therefore estimated. Facial likeness, garment folds, hand geometry, skinning and proportions still require visual review against the originals before this asset is promoted to the live avatar.
 
 Do not replace the live portrait or label this blockout as a final likeness until the generated GLB has been inspected and approved.
+
+
+The CI export job also vendors `@google/model-viewer` locally for the optional in-page GLB preview; no runtime CDN is required.
