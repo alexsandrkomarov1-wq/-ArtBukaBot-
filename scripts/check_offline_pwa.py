@@ -62,6 +62,12 @@ if int(cache_version.group(1)) < 73:
     raise SystemExit("offline worker cache must be v73 or newer after the photo-avatar and home-fallback update")
 if '"/assets/js/ira-avatar-3d.js"' not in source:
     raise SystemExit("offline worker does not precache the photo-based Ira avatar canvas renderer")
+offline_page = (ROOT / "offline.html").read_text(encoding="utf-8")
+if "/assistant/" not in offline_page or "Повторить подключение" not in offline_page or "onclick=" in offline_page:
+    raise SystemExit("offline screen must offer a safe retry and direct Ira link without inline scripts")
+for technical in ("Cloudflare", "GitHub Actions", "локальная модель", "Google Drive"):
+    if technical in offline_page:
+        raise SystemExit(f"technical diagnostics must not appear on the family offline screen: {technical}")
 fallback = source.split("const navigationFallback", 1)[-1].split("const cacheOne", 1)[0]
 if fallback.find('caches.match(scoped("/"))') < 0 or fallback.find('caches.match(scoped("/"))') > fallback.find('caches.match(scoped("/offline.html"))'):
     raise SystemExit("home cache must be preferred before the generic offline screen")

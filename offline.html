@@ -8,9 +8,8 @@ permalink: /offline.html
   <p class="ira-kicker">МОЙ МИР · ИРА КОМАРОВА</p>
   <h1 id="offline-title">Сейчас нет подключения</h1>
   <p>Сохранённые страницы и файлы остаются на этом устройстве. Когда связь восстановится, сайт продолжит работу автоматически.</p>
-  <p><button type="button" onclick="location.reload()">Повторить подключение</button></p>
+  <p><a href="{{ '/' | relative_url }}">Повторить подключение</a> · <a href="{{ '/assistant/' | relative_url }}">Открыть Ирочку</a></p>
   <nav aria-label="Сохранённые разделы">
-    <a href="{{ '/' | relative_url }}">Мой мир</a>
     <a href="{{ '/media/' | relative_url }}">Семейный альбом</a>
     <a href="{{ '/travel/' | relative_url }}">Путешествия</a>
     <a href="{{ '/books/' | relative_url }}">Книги</a>

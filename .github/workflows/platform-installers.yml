@@ -24,7 +24,7 @@ permissions:
 concurrency:
   # One canonical production build lane for main. New commits supersede queued or stale builds.
   group: komarova-core-platform-installers-main
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   build-site:
     runs-on: ubuntu-24.04
