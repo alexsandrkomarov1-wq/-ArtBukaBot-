@@ -45,5 +45,7 @@ jobs:
             echo "Generated model is unchanged."
           else
             git commit -m "Build photo-guided IRA 3D avatar blockout"
+            git fetch origin main
+            git rebase origin/main
             git push origin HEAD:main
           fi
