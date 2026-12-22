@@ -19,6 +19,7 @@ try {
     return bridge &&
       typeof bridge.check === "function" &&
       typeof bridge.install === "function" &&
+      typeof bridge.restart === "function" &&
       typeof bridge.onStatus === "function";
   }, null, { timeout: 30000 });
 
@@ -26,12 +27,14 @@ try {
     origin: location.origin,
     check: typeof window.komarovaUpdater.check,
     install: typeof window.komarovaUpdater.install,
+    restart: typeof window.komarovaUpdater.restart,
     onStatus: typeof window.komarovaUpdater.onStatus,
     frozen: Object.isFrozen(window.komarovaUpdater)
   }));
 
   assert.equal(contract.check, "function");
   assert.equal(contract.install, "function");
+  assert.equal(contract.restart, "function");
   assert.equal(contract.onStatus, "function");
   assert.equal(contract.frozen, true);
   assert.match(contract.origin, /^http:\/\/127\.0\.0\.1:/);
@@ -43,7 +46,7 @@ try {
   });
   assert.equal(unsubscribeType, "function");
   console.log("PASS real Windows Electron renderer exposes frozen window.komarovaUpdater bridge");
-  console.log("PASS check/install/onStatus are callable and onStatus returns an unsubscribe function");
+  console.log("PASS check/install/restart/onStatus are callable and onStatus returns an unsubscribe function");
 } finally {
   await app.close();
 }
