@@ -97,14 +97,14 @@ try {
     const mic = assistantFrame.locator("#assistant-mic");
     await mic.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");
-    const diagnosticPrompt = assistantFrame.locator('[data-assistant-prompt="Проверь диагностику"]');
-    await diagnosticPrompt.waitFor({ state: "visible", timeout: 15000 });
+    const introPrompt = assistantFrame.locator('[data-assistant-prompt="Расскажи о себе"]');
+    await introPrompt.waitFor({ state: "visible", timeout: 15000 });
     // The assistant lives inside a transformed, draggable iframe panel. Chromium's
     // pointer hit-testing can stall on this nested frame even though the button is
     // visible and stable. Keyboard activation is a real accessible button action:
     // it dispatches the native click event and exercises the same production handler.
-    await diagnosticPrompt.focus();
-    await diagnosticPrompt.press("Enter");
+    await introPrompt.focus();
+    await introPrompt.press("Enter");
     await assistantFrame.locator("#assistant-answer").waitFor({ state: "visible" });
     const speechCalled = await assistantFrame.locator("#assistant-answer").evaluate(async node => {
       const view = node.ownerDocument.defaultView;
