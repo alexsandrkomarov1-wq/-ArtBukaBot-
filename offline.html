@@ -1,21 +1,18 @@
 ---
 layout: default
-title: Автономный режим · KOMAROVA_CORE
-description: Работа KOMAROVA_CORE при отсутствии интернет-соединения.
+title: Мой мир · автономный режим
+description: Сохранённые страницы и материалы доступны без подключения.
 permalink: /offline.html
 ---
 <section class="offline-home" aria-labelledby="offline-title">
-  <p class="ira-kicker">KOMAROVA_CORE · LOCAL</p>
-  <h1 id="offline-title">Сеть сейчас недоступна</h1>
-  <p>KOMAROVA_CORE продолжает работать без сети. Открываются главная страница, локальные файлы и разделы, которые ранее были сохранены в автономном кэше этого устройства.</p>
-  <p>Локальные файлы и данные браузерного хранилища остаются на устройстве. Google Drive, другие облачные подключения и удалённые серверные функции временно недоступны. После восстановления соединения сетевые функции можно использовать снова.</p>
-  <nav aria-label="Доступные локальные разделы">
-    <a href="{{ '/' | relative_url }}">Главная</a>
-    <a href="{{ '/' | relative_url }}#kc-books-home">Книги и заметки</a>
-    <a href="{{ '/journalism/' | relative_url }}">Журналистика и истории</a>
-    <a href="{{ '/movement/' | relative_url }}">Моё движение</a>
-    <a href="{{ '/legal/' | relative_url }}#privacy">Политика конфиденциальности</a>
-    <a href="{{ '/legal/' | relative_url }}#terms">Условия использования</a>
+  <p class="ira-kicker">МОЙ МИР · ИРА КОМАРОВА</p>
+  <h1 id="offline-title">Сейчас нет подключения</h1>
+  <p>Сохранённые страницы и файлы остаются на этом устройстве. Когда связь восстановится, сайт продолжит работу автоматически.</p>
+  <p><button type="button" onclick="location.reload()">Повторить подключение</button></p>
+  <nav aria-label="Сохранённые разделы">
+    <a href="{{ '/' | relative_url }}">Мой мир</a>
+    <a href="{{ '/media/' | relative_url }}">Семейный альбом</a>
+    <a href="{{ '/travel/' | relative_url }}">Путешествия</a>
+    <a href="{{ '/books/' | relative_url }}">Книги</a>
   </nav>
-  <p><strong>Важно:</strong> локальная модель не является обязательной для запуска KOMAROVA_CORE. Дополнительные локальные инструменты доступны только при их отдельной установке и поддержке устройством.</p>
 </section>

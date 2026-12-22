@@ -36,7 +36,7 @@ if 'KCORE_SKIP_WAITING' not in source or 'await self.skipWaiting();' in source:
     raise SystemExit("offline worker must wait for explicit user-approved update activation")
 
 cache_version = re.search(r'const CACHE_NAME = "komarova-core-offline-v(\d+)";', source)
-if not cache_version or int(cache_version.group(1)) < 31:
+if not cache_version or int(cache_version.group(1)) < 73:
     raise SystemExit("offline worker cache version must be v31 or newer")
 if "CORE_PAGES.slice" in source or "CORE_ASSETS.slice" in source:
     raise SystemExit("offline worker must precache the complete declared app shell")
@@ -58,8 +58,13 @@ if "ignoreSearch: true" not in source:
 asset_handler = source.split('const isShellAsset =', 1)[-1]
 fresh_index = asset_handler.find("(await networkUpdate)")
 cached_index = asset_handler.find("(await caches.match(request, { ignoreSearch: true }))")
-if int(cache_version.group(1)) < 59:
-    raise SystemExit("offline worker cache must be v59 or newer after the family-board asset update")
+if int(cache_version.group(1)) < 73:
+    raise SystemExit("offline worker cache must be v73 or newer after the photo-avatar and home-fallback update")
+if '"/assets/js/ira-avatar-3d.js"' not in source:
+    raise SystemExit("offline worker does not precache the photo-based Ira avatar canvas renderer")
+fallback = source.split("const navigationFallback", 1)[-1].split("const cacheOne", 1)[0]
+if fallback.find('caches.match(scoped("/"))') < 0 or fallback.find('caches.match(scoped("/"))') > fallback.find('caches.match(scoped("/offline.html"))'):
+    raise SystemExit("home cache must be preferred before the generic offline screen")
 if '"/assets/images/ira-board-portrait.webp"' not in source:
     raise SystemExit("offline worker does not precache the translucent family-board portrait")
 if fresh_index < 0 or cached_index < 0 or fresh_index > cached_index:
