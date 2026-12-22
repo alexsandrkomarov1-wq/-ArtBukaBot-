@@ -22,6 +22,7 @@ android {
         // The family-board portrait is a lightweight alpha-WebP and never captures input.
         // Offline cache v59 includes the portrait for first launch without a network.
         // Stability and PWA audits now assert the same cache contract.
+        // Release pipeline explicitly requested by repository owner on 2026-12-22.
         versionName = "1.2.13"
     }
     signingConfigs {
