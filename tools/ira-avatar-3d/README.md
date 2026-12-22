@@ -18,3 +18,9 @@ Do not replace the live portrait or label this blockout as a final likeness unti
 
 
 The CI export job also vendors `@google/model-viewer` locally for the optional in-page GLB preview; no runtime CDN is required.
+
+## GPU and runtime boundary
+
+The GitHub Actions Blender job is a reproducible CPU build. It does not configure CUDA, OptiX, HIP, or a workstation GPU. GPU discovery in the Windows desktop is a separate diagnostic and does not imply that llama.cpp is offloading model layers.
+
+The exported GLB currently carries a humanoid rig but no verified facial blend shapes or phoneme-driven lip-sync clips. The UI can animate the avatar's listening/speaking state; this is not yet skeletal speech animation. Keep the original portrait available until proportions and likeness are reviewed.
