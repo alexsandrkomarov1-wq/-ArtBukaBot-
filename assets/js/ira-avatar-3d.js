@@ -81,10 +81,12 @@ const modelToggle=panel.querySelector("[data-ira-model-toggle]");
 const modelNote=panel.querySelector("[data-ira-3d-note]");
 if(modelViewer&&modelToggle){
  modelViewer.hidden=true;
- modelViewer.addEventListener("load",()=>{
+ const onModelLoad=()=>{
   modelToggle.hidden=false;
   modelNote.textContent="Доступен первый фотоориентированный 3D-прототип. Это анатомическая заготовка для проверки, не финальная копия внешности.";
- },{once:true});
+ };
+ modelViewer.addEventListener("load",onModelLoad,{once:true});
+ if(modelViewer.loaded)onModelLoad();
  modelViewer.addEventListener("error",()=>{
   modelNote.textContent="3D-прототип пока не загрузился. Исходный портрет оставлен без изменений.";
  });
