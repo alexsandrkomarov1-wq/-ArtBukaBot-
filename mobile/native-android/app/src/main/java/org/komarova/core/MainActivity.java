@@ -21,6 +21,7 @@ import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import android.webkit.JavascriptInterface;
 import android.widget.Button;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
@@ -104,6 +105,16 @@ public final class MainActivity extends ComponentActivity {
 
         webView = new WebView(this);
         configureWebView();
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void closeApp() {
+                runOnUiThread(() -> new AlertDialog.Builder(MainActivity.this)
+                    .setTitle("Закрыть KOMAROVA_CORE?")
+                    .setMessage("Приложение будет закрыто. Все сохранённые данные останутся на устройстве.")
+                    .setNegativeButton("Остаться", null)
+                    .setPositiveButton("Закрыть", (dialog, which) -> finish())
+                    .show());
+            }
+        }, "KCCoreBridge");
         FrameLayout content = new FrameLayout(this);
         content.addView(webView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         nativeHome = buildNativeHome();
@@ -280,10 +291,18 @@ public final class MainActivity extends ComponentActivity {
         updateButton.setOnClickListener(v -> checkForAndroidRelease(updateButton));
         content.addView(updateButton, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         TextView updateHint = new TextView(this);
-        updateHint.setText("Проверяется опубликованный APK-релиз, не временные Actions Artifacts. Перед установкой Android попросит подтверждение.");
+        updateHint.setText("Если доступна новая версия, скачайте её и подтвердите установку.");
         updateHint.setTextSize(12);
         updateHint.setTextColor(Color.rgb(110, 101, 113));
         content.addView(updateHint);
+        Button exitButton = homeButton("⏻  Закрыть приложение", null);
+        exitButton.setOnClickListener(v -> new AlertDialog.Builder(this)
+            .setTitle("Закрыть KOMAROVA_CORE?")
+            .setMessage("Сохранённые данные останутся на устройстве.")
+            .setNegativeButton("Остаться", null)
+            .setPositiveButton("Закрыть", (dialog, which) -> finish())
+            .show());
+        content.addView(exitButton, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
         addHomeSection(content, "ПУТЕШЕСТВИЯ И СИСТЕМА");
         addHomeRow(content, "Путешествия", "/travel/", "Карты и прогулки", "/cartography/");
         addHomeRow(content, "Настройки", "/settings/", "Состояние системы", "/status/");

@@ -209,6 +209,7 @@ function configureAutoUpdates() {
       updateCheckInProgress = false;
     }
   });
+  ipcMain.handle("app:close-window", async () => { if (windowRef && !windowRef.isDestroyed()) windowRef.close(); return { ok: true }; });
   ipcMain.handle("updater:install", async () => {
     if (!updateDownloaded) return { ok: false, message: "Обновление ещё не загружено." };
     reportUpdate("installing", "Приложение перезапускается для установки обновления…");

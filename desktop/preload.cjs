@@ -12,7 +12,7 @@ contextBridge.exposeInMainWorld("komarovaDesktop", Object.freeze({
   sendTelegramTest: p => ipcRenderer.invoke("telegram:send-test", p),
   removeTelegramBot: id => ipcRenderer.invoke("telegram:remove", id),
   chat: payload => ipcRenderer.invoke("assistant:chat", payload),
-  diagnostics: () => ipcRenderer.invoke("assistant:diagnostics")
+  diagnostics: () => ipcRenderer.invoke("assistant:diagnostics"), closeApp: () => ipcRenderer.invoke("app:close-window")
 }));
 
 function invokeWithTimeout(channel, timeoutMs) {
