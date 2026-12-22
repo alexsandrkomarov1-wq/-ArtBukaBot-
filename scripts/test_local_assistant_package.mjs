@@ -55,6 +55,21 @@ try {
   const page = await context.newPage();
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
+  await page.addInitScript(() => {
+    window.__ttsTest = { spoken: 0, cancelled: 0 };
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      configurable: true,
+      value: class { constructor(text) { this.text = text; this.lang = ""; this.rate = 1; this.pitch = 1; this.voice = null; } }
+    });
+    Object.defineProperty(window, "speechSynthesis", {
+      configurable: true,
+      value: {
+        cancel() { window.__ttsTest.cancelled += 1; },
+        speak(utterance) { window.__ttsTest.spoken += 1; window.__ttsTest.lastText = utterance.text; },
+        getVoices() { return [{ lang: "ru-RU", name: "Test Russian" }]; }
+      }
+    });
+  });
 
   const home = await page.goto(base + "/", { waitUntil: "domcontentloaded", timeout: 30000 });
   assert.equal(home.status(), 200, "local home page must load from the packaged site");
@@ -122,9 +137,20 @@ try {
   await page.mouse.dblclick(box.x + box.width / 2, box.y + box.height / 2);
   assert.match(await portrait.evaluate(img => img.style.transform), /scale\(1\)/,
     "double click must reset portrait perspective and zoom");
+  await page.locator("[data-assistant-prompt]").first().click();
+  await page.waitForFunction(() => window.__ttsTest && window.__ttsTest.spoken > 0, null, { timeout: 5000 });
+  await page.locator("#assistant-stop").click();
+  const stoppedSpeech = await page.evaluate(() => ({
+    spoken: window.__ttsTest.spoken,
+    cancelled: window.__ttsTest.cancelled,
+    note: document.querySelector("#assistant-voice-note")?.textContent || ""
+  }));
+  assert.ok(stoppedSpeech.spoken > 0, "Ira must be able to start speaking in the local package");
+  assert.ok(stoppedSpeech.cancelled > 0, "stop button must cancel the active speech synthesis queue");
+  assert.match(stoppedSpeech.note, /Рассказ остановлен/, "stop action must report that speaking has stopped");
   assert.deepEqual(errors, [], "local package must not throw uncaught JavaScript errors");
   await context.close();
-  console.log("PASS: local home route, no PWA fallback/worker, bundled Ira portrait decode, pointer rotation, wheel zoom and reset.");
+  console.log("PASS: local home route, bundled Ira portrait, explicit 3D toggle, speech playback and stop button.");
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));

@@ -83,7 +83,7 @@ async function refreshLocalRuntime(){
 }
 function statusText(){const lines=[];lines.push("Живая диагностика KOMAROVA_CORE.");lines.push("GitHub Actions: "+(state.runs.length?state.runs.slice(0,6).map(r=>r.name+" — "+labels[runStatus(r)]).join("; "):"данные не получены"));lines.push("GitHub Pages: "+(state.pages?"SHA "+(state.pages.commit_sha||"не указан"):"недоступен"));lines.push("Cloudflare Worker: "+(state.worker?"SHA "+(state.worker.commit_sha||"не указан")+"; health "+(state.health?.ok===true?"OK":"не подтверждён"):"недоступен"));lines.push("Последнее обновление: "+(state.updated?state.updated.toLocaleString("ru-RU"):"ещё не выполнялось"));return lines.join("\n");}
 function answer(question){const q=question.toLocaleLowerCase("ru-RU");if(/статус|сборк|диагност|провер/.test(q))return statusText()+"\n\n"+(state.lastError?"Обнаружен последний сбой: "+state.lastError.name+". "+diagnosticWorkaround(state.lastError):"Последний сбой среди полученных запусков не обнаружен. Проверка устройства отдельно не подтверждена.");if(/main|коммит|изменени|нов(ое|ого)/.test(q))return "Последний SHA запуска GitHub Actions: "+(state.runs[0]?.head_sha||"нет данных")+". Это не обязательно HEAD main. Текущий код и коммиты: https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/commits/main";if(/ошиб|лог|обход/.test(q))return $("assistant-diagnostic").textContent+"\n\nПолный журнал доступен по ссылке «Открыть лог GitHub Actions».";if(/голос|микрофон|говор/.test(q))return "Микрофон включается только после нажатия кнопки. На Android используются системные службы распознавания и синтеза речи. В браузере доступность распознавания зависит от SpeechRecognition и разрешений.";if(/помощ|что уме|возможност/.test(q))return "Я могу отвечать на вопросы о статусе KOMAROVA_CORE и последних проверках. В Windows-приложении подключена локальная языковая модель; в браузере и Android пока доступны голосовые функции без такого LLM-моста.";return "Я локальный помощник диагностики. Могу проверить статус сборки, Pages, Worker и объяснить последние ошибки. Для свободного AI-диалога в приложении пока нет подключённой языковой модели.";}
-function stopSpeaking(){avatarState("idle");if(nativeVoice&&typeof nativeVoice.stopSpeaking==="function")nativeVoice.stopSpeaking();if("speechSynthesis"in window)speechSynthesis.cancel();}
+function stopSpeaking(){if(nativeVoice&&typeof nativeVoice.stopSpeaking==="function"){try{nativeVoice.stopSpeaking();}catch(error){$("assistant-voice-note").textContent="Не удалось остановить голос Android: "+(error?.message||String(error));}}if("speechSynthesis"in window){try{speechSynthesis.cancel();}catch(_){}}avatarState("idle");}
 function say(text){
  const message=String(text||"").slice(0,1800);
  $("assistant-answer").textContent=message;
@@ -124,10 +124,13 @@ async function submit(value){
  const route=routeForQuestion(text);
  if(route){$("assistant-answer").textContent="Открываю "+route.label+"…";const message={type:"kc-ira-navigate",path:route.path};if(window.parent!==window)window.parent.postMessage(message,window.location.origin);else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}
  const reply=randomChatter();
+ stopSpeaking();
  say(reply);
  $("assistant-voice-note").textContent="Ирочка болтает сама по себе. Для фактических вопросов откройте отдельный модуль ИИ.";
 }
 $("assistant-send").addEventListener("click",()=>submit($("assistant-input").value));
+const stopButton=$("assistant-stop");
+if(stopButton){stopButton.addEventListener("click",()=>{stopSpeaking();$("assistant-voice-note").textContent="Рассказ остановлен. Ирочка не будет продолжать текущую озвучку.";stopButton.textContent="Остановлено";});}
 $("assistant-input").addEventListener("keydown",event=>{if(event.key==="Enter")submit($("assistant-input").value);});
 document.querySelectorAll("[data-assistant-prompt]").forEach(button=>button.addEventListener("click",()=>submit(button.dataset.assistantPrompt)));
 $("assistant-refresh").addEventListener("click",refresh);
