@@ -6,7 +6,7 @@ const path = require("node:path");
 const root = path.resolve(__dirname, "site");
 // KOMAROVA_CORE 1.2.12: desktop owns its local runtime and does not rely on browser PWA workers.
 const mime = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".json":"application/json; charset=utf-8", ".webmanifest":"application/manifest+json; charset=utf-8", ".svg":"image/svg+xml", ".png":"image/png", ".jpg":"image/jpeg", ".jpeg":"image/jpeg", ".webp":"image/webp", ".gif":"image/gif", ".ico":"image/x-icon", ".woff":"font/woff", ".woff2":"font/woff2", ".ttf":"font/ttf", ".mp3":"audio/mpeg", ".m4a":"audio/mp4", ".ogg":"audio/ogg", ".wav":"audio/wav", ".mp4":"video/mp4", ".webm":"video/webm", ".pdf":"application/pdf" };
-let server, windowRef, updateDownloaded = false, updateCheckInProgress = false, updateDownloadWatchdog;
+let server, windowRef, updateDownloaded = false, updateCheckInProgress = false, updateDownloadInProgress = false, updateDownloadVersion = null, updateDownloadWatchdog;
 function send(res, status, message) { res.writeHead(status, { "Content-Type":"text/plain; charset=utf-8", "X-Content-Type-Options":"nosniff" }); res.end(message); }
 function serve(req, res) {
   let pathname;
@@ -134,7 +134,7 @@ function armUpdateDownloadWatchdog() {
   clearTimeout(updateDownloadWatchdog);
   updateDownloadWatchdog = setTimeout(() => {
     updateDownloadWatchdog = null;
-    reportUpdate("error", "Загрузка обновления не отвечает. Кнопка разблокирована, проверку можно повторить.");
+    reportUpdate("stalled", "Загрузка не сообщает прогресс. Повторная загрузка заблокирована, чтобы не скачивать установщик заново. Дождитесь ответа загрузчика или перезапустите приложение после восстановления сети.", { version: updateDownloadVersion });
   }, 120000);
 }
 function configureAutoUpdates() {
@@ -147,11 +147,23 @@ function configureAutoUpdates() {
   autoUpdater.on("checking-for-update", () => reportUpdate("checking", "Проверяем наличие новой версии…"));
   autoUpdater.on("update-available", info => {
     updateCheckInProgress = false;
+    if (updateDownloaded) {
+      reportUpdate("downloaded", "Обновление уже загружено и готово к установке.", { version: info.version });
+      return;
+    }
+    if (updateDownloadInProgress) {
+      reportUpdate("downloading", "Загрузка версии " + (updateDownloadVersion || info.version) + " уже выполняется. Второй запуск не будет создан.", { version: updateDownloadVersion || info.version });
+      return;
+    }
+    updateDownloadInProgress = true;
+    updateDownloadVersion = info.version;
     armUpdateDownloadWatchdog();
     reportUpdate("downloading", "Доступна версия " + info.version + ". Начинаем безопасную загрузку…", { version: info.version });
     autoUpdater.downloadUpdate().catch(error => {
       clearTimeout(updateDownloadWatchdog);
       updateDownloadWatchdog = null;
+      updateDownloadInProgress = false;
+      updateDownloadVersion = null;
       console.error("KOMAROVA_CORE update download failed:", error);
       reportUpdate("error", "Не удалось загрузить обновление: " + error.message);
     });
@@ -162,6 +174,8 @@ function configureAutoUpdates() {
     clearTimeout(updateDownloadWatchdog);
     updateDownloadWatchdog = null;
     updateCheckInProgress = false;
+    updateDownloadInProgress = false;
+    updateDownloadVersion = null;
     updateDownloaded = true;
     reportUpdate("downloaded", "Версия " + info.version + " загружена и готова к установке.", { version: info.version });
   });
@@ -170,11 +184,14 @@ function configureAutoUpdates() {
     updateDownloadWatchdog = null;
     console.error("KOMAROVA_CORE updater error:", error);
     updateCheckInProgress = false;
+    updateDownloadInProgress = false;
+    updateDownloadVersion = null;
     reportUpdate("error", "Ошибка обновления: " + error.message);
   });
   ipcMain.handle("updater:check", async () => {
-    if (updateCheckInProgress) return { ok: false, message: "Проверка уже выполняется." };
     if (updateDownloaded) return { ok: true, message: "Обновление уже загружено." };
+    if (updateDownloadInProgress) return { ok: true, downloading: true, version: updateDownloadVersion, message: "Загрузка уже выполняется. Повторный запуск запрещён." };
+    if (updateCheckInProgress) return { ok: false, message: "Проверка уже выполняется." };
     updateCheckInProgress = true;
     let timeout;
     try {

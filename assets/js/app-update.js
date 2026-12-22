@@ -16,6 +16,10 @@ function desktopStatus(payload){
   desktopDownloaded=true;
   button.disabled=false;
   button.textContent="Перезапустить и обновить";
+ }else if(payload.state==="stalled"){
+  desktopDownloaded=false;
+  button.disabled=true;
+  button.textContent="Загрузка приостановлена";
  }else if(payload.state==="not-available"){
   desktopDownloaded=false;
   button.disabled=false;
