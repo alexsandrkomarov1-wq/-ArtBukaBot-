@@ -147,8 +147,12 @@ if(nativeVoice&&typeof nativeVoice.startListening==="function"){
 }else{
  mic.disabled=true;mic.textContent="Голос недоступен";$("assistant-voice-note").textContent="Это окружение не предоставляет распознавание речи. Используйте текстовое поле; озвучивание ответа доступно отдельно, если в системе установлен голос.";
 }
-refresh();
-const timer=setInterval(()=>{if(!document.hidden)refresh();},120000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();refreshLocalRuntime();}});
-window.addEventListener("pagehide",()=>{clearInterval(timer);stopSpeaking();});
+const diagnosticMode=new URLSearchParams(window.location.search).has("diagnostics");
+let diagnosticTimer=null;
+if(diagnosticMode){
+ refresh();
+ diagnosticTimer=setInterval(()=>{if(!document.hidden)refresh();},120000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();refreshLocalRuntime();}});
+}
+window.addEventListener("pagehide",()=>{if(diagnosticTimer)clearInterval(diagnosticTimer);stopSpeaking();});
 })();
