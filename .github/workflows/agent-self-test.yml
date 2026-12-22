@@ -51,12 +51,8 @@ jobs:
           if ($launcher -match 'Get-Command pwsh\.exe') { throw 'Launcher still has an unnecessary pwsh.exe dependency.' }
           if (-not $launcher.Contains('$py.Source -ArgumentList')) { throw 'Launcher Python process arguments changed unexpectedly.' }
           if (-not $launcher.StartsWith('# KOMAROVA_CORE unified dispatcher')) { throw 'Launcher first-line marker is missing or truncated.' }
-          if ($launcher -match '(?m)^[\t ]+        shell: pwsh
-        run: ./tools/test-komarova-core.ps1
-      - name: Test multi-project control center in isolated temporary directory
-        shell: pwsh
-        run: ./tools/test-project-control.ps1
-) { throw 'Launcher contains whitespace-only lines.' }
+          $whitespaceOnly = @($launcher -split "`n" | Where-Object { $_ -match '^[ ]+$' })
+          if ($whitespaceOnly.Count -gt 0) { throw 'Launcher contains whitespace-only lines.' }
           if (-not $launcher.EndsWith([char]10)) { throw 'Launcher is missing its final newline.' }
           Write-Host "Validated $($sourceFiles.Count) PowerShell source files and launcher invariants."
       - name: Test local time logger in isolated temporary directory
