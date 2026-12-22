@@ -1,0 +1,105 @@
+---
+layout: default
+title: 3D-модель Ирочки
+permalink: /ira-avatar-3d/
+description: Интерактивный просмотр 3D-модели Ирочки KOMAROVA_CORE.
+---
+<style>
+#ira-viewer{position:relative;height:min(76vh,820px);min-height:520px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#37435b,#171d2d 68%,#101521);color:#fff;isolation:isolate}
+#ira-viewer canvas{display:block;width:100%;height:100%;touch-action:none}
+#ira-viewer .hud{position:absolute;z-index:2;inset:16px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+#ira-viewer .panel{background:#101827c9;border:1px solid #ffffff25;border-radius:14px;padding:11px 14px;backdrop-filter:blur(10px);box-shadow:0 8px 30px #0005}
+#ira-viewer .title{font-weight:700;font-size:1rem}
+#ira-viewer .sub{font-size:.78rem;color:#d4d8e6;margin-top:4px}
+#ira-viewer .controls{display:flex;gap:7px;flex-wrap:wrap;pointer-events:auto}
+#ira-viewer button{border:1px solid #ffffff38;background:#303c55;color:#fff;border-radius:999px;padding:9px 13px;font:inherit;cursor:pointer}
+#ira-viewer button:hover{background:#485978}
+#ira-viewer .status{position:absolute;z-index:2;bottom:14px;left:14px;right:14px;width:max-content;max-width:calc(100% - 28px);background:#101827d9;border:1px solid #ffffff22;border-radius:12px;padding:9px 12px;font-size:.8rem}
+#ira-viewer .help{margin:12px 2px;color:var(--muted,#666);font-size:.9rem}
+@media(max-width:650px){#ira-viewer{height:70vh;min-height:480px}#ira-viewer .hud{inset:10px;display:block}#ira-viewer .controls{margin-top:8px}#ira-viewer .status{bottom:10px;left:10px}}
+</style>
+<section>
+  <p class="eyebrow">KOMAROVA_CORE · 3D AVATAR</p>
+  <h1>Ирочка · интерактивная 3D-модель</h1>
+  <p>Просмотр существующей модели из медиатеки проекта. Это текущая базовая геометрическая версия, а не окончательная фотограмметрическая реконструкция.</p>
+  <div id="ira-viewer">
+    <canvas id="ira-canvas" aria-label="Интерактивная трёхмерная модель Ирочки"></canvas>
+    <div class="hud">
+      <div class="panel"><div class="title">Ирочка</div><div class="sub">KOMAROVA_CORE · GLB</div></div>
+      <div class="controls">
+        <button id="ira-reset" type="button">В центр</button>
+        <button id="ira-wire" type="button">Каркас</button>
+        <button id="ira-spin" type="button">Вращение: выкл.</button>
+      </div>
+    </div>
+    <div class="status" id="ira-status" role="status">Загрузка модели…</div>
+  </div>
+  <p class="help">Мышь: перетаскивание вращает модель, колесо меняет масштаб. На телефоне используйте касание и щипок двумя пальцами. Кнопка «В центр» возвращает исходный ракурс.</p>
+</section>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js';
+import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/loaders/GLTFLoader.js';
+import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/controls/OrbitControls.js';
+const canvas=document.getElementById('ira-canvas');
+const status=document.getElementById('ira-status');
+const modelUrl={{ '/assets/models/ira/ira-avatar.glb' | relative_url | jsonify }};
+const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'default'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
+renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene();
+const camera=new THREE.PerspectiveCamera(35,canvas.clientWidth/canvas.clientHeight,.01,1000);
+camera.position.set(0,1.5,5);
+const controls=new OrbitControls(camera,renderer.domElement);
+controls.enableDamping=true;
+controls.dampingFactor=.07;
+controls.minDistance=.5;
+controls.maxDistance=20;
+controls.target.set(0,1,0);
+scene.add(new THREE.HemisphereLight(0xfff1df,0x55516a,2.1));
+const key=new THREE.DirectionalLight(0xffe6cf,3.0);key.position.set(3,6,5);scene.add(key);
+const fill=new THREE.DirectionalLight(0xc9d8ff,1.5);fill.position.set(-4,2,-3);scene.add(fill);
+const floor=new THREE.Mesh(new THREE.CircleGeometry(3,64),new THREE.MeshBasicMaterial({color:0x9b8b82,transparent:true,opacity:.13}));
+floor.rotation.x=-Math.PI/2;floor.position.y=-.02;scene.add(floor);
+let avatar=null, spinning=false, wire=false;
+function frameModel(root){
+ const box=new THREE.Box3().setFromObject(root);
+ const size=box.getSize(new THREE.Vector3());
+ const center=box.getCenter(new THREE.Vector3());
+ root.position.sub(center);
+ const maxDim=Math.max(size.x,size.y,size.z)||1;
+ const scale=2.7/maxDim;
+ root.scale.setScalar(scale);
+ const scaled=new THREE.Box3().setFromObject(root);
+ const scaledCenter=scaled.getCenter(new THREE.Vector3());
+ root.position.y-=scaled.min.y;
+ controls.target.set(0,(scaled.max.y-scaled.min.y)*.5,0);
+ camera.position.set(0,(scaled.max.y-scaled.min.y)*.58,Math.max(3.2,(scaled.max.y-scaled.min.y)*1.8));
+ camera.near=.01;camera.far=100;camera.updateProjectionMatrix();
+ controls.update();
+}
+new GLTFLoader().load(modelUrl,gltf=>{
+ avatar=gltf.scene;
+ scene.add(avatar);
+ frameModel(avatar);
+ status.textContent='Модель загружена · можно вращать и приближать';
+},event=>{
+ if(event.total)status.textContent='Загрузка модели: '+Math.round(event.loaded/event.total*100)+'%';
+},error=>{
+ console.error(error);
+ status.textContent='Не удалось загрузить GLB. Проверьте доступность файла и WebGL.';
+});
+document.getElementById('ira-reset').addEventListener('click',()=>{if(avatar)frameModel(avatar)});
+document.getElementById('ira-wire').addEventListener('click',e=>{
+ wire=!wire;
+ if(avatar)avatar.traverse(o=>{if(o.isMesh){const mats=Array.isArray(o.material)?o.material:[o.material];mats.forEach(m=>{m.wireframe=wire})}});
+ e.currentTarget.textContent=wire?'Обычный вид':'Каркас';
+});
+document.getElementById('ira-spin').addEventListener('click',e=>{spinning=!spinning;e.currentTarget.textContent=spinning?'Вращение: вкл.':'Вращение: выкл.'});
+function resize(){const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;camera.aspect=w/h;camera.updateProjectionMatrix();renderer.setSize(w,h,false)}
+new ResizeObserver(resize).observe(canvas);
+function animate(){requestAnimationFrame(animate);if(spinning&&avatar)avatar.rotation.y+=.004;controls.update();renderer.render(scene,camera)}
+animate();
+</script>
