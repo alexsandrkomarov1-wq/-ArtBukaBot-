@@ -149,7 +149,7 @@ def main() -> int:
     if summary:
         with open(summary, "a", encoding="utf-8") as output:
             output.write(report)
-    return 0 if confirmed == len(PAGES) else 1
+    return 0 if confirmed == len(PAGES) + 1 else 1
 
 
 if __name__ == "__main__":
