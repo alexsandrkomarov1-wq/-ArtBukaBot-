@@ -201,7 +201,6 @@ rig["stage"]="photo-guided first anatomical blockout; proportions require visual
 rig["references"]="22.jpg; 3.jpg; 4.jpg; 5.jpg; 6.jpg; 10.jpg; 18.jpg"
 rig["depth_note"]="Body depth is estimated from front/three-quarter photographs; not measured."
 scene=bpy.context.scene
-scene.render.engine="BLENDER_EEVEE_NEXT"
 bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True); bpy.context.view_layer.objects.active=rig
 bpy.ops.export_scene.gltf(filepath=OUT,export_format="GLB",use_selection=False,export_apply=True)
