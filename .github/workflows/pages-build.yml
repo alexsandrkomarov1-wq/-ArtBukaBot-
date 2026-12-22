@@ -1,3 +1,4 @@
+# Final 1.2.14 source identity: deploy the exact same tree as the cross-platform installer bundle.
 name: GitHub Pages build and deploy
 on:
   push:

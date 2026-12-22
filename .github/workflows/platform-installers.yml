@@ -1,3 +1,4 @@
+# Final 1.2.14 source identity: all platform installers use the canonical shared Pages artifact.
 name: KOMAROVA_CORE platform installers
 on:
   workflow_dispatch:
