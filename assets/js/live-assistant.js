@@ -82,7 +82,24 @@ function say(text){
  speechSynthesis.speak(utterance);
  if(!ru)$("assistant-voice-note").textContent="Запрошен русский язык. Если русский голос не установлен, проверьте голоса в настройках устройства.";
 }
-function routeForQuestion(value){const q=String(value||"").toLocaleLowerCase("ru-RU");if(/таро|торо|натальн|астролог|гороскоп|зодиак/.test(q))return {path:"/sky-atlas/",label:"небесный атлас, натальная карта и Таро"};if(/здоров|медицин|самочувств|пульс/.test(q))return {path:"/health/",label:"раздел здоровья"};if(/сказк|на ночь|почитай|прочитай.*(истори|сказ)/.test(q))return {path:"/books/",label:"книжный мир для выбора сказки"};if(/пеш(ую|ей|ком)|прогулк|маршрут|экскурс/.test(q))return {path:"/walk/",label:"пешеходную экскурсию"};if(/городск.*гид|гид пешком/.test(q))return {path:"/walks-module/",label:"городской гид"};if(/карт(а|ы|у|е)|места на карте/.test(q))return {path:"/real-map/",label:"интерактивную карту"};return null;}
+function routeForQuestion(value){
+ const q=String(value||"").toLocaleLowerCase("ru-RU");
+ if(/домой|главн|мой мир/.test(q))return {path:"/",label:"главную страницу"};
+ if(/семь|альбом|календар|событ|поколен/.test(q))return {path:/календар|событ|дат/.test(q)?"/events/":"/media/",label:"семейный раздел"};
+ if(/путешеств|город|карт|маршрут|экскурс/.test(q))return {path:/пеш|прогулк|пешеход/.test(q)?"/walks-module/":"/travel/",label:"путешествия"};
+ if(/медиатек|фото|видео|архив|drive/.test(q))return {path:"/media/",label:"медиатеку"};
+ if(/творч|рисован|картина|галере/.test(q))return {path:"/ira-art/",label:"творческую мастерскую"};
+ if(/музык|аудио|плеер/.test(q))return {path:"/music/",label:"музыкальную комнату"};
+ if(/книг|читать|истори|сказк/.test(q))return {path:"/books/",label:"книжный мир"};
+ if(/задач|заметк|план|дела/.test(q))return {path:"/tasks/",label:"задачи и заметки"};
+ if(/здоров|медицин|самочувств|пульс/.test(q))return {path:"/health/",label:"раздел здоровья"};
+ if(/таро|торо|натальн|астролог|гороскоп|зодиак/.test(q))return {path:"/sky-atlas/",label:"небесный атлас, натальная карта и Таро"};
+ if(/музе|искусств/.test(q))return {path:"/museums/",label:"музеи и искусство"};
+ if(/пеш(ую|ей|ком)|прогулк|маршрут|экскурс/.test(q))return {path:"/walk/",label:"пешеходную экскурсию"};
+ if(/городск.*гид|гид пешком/.test(q))return {path:"/walks-module/",label:"городской гид"};
+ if(/места на карте|интерактивн.*карт/.test(q))return {path:"/real-map/",label:"интерактивную карту"};
+ return null;
+}
 const dialogueHistory=[];
 let dialogueBusy=false;
 async function askLocalModel(prompt){
