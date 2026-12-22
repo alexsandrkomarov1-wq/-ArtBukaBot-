@@ -58,6 +58,7 @@ checks = {
     "dedicated assistant page includes the live 3D model viewer and local GLB": "data-ira-model" in page and "assets/models/ira/ira-avatar.glb" in page and "model-viewer.min.js" in page,
     "global floating launcher does not duplicate the assistant already embedded in media": 'document.querySelector("[data-ira-media-embed]")' in panel,
 }
+# Validate the opt-in 3D view and the explicit speech-stop control before reporting success.
 avatar3d = read("assets/js/ira-avatar-3d.js")
 checks.update({
     "assistant preserves the supplied full-body portrait as a fallback": "canvas.hidden=true" in avatar3d and "portrait.hidden=false" in avatar3d,
