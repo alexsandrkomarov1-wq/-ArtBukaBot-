@@ -7,6 +7,8 @@ import xml.etree.ElementTree as ET
 
 ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 BASE = "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-"
+GOOGLE_VERIFICATION = "google906c0d53a84665ad.html"
+GOOGLE_VERIFICATION_BODY = "google-site-verification: google906c0d53a84665ad.html"
 PUBLIC = ["/", "/about/", "/downloads/", "/support/", "/privacy/", "/code-signing-policy/"]
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
@@ -29,6 +31,12 @@ class HeadAudit(HTMLParser):
             if values.get("name", "").lower() == "robots":
                 if "noindex" in values.get("content", "").lower():
                     self.noindex = True
+
+verification_path = ROOT / GOOGLE_VERIFICATION
+if not verification_path.is_file():
+    fail("Google Search Console verification HTML was not copied to the Pages root")
+if verification_path.read_text(encoding="utf-8").strip() != GOOGLE_VERIFICATION_BODY:
+    fail("Google Search Console verification HTML content does not match the owner token")
 
 robots_path = ROOT / "robots.txt"
 sitemap_path = ROOT / "sitemap.xml"
@@ -62,4 +70,4 @@ for path, canonical in zip(PUBLIC, expected):
     if parser.noindex:
         fail(f"{path} is marked noindex")
 
-print(f"SEO validation passed: robots.txt, valid sitemap ({len(locs)} public URLs), canonicals and indexability.")
+print(f"SEO validation passed: Google verification HTML, robots.txt, valid sitemap ({len(locs)} public URLs), canonicals and indexability.")
