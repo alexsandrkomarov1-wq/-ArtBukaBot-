@@ -25,6 +25,19 @@
     fallback.textContent = "И";
     portrait.replaceWith(fallback);
   }, { once: true });
+  // Upgrade the small cached face to the bundled full-body WebP portrait.
+  // Keep the face portrait as an immediate/offline fallback.
+  const fullBodyUrl = new URL(base + "/assets/images/ira-fullbody.webp.b64", window.location.origin).href;
+  fetch(fullBodyUrl, { cache: "force-cache" }).then(response => {
+    if (!response.ok) throw new Error("portrait unavailable");
+    return response.text();
+  }).then(payload => {
+    const encoded = payload.replace(/\s+/g, "");
+    if (!encoded.startsWith("UklGR")) throw new Error("invalid WebP payload");
+    portrait.src = "data:image/webp;base64," + encoded;
+    portrait.classList.add("kc-ira-launcher__face--fullbody");
+  }).catch(() => {});
+
   const launcherLabel = document.createElement("span");
   launcherLabel.className = "kc-ira-launcher__label";
   launcherLabel.textContent = "Ирочка";
@@ -39,16 +52,17 @@
 
   const style = document.createElement("style");
   style.textContent = `
-    .kc-ira-launcher{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:max(18px,env(safe-area-inset-bottom));z-index:10020;display:flex;align-items:center;gap:9px;min-height:54px;padding:7px 16px 7px 8px;border:1px solid #d8c8e5;border-radius:999px;background:#fff;color:#51415f;box-shadow:0 8px 28px rgba(48,35,63,.2);font:700 14px system-ui,sans-serif;cursor:pointer}
-    .kc-ira-launcher__face{display:block;width:42px;height:42px;flex:0 0 42px;object-fit:cover;object-position:center 35%;border:2px solid #fff;border-radius:50%;background:#eee5f4;box-shadow:0 2px 8px rgba(48,35,63,.18)}.kc-ira-launcher__face--fallback{display:grid;place-items:center;background:linear-gradient(145deg,#8b70a5,#5d4775);color:white;font:500 22px Georgia,serif}
-    .kc-ira-panel{position:fixed;right:max(18px,env(safe-area-inset-right));bottom:82px;z-index:10021;width:min(440px,calc(100vw - 24px));height:min(690px,calc(100dvh - 112px));min-height:340px;overflow:hidden;border:1px solid #d8c8e5;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(37,27,48,.28)}
+    .kc-ira-launcher{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:10020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:108px;min-height:150px;padding:8px 7px 7px;border:1px solid #d8c8e5;border-radius:22px;background:linear-gradient(160deg,#fff 0%,#f4edf9 100%);color:#51415f;box-shadow:0 8px 28px rgba(48,35,63,.22);font:700 14px system-ui,sans-serif;cursor:pointer}
+    .kc-ira-launcher__face{display:block;width:86px;height:112px;flex:0 0 112px;object-fit:contain;object-position:center bottom;border:1px solid rgba(255,255,255,.9);border-radius:15px;background:radial-gradient(ellipse at 50% 42%,#eee5f5,#fff 76%);box-shadow:0 2px 8px rgba(48,35,63,.12)}.kc-ira-launcher__face--fullbody{width:90px;height:116px;object-fit:contain}.kc-ira-launcher__face--fallback{display:grid;place-items:center;background:linear-gradient(145deg,#8b70a5,#5d4775);color:white;font:500 22px Georgia,serif}
+    .kc-ira-launcher__label{display:block;line-height:1.2;font-size:13px}
+    .kc-ira-panel{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:164px;z-index:10021;width:min(440px,calc(100vw - 24px));height:min(690px,calc(100dvh - 194px));min-height:320px;overflow:hidden;border:1px solid #d8c8e5;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(37,27,48,.28)}
     .kc-ira-panel[hidden]{display:none}
     .kc-ira-panel__head{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px 8px 14px;background:#f4eff8;border-bottom:1px solid #e3d8eb;cursor:grab;touch-action:none;user-select:none}
     .kc-ira-panel__head:active{cursor:grabbing}.kc-ira-panel__title{font:600 14px Georgia,serif;color:#443653}.kc-ira-panel__hint{margin-left:auto;color:#887b91;font:10px system-ui,sans-serif}
     .kc-ira-panel__close{width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#51415f;font-size:23px;cursor:pointer}
     .kc-ira-panel__frame{display:block;width:100%;height:calc(100% - 49px);border:0;background:#fff}
     body:has(.kcore-update-banner:not([hidden])) .kc-ira-launcher{top:max(72px,env(safe-area-inset-top));bottom:auto}
-    @media(max-width:600px){.kc-ira-panel{right:8px;bottom:74px;width:calc(100vw - 16px);height:min(74dvh,650px);min-height:320px}.kc-ira-launcher{right:12px;bottom:max(12px,env(safe-area-inset-bottom))}.kc-ira-panel__hint{display:none}}
+    @media(max-width:600px){.kc-ira-panel{left:8px;right:8px;bottom:132px;width:calc(100vw - 16px);height:min(68dvh,600px);min-height:300px}.kc-ira-launcher{left:max(10px,env(safe-area-inset-left));right:auto;bottom:max(10px,env(safe-area-inset-bottom));width:86px;min-height:122px;padding:6px 5px}.kc-ira-launcher__face{width:68px;height:88px;flex-basis:88px}.kc-ira-launcher__face--fullbody{width:70px;height:90px}.kc-ira-launcher__label{font-size:12px}.kc-ira-panel__hint{display:none}}
     @media(prefers-reduced-motion:no-preference){.kc-ira-launcher,.kc-ira-panel{transition:box-shadow .16s ease,transform .16s ease}}
   `;
   document.head.append(style);
