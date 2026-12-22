@@ -95,8 +95,6 @@ const cacheOne = async path => {
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
     await Promise.allSettled([...CORE_PAGES, ...CORE_ASSETS].map(cacheOne));
-    // Activate the corrected network-first worker immediately; stale offline workers must not keep controlling tabs.
-    await self.skipWaiting();
   })());
 });
 self.addEventListener("message", event => {
