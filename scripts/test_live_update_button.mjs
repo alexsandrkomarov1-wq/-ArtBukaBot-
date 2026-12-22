@@ -49,8 +49,9 @@ try {
     await iraLauncher.click();
     const assistantFrame = page.frameLocator(".kc-ira-panel__frame");
     const portrait = assistantFrame.locator(".assistant-fullbody");
-    const model = assistantFrame.locator("canvas[data-ira-3d]");
-    await portrait.waitFor({ state: "visible", timeout: 30000 });
+    const canvas = assistantFrame.locator("canvas[data-ira-3d]");
+    await portrait.waitFor({ state: "attached", timeout: 30000 });
+    await canvas.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
       target.name + " popup must open the assistant page, not the homepage");
     await portrait.evaluate(img => new Promise((resolve, reject) => {
@@ -59,31 +60,39 @@ try {
       img.addEventListener("load", () => { clearTimeout(timer); resolve(); }, { once: true });
       img.addEventListener("error", () => { clearTimeout(timer); reject(new Error("Ira portrait image failed to load.")); }, { once: true });
     }));
-    const portraitInfo = await portrait.evaluate(img => ({
-      visible: !img.hidden && getComputedStyle(img).display !== "none",
-      loaded: img.complete && img.naturalWidth > 0,
-      width: img.naturalWidth,
-      height: img.naturalHeight
+    const avatarInfo = await canvas.evaluate(node => ({
+      visible: !node.hidden && getComputedStyle(node).display !== "none",
+      rendered: node.dataset.rendered === "true",
+      source: node.dataset.source,
+      width: node.width,
+      height: node.height,
+      appearance: node.dataset.appearance
     }));
-    assert.equal(portraitInfo.visible, true, target.name + " supplied Ira portrait must be visible");
-    assert.equal(portraitInfo.loaded, true,
-      target.name + " supplied Ira portrait must load: " + JSON.stringify(portraitInfo));
-    assert.equal(await model.evaluate(canvas => canvas.hidden), true,
-      target.name + " synthetic canvas must not replace the supplied portrait");
-    const portraitBox = await portrait.boundingBox();
-    assert.ok(portraitBox && portraitBox.width > 0, target.name + " portrait must have a visible interaction surface");
-    await page.mouse.move(portraitBox.x + portraitBox.width / 2, portraitBox.y + portraitBox.height / 2);
+    assert.equal(avatarInfo.visible, true, target.name + " photo avatar canvas must be visible");
+    assert.equal(avatarInfo.rendered, true, target.name + " photo avatar canvas must draw the supplied full-body image");
+    assert.equal(avatarInfo.source, "bundled-fullbody-photo", target.name + " avatar must use the bundled portrait, not a procedural doll");
+    assert.ok(avatarInfo.width > 0 && avatarInfo.height > 0, target.name + " avatar canvas must have a real drawing surface");
+    assert.equal(await portrait.evaluate(img => img.complete && img.naturalWidth > 0), true,
+      target.name + " bundled full-body source portrait must load");
+    const canvasBox = await canvas.boundingBox();
+    assert.ok(canvasBox && canvasBox.height >= 250, target.name + " avatar canvas must display the full-height character");
+    const rotationBefore = await canvas.evaluate(node => node.dataset.rotationY);
+    await page.mouse.move(canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2);
     await page.mouse.down();
-    await page.mouse.move(portraitBox.x + portraitBox.width / 2 + 35, portraitBox.y + portraitBox.height / 2 - 12);
+    await page.mouse.move(canvasBox.x + canvasBox.width / 2 + 35, canvasBox.y + canvasBox.height / 2 - 12);
     await page.mouse.up();
-    const rotatedState = await portrait.evaluate(img => img.style.transform);
-    assert.match(rotatedState, /rotateY\(/, target.name + " supplied portrait must respond to pointer perspective adjustment");
+    const rotationAfter = await canvas.evaluate(node => node.dataset.rotationY);
+    assert.notEqual(rotationAfter, rotationBefore, target.name + " photo avatar must respond to pointer perspective control");
+    const zoomBefore = await canvas.evaluate(node => node.dataset.zoom);
     await page.mouse.wheel(0, -120);
-    const zoomedState = await portrait.evaluate(img => img.style.transform);
-    assert.match(zoomedState, /scale\(1\.08\)/, target.name + " portrait must respond to wheel zoom");
-    await page.mouse.dblclick(portraitBox.x + portraitBox.width / 2, portraitBox.y + portraitBox.height / 2);
-    const resetState = await portrait.evaluate(img => img.style.transform);
-    assert.match(resetState, /scale\(1\)/, target.name + " portrait double-click must reset its view");
+    const zoomAfter = await canvas.evaluate(node => node.dataset.zoom);
+    assert.notEqual(zoomAfter, zoomBefore, target.name + " photo avatar must respond to wheel zoom");
+    const appearance = assistantFrame.locator("#ira-appearance");
+    const appearanceBefore = await canvas.evaluate(node => node.dataset.appearance);
+    await appearance.focus();
+    await appearance.press("Enter");
+    const appearanceAfter = await canvas.evaluate(node => node.dataset.appearance);
+    assert.notEqual(appearanceAfter, appearanceBefore, target.name + " avatar must switch its visual appearance preset");
     const mic = assistantFrame.locator("#assistant-mic");
     await mic.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");
@@ -119,7 +128,8 @@ try {
     await aiPage.locator("#ai-send").waitFor({ state: "visible", timeout: 15000 });
     assert.deepEqual(aiErrors, [], target.name + " AI Q&A page raised uncaught JavaScript errors");
     console.log("Checked " + target.name + ": AI Q&A route, prompt and send controls.");
-    console.log("Checked " + target.name + ": Ira popup, full-body portrait, microphone, speech and app-section navigation.");
+    await page.locator(".kc-ira-launcher").waitFor({ state: "visible", timeout: 15000 });
+    console.log("Checked " + target.name + ": persistent Ira launcher, full-height photo canvas, appearance presets, microphone, speech and app navigation.");
     assert.deepEqual(pageErrors, [], target.name + " page raised uncaught JavaScript errors");
     const updatePage = await context.newPage();
     await updatePage.goto(target.url, { waitUntil: "domcontentloaded", timeout: 60000 });

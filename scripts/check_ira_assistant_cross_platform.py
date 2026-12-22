@@ -10,6 +10,7 @@ page = read("assistant/index.md")
 media = read("media.md")
 panel = read("assets/js/assistant-floating-panel.js")
 runtime = read("assets/js/live-assistant.js")
+avatar = read("assets/js/ira-avatar-3d.js")
 ai_page = read("ai/index.md")
 ai_runtime = read("assets/js/local-ai-chat.js")
 ai_bridge = read("tools/local-ai-bridge.ps1")
@@ -21,7 +22,7 @@ desktop_package = read("desktop/package.json")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
 checks = {
     "Ira assistant page uses the supplied full-body portrait asset": "ira-fullbody.webp.b64" in page and "assistant-fullbody" in page and 'alt="Ирочка"' in page,
-    "assistant avatar is visible by default and cannot be hidden by its base CSS": ".assistant-avatar{display:grid!important;visibility:visible!important;opacity:1!important" in page and ".assistant-fullbody{display:block!important;visibility:visible!important;opacity:1!important" in page and ".assistant-avatar{display:none" not in page,
+    "assistant photo canvas is present and becomes visible after the source portrait loads": "data-ira-3d" in page and "canvas.hidden = false" in avatar and ".assistant-avatar{position:relative;display:grid!important" in page and "canvas[data-ira-3d][hidden]" in page,
     "desktop and web launcher displays the real Ira portrait": "ira-board-portrait.webp" in panel and 'createElement("img")' in panel and "kc-ira-launcher__face" in panel,
     "sitewide launcher presents a visible full-body portrait with mobile-safe sizing": "ira-fullbody.webp.b64" in panel and "kc-ira-launcher__face--fullbody" in panel and "width:108px" in panel and "width:86px" in panel and "left:max(10px,env(safe-area-inset-left))" in panel,
     "Android home shows the portrait as a direct assistant entry": "buildAssistantEntry()" in android_home and "assets/images/ira-board-portrait.webp" in android_home and "NativeAssistantActivity.class" in android_home,
@@ -36,11 +37,11 @@ checks = {
     "Android queues speech until TTS initialization completes": "private var pendingSpeech: String? = null" in android and "pendingSpeech?.let" in android and "speakNative(message)" in android,
     "Android reports real speech start and completion to the avatar": 'evaluateVoiceCallback("onSpeechStart", "")' in android and 'evaluateVoiceCallback("onSpeechDone", "")' in android,
     "Web runtime displays actual native speech lifecycle": "onTtsQueued:" in runtime and "onSpeechStart:" in runtime and "onTtsReady:" in runtime and "Ирочка говорит…" in runtime,
-    "Assistant portrait remains still rather than procedurally walking or swaying": ".assistant-figure" in page and "@keyframes ira-breathe" not in page and "@keyframes ira-sway" not in page,
-    "Assistant shows voice state without moving the portrait": ".assistant-avatar.is-speaking{" in page and ".assistant-avatar.is-listening{" in page and "animation:ira-speaking" not in page,
+    "avatar canvas uses the supplied full-body photo instead of procedural doll geometry": "ctx.drawImage(portrait" in avatar and "function sphere(" not in avatar and "assets/images/ira-fullbody.webp.b64" in runtime,
+    "assistant voice state is reflected in the photo stage without generated facial geometry": ".assistant-avatar.is-speaking{" in page and ".assistant-avatar.is-listening{" in page and "stage.classList.contains(\"is-speaking\")" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local dialogue runtime": "20261222-ira-local-dialogue-3" in page,
+    "Assistant page cache-busts the local dialogue runtime": "20261222-ira-local-dialogue-4" in page,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
     "Windows grants audio permission only to its local origin": "setPermissionRequestHandler" in desktop and "audioOnly" in desktop and "127.0.0.1:43871" in desktop,
@@ -56,16 +57,16 @@ checks = {
     "Windows desktop clears only its loopback PWA worker/cache before opening the packaged site": 'clearStorageData({' in desktop and '"serviceworkers", "cachestorage"' in desktop and 'origin: "http://127.0.0.1:" + port' in desktop,
     "Local Windows package unregisters and skips browser PWA workers": "isLocalPackage" in pwa_install and "navigator.serviceWorker.getRegistrations()" in pwa_install and 'if (!isLocalPackage && "serviceWorker" in navigator' in pwa_install,
     "media page keeps the assistant separate from the photo archive": "media-ira-family" not in media and "media-ira-assistant-frame" not in media and "assistant/?embed" not in media,
-    "dedicated assistant page uses the supplied portrait without a 3D doll": "assistant-fullbody" in page and "data-avatar-source" in page and "data-ira-model" not in page and "model-viewer" not in page,
+    "dedicated assistant page uses the supplied portrait in an interactive photo canvas without the unfinished GLB doll": "assistant-fullbody" in page and "data-avatar-source" in page and "data-ira-3d" in page and "ira-avatar-3d.js" in page and "data-ira-model" not in page and "model-viewer" not in page,
     "global floating launcher does not duplicate the assistant already embedded in media": 'document.querySelector("[data-ira-media-embed]")' in panel,
 }
 # Validate the portrait-only assistant and the explicit speech-stop control before reporting success.
 checks.update({
     "assistant portrait remains the primary visible character": "assistant-fullbody" in page and "data-avatar-source" in page,
-    "assistant does not expose the unfinished GLB model": "data-ira-model" not in page and "ira-avatar-3d.js" not in page,
-    "portrait is not rotated or zoomed by fake 2.5D controls": "pointerdown" not in runtime and "pointermove" not in runtime and 'addEventListener("wheel"' not in runtime,
-    "voice states do not animate or deform the portrait": "is-speaking" in page and "is-listening" in page and "ira-speaking" not in page and "ira-listening" not in page,
-    "unused procedural avatar and GLB are not precached": "/assets/js/ira-avatar-3d.js" not in read("service-worker.js") and "/assets/models/ira/ira-avatar.glb" not in read("service-worker.js"),
+    "assistant does not expose the unfinished GLB model": "data-ira-model" not in page and "model-viewer" not in page,
+    "photo canvas has bounded pointer, wheel and keyboard perspective controls": 'addEventListener("pointerdown"' in avatar and 'addEventListener("wheel"' in avatar and 'addEventListener("keydown"' in avatar and "clamp(drag.ry" in avatar,
+    "appearance presets change the photo stage without replacing the real portrait": "data-ira-appearance" in page and "appearanceIndex = (appearanceIndex+1)%looks.length" in avatar and "ctx.drawImage(portrait" in avatar,
+    "photo avatar renderer is cached offline while the unfinished GLB is not": "/assets/js/ira-avatar-3d.js" in read("service-worker.js") and "/assets/models/ira/ira-avatar.glb" not in read("service-worker.js"),
     "assistant exposes a visible stop-speaking button": 'id="assistant-stop"' in page and "Остановить голос" in page,
     "stop button cancels browser speech and Android native TTS": 'stopButton.addEventListener("click"' in runtime and "speechSynthesis.cancel()" in runtime and "nativeVoice.stopSpeaking()" in runtime,
     "assistant dialogue calls the local model instead of random filler": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8765/chat" in runtime and "function randomChatter()" not in runtime,

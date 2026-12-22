@@ -28,6 +28,10 @@ def main():
     panels=(base/"assets/js/kc-contextual-panels.js").read_text(encoding="utf-8")
     if "pointerleave" in panels or "focusout" in panels: errors.append("context panels must close explicitly")
     if "setOpen(!drawer.classList.contains(\"is-open\"))" not in menu_js or 'e.key==="Escape"' not in menu_js: errors.append("toggle/Escape menu behavior is missing")
+    for technical in ("/status/", "/server-control/", "/cloud-network/", "/ai-control/"):
+        if technical in menu_js: errors.append(f"technical route must not appear in the family navigation: {technical}")
+    for category in ("Мой мир", "Семья", "Путешествия", "Книги и истории", "Творчество", "Медиатека", "Музыка и аудио", "Движение и здоровье", "Заметки и задачи", "Настройки"):
+        if category not in menu_js: errors.append(f"main navigation category is missing: {category}")
     if "data-family-helper" not in content: errors.append("family helper is missing")
     if re.search(r'class="[^"]*(?:core-network-home|server-control-home)',content): errors.append("technical panels must not appear on homepage")
     if errors:

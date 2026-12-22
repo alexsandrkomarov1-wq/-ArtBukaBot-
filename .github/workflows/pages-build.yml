@@ -53,15 +53,13 @@ jobs:
           test -s ./_site/assets/css/style.css
           test -s ./_site/assets/css/kc-architecture-theme.css
           test -s ./_site/assets/css/kc-home-navigation-overrides.css
-          test -s ./_site/assets/css/kc-route-control.css
-          test -s ./_site/assets/js/kc-route-control.js
           python3 - <<'PY'
           import re
           from pathlib import Path
           from urllib.parse import urlsplit
           root = Path("./_site")
           html = (root / "index.html").read_text(encoding="utf-8")
-          required = ('id="kc-home-title"', 'class="kc-home-hero"', 'class="kc-route-control"', "Выбор публикации вручную", "kc-architecture-theme.css", "kc-home-navigation-overrides.css")
+          required = ('id="kc-home-title"', 'class="kc-home-hero"', 'class="kc-family-gallery"', "kc-architecture-theme.css", "kc-home-navigation-overrides.css")
           missing = [marker for marker in required if marker not in html]
           if missing:
               raise SystemExit("Homepage artifact is missing required project markup: " + ", ".join(missing))
@@ -166,9 +164,9 @@ jobs:
           node --check assets/js/app-update.js
           node --check assets/js/status-dashboard.js
           node --check assets/js/live-assistant.js
+          node --check assets/js/ira-avatar-3d.js
           node --check assets/js/journalism-ira-search.js
           node --check assets/js/assistant-floating-panel.js
-          node --check assets/js/kc-route-control.js
           node --check assets/js/release-dashboard.js
           node --check assets/js/public-resource-catalog.js
           node --check assets/js/server-discovery.js
@@ -369,7 +367,7 @@ jobs:
                   time.sleep(attempt * 2)
               raise SystemExit(f"Live asset remained unavailable after retries: {url}")
           html = get(base + "/?kcore_release=" + release).decode("utf-8", "replace")
-          required = ('id="kc-home-title"', 'class="kc-home-hero"', 'class="kc-route-control"', "Выбор публикации вручную", "kc-architecture-theme.css", "kc-home-navigation-overrides.css")
+          required = ('id="kc-home-title"', 'class="kc-home-hero"', 'class="kc-family-gallery"', "kc-architecture-theme.css", "kc-home-navigation-overrides.css")
           missing = [marker for marker in required if marker not in html]
           if missing:
               raise SystemExit("Live GitHub Pages homepage is missing required markup: " + ", ".join(missing))
@@ -385,8 +383,5 @@ jobs:
               asset = urlunsplit((parts.scheme, parts.netloc, parts.path, urlencode(query), ""))
               if not get(asset).strip():
                   raise SystemExit("Live stylesheet is empty: " + asset)
-          js = get(base + "/assets/js/kc-route-control.js?kcore_release=" + release).decode("utf-8", "replace")
-          if "PAGES_PREFIX" not in js or "WORKER_ORIGIN" not in js:
-              raise SystemExit("Live Pages route-switcher script is not the expected version")
-          print(f"Verified live Pages homepage, {len(parser.styles)} stylesheet responses and route-switcher JavaScript for {release}.")
+          print(f"Verified live Pages homepage and {len(parser.styles)} stylesheet responses for {release}.")
           PY

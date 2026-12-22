@@ -263,6 +263,9 @@ jobs:
           require_marker /tmp/kc-ai.html "id=\"ai-send\""
           fetch_page "/assistant/" /tmp/kc-assistant.html
           require_marker /tmp/kc-assistant.html 'class="assistant-fullbody"'
+          require_marker /tmp/kc-assistant.html "data-ira-3d"
+          require_marker /tmp/kc-assistant.html "data-ira-appearance"
+          require_marker /tmp/kc-assistant.html "data-assistant-prompt"
           require_marker /tmp/kc-assistant.html 'class="ira-eye-overlay"'
           require_marker /tmp/kc-assistant.html 'id="assistant-mic"'
           require_marker /tmp/kc-assistant.html 'id="assistant-input"'
@@ -275,6 +278,9 @@ jobs:
           test -s /tmp/kc-ira-portrait.webp
           file /tmp/kc-ira-portrait.webp
           echo "Verified live full-body assistant portrait asset at $PORTRAIT_PATH"
+          fetch_page "/assets/js/ira-avatar-3d.js" /tmp/kc-ira-avatar.js
+          require_marker /tmp/kc-ira-avatar.js "ctx.drawImage(portrait"
+          require_marker /tmp/kc-ira-avatar.js "bundled-fullbody-photo"
           fetch_page "/assets/js/assistant-floating-panel.js" /tmp/kc-assistant-panel.js
           require_marker /tmp/kc-assistant-panel.js '/assistant/?embed=1'
           require_marker /tmp/kc-assistant-panel.js 'microphone; autoplay'
@@ -286,6 +292,7 @@ jobs:
           echo "Verified service worker cache version marker."
           require_marker /tmp/kc-service-worker.js '"/assistant/"'
           require_marker /tmp/kc-service-worker.js '"/assets/js/live-assistant.js"'
+          require_marker /tmp/kc-service-worker.js '"/assets/js/ira-avatar-3d.js"'
 
           fetch_page "/-ArtBukaBot-/" /tmp/kc-home-prefixed.html
           require_marker /tmp/kc-home-prefixed.html 'id="kc-home-title"'
