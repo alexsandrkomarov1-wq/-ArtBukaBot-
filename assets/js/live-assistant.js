@@ -65,8 +65,24 @@ async function refresh(){
  else{diagnostic.textContent="Не все источники доступны. Это не означает, что приложение неисправно. Проверьте подключение и повторите запрос.";$("assistant-log").hidden=true;}
  $("assistant-updated").textContent=state.updated.toLocaleTimeString("ru-RU");state.busy=false;
 }
+async function refreshLocalRuntime(){
+ const target=$("assistant-local-runtime");if(!target)return;
+ const desktop=window.komarovaDesktop;
+ if(!desktop||typeof desktop.diagnostics!=="function"){
+  target.textContent=nativeVoice?"Android: голосовой ввод и TTS доступны; локальный мост к LLM не подключён.":"Браузер: голос зависит от SpeechRecognition/TTS; локальная диагностика GPU доступна в Windows-приложении.";
+  return;
+ }
+ target.textContent="Проверяю локальную модель и графический адаптер…";
+ try{
+  const result=await desktop.diagnostics();
+  if(!result||!result.ok){target.textContent="Диагностика недоступна: "+(result?.message||"неизвестная ошибка");return;}
+  const devices=(result.gpu?.devices||[]).map(device=>device.deviceString||"GPU без имени").join("; ")||"GPU не обнаружен";
+  const model=result.localModel?.available?"LLM работает: "+result.localModel.model:"LLM недоступна: "+(result.localModel?.error||"модель не найдена");
+  target.textContent="GPU: "+devices+". "+model+". Ускорение инференса GPU: не подтверждено сервером.";
+ }catch(error){target.textContent="Ошибка диагностики: "+(error?.message||String(error));}
+}
 function statusText(){const lines=[];lines.push("Живая диагностика KOMAROVA_CORE.");lines.push("GitHub Actions: "+(state.runs.length?state.runs.slice(0,6).map(r=>r.name+" — "+labels[runStatus(r)]).join("; "):"данные не получены"));lines.push("GitHub Pages: "+(state.pages?"SHA "+(state.pages.commit_sha||"не указан"):"недоступен"));lines.push("Cloudflare Worker: "+(state.worker?"SHA "+(state.worker.commit_sha||"не указан")+"; health "+(state.health?.ok===true?"OK":"не подтверждён"):"недоступен"));lines.push("Последнее обновление: "+(state.updated?state.updated.toLocaleString("ru-RU"):"ещё не выполнялось"));return lines.join("\n");}
-function answer(question){const q=question.toLocaleLowerCase("ru-RU");if(/статус|сборк|диагност|провер/.test(q))return statusText()+"\n\n"+(state.lastError?"Обнаружен последний сбой: "+state.lastError.name+". "+diagnosticWorkaround(state.lastError):"Последний сбой среди полученных запусков не обнаружен. Проверка устройства отдельно не подтверждена.");if(/main|коммит|изменени|нов(ое|ого)/.test(q))return "Последний SHA запуска GitHub Actions: "+(state.runs[0]?.head_sha||"нет данных")+". Это не обязательно HEAD main. Текущий код и коммиты: https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/commits/main";if(/ошиб|лог|обход/.test(q))return $("assistant-diagnostic").textContent+"\n\nПолный журнал доступен по ссылке «Открыть лог GitHub Actions».";if(/голос|микрофон|говор/.test(q))return "Микрофон включается только после нажатия кнопки. На Android используются системные службы распознавания и синтеза речи. В браузере доступность распознавания зависит от SpeechRecognition и разрешений.";if(/помощ|что уме|возможност/.test(q))return "Я могу отвечать на вопросы о статусе KOMAROVA_CORE, последних проверках и известных сбоях. Свободный диалог с большой языковой моделью в эту сборку не подключён.";return "Я локальный помощник диагностики. Могу проверить статус сборки, Pages, Worker и объяснить последние ошибки. Для свободного AI-диалога в приложении пока нет подключённой языковой модели.";}
+function answer(question){const q=question.toLocaleLowerCase("ru-RU");if(/статус|сборк|диагност|провер/.test(q))return statusText()+"\n\n"+(state.lastError?"Обнаружен последний сбой: "+state.lastError.name+". "+diagnosticWorkaround(state.lastError):"Последний сбой среди полученных запусков не обнаружен. Проверка устройства отдельно не подтверждена.");if(/main|коммит|изменени|нов(ое|ого)/.test(q))return "Последний SHA запуска GitHub Actions: "+(state.runs[0]?.head_sha||"нет данных")+". Это не обязательно HEAD main. Текущий код и коммиты: https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/commits/main";if(/ошиб|лог|обход/.test(q))return $("assistant-diagnostic").textContent+"\n\nПолный журнал доступен по ссылке «Открыть лог GitHub Actions».";if(/голос|микрофон|говор/.test(q))return "Микрофон включается только после нажатия кнопки. На Android используются системные службы распознавания и синтеза речи. В браузере доступность распознавания зависит от SpeechRecognition и разрешений.";if(/помощ|что уме|возможност/.test(q))return "Я могу отвечать на вопросы о статусе KOMAROVA_CORE и последних проверках. В Windows-приложении подключена локальная языковая модель; в браузере и Android пока доступны голосовые функции без такого LLM-моста.";return "Я локальный помощник диагностики. Могу проверить статус сборки, Pages, Worker и объяснить последние ошибки. Для свободного AI-диалога в приложении пока нет подключённой языковой модели.";}
 function stopSpeaking(){avatarState("idle");if(nativeVoice&&typeof nativeVoice.stopSpeaking==="function")nativeVoice.stopSpeaking();if("speechSynthesis"in window)speechSynthesis.cancel();}
 function say(text){
  const message=String(text||"").slice(0,1800);
@@ -127,6 +143,6 @@ if(nativeVoice&&typeof nativeVoice.startListening==="function"){
 }
 refresh();
 const timer=setInterval(()=>{if(!document.hidden)refresh();},120000);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh();});
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();refreshLocalRuntime();}});
 window.addEventListener("pagehide",()=>{clearInterval(timer);stopSpeaking();});
 })();
