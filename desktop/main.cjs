@@ -200,7 +200,7 @@ function configureAutoUpdates() {
         new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Проверка обновлений превысила лимит времени.")), 60000); })
       ]);
       if (!result || !result.updateInfo) return { ok: false, message: "Сервер не вернул сведения о версии." };
-      return { ok: true, version: result.updateInfo.version };
+      return { ok: true, available: Boolean(result.isUpdateAvailable), version: result.updateInfo.version, currentVersion: app.getVersion() };
     } catch (error) {
       reportUpdate("error", "Не удалось проверить обновления: " + error.message);
       return { ok: false, message: error.message };

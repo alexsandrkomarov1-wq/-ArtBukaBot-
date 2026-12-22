@@ -73,8 +73,14 @@ async function checkDesktopUpdate(button,message){
   button.disabled=false;
   button.textContent="Повторить проверку";
   message.textContent=result?.message||"Не удалось проверить Windows-выпуск. Текущая версия продолжает работать.";
- }else if(result.version){
-  message.textContent="Получен ответ канала Windows. Проверяем доступность установщика версии "+result.version+"…";
+ }else if(result.available){
+  message.textContent="Доступна версия "+result.version+". Загрузка начнётся автоматически; после завершения нажмите «Установить».";
+ }else{
+  desktopStalled=false;
+  desktopDownloaded=false;
+  button.disabled=false;
+  button.textContent="Проверить снова";
+  message.textContent="Установлена последняя версия ("+(result.currentVersion||"текущая")+").";
  }
 }
 async function waitForWorkerInstall(registration, timeoutMs = 20000) {
