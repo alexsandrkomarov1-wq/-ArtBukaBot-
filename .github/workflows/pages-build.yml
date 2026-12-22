@@ -45,7 +45,7 @@ jobs:
       - name: Validate public SEO artifacts, sitemap allowlist and canonical tags
         run: python3 scripts/check_public_seo.py ./_site
       - name: Reject malformed project-owner URLs in source and published site
-        run: python3 scripts/check_project_urls.py --site-root ./_site
+        run: python3 scripts/check_project_urls.py --self-test && python3 scripts/check_project_urls.py --site-root ./_site
       - name: Validate homepage presentation and every linked stylesheet
         run: |
           set -euo pipefail
