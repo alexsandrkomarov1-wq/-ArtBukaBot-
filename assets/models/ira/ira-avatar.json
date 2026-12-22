@@ -1,0 +1,16 @@
+{
+  "name": "Ирочка",
+  "stage": "photo-guided first anatomical blockout",
+  "height_m": 1.68,
+  "references": [
+    "22.jpg",
+    "3.jpg",
+    "4.jpg",
+    "5.jpg",
+    "6.jpg",
+    "10.jpg",
+    "18.jpg"
+  ],
+  "measured_from": "single full-body perspective photograph; depth estimated",
+  "not_final": true
+}
