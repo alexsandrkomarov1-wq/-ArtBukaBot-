@@ -110,6 +110,15 @@ try {
     await assistantFrame.locator("#assistant-input").fill("Открой раздел здоровья");
     await assistantFrame.locator("#assistant-input").press("Enter");
     await page.waitForURL(url => url.pathname.endsWith("/health/"), { timeout: 15000 });
+    const aiPage = await context.newPage();
+    const aiErrors = [];
+    aiPage.on("pageerror", error => aiErrors.push(error.message));
+    await aiPage.goto(target.url + "ai/", { waitUntil: "domcontentloaded", timeout: 60000 });
+    assert.match(await aiPage.locator("h1").first().textContent(), /ИИ.*Вопросы и ответы/, target.name + " AI Q&A route must render its own heading");
+    await aiPage.locator("#ai-prompt").waitFor({ state: "visible", timeout: 15000 });
+    await aiPage.locator("#ai-send").waitFor({ state: "visible", timeout: 15000 });
+    assert.deepEqual(aiErrors, [], target.name + " AI Q&A page raised uncaught JavaScript errors");
+    console.log("Checked " + target.name + ": AI Q&A route, prompt and send controls.");
     console.log("Checked " + target.name + ": Ira popup, full-body portrait, microphone, speech and app-section navigation.");
     assert.deepEqual(pageErrors, [], target.name + " page raised uncaught JavaScript errors");
     const updatePage = await context.newPage();
