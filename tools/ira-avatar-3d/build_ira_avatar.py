@@ -11,8 +11,9 @@ os.makedirs(os.path.dirname(OUT), exist_ok=True)
 bpy.ops.object.select_all(action="SELECT")
 bpy.ops.object.delete(use_global=False)
 
-# Proportions are normalized from the visible silhouette in 22.jpg.
-# Depth and hidden surfaces are estimated because no orthographic side/back photos exist.
+# The following proportions are manually authored starting estimates informed by visual
+# reference to 22.jpg. This script does NOT load, measure, or photogrammetrically process
+# the photographs. Depth and hidden surfaces are estimated.
 H = 1.68
 SKIN = (0.72, 0.46, 0.37, 1)
 SKIN_DARK = (0.40, 0.19, 0.16, 1)
@@ -197,7 +198,7 @@ for ob in list(bpy.context.scene.objects):
 
 # Neutral pose, metadata and export.
 rig["character"]="Ira Komarova avatar"
-rig["stage"]="photo-guided first anatomical blockout; proportions require visual review"
+rig["stage"]="manual photo-referenced anatomical blockout; proportions require visual review"
 rig["references"]="22.jpg; 3.jpg; 4.jpg; 5.jpg; 6.jpg; 10.jpg; 18.jpg"
 rig["depth_note"]="Body depth is estimated from front/three-quarter photographs; not measured."
 scene=bpy.context.scene
@@ -205,8 +206,9 @@ bpy.ops.object.select_all(action="DESELECT")
 rig.select_set(True); bpy.context.view_layer.objects.active=rig
 bpy.ops.export_scene.gltf(filepath=OUT,export_format="GLB",use_selection=False,export_apply=True)
 with open(os.path.splitext(OUT)[0]+".json","w",encoding="utf-8") as f:
-    json.dump({"name":"Ирочка","stage":"photo-guided first anatomical blockout","height_m":H,
+    json.dump({"name":"Ирочка","stage":"manual photo-referenced anatomical blockout","height_m":H,
       "references":["22.jpg","3.jpg","4.jpg","5.jpg","6.jpg","10.jpg","18.jpg"],
-      "measured_from":"single full-body perspective photograph; depth estimated",
+      "measurement_method":"manual starting estimates; photographs are not automatically loaded or measured",
+      "depth_note":"Body depth and hidden surfaces are estimated; no calibrated side/back views.",
       "not_final":True},f,ensure_ascii=False,indent=2)
 print("IRA_AVATAR_EXPORTED",OUT)
