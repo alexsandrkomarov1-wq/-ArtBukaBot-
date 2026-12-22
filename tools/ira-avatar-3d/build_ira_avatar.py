@@ -176,6 +176,49 @@ ellipsoid("IRA_Pendant",(0,-.118,1.305),(.012,.006,.016),M["Gold"],16,10)
 for s in (-1,1):
     ellipsoid("IRA_Shoe_"+str(s),(s*.075,-.13,.045),(.073,.17,.045),M["Shoes"],24,12)
 
+
+# Second-pass anatomical and clothing refinement.
+# These are sculptural shape improvements, not a claim of biometric facial likeness.
+# Jaw/chin transition and subtle facial planes soften the mask-like first pass.
+ellipsoid("IRA_Chin",(0,-.061,1.465),(.052,.031,.028),M["Skin"],28,18)
+ellipsoid("IRA_Jaw",(0,-.012,1.492),(.087,.071,.061),M["Skin"],32,20)
+for s in (-1,1):
+    # Defined pupils and small catchlights make the eyes readable at normal viewing size.
+    ellipsoid("IRA_Pupil_"+str(s),(s*.041,-.100,1.565),(.0045,.003,.006),M["Hair"],16,10)
+    ellipsoid("IRA_Eye_Glint_"+str(s),(s*.038,-.103,1.569),(.0025,.0015,.0025),M["EyeWhite"],12,8)
+    # Soft jaw-side transition and individual hair ribbons.
+    tube("IRA_Jaw_Contour_"+str(s),[(s*.088,-.035,1.535),(s*.092,-.045,1.505),(s*.067,-.060,1.477)],.004,M["SkinShade"],3)
+    tube("IRA_Hair_Ribbon_"+str(s),[(s*.09,-.025,1.63),(s*.115,-.015,1.53),(s*.13,.005,1.40),(s*.15,.025,1.24)],.009,M["HairHighlight"],4)
+
+# More natural hands: palm volume, separated tapered fingers and a visible thumb.
+for s in (-1,1):
+    ellipsoid("IRA_Palm_"+str(s),(s*.30,-.018,.655),(.047,.035,.067),M["Skin"],24,16)
+    for f in range(4):
+        fx=s*(.267+f*.022)
+        ztip=.585+(0.008 if f in (1,2) else 0)
+        tube("IRA_Finger_Taper_"+str(s)+"_"+str(f),
+             [(fx,-.035,.625),(fx+s*.002,-.041,.605),(fx+s*.003,-.038,ztip)],.0075,M["Skin"],4)
+        ellipsoid("IRA_Fingertip_"+str(s)+"_"+str(f),(fx+s*.003,-.038,ztip),(.007,.007,.009),M["Skin"],12,8)
+    tube("IRA_Thumb_"+str(s),[(s*.265,-.018,.675),(s*.245,-.035,.655),(s*.239,-.04,.635)],.011,M["Skin"],4)
+
+# Dress construction details: soft vertical folds, hem piping and gathered waist accents.
+for s in (-1,1):
+    for j in range(3):
+        x=s*(.045+j*.055)
+        tube("IRA_Skirt_Fold_"+str(s)+"_"+str(j),
+             [(x*.55,-.139,.99),(x*.78,-.16,.78),(x,-.18,.52),(x*1.35,-.19,.22)],
+             .0045,M["DressHighlight"],3)
+tube("IRA_Skirt_Hem_Front",[(-.30,-.115,.19),(-.20,-.17,.175),(0,-.205,.17),(.20,-.17,.175),(.30,-.115,.19)],.007,M["DressHighlight"],4)
+# Small sleeve gathering and cuff seams clarify the short puff-sleeve construction.
+for s in (-1,1):
+    tube("IRA_Puff_Gather_"+str(s),[(s*.19,-.09,1.255),(s*.25,-.12,1.245),(s*.31,-.085,1.255)],.004,M["Dress"],3)
+
+# Finished footwear details: sole, instep strap and heel remain separate from the legs.
+for s in (-1,1):
+    ellipsoid("IRA_Shoe_Sole_"+str(s),(s*.075,-.13,.018),(.076,.175,.014),M["Gold"],24,10)
+    tube("IRA_Shoe_Strap_"+str(s),[(s*.02,-.20,.067),(s*.075,-.205,.075),(s*.13,-.20,.067)],.008,M["Gold"],3)
+    ellipsoid("IRA_Shoe_Heel_"+str(s),(s*.075,-.005,.028),(.045,.045,.025),M["Shoes"],16,10)
+
 # Rig: major human joints; all geometry receives proximity-based weights to the nearest bones.
 arm_data=bpy.data.armatures.new("IRA_Rig")
 rig=bpy.data.objects.new("IRA_Rig",arm_data); bpy.context.collection.objects.link(rig)
@@ -290,9 +333,9 @@ bpy.context.view_layer.objects.active=rig
 bpy.ops.wm.save_as_mainfile(filepath=BLEND_OUT)
 bpy.ops.export_scene.gltf(filepath=OUT,export_format="GLB",use_selection=True,export_apply=True)
 with open(os.path.splitext(OUT)[0]+".json","w",encoding="utf-8") as f:
-    json.dump({"name":"Ирочка","stage":"photo-overlay review candidate; procedural blockout, not a finished likeness sculpt","height_m":H,
+    json.dump({"name":"Ирочка","stage":"second-pass procedural sculpt candidate; not a finished likeness sculpt","height_m":H,
       "references":["22.jpg","3.jpg","4.jpg","5.jpg","6.jpg","10.jpg","18.jpg"],
-      "measurement_method":"manual starting estimates; 22.jpg is packed as a visual Blender reference and review render; no automatic photogrammetry",
+      "measurement_method":"manual shape refinement using 22.jpg as a packed visual reference; no automatic photogrammetry or biometric reconstruction",
       "depth_note":"Body depth and hidden surfaces are estimated; no calibrated side/back views.",
       "not_final":True},f,ensure_ascii=False,indent=2)
 print("IRA_AVATAR_EXPORTED",OUT)
