@@ -6,7 +6,7 @@ Add-Type -AssemblyName System.Drawing
 [Windows.Forms.Application]::EnableVisualStyles()
 $script:Here=Split-Path -Parent $MyInvocation.MyCommand.Path
 function Find-Root {
-  $list=@((Join-Path $script:Here '..\KOMAROVA_CORE'),(Join-Path $script:Here '..'),(Join-Path $script:Here '..\..\KOMAROVA_CORE'),'C:\Users\KomarovA\KOMAROVA_CORE')
+  $list=@((Join-Path $script:Here '..\KOMAROVA_CORE'),(Join-Path $script:Here '..'),(Join-Path $script:Here '..\..\KOMAROVA_CORE'))
   foreach($v in $list){try{$p=[IO.Path]::GetFullPath($v);if((Test-Path (Join-Path $p 'CORE\PROJECT_MANIFEST.json')) -and (Test-Path (Join-Path $p 'server.py'))){return $p}}catch{}}
   $d=[Windows.Forms.FolderBrowserDialog]::new();$d.Description='Выберите корневую папку KOMAROVA_CORE';if($d.ShowDialog() -eq 'OK'){return $d.SelectedPath};throw 'Корень проекта не выбран.'
 }
@@ -74,8 +74,7 @@ function Check-Core {
 }
 function Start-Local {
  $py=Get-Command py.exe -ErrorAction SilentlyContinue
- $pw=Get-Command pwsh.exe -ErrorAction SilentlyContinue
- if(-not $py -or -not $pw){Set-State LOCAL NOT_CONFIGURED 'Требуются py.exe и pwsh.exe';return}
+ if(-not $py){Set-State LOCAL NOT_CONFIGURED 'Требуется Python Launcher (py.exe)';return}
  $ready=@()
  $issues=@()
  $services=@(
@@ -101,8 +100,7 @@ function Start-Local {
    continue
   }
   $scriptFile=$svc.file
-  $cmd="Set-Location -LiteralPath '$($script:Root)'; py -3.10 '$scriptFile'"
-  Start-Process $pw.Source -ArgumentList @('-NoExit','-Command',$cmd) -WorkingDirectory $script:Root|Out-Null
+  Start-Process -FilePath $py.Source -ArgumentList @('-3.10',$scriptFile) -WorkingDirectory $script:Root|Out-Null
   $confirmed=$false
   for($i=0;$i -lt 25;$i++){
    Start-Sleep 1
