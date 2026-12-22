@@ -78,17 +78,17 @@ const resizeObserver=window.ResizeObserver?new ResizeObserver(()=>{}):null;if(re
 canvas.hidden=true;if(portrait)portrait.hidden=false;if(overlay)overlay.hidden=false;cancelAnimationFrame(raf);
 const modelViewer=panel.querySelector("[data-ira-model]");
 const modelToggle=panel.querySelector("[data-ira-model-toggle]");
-const modelNote=panel.querySelector("[data-ira-3d-note]");
+const modelNote=document.querySelector("[data-ira-3d-note]");
 if(modelViewer&&modelToggle){
  modelViewer.hidden=true;
  const onModelLoad=()=>{
   modelToggle.hidden=false;
-  modelNote.textContent="Доступен первый фотоориентированный 3D-прототип. Это анатомическая заготовка для проверки, не финальная копия внешности.";
+  if(modelNote)modelNote.textContent="Доступен первый фотоориентированный 3D-прототип. Это анатомическая заготовка для проверки, не финальная копия внешности.";
  };
  modelViewer.addEventListener("load",onModelLoad,{once:true});
  if(modelViewer.loaded)onModelLoad();
  modelViewer.addEventListener("error",()=>{
-  modelNote.textContent="3D-прототип пока не загрузился. Исходный портрет оставлен без изменений.";
+  if(modelNote)modelNote.textContent="3D-прототип пока не загрузился. Исходный портрет оставлен без изменений.";
  });
  modelToggle.addEventListener("click",()=>{
   const show=modelViewer.hidden;
