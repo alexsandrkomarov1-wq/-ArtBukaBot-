@@ -1,40 +1,35 @@
 ---
-layout: default
-title: 3D-модель Ирочки
+layout: ira-scene
+title: Ирочка · отдельная 3D-сцена
 permalink: /ira-avatar-3d/
-description: Интерактивный просмотр 3D-модели Ирочки KOMAROVA_CORE.
+description: Изолированная 3D-сцена и проверка скелетной анимации модели Ирочки.
 ---
 <style>
-.ira-compare{display:grid;grid-template-columns:minmax(240px,.8fr) minmax(320px,1.2fr);gap:18px;align-items:start;margin:20px 0}.ira-reference{margin:0;border:1px solid var(--border,#ddd);border-radius:18px;overflow:hidden;background:var(--surface,#fff)}.ira-reference img{display:block;width:100%;height:auto;max-height:820px;object-fit:contain;background:#21150f}.ira-reference figcaption{padding:12px 14px;font-size:.88rem;color:var(--muted,#666)}@media(max-width:760px){.ira-compare{grid-template-columns:1fr}}
-#ira-viewer{position:relative;height:min(76vh,820px);min-height:520px;border-radius:22px;overflow:hidden;background:radial-gradient(ellipse at 50% 25%,#37435b,#171d2d 68%,#101521);color:#fff;isolation:isolate}
-#ira-viewer canvas{display:block;width:100%;height:100%;touch-action:none}
-#ira-viewer .hud{position:absolute;z-index:2;inset:16px 16px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
-#ira-viewer .panel{background:#101827c9;border:1px solid #ffffff25;border-radius:14px;padding:11px 14px;backdrop-filter:blur(10px);box-shadow:0 8px 30px #0005}
-#ira-viewer .title{font-weight:700;font-size:1rem}
-#ira-viewer .sub{font-size:.78rem;color:#d4d8e6;margin-top:4px}
-#ira-viewer .controls{display:flex;gap:7px;flex-wrap:wrap;pointer-events:auto}
-#ira-viewer button{border:1px solid #ffffff38;background:#303c55;color:#fff;border-radius:999px;padding:9px 13px;font:inherit;cursor:pointer}
-#ira-viewer button:hover{background:#485978}
-#ira-viewer .status{position:absolute;z-index:2;bottom:14px;left:14px;right:14px;width:max-content;max-width:calc(100% - 28px);background:#101827d9;border:1px solid #ffffff22;border-radius:12px;padding:9px 12px;font-size:.8rem}
-#ira-viewer .help{margin:12px 2px;color:var(--muted,#666);font-size:.9rem}
-@media(max-width:650px){#ira-viewer{height:70vh;min-height:480px}#ira-viewer .hud{inset:10px;display:block}#ira-viewer .controls{margin-top:8px}#ira-viewer .status{bottom:10px;left:10px}}
+.ira-scene{max-width:1180px;margin:0 auto;padding:24px 18px 40px;color:#f8f2f8;font-family:Georgia,serif}
+.ira-scene__top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
+.ira-scene__back{color:#eadcf2;text-decoration:none;border:1px solid #ffffff35;border-radius:999px;padding:9px 14px;font:13px system-ui}
+.ira-scene h1{font-size:clamp(25px,4vw,40px);font-weight:500;margin:0}
+.ira-scene__lead{color:#c9bdcf;font:14px/1.6 system-ui;max-width:760px}
+.ira-scene__viewer{position:relative;height:min(78vh,850px);min-height:520px;overflow:hidden;border:1px solid #ffffff20;border-radius:22px;background:radial-gradient(ellipse at 50% 24%,#4a455b,#1b1b2b 68%,#10111a);box-shadow:0 18px 55px #0006}
+.ira-scene__viewer canvas{width:100%;height:100%;display:block;touch-action:none}
+.ira-scene__hud{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
+.ira-scene__label,.ira-scene__controls{pointer-events:auto;background:#111322d9;border:1px solid #ffffff25;border-radius:14px;padding:10px 12px;backdrop-filter:blur(8px)}
+.ira-scene__label strong,.ira-scene__label small{display:block}.ira-scene__label small{color:#c8bfd1;font:11px system-ui;margin-top:4px}
+.ira-scene__controls{display:flex;gap:7px;flex-wrap:wrap}
+.ira-scene button{border:1px solid #ffffff40;border-radius:999px;background:#39354d;color:white;padding:9px 13px;font:12px system-ui;cursor:pointer}
+.ira-scene__status{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);padding:9px 12px;border-radius:12px;background:#111322e8;border:1px solid #ffffff25;color:#e8dff0;font:12px/1.5 system-ui}
+.ira-scene__note{color:#c7bbcf;font:12px/1.6 system-ui;margin-top:13px}
+@media(max-width:650px){.ira-scene{padding:14px 10px 28px}.ira-scene__viewer{height:72vh;min-height:470px}.ira-scene__hud{display:block}.ira-scene__controls{margin-top:8px}.ira-scene__status{left:9px;bottom:9px}.ira-scene__top{align-items:flex-start;flex-direction:column}}
 </style>
-<section>
-  <p class="eyebrow">KOMAROVA_CORE · 3D AVATAR</p>
-  <h1>Ирочка · интерактивная 3D-модель</h1>
-  <p>Полноразмерная 3D-модель-кандидат с мягким движением головы, корпуса и рук. Это ещё не финальная фотореалистичная копия внешности; контрольная модель fd672ed4 сохранена отдельно и не изменяется.</p>
-  <div class="ira-compare"><figure class="ira-reference"><img src="{{ '/22.jpg' | relative_url }}" alt="Оригинальная фотография 22.jpg, полный рост, платье и положение рук и ног" loading="eager"><figcaption><strong>Оригинал · 22.jpg</strong><br>Эталон для силуэта, платья, рук и ног.</figcaption></figure><div><p><strong>Опубликованная 3D-модель · текущий кандидат</strong></p><div id="ira-viewer">
-    <canvas id="ira-canvas" data-model-url="{{ '/assets/models/ira/ira-avatar.glb' | relative_url }}" aria-label="Интерактивная трёхмерная модель Ирочки"></canvas>
-    <div class="hud">
-      <div class="panel"><div class="title">Ирочка</div><div class="sub">KOMAROVA_CORE · GLB</div></div>
-      <div class="controls">
-        <button id="ira-reset" type="button">В центр</button>
-        <button id="ira-motion" type="button">Пауза движения</button>
-      </div>
-    </div>
-    <div class="status" id="ira-status" role="status">Загрузка модели…</div>
-  </div></div></div>
-  <p class="help">Фигура плавно дышит, слегка двигает головой и руками и медленно поворачивается. Мышь или касание вращает ракурс, колесо и щипок меняют масштаб. Движение можно поставить на паузу.</p>
-</section>
+<main class="ira-scene">
+<header class="ira-scene__top"><div><p style="font:11px system-ui;letter-spacing:.16em;color:#c8b3d8">KOMAROVA_CORE · 3D WORKBENCH</p><h1>Ирочка · отдельная сцена</h1></div><a class="ira-scene__back" href="{{ '/' | relative_url }}">← Вернуться в KOMAROVA_CORE</a></header>
+<p class="ira-scene__lead">Сцена загружается отдельно: без старого сайта, меню и вложенной страницы. Здесь можно вращать модель, менять масштаб и проверять процедурную ходьбу.</p>
+<div class="ira-scene__viewer">
+<canvas id="ira-canvas" data-model-url="{{ '/assets/models/ira/ira-avatar.glb' | relative_url }}" aria-label="Отдельная трёхмерная сцена модели Ирочки"></canvas>
+<div class="ira-scene__hud"><div class="ira-scene__label"><strong>Ирочка · GLB</strong><small>Three.js · скелетная сцена</small></div><div class="ira-scene__controls"><button id="ira-reset" type="button">В центр</button><button id="ira-walk" type="button">Начать ходьбу</button><button id="ira-motion" type="button">Пауза</button></div></div>
+<div class="ira-scene__status" id="ira-status" role="status">Загрузка 3D-модели…</div>
+</div>
+<p class="ira-scene__note">Текущий GLB честно обозначен как процедурный макет, а не готовая фотореалистичная копия. Скелет содержит основные кости тела; ходьба здесь процедурная, без захваченной motion-capture анимации. В модели пока нет подтверждённой сумочки, мимики и синхронизации губ. Для следующего уровня нужны утверждённая скульптура лица и тела, аксессуар по фото и отдельные анимационные клипы.</p>
+</main>
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js"}}</script>
-<script type="module" src="{{ '/assets/js/ira-avatar-scene.mjs' | relative_url }}?v=20261222-rig-motion-2"></script>
+<script type="module" src="{{ '/assets/js/ira-avatar-scene.mjs' | relative_url }}?v=20261222-isolated-walk-1"></script>
