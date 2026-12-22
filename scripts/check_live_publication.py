@@ -8,6 +8,9 @@ from urllib.parse import urlencode
 
 HOST = "alexsandrkomarov1-wq.github.io"
 BASE = f"https://{HOST}/-ArtBukaBot-"
+VERIFICATION_FILE = "google906c0d53a84665ad.html"
+VERIFICATION_URL = BASE + "/" + VERIFICATION_FILE
+VERIFICATION_BODY = "google-site-verification: " + VERIFICATION_FILE
 PAGES = {
     "Главная": BASE + "/",
     "Путешествия": BASE + "/travel/",
@@ -70,6 +73,22 @@ def probe_page(url: str, ip: str) -> tuple[bool, str]:
     return 200 <= status < 400, f"HTTP {status}"
 
 
+def probe_verification_file(url: str, ip: str) -> tuple[bool, str]:
+    command = [
+        "curl", "--silent", "--show-error", "--location", "--fail",
+        "--connect-timeout", "10", "--max-time", "30",
+        "--retry", "3", "--retry-delay", "2", "--retry-all-errors",
+        "--resolve", f"{HOST}:443:{ip}", url,
+    ]
+    code, stdout, stderr = run(command, timeout=130)
+    if code != 0:
+        return False, f"curl exit {code} after bounded retries: {stderr or 'connection failed'}"
+    body = stdout.strip()
+    if body != VERIFICATION_BODY:
+        return False, f"HTTP body mismatch: expected {VERIFICATION_BODY!r}, received {body[:160]!r}"
+    return True, "HTTP body exactly matches the Google verification token"
+
+
 def main() -> int:
     stamp = datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M:%S UTC")
     resolver_results = [
@@ -102,9 +121,24 @@ def main() -> int:
             state = "UNCONFIRMED"
             detail = "; ".join(detail for _, detail in attempts) if attempts else "No address returned by independent DNS resolvers"
         lines.append(f"| {name} | {state} | {detail} |")
+    token_attempts = [probe_verification_file(VERIFICATION_URL, ip) for ip in addresses]
+    token_success = [detail for ok, detail in token_attempts if ok]
+    if token_success:
+        token_state = "CONFIRMED"
+        token_detail = "; ".join(token_success)
+        confirmed += 1
+    else:
+        token_state = "UNCONFIRMED"
+        token_detail = "; ".join(detail for _, detail in token_attempts) if token_attempts else "No address returned by independent DNS resolvers"
     lines.extend([
         "",
-        f"- Result: {confirmed}/{len(PAGES)} pages returned HTTP 2xx/3xx.",
+        "## Google Search Console verification file",
+        "",
+        f"- URL: {VERIFICATION_URL}",
+        f"- Expected exact body: {VERIFICATION_BODY}",
+        f"- Result: {token_state} ({token_detail})",
+        "",
+        f"- Result: {confirmed}/{len(PAGES) + 1} pages and verification file confirmed.",
         "",
         "This check uses two independent DNS-over-HTTPS providers and direct HTTPS requests pinned to their returned IP addresses.",
         "A successful deployment job alone does not confirm public availability. A failed probe identifies a failure from this runner and does not by itself prove a global outage.",
