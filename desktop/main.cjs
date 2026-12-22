@@ -44,6 +44,54 @@ function configureVoicePermissions() {
     return permission === "media" && origin === "http://127.0.0.1:43871" && details?.mediaType === "audio";
   });
 }
+
+function requestLocalModel(pathname, method, payload, timeoutMs = 90000) {
+  return new Promise((resolve, reject) => {
+    const body = payload ? JSON.stringify(payload) : null;
+    const request = http.request({ hostname: "127.0.0.1", port: 8080, path: pathname, method,
+      headers: body ? { "Content-Type": "application/json", "Content-Length": Buffer.byteLength(body) } : {}
+    }, response => {
+      const chunks = [];
+      response.on("data", chunk => chunks.push(chunk));
+      response.on("end", () => {
+        const raw = Buffer.concat(chunks).toString("utf8");
+        if (response.statusCode < 200 || response.statusCode >= 300) return reject(new Error("Локальная модель вернула HTTP " + response.statusCode + (raw ? ": " + raw.slice(0, 400) : "")));
+        try { resolve(raw ? JSON.parse(raw) : {}); } catch (_) { reject(new Error("Локальная модель вернула некорректный JSON.")); }
+      });
+    });
+    request.setTimeout(timeoutMs, () => request.destroy(new Error("Локальная модель не ответила за отведённое время.")));
+    request.on("error", reject);
+    if (body) request.write(body);
+    request.end();
+  });
+}
+
+ipcMain.handle("assistant:chat", async (event, input = {}) => {
+  try {
+    let senderOrigin = "";
+    try { senderOrigin = new URL(event.senderFrame.url).origin; } catch (_) {}
+    if (senderOrigin !== "http://127.0.0.1:43871") return { ok: false, message: "Запрос отклонён: недоверенный источник." };
+    const prompt = String(input.prompt || "").trim().slice(0, 4000);
+    if (!prompt) return { ok: false, message: "Пустой запрос." };
+    const history = Array.isArray(input.history) ? input.history.slice(-10).map(item => ({
+      role: item?.role === "assistant" ? "assistant" : "user",
+      content: String(item?.content || "").slice(0, 1500)
+    })).filter(item => item.content) : [];
+    const models = await requestLocalModel("/v1/models", "GET", null, 8000);
+    const model = models?.data?.[0]?.id || models?.models?.[0]?.name;
+    if (!model) return { ok: false, message: "На локальном сервере не найдена загруженная модель." };
+    const result = await requestLocalModel("/v1/chat/completions", "POST", {
+      model, messages: [
+        { role: "system", content: "Ты Ирочка, русскоязычный голосовой помощник семейной программы KOMAROVA_CORE. Отвечай естественно, доброжелательно и по делу. Не выдумывай факты; если не уверена, прямо скажи об этом. Не утверждай, что выполняешь действия на компьютере, если у тебя нет соответствующего инструмента." },
+        ...history, { role: "user", content: prompt }
+      ], max_tokens: 512, temperature: 0.65
+    }, 120000);
+    const answer = result?.choices?.[0]?.message?.content;
+    const text = typeof answer === "string" ? answer.trim() : Array.isArray(answer) ? answer.map(part => part?.text || "").join("").trim() : "";
+    if (!text) return { ok: false, message: "Модель не вернула текстовый ответ." };
+    return { ok: true, text, model };
+  } catch (error) { return { ok: false, message: error?.message || "Не удалось связаться с локальной моделью." }; }
+});
 function reportUpdate(state, message, extra = {}) {
   if (windowRef && !windowRef.isDestroyed()) windowRef.webContents.send("updater:status", { state, message, ...extra });
 }
