@@ -300,6 +300,11 @@ jobs:
         run: |
           npm install --no-audit --no-fund
           python -m pip install Pillow
+      - name: Install Playwright for real Electron bridge smoke test
+        working-directory: desktop
+        run: npm install --no-save --no-package-lock playwright@1.58.2
+      - name: Verify updater bridge in the real Windows Electron runtime
+        run: node desktop/scripts/test_updater_runtime.mjs
       - name: Detect Windows signing material
         id: windows-signing
         shell: pwsh

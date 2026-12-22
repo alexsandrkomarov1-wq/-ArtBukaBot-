@@ -98,6 +98,8 @@ assert "node scripts/check_desktop_updater.cjs" in DEPLOY_VERIFY
 assert "preload exposes the updater bridge" in UPDATER_CHECK
 assert "main process handles updater IPC" in UPDATER_CHECK
 assert "Android updater checks permanent GitHub Releases" in UPDATER_CHECK
+assert "real Electron runtime test checks the exposed bridge" in UPDATER_CHECK
+assert "node desktop/scripts/test_updater_runtime.mjs" in (ROOT / ".github/workflows/platform-installers.yml").read_text(encoding="utf-8")
 for token in ("Service Worker недоступен. Это окружение не поддерживает обновление PWA; Windows и Android обновляются отдельно.", "Сайт обновляется автоматически. Для установленной программы скачайте новую версию отдельно."):
     assert token in DEPLOY_VERIFY, f"Browser updater smoke test missing current marker: {token}"
 assert "for attempt in $(seq 1 36)" in DEPLOY_VERIFY
