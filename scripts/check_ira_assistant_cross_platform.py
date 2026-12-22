@@ -68,7 +68,7 @@ checks.update({
     "unused procedural avatar and GLB are not precached": "/assets/js/ira-avatar-3d.js" not in read("service-worker.js") and "/assets/models/ira/ira-avatar.glb" not in read("service-worker.js"),
     "assistant exposes a visible stop-speaking button": 'id="assistant-stop"' in page and "Остановить голос" in page,
     "stop button cancels browser speech and Android native TTS": 'stopButton.addEventListener("click"' in runtime and "speechSynthesis.cancel()" in runtime and "nativeVoice.stopSpeaking()" in runtime,
-    "assistant dialogue calls the local model instead of random filler": "window.komarovaDesktop.chat" in runtime and "127.0.0.1:8765/chat" in runtime and "function randomChatter()" not in runtime,
+    "assistant dialogue calls the local model instead of random filler": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8765/chat" in runtime and "function randomChatter()" not in runtime,
 })
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
