@@ -80,10 +80,13 @@ const modelViewer=panel.querySelector("[data-ira-model]");
 const modelToggle=panel.querySelector("[data-ira-model-toggle]");
 const modelNote=document.querySelector("[data-ira-3d-note]");
 if(modelViewer&&modelToggle){
- modelViewer.hidden=true;
  const onModelLoad=()=>{
+  modelViewer.hidden=false;
+  if(portrait)portrait.hidden=true;
+  if(overlay)overlay.hidden=true;
   modelToggle.hidden=false;
-  if(modelNote)modelNote.textContent="Доступен первый фотоориентированный 3D-прототип. Это анатомическая заготовка для проверки, не финальная копия внешности.";
+  modelToggle.textContent="Вернуться к портрету";
+  if(modelNote)modelNote.textContent="Показан первый фотоориентированный 3D-прототип. Его можно вращать мышью или пальцем. Это рабочий кандидат, не финальная копия внешности.";
  };
  modelViewer.addEventListener("load",onModelLoad,{once:true});
  if(modelViewer.loaded)onModelLoad();
@@ -91,14 +94,14 @@ if(modelViewer&&modelToggle){
   if(modelNote)modelNote.textContent="3D-прототип пока не загрузился. Исходный портрет оставлен без изменений.";
  });
  modelToggle.addEventListener("click",()=>{
-  const show=modelViewer.hidden;
+  const show=portrait?.hidden!==true;
   modelViewer.hidden=!show;
   if(portrait)portrait.hidden=show;
   if(overlay)overlay.hidden=show;
   modelToggle.textContent=show?"Вернуться к портрету":"Показать 3D-прототип";
  });
 }
-const note=panel.querySelector("[data-ira-3d-note]");if(note)note.textContent="Полноразмерный портрет Ирочки. Перетаскивайте мышью или пальцем для изменения перспективы, используйте колесо для масштаба, двойное нажатие для сброса вида.";
+const note=panel.querySelector("[data-ira-3d-note]");if(note)note.textContent="Загружаю 3D-прототип Ирочки… Если модель не поддерживается браузером, останется исходный портрет.";
 canvas.setAttribute("aria-label","Объёмная модель Ирочки. Перетаскивайте мышью или пальцем для вращения на 360 градусов. Колесо или щипок меняет масштаб. Клавиши стрелок вращают, Home сбрасывает вид.");
 syncCamera();draw(0);
 window.addEventListener("pagehide",()=>cancelAnimationFrame(raf),{once:true});
