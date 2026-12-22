@@ -184,33 +184,65 @@ jobs:
             fi
             echo "Verified marker: $marker"
           }
-          fetch_page "/release.json" /tmp/kc-release.json
-          fetch_page "/health" /tmp/kc-health.json
-          node <<'NODE'
+          # Cloudflare may briefly serve different deployment versions while the new
+          # build propagates. Require three consecutive exact-SHA responses before
+          # starting smoke tests; one matching edge response is not enough.
+          matched_streak=0
+          for attempt in $(seq 1 24); do
+            nonce="${GITHUB_RUN_ID}-${attempt}-$(date +%s)"
+            RELEASE_CODE="$(curl --connect-timeout 10 --max-time 20 --silent --show-error -H "Cache-Control: no-cache" -o /tmp/kc-release.json -w '%{http_code}' "$BASE/release.json?verify=$nonce" 2>/dev/null || true)"
+            HEALTH_CODE="$(curl --connect-timeout 10 --max-time 20 --silent --show-error -H "Cache-Control: no-cache" -o /tmp/kc-health.json -w '%{http_code}' "$BASE/health?verify=$nonce" 2>/dev/null || true)"
+            if [[ "$RELEASE_CODE" == "200" && "$HEALTH_CODE" == "200" ]] && node <<'NODE'
           const fs = require("node:fs");
-          const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
-          const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
-          const expected = process.env.EXPECTED_RELEASE_SHA || "";
-          const validSha = value => typeof value === "string" && /^[0-9a-f]{40}$/.test(value);
-          console.log("Worker identity fields:", JSON.stringify({
-            project_uid: release.project_uid ?? null,
-            commit_sha: release.commit_sha ?? null,
-            runtime_sha: release.runtime_sha ?? null,
-            asset_sha: release.asset_sha ?? null,
-            health_ok: health.ok ?? null,
-            expected_pages_sha: expected
-          }));
-          if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001") throw new Error("Worker project_uid mismatch.");
-            if (release.app_name !== "Ира Комарова") throw new Error("Worker app_name mismatch.");
-          if (!validSha(release.commit_sha) || !validSha(release.runtime_sha) || !validSha(release.asset_sha)) {
-            throw new Error("Worker identity requires valid commit_sha, runtime_sha and asset_sha values.");
+          try {
+            const release = JSON.parse(fs.readFileSync("/tmp/kc-release.json", "utf8"));
+            const health = JSON.parse(fs.readFileSync("/tmp/kc-health.json", "utf8"));
+            const expected = process.env.EXPECTED_RELEASE_SHA || "";
+            const validSha = value => typeof value === "string" && /^[0-9a-f]{40}$/.test(value);
+            const identity = {
+              project_uid: release.project_uid ?? null,
+              commit_sha: release.commit_sha ?? null,
+              runtime_sha: release.runtime_sha ?? null,
+              asset_sha: release.asset_sha ?? null,
+              health_ok: health.ok ?? null,
+              expected_pages_sha: expected
+            };
+            console.log("Worker identity fields:", JSON.stringify(identity));
+            if (release.project_uid !== "KCORE-7F3A6B2E-2026-0001" || release.app_name !== "Ира Комарова") {
+              throw new Error("Worker project identity mismatch.");
+            }
+            if (!validSha(expected) || !validSha(release.commit_sha) ||
+                !validSha(release.runtime_sha) || !validSha(release.asset_sha)) {
+              throw new Error("Worker identity contains missing or invalid SHA values.");
+            }
+            if (release.commit_sha !== expected || release.runtime_sha !== expected ||
+                release.asset_sha !== expected || health.ok !== true) {
+              throw new Error("Worker deployment is not synchronized with the exact Pages source commit.");
+            }
+          } catch (error) {
+            console.error(error.message);
+            process.exit(1);
           }
-          if (!validSha(expected) || release.commit_sha !== expected || release.runtime_sha !== expected || release.asset_sha !== expected) {
-            throw new Error("Worker deployment is not synchronized with the exact Pages source commit.");
-          }
-          if (health.ok !== true) throw new Error("Worker health check did not return ok=true.");
-          console.log("Verified synchronized Worker release identity:", expected);
           NODE
+            then
+              matched_streak=$((matched_streak + 1))
+              echo "Worker exact-SHA response streak: $matched_streak/3."
+              if [[ "$matched_streak" -ge 3 ]]; then
+                echo "Verified stable Worker release identity: $EXPECTED_RELEASE_SHA"
+                break
+              fi
+            else
+              matched_streak=0
+              echo "Worker release is still propagating (release=$RELEASE_CODE health=$HEALTH_CODE; attempt $attempt/24)."
+            fi
+            if [[ "$attempt" -lt 24 && "$matched_streak" -lt 3 ]]; then sleep 5; fi
+          done
+          if [[ "$matched_streak" -lt 3 ]]; then
+            echo "::error::Worker did not return three consecutive responses for the exact Pages commit."
+            cat /tmp/kc-release.json 2>/dev/null || true
+            cat /tmp/kc-health.json 2>/dev/null || true
+            exit 1
+          fi
           fetch_page "/" /tmp/kc-home.html
           require_marker /tmp/kc-home.html 'id="kc-home-title"'
           require_marker /tmp/kc-home.html 'class="kc-family-gallery"'
