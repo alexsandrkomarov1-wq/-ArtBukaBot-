@@ -80,6 +80,32 @@ try {
   }));
   assert.equal(image.visible, true, "real full-body portrait must be visible");
   assert.ok(image.width > 0 && image.height > 0 && image.source, "portrait must decode from the local bundled payload: " + JSON.stringify(image));
+  const modelViewer = page.locator("model-viewer[data-ira-model]");
+  const modelToggle = page.locator("[data-ira-model-toggle]");
+  assert.equal(await modelViewer.evaluate(model => model.hidden), true,
+    "3D model must stay hidden until the user explicitly selects it");
+  assert.equal(await portrait.evaluate(img => !img.hidden && getComputedStyle(img).display !== "none"), true,
+    "portrait must remain visible after the GLB component initializes");
+  if (await modelToggle.evaluate(button => button.hidden)) {
+    await modelViewer.evaluate(model => model.dispatchEvent(new Event("load")));
+  }
+  await modelToggle.waitFor({ state: "visible", timeout: 5000 });
+  assert.equal(await portrait.evaluate(img => !img.hidden && getComputedStyle(img).display !== "none"), true,
+    "successful GLB load must not hide the portrait");
+  await modelToggle.click();
+  assert.equal(await modelViewer.evaluate(model => !model.hidden), true,
+    "explicit button action must reveal the 3D model");
+  assert.equal(await portrait.evaluate(img => img.hidden), true,
+    "portrait may hide only after the user selects 3D");
+  assert.match(await modelToggle.innerText(), /Вернуться к портрету/,
+    "3D mode must offer a return-to-portrait action");
+  await modelToggle.click();
+  assert.equal(await modelViewer.evaluate(model => model.hidden), true,
+    "return action must hide the 3D model");
+  assert.equal(await portrait.evaluate(img => !img.hidden), true,
+    "return action must restore the full-body portrait");
+  assert.match(await modelToggle.innerText(), /Показать 3D-прототип/,
+    "portrait mode must offer an explicit 3D action");
   assert.equal(await page.locator("canvas[data-ira-3d]").evaluate(canvas => canvas.hidden), true,
     "synthetic canvas must not replace the supplied portrait");
   const box = await portrait.boundingBox();
