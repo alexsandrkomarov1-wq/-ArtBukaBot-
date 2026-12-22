@@ -608,7 +608,7 @@ jobs:
   # Normal pushes validate packages; append [publish-platform] only to the explicitly approved release commit to publish installers.
   publish-platform-release:
     if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')) || (github.event_name == 'workflow_dispatch' && inputs.approve_release == true))
-    name: Publish unified Windows, Linux and Android release
+    name: Publish unified Android, Windows, Linux and macOS release
     runs-on: ubuntu-latest
     needs: [build-android, build-windows, build-linux, build-macos, bundle-download]
     permissions:
