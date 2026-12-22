@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const params = new URLSearchParams(window.location.search);
-  if (params.has("embed") || params.has("native") || window.__KCAssistantFloatReady) return;
+  if (params.has("embed") || params.has("native") || document.querySelector("[data-ira-media-embed]") || window.__KCAssistantFloatReady) return;
   window.__KCAssistantFloatReady = true;
 
   const base = (document.documentElement.dataset.baseurl || "").replace(/\/$/, "");

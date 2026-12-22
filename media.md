@@ -15,10 +15,28 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 .media-details[open]>summary::after{content:"−"}
 .media-details[open]>section,.media-details[open]>.archive-player{margin:0;padding:18px;border-top:1px solid #e7dfd6}
 @media(max-width:600px){.media-details>summary{padding:13px 14px}.media-details[open]>section,.media-details[open]>.archive-player{padding:12px}}
+
+.media-ira-family{max-width:1120px;margin:26px auto 30px;padding:clamp(14px,2.4vw,24px);border:1px solid #dfd3e8;border-radius:22px;background:linear-gradient(145deg,#fbf8fd 0%,#fffdf9 68%);box-shadow:0 12px 34px rgba(55,39,79,.09)}
+.media-ira-family__head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-bottom:12px}.media-ira-family__eyebrow{margin:0 0 5px;color:#987baf;font:700 11px/1.4 system-ui,sans-serif;letter-spacing:.12em}.media-ira-family__head h2{margin:0;color:#40334d;font:500 clamp(1.35rem,3vw,1.9rem)/1.2 Georgia,serif}.media-ira-family__head p:last-child{margin:7px 0 0;color:#716879;font-size:.9rem;line-height:1.55}.media-ira-family__status{align-self:center;padding:7px 11px;border:1px solid #e4d9eb;border-radius:999px;background:#fff;color:#6b5b78;font-size:.75rem}.media-ira-family__frame{overflow:hidden;border:1px solid #e5dce9;border-radius:16px;background:#fff;box-shadow:0 5px 18px rgba(55,39,79,.06)}.media-ira-family__frame iframe{display:block;width:100%;height:760px;border:0;background:#fff}.media-ira-family__links{display:flex;gap:9px;flex-wrap:wrap;margin-top:14px}.media-ira-family__links a,.media-ira-family__links button{display:inline-flex;align-items:center;justify-content:center;min-height:40px;padding:8px 13px;border:1px solid #d9cde3;border-radius:12px;background:#fff;color:#554466;text-decoration:none;font:600 13px/1.35 system-ui,sans-serif;cursor:pointer}.media-ira-family__links a:hover,.media-ira-family__links button:hover{background:#f4eef8;border-color:#bca9ce}.media-ira-family__note{margin:10px 0 0;color:#857b89;font-size:.76rem;line-height:1.5}
+@media(max-width:600px){.media-ira-family{margin:18px -6px 24px;padding:12px;border-radius:16px}.media-ira-family__frame iframe{height:820px}.media-ira-family__status{font-size:.7rem}.media-ira-family__links>*{flex:1 1 44%}}
 </style>
 
 <h1 class="media-page-title">Моменты моей жизни</h1>
 <p class="media-intro">Здесь хранятся фотографии и семейная память. Семейный альбом и облачное хранилище собраны на одной странице.</p>
+<section class="media-ira-family" data-ira-media-embed aria-labelledby="media-ira-family-title">
+  <div class="media-ira-family__head"><div><p class="media-ira-family__eyebrow">KOMAROVA_CORE · СЕМЕЙНОЕ ПРОСТРАНСТВО</p><h2 id="media-ira-family-title">Ирочка · семейный помощник</h2><p>Голосовой помощник теперь находится прямо в медиатеке. Спросите об альбоме, семейных разделах или откройте нужный инструмент.</p></div><span class="media-ira-family__status">Аватар · микрофон · диалог</span></div>
+  <div class="media-ira-family__frame"><iframe id="media-ira-assistant-frame" title="Ирочка, встроенный голосовой семейный помощник" src="{{ '/assistant/' | relative_url }}?embed=1&amp;family=1" loading="eager" allow="microphone; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <nav class="media-ira-family__links" aria-label="Разделы семейного помощника">
+    <button type="button" data-family-helper-open>Открыть семейного помощника</button>
+    <a href="{{ '/family-board/' | relative_url }}">Семейная доска</a>
+    <a href="{{ '/events/' | relative_url }}">Семейный календарь</a>
+    <a href="{{ '/tasks/' | relative_url }}">Задачи семьи</a>
+    <a href="{{ '/books/' | relative_url }}">Книги и истории</a>
+    <a href="{{ '/travel/' | relative_url }}">Путешествия</a>
+  </nav>
+  <p class="media-ira-family__note">Микрофон включается только после нажатия внутри окна Ирочки. В браузере распознавание зависит от возможностей браузера; полноценный диалог с локальной моделью пока доступен через Windows-приложение при запущенном локальном сервере. Семейные фото не передаются помощнику автоматически.</p>
+</section>
+
 <nav class="archive-footer-links" aria-label="Инструменты семейной медиатеки"><a class="media-button" href="{{ '/media-player/' | relative_url }}#local-media-workspace">Открыть семейную медиастудию · фото, видео и редактор</a><a href="{{ '/family-board/' | relative_url }}">Каталог источников и семейная доска</a></nav>
 <div class="mini-install-row"><button type="button" data-pwa-install>Установить семейное приложение</button><span data-pwa-status role="status" aria-live="polite">На телефоне можно добавить сайт на главный экран.</span><div class="pwa-install-help" data-pwa-help hidden><strong>Как добавить сайт:</strong><ol><li>На Android или Windows открой меню браузера и выбери «Установить приложение».</li><li>На iPhone открой Safari, нажми «Поделиться», затем «На экран Домой».</li></ol></div></div>
 <section class="media-gallery archive-gallery" id="repository-photo-gallery" aria-labelledby="repository-photo-gallery-title" data-gallery-photos="{{ '/assets/media/photos/1.jpg' | relative_url }}|{{ '/assets/media/photos/2.jpg' | relative_url }}|{{ '/assets/media/photos/3.jpg' | relative_url }}|{{ '/assets/media/photos/4.jpg' | relative_url }}|{{ '/assets/media/photos/5.jpg' | relative_url }}|{{ '/assets/media/photos/6.jpg' | relative_url }}|{{ '/assets/media/photos/11.jpg' | relative_url }}">
