@@ -25,7 +25,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 <p class="media-intro">Здесь хранятся фотографии и семейная память. Семейный альбом и облачное хранилище собраны на одной странице.</p>
 <section class="media-ira-family" data-ira-media-embed aria-labelledby="media-ira-family-title">
   <div class="media-ira-family__head"><div><p class="media-ira-family__eyebrow">KOMAROVA_CORE · СЕМЕЙНОЕ ПРОСТРАНСТВО</p><h2 id="media-ira-family-title">Ирочка · семейный помощник</h2><p>Голосовой помощник теперь находится прямо в медиатеке. Спросите об альбоме, семейных разделах или откройте нужный инструмент.</p></div><span class="media-ira-family__status">Аватар · микрофон · диалог</span></div>
-  <div class="media-ira-family__frame"><iframe id="media-ira-assistant-frame" title="Ирочка, встроенный голосовой семейный помощник" src="{{ '/assistant/' | relative_url }}?embed=1&amp;family=1" loading="eager" allow="microphone; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
+  <div class="media-ira-family__frame"><iframe id="media-ira-assistant-frame" title="Ирочка, встроенный голосовой семейный помощник" src="{{ '/assistant/' | relative_url }}?embed=1&amp;family=1&amp;v=20261222-media-family-1" loading="eager" allow="microphone; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe></div>
   <nav class="media-ira-family__links" aria-label="Разделы семейного помощника">
     <button type="button" data-family-helper-open>Открыть семейного помощника</button>
     <a href="{{ '/family-board/' | relative_url }}">Семейная доска</a>
