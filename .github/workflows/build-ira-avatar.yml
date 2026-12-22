@@ -7,7 +7,7 @@ on:
       - ".github/workflows/build-ira-avatar.yml"
   workflow_dispatch:
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: ira-avatar-3d-photo22-review-1
   cancel-in-progress: false
@@ -45,3 +45,21 @@ jobs:
           path: artifacts/ira-avatar-candidate/
           if-no-files-found: error
           retention-days: 30
+      - name: Publish candidate as the live avatar (explicit publish commit only)
+        if: github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-avatar]')
+        run: |
+          cp artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.glb assets/models/ira/ira-avatar.glb
+          cp artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.json assets/models/ira/ira-avatar.json
+          python3 - <<'PY'
+          import json
+          p = 'assets/models/ira/ira-avatar.json'
+          with open(p, encoding='utf-8') as f: data = json.load(f)
+          data['stage'] = 'published procedural review candidate; not a finished likeness sculpt'
+          data['not_final'] = True
+          with open(p, 'w', encoding='utf-8') as f: json.dump(data, f, ensure_ascii=False, indent=2); f.write('\\n')
+          PY
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add assets/models/ira/ira-avatar.glb assets/models/ira/ira-avatar.json
+          git commit -m 'Publish IRA avatar procedural review candidate'
+          git push origin HEAD:main
