@@ -90,9 +90,11 @@ head=loft("IRA_Head",[
 parts=[]
 for side in (-1,1):
     x=side
-    parts.append(loft("IRA_Leg_"+("L" if side<0 else "R"),[
+    leg=loft("IRA_Leg_"+("L" if side<0 else "R"),[
       (.12,.055,.065,0),(.22,.06,.07,0),(.38,.075,.082,0),(.58,.085,.09,0),
-      (.76,.09,.095,0),(.88,.095,.10,0)],M["Skin"],24))
+      (.76,.085,.09,0),(.88,.075,.085,0)],M["Skin"],32)
+    for v in leg.data.vertices: v.co.x += side*.075
+    parts.append(leg)
     parts.append(ellipsoid("IRA_Foot_"+str(side),(x*.075,-.075,.075),(.065,.16,.055),M["Skin"]))
     # Arms are tapered continuous lofts following the relaxed pose.
     # Slightly bent elbows are represented by a curved chain of sections.
@@ -145,6 +147,23 @@ for s in (-1,1):
     ellipsoid("IRA_EyeWhite_"+str(s),(s*.041,-.083,1.565),(.022,.010,.012),M["EyeWhite"],20,12)
     ellipsoid("IRA_Iris_"+str(s),(s*.041,-.094,1.565),(.009,.005,.009),M["Eyes"],16,10)
     tube("IRA_Brow_"+str(s),[(s*.064,-.087,1.588),(s*.042,-.094,1.594),(s*.022,-.087,1.59)],.004,M["Hair"],3)
+# Facial shaping: cheek volume, tapered nose bridge, nostrils, eyelids and defined lips.
+for s in (-1,1):
+    ellipsoid("IRA_Cheek_"+str(s),(s*.058,-.064,1.525),(.044,.026,.035),M["Skin"],28,18)
+    ellipsoid("IRA_Eyelid_"+str(s),(s*.041,-.088,1.576),(.026,.012,.014),M["Skin"],24,14)
+    tube("IRA_UpperLash_"+str(s),[(s*.066,-.096,1.572),(s*.047,-.101,1.579),(s*.025,-.096,1.574)],.0025,M["Hair"],3)
+    ellipsoid("IRA_Nostril_"+str(s),(s*.009,-.124,1.523),(.004,.004,.003),M["SkinShade"],12,8)
+# Nose bridge and soft tip, oriented toward the front (-Y).
+ellipsoid("IRA_Nose_Bridge",(0,-.091,1.548),(.010,.020,.030),M["Skin"],24,16)
+ellipsoid("IRA_Nose_Tip",(0,-.116,1.529),(.014,.014,.010),M["Skin"],20,12)
+# Upper and lower lip volumes rather than a single wire-like mouth.
+ellipsoid("IRA_Upper_Lip",(0,-.101,1.496),(.027,.009,.006),M["Lips"],24,12)
+ellipsoid("IRA_Lower_Lip",(0,-.099,1.488),(.023,.008,.006),M["Lips"],24,12)
+tube("IRA_Mouth_Line",[(-.024,-.108,1.492),(0,-.110,1.491),(.024,-.108,1.492)],.0025,M["SkinShade"],3)
+# Subtle forehead fringe and individually visible chestnut strands frame the face.
+for s in (-1,1):
+    tube("IRA_Front_Hair_"+str(s),[(s*.012,-.072,1.69),(s*.045,-.091,1.665),(s*.075,-.094,1.625),(s*.09,-.078,1.58)],.018,M["Hair"],6)
+    tube("IRA_Long_Hair_Strands_"+str(s),[(s*.105,-.005,1.60),(s*.13,-.018,1.46),(s*.15,-.005,1.29),(s*.17,.018,1.12)],.012,M["Hair"],5)
 ellipsoid("IRA_Nose",(0,-.104,1.535),(.014,.025,.024),M["Skin"],20,12)
 tube("IRA_Lips",[(-.025,-.091,1.495),(0,-.101,1.492),(.025,-.091,1.495)],.006,M["Lips"],3)
 for s in (-1,1):
@@ -172,7 +191,7 @@ for s,suf in [(-1,"L"),(1,"R")]:
       ("upper_arm."+suf,(s*.22,0,1.30),(s*.28,0,.99),"chest"),
       ("forearm."+suf,(s*.28,0,.99),(s*.30,0,.70),"upper_arm."+suf),
       ("hand."+suf,(s*.30,0,.70),(s*.30,0,.62),"forearm."+suf),
-      ("thigh."+suf,(s*.10,0,.88),(s*.085,0,.48),"root"),
+      ("thigh."+suf,(s*.075,0,.88),(s*.075,0,.48),"root"),
       ("shin."+suf,(s*.085,0,.48),(s*.075,0,.12),"thigh."+suf),
       ("foot."+suf,(s*.075,0,.12),(s*.075,-.14,.04),"shin."+suf)]
 edit={}
