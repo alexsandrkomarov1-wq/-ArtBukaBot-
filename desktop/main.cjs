@@ -215,6 +215,11 @@ function configureAutoUpdates() {
     setImmediate(() => autoUpdater.quitAndInstall(false, true));
     return { ok: true };
   });
+  ipcMain.handle("updater:restart", async () => {
+    if (!app.isPackaged || process.platform !== "win32") return { ok: false, message: "Перезапуск обновления доступен только в установленном Windows-приложении." };
+    setTimeout(() => { app.relaunch(); app.exit(0); }, 100);
+    return { ok: true, message: "Windows-приложение перезапускается." };
+  });
 }
   ipcMain.handle("app:close-window", async () => { if (windowRef && !windowRef.isDestroyed()) windowRef.close(); return { ok: true }; });
 async function createWindow(port) {
