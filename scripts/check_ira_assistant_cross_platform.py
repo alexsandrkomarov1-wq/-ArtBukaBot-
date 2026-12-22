@@ -48,8 +48,8 @@ checks = {
     "assistant routes Windows desktop dialogue through the local model and keeps voice output": 'window.komarovaDesktop.chat' in runtime and 'conversation.push' in runtime and 'say(result.text)' in runtime and 'nativeVoice.speak(message)' in runtime,
     "Windows desktop clears only its loopback PWA worker/cache before opening the packaged site": 'clearStorageData({' in desktop and '"serviceworkers", "cachestorage"' in desktop and 'origin: "http://127.0.0.1:" + port' in desktop,
     "Local Windows package unregisters and skips browser PWA workers": "isLocalPackage" in pwa_install and "navigator.serviceWorker.getRegistrations()" in pwa_install and 'if (!isLocalPackage && "serviceWorker" in navigator' in pwa_install,
-    "media page embeds the live Ira assistant with microphone permission": 'data-ira-media-embed' in media and 'id="media-ira-assistant-frame"' in media and 'assistant/?embed=1&amp;family=1' in media and 'allow="microphone; autoplay"' in media,
-    "media page connects the assistant to family tools and the existing family helper": 'data-family-helper-open' in media and 'family-board/' in media and 'events/' in media and 'tasks/' in media and 'books/' in media and 'travel/' in media,
+    "media page keeps the assistant separate from the photo archive": "media-ira-family" not in media and "media-ira-assistant-frame" not in media and "assistant/?embed" not in media,
+    "dedicated assistant page includes the live 3D model viewer and local GLB": "data-ira-model" in page and "assets/models/ira/ira-avatar.glb" in page and "model-viewer.min.js" in page,
     "global floating launcher does not duplicate the assistant already embedded in media": 'document.querySelector("[data-ira-media-embed]")' in panel,
 }
 failed = [name for name, ok in checks.items() if not ok]
@@ -61,7 +61,8 @@ print("Cross-platform Ira assistant contract passed.")
 
 avatar3d = read("assets/js/ira-avatar-3d.js")
 checks.update({
-    "assistant preserves the supplied full-body portrait instead of hiding it behind a synthetic model": "canvas.hidden=true" in avatar3d and "portrait.hidden=false" in avatar3d,
+    "assistant preserves the supplied full-body portrait as a fallback": "canvas.hidden=true" in avatar3d and "portrait.hidden=false" in avatar3d,
+    "assistant displays the published GLB automatically when model-viewer loads": "modelViewer.hidden=false" in avatar3d and "portrait.hidden=true" in avatar3d and "modelToggle.hidden=false" in avatar3d,
     "visible portrait supports pointer perspective adjustment and wheel zoom": "pointerdown" in runtime and "pointermove" in runtime and "addEventListener(\"wheel\"" in runtime,
     "avatar animates while listening and speaking": "is-speaking" in avatar3d and "is-listening" in avatar3d and "const mouth=" in avatar3d,
     "avatar geometry is cached offline": "/assets/js/ira-avatar-3d.js" in read("service-worker.js"),
