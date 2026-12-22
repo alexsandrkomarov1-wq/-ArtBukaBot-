@@ -39,6 +39,8 @@ checks = {
     "Web runtime displays actual native speech lifecycle": "onTtsQueued:" in runtime and "onSpeechStart:" in runtime and "onTtsReady:" in runtime and "Ирочка говорит…" in runtime,
     "avatar canvas uses the supplied full-body photo instead of procedural doll geometry": "ctx.drawImage(portrait" in avatar and "function sphere(" not in avatar and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
     "assistant voice state is reflected in the photo stage without generated facial geometry": ".assistant-avatar.is-speaking{" in page and ".assistant-avatar.is-listening{" in page and "stage.classList.contains(\"is-speaking\")" in avatar,
+    "assistant has valid idle, speaking and listening figure animations": "@keyframes ira-figure-idle" in page and "@keyframes ira-figure-speaking" in page and "@keyframes ira-figure-listening" in page,
+    "photo canvas visibly animates and resumes after page restoration": "pageshow" in avatar and "Math.sin(now * .0009) * .022" in avatar and "Math.sin(now * .009) * .012" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
     "Assistant page cache-busts the local dialogue runtime": "20261222-ira-local-dialogue-4" in page,
