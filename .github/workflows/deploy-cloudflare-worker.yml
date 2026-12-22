@@ -25,7 +25,7 @@ jobs:
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
       - name: Reject malformed project-owner URLs in checked-out source
-        run: python3 scripts/check_project_urls.py
+        run: python3 scripts/check_project_urls.py --self-test && python3 scripts/check_project_urls.py
       - name: Check that this Pages completion is still the current main commit
         id: freshness
         env:
@@ -72,7 +72,7 @@ jobs:
           PY
       - name: Reject malformed project-owner URLs in deployed Pages artifact
         if: steps.freshness.outputs.stale != 'true'
-        run: python3 scripts/check_project_urls.py --site-root ./_site
+        run: python3 scripts/check_project_urls.py --self-test && python3 scripts/check_project_urls.py --site-root ./_site
       - name: Verify generated homepage and assets
         if: steps.freshness.outputs.stale != 'true'
         run: |
