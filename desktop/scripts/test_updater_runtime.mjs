@@ -39,6 +39,12 @@ try {
   assert.equal(contract.frozen, true);
   assert.match(contract.origin, /^http:\/\/127\.0\.0\.1:/);
 
+  await page.waitForFunction(() => {
+    const button = document.querySelector(".kcore-update-banner [data-update]");
+    return button && button.textContent.trim() === "Проверить Windows";
+  }, null, { timeout: 30000 });
+  console.log("PASS Windows-specific update button is visible instead of the browser PWA fallback");
+
   const unsubscribeType = await page.evaluate(() => {
     const unsubscribe = window.komarovaUpdater.onStatus(() => {});
     if (typeof unsubscribe === "function") unsubscribe();

@@ -333,6 +333,8 @@ jobs:
         if: steps.windows-signing.outputs.enabled != 'true'
         working-directory: desktop
         run: npm run dist:win
+      - name: Test the packaged Windows updater button against public GitHub release metadata
+        run: node desktop/scripts/test_packaged_updater_runtime.mjs
       - name: Verify installer and application Authenticode signatures
         if: steps.windows-signing.outputs.enabled == 'true'
         shell: pwsh
@@ -353,6 +355,12 @@ jobs:
           if ((Get-Item $installer).Length -lt 1MB) { throw "Windows installer is unexpectedly small." }
           $metadata = Resolve-Path "desktop/dist/latest.yml" -ErrorAction Stop
           if ((Get-Item $metadata).Length -lt 20) { throw "electron-updater latest.yml is missing or empty." }
+          $expectedVersion = node -p "require('./desktop/package.json').version"
+          $metadataText = Get-Content $metadata -Raw
+          if ($metadataText -notmatch "(?m)^version:\s*$([regex]::Escape($expectedVersion))\s*$") { throw "latest.yml version does not match desktop/package.json ($expectedVersion)." }
+          if ($metadataText -notmatch "Ira-Komorova-Setup\.exe") { throw "latest.yml does not point to the published Windows installer filename." }
+          $package = Get-Content "desktop/package.json" -Raw | ConvertFrom-Json
+          if ($package.build.win.verifyUpdateCodeSignature -ne $false) { throw "Owner policy requires verifyUpdateCodeSignature=false; this setting does not sign the installer." }
           $blockmap = Get-ChildItem "desktop/dist" -Filter "*.blockmap" | Select-Object -First 1
           if (-not $blockmap) { throw "electron-updater blockmap is missing." }
           Write-Host "Installer, latest.yml and blockmap are present."
