@@ -30,6 +30,35 @@ jobs:
         run: |
           if ($PSVersionTable.PSVersion -ne [version]"7.7.0") { throw "Expected PowerShell 7.7.0, got $($PSVersionTable.PSVersion)" }
           $PSVersionTable.PSVersion.ToString()
+      - name: Validate PowerShell syntax and launcher text integrity
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          $sourceFiles = Get-ChildItem -Path . -Recurse -File -Include *.ps1,*.psm1,*.psd1 |
+            Where-Object { $_.FullName -notmatch '[\\/](\.git|node_modules|vendor)[\\/]' }
+          foreach ($file in $sourceFiles) {
+            $tokens = $null
+            $errors = $null
+            [System.Management.Automation.Language.Parser]::ParseFile($file.FullName, [ref]$tokens, [ref]$errors) | Out-Null
+            if ($errors.Count -gt 0) {
+              $details = ($errors | ForEach-Object { "$($_.Extent.StartLineNumber): $($_.Message)" }) -join '; '
+              throw "PowerShell parse error in $($file.FullName): $details"
+            }
+          }
+          $launcherPath = Join-Path $PWD 'desktop/windows/KOMAROVA_CORE_LAUNCHER.ps1'
+          $launcher = [System.IO.File]::ReadAllText($launcherPath, [System.Text.Encoding]::UTF8)
+          if ($launcher -match 'C:\\Users\\KomarovA\\KOMAROVA_CORE') { throw 'Launcher contains a fixed user drive path.' }
+          if ($launcher -match 'Get-Command pwsh\.exe') { throw 'Launcher still has an unnecessary pwsh.exe dependency.' }
+          if (-not $launcher.Contains('$py.Source -ArgumentList')) { throw 'Launcher Python process arguments changed unexpectedly.' }
+          if (-not $launcher.StartsWith('# KOMAROVA_CORE unified dispatcher')) { throw 'Launcher first-line marker is missing or truncated.' }
+          if ($launcher -match '(?m)^[\t ]+        shell: pwsh
+        run: ./tools/test-komarova-core.ps1
+      - name: Test multi-project control center in isolated temporary directory
+        shell: pwsh
+        run: ./tools/test-project-control.ps1
+) { throw 'Launcher contains whitespace-only lines.' }
+          if (-not $launcher.EndsWith([char]10)) { throw 'Launcher is missing its final newline.' }
+          Write-Host "Validated $($sourceFiles.Count) PowerShell source files and launcher invariants."
       - name: Test local time logger in isolated temporary directory
         shell: pwsh
         run: ./tools/test-komarova-core.ps1
