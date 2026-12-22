@@ -22,8 +22,8 @@ description: Интерактивный просмотр 3D-модели Иро�
 <section>
   <p class="eyebrow">KOMAROVA_CORE · 3D AVATAR</p>
   <h1>Ирочка · интерактивная 3D-модель</h1>
-  <p>Сравнение оригинальной фотографии 22.jpg с контрольной 3D-моделью из коммита fd672ed4. Контрольная модель сохранена для сравнения и не является принятой скульптурой.</p>
-  <div class="ira-compare"><figure class="ira-reference"><img src="{{ '/22.jpg' | relative_url }}" alt="Оригинальная фотография 22.jpg, полный рост, платье и положение рук и ног" loading="eager"><figcaption><strong>Оригинал · 22.jpg</strong><br>Эталон для силуэта, платья, рук и ног.</figcaption></figure><div><p><strong>Контрольная 3D-модель · fd672ed4</strong></p><div id="ira-viewer">
+  <p>Сравнение оригинальной фотографии 22.jpg с опубликованной рабочей 3D-моделью-кандидатом. Контрольная модель fd672ed4 сохранена отдельно и не изменяется.</p>
+  <div class="ira-compare"><figure class="ira-reference"><img src="{{ '/22.jpg' | relative_url }}" alt="Оригинальная фотография 22.jpg, полный рост, платье и положение рук и ног" loading="eager"><figcaption><strong>Оригинал · 22.jpg</strong><br>Эталон для силуэта, платья, рук и ног.</figcaption></figure><div><p><strong>Опубликованная 3D-модель · текущий кандидат</strong></p><div id="ira-viewer">
     <canvas id="ira-canvas" aria-label="Интерактивная трёхмерная модель Ирочки"></canvas>
     <div class="hud">
       <div class="panel"><div class="title">Ирочка</div><div class="sub">KOMAROVA_CORE · GLB</div></div>
@@ -44,7 +44,7 @@ import {GLTFLoader} from 'https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js
 import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.152.2/examples/jsm/controls/OrbitControls.js';
 const canvas=document.getElementById('ira-canvas');
 const status=document.getElementById('ira-status');
-const modelUrl={{ '/assets/models/ira/ira-avatar-control-fd672ed4.glb' | relative_url | jsonify }};
+const modelUrl={{ '/assets/models/ira/ira-avatar.glb' | relative_url | jsonify }};
 const renderer=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true,powerPreference:'default'});
 renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.5));
 renderer.setSize(canvas.clientWidth,canvas.clientHeight,false);
