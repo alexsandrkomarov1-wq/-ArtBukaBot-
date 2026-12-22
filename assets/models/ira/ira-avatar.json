@@ -1,6 +1,6 @@
 {
   "name": "Ирочка",
-  "stage": "manual photo-referenced anatomical blockout",
+  "stage": "published procedural review candidate; not a finished likeness sculpt",
   "height_m": 1.68,
   "references": [
     "22.jpg",
@@ -11,7 +11,7 @@
     "10.jpg",
     "18.jpg"
   ],
-  "measurement_method": "manual starting estimates; photographs are not automatically loaded or measured",
+  "measurement_method": "manual shape refinement using 22.jpg as a packed visual reference; no automatic photogrammetry or biometric reconstruction",
   "depth_note": "Body depth and hidden surfaces are estimated; no calibrated side/back views.",
   "not_final": true
-}
+}\n
