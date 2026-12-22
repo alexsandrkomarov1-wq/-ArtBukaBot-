@@ -14,6 +14,7 @@ const checks = [
   ["electron-updater dependency exists", Boolean(pkg.dependencies?.["electron-updater"])],
   ["preload exposes the updater bridge", /exposeInMainWorld\(["']komarovaUpdater["']/.test(preload)],
   ["bridge exposes check/install/status", /check:\s*\(\)\s*=>\s*invokeWithTimeout\(["']updater:check["']/.test(preload) && /install:\s*\(\)\s*=>\s*invokeWithTimeout\(["']updater:install["']/.test(preload) && /onStatus:\s*callback/.test(preload)],
+  ["bridge exposes stalled-update restart recovery", /restart:\s*\(\)\s*=>\s*invokeWithTimeout\(["']updater:restart["']/.test(preload) && /ipcMain\.handle\(["']updater:restart["']/.test(main) && /app\.relaunch\(\)/.test(main) && /window\.komarovaUpdater\.restart\(\)/.test(renderer)],
   ["main process handles updater IPC", /ipcMain\.handle\(["']updater:check["']/.test(main) && /ipcMain\.handle\(["']updater:install["']/.test(main)],
   ["main process configures electron-updater", /function configureAutoUpdates\s*\(/.test(main) && /configureAutoUpdates\(\);/.test(main) && /autoUpdater\.checkForUpdates\(\)/.test(main) && /autoUpdater\.downloadUpdate\(\)/.test(main) && /autoUpdater\.quitAndInstall\(/.test(main)],
   ["BrowserWindow loads the declared preload", /preload:\s*path\.join\(__dirname,\s*["']preload\.cjs["']\)/.test(main)],
