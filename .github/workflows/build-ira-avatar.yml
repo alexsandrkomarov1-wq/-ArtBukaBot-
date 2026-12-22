@@ -30,6 +30,8 @@ jobs:
           test -s references/22.jpg
           IRA_AVATAR_OUT=artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.glb \
           IRA_AVATAR_BLEND_OUT=artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.blend \
+          IRA_REFERENCE_IMAGE=references/22.jpg \
+          IRA_AVATAR_PREVIEW_OUT=artifacts/ira-avatar-candidate/ira-avatar-photo-overlay-review.png \
           blender -b --python tools/ira-avatar-3d/build_ira_avatar.py
           test -s artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.glb
           test -s artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.json
