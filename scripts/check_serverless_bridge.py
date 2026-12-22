@@ -91,7 +91,12 @@ assert "release-identity.generated.js" in (ROOT / "cloudflare/worker/build-site-
 assert "runtimeSha === assetSha" in WORKER
 assert "releaseIdentity:" in WORKER
 assert "cancel-in-progress: false" in DEPLOY_VERIFY
-assert "Windows: отдельный desktop-релиз GitHub" in DEPLOY_VERIFY
+for token in ("Проверить Windows", "window.komarovaUpdater.install()", "window.komarovaUpdater.onStatus(desktopStatus)", "Перезапустить и обновить"):
+    assert token in DEPLOY_VERIFY, f"Windows updater smoke test missing current marker: {token}"
+UPDATER_CHECK = (ROOT / "scripts/check_desktop_updater.cjs").read_text(encoding="utf-8")
+assert "node scripts/check_desktop_updater.cjs" in DEPLOY_VERIFY
+assert "preload exposes the updater bridge" in UPDATER_CHECK
+assert "main process handles updater IPC" in UPDATER_CHECK
 assert "Android: только подписанный APK из GitHub Releases" in DEPLOY_VERIFY
 assert "Браузер: обновляются только файлы PWA" in DEPLOY_VERIFY
 assert "for attempt in $(seq 1 36)" in DEPLOY_VERIFY
