@@ -171,9 +171,9 @@ try {
   assert.ok(stoppedSpeech.cancelled > 0, "stop button must cancel the active speech synthesis queue");
   assert.match(stoppedSpeech.note, /Рассказ остановлен/, "stop action must report that speaking has stopped");
   assert.deepEqual(errors, [], "local package must not throw uncaught JavaScript errors");
-  await context.close();
   await page.locator('[data-assistant-prompt="Открой путешествия"]').click();
   await page.waitForURL(url => url.pathname.endsWith("/travel/"), { timeout: 15000 });
+  await context.close();
   console.log("PASS: local home route, persistent photo canvas avatar, appearance presets, site navigation, local model bridge, speech playback and stop button.");
 } finally {
   await browser.close();
