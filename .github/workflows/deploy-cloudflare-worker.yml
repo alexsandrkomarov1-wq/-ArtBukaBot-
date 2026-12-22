@@ -24,6 +24,8 @@ jobs:
         uses: actions/checkout@v7
         with:
           ref: ${{ github.event.workflow_run.head_sha }}
+      - name: Reject malformed project-owner URLs in checked-out source
+        run: python3 scripts/check_project_urls.py
       - name: Check that this Pages completion is still the current main commit
         id: freshness
         env:
@@ -68,6 +70,9 @@ jobs:
               raise SystemExit("Pages artifact commit does not match the source commit")
           print("Verified shared Pages artifact:", expected)
           PY
+      - name: Reject malformed project-owner URLs in deployed Pages artifact
+        if: steps.freshness.outputs.stale != 'true'
+        run: python3 scripts/check_project_urls.py --site-root ./_site
       - name: Verify generated homepage and assets
         if: steps.freshness.outputs.stale != 'true'
         run: |
