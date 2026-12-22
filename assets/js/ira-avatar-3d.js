@@ -37,12 +37,12 @@
     lastFrame = now; resize(); ctx.clearRect(0, 0, width, height);
     const imageWidth = portrait.naturalWidth, imageHeight = portrait.naturalHeight;
     const fit = Math.min((width * .88) / imageWidth, (height * .94) / imageHeight);
-    const breathing = 1 + Math.sin(now * .0014) * .0035;
+    const breathing = 1 + Math.sin(now * .0014) * .008;
     const talking = stage.classList.contains("is-speaking"), listening = stage.classList.contains("is-listening");
-    const idle = Math.sin(now * .0009) * .009;
-    const voiceMotion = talking ? Math.sin(now * .009) * .004 : listening ? .003 : 0;
+    const idle = Math.sin(now * .0009) * .022;
+    const voiceMotion = talking ? Math.sin(now * .009) * .012 : listening ? .008 : 0;
     const scale = fit * camera.zoom * breathing;
-    const centerX = width * .5 + idle * width, centerY = height * .51 + Math.sin(now * .0012) * height * .003;
+    const centerX = width * .5 + idle * width, centerY = height * .51 + Math.sin(now * .0012) * height * .006;
     ctx.save(); ctx.translate(centerX, centerY);
     ctx.transform(1, camera.x * .12 + voiceMotion, camera.y * .18 + idle, 1, 0, 0);
     ctx.scale(scale, scale); ctx.filter = looks[appearanceIndex].filter;
@@ -94,4 +94,8 @@
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   canvas.setAttribute("aria-label", "Фотографический образ Ирочки в интерактивной 2.5D-сцене. Перетаскивайте мышью или пальцем для небольшого изменения перспективы, колесо меняет масштаб, двойное нажатие сбрасывает вид.");
   window.addEventListener("pagehide", () => cancelAnimationFrame(raf), { once: true });
+  // A page restored from the back-forward cache has already fired pagehide; restart its animation loop.
+  window.addEventListener("pageshow", () => {
+    if (portrait.complete && portrait.naturalWidth) activate();
+  });
 })();
