@@ -292,6 +292,15 @@ jobs:
         run: |
           set -euo pipefail
           BASE="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-"
+          curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/google906c0d53a84665ad.html" -o /tmp/kc-google-verification.html
+          python3 - <<'PY'
+          from pathlib import Path
+          expected = "google-site-verification: google906c0d53a84665ad.html"
+          actual = Path("/tmp/kc-google-verification.html").read_text(encoding="utf-8").strip()
+          if actual != expected:
+              raise SystemExit("Published Google verification HTML is missing or has been replaced.")
+          print("Verified direct Google Search Console HTML response.")
+          PY
           curl --fail --silent --show-error --retry 5 --retry-all-errors "$BASE/sky-atlas/" -o /tmp/kc-sky-atlas.html
           grep -q 'data-kc-natal' /tmp/kc-sky-atlas.html
           grep -q 'data-weather-show' /tmp/kc-sky-atlas.html
