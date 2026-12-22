@@ -1,0 +1,26 @@
+"use strict";
+const fs = require("node:fs");
+const path = require("node:path");
+const root = path.resolve(__dirname, "..");
+const read = file => fs.readFileSync(path.join(root, file), "utf8");
+const main = read("desktop/main.cjs");
+const preload = read("desktop/preload.cjs");
+const pkg = JSON.parse(read("desktop/package.json"));
+const renderer = read("assets/js/app-update.js");
+const checks = [
+  ["Electron preload is packaged", pkg.main === "main.cjs" && pkg.build?.files?.includes("preload.cjs")],
+  ["electron-updater dependency exists", Boolean(pkg.dependencies?.["electron-updater"])],
+  ["preload exposes the updater bridge", /exposeInMainWorld\(["']komarovaUpdater["']/.test(preload)],
+  ["bridge exposes check/install/status", /check:\s*\(\)\s*=>\s*invokeWithTimeout\(["']updater:check["']/.test(preload) && /install:\s*\(\)\s*=>\s*invokeWithTimeout\(["']updater:install["']/.test(preload) && /onStatus:\s*callback/.test(preload)],
+  ["main process handles updater IPC", /ipcMain\.handle\(["']updater:check["']/.test(main) && /ipcMain\.handle\(["']updater:install["']/.test(main)],
+  ["main process configures electron-updater", /function configureAutoUpdates\s*\(/.test(main) && /configureAutoUpdates\(\);/.test(main) && /autoUpdater\.checkForUpdates\(\)/.test(main) && /autoUpdater\.downloadUpdate\(\)/.test(main) && /autoUpdater\.quitAndInstall\(/.test(main)],
+  ["BrowserWindow loads the declared preload", /preload:\s*path\.join\(__dirname,\s*["']preload\.cjs["']\)/.test(main)],
+  ["renderer detects and uses the updater bridge", /window\.komarovaUpdater&&typeof window\.komarovaUpdater\.check/.test(renderer) && /window\.komarovaUpdater\.install\(\)/.test(renderer) && /window\.komarovaUpdater\.onStatus\(desktopStatus\)/.test(renderer)]
+];
+let failed = false;
+for (const [label, ok] of checks) {
+  console.log((ok ? "PASS " : "FAIL ") + label);
+  if (!ok) failed = true;
+}
+if (failed) process.exit(1);
+console.log("Windows Desktop updater bridge source contract verified.");
