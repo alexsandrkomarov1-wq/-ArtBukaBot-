@@ -7,6 +7,10 @@ from mathutils import Vector
 OUT = os.path.abspath(os.environ.get("IRA_AVATAR_OUT", "assets/models/ira/ira-avatar.glb"))
 os.makedirs(os.path.dirname(OUT), exist_ok=True)
 
+# Remove Blender startup cube, camera and light so only the avatar is exported.
+bpy.ops.object.select_all(action="SELECT")
+bpy.ops.object.delete(use_global=False)
+
 # Proportions are normalized from the visible silhouette in 22.jpg.
 # Depth and hidden surfaces are estimated because no orthographic side/back photos exist.
 H = 1.68
