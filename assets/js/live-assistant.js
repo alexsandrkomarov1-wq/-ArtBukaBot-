@@ -87,7 +87,24 @@ function say(text){
  if(!ru)$("assistant-voice-note").textContent="Запрошен русский язык. Если русский голос не установлен, проверьте голоса в настройках устройства.";
 }
 function routeForQuestion(value){const q=String(value||"").toLocaleLowerCase("ru-RU");if(/таро|торо|натальн|астролог|гороскоп|зодиак/.test(q))return {path:"/sky-atlas/",label:"небесный атлас, натальная карта и Таро"};if(/здоров|медицин|самочувств|пульс/.test(q))return {path:"/health/",label:"раздел здоровья"};if(/сказк|на ночь|почитай|прочитай.*(истори|сказ)/.test(q))return {path:"/books/",label:"книжный мир для выбора сказки"};if(/пеш(ую|ей|ком)|прогулк|маршрут|экскурс/.test(q))return {path:"/walk/",label:"пешеходную экскурсию"};if(/городск.*гид|гид пешком/.test(q))return {path:"/walks-module/",label:"городской гид"};if(/карт(а|ы|у|е)|места на карте/.test(q))return {path:"/real-map/",label:"интерактивную карту"};return null;}
-function submit(value){const text=String(value||"").trim();if(!text)return;$("assistant-input").value="";const route=routeForQuestion(text);if(route){$("assistant-answer").textContent="Открываю "+route.label+"…";const message={type:"kc-ira-navigate",path:route.path};if(window.parent!==window)window.parent.postMessage(message,window.location.origin);else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}say(answer(text));}
+const conversation=[];
+async function submit(value){
+ const text=String(value||"").trim();if(!text)return;
+ $("assistant-input").value="";
+ const route=routeForQuestion(text);
+ if(route){$("assistant-answer").textContent="Открываю "+route.label+"…";const message={type:"kc-ira-navigate",path:route.path};if(window.parent!==window)window.parent.postMessage(message,window.location.origin);else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}
+ const desktopChat=window.komarovaDesktop&&typeof window.komarovaDesktop.chat==="function"?window.komarovaDesktop.chat:null;
+ if(!desktopChat){say(answer(text));return;}
+ $("assistant-answer").textContent="Ирочка думает…";
+ $("assistant-voice-note").textContent="Подключаюсь к локальной языковой модели на этом компьютере…";
+ avatarState("thinking");
+ const result=await desktopChat({prompt:text,history:conversation});
+ if(!result||!result.ok){avatarState("idle");$("assistant-answer").textContent="Не удалось получить ответ локальной модели.";$("assistant-voice-note").textContent=(result&&result.message)||"Проверьте, запущен ли локальный сервер модели на 127.0.0.1:8080.";return;}
+ conversation.push({role:"user",content:text},{role:"assistant",content:result.text});
+ if(conversation.length>20)conversation.splice(0,conversation.length-20);
+ say(result.text);
+ $("assistant-voice-note").textContent="Ответ получен от локальной модели: "+String(result.model||"").split(/[\\/]/).pop();
+}
 $("assistant-send").addEventListener("click",()=>submit($("assistant-input").value));
 $("assistant-input").addEventListener("keydown",event=>{if(event.key==="Enter")submit($("assistant-input").value);});
 document.querySelectorAll("[data-assistant-prompt]").forEach(button=>button.addEventListener("click",()=>submit(button.dataset.assistantPrompt)));
