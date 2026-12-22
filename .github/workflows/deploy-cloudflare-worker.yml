@@ -312,8 +312,8 @@ jobs:
           require_marker /tmp/kc-app-update.js "window.komarovaUpdater.install()"
           require_marker /tmp/kc-app-update.js "window.komarovaUpdater.onStatus(desktopStatus)"
           require_marker /tmp/kc-app-update.js "Перезапустить и обновить"
-          require_marker /tmp/kc-app-update.js "Android: только подписанный APK из GitHub Releases"
-          require_marker /tmp/kc-app-update.js "Браузер: обновляются только файлы PWA"
+          require_marker /tmp/kc-app-update.js "Service Worker недоступен. Это окружение не поддерживает обновление PWA; Windows и Android обновляются отдельно."
+          require_marker /tmp/kc-app-update.js "Сайт обновляется автоматически. Для установленной программы скачайте новую версию отдельно."
           require_marker /tmp/kc-app-update.js "data-update"
           fetch_page "/assets/js/kc-knowledge-weather.js" /tmp/kc-weather.js
           require_marker /tmp/kc-weather.js "observedAt"

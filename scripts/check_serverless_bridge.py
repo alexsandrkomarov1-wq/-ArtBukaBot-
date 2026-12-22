@@ -97,6 +97,7 @@ UPDATER_CHECK = (ROOT / "scripts/check_desktop_updater.cjs").read_text(encoding=
 assert "node scripts/check_desktop_updater.cjs" in DEPLOY_VERIFY
 assert "preload exposes the updater bridge" in UPDATER_CHECK
 assert "main process handles updater IPC" in UPDATER_CHECK
+assert "Android updater checks permanent GitHub Releases" in UPDATER_CHECK
 assert "Android: только подписанный APK из GitHub Releases" in DEPLOY_VERIFY
 assert "Браузер: обновляются только файлы PWA" in DEPLOY_VERIFY
 assert "for attempt in $(seq 1 36)" in DEPLOY_VERIFY
