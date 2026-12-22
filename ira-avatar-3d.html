@@ -1,35 +1,17 @@
 ---
 layout: ira-scene
-title: Ирочка · отдельная 3D-сцена
+title: Ирочка · голосовой помощник
 permalink: /ira-avatar-3d/
-description: Изолированная 3D-сцена и проверка скелетной анимации модели Ирочки.
+description: Голосовой помощник Ирочка.
 ---
 <style>
-.ira-scene{max-width:1180px;margin:0 auto;padding:24px 18px 40px;color:#f8f2f8;font-family:Georgia,serif}
-.ira-scene__top{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:16px}
-.ira-scene__back{color:#eadcf2;text-decoration:none;border:1px solid #ffffff35;border-radius:999px;padding:9px 14px;font:13px system-ui}
-.ira-scene h1{font-size:clamp(25px,4vw,40px);font-weight:500;margin:0}
-.ira-scene__lead{color:#c9bdcf;font:14px/1.6 system-ui;max-width:760px}
-.ira-scene__viewer{position:relative;height:min(78vh,850px);min-height:520px;overflow:hidden;border:1px solid #ffffff20;border-radius:22px;background:radial-gradient(ellipse at 50% 24%,#4a455b,#1b1b2b 68%,#10111a);box-shadow:0 18px 55px #0006}
-.ira-scene__viewer canvas{width:100%;height:100%;display:block;touch-action:none}
-.ira-scene__hud{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;pointer-events:none}
-.ira-scene__label,.ira-scene__controls{pointer-events:auto;background:#111322d9;border:1px solid #ffffff25;border-radius:14px;padding:10px 12px;backdrop-filter:blur(8px)}
-.ira-scene__label strong,.ira-scene__label small{display:block}.ira-scene__label small{color:#c8bfd1;font:11px system-ui;margin-top:4px}
-.ira-scene__controls{display:flex;gap:7px;flex-wrap:wrap}
-.ira-scene button{border:1px solid #ffffff40;border-radius:999px;background:#39354d;color:white;padding:9px 13px;font:12px system-ui;cursor:pointer}
-.ira-scene__status{position:absolute;left:14px;bottom:14px;max-width:calc(100% - 28px);padding:9px 12px;border-radius:12px;background:#111322e8;border:1px solid #ffffff25;color:#e8dff0;font:12px/1.5 system-ui}
-.ira-scene__note{color:#c7bbcf;font:12px/1.6 system-ui;margin-top:13px}
-@media(max-width:650px){.ira-scene{padding:14px 10px 28px}.ira-scene__viewer{height:72vh;min-height:470px}.ira-scene__hud{display:block}.ira-scene__controls{margin-top:8px}.ira-scene__status{left:9px;bottom:9px}.ira-scene__top{align-items:flex-start;flex-direction:column}}
+.ira-scene{max-width:620px;margin:0 auto;padding:24px 18px 40px;color:#403448;font-family:Georgia,serif;text-align:center}
+.ira-scene__portrait{display:block;width:min(280px,80vw);height:min(430px,65vh);object-fit:contain;margin:20px auto;border-radius:20px;background:#f8f3fa}
+.ira-scene__button{display:inline-block;padding:11px 18px;border-radius:999px;background:#66517d;color:white;text-decoration:none;font:14px system-ui}
 </style>
 <main class="ira-scene">
-<header class="ira-scene__top"><div><p style="font:11px system-ui;letter-spacing:.16em;color:#c8b3d8">KOMAROVA_CORE · 3D WORKBENCH</p><h1>Ирочка · отдельная сцена</h1></div><a class="ira-scene__back" href="{{ '/' | relative_url }}">← Вернуться в KOMAROVA_CORE</a></header>
-<p class="ira-scene__lead">Сцена загружается отдельно: без старого сайта, меню и вложенной страницы. Здесь можно вращать модель, менять масштаб и проверять процедурную ходьбу.</p>
-<div class="ira-scene__viewer">
-<canvas id="ira-canvas" data-model-url="{{ '/assets/models/ira/ira-avatar.glb' | relative_url }}" aria-label="Отдельная трёхмерная сцена модели Ирочки"></canvas>
-<div class="ira-scene__hud"><div class="ira-scene__label"><strong>Ирочка · GLB</strong><small>Three.js · скелетная сцена</small></div><div class="ira-scene__controls"><button id="ira-reset" type="button">В центр</button><button id="ira-walk" type="button">Начать ходьбу</button><button id="ira-motion" type="button">Пауза</button></div></div>
-<div class="ira-scene__status" id="ira-status" role="status">Загрузка 3D-модели…</div>
-</div>
-<p class="ira-scene__note">Текущий GLB честно обозначен как процедурный макет, а не готовая фотореалистичная копия. Скелет содержит основные кости тела; ходьба здесь процедурная, без захваченной motion-capture анимации. В модели пока нет подтверждённой сумочки, мимики и синхронизации губ. Для следующего уровня нужны утверждённая скульптура лица и тела, аксессуар по фото и отдельные анимационные клипы.</p>
+<h1>Ирочка</h1>
+<img class="ira-scene__portrait" src="{{ '/assets/images/ira-board-portrait.webp' | relative_url }}" alt="Портрет Ирочки">
+<p>Ирочка рядом. Откройте голосовой помощник, чтобы поговорить.</p>
+<a class="ira-scene__button" href="{{ '/assistant/?embed=1' | relative_url }}">Открыть Ирочку</a>
 </main>
-<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.module.js"}}</script>
-<script type="module" src="{{ '/assets/js/ira-avatar-scene.mjs' | relative_url }}?v=20261222-isolated-walk-1"></script>
