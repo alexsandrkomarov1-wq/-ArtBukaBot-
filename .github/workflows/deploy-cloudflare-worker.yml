@@ -72,6 +72,8 @@ jobs:
         if: steps.freshness.outputs.stale != 'true'
         run: |
           test -s _site/index.html
+          test -s _site/ai/index.html
+          grep -Fq "ИИ · Вопросы и ответы" _site/ai/index.html
           test -d _site/assets
           test -s _site/media/index.html
           test -s _site/ira-art/index.html
@@ -217,6 +219,10 @@ jobs:
           fi
           echo "Verified homepage references the Core runtime script (root or Pages-prefixed path)."
 
+          fetch_page "/ai/" /tmp/kc-ai.html
+          require_marker /tmp/kc-ai.html "ИИ · Вопросы и ответы"
+          require_marker /tmp/kc-ai.html "id=\"ai-prompt\""
+          require_marker /tmp/kc-ai.html "id=\"ai-send\""
           fetch_page "/assistant/" /tmp/kc-assistant.html
           require_marker /tmp/kc-assistant.html 'class="assistant-fullbody"'
           require_marker /tmp/kc-assistant.html 'class="ira-eye-overlay"'
