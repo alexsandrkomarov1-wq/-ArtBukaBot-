@@ -66,6 +66,41 @@ function requestLocalModel(pathname, method, payload, timeoutMs = 90000) {
   });
 }
 
+ipcMain.handle("assistant:diagnostics", async event => {
+  try {
+    let senderOrigin = "";
+    try { senderOrigin = new URL(event.senderFrame.url).origin; } catch (_) {}
+    if (senderOrigin !== "http://127.0.0.1:43871") return { ok: false, message: "Запрос отклонён: недоверенный источник." };
+    let gpu = { devices: [], features: {} };
+    try {
+      const info = await app.getGPUInfo("basic");
+      gpu.devices = Array.isArray(info?.gpuDevice) ? info.gpuDevice.map(device => ({
+        vendorId: device.vendorId ?? null,
+        deviceId: device.deviceId ?? null,
+        deviceString: device.deviceString || device.device || "Устройство без имени",
+        driverVendor: device.driverVendor || null,
+        driverVersion: device.driverVersion || null
+      })) : [];
+      gpu.features = app.getGPUFeatureStatus ? app.getGPUFeatureStatus() : {};
+    } catch (error) {
+      gpu.error = error?.message || "Сведения о GPU недоступны.";
+    }
+    let localModel = { available: false, model: null, endpoint: "127.0.0.1:8080", inferenceOffload: "not-reported" };
+    try {
+      const health = await requestLocalModel("/health", "GET", null, 3000);
+      const models = await requestLocalModel("/v1/models", "GET", null, 5000);
+      const model = models?.data?.[0]?.id || models?.models?.[0]?.name || null;
+      localModel = { available: Boolean(model), health: health?.status || "reachable", model, endpoint: "127.0.0.1:8080", inferenceOffload: "not-reported" };
+    } catch (error) {
+      localModel.error = error?.message || "Локальный сервер модели недоступен.";
+    }
+    return { ok: true, platform: process.platform, gpu, localModel,
+      note: "Наличие GPU в системе не доказывает, что llama-server использует его для инференса." };
+  } catch (error) {
+    return { ok: false, message: error?.message || "Не удалось получить диагностику локального runtime." };
+  }
+});
+
 ipcMain.handle("assistant:chat", async (event, input = {}) => {
   try {
     let senderOrigin = "";
