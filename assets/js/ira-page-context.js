@@ -49,7 +49,7 @@ async function capture(query = "") {
   const root = doc.querySelector("main.page-content, main[role='main'], main, article, [role='main']") || doc.body;
   const clone = root ? root.cloneNode(true) : doc.createElement("div");
   clone.querySelectorAll("script,style,noscript,svg,nav,header,footer,dialog,[role='dialog'],input,textarea,select,button,.family-helper,.kc-menu-root,.site-header,.site-footer,.assistant-floating-panel,.assistant").forEach(node => node.remove());
-  const content = String(clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 5000);
+  const content = String(clone.innerText || clone.textContent || "").replace(/\s+/g, " ").trim().slice(0, 2200);
   const headings = [...doc.querySelectorAll("main h1,main h2,main h3,article h1,article h2,article h3")]
     .map(node => String(node.innerText || node.textContent || "").trim())
     .filter(Boolean).slice(0, 24);
@@ -62,7 +62,7 @@ async function capture(query = "") {
         if (!label) return null;
         return { label: label.slice(0, 120), url: url.href };
       } catch (_) { return null; }
-    }).filter(Boolean).slice(0, 40);
+    }).filter(Boolean).slice(0, 12);
   const description = doc.querySelector('meta[name="description"]')?.content || "";
   const currentUrl = String(view.location.href || "").slice(0, 1000);
   const words = [...new Set(tokens(query))].slice(0, 12);
@@ -77,7 +77,7 @@ async function capture(query = "") {
         title: String(page.title || "").slice(0, 180),
         url: new URL(String(page.url || "/"), view.location.origin).href,
         description: String(page.description || "").slice(0, 280),
-        excerpt: String(page.content || "").replace(/\s+/g, " ").trim().slice(0, 900),
+        excerpt: String(page.content || "").replace(/\s+/g, " ").trim().slice(0, 400),
         relevance: score
       }));
   }
