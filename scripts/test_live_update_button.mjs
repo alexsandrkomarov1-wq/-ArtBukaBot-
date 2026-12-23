@@ -127,6 +127,10 @@ try {
     assert.match(await aiPage.locator("h1").first().textContent(), /Локальный мозг Иры/, target.name + " AI Q&A route must render its own heading");
     await aiPage.locator("#ai-prompt").waitFor({ state: "visible", timeout: 15000 });
     await aiPage.locator("#ai-send").waitFor({ state: "visible", timeout: 15000 });
+    await aiPage.locator("#ira-ai-mode").waitFor({ state: "visible", timeout: 15000 });
+    await aiPage.locator("#ira-ai-cloud-consent").waitFor({ state: "visible", timeout: 15000 });
+    await aiPage.locator("#ira-ai-mode").selectOption("local");
+    await aiPage.locator("#ira-ai-mode").selectOption("auto");
     assert.deepEqual(aiErrors, [], target.name + " AI Q&A page raised uncaught JavaScript errors");
     console.log("Checked " + target.name + ": AI Q&A route, prompt and send controls.");
     await page.locator(".kc-ira-launcher").waitFor({ state: "visible", timeout: 15000 });
