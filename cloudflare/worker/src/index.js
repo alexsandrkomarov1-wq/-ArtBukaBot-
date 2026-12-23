@@ -372,6 +372,7 @@ export default {
         configured: config.configured,
         googleSignInAvailable: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && aiAllowedEmails(env).length),
         clientId: env.GOOGLE_OAUTH_CLIENT_ID || "",
+        provider: config.provider,
         model: config.configured ? config.model : "",
         privacy: "single_prompt_only_no_history",
       }, 200, headers);
@@ -462,7 +463,7 @@ export default {
       return json({ error: "Not found" }, 404, headers);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Request failed";
-      const status = /provider returned|provider timed out|empty answer|не подключено|недоступен/i.test(message) ? 502 : /not configured/i.test(message) ? 503 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
+      const status = /quota|neuron|out of capacity|rate limit|workers ai|not configured|not connected|unavailable|не подключено|недоступен/i.test(message) ? 503 : /provider returned|provider timed out|empty answer/i.test(message) ? 502 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
       return json({ error: message }, status, headers);
     }
   },
