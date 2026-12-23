@@ -25,7 +25,7 @@
 <link rel="stylesheet" href="{{ '/assets/css/movement-studio.css' | relative_url }}?v=20261202-movement-1">
 <script src="{{ '/assets/js/movement-studio.js' | relative_url }}?v=20261202-movement-1" defer></script>
 {% endif %}
-{% if page.url == '/' or page.url == '/journalism/' %}
+{% if page.url == '/journalism/' %}
 <link rel="stylesheet" href="{{ '/assets/css/writing-workspaces.css' | relative_url }}?v=20261201-writing-1">
 {% endif %}
 {% if page.url == '/media/' %}
@@ -52,7 +52,9 @@
 {% seo %}
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v=20261128-year-folders-player-1">
 <link rel="stylesheet" href="{{ '/assets/css/experience-shell.css' | relative_url }}?v=20261130-shell-1">
+{% if page.url == '/family-board/' %}
 <link rel="stylesheet" href="{{ '/assets/css/family-board.css' | relative_url }}?v=20261220-ira-board-watermark-1">
+{% endif %}
 {% if page.url == '/media/' %}
 <link rel="stylesheet" href="{{ '/assets/css/media-interactions.css' | relative_url }}?v=20261202-playback-speed-1">
 <link rel="stylesheet" href="{{ '/assets/css/media-amethyst-gallery.css' | relative_url }}?v=20261202-amethyst-gallery-1">
