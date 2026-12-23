@@ -1,7 +1,11 @@
 name: Cleanup old GitHub Actions storage
 on:
   schedule:
-    - cron: "23 3 * * *"
+    - cron: "23 */6 * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cleanup-old-actions.yml"
   workflow_dispatch:
     inputs:
       force_cleanup:
@@ -94,24 +98,37 @@ jobs:
               const created=Date.parse(a.created_at||"");
               return run && run.status==="completed" && Number.isFinite(created) && (hasPermanentRelease(run) || (!protectedRunIds.has(run.id) && !isRecoveryArtifact(a) && created<cutoff));
             });
-            const eligibleBytes=eligible.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
-            if (eligible.length>100 || eligibleBytes>5*1024*1024*1024) {
+            eligible.sort((a,b)=>Date.parse(a.created_at||"")-Date.parse(b.created_at||""));
+            const deletionPlan=[];
+            let plannedBytes=0;
+            for (const artifact of eligible) {
+              const size=artifact.size_in_bytes||0;
+              if (deletionPlan.length>=100) break;
+              if (plannedBytes+size>5*1024*1024*1024) continue;
+              deletionPlan.push(artifact);
+              plannedBytes+=size;
+            }
+            if (eligible.length>0 && deletionPlan.length===0) {
               await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
-              core.setFailed(`АВТОМАТИЧЕСКАЯ ПАУЗА: план очистки превышает защитный предел (${eligible.length} артефактов, ${mib(eligibleBytes)}). Ничего не удалено. Проверьте отчёт и снимайте блокировку только вручную.`);
+              core.setFailed("АВТОМАТИЧЕСКАЯ ПАУЗА: ни один безопасный артефакт не помещается в защитный лимит пакета. Ничего не удалено.");
               return;
             }
+            const deletionIds=new Set(deletionPlan.map(a=>a.id));
+            let deferredByBatch=0;
             for (const artifact of candidates) {
               const created=Date.parse(artifact.created_at||"");
               const runId=artifact.workflow_run?.id;
               const run=runById.get(runId);
               if (!run) { unmatched++; continue; }
               if (run.status!=="completed") { keptActive++; continue; }
-              if (hasPermanentRelease(run)) { deletedPublished++; }
-              else {
+              const permanentRelease=hasPermanentRelease(run);
+              if (!permanentRelease) {
                 if (isRecoveryArtifact(artifact)) { keptRecovery++; continue; }
                 if (protectedRunIds.has(runId)) { keptLatest++; continue; }
                 if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
               }
+              if (!deletionIds.has(artifact.id)) { deferredByBatch++; continue; }
+              if (permanentRelease) deletedPublished++;
               try {
                 await github.rest.actions.deleteArtifact({owner,repo,artifact_id:artifact.id});
               } catch(error) {
@@ -138,6 +155,7 @@ jobs:
                 ["Объём до очистки",mib(beforeBytes)],
                 ["Удалено временных артефактов",String(deletedCount)],
                 ["Удалено после подтверждённой копии в GitHub Release",String(deletedPublished)],
+                ["Отложено до следующего пакета",String(deferredByBatch)],
                 ["Освобождено",mib(deletedBytes)],
                 ["Осталось артефактов",String(remaining.length)],
                 ["Остаточный объём",mib(remainingBytes)],
@@ -148,9 +166,11 @@ jobs:
                 ["Не сопоставлено с запуском",String(unmatched)]
               ]).write();
             core.summary.addQuote("Удаляются только отдельные GitHub Actions artifacts старше порога. Активные workflow runs и их артефакты, исходный код, Pages, опубликованные GitHub Releases и семейные данные не удаляются.").write();
-            if (remainingBytes>=hardLimit) {
+            if (remainingBytes>=hardLimit && deferredByBatch>0) {
+              core.warning(`КРИТИЧЕСКИЙ УРОВЕНЬ: осталось ${mib(remainingBytes)}, но ещё ${deferredByBatch} безопасных артефактов ожидают следующего пакета. Очистка продолжится по расписанию; блокировка не включается.`);
+            } else if (remainingBytes>=hardLimit) {
               await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
-              core.setFailed(`КРИТИЧЕСКИЙ УРОВЕНЬ: после безопасной очистки Actions artifacts осталось ${mib(remainingBytes)} (порог 450 МиБ при ориентире квоты 500 МБ). Автоматическая очистка приостановлена; архивы восстановления и свежие артефакты не удаляются.`);
+              core.setFailed(`КРИТИЧЕСКИЙ УРОВЕНЬ: после исчерпания безопасных кандидатов Actions artifacts осталось ${mib(remainingBytes)} (порог 450 МиБ при ориентире квоты 500 МБ). Автоматическая очистка приостановлена; архивы восстановления и свежие артефакты не удаляются.`);
             } else if (remainingBytes>=warning) {
               core.warning(`Предупреждение: осталось ${mib(remainingBytes)} Actions artifacts (порог 350 МиБ при ориентире квоты 500 МБ). Очистка продолжает работать по безопасным правилам.`);
             } else {
