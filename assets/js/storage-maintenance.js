@@ -39,6 +39,17 @@
     const pct = estimate.quota ? Math.round((estimate.usage || 0) / estimate.quota * 100) : null;
     setText("kc-storage-origin-percent", pct === null ? "не поддерживается" : pct + "%");
   }
+  async function measureDesktop() {
+    const api = window.komarovaDesktop;
+    if (!api || typeof api.storageDiagnostics !== "function") {
+      setText("kc-storage-desktop-cache", "не настольное приложение");
+      setText("kc-storage-desktop-path", "Доступно только в Windows/macOS/Linux приложении");
+      return;
+    }
+    const result = await api.storageDiagnostics();
+    setText("kc-storage-desktop-cache", result?.ok ? format(Number(result.cacheBytes || 0)) : "нет данных");
+    setText("kc-storage-desktop-path", result?.ok ? result.cachePath : (result?.message || "Ошибка диагностики"));
+  }
   async function measureGithub() {
     setText("kc-storage-github-status", "Проверяем GitHub Actions…");
     try {
@@ -63,7 +74,7 @@
   }
   async function refresh() {
     status.textContent = "Обновляем измерения…";
-    await Promise.all([measureBrowser().catch(error => { status.textContent = "Ошибка измерения браузера: " + error.message; }), measureGithub()]);
+    await Promise.all([measureBrowser().catch(error => { status.textContent = "Ошибка измерения браузера: " + error.message; }), measureDesktop().catch(error => setText("kc-storage-desktop-path", error.message)), measureGithub()]);
     if (!/Предупреждение|Критический/.test(status.textContent)) status.textContent = "Измерения обновлены. Личные файлы и резервные копии не затрагивались.";
   }
   async function clearCache() {
