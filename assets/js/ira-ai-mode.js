@@ -38,8 +38,15 @@ async function cloud(prompt){
  if(!response.ok||!result.ok)throw new Error(result.error||"AI Worker вернул HTTP "+response.status);
  return result;
 }
-async function ask(prompt,localRequest){
+async function ask(prompt,localRequest,pocketpalRequest){
  const mode=$("ira-ai-mode")?.value||"auto";
+ if(mode==="pocketpal"){
+  if(typeof pocketpalRequest!=="function")throw new Error("Подключение PocketPal доступно только на странице Ирочки.");
+  status("PocketPal: проверяю локальный API на этом устройстве…");
+  const result=await pocketpalRequest();
+  status("PocketPal подключён · "+(result.model||"локальная модель")+" · запрос обработан на устройстве.","success");
+  return result;
+ }
  if(mode==="local"){status("Локальный режим. Облачная отправка отключена.","success");return localRequest();}
  if(mode==="internet"){status("Интернет-режим: "+(config?.provider||"серверный провайдер")+" · отправляется только текущее сообщение.");return cloud(prompt).then(result=>{status("Интернет: "+result.provider+" / "+result.model+" · ответ получен.","success");return result;});}
  try{status("Авто: проверяю локальную модель…");const result=await localRequest();status("Ответ получен локально. Ничего не отправлялось в интернет.","success");return result;}
@@ -52,7 +59,10 @@ async function ask(prompt,localRequest){
 }
 function init(){
  const select=$("ira-ai-mode");if(!select||select.dataset.ready)return;select.dataset.ready="1";
- select.addEventListener("change",()=>{const v=select.value;status(v==="local"?"Локальный режим: облако выключено.":v==="internet"?"Интернет-режим: нужен Google-вход и согласие на каждое сообщение.":"Авто: локально в первую очередь; облачный резерв только с согласием.");});
+ const pocketpalSettings=$("ira-pocketpal-settings");
+ const syncProviderUi=()=>{if(pocketpalSettings)pocketpalSettings.hidden=select.value!=="pocketpal";};
+ syncProviderUi();
+ select.addEventListener("change",()=>{const v=select.value;syncProviderUi();status(v==="local"?"Локальный режим: облако выключено.":v==="pocketpal"?"PocketPal: только локальный API на этом устройстве; интернет-резерв не используется.":v==="internet"?"Интернет-режим: нужен Google-вход и согласие на каждое сообщение.":"Авто: локально в первую очередь; облачный резерв только с согласием.");});
  $("ira-ai-google-signin")?.addEventListener("click",startSignIn);
  $("ira-ai-cloud-consent")?.addEventListener("change",e=>{if(e.target.checked)status("Согласие относится к облачной отправке текущего сообщения. История не отправляется.","warning");});
  loadConfig();
