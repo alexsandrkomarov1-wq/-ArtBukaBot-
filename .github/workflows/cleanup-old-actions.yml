@@ -45,13 +45,14 @@ jobs:
             }
             const artifacts=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
             const beforeBytes=artifacts.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
-            let deletedCount=0,deletedBytes=0,keptRecent=0,keptLatest=0,unmatched=0;
+            let deletedCount=0,deletedBytes=0,keptRecent=0,keptLatest=0,keptActive=0,unmatched=0;
             const candidates=artifacts.filter(a=>!a.expired);
             for (const artifact of candidates) {
               const created=Date.parse(artifact.created_at||"");
               const runId=artifact.workflow_run?.id;
               const run=runById.get(runId);
               if (!run) { unmatched++; continue; }
+              if (run.status!=="completed") { keptActive++; continue; }
               if (protectedRunIds.has(runId)) { keptLatest++; continue; }
               if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
               await github.rest.actions.deleteArtifact({owner,repo,artifact_id:artifact.id});
@@ -78,10 +79,11 @@ jobs:
                 ["Осталось артефактов",String(remaining.length)],
                 ["Остаточный объём",mib(remainingBytes)],
                 ["Сохранено в последних запусках",String(keptLatest)],
+                ["Сохранено активных запусков",String(keptActive)],
                 ["Сохранено по возрасту",String(keptRecent)],
                 ["Не сопоставлено с запуском",String(unmatched)]
               ]).write();
-            core.summary.addQuote("Удаляются только отдельные GitHub Actions artifacts старше порога. Сами workflow runs, исходный код, Pages, опубликованные GitHub Releases и семейные данные не удаляются.").write();
+            core.summary.addQuote("Удаляются только отдельные GitHub Actions artifacts старше порога. Активные workflow runs и их артефакты, исходный код, Pages, опубликованные GitHub Releases и семейные данные не удаляются.").write();
             if (remainingBytes>=hardLimit) {
               core.setFailed(`КРИТИЧЕСКИЙ УРОВЕНЬ: после безопасной очистки Actions artifacts осталось ${mib(remainingBytes)} (порог 1 ГиБ). Автоматически удалять защищённые свежие артефакты запрещено.`);
             } else if (remainingBytes>=warning) {
