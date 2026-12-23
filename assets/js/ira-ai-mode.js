@@ -9,7 +9,7 @@ async function loadConfig(){
   const response=await fetch(API+"/api/ai/config",{cache:"no-store"});
   config=await response.json();if(!response.ok)throw new Error(config.error||"Worker AI config unavailable");
   const button=$("ira-ai-google-signin");if(button)button.hidden=!config.googleSignInAvailable;
-  status(config.configured?"Интернет-режим: "+config.provider+" / "+config.model+". Нужны Google-вход и согласие для каждого сообщения.":"Интернет-режим ("+(config.provider||"провайдер не выбран")+") пока не настроен на сервере.",config.configured?"info":"warning");
+  const missing=[];if(config.provider==="cloudflare-workers-ai"&&!config.workersAiBindingAvailable)missing.push("Workers AI binding");if(!config.ownerAllowlistConfigured)missing.push("список разрешённых Google email");if(!config.googleOAuthConfigured)missing.push("Google OAuth client");status(config.configured?"Интернет-режим: "+config.provider+" / "+config.model+". Нужны Google-вход и согласие для каждого сообщения.":"Интернет-режим не включён: "+(missing.join(", ")||"серверная конфигурация провайдера")+".",config.configured?"info":"warning");
  }catch(error){config={configured:false,googleSignInAvailable:false};status("Серверный AI-маршрут недоступен: "+error.message,"warning");}
 }
 function loadGIS(){
