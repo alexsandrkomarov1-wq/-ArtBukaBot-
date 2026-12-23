@@ -10,6 +10,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // The production build, Pages bundle and native packages are validated from the same main commit.
 // CI lane v2 avoids stale queued validation runs blocking the current main release.
 // PocketPal parity release: /assistant and /ai share the same page-context and local-provider contract.
+// Offline shell v83 and Android package use this same main SHA; rebuild Workers from the shared site source.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
