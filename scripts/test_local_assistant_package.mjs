@@ -128,7 +128,7 @@ try {
     "there must be no control for the unfinished walking model");
   assert.equal(await page.locator(".assistant-grid > .assistant-card:nth-child(2)").isVisible(), false,
     "technical platform diagnostics must not appear in the assistant screen");
-  assert.doesNotMatch(await page.locator(".assistant").innerText(), /Cloudflare Worker|GitHub Actions|Проверка платформ/,
+  assert.doesNotMatch(await page.locator(".assistant-message.assistant").innerText(), /Cloudflare Worker|GitHub Actions|Проверка платформ/,
     "technical report text must stay out of Ira's conversation window");
 
   const appearance = page.locator("#ira-appearance");
