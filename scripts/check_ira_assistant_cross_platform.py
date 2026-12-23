@@ -112,7 +112,7 @@ checks["browser assistant verifies loopback bridge health before posting and exp
 catalog = read("assets/js/ira-page-context.js")
 checks.update({
     "Ira page context exposes all ten catalogue categories with natural-language aliases": catalog.count("keywords:[") == 10 and "window.KCIraCatalog = categoryCatalog" in catalog,
-    "Ira dialogue resolves category requests from the page-context catalogue": "categoryIntent" in runtime and "window.KCIraCatalog" in runtime and "firstTool" in runtime,
+    "Ira dialogue resolves category requests from the multilingual page-context catalogue": "categoryIntent" in runtime and "category|section|open" in runtime and "window.KCIraCatalog" in runtime and "firstTool" in runtime and "our memories" in (ROOT / "assets/js/ira-page-context.js").read_text(encoding="utf-8"),
 })
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():

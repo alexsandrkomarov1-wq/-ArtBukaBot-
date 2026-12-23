@@ -102,7 +102,7 @@ function say(text){
 }
 function routeForQuestion(value){
  const q=String(value||"").toLocaleLowerCase("ru-RU");
- const categoryIntent=/(?:категор|пространств|раздел)/.test(q);
+ const categoryIntent=/(?:категор|пространств|раздел|category|section|space|menu|open|go to|navigate|分类|类别|空间|菜单|打开|categoria|sezione|spazio|apri|vai)/.test(q);
  if(categoryIntent&&Array.isArray(window.KCIraCatalog)){
   const category=window.KCIraCatalog.find(item=>[item.name,...(item.keywords||[])].some(label=>q.includes(String(label).toLocaleLowerCase("ru-RU"))));
   const firstTool=category?.sections?.flatMap(section=>section.tools||[])[0];
