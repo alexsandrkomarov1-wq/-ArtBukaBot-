@@ -25,7 +25,7 @@ GitHub Actions artifacts are temporary build outputs. Permanent recovery points 
 
 - GitHub Free includes 500 MB of Actions artifact storage; Actions artifacts and GitHub Packages share this allowance. Account-level Packages usage and current billing must be checked in GitHub Billing.
 - Project warning threshold: 350 MiB. Critical pause threshold: 450 MiB.
-- Normal temporary artifact age: 24 hours; manual force cleanup: 6 hours. Keep the latest completed run per workflow unless a successful platform Release with the complete recovery assets has already been verified.
+- Normal temporary artifact age: 24 hours; manual force cleanup: 6 hours; cleanup runs every six hours. Each batch is limited to 100 artifacts and 5 GiB. Keep the latest completed run per workflow unless a successful platform Release with the complete recovery assets has already been verified.
 - The shared site artifact used by the platform matrix is retained for one day.
 - GitHub Releases are not Actions artifacts and do not use the short Actions-artifact retention window. They remain subject to GitHub account/repository availability and must be copied offline for protection against total GitHub account loss.
 - The off-GitHub backup is not marked verified until an independent copy has been read back, SHA-256 checked and successfully tested for restoration.
