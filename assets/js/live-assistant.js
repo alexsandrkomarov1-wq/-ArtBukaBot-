@@ -101,6 +101,12 @@ function say(text){
 }
 function routeForQuestion(value){
  const q=String(value||"").toLocaleLowerCase("ru-RU");
+ const categoryIntent=/(?:категор|пространств|раздел)/.test(q);
+ if(categoryIntent&&Array.isArray(window.KCIraCatalog)){
+  const category=window.KCIraCatalog.find(item=>[item.name,...(item.keywords||[])].some(label=>q.includes(String(label).toLocaleLowerCase("ru-RU"))));
+  const firstTool=category?.sections?.flatMap(section=>section.tools||[])[0];
+  if(firstTool?.[1])return {path:firstTool[1],label:"категорию «"+category.name+"»"};
+ }
  if(/политик.*конфиденц|условия использован|приватност/.test(q))return {path:"/legal/#privacy",label:"политику приватности"};
  if(/личн.*кабинет|аккаунт/.test(q))return {path:"/account/",label:"личный кабинет"};
  if(/установк.*приложен/.test(q))return {path:"/install/",label:"установку приложения"};
