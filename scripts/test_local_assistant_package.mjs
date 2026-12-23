@@ -207,7 +207,7 @@ try {
 
   const categoryDisclosure = page.locator(".assistant-sections");
   if (!(await categoryDisclosure.evaluate(element => element.open))) await categoryDisclosure.locator("summary").click();
-  await page.locator('[data-assistant-prompt="Открой категорию Путешествия"]').click();
+  await page.locator('[data-assistant-prompt="Открой категорию Прогулки с Ирой"]').click();
   await page.waitForURL(url => url.pathname.endsWith("/travel/"), { timeout: 15000 });
   await context.close();
   console.log("PASS: local home route, persistent photo canvas avatar, appearance presets, site navigation, local model bridge, speech playback and stop button.");
