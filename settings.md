@@ -37,6 +37,41 @@ description: Управление подключениями, хранилища
 </section>
 <p class="kc-home-note">Подключение не считается рабочим по одному названию провайдера. Требуется успешная авторизация и проверка чтения/записи.</p>
 
+<section class="kc-storage-panel" aria-labelledby="kc-storage-title">
+<style>
+.kc-storage-panel{margin:2rem 0;padding:1.35rem;border:1px solid var(--line,#ded6ca);border-radius:18px;background:var(--paper,#faf7f2)}
+.kc-storage-panel h2{margin-top:0}
+.kc-storage-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:.8rem;margin:1rem 0}
+.kc-storage-metric{padding:1rem;border:1px solid #ded6ca;border-radius:13px;background:#fff}
+.kc-storage-metric strong{display:block;font-size:1.25rem;overflow-wrap:anywhere}
+.kc-storage-metric small{color:var(--muted,#655d63)}
+.kc-storage-actions{display:flex;flex-wrap:wrap;gap:.7rem;margin:1rem 0}
+.kc-storage-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:.65rem 1rem;border-radius:11px;border:1px solid #b9a9c5;background:#f0e9f5;color:#30243a;font-weight:700;text-decoration:none;cursor:pointer}
+.kc-storage-button--danger{background:#fff0e8;border-color:#d8a78d;color:#783b20}
+.kc-storage-button:disabled{opacity:.55;cursor:wait}
+.kc-storage-status{padding:.8rem 1rem;border-radius:10px;background:#f2edf5;line-height:1.5}
+.kc-storage-note{font-size:.92rem;line-height:1.55}
+</style>
+<h2 id="kc-storage-title">Хранилище и обслуживание</h2>
+<p>Статистика показывает данные, которые действительно доступны этому браузеру, и публичную выборку GitHub Actions. Полный размер GitHub Actions и результат серверной очистки фиксируются в отчёте рабочего процесса. Личные файлы, семейный архив и опубликованные Releases не входят в очистку.</p>
+<div class="kc-storage-grid">
+<div class="kc-storage-metric"><small>GitHub Actions · всего артефактов</small><strong id="kc-storage-github-count">Загрузка…</strong><small id="kc-storage-github-sample">Размер выборки: …</small></div>
+<div class="kc-storage-metric"><small>Кэш KOMAROVA_CORE в браузере</small><strong id="kc-storage-browser-cache">Загрузка…</strong><small>Хранилищ: <span id="kc-storage-browser-cache-count">…</span></small></div>
+<div class="kc-storage-metric"><small>Использовано хранилища этого сайта</small><strong id="kc-storage-origin-usage">Загрузка…</strong><small>Доля квоты: <span id="kc-storage-origin-percent">…</span></small></div>
+<div class="kc-storage-metric"><small>Квота браузера для сайта</small><strong id="kc-storage-origin-quota">Загрузка…</strong><small id="kc-storage-github-status">Проверяем GitHub…</small></div>
+</div>
+<p class="kc-storage-status" id="kc-storage-status" role="status" aria-live="polite">Собираем статистику…</p>
+<div class="kc-storage-actions">
+<button class="kc-storage-button" id="kc-storage-refresh" type="button">Обновить статистику</button>
+<button class="kc-storage-button kc-storage-button--danger" id="kc-storage-clear-cache" type="button">Очистить кэш этого устройства</button>
+<a class="kc-storage-button" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/workflows/cleanup-old-actions.yml">Ручная очистка GitHub Actions ↗</a>
+<a class="kc-storage-button" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/workflows/cleanup-old-actions.yml">Отчёты и аналитика ↗</a>
+</div>
+<p class="kc-storage-note"><strong>Пороги GitHub Actions:</strong> предупреждение от 750 МиБ, критический уровень от 1 ГиБ. Статистика в браузере относится только к текущему сайту на этом устройстве. Google Drive, OneDrive, MEGA и другие облака не сканируются без авторизации и отдельного подключения. Данные chatgpt.com и серверное хранилище ChatGPT не доступны KOMAROVA_CORE для измерения или очистки.</p>
+<p class="kc-storage-note"><strong>Защита:</strong> кнопка выше удаляет только Cache Storage приложения в текущем браузере. Она не очищает cookies, localStorage, IndexedDB, документы, фотографии, загруженные модели, папки на диске, облачные файлы или резервные копии.</p>
+</section>
+<script src="{{ '/assets/js/storage-maintenance.js' | relative_url }}?v=20261223-storage-panel-1" defer></script>
+
 <section class="kc-recovery-panel" aria-labelledby="kc-recovery-title">
 <style>
 .kc-recovery-panel{margin:2.5rem 0;padding:1.4rem;border:1px solid var(--line,#ded6ca);border-radius:18px;background:var(--paper,#faf7f2)}
