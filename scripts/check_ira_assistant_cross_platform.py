@@ -15,6 +15,7 @@ ai_page = read("ai/index.md")
 ai_runtime = read("assets/js/local-ai-chat.js")
 ai_mode = read("assets/js/ira-ai-mode.js")
 ai_bridge = read("tools/local-ai-bridge.ps1")
+page_context = read("assets/js/ira-page-context.js")
 android = read("mobile/native-android/app/src/main/java/org/komarova/core/NativeAssistantActivity.kt")
 manifest = read("mobile/native-android/app/src/main/AndroidManifest.xml")
 desktop = read("desktop/main.cjs")
@@ -44,7 +45,7 @@ checks = {
     "photo canvas visibly animates and resumes after page restoration": "pageshow" in avatar and "Math.sin(now * .0009) * .022" in avatar and "Math.sin(now * .009) * .012" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local dialogue runtime": "20261223-ai-mode-1" in page,
+    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261223-unified-context-pocketpal-1" in page and "ira-page-context.js" in page,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
     "Windows grants audio permission only to its local origin": "setPermissionRequestHandler" in desktop and "audioOnly" in desktop and "127.0.0.1:43871" in desktop,
@@ -77,6 +78,13 @@ checks = {
 }
 # Validate the portrait-only assistant and the explicit speech-stop control before reporting success.
 checks.update({
+    "shared page-context reader captures the host page when Ira is embedded": "window.parent.document" in page_context and "main.page-content" in page_context and 'querySelectorAll("a[href]")' in page_context,
+    "Ira dialogue sends page context only to local engines": "context=currentPageContext()" in runtime and "inputData.context" in ai_bridge and "window.KCIraAI.ask(prompt,localRequest,pocketpalRequest)" in runtime,
+    "dedicated AI page also supplies its current page context": "ira-page-context.js" in ai_page and "window.KCIraPageContext?.capture?.()" in ai_runtime,
+    "PocketPal local provider is an explicit mode with a local-only endpoint and in-memory key": 'value="pocketpal"' in page and 'id="ira-pocketpal-url"' in page and 'id="ira-pocketpal-key"' in page and 'mode==="pocketpal"' in ai_mode and "localStorage" not in ai_mode,
+    "Android site WebView exposes PocketPal API only through a native loopback bridge": "KCPocketPalBridge" in android_home and "requestPocketPalChat" in android_home and "127.0.0.1" in android_home,
+    "Android assistant activity supports PocketPal local API": "fun chat(payloadJson: String" in android and "requestPocketPalChat" in android,
+    "Android cleartext is scoped to loopback PocketPal endpoints": 'networkSecurityConfig="@xml/network_security_config"' in manifest and "127.0.0.1" in read("mobile/native-android/app/src/main/res/xml/network_security_config.xml") and 'cleartextTrafficPermitted="false"' in read("mobile/native-android/app/src/main/res/xml/network_security_config.xml"),
     "assistant portrait remains the primary visible character": "assistant-fullbody" in page and "data-avatar-source" in page,
     "assistant does not expose the unfinished GLB model": "data-ira-model" not in page and "model-viewer" not in page,
     "photo canvas has bounded pointer, wheel and keyboard perspective controls": 'addEventListener("pointerdown"' in avatar and 'addEventListener("wheel"' in avatar and 'addEventListener("keydown"' in avatar and "clamp(drag.ry" in avatar,
