@@ -18,7 +18,7 @@ description: Управление подключениями, хранилища
 .kc-device-settings__status{margin:.75rem 0 0;color:var(--muted,#655d63);line-height:1.55}
 </style>
 <h2 id="kc-device-settings-title">Адаптация под устройство</h2>
-<p>Приложение подбирает нагрузку автоматически. Выбранный вручную режим сохраняется только на этом устройстве и в этом браузере.</p>
+<p>Приложение подбирает нагрузку автоматически по ширине рабочего окна и доступным системным признакам. Подпись ширины окна не определяет физический тип устройства. Выбранный вручную режим сохраняется только на этом устройстве и в этом приложении или браузере.</p>
 <div class="kc-device-settings__row">
 <label for="kc-device-mode"><strong>Режим работы</strong></label>
 <select id="kc-device-mode">
@@ -69,4 +69,4 @@ description: Управление подключениями, хранилища
 <p class="kc-recovery-note"><strong>Известные локальные материалы:</strong> резервная копия Android release keystore ранее зафиксирована по пути <code>E:\KOMAROVA_CORE\backup\KOMAROVA_CORE-release.jks</code>; каталог Android предназначен для комплектов в <code>E:\KOMAROVA_CORE\Android\</code>. Наличие полного установочного комплекта 1343 в папке Recovery пока не подтверждено. Ключи и пароли не размещать в GitHub.</p>
 <p class="kc-recovery-note"><strong>Важно:</strong> локальная автономная процедура описана как алгоритм, а не как уже проверенная автоматическая функция этой страницы. До восстановления не форматировать диск, не удалять резервные копии и не запускать очистку.</p>
 </section>
-<script src="{{ '/assets/js/device-profile-settings.js' | relative_url }}?v=20261223-device-profile-settings-1" defer></script>
+<script src="{{ '/assets/js/device-profile-settings.js' | relative_url }}?v=20261223-device-profile-settings-2" defer></script>
