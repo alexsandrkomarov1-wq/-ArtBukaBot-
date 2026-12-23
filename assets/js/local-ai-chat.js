@@ -57,24 +57,27 @@ async function send() {
   $("ai-send").disabled = true;
   $("ai-answer").textContent = "Модель формирует ответ…";
   try {
-    let result;
-    const desktop = desktopChat();
-    if (desktop) {
-      result = await desktop({ prompt, history });
-    } else {
+    const localRequest = async () => {
+      const desktop = desktopChat();
+      if (desktop) return await desktop({ prompt, history });
       const response = await fetch(endpoint + "/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, history })
+        body: JSON.stringify({ prompt, history }),
+        cache: "no-store"
       });
-      result = await response.json();
-      if (!response.ok && !result.message) throw new Error(result.error || "Локальный мост вернул HTTP " + response.status);
-    }
+      const localResult = await response.json();
+      if (!response.ok || !localResult.ok) throw new Error(localResult.error || localResult.message || "Локальный мост вернул HTTP " + response.status);
+      return localResult;
+    };
+    const result = window.KCIraAI
+      ? await window.KCIraAI.ask(prompt, localRequest)
+      : await localRequest();
     if (!result || !result.ok || !result.text) throw new Error(result?.message || result?.error || "Модель не вернула ответ.");
     history.push({ role: "user", content: prompt }, { role: "assistant", content: result.text });
     if (history.length > 20) history.splice(0, history.length - 20);
     $("ai-answer").textContent = result.text;
-    $("ai-model-note").textContent = "Ответ получен от модели: " + (result.model || "локальный движок");
+    $("ai-model-note").textContent = "Ответ получен через " + (result.mode === "internet" ? "интернет-модель" : "локальную модель") + ": " + (result.model || "движок");
     $("ai-prompt").value = "";
     status("ok", "Ответ получен");
   } catch (error) {
