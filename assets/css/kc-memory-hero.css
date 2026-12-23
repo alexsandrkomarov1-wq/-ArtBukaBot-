@@ -174,3 +174,5 @@ html[lang="en"] .kc-memory-hero__english{display:none}
   .kc-memory-hero__copy,.kc-memory-hero__visual{animation:none}
   .kc-memory-hero__cta{transition:none}
 }
+
+/* Release marker: 1.2.18 family companion, hero and offline cache validation. */
