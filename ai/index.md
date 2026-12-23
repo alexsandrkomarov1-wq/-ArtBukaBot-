@@ -13,7 +13,7 @@ description: Отдельный диалог с локальной Qwen3 в KOMA
 <p class="ai-muted">Диалог с Qwen3, работающей на этом компьютере. Модель не требует облачного ИИ или платного API. В Windows-приложении используется встроенный локальный канал; в обычном браузере запускается отдельный loopback-мост.</p>
 <div class="ai-panel">
 <p><span class="ai-status" id="ai-status" data-state="wait">Проверяю локальную модель…</span></p>
-<p class="ai-note" id="ai-connection">Браузерный мост: 127.0.0.1:8765 · модель: 127.0.0.1:8080.</p>
+<p class="ai-note" id="ai-connection">Браузерный мост: 127.0.0.1:8766 · модель: 127.0.0.1:8080.</p>
 <div class="ai-answer" id="ai-answer" aria-live="polite">Здесь появятся ответы локальной модели.</div>
 <div class="ai-controls"><textarea id="ai-prompt" maxlength="4000" placeholder="Напишите вопрос Ирочке…"></textarea><button class="primary" id="ai-send" type="button">Отправить</button></div>
 <div style="margin-top:.8rem;padding:.8rem;border:1px solid #e4dce9;border-radius:12px;background:#faf8fc">
@@ -35,5 +35,5 @@ description: Отдельный диалог с локальной Qwen3 в KOMA
 <p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать и запустить локальный ИИ-мост</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-5" defer></script>
-<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-2" defer></script>
-<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261223-page-context-2" defer></script>
+<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-3" defer></script>
+<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261223-page-context-3" defer></script>
