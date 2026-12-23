@@ -101,6 +101,12 @@ checks.update({
     "assistant dialogue calls the local model instead of random filler": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "http://127.0.0.1:8766" in runtime and 'bridge+"/chat"' in runtime and 'bridge+"/health"' in runtime and "function randomChatter()" not in runtime,
 })
 checks["floating Ira launcher portrait has a visible idle motion"] = "kc-ira-launcher-float" in panel and "translateY(-3px)" in panel
+checks.update({
+    "Ira keeps all ten category shortcuts in a collapsed conversation panel": '<details class="assistant-sections">' in page and '<summary>Быстрые разделы · 10 категорий</summary>' in page and 'data-assistant-prompt="Открой категорию Настройки"' in page,
+    "selected AI mode stays visible while advanced provider controls are collapsed": 'class="assistant-mode-picker"' in page and 'id="ira-ai-mode"' in page and '<details class="assistant-settings">' in page and 'id="ira-ai-cloud-consent"' in page and 'id="ira-pocketpal-settings"' in page,
+    "Ira portrait is compact without removing the photo stage or voice animation": "min-height:240px" in page and ".assistant-avatar.is-speaking{" in page and ".assistant-avatar.is-listening{" in page and "data-ira-3d" in page,
+})
+
 checks["browser assistant verifies loopback bridge health before posting and explains Chrome local-network denial"] = 'fetch(bridge+"/health"' in runtime and 'fetch(bridge+"/chat"' in runtime and "разрешение доступа к локальной сети" in runtime
 catalog = read("assets/js/ira-page-context.js")
 checks.update({
