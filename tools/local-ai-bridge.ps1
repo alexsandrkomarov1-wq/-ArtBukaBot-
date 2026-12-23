@@ -71,11 +71,11 @@ if (-not $model) {
 }
 Write-Host "Локальная модель готова: $model" -ForegroundColor Green
 
-# Avoid a confusing second bridge instance when port 8765 is already occupied.
+# Avoid a confusing second bridge instance when port 8766 is already occupied.
 $tcp = [System.Net.Sockets.TcpClient]::new()
 try {
-  $tcp.Connect("127.0.0.1", 8765)
-  throw "Локальный мост уже занимает порт 8765. Закройте предыдущее окно PowerShell с мостом (Ctrl+C) и запустите этот скрипт снова."
+  $tcp.Connect("127.0.0.1", 8766)
+  throw "Локальный мост уже занимает порт 8766. Закройте предыдущее окно PowerShell с мостом (Ctrl+C) и запустите этот скрипт снова."
 } catch {
   if ($_.Exception.Message -like "Локальный мост уже занимает*") { throw }
 } finally { $tcp.Dispose() }
