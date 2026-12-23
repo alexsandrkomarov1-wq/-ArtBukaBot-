@@ -259,7 +259,7 @@ function configureAutoUpdates() {
         if (comparison <= 0) {
           const message = comparison < 0
             ? "Установлена версия " + currentVersion + ". Более новой Windows-версии в GitHub Releases пока нет (последний Windows-пакет: " + platformRelease.tag + ")."
-            : "Установлена последняя версия (" + currentVersion + ").";
+            : "Установлена последняя версия (" + currentVersion + ", Windows-релиз: " + platformRelease.tag + ").";
           reportUpdate("not-available", message, { version: platformRelease.version, releaseTag: platformRelease.tag });
           return { ok: true, available: false, version: platformRelease.version, currentVersion, releaseTag: platformRelease.tag, message };
         }

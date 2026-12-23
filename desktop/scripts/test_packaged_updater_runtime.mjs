@@ -50,13 +50,28 @@ try {
       typeof bridge.onStatus === "function" && button;
   }, null, { timeout: 30000 });
 
-  const metadataResponse = await fetch("https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1810/latest.yml");
-  assert.equal(metadataResponse.ok, true, "the known unified Windows release must expose latest.yml");
+  const releasesResponse = await fetch("https://api.github.com/repos/alexsandrkomarov1-wq/-ArtBukaBot-/releases?per_page=100", {
+    headers: { "Accept": "application/vnd.github+json", "User-Agent": "KOMAROVA_CORE-Windows-Updater-Test" }
+  });
+  assert.equal(releasesResponse.ok, true, "the public GitHub Releases API must be reachable");
+  const releases = await releasesResponse.json();
+  const requiredAssets = new Set(["latest.yml", "Ira-Komorova-Setup.exe", "Ira-Komorova-Setup.exe.blockmap"]);
+  const platformReleases = releases
+    .filter(release => !release.draft && !release.prerelease && Array.isArray(release.assets))
+    .filter(release => [...requiredAssets].every(name => release.assets.some(asset => asset.name === name)))
+    .sort((a, b) => Date.parse(b.published_at || b.created_at) - Date.parse(a.published_at || a.created_at));
+  const expectedRelease = platformReleases[0];
+  assert.ok(expectedRelease, "GitHub Releases must contain a published Windows platform release with latest.yml and installer assets");
+  assert.match(expectedRelease.tag_name, /^platform-run\\d+$/);
+  const metadataAsset = expectedRelease.assets.find(asset => asset.name === "latest.yml");
+  const metadataResponse = await fetch(metadataAsset.browser_download_url);
+  assert.equal(metadataResponse.ok, true, "the newest Windows platform release must expose latest.yml");
   const metadataText = await metadataResponse.text();
-  assert.match(metadataText, /version:\s*1\.2\.16/);
+  assert.match(metadataText, /version:\\s*[0-9]+\\.[0-9]+\\.[0-9]+/);
   assert.match(metadataText, /sha512:/);
-  assert.match(metadataText, /Ira-Komorova-Setup\.exe/);
-  console.log("PASS public unified platform-run1810 latest.yml is available and valid");
+  assert.match(metadataText, /Ira-Komorova-Setup\\.exe/);
+  const expectedReleaseTag = expectedRelease.tag_name;
+  console.log("PASS public Windows platform release " + expectedReleaseTag + " exposes valid latest.yml");
 
   const initial = await page.evaluate(() => ({
     origin: location.origin,
@@ -82,11 +97,11 @@ try {
   }));
   assert.match(result.message, /Более новой Windows-версии в GitHub Releases пока нет/,
     "the packaged updater must select the newest platform release rather than the newest arbitrary GitHub release; result: " + JSON.stringify(result));
-  assert.match(result.message, /platform-run1810/,
-    "the updater must select the latest published Windows platform release containing latest.yml");
+  assert.ok(result.message.includes(expectedReleaseTag),
+    "the updater must select the newest published Windows platform release containing latest.yml (" + expectedReleaseTag + "); result: " + JSON.stringify(result));
   assert.equal(result.button, "Проверить снова", "the button must return to an enabled retry state when no newer release exists");
   console.log("PASS packaged Windows updater button contacted the public GitHub Releases channel and read latest.yml");
-  console.log("PASS current 1.2.17 candidate correctly reports no newer release from the prior unified platform release");
+  console.log("PASS packaged updater reports the selected current Windows platform release without following Android-only releases");
 } finally {
   if (browser) {
     try { await browser.close(); } catch {}
