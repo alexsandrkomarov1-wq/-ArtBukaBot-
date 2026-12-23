@@ -125,5 +125,6 @@
   "assistant.cloud.consent": "Autorizzo l'invio del solo messaggio corrente a un provider IA esterno. Non inviare la cronologia.",
   "assistant.page_context": "Ira può leggere la pagina aperta e trovare materiali correlati prima della richiesta locale.",
   "assistant.voice.note": "Ascolto e rispondo a voce.",
-  "assistant.local.bridge": "Avvia IA locale · PowerShell 7"
+  "assistant.local.bridge": "Avvia IA locale · PowerShell 7",
+  "menu.tool./sky-atlas/": "Carta natale e suggerimento del giorno"
 }

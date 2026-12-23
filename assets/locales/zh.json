@@ -125,5 +125,6 @@
   "assistant.cloud.consent": "我仅允许将当前消息发送给外部 AI 服务商。不要发送聊天记录。",
   "assistant.page_context": "伊拉可以在本地请求前阅读当前页面并查找相关内容。",
   "assistant.voice.note": "我会聆听并用语音回复。",
-  "assistant.local.bridge": "启动本地 AI · PowerShell 7"
+  "assistant.local.bridge": "启动本地 AI · PowerShell 7",
+  "menu.tool./sky-atlas/": "星盘与每日提示"
 }

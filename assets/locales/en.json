@@ -125,5 +125,6 @@
   "assistant.cloud.consent": "I allow only this message to be sent to an external AI provider. Do not send chat history.",
   "assistant.page_context": "Ira can read the open page and find related site materials before a local request.",
   "assistant.voice.note": "I listen and reply by voice.",
-  "assistant.local.bridge": "Start local AI · PowerShell 7"
+  "assistant.local.bridge": "Start local AI · PowerShell 7",
+  "menu.tool./sky-atlas/": "Natal chart and daily prompt"
 }
