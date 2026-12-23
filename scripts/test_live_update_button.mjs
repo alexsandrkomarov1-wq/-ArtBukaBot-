@@ -136,7 +136,8 @@ try {
       return Boolean(send && !send.disabled);
     }, null, { timeout: 10000 });
     const expectedHealthPath = await page.evaluate(() => {
-      const base = (document.documentElement.dataset.baseurl || "").replace(/\\/$/, "");
+      let base = document.documentElement.dataset.baseurl || "";
+      while (base.endsWith("/")) base = base.slice(0, -1);
       return base + "/health/";
     });
     await chatInput.fill("Открой раздел здоровья");
