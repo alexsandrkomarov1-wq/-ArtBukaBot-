@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       force_cleanup:
-        description: "Усиленная ручная очистка: удалить временные артефакты старше 3 дней, сохранив последние 2 запуска каждого workflow"
+        description: "Усиленная ручная очистка: удалить временные артефакты старше 6 часов, сохранив последний 1 завершённый запуск каждого workflow"
         required: false
         type: boolean
         default: false
