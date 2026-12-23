@@ -2,7 +2,8 @@
 import { sendTelegramText, sendTelegramFile } from "./telegram.js";
 import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // Release contract: each production main revision must rebuild this Worker so runtime and Pages asset SHAs converge.
-// Ira context integration: the shared page reader and local PocketPal adapter ship in the same Pages/Worker source revision.
+// Ira context integration: the shared page reader, global page-index lookup and local PocketPal adapter ship in the same Pages/Worker source revision.
+// Cloud chat remains prompt-only; page context and conversation history stay on the selected local engine.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
