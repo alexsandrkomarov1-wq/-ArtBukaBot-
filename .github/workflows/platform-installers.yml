@@ -51,6 +51,8 @@ jobs:
           node --check assets/js/kc-natal-engine.js
           node --check assets/js/kc-natal-chart.js
           node --check assets/js/kc-knowledge-weather.js
+          node --check assets/js/device-profile.js
+          node --check assets/js/device-profile-settings.js
           node --check assets/js/app-update.js
           node --check assets/js/assistant-floating-panel.js
           node --check assets/js/live-assistant.js
