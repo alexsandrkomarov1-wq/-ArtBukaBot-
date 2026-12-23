@@ -647,6 +647,8 @@ jobs:
     name: Publish unified Android, Windows, Linux and macOS release
     runs-on: ubuntu-latest
     needs: [build-android, build-windows, build-linux, build-macos, bundle-download]
+    outputs:
+      release_published: ${{ steps.release-freshness.outputs.stale != 'true' && steps.platform-release.outputs.tag != '' }}
     permissions:
       contents: write
       actions: read
@@ -817,6 +819,7 @@ jobs:
             --latest \
             --notes "Unified Android, Windows, Linux and macOS arm64 package set. Source commit: ${{ github.sha }}. Workflow run: ${{ github.run_id }}. Android version: ${{ steps.platform-release.outputs.android_version }} (versionCode ${{ steps.platform-release.outputs.android_code }}). Desktop version: ${{ steps.platform-release.outputs.desktop_version }}.\n\nAndroid signing is verified during build with the configured owner keystore. Windows is unsigned unless Authenticode signing secrets are configured. Linux AppImage is unsigned. The ZIP includes Android, Windows, Linux and macOS arm64 installers, the shared-site payload and installation notes. SHA-256 values are provided in SHA256SUMS.txt.\n\nThis CI publication does not prove physical-device installation, runtime feature parity or cloud synchronization."
       - name: Verify permanent Release and recovery assets
+        if: steps.release-freshness.outputs.stale != 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           RELEASE_TAG: ${{ steps.platform-release.outputs.tag }}
@@ -830,7 +833,7 @@ jobs:
 
   cleanup-published-artifacts:
     name: Remove temporary artifacts after permanent release verification
-    if: always() && needs.publish-platform-release.result == 'success' && needs.publish-android-release.result != 'failure' && needs.publish-linux-release.result != 'failure'
+    if: always() && needs.publish-platform-release.result == 'success' && needs.publish-platform-release.outputs.release_published == 'true' && needs.publish-android-release.result != 'failure' && needs.publish-linux-release.result != 'failure'
     needs: [publish-platform-release, publish-android-release, publish-linux-release]
     runs-on: ubuntu-latest
     permissions:
