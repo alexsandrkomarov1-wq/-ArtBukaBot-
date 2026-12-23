@@ -5,7 +5,7 @@ on:
   workflow_dispatch:
     inputs:
       force_cleanup:
-        description: "Усиленная ручная очистка: удалить старые артефакты старше 3 дней, сохранив последние 2 запуска каждого workflow"
+        description: "Усиленная ручная очистка: удалить временные артефакты старше 1 часа, сохранив последние 2 запуска каждого workflow"
         required: false
         type: boolean
         default: false
@@ -25,9 +25,9 @@ jobs:
           script: |
             const {owner,repo}=context.repo;
             const force=context.eventName==="workflow_dispatch" && (context.payload.inputs?.force_cleanup==="true" || context.payload.inputs?.force_cleanup===true);
-            const minAgeDays=force ? 3 : 14;
+            const minAgeHours=force ? 1 : 24*14;
             const keepRuns=force ? 2 : 10;
-            const cutoff=Date.now()-minAgeDays*24*60*60*1000;
+            const cutoff=Date.now()-minAgeHours*60*60*1000;
             const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,per_page:100});
             const groups=new Map();
             const runById=new Map();
@@ -63,13 +63,13 @@ jobs:
             const remainingBytes=remaining.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
             const mib=n=>(n/1024/1024).toFixed(1)+" MiB";
             const warning=750*1024*1024,hardLimit=1024*1024*1024;
-            core.info(`Mode: ${force?"FORCED MANUAL":"scheduled/standard"}; age threshold: ${minAgeDays} days; retained newest runs/workflow: ${keepRuns}.`);
+            core.info(`Mode: ${force?"FORCED MANUAL":"scheduled/standard"}; age threshold: ${minAgeHours} hours; retained newest runs/workflow: ${keepRuns}.`);
             core.info(`Artifacts before: ${artifacts.length} / ${mib(beforeBytes)}; deleted: ${deletedCount} / ${mib(deletedBytes)}; remaining: ${remaining.length} / ${mib(remainingBytes)}.`);
             await core.summary.addHeading("KOMAROVA_CORE · статистика и очистка хранилища")
               .addTable([
                 [{data:"Показатель",header:true},{data:"Результат",header:true}],
                 ["Режим",force?"Принудительная ручная очистка":"Плановая очистка"],
-                ["Порог возраста",minAgeDays+" дней"],
+                ["Порог возраста",force?"1 час":"14 дней"],
                 ["Защищено последних запусков на workflow",String(keepRuns)],
                 ["Артефактов до очистки",String(artifacts.length)],
                 ["Объём до очистки",mib(beforeBytes)],
