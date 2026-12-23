@@ -145,7 +145,7 @@ function armUpdateDownloadWatchdog() {
 }
 function compareVersionStrings(left, right) {
   const parse = value => {
-    const match = String(value || "").trim().match(/^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:[-+][0-9A-Za-z.-]+)?$/);
+    const match = String(value || "").trim().match(/^v?(\d+)\.(\d+)\.(\d+)(?:[-+][0-9A-Za-z.-]+)?$/);
     if (!match) throw new Error("Некорректная версия в GitHub Releases: " + value);
     return match.slice(1, 4).map(Number);
   };
@@ -180,7 +180,7 @@ async function getLatestWindowsPlatformRelease() {
   });
   if (!metadataResponse.ok) throw new Error("Не удалось прочитать latest.yml из " + release.tag_name + ": HTTP " + metadataResponse.status + ".");
   const metadataText = await metadataResponse.text();
-  const versionMatch = metadataText.match(/^version:\\s*['"]?([0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?)/m);
+  const versionMatch = metadataText.match(/^version:\s*['"]?([0-9]+\.[0-9]+\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?)/m);
   if (!versionMatch) throw new Error("В latest.yml релиза " + release.tag_name + " не найдена версия.");
   return {
     tag: release.tag_name,

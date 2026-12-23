@@ -12,6 +12,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // PocketPal parity release: /assistant and /ai share the same page-context and local-provider contract.
 // Offline shell v83 and Android package use this same main SHA; rebuild Workers from the shared site source.
 // Production updater selects the newest Windows platform release with latest.yml, not Android-only GitHub releases.
+// This revision keeps the Worker build identity aligned with the corrected updater feed.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
