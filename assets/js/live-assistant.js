@@ -7,6 +7,7 @@ const UID="KCORE-7F3A6B2E-2026-0001";
 const $=id=>document.getElementById(id);
 const avatarPanel=document.querySelector(".assistant-avatar");
 const nativeVoice=window.KCNativeVoiceBridge||null;
+const pocketPalBridge=window.KCPocketPalBridge||nativeVoice||null;
 function avatarState(state){
   if(!avatarPanel)return;
   avatarPanel.classList.toggle("is-speaking",state==="speaking");
@@ -105,13 +106,18 @@ let dialogueBusy=false;
 let pocketPalSequence=0;
 const pocketPalPending=new Map();
 function currentPageContext(){
- try{return window.KCIraPageContext?.capture?.()||null;}catch(_){return null;}
+ try{
+  const context=window.KCIraPageContext?.capture?.()||null;
+  const statusNode=$("ira-page-context-status");
+  if(statusNode)statusNode.textContent=context?"Контекст страницы прочитан: "+(context.title||context.url)+" · "+(context.headings?.length||0)+" заголовков · "+(context.links?.length||0)+" ссылок. В локальный запрос передаётся только нужный контекст.":"Контекст страницы пока недоступен.";
+  return context;
+ }catch(_){return null;}
 }
 function nativePocketPal(payload,endpoint,apiKey){
  return new Promise((resolve,reject)=>{
   const callbackId="ira-pocketpal-"+(++pocketPalSequence);
   pocketPalPending.set(callbackId,{resolve,reject});
-  try{nativeVoice.chat(JSON.stringify(payload),endpoint,apiKey||"",callbackId);}
+  try{pocketPalBridge.chat(JSON.stringify(payload),endpoint,apiKey||"",callbackId);}
   catch(error){pocketPalPending.delete(callbackId);reject(error);}
   setTimeout(()=>{const pending=pocketPalPending.get(callbackId);if(pending){pocketPalPending.delete(callbackId);pending.reject(new Error("PocketPal не ответил за 180 секунд."));}},180000);
  });
@@ -137,7 +143,7 @@ async function askLocalModel(prompt){
   for(const item of dialogueHistory.slice(-10))messages.push(item);
   messages.push({role:"user",content:prompt});
   const request={messages,max_tokens:700,chat_template_kwargs:{enable_thinking:false}};
-  if(nativeVoice&&typeof nativeVoice.chat==="function")return nativePocketPal(request,endpoint,apiKey);
+  if(pocketPalBridge&&typeof pocketPalBridge.chat==="function")return nativePocketPal(request,endpoint,apiKey);
   const headers={"Content-Type":"application/json"};
   if(apiKey)headers.Authorization="Bearer "+apiKey;
   const modelsResponse=await fetch(endpoint+"/v1/models",{headers,cache:"no-store"});
