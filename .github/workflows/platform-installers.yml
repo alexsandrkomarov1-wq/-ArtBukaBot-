@@ -53,6 +53,11 @@ jobs:
           node --check assets/js/kc-knowledge-weather.js
           node --check assets/js/device-profile.js
           node --check assets/js/device-profile-settings.js
+          node --check assets/js/ira-avatar-3d.js
+          node --check assets/js/media-archive-gallery.js
+          node --check assets/js/kc-native-media-player.js
+          node --check assets/js/tv-player.js
+          node --check assets/js/media-google-drive.js
           node --check assets/js/app-update.js
           node --check assets/js/assistant-floating-panel.js
           node --check assets/js/live-assistant.js
