@@ -54,9 +54,9 @@ checks = {
     "assistant UI reports GPU discovery separately from confirmed model offload": 'id="assistant-local-runtime"' in page and 'Ускорение инференса GPU: не подтверждено сервером.' in runtime,
     "Windows desktop exposes a loopback-only local LLM chat IPC": 'ipcMain.handle("assistant:chat"' in desktop and 'hostname: "127.0.0.1"' in desktop and 'port: 8080' in desktop and 'senderOrigin !== "http://127.0.0.1:43871"' in desktop,
     "desktop preload exposes the assistant chat bridge without Node access": 'chat: payload => ipcRenderer.invoke("assistant:chat", payload)' in read("desktop/preload.cjs"),
-    "Ira voice dialogue uses the existing local model bridge": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8765/chat" in runtime and "function randomChatter()" not in runtime,
+    "Ira voice dialogue uses the existing local model bridge": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8766/chat" in runtime and "function randomChatter()" not in runtime,
     "separate AI page is published as its own route": "permalink: /ai/" in ai_page and "local-ai-chat.js" in ai_page and "local-ai-bridge.ps1" in ai_page,
-    "separate AI page supports the desktop IPC bridge and browser loopback bridge": "window.komarovaDesktop.chat" in ai_runtime and "127.0.0.1:8765" in ai_runtime and '/chat' in ai_runtime,
+    "separate AI page supports the desktop IPC bridge and browser loopback bridge": "window.komarovaDesktop.chat" in ai_runtime and "127.0.0.1:8766" in ai_runtime and '/chat' in ai_runtime,
     "Ira assistant exposes Local Internet Auto modes and explicit cloud consent": 'id="ira-ai-mode"' in page and 'id="ira-ai-cloud-consent"' in page and 'id="ira-ai-mode-status"' in page and 'id="ira-ai-mode"' in ai_page,
     "AI mode controller supports local, internet and auto": 'mode==="local"' in ai_mode and 'mode==="internet"' in ai_mode and 'value="auto"' in ai_page,
     "cloud fallback requires one-time explicit consent and does not send history": 'if(!$("ira-ai-cloud-consent")?.checked)' in ai_mode and "consent.checked=false" in ai_mode and 'body:JSON.stringify({prompt})' in ai_mode and "Автопереход запрещён без согласия" in ai_mode,
@@ -64,10 +64,10 @@ checks = {
     "main assistant delegates local, PocketPal and cloud routing to the AI mode controller": "window.KCIraAI.ask(prompt,localRequest,pocketpalRequest)" in runtime and "ira-ai-mode.js" in page,
     "dedicated AI page delegates dialogue to the AI mode controller": "window.KCIraAI.ask(prompt, localRequest)" in ai_runtime and "ira-ai-mode.js" in ai_page,
     "PWA caches the dedicated AI page, mode controller and browser bridge": '"/ai/"' in read("service-worker.js") and "/assets/js/ira-ai-mode.js" in read("service-worker.js") and "/assets/js/ira-page-context.js" in read("service-worker.js") and "/assets/js/local-ai-chat.js" in read("service-worker.js") and "/tools/local-ai-bridge.ps1" in read("service-worker.js"),
-    "browser local AI bridge binds only to loopback and forwards to local model": '$ListenPrefix = "http://127.0.0.1:8765/"' in ai_bridge and '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and '/v1/chat/completions' in ai_bridge and "Access-Control-Allow-Private-Network" in ai_bridge,
+    "browser local AI bridge binds only to loopback and forwards to local model": '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge and '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and '/v1/chat/completions' in ai_bridge and "Access-Control-Allow-Private-Network" in ai_bridge,
     "browser bridge discovers the model installation without a fixed drive letter": "Get-Volume" in ai_bridge and "KOMAROVA_CORE\\AI" in ai_bridge and "Start-Process -FilePath $ModelExe" in ai_bridge and "Get-LoadedModel" in ai_bridge and "E:\\KOMAROVA_CORE" not in ai_bridge,
     "browser bridge waits for model readiness, rejects incomplete GGUF files and reports startup failures": "AddSeconds(240)" in ai_bridge and "qwen-server-error.log" in ai_bridge and "Qwen3 не стала доступна" in ai_bridge and "$modelFile.Length -lt 100MB" in ai_bridge,
-    "browser bridge accepts the deployed Pages and Worker origins but stays on loopback": '"https://alexsandrkomarov1-wq.github.io"' in ai_bridge and '"https://artbukabot.alexsandr-komarov1.workers.dev"' in ai_bridge and '$ListenPrefix = "http://127.0.0.1:8765/"' in ai_bridge,
+    "browser bridge accepts the deployed Pages and Worker origins but stays on loopback": '"https://alexsandrkomarov1-wq.github.io"' in ai_bridge and '"https://artbukabot.alexsandr-komarov1.workers.dev"' in ai_bridge and '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge,
     "browser AI page offers the self-starting PowerShell bridge as a download": 'download href="{{ \'/tools/local-ai-bridge.ps1\' | relative_url }}"' in ai_page and "сам запустит локальную модель" in ai_page,
     "Windows browser diagnostics use the native diagnostic IPC instead of sending a fake prompt": "window.komarovaDesktop.diagnostics()" in ai_runtime and "__health_check__" not in ai_runtime,
     "Windows desktop clears only its loopback PWA worker/cache before opening the packaged site": 'clearStorageData({' in desktop and '"serviceworkers", "cachestorage"' in desktop and 'origin: "http://127.0.0.1:" + port' in desktop,
@@ -92,7 +92,7 @@ checks.update({
     "photo avatar renderer is cached offline while the unfinished GLB is not": "/assets/js/ira-avatar-3d.js" in read("service-worker.js") and "/assets/models/ira/ira-avatar.glb" not in read("service-worker.js"),
     "assistant exposes a visible stop-speaking button": 'id="assistant-stop"' in page and "Остановить голос" in page,
     "stop button cancels browser speech and Android native TTS": 'stopButton.addEventListener("click"' in runtime and "speechSynthesis.cancel()" in runtime and "nativeVoice.stopSpeaking()" in runtime,
-    "assistant dialogue calls the local model instead of random filler": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8765/chat" in runtime and "function randomChatter()" not in runtime,
+    "assistant dialogue calls the local model instead of random filler": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8766/chat" in runtime and "function randomChatter()" not in runtime,
 })
 checks["floating Ira launcher portrait has a visible idle motion"] = "kc-ira-launcher-float" in panel and "translateY(-3px)" in panel
 failed = [name for name, ok in checks.items() if not ok]
