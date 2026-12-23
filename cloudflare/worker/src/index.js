@@ -9,6 +9,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // This final revision also routes Android PocketPal replies back to the embedded same-origin Ira frame.
 // The production build, Pages bundle and native packages are validated from the same main commit.
 // CI lane v2 avoids stale queued validation runs blocking the current main release.
+// PocketPal parity release: /assistant and /ai share the same page-context and local-provider contract.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
