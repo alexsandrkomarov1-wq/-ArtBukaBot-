@@ -19,7 +19,7 @@ try {
   appProcess = spawn(executable, [
     "--remote-debugging-port=" + port,
     "--user-data-dir=" + profile
-  ], { stdio: "ignore", windowsHide: true, env: { ...process.env, KCORE_UPDATER_TEST_FEED_URL: "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1810/" } });
+  ], { stdio: "ignore", windowsHide: true });
 
   let debugReady = false;
   for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -71,6 +71,7 @@ try {
   await page.waitForFunction(() => {
     const message = document.querySelector(".kcore-update-banner [data-message]")?.textContent || "";
     return message.includes("Установлена последняя версия") ||
+      message.includes("Более новой Windows-версии в GitHub Releases пока нет") ||
       message.includes("Не удалось проверить обновления") ||
       message.includes("Ошибка обновления");
   }, null, { timeout: 90000 });
@@ -79,8 +80,10 @@ try {
     button: document.querySelector(".kcore-update-banner [data-update]")?.textContent.trim() || "",
     message: document.querySelector(".kcore-update-banner [data-message]")?.textContent.trim() || ""
   }));
-  assert.match(result.message, /Установлена последняя версия/,
-    "the real packaged Windows update button must contact GitHub Releases and read latest.yml; result: " + JSON.stringify(result));
+  assert.match(result.message, /Более новой Windows-версии в GitHub Releases пока нет/,
+    "the packaged updater must select the newest platform release rather than the newest arbitrary GitHub release; result: " + JSON.stringify(result));
+  assert.match(result.message, /platform-run1810/,
+    "the updater must select the latest published Windows platform release containing latest.yml");
   assert.equal(result.button, "Проверить снова", "the button must return to an enabled retry state when no newer release exists");
   console.log("PASS packaged Windows updater button contacted the public GitHub Releases channel and read latest.yml");
   console.log("PASS current 1.2.17 candidate correctly reports no newer release from the prior unified platform release");
