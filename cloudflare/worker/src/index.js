@@ -266,28 +266,35 @@ async function getDriveUploadStatus(request, token) {
   throw new Error("Google Drive upload status failed (" + response.status + ")");
 }
 
-function aiOwnerAllowed(identity, env) {
-  const allowed = String(env.AI_ALLOWED_EMAILS || "")
+function aiAllowedEmails(env) {
+  return String(env.AI_ALLOWED_EMAILS || env.TELEGRAM_ALLOWED_EMAILS || "")
     .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
-  return Boolean(identity?.email && allowed.includes(String(identity.email).toLowerCase()));
+}
+function aiOwnerAllowed(identity, env) {
+  return Boolean(identity?.email && aiAllowedEmails(env).includes(String(identity.email).toLowerCase()));
 }
 function aiProviderConfig(env) {
-  const base = String(env.AI_BASE_URL || "").trim();
-  const model = String(env.AI_MODEL || "").trim();
-  let endpoint = "";
-  try {
-    const parsed = new URL(base);
-    if (parsed.protocol === "https:" && !parsed.username && !parsed.password &&
-        !["localhost", "127.0.0.1", "::1"].includes(parsed.hostname) &&
-        !parsed.hostname.endsWith(".local")) {
-      endpoint = parsed.toString().replace(/\/+$/, "") + "/chat/completions";
-    }
-  } catch {}
-  return {
-    configured: Boolean(endpoint && model && env.AI_API_KEY && String(env.AI_ALLOWED_EMAILS || "").trim() && env.GOOGLE_OAUTH_CLIENT_ID),
-    endpoint,
-    model,
-  };
+  const provider = String(env.AI_PROVIDER || "cloudflare-workers-ai").trim().toLowerCase();
+  const model = String(env.AI_MODEL || "@cf/zai-org/glm-4.7-flash").trim();
+  const ownerConfigured = aiAllowedEmails(env).length > 0;
+  const googleConfigured = Boolean(env.GOOGLE_OAUTH_CLIENT_ID);
+  if (provider === "cloudflare-workers-ai") {
+    return { provider, model, configured: Boolean(env.AI && model && ownerConfigured && googleConfigured) };
+  }
+  if (provider === "openai-compatible") {
+    const base = String(env.AI_BASE_URL || "").trim();
+    let endpoint = "";
+    try {
+      const parsed = new URL(base);
+      if (parsed.protocol === "https:" && !parsed.username && !parsed.password &&
+          !["localhost", "127.0.0.1", "::1"].includes(parsed.hostname) &&
+          !parsed.hostname.endsWith(".local")) {
+        endpoint = parsed.toString().replace(/\/+$/, "") + "/chat/completions";
+      }
+    } catch {}
+    return { provider, model, endpoint, configured: Boolean(endpoint && model && env.AI_API_KEY && ownerConfigured && googleConfigured) };
+  }
+  return { provider, model, configured: false };
 }
 async function handleAiChat(request, identity, env) {
   if (!aiOwnerAllowed(identity, env)) throw new Error("AI internet mode is not authorized for this Google account");
@@ -299,39 +306,45 @@ async function handleAiChat(request, identity, env) {
   const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
   if (!prompt || prompt.length > 4000) throw new Error("A prompt of 1–4000 characters is required");
   // Deliberately do not accept or forward browser conversation history, files, or memory.
-  const controller = new AbortController();
-  const timeout = setTimeout(() => controller.abort(), 30000);
+  const messages = [
+    { role: "system", content: "Ты Ирочка, русскоязычный помощник KOMAROVA_CORE. Отвечай естественно и доброжелательно, не выдумывай факты. У тебя нет доступа к локальным файлам или устройствам пользователя." },
+    { role: "user", content: prompt }
+  ];
   try {
-    const upstream = await fetch(config.endpoint, {
-      method: "POST",
-      headers: {
-        "Authorization": "Bearer " + env.AI_API_KEY,
-        "Content-Type": "application/json",
-        "Accept": "application/json",
-      },
-      body: JSON.stringify({
-        model: config.model,
-        messages: [
-          { role: "system", content: "Ты Ирочка, русскоязычный помощник KOMAROVA_CORE. Отвечай естественно и доброжелательно, не выдумывай факты. У тебя нет доступа к локальным файлам или устройствам пользователя." },
-          { role: "user", content: prompt }
-        ],
-        max_tokens: 700,
+    let answer = "";
+    if (config.provider === "cloudflare-workers-ai") {
+      const result = await env.AI.run(config.model, {
+        messages,
+        max_completion_tokens: 700,
         temperature: 0.65,
-      }),
-      redirect: "error",
-      signal: controller.signal,
-    });
-    if (!upstream.ok) throw new Error("Configured AI provider returned HTTP " + upstream.status);
-    const result = await upstream.json();
-    let answer = result?.choices?.[0]?.message?.content;
-    if (Array.isArray(answer)) answer = answer.map(part => part?.text || "").join("");
+        chat_template_kwargs: { enable_thinking: false }
+      });
+      answer = result?.response ?? result?.choices?.[0]?.message?.content ?? "";
+      if (Array.isArray(answer)) answer = answer.map(part => part?.text || "").join("");
+    } else if (config.provider === "openai-compatible") {
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 30000);
+      try {
+        const upstream = await fetch(config.endpoint, {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + env.AI_API_KEY, "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ model: config.model, messages, max_tokens: 700, temperature: 0.65 }),
+          redirect: "error",
+          signal: controller.signal,
+        });
+        if (!upstream.ok) throw new Error("Configured AI provider returned HTTP " + upstream.status);
+        const result = await upstream.json();
+        answer = result?.choices?.[0]?.message?.content ?? "";
+        if (Array.isArray(answer)) answer = answer.map(part => part?.text || "").join("");
+      } finally { clearTimeout(timeout); }
+    } else {
+      throw new Error("Unsupported AI provider");
+    }
     if (typeof answer !== "string" || !answer.trim()) throw new Error("AI provider returned an empty answer");
-    return { ok: true, mode: "internet", model: config.model, text: answer.slice(0, 8000) };
+    return { ok: true, mode: "internet", provider: config.provider, model: config.model, text: answer.slice(0, 8000) };
   } catch (error) {
     if (error?.name === "AbortError") throw new Error("AI provider timed out");
     throw error;
-  } finally {
-    clearTimeout(timeout);
   }
 }
 
@@ -357,7 +370,7 @@ export default {
       const config = aiProviderConfig(env);
       return json({
         configured: config.configured,
-        googleSignInAvailable: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && String(env.AI_ALLOWED_EMAILS || "").trim()),
+        googleSignInAvailable: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && aiAllowedEmails(env).length),
         clientId: env.GOOGLE_OAUTH_CLIENT_ID || "",
         model: config.configured ? config.model : "",
         privacy: "single_prompt_only_no_history",
