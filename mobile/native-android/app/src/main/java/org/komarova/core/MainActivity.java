@@ -123,9 +123,7 @@ public final class MainActivity extends ComponentActivity {
                         JSONObject denied = new JSONObject();
                         try { denied.put("ok", false).put("error", "PocketPal bridge разрешён только внутренним страницам KOMAROVA_CORE."); }
                         catch (Exception ignored) {}
-                        String callback = "window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat&&window.KCNativeVoice.resolvePocketPalChat("
-                            + JSONObject.quote(callbackId == null ? "" : callbackId) + "," + denied.toString() + ")";
-                        if (webView != null) webView.evaluateJavascript(callback, null);
+                        deliverPocketPalCallback(callbackId == null ? "" : callbackId, denied);
                         return;
                     }
                     new Thread(() -> {
@@ -136,9 +134,7 @@ public final class MainActivity extends ComponentActivity {
                             try { result.put("ok", false).put("error", error.getMessage() == null ? "Не удалось подключиться к PocketPal" : error.getMessage()); }
                             catch (Exception ignored) {}
                         }
-                        String callback = "window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat&&window.KCNativeVoice.resolvePocketPalChat("
-                            + JSONObject.quote(callbackId) + "," + result.toString() + ")";
-                        runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(callback, null); });
+                        runOnUiThread(() -> deliverPocketPalCallback(callbackId, result));
                     }).start();
                 });
             }
@@ -184,6 +180,13 @@ public final class MainActivity extends ComponentActivity {
         navParams.topMargin = dp(8);
         shell.addView(bar, navParams);
         setContentView(shell);
+    }
+
+    private void deliverPocketPalCallback(String callbackId, JSONObject result) {
+        String callback = "(function(){var id=" + JSONObject.quote(callbackId) + ";var data=" + result.toString()
+            + ";if(window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat){window.KCNativeVoice.resolvePocketPalChat(id,data);return;}"
+            + "var frames=document.getElementsByTagName('iframe');for(var i=0;i<frames.length;i++){try{var child=frames[i].contentWindow;if(child&&child.KCNativeVoice&&child.KCNativeVoice.resolvePocketPalChat){child.KCNativeVoice.resolvePocketPalChat(id,data);return;}}catch(e){}}})();";
+        if (webView != null) webView.evaluateJavascript(callback, null);
     }
 
     private JSONObject requestPocketPalChat(String payloadJson, String serverUrl, String apiKey) throws Exception {
