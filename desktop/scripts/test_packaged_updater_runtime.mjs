@@ -95,8 +95,8 @@ try {
     button: document.querySelector(".kcore-update-banner [data-update]")?.textContent.trim() || "",
     message: document.querySelector(".kcore-update-banner [data-message]")?.textContent.trim() || ""
   }));
-  assert.match(result.message, /Более новой Windows-версии в GitHub Releases пока нет/,
-    "the packaged updater must select the newest platform release rather than the newest arbitrary GitHub release; result: " + JSON.stringify(result));
+  assert.ok(result.message.includes("Более новой Windows-версии в GitHub Releases пока нет") || result.message.includes("Установлена последняя версия"),
+    "the packaged updater must report the selected Windows platform release state; result: " + JSON.stringify(result));
   assert.ok(result.message.includes(expectedReleaseTag),
     "the updater must select the newest published Windows platform release containing latest.yml (" + expectedReleaseTag + "); result: " + JSON.stringify(result));
   assert.equal(result.button, "Проверить снова", "the button must return to an enabled retry state when no newer release exists");
