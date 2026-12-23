@@ -56,6 +56,7 @@ try {
   const errors = [];
   page.on("pageerror", error => errors.push(error.message));
   await page.addInitScript(() => {
+    if (!localStorage.getItem("kc-ui-locale-v1")) localStorage.setItem("kc-ui-locale-v1", "ru");
     window.__ttsTest = { spoken: 0, cancelled: 0, lastText: "" };
     window.__chatTest = { calls: [] };
     Object.defineProperty(window, "SpeechSynthesisUtterance", {
@@ -97,15 +98,28 @@ try {
     assert.equal(await navScreen(2).isVisible(), false, "single-section category must not show a redundant subsection screen");
     await navScreen(3).locator("[data-kc-nav-back]").click();
     assert.equal(await navScreen(1).isVisible(), true, "single-section category back button must return to category list");
-    await navScreen(1).locator(".kc-nav-card").filter({ hasText: "Путешествия" }).click();
+    await navScreen(1).locator(".kc-nav-card").filter({ hasText: "Прогулки с Ирой" }).click();
     assert.equal(await navScreen(2).isVisible(), true, "multi-section category must retain its subsection screen");
-    await navScreen(2).locator(".kc-nav-card").filter({ hasText: "Города и маршруты" }).click();
+    await navScreen(2).locator(".kc-nav-card").filter({ hasText: "Городские прогулки" }).click();
     assert.equal(await navScreen(3).isVisible(), true, "multi-section category must open its selected tool list");
     await navScreen(3).locator("[data-kc-nav-back]").click();
     assert.equal(await navScreen(2).isVisible(), true, "multi-section back button must return to its subsection screen");
     await navScreen(2).locator("[data-kc-nav-back]").click();
     assert.equal(await navScreen(1).isVisible(), true, "subsection back button must return to category list");
     await page.locator("[data-kc-menu-close]").click();
+
+  await Promise.all([
+    page.waitForNavigation({ waitUntil: "domcontentloaded" }),
+    page.locator("[data-kc-locale]").selectOption("en")
+  ]);
+  await page.waitForFunction(() => document.documentElement.lang === "en" &&
+    document.querySelector(".kc-memory-hero__cta")?.textContent.trim() === "Open album");
+  assert.equal(await page.evaluate(() => window.KC_LOCALE.speechLang), "en-US",
+    "selected English locale must configure the browser speech language");
+  await page.locator("[data-kc-menu-toggle]").click();
+  await page.locator('[data-kc-nav-screen="1"] .kc-nav-card').filter({ hasText: "Walks with Ira" }).waitFor();
+  await page.locator("[data-kc-menu-close]").click();
+  await page.evaluate(() => localStorage.setItem("kc-ui-locale-v1", "ru"));
 
   const assistant = await page.goto(base + "/assistant/", { waitUntil: "domcontentloaded", timeout: 30000 });
   assert.equal(assistant.status(), 200, "assistant route must load from the packaged site");
