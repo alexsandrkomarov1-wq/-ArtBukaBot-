@@ -392,6 +392,17 @@ jobs:
           require_marker /tmp/kc-media-readability.css "font-size:16px"
           fetch_page "/assets/js/media-google-drive.js" /tmp/kc-drive.js
           require_marker /tmp/kc-drive.js "google.accounts.id.initialize"
+          fetch_page "/api/ai/config" /tmp/kc-ai-config.json
+          node <<'NODE'
+          const fs = require("node:fs");
+          const config = JSON.parse(fs.readFileSync("/tmp/kc-ai-config.json", "utf8"));
+          if (typeof config.configured !== "boolean" || typeof config.googleSignInAvailable !== "boolean" ||
+              config.privacy !== "single_prompt_only_no_history" ||
+              Object.hasOwn(config, "apiKey") || Object.hasOwn(config, "secret")) {
+            throw new Error("AI config endpoint exposed secrets or returned an invalid contract");
+          }
+          console.log("AI internet mode configuration is private; provider configured=" + config.configured);
+          NODE
           fetch_page "/api/drive/config" /tmp/kc-drive-config.json
           node <<'NODE'
           const fs = require("node:fs");
