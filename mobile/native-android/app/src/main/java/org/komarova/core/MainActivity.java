@@ -134,7 +134,8 @@ public final class MainActivity extends ComponentActivity {
                             try { result.put("ok", false).put("error", error.getMessage() == null ? "Не удалось подключиться к PocketPal" : error.getMessage()); }
                             catch (Exception ignored) {}
                         }
-                        runOnUiThread(() -> deliverPocketPalCallback(callbackId, result));
+                        JSONObject callbackResult = result;
+                        runOnUiThread(() -> deliverPocketPalCallback(callbackId, callbackResult));
                     }).start();
                 });
             }
