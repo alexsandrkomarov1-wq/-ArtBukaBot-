@@ -1,4 +1,4 @@
-name: Archive KOMAROVA_CORE recovery release
+name: Verify KOMAROVA_CORE recovery release
 
 on:
   workflow_dispatch:
@@ -10,17 +10,17 @@ on:
 
 permissions:
   actions: read
-  contents: write
+  contents: read
 
 concurrency:
   group: kcore-recovery-archive
   cancel-in-progress: false
 
 jobs:
-  archive:
+  verify:
     runs-on: ubuntu-latest
     steps:
-      - name: Validate source workflow run
+      - name: Validate source workflow run and permanent Release
         id: source
         env:
           GH_TOKEN: ${{ github.token }}
@@ -35,91 +35,57 @@ jobs:
           conclusion="$(jq -r '.conclusion' <<<"$run")"
           branch="$(jq -r '.head_branch' <<<"$run")"
           sha="$(jq -r '.head_sha' <<<"$run")"
+          run_number="$(jq -r '.run_number' <<<"$run")"
           if [[ "$name" != "KOMAROVA_CORE platform installers" || "$status" != "completed" || "$conclusion" != "success" || "$branch" != "main" ]]; then
             echo "::error::Source must be a successful completed platform-installer run on main."
             exit 1
           fi
+          tag="platform-run$run_number"
+          release="$(gh api "repos/$REPOSITORY/releases/tags/$tag")"
+          target="$(jq -r '.target_commitish' <<<"$release")"
+          [[ "$target" == "$sha" ]] || { echo "::error::Release target does not match source SHA."; exit 1; }
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
-          echo "run_id=$SOURCE_RUN_ID" >> "$GITHUB_OUTPUT"
-          echo "run_url=$(jq -r '.html_url' <<<"$run")" >> "$GITHUB_OUTPUT"
+          echo "tag=$tag" >> "$GITHUB_OUTPUT"
+          echo "run_number=$run_number" >> "$GITHUB_OUTPUT"
 
-      - name: Check out the exact source commit
-        uses: actions/checkout@v7
-        with:
-          ref: ${{ steps.source.outputs.sha }}
-          fetch-depth: 0
-
-      - name: Confirm source commit remains in main
-        env:
-          SOURCE_SHA: ${{ steps.source.outputs.sha }}
-        run: |
-          set -euo pipefail
-          git fetch origin main
-          git merge-base --is-ancestor "$SOURCE_SHA" origin/main
-
-      - name: Download the complete platform installer bundle
-        uses: actions/download-artifact@v8
-        with:
-          name: KOMAROVA_CORE-All-Platform-Installers-ZIP
-          run-id: ${{ steps.source.outputs.run_id }}
-          github-token: ${{ github.token }}
-          path: recovery
-
-      - name: Download Android release verification evidence
-        uses: actions/download-artifact@v8
-        with:
-          name: KOMAROVA_CORE-Android-Release-Evidence-ZIP
-          run-id: ${{ steps.source.outputs.run_id }}
-          github-token: ${{ github.token }}
-          path: recovery
-
-      - name: Validate archive and create recovery manifest
-        env:
-          SOURCE_SHA: ${{ steps.source.outputs.sha }}
-          SOURCE_RUN_ID: ${{ steps.source.outputs.run_id }}
-          SOURCE_RUN_URL: ${{ steps.source.outputs.run_url }}
-        run: |
-          set -euo pipefail
-          bundle="recovery/KOMAROVA_CORE-Installers.zip"
-          evidence="recovery/KOMAROVA_CORE-Android-Release-Evidence.zip"
-          test -s "$bundle"
-          test -s "$evidence"
-          unzip -t "$bundle"
-          unzip -t "$evidence"
-          {
-            echo "KOMAROVA_CORE RECOVERY ARCHIVE"
-            echo "Project UID: KCORE-7F3A6B2E-2026-0001"
-            echo "Source branch: main"
-            echo "Source commit: $SOURCE_SHA"
-            echo "Source workflow run: $SOURCE_RUN_ID"
-            echo "Source workflow URL: $SOURCE_RUN_URL"
-            echo "Created UTC: $(date -u +%Y-%m-%dT%H:%M:%SZ)"
-            echo
-            echo "This archive preserves the exact CI installer bundle and Android verification evidence."
-            echo "It is a recovery snapshot, not an assertion that every platform has production release approval."
-            echo "This is a build recovery snapshot; it does not certify complete production readiness or physical-device testing."
-            echo "User data is not included."
-          } > recovery/RECOVERY-MANIFEST.txt
-          (cd recovery && sha256sum KOMAROVA_CORE-Installers.zip KOMAROVA_CORE-Android-Release-Evidence.zip RECOVERY-MANIFEST.txt > SHA256SUMS.txt)
-          cat recovery/SHA256SUMS.txt
-
-      - name: Publish immutable recovery release
+      - name: Download only the permanent recovery assets from GitHub Release
         env:
           GH_TOKEN: ${{ github.token }}
-          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          RELEASE_TAG: ${{ steps.source.outputs.tag }}
         run: |
           set -euo pipefail
-          tag="recovery-${SOURCE_SHA:0:12}"
-          if gh release view "$tag" >/dev/null 2>&1; then
-            echo "::error::Recovery release $tag already exists. Existing archive will not be overwritten."
-            exit 1
-          fi
-          gh release create "$tag" \
-            recovery/KOMAROVA_CORE-Installers.zip \
-            recovery/KOMAROVA_CORE-Android-Release-Evidence.zip \
-            recovery/RECOVERY-MANIFEST.txt \
-            recovery/SHA256SUMS.txt \
-            --target "$SOURCE_SHA" \
-            --title "KOMAROVA_CORE recovery archive ${SOURCE_SHA:0:12}" \
-            --notes "Immutable recovery snapshot for source commit $SOURCE_SHA. This archive is not a blanket production approval; see attached release-readiness evidence." \
-            --prerelease
+          mkdir -p recovery
+          gh release download "$RELEASE_TAG" --repo "${GITHUB_REPOSITORY}" \
+            --pattern "KOMAROVA_CORE-All-Platform-Installers.zip" \
+            --pattern "KOMAROVA_CORE-Recovery-Checkpoint.zip" \
+            --pattern "SHA256SUMS.txt" \
+            --dir recovery
+          test -s recovery/KOMAROVA_CORE-All-Platform-Installers.zip
+          test -s recovery/KOMAROVA_CORE-Recovery-Checkpoint.zip
+          test -s recovery/SHA256SUMS.txt
+
+      - name: Verify both recovery ZIPs and their published checksums
+        run: |
+          set -euo pipefail
+          cd recovery
+          grep -E ' (KOMAROVA_CORE-All-Platform-Installers\.zip|KOMAROVA_CORE-Recovery-Checkpoint\.zip)$' SHA256SUMS.txt | sha256sum -c -
+          unzip -t KOMAROVA_CORE-All-Platform-Installers.zip
+          unzip -t KOMAROVA_CORE-Recovery-Checkpoint.zip
+          echo "Both permanent recovery archives and their SHA-256 checksums are valid."
+
+      - name: Record verified recovery point
+        env:
+          SOURCE_SHA: ${{ steps.source.outputs.sha }}
+          RELEASE_TAG: ${{ steps.source.outputs.tag }}
+        run: |
+          {
+            echo "## KOMAROVA_CORE recovery point verified"
+            echo
+            echo "- Release: $RELEASE_TAG"
+            echo "- Source commit: $SOURCE_SHA"
+            echo "- Platform bundle: verified"
+            echo "- Separate source recovery checkpoint: verified"
+            echo "- SHA-256: verified"
+            echo
+            echo "This workflow reads the permanent Release assets. It does not create duplicate artifacts or delete any Release."
+          } >> "$GITHUB_STEP_SUMMARY"
