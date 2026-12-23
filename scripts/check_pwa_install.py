@@ -48,8 +48,8 @@ assert "не синхронизирует локальные файлы межд
 home = site / "index.html"
 assert home.is_file(), f"Missing canonical family home page: {home}"
 home_html = home.read_text(encoding="utf-8")
-assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home_html
-assert 'class="kc-home-scene"' in home_html
+assert 'id="kc-home-title"' in home_html and 'class="kc-home-hero"' in home_html and "Moments of My Life" in home_html
+assert 'class="kc-memory-hero__ira"' in home_html and 'data-i18n="hero.cta"' in home_html
 assert 'class="kc-family-gallery"' in home_html
 assert home_html.count("data-home-gallery-view") == 7, "The family homepage must contain seven interactive gallery photographs"
 assert "home-family-gallery.css" in home_html and "home-family-gallery.js" in home_html

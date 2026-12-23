@@ -62,7 +62,7 @@ checks = {
     "AI mode controller supports local, internet and auto": 'mode==="local"' in ai_mode and 'mode==="internet"' in ai_mode and 'value="auto"' in ai_page,
     "cloud fallback requires one-time explicit consent and does not send history": 'if(!$("ira-ai-cloud-consent")?.checked)' in ai_mode and "consent.checked=false" in ai_mode and 'body:JSON.stringify({prompt})' in ai_mode and "Автопереход запрещён без согласия" in ai_mode,
     "Google ID token remains in memory and AI provider secret never appears in browser code": 'let config=null,idToken="",gisLoading=null' in ai_mode and "AI_API_KEY" not in ai_mode and "localStorage" not in ai_mode and "sessionStorage" not in ai_mode,
-    "main assistant delegates local, PocketPal and cloud routing to the AI mode controller": "window.KCIraAI.ask(prompt,localRequest,pocketpalRequest)" in runtime and "ira-ai-mode.js" in page,
+    "main assistant delegates local, PocketPal and cloud routing to the AI mode controller": "window.KCIraAI.ask(localizedPrompt,localRequest,pocketpalRequest)" in runtime and "ira-ai-mode.js" in page,
     "dedicated AI page delegates local, PocketPal and cloud dialogue to the shared AI mode controller": "window.KCIraAI.ask(prompt, localRequest, pocketpalRequest)" in ai_runtime and "ira-ai-mode.js" in ai_page,
     "PWA caches the dedicated AI page, mode controller and browser bridge": '"/ai/"' in read("service-worker.js") and "/assets/js/ira-ai-mode.js" in read("service-worker.js") and "/assets/js/ira-page-context.js" in read("service-worker.js") and "/assets/js/local-ai-chat.js" in read("service-worker.js") and "/tools/local-ai-bridge.ps1" in read("service-worker.js"),
     "browser local AI bridge binds only to loopback and forwards to local model": '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge and '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and '/v1/chat/completions' in ai_bridge and "Access-Control-Allow-Private-Network" in ai_bridge,
@@ -81,7 +81,7 @@ checks = {
 # Validate the portrait-only assistant and the explicit speech-stop control before reporting success.
 checks.update({
     "shared page-context reader captures the host page and searches the site index": "window.parent.document" in page_context and "main.page-content" in page_context and 'querySelectorAll("a[href]")' in page_context and "search-index.json" in page_context and "relatedPages" in page_context,
-    "Ira dialogue sends page context only to local engines": "context=await currentPageContext(prompt)" in runtime and "inputData.context" in ai_bridge and "window.KCIraAI.ask(prompt,localRequest,pocketpalRequest)" in runtime,
+    "Ira dialogue sends page context only to local engines": "context=await currentPageContext(prompt)" in runtime and "inputData.context" in ai_bridge and "window.KCIraAI.ask(localizedPrompt,localRequest,pocketpalRequest)" in runtime,
     "dedicated AI page also supplies its current page context": "ira-page-context.js" in ai_page and "window.KCIraPageContext?.capture?.(prompt)" in ai_runtime,
     "dedicated AI page exposes the same PocketPal mode and local endpoint controls as the main assistant": 'value="pocketpal"' in ai_page and 'id="ira-pocketpal-url"' in ai_page and 'id="ira-pocketpal-key"' in ai_page and 'id="ira-pocketpal-settings"' in ai_page,
     "dedicated AI page sends current page context and recent history to PocketPal locally": "async function pocketPalRequest(prompt)" in ai_runtime and "captureContext(prompt)" in ai_runtime and "/v1/chat/completions" in ai_runtime and "history.slice(-4)" in ai_runtime and 'mode: "pocketpal"' in ai_runtime,
@@ -103,7 +103,7 @@ checks.update({
 checks["floating Ira launcher portrait has a visible idle motion"] = "kc-ira-launcher-float" in panel and "translateY(-3px)" in panel
 checks.update({
     "Ira keeps the full-height photo canvas while reducing portrait footprint": "min-height:320px" in page and "width:min(210px,96%)" in page and "min-height:310px" in page,
-    "Ira keeps all ten category shortcuts in a collapsed conversation panel": '<details class="assistant-sections">' in page and '<summary>Быстрые разделы · 10 категорий</summary>' in page and 'data-assistant-prompt="Открой категорию Настройки"' in page,
+    "Ira keeps all ten category shortcuts in a collapsed conversation panel": '<details class="assistant-sections">' in page and '<summary data-i18n="assistant.quick.summary">Быстрые занятия · 10 категорий</summary>' in page and 'data-assistant-prompt="Открой категорию Настройки"' in page,
     "selected AI mode stays visible while advanced provider controls are collapsed": 'class="assistant-mode-picker"' in page and 'id="ira-ai-mode"' in page and '<details class="assistant-settings">' in page and 'id="ira-ai-cloud-consent"' in page and 'id="ira-pocketpal-settings"' in page,
     "Ira portrait is compact without removing the photo stage or voice animation": "min-height:240px" in page and ".assistant-avatar.is-speaking{" in page and ".assistant-avatar.is-listening{" in page and "data-ira-3d" in page,
 })

@@ -13,13 +13,13 @@ for marker in ('data-kc-nav-spaces','data-kc-nav-sections','data-kc-nav-tools','
     assert marker in menu,f"Missing navigation control: {marker}"
 menu_js=(ROOT/"assets/js/assistant-menu.js").read_text(encoding="utf-8")
 spaces=re.findall(r'\{id:"([^"]+)",icon:"[^"]+",name:"([^"]+)",desc:',menu_js)
-expected={"Главная","Семья","Календарь","Документы","Задачи","Заметки","База знаний","Аналитика","Медиатека","Плеер","Облако","Настройки","Путешествия"}
+expected={"Мой мир","Наша память","Прогулки с Ирой","Книжный клуб на двоих","Творчество","Медиатека","Музыка и аудиогиды","Ритм дня и советы","Заметки и задачи","Настройки"}
 actual={name for _,name in spaces}
-assert len(spaces)==13 and actual==expected,f"Expected 13 primary navigation categories; got {sorted(actual)}"
+assert len(spaces)==10 and actual==expected,f"Expected ten companion navigation categories; got {sorted(actual)}"
 for workspace in ("Public Space","City Architecture","Interests / Hobbies","Media Player","AI & Knowledge","Art Space"):
     assert workspace in menu_js,f"Missing independent workspace entry: {workspace}"
 assert "location.href=base+path" in menu_js,"Navigation actions must open their target route"
-assert '<h1 id="kc-home-title">Ира Комарова</h1>' in home and 'class="kc-home-scene"' in home,"Canonical family album homepage is missing"
+assert 'id="kc-home-title"' in home and 'class="kc-home-hero"' in home and "Moments of My Life" in home and 'class="kc-memory-hero__ira"' in home,"Canonical Ira-centered family album homepage is missing"
 routes=set()
 for raw in re.findall(r'\["[^"]+","(/[^"]*)"\]',menu_js):
     path=urlsplit(raw).path
