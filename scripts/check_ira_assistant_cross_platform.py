@@ -58,7 +58,7 @@ checks = {
     "separate AI page supports the desktop IPC bridge and browser loopback bridge": "window.komarovaDesktop.chat" in ai_runtime and "127.0.0.1:8765" in ai_runtime and '/chat' in ai_runtime,
     "Ira assistant exposes Local Internet Auto modes and explicit cloud consent": 'id="ira-ai-mode"' in page and 'id="ira-ai-cloud-consent"' in page and 'id="ira-ai-mode-status"' in page and 'id="ira-ai-mode"' in ai_page,
     "AI mode controller supports local, internet and auto": 'mode==="local"' in ai_mode and 'mode==="internet"' in ai_mode and 'value="auto"' in ai_page,
-    "cloud fallback requires explicit consent and does not send history": 'if(!$("ira-ai-cloud-consent")?.checked)' in ai_mode and 'body:JSON.stringify({prompt})' in ai_mode and "Автопереход запрещён без согласия" in ai_mode,
+    "cloud fallback requires one-time explicit consent and does not send history": 'if(!$("ira-ai-cloud-consent")?.checked)' in ai_mode and "consent.checked=false" in ai_mode and 'body:JSON.stringify({prompt})' in ai_mode and "Автопереход запрещён без согласия" in ai_mode,
     "Google ID token remains in memory and AI provider secret never appears in browser code": 'let config=null,idToken="",gisLoading=null' in ai_mode and "AI_API_KEY" not in ai_mode and "localStorage" not in ai_mode and "sessionStorage" not in ai_mode,
     "main assistant delegates dialogue to the AI mode controller": "window.KCIraAI.ask(prompt,localRequest)" in runtime and "ira-ai-mode.js" in page,
     "dedicated AI page delegates dialogue to the AI mode controller": "window.KCIraAI.ask(prompt, localRequest)" in ai_runtime and "ira-ai-mode.js" in ai_page,
