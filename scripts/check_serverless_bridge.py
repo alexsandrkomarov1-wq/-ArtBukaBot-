@@ -40,8 +40,9 @@ assert "AI_BASE_URL" in WORKER and "AI_MODEL" in WORKER
 assert "aiOwnerAllowed(identity, env)" in WORKER
 assert "Deliberately do not accept or forward browser conversation history" in WORKER
 assert 'redirect: "error"' in WORKER
-assert "env.AI.run" not in WORKER
-assert 'binding = "AI"' not in CONFIG
+assert "env.AI.run" in WORKER
+assert 'binding = "AI"' in CONFIG
+assert "@cf/zai-org/glm-4.7-flash" in CONFIG
 assert "drive.file" in DOC
 assert "MAX_DRIVE_CHUNK_BYTES = 8 * 1024 * 1024" in WORKER
 assert "readBoundedUploadChunk" in WORKER and "request.arrayBuffer()" not in WORKER
