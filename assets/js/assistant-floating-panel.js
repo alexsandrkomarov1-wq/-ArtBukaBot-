@@ -79,12 +79,15 @@
   launcher.addEventListener("pointerup",finishLauncherDrag);launcher.addEventListener("pointercancel",finishLauncherDrag);
   window.addEventListener("resize",()=>{if(!launcher.style.left)return;const rect=launcher.getBoundingClientRect();launcher.style.left=Math.max(4,Math.min(innerWidth-launcher.offsetWidth-4,rect.left))+"px";launcher.style.top=Math.max(4,Math.min(innerHeight-launcher.offsetHeight-4,rect.top))+"px";});
   const frame = panel.querySelector("iframe");
-  const allowedAssistantRoutes = new Set(["/","/media/","/travel/","/books/","/ira-art/","/music/","/health/","/tasks/","/settings/","/events/","/family-board/","/generations/","/workspace/","/documents/","/projects/","/cartography/","/walk/","/walks-module/","/museums/","/observatory/","/media-player/","/movement/","/telegram/","/account/","/install/","/sky-atlas/","/real-map/"]);
+  const allowedAssistantRoutes = new Set(["/","/media/","/travel/","/books/","/ira-art/","/art-gallery/","/music/","/health/","/tasks/","/settings/","/events/","/family-board/","/generations/","/workspace/","/documents/","/journalism/","/projects/","/cartography/","/walk/","/walks-module/","/museums/","/observatory/","/media-player/","/movement/","/telegram/","/account/","/install/","/legal/","/sky-atlas/","/real-map/"]);
   window.addEventListener("message", event => {
     if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
     const data = event.data;
-    if (!data || data.type !== "kc-ira-navigate" || !allowedAssistantRoutes.has(data.path)) return;
-    window.location.assign(new URL(base + data.path, window.location.origin).href);
+    if (!data || data.type !== "kc-ira-navigate" || typeof data.path !== "string") return;
+    let target;
+    try { target = new URL(data.path, window.location.origin); } catch (_) { return; }
+    if (target.origin !== window.location.origin || !allowedAssistantRoutes.has(target.pathname)) return;
+    window.location.assign(target.href);
   });
   const openPanel = () => {
     panel.hidden = false;
