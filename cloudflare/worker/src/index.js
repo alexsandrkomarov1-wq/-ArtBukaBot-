@@ -8,7 +8,6 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // The legacy local process on 8765 is left untouched; the new browser bridge uses 8766.
 // This final revision also routes Android PocketPal replies back to the embedded same-origin Ira frame.
 // The production build, Pages bundle and native packages are validated from the same main commit.
-// CI lane v2 avoids stale queued validation runs blocking the current main release.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
