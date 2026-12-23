@@ -111,7 +111,7 @@ jobs:
             }
             const remaining=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
             const remainingBytes=remaining.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
-            const warning=750*1024*1024,hardLimit=5*1024*1024*1024;
+            const warning=750*1024*1024,hardLimit=20*1024*1024*1024;
             core.info(`Mode: ${force?"FORCED MANUAL":"scheduled/standard"}; age threshold: ${minAgeHours} hours; retained newest runs/workflow: ${keepRuns}.`);
             core.info(`Artifacts before: ${artifacts.length} / ${mib(beforeBytes)}; deleted: ${deletedCount} / ${mib(deletedBytes)}; remaining: ${remaining.length} / ${mib(remainingBytes)}.`);
             await core.summary.addHeading("KOMAROVA_CORE · статистика и очистка хранилища")
