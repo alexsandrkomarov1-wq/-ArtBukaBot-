@@ -26,20 +26,25 @@
     if (appearanceButton) appearanceButton.textContent = "Образ: " + looks[appearanceIndex].label;
   }
   function resize() {
-    const rect = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const profile = window.KomCoreDeviceProfile?.get?.();
+    const cap = profile?.tier === "lite" ? 1 : profile?.tier === "balanced" ? 1.25 : 1.5;
+    const rect = canvas.getBoundingClientRect(), dpr = Math.min(window.devicePixelRatio || 1, cap);
     const nextWidth = Math.max(1, Math.round(rect.width * dpr)), nextHeight = Math.max(1, Math.round(rect.height * dpr));
     if (nextWidth === width && nextHeight === height) return;
     width = nextWidth; height = nextHeight; canvas.width = width; canvas.height = height;
   }
   function render(now) {
     raf = requestAnimationFrame(render);
-    if (!portrait.complete || !portrait.naturalWidth || !portrait.naturalHeight || now - lastFrame < 33) return;
+    const profile = window.KomCoreDeviceProfile?.get?.();
+    const tier = profile?.tier || "balanced";
+    const frameInterval = tier === "lite" ? 100 : tier === "balanced" ? 50 : 33;
+    if (!portrait.complete || !portrait.naturalWidth || !portrait.naturalHeight || now - lastFrame < frameInterval) return;
     lastFrame = now; resize(); ctx.clearRect(0, 0, width, height);
     const imageWidth = portrait.naturalWidth, imageHeight = portrait.naturalHeight;
     const fit = Math.min((width * .88) / imageWidth, (height * .94) / imageHeight);
-    const breathing = 1 + Math.sin(now * .0014) * .008;
+    const breathing = tier === "lite" ? 1 : 1 + Math.sin(now * .0014) * .008;
     const talking = stage.classList.contains("is-speaking"), listening = stage.classList.contains("is-listening");
-    const idle = Math.sin(now * .0009) * .022;
+    const idle = tier === "lite" ? 0 : Math.sin(now * .0009) * .022;
     const voiceMotion = talking ? Math.sin(now * .009) * .012 : listening ? .008 : 0;
     const scale = fit * camera.zoom * breathing;
     const centerX = width * .5 + idle * width, centerY = height * .51 + Math.sin(now * .0012) * height * .006;
@@ -93,6 +98,7 @@
   if (portrait.complete && portrait.naturalWidth) activate();
   if (window.ResizeObserver) new ResizeObserver(resize).observe(canvas);
   canvas.setAttribute("aria-label", "Фотографический образ Ирочки в интерактивной 2.5D-сцене. Перетаскивайте мышью или пальцем для небольшого изменения перспективы, колесо меняет масштаб, двойное нажатие сбрасывает вид.");
+  window.addEventListener("kcore:device-profile-change", () => { width = 0; height = 0; }, { passive: true });
   window.addEventListener("pagehide", () => cancelAnimationFrame(raf), { once: true });
   // A page restored from the back-forward cache has already fired pagehide; restart its animation loop.
   window.addEventListener("pageshow", () => {
