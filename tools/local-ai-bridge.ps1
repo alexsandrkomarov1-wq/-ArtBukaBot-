@@ -1,4 +1,4 @@
-# KOMAROVA_CORE local browser bridge and Qwen3 launcher.
+# KOMAROVA_CORE local browser bridge and optional Qwen3 launcher.
 # Run with PowerShell 7 on the PC that stores the local model.
 # The model and bridge bind to loopback only; nothing is exposed to the LAN.
 $ErrorActionPreference = "Stop"
@@ -24,7 +24,7 @@ function Get-LoadedModel {
   return $null
 }
 
-# Reuse a ready Qwen3 process. Otherwise start it from the known local installation.
+# Reuse any ready local model. If none is running, discover the AI folder and start Qwen3.
 $model = Get-LoadedModel
 if (-not $model) {
   $AiRoot = Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):\KOMAROVA_CORE\AI" } | Where-Object { (Test-Path -LiteralPath (Join-Path $_ "runtime\llama.cpp-build\bin\llama-server.exe")) -and (Test-Path -LiteralPath (Join-Path $_ "models\Qwen3-1.7B-Q4_K_M.gguf")) } | Select-Object -First 1
@@ -69,7 +69,7 @@ if (-not $model) {
     throw "Qwen3 не стала доступна за 240 секунд. Проверьте $stderr, свободную память и место на диске с KOMAROVA_CORE\AI."
   }
 }
-Write-Host "Qwen3 готова: $model" -ForegroundColor Green
+Write-Host "Локальная модель готова: $model" -ForegroundColor Green
 
 # Avoid a confusing second bridge instance when port 8765 is already occupied.
 $tcp = [System.Net.Sockets.TcpClient]::new()
