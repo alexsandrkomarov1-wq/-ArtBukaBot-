@@ -63,7 +63,8 @@ assert 'url.pathname.startsWith(pagesBasePath + "/")' in WORKER
 assert "let assetResponse = await env.ASSETS.fetch(request);" in WORKER
 assert "assetResponse = await env.ASSETS.fetch(new Request(indexUrl, request));" in WORKER
 assert "return assetResponse;" in WORKER
-assert "run_worker_first = true" in CONFIG
+assert 'run_worker_first = ["/api/*", "/health", "/release.json", "/-ArtBukaBot-", "/-ArtBukaBot-/*"]' in CONFIG
+assert "run_worker_first = true" not in CONFIG
 assert 'Access-Control-Allow-Origin", "*"' not in WORKER
 assert "Cache-Control" in WORKER and "no-store" in WORKER
 assert "body.keys" in WORKER and "RSASSA-PKCS1-v1_5" in WORKER
