@@ -132,9 +132,25 @@ async function askLocalModel(prompt){
   if(pocketPalBridge)throw new Error("На Android включите Local API Server в PocketPal и укажите его Server URL в настройках режима ИИ.");
   const desktop=window.komarovaDesktop;
   if(desktop&&typeof desktop.chat==="function")return await desktop.chat(payload);
-  const response=await fetch("http://127.0.0.1:8766/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
-  let result={};try{result=await response.json();}catch(_){}
-  if(!response.ok||!result.ok)throw new Error(result.message||result.error||"Локальная модель не ответила.");
+  const bridge="http://127.0.0.1:8766";
+  let healthResponse,health;
+  try{
+   healthResponse=await fetch(bridge+"/health",{method:"GET",cache:"no-store",credentials:"omit"});
+   health=await healthResponse.json().catch(()=>({}));
+  }catch(error){
+   const detail=error?.message||String(error);
+   throw new Error("Chrome не смог обратиться к локальному ИИ-мосту 127.0.0.1:8766. Проверьте разрешение доступа к локальной сети для сайта KOMAROVA_CORE и оставьте окно PowerShell с мостом открытым. "+detail);
+  }
+  if(!healthResponse.ok||health.ok!==true||health.bridge!==true)throw new Error(health.error||"Локальный ИИ-мост не подтвердил готовность на 127.0.0.1:8766/health.");
+  let response,result={};
+  try{
+   response=await fetch(bridge+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",credentials:"omit"});
+   result=await response.json().catch(()=>({}));
+  }catch(error){
+   const detail=error?.message||String(error);
+   throw new Error("Мост доступен, но Chrome не смог отправить сообщение на /chat. Проверьте разрешение локальной сети для KOMAROVA_CORE. "+detail);
+  }
+  if(!response.ok||!result.ok)throw new Error(result.message||result.error||"Локальная модель не ответила (HTTP "+response.status+").");
   return result;
  };
  const pocketpalRequest=async()=>{
