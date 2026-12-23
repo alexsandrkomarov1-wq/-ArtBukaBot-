@@ -34,7 +34,7 @@ description: Единый локальный диалог Ирочки с кон
 <p class="ai-note">В PocketPal загрузите модель и включите Settings → Local API server. Для обычного браузера включите Allow web apps. В версии Google Play локальный API может требовать PocketPal Plus. Запрос и история остаются на устройстве.</p>
 <a href="https://play.google.com/store/apps/details?id=com.pocketpalai" target="_blank" rel="noopener">PocketPal в Google Play</a>
 </div>
-<label style="display:block;font-size:.8rem;margin:.5rem 0<input id="ira-ai-cloud-consent" type="checkbox"> Я разрешаю отправить только это сообщение внешнему ИИ-провайдеру. История диалога не отправляется.</label>
+<label style="display:block;font-size:.8rem;margin:.5rem 0"><input id="ira-ai-cloud-consent" type="checkbox"> Я разрешаю отправить только это сообщение внешнему ИИ-провайдеру. История диалога не отправляется.</label>
 <button id="ira-ai-google-signin" type="button" class="ai-action" hidden>Подключить Google для интернет-режима</button>
 <div id="ira-ai-google-button" style="margin-top:.45rem"></div>
 <p id="ira-ai-mode-status" class="ai-note">Проверяю доступность интернет-режима…</p>
@@ -43,7 +43,7 @@ description: Единый локальный диалог Ирочки с кон
 <p class="ai-note" id="ai-model-note">Модель ещё не определена.</p>
 <p class="ai-note" id="ai-context-status">Контекст открытой страницы ещё не прочитан.</p>
 </div>
-<p class="ai-note"><strong>Первый запуск в браузере:</strong> скачайте скрипт ниже и откройте его через PowerShell 7. Он найдёт папку KOMAROVA_CORE\\AI на подключённом диске, использует уже запущенную модель или запустит Qwen3, дождётся готовности и включит отдельный мост на порту 8766. Старый процесс на 8765 не затрагивается. Окно PowerShell нужно оставить открытым. Остановка: Ctrl+C.</p>
+<p class="ai-note"><strong>Первый запуск в браузере:</strong> скачайте скрипт ниже и откройте его через PowerShell 7. Он найдёт папку KOMAROVA_CORE\AI на подключённом диске, использует уже запущенную модель или запустит Qwen3, дождётся готовности и включит отдельный мост на порту 8766. Старый процесс на 8765 не затрагивается. Окно PowerShell нужно оставить открытым. Остановка: Ctrl+C.</p>
 <p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать и запустить локальный ИИ-мост</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-pocketpal-1" defer></script>
