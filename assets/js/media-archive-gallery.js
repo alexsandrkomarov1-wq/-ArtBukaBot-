@@ -32,7 +32,7 @@ if(toggle)toggle.addEventListener("click",()=>timer===null?start():stop());
 if(stage&&!reduce&&!isLite()){
 stage.setAttribute("data-kc-media-engine","2.5d");
 let startX=0,startY=0;
-stage.addEventListener("pointermove",event=>{if(event.pointerType!=="mouse")return;const rect=stage.getBoundingClientRect();const x=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;const y=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;stage.style.setProperty("--kc-media-tilt-x",(y*-2.5).toFixed(2)+"deg");stage.style.setProperty("--kc-media-tilt-y",(x*3.2).toFixed(2)+"deg");});
+stage.addEventListener("pointermove",event=>{if(isLite()||event.pointerType!=="mouse")return;const rect=stage.getBoundingClientRect();const x=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;const y=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;stage.style.setProperty("--kc-media-tilt-x",(y*-2.5).toFixed(2)+"deg");stage.style.setProperty("--kc-media-tilt-y",(x*3.2).toFixed(2)+"deg");});
 stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--kc-media-tilt-x","0deg");stage.style.setProperty("--kc-media-tilt-y","0deg");});
 stage.addEventListener("pointerdown",event=>{if(event.pointerType==="touch"){startX=event.clientX;startY=event.clientY;}});
 stage.addEventListener("pointerup",event=>{if(event.pointerType!=="touch")return;const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2)paint(dx<0?1:-1);});
