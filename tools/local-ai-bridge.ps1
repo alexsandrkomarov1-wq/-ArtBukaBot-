@@ -27,10 +27,10 @@ function Get-LoadedModel {
 # Reuse a ready Qwen3 process. Otherwise start it from the known local installation.
 $model = Get-LoadedModel
 if (-not $model) {
-  $AiRoot = Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):\\KOMAROVA_CORE\\AI" } | Where-Object { (Test-Path -LiteralPath (Join-Path $_ "runtime\\llama.cpp-build\\bin\\llama-server.exe")) -and (Test-Path -LiteralPath (Join-Path $_ "models\\Qwen3-1.7B-Q4_K_M.gguf")) } | Select-Object -First 1
-  if (-not $AiRoot) { throw "Не найдена папка KOMAROVA_CORE\\AI с llama-server.exe и моделью Qwen3 ни на одном подключённом диске." }
-  $ModelExe = Join-Path $AiRoot "runtime\\llama.cpp-build\\bin\\llama-server.exe"
-  $ModelPath = Join-Path $AiRoot "models\\Qwen3-1.7B-Q4_K_M.gguf"
+  $AiRoot = Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):\KOMAROVA_CORE\AI" } | Where-Object { (Test-Path -LiteralPath (Join-Path $_ "runtime\llama.cpp-build\bin\llama-server.exe")) -and (Test-Path -LiteralPath (Join-Path $_ "models\Qwen3-1.7B-Q4_K_M.gguf")) } | Select-Object -First 1
+  if (-not $AiRoot) { throw "Не найдена папка KOMAROVA_CORE\AI с llama-server.exe и моделью Qwen3 ни на одном подключённом диске." }
+  $ModelExe = Join-Path $AiRoot "runtime\llama.cpp-build\bin\llama-server.exe"
+  $ModelPath = Join-Path $AiRoot "models\Qwen3-1.7B-Q4_K_M.gguf"
   $LogRoot = $AiRoot
   if (-not (Test-Path -LiteralPath $ModelExe -PathType Leaf)) {
     throw "Не найден llama-server.exe: $ModelExe"
@@ -66,7 +66,7 @@ if (-not $model) {
     Start-Sleep -Seconds 2
   }
   if (-not $model) {
-    throw "Qwen3 не стала доступна за 240 секунд. Проверьте $stderr, свободную память и место на диске с KOMAROVA_CORE\\AI."
+    throw "Qwen3 не стала доступна за 240 секунд. Проверьте $stderr, свободную память и место на диске с KOMAROVA_CORE\AI."
   }
 }
 Write-Host "Qwen3 готова: $model" -ForegroundColor Green
