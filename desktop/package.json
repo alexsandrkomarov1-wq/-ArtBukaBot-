@@ -1,6 +1,6 @@
 {
   "name": "komarova-core-desktop",
-  "version": "1.2.16",
+  "version": "1.2.17",
   "description": "KOMAROVA_CORE personal cross-platform environment",
   "main": "main.cjs",
   "private": true,
