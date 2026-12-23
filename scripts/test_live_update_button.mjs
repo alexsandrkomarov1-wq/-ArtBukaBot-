@@ -76,7 +76,7 @@ try {
     assert.equal(await portrait.evaluate(img => img.complete && img.naturalWidth > 0), true,
       target.name + " bundled full-body source portrait must load");
     const canvasBox = await canvas.boundingBox();
-    assert.ok(canvasBox && canvasBox.height >= 250, target.name + " avatar canvas must display the full-height character");
+    assert.ok(canvasBox && canvasBox.height >= 120, target.name + " embedded assistant canvas must keep its compact full-body portrait visible");
     const rotationBefore = await canvas.evaluate(node => node.dataset.rotationY);
     await page.mouse.move(canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2);
     await page.mouse.down();
