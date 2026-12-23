@@ -5,8 +5,13 @@ compatibility_date = "2026-12-02"
 workers_dev = true
 [vars]
 ALLOWED_ORIGINS = "https://alexsandrkomarov1-wq.github.io,https://artbukabot.alexsandr-komarov1.workers.dev,http://localhost:43871,https://localhost"
+# Internet AI mode: set AI_BASE_URL (HTTPS OpenAI-compatible API base, e.g. https://api.example.com/v1),
+# AI_MODEL and AI_ALLOWED_EMAILS as Worker variables; set AI_API_KEY as a Worker secret.
+# GOOGLE_OAUTH_CLIENT_ID is also required for short-lived Google ID-token sign-in.
+# The browser never receives AI_API_KEY; only one explicitly consented prompt is forwarded.
 # Configure these as Worker secrets in Cloudflare, never in this file:
 # GOOGLE_OAUTH_CLIENT_ID
+# AI_API_KEY
 # TELEGRAM_BOT_TOKEN
 # TELEGRAM_CHAT_ID (fixed destination chat ID)
 # TELEGRAM_ALLOWED_EMAILS (comma-separated owner Google account allowlist)
