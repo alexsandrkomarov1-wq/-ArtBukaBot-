@@ -10,6 +10,7 @@ UID является постоянным идентификатором все�
 
 ## Структура
 
+- `protocols/storage_quota_and_recovery_policy.md` — обязательные правила квот GitHub Free, временных Actions artifacts, двух точек восстановления, GitHub Pages и Cloudflare Worker.
 - `registries/plugin_support_registry.json` — реестр почтовых, социальных, облачных, медиа- и инфраструктурных источников.
 - `registries/site_module_registry.json` — единая карта 19 пользовательских и системных модулей, маршрутов и их иерархии.
 - `registries/ai_model_registry.json` — реестр моделей и их проверенного статуса.
