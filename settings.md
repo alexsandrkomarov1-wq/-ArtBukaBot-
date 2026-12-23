@@ -64,10 +64,11 @@ description: Управление подключениями, хранилища
 <p class="kc-storage-status" id="kc-storage-status" role="status" aria-live="polite">Собираем статистику…</p>
 <div class="kc-storage-actions">
 <button class="kc-storage-button" id="kc-storage-refresh" type="button">Обновить статистику</button>
-<button class="kc-storage-button kc-storage-button--danger" id="kc-storage-clear-cache" type="button">Очистить кэш этого устройства</button>
-<a class="kc-storage-button" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/workflows/cleanup-old-actions.yml">Ручная очистка GitHub Actions ↗</a>
+<button class="kc-storage-button kc-storage-button--danger" id="kc-storage-clear-cache" type="button">Очистить кэш браузера и программы</button>
+<a class="kc-storage-button" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/workflows/cleanup-old-actions.yml">Запустить ручную очистку GitHub Actions ↗</a>
 <a class="kc-storage-button" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/workflows/cleanup-old-actions.yml">Отчёты и аналитика ↗</a>
 </div>
+<p class="kc-storage-note"><strong>Как запустить:</strong> откройте «Запустить ручную очистку GitHub Actions», нажмите <em>Run workflow</em> и включите флажок <code>force_cleanup</code> для усиленного режима. Он удаляет только отдельные Actions artifacts старше 3 дней и сохраняет последние 2 запуска каждого workflow. Плановый режим удаляет только артефакты старше 14 дней и сохраняет последние 10 запусков.</p>
 <p class="kc-storage-note"><strong>Пороги GitHub Actions:</strong> предупреждение от 750 МиБ, критический уровень от 1 ГиБ. Статистика в браузере относится только к текущему сайту на этом устройстве. Google Drive, OneDrive, MEGA и другие облака не сканируются без авторизации и отдельного подключения. Данные chatgpt.com и серверное хранилище ChatGPT не доступны KOMAROVA_CORE для измерения или очистки.</p>
 <p class="kc-storage-note"><strong>Защита:</strong> кнопка выше удаляет только Cache Storage приложения в текущем браузере. Она не очищает cookies, localStorage, IndexedDB, документы, фотографии, загруженные модели, папки на диске, облачные файлы или резервные копии.</p>
 </section>
