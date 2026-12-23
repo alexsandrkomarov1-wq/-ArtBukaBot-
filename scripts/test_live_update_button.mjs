@@ -88,12 +88,22 @@ try {
     await page.mouse.wheel(0, -120);
     const zoomAfter = await canvas.evaluate(node => node.dataset.zoom);
     assert.notEqual(zoomAfter, zoomBefore, target.name + " photo avatar must respond to wheel zoom");
-    const appearance = assistantFrame.locator("#ira-appearance");
-    const appearanceBefore = await canvas.evaluate(node => node.dataset.appearance);
-    await appearance.focus();
-    await appearance.press("Enter");
-    const appearanceAfter = await canvas.evaluate(node => node.dataset.appearance);
-    assert.notEqual(appearanceAfter, appearanceBefore, target.name + " avatar must switch its visual appearance preset");
+    const embeddedAppearance = assistantFrame.locator("#ira-appearance");
+    assert.equal(await embeddedAppearance.evaluate(node => getComputedStyle(node).display === "none"), true,
+      target.name + " compact embedded assistant must keep the appearance control hidden to preserve the small panel layout");
+    const standaloneAssistant = await context.newPage();
+    const standaloneErrors = [];
+    standaloneAssistant.on("pageerror", error => standaloneErrors.push(error.message));
+    await standaloneAssistant.goto(target.url + "assistant/", { waitUntil: "domcontentloaded", timeout: 60000 });
+    const standaloneCanvas = standaloneAssistant.locator('canvas[data-ira-3d][data-rendered="true"]');
+    await standaloneCanvas.waitFor({ state: "visible", timeout: 30000 });
+    const appearance = standaloneAssistant.locator("#ira-appearance");
+    await appearance.waitFor({ state: "visible", timeout: 15000 });
+    const appearanceBefore = await standaloneCanvas.getAttribute("data-appearance");
+    await appearance.click();
+    const appearanceAfter = await standaloneCanvas.getAttribute("data-appearance");
+    assert.notEqual(appearanceAfter, appearanceBefore, target.name + " standalone assistant must switch its visual appearance preset");
+    assert.deepEqual(standaloneErrors, [], target.name + " standalone assistant raised uncaught JavaScript errors");
     const mic = assistantFrame.locator("#assistant-mic");
     await mic.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");
