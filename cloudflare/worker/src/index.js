@@ -265,6 +265,76 @@ async function getDriveUploadStatus(request, token) {
   if (response.status === 404 || response.status === 410) return { complete: false, expired: true, nextOffset: 0 };
   throw new Error("Google Drive upload status failed (" + response.status + ")");
 }
+
+function aiOwnerAllowed(identity, env) {
+  const allowed = String(env.AI_ALLOWED_EMAILS || "")
+    .split(",").map(value => value.trim().toLowerCase()).filter(Boolean);
+  return Boolean(identity?.email && allowed.includes(String(identity.email).toLowerCase()));
+}
+function aiProviderConfig(env) {
+  const base = String(env.AI_BASE_URL || "").trim();
+  const model = String(env.AI_MODEL || "").trim();
+  let endpoint = "";
+  try {
+    const parsed = new URL(base);
+    if (parsed.protocol === "https:" && !parsed.username && !parsed.password &&
+        !["localhost", "127.0.0.1", "::1"].includes(parsed.hostname) &&
+        !parsed.hostname.endsWith(".local")) {
+      endpoint = parsed.toString().replace(/\/+$/, "") + "/chat/completions";
+    }
+  } catch {}
+  return {
+    configured: Boolean(endpoint && model && env.AI_API_KEY && String(env.AI_ALLOWED_EMAILS || "").trim() && env.GOOGLE_OAUTH_CLIENT_ID),
+    endpoint,
+    model,
+  };
+}
+async function handleAiChat(request, identity, env) {
+  if (!aiOwnerAllowed(identity, env)) throw new Error("AI internet mode is not authorized for this Google account");
+  const config = aiProviderConfig(env);
+  if (!config.configured) throw new Error("Internet AI provider is not configured in Cloudflare Worker");
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > 12000) throw new Error("AI request is too large");
+  const body = await request.json();
+  const prompt = typeof body.prompt === "string" ? body.prompt.trim() : "";
+  if (!prompt || prompt.length > 4000) throw new Error("A prompt of 1–4000 characters is required");
+  // Deliberately do not accept or forward browser conversation history, files, or memory.
+  const controller = new AbortController();
+  const timeout = setTimeout(() => controller.abort(), 30000);
+  try {
+    const upstream = await fetch(config.endpoint, {
+      method: "POST",
+      headers: {
+        "Authorization": "Bearer " + env.AI_API_KEY,
+        "Content-Type": "application/json",
+        "Accept": "application/json",
+      },
+      body: JSON.stringify({
+        model: config.model,
+        messages: [
+          { role: "system", content: "Ты Ирочка, русскоязычный помощник KOMAROVA_CORE. Отвечай естественно и доброжелательно, не выдумывай факты. У тебя нет доступа к локальным файлам или устройствам пользователя." },
+          { role: "user", content: prompt }
+        ],
+        max_tokens: 700,
+        temperature: 0.65,
+      }),
+      redirect: "error",
+      signal: controller.signal,
+    });
+    if (!upstream.ok) throw new Error("Configured AI provider returned HTTP " + upstream.status);
+    const result = await upstream.json();
+    let answer = result?.choices?.[0]?.message?.content;
+    if (Array.isArray(answer)) answer = answer.map(part => part?.text || "").join("");
+    if (typeof answer !== "string" || !answer.trim()) throw new Error("AI provider returned an empty answer");
+    return { ok: true, mode: "internet", model: config.model, text: answer.slice(0, 8000) };
+  } catch (error) {
+    if (error?.name === "AbortError") throw new Error("AI provider timed out");
+    throw error;
+  } finally {
+    clearTimeout(timeout);
+  }
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -282,6 +352,16 @@ export default {
     if (origin && !allowedOrigins(env).includes(origin)) return json({ error: "Origin not allowed" }, 403, headers);
     if (request.method === "GET" && url.pathname === "/api/drive/config") {
       return json({ configured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), clientId: env.GOOGLE_OAUTH_CLIENT_ID || "", pickerApiKey: env.GOOGLE_PICKER_API_KEY || "" }, 200, headers);
+    }
+    if (request.method === "GET" && url.pathname === "/api/ai/config") {
+      const config = aiProviderConfig(env);
+      return json({
+        configured: config.configured,
+        googleSignInAvailable: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && String(env.AI_ALLOWED_EMAILS || "").trim()),
+        clientId: env.GOOGLE_OAUTH_CLIENT_ID || "",
+        model: config.configured ? config.model : "",
+        privacy: "single_prompt_only_no_history",
+      }, 200, headers);
     }
     if (request.method === "GET" && url.pathname === "/api/telegram/status") { const botTokenConfigured = Boolean(env.TELEGRAM_BOT_TOKEN); const chatIdConfigured = Boolean(env.TELEGRAM_CHAT_ID); const configured = botTokenConfigured && chatIdConfigured; return json({ service: "telegram-bridge", configured, outbound: configured, botTokenConfigured, chatIdConfigured, ownerAuthorizationConfigured: Boolean(String(env.TELEGRAM_ALLOWED_EMAILS || "").trim()), googleOAuthConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
     if (request.method === "GET" && (url.pathname === "/release.json" || url.pathname === "/health")) {
@@ -346,6 +426,9 @@ export default {
         return json({ error: "Not found" }, 404, headers);
       }
       const identity = await requireIdentity(request, env);
+      if (request.method === "POST" && url.pathname === "/api/ai/chat") {
+        return json(await handleAiChat(request, identity, env), 200, headers);
+      }
       if (request.method === "POST" && url.pathname === "/api/telegram/send") {
         if (!String(env.TELEGRAM_ALLOWED_EMAILS || "").trim()) throw new Error("Telegram owner allowlist is not configured");
         if (!telegramOwnerAllowed(identity, env)) throw new Error("Telegram owner account is not authorized");
