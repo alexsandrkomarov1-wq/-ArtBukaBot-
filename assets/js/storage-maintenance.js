@@ -91,15 +91,15 @@
         const results = await Promise.all(appKeys.map(key => caches.delete(key)));
         removed = results.filter(Boolean).length;
       }
-      if (navigator.serviceWorker && navigator.serviceWorker.getRegistrations) {
-        const registrations = await navigator.serviceWorker.getRegistrations();
-        for (const registration of registrations) {
-          if (new URL(registration.scope).origin === location.origin) {
-            // Keep the service worker registered; only its cache entries are removed.
-          }
-        }
+      let desktopMessage = "настольный кэш недоступен в браузере";
+      const desktopApi = window.komarovaDesktop;
+      if (desktopApi && typeof desktopApi.clearRuntimeCache === "function") {
+        const desktopResult = await desktopApi.clearRuntimeCache();
+        desktopMessage = desktopResult?.ok
+          ? (desktopResult.message || "сетевой кэш настольной программы очищен")
+          : (desktopResult?.message || "очистка кэша настольной программы не выполнена");
       }
-      status.textContent = "Готово: удалено кэш-хранилищ " + removed + ". Личные данные не затронуты. Перезагрузите страницу для повторного заполнения кэша.";
+      status.textContent = "Готово: удалено кэш-хранилищ браузера " + removed + "; " + desktopMessage + ". IndexedDB, localStorage, документы, фото и семейный архив не затронуты.";
       await refresh();
     } catch (error) {
       status.textContent = "Очистка не завершена: " + error.message;
