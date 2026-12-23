@@ -3,6 +3,10 @@ on:
   schedule:
     - cron: "23 3 * * *"
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cleanup-old-actions.yml"
 permissions:
   actions: write
   contents: read
@@ -31,8 +35,34 @@ jobs:
               group.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
               for (const run of group.slice(1)) {
                 await github.rest.actions.deleteWorkflowRun({owner,repo,run_id:run.id});
-                core.info(`Deleted old run ${run.id}: ${run.name} (${run.created_at})`);
+                core.info(`Deleted superseded run ${run.id}: ${run.name} (${run.created_at})`);
                 deleted++;
               }
             }
-            core.info(`Scanned ${runs.length} runs; kept the newest completed run for each workflow; deleted ${deleted} older runs and their temporary artifacts. In-progress runs and published GitHub Releases were not touched.`);
+            core.info(`Scanned ${runs.length} runs; kept the newest completed run per workflow; deleted ${deleted} superseded runs and their temporary artifacts. Active runs and published Releases were not touched.`);
+      - name: Measure remaining Actions artifact storage and enforce warning threshold
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            const artifacts=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
+            const bytes=artifacts.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
+            const mib=bytes/1024/1024;
+            const warning=750*1024*1024;
+            const hardLimit=1024*1024*1024;
+            core.info(`Remaining Actions artifacts: ${mib.toFixed(1)} MiB across ${artifacts.length} artifacts.`);
+            await core.summary.addHeading("KOMAROVA_CORE storage check")
+              .addTable([
+                [{data:"Metric",header:true},{data:"Value",header:true}],
+                ["Actions artifacts",`${mib.toFixed(1)} MiB`],
+                ["Warning threshold","750 MiB"],
+                ["Hard limit","1024 MiB"],
+                ["Artifacts",String(artifacts.length)]
+              ]).write();
+            if (bytes>=hardLimit) {
+              core.setFailed(`CRITICAL: Actions artifact storage is ${mib.toFixed(1)} MiB, above the 1 GiB limit. Preserved latest workflow outputs were not deleted automatically.`);
+            } else if (bytes>=warning) {
+              core.warning(`Storage warning: Actions artifacts reached ${mib.toFixed(1)} MiB (warning threshold 750 MiB; hard limit 1 GiB).`);
+            } else {
+              core.info(`Storage is below the 750 MiB warning threshold (${mib.toFixed(1)} MiB).`);
+            }
