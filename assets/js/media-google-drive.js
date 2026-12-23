@@ -2,7 +2,12 @@
   "use strict";
   const API = "https://artbukabot.alexsandr-komarov1.workers.dev";
   const MiB = 1024 * 1024;
-  const chunkSizeFor = channel => channel.channel === "wifi" || channel.channel === "ethernet" ? 8 * MiB : channel.channel === "cellular" ? 1 * MiB : channel.effective_type === "slow-2g" || channel.effective_type === "2g" ? 256 * 1024 : channel.effective_type === "3g" ? 1 * MiB : 2 * MiB;
+  const chunkSizeFor = channel => {
+    const networkSize = channel.channel === "wifi" || channel.channel === "ethernet" ? 8 * MiB : channel.channel === "cellular" ? 1 * MiB : channel.effective_type === "slow-2g" || channel.effective_type === "2g" ? 256 * 1024 : channel.effective_type === "3g" ? 1 * MiB : 2 * MiB;
+    const tier = window.KomCoreDeviceProfile?.get?.().tier || "balanced";
+    const deviceLimit = tier === "lite" ? 1 * MiB : tier === "balanced" ? 4 * MiB : 8 * MiB;
+    return Math.min(networkSize, deviceLimit);
+  };
   const byId = id => document.getElementById(id);
   const ui = {
     signIn: byId("kc-drive-google-signin"), authorize: byId("kc-drive-authorize"),
