@@ -75,8 +75,13 @@ jobs:
             const isRecoveryArtifact=a=>/recovery[-_ ]checkpoint/i.test(String(a.name||""));
             const candidates=artifacts.filter(a=>!a.expired);
             const releases=await github.paginate(github.rest.repos.listReleases,{owner,repo,per_page:100});
-            const releaseTags=new Set(releases.map(release=>release.tag_name));
-            const hasPermanentRelease=run=>Boolean(run && run.name==="KOMAROVA_CORE platform installers" && run.conclusion==="success" && releaseTags.has("platform-run"+run.run_number));
+            const releaseByTag=new Map(releases.map(release=>[release.tag_name,new Set((release.assets||[]).map(asset=>asset.name))]));
+            const hasPermanentRelease=run=>{
+              if (!run || run.name!=="KOMAROVA_CORE platform installers" || run.conclusion!=="success") return false;
+              const assets=releaseByTag.get("platform-run"+run.run_number);
+              return Boolean(assets && assets.has("KOMAROVA_CORE-All-Platform-Installers.zip") &&
+                assets.has("KOMAROVA_CORE-Recovery-Checkpoint.zip") && assets.has("SHA256SUMS.txt"));
+            };
 
             const unmatchedCandidates=candidates.filter(a=>!runById.has(a.workflow_run?.id));
             if (unmatchedCandidates.length>0) {
