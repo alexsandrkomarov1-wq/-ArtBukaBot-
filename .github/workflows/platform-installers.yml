@@ -24,7 +24,7 @@ permissions:
   contents: read
 concurrency:
   # One canonical production build lane for main. New commits supersede queued or stale builds.
-  group: komarova-core-platform-installers-main
+  group: komarova-core-platform-installers-main-v2
   cancel-in-progress: true
 jobs:
   build-site:
