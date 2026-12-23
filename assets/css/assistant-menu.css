@@ -142,3 +142,9 @@ body.kc-menu-push .site-header,body.kc-menu-push .page-content,body.kc-menu-push
 .kc-menu-head.is-dragging{cursor:grabbing}
 }
 @media(prefers-reduced-motion:reduce){.kc-menu-drawer.is-dragged{transition:none!important}}
+
+/* Compact locale picker; language files are fetched only after a choice. */
+.kc-locale-control{display:inline-flex;align-items:center;gap:5px;margin:0 4px;color:inherit;font:600 10px/1.2 system-ui,sans-serif}
+.kc-locale-control select{max-width:105px;min-height:32px;padding:4px 7px;border:1px solid rgba(125,105,143,.28);border-radius:999px;background:rgba(255,253,249,.86);color:#594d62;font:600 11px/1.2 system-ui,sans-serif}
+.kc-locale-control select:focus-visible{outline:2px solid #a68bb7;outline-offset:2px}
+@media(max-width:520px){.kc-locale-control{gap:3px}.kc-locale-control>span{display:none}.kc-locale-control select{max-width:82px;min-height:30px;padding:3px 5px}}
