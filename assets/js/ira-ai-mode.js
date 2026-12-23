@@ -9,7 +9,7 @@ async function loadConfig(){
   const response=await fetch(API+"/api/ai/config",{cache:"no-store"});
   config=await response.json();if(!response.ok)throw new Error(config.error||"Worker AI config unavailable");
   const button=$("ira-ai-google-signin");if(button)button.hidden=!config.googleSignInAvailable;
-  status(config.configured?"Интернет-режим настроен. Нужны Google-вход и согласие для каждого сообщения.":"Интернет-режим пока не настроен на сервере.",config.configured?"info":"warning");
+  status(config.configured?"Интернет-режим: "+config.provider+" / "+config.model+". Нужны Google-вход и согласие для каждого сообщения.":"Интернет-режим ("+(config.provider||"провайдер не выбран")+") пока не настроен на сервере.",config.configured?"info":"warning");
  }catch(error){config={configured:false,googleSignInAvailable:false};status("Серверный AI-маршрут недоступен: "+error.message,"warning");}
 }
 function loadGIS(){
@@ -39,12 +39,12 @@ async function cloud(prompt){
 async function ask(prompt,localRequest){
  const mode=$("ira-ai-mode")?.value||"auto";
  if(mode==="local"){status("Локальный режим. Облачная отправка отключена.","success");return localRequest();}
- if(mode==="internet"){status("Интернет-режим: отправляется только текущее сообщение.");return cloud(prompt);}
+ if(mode==="internet"){status("Интернет-режим: "+(config?.provider||"серверный провайдер")+" · отправляется только текущее сообщение.");return cloud(prompt).then(result=>{status("Интернет: "+result.provider+" / "+result.model+" · ответ получен.","success");return result;});}
  try{status("Авто: проверяю локальную модель…");const result=await localRequest();status("Ответ получен локально. Ничего не отправлялось в интернет.","success");return result;}
  catch(localError){
   if(!$("ira-ai-cloud-consent")?.checked){status("Локальная модель недоступна. Автопереход запрещён без согласия.","warning");throw new Error((localError?.message||"Локальная модель недоступна.")+" Облачный резерв не использован: согласие не дано.");}
   status("Локальная модель недоступна. Проверяю интернет-резерв…","warning");
-  try{const result=await cloud(prompt);status("Ответ получен через интернет. Отправлено только текущее сообщение.","success");return result;}
+  try{const result=await cloud(prompt);status("Интернет-резерв: "+result.provider+" / "+result.model+" · отправлено только текущее сообщение.","success");return result;}
   catch(e){throw new Error((localError?.message||"Локальная модель недоступна.")+" Интернет-режим: "+e.message);}
  }
 }
