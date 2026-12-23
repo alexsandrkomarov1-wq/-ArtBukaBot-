@@ -124,7 +124,7 @@ try {
     const aiErrors = [];
     aiPage.on("pageerror", error => aiErrors.push(error.message));
     await aiPage.goto(target.url + "ai/", { waitUntil: "domcontentloaded", timeout: 60000 });
-    assert.match(await aiPage.locator("h1").first().textContent(), /ИИ.*Вопросы и ответы/, target.name + " AI Q&A route must render its own heading");
+    assert.match(await aiPage.locator("h1").first().textContent(), /Локальный мозг Иры/, target.name + " AI Q&A route must render its own heading");
     await aiPage.locator("#ai-prompt").waitFor({ state: "visible", timeout: 15000 });
     await aiPage.locator("#ai-send").waitFor({ state: "visible", timeout: 15000 });
     assert.deepEqual(aiErrors, [], target.name + " AI Q&A page raised uncaught JavaScript errors");
