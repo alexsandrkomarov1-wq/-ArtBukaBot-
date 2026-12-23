@@ -1,11 +1,7 @@
 name: Cleanup old GitHub Actions storage
 on:
   schedule:
-    - cron: "23 */6 * * *"
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/cleanup-old-actions.yml"
+    - cron: "23 * * * *"
   workflow_dispatch:
     inputs:
       force_cleanup:
