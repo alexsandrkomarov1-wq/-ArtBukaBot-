@@ -114,7 +114,7 @@ jobs:
           name: KOMAROVA_CORE-shared-site
           path: _site_shared/
           if-no-files-found: error
-          retention-days: 3
+          retention-days: 1
   build-android:
     needs: [build-site]
     runs-on: ubuntu-latest
@@ -193,11 +193,12 @@ jobs:
             exit 1
           fi
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve_release == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')))
         with:
           name: Ira-Komarova-Android-Release
           path: mobile/native-android/dist/Ira-Komarova-Android-Release.apk
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
       - name: Export public Android signing certificate and verification evidence
         if: always()
         env:
@@ -229,11 +230,12 @@ jobs:
           zip -r ../KOMAROVA_CORE-Android-Release-Evidence.zip .
           unzip -t ../KOMAROVA_CORE-Android-Release-Evidence.zip
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve_release == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')))
         with:
           name: KOMAROVA_CORE-Android-Release-Evidence-ZIP
           path: mobile/KOMAROVA_CORE-Android-Release-Evidence.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
   publish-android-release:
     if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve_release == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-android]')))
     name: Publish signed Android APK to GitHub Releases
@@ -380,6 +382,7 @@ jobs:
           if (-not $blockmap) { throw "electron-updater blockmap is missing." }
           Write-Host "Installer, latest.yml and blockmap are present."
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve_release == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')))
         with:
           name: Windows-Installer-CI
           path: |
@@ -387,7 +390,7 @@ jobs:
             desktop/dist/latest.yml
             desktop/dist/*.blockmap
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
   build-linux:
     needs: [build-site]
     runs-on: ubuntu-latest
@@ -427,13 +430,14 @@ jobs:
           sha256sum "$APPIMAGE" > SHA256SUMS.txt
           sha256sum --check SHA256SUMS.txt
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve_release == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')))
         with:
           name: KOMAROVA_CORE-Linux-AppImage-Unsigned
           path: |
             desktop/dist/*.AppImage
             desktop/dist/SHA256SUMS.txt
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
   build-macos:
     needs: [build-site]
     runs-on: macos-15-intel
@@ -490,13 +494,14 @@ jobs:
           shasum -a 256 "$DMG" > SHA256SUMS-macos.txt
           shasum -a 256 --check SHA256SUMS-macos.txt
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve_release == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')))
         with:
           name: KOMAROVA_CORE-macOS-DMG
           path: |
             desktop/dist/*arm64*.dmg
             desktop/dist/SHA256SUMS-macos.txt
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
   publish-linux-release:
     if: github.event_name == 'workflow_dispatch' && inputs.approve_release == true && github.ref == 'refs/heads/main'
     name: Publish Linux AppImage to GitHub Releases
@@ -594,11 +599,12 @@ jobs:
           echo "Bundle payload counts and every embedded SHA-256 verified (Android, Windows, Linux, macOS arm64)."
 
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve_release == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')))
         with:
           name: KOMAROVA_CORE-All-Platform-Installers-ZIP
           path: KOMAROVA_CORE-Installers.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
       - name: Build a separate source-and-state recovery checkpoint
         run: |
           set -euo pipefail
@@ -628,11 +634,12 @@ jobs:
           test -s ../recovery-verify/RECOVERY-IDENTITY.txt
           echo "Recovery archive contents and every embedded SHA-256 verified."
       - uses: actions/upload-artifact@v7
+        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve_release == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')))
         with:
           name: KOMAROVA_CORE-Recovery-Checkpoint-ZIP
           path: KOMAROVA_CORE-Recovery-Checkpoint.zip
           if-no-files-found: error
-          retention-days: 14
+          retention-days: 1
 
   # Normal pushes validate packages; append [publish-platform] only to the explicitly approved release commit to publish installers.
   publish-platform-release:
@@ -809,3 +816,39 @@ jobs:
             --title "KOMAROVA_CORE Platform Packages | Android ${{ steps.platform-release.outputs.android_version }} / Desktop ${{ steps.platform-release.outputs.desktop_version }}" \
             --latest \
             --notes "Unified Android, Windows, Linux and macOS arm64 package set. Source commit: ${{ github.sha }}. Workflow run: ${{ github.run_id }}. Android version: ${{ steps.platform-release.outputs.android_version }} (versionCode ${{ steps.platform-release.outputs.android_code }}). Desktop version: ${{ steps.platform-release.outputs.desktop_version }}.\n\nAndroid signing is verified during build with the configured owner keystore. Windows is unsigned unless Authenticode signing secrets are configured. Linux AppImage is unsigned. The ZIP includes Android, Windows, Linux and macOS arm64 installers, the shared-site payload and installation notes. SHA-256 values are provided in SHA256SUMS.txt.\n\nThis CI publication does not prove physical-device installation, runtime feature parity or cloud synchronization."
+      - name: Verify permanent Release and recovery assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ steps.platform-release.outputs.tag }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/release-assets.txt"
+          grep -Fxq "KOMAROVA_CORE-All-Platform-Installers.zip" "$RUNNER_TEMP/release-assets.txt"
+          grep -Fxq "KOMAROVA_CORE-Recovery-Checkpoint.zip" "$RUNNER_TEMP/release-assets.txt"
+          grep -Fxq "SHA256SUMS.txt" "$RUNNER_TEMP/release-assets.txt"
+          echo "Permanent platform and recovery assets verified in Release $RELEASE_TAG."
+
+  cleanup-published-artifacts:
+    name: Remove temporary artifacts after permanent release verification
+    if: always() && needs.publish-platform-release.result == 'success' && needs.publish-android-release.result != 'failure' && needs.publish-linux-release.result != 'failure'
+    needs: [publish-platform-release, publish-android-release, publish-linux-release]
+    runs-on: ubuntu-latest
+    permissions:
+      actions: write
+      contents: read
+    steps:
+      - name: Delete this run's temporary artifacts after Release verification
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:context.runId,per_page:100});
+            let deleted=0,bytes=0;
+            for (const artifact of artifacts) {
+              if (artifact.expired) continue;
+              await github.rest.actions.deleteArtifact({owner,repo,artifact_id:artifact.id});
+              deleted++;
+              bytes+=artifact.size_in_bytes||0;
+              core.info(`Deleted temporary artifact "${artifact.name}" (${((artifact.size_in_bytes||0)/1024/1024).toFixed(1)} MiB) after permanent Release verification.`);
+            }
+            core.notice(`Temporary artifacts removed: ${deleted}; freed ${(bytes/1024/1024).toFixed(1)} MiB. GitHub Releases and source code were not modified.`);
