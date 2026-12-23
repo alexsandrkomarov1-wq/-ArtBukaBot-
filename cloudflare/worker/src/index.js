@@ -20,6 +20,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // Explicitly approved unified platform release: build and publish all installers from this exact main SHA.
 // This revision keeps the offline cache identity aligned across Pages, Worker and Android.
 // macOS arm64 packaging uses the standard Intel hosted runner to avoid arm64 capacity queueing.
+// Explicit release authorization applies to this exact main revision and all platform artifacts.
 // The updates dashboard no longer hardcodes a stale platform release.
 // Windows updater metadata test uses the same dynamic release filter as production.
 /**
