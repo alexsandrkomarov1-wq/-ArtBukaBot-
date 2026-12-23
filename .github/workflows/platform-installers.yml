@@ -46,6 +46,9 @@ jobs:
           python3 -m pip install Pillow
           python3 scripts/generate_pwa_icons.py
           bundle exec jekyll build --baseurl "" --destination _site_shared
+          test -s _site_shared/search-index.json
+          python -m json.tool _site_shared/search-index.json > /dev/null
+          test -s _site_shared/assets/js/ira-page-context.js
           node --check assets/js/kc-tarot.js
           node --check assets/js/kc-dream-interpreter.js
           node --check assets/js/kc-natal-engine.js
@@ -151,6 +154,8 @@ jobs:
           grep -q 'assistant-avatar' _site_shared/assistant/index.html
           grep -q 'ira-fullbody.webp.b64' _site_shared/assistant/index.html
           test -s mobile/native-android/app/src/main/assets/assistant/index.html
+          test -s mobile/native-android/app/src/main/assets/assets/js/ira-page-context.js
+          test -s mobile/native-android/app/src/main/assets/search-index.json
           test -s mobile/native-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
       - name: Validate unified Android navigation contract
         run: python scripts/check_android_java_shell.py
