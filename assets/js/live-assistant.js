@@ -8,6 +8,7 @@ const $=id=>document.getElementById(id);
 const avatarPanel=document.querySelector(".assistant-avatar");
 const nativeVoice=window.KCNativeVoiceBridge||null;
 const pocketPalBridge=window.KCPocketPalBridge||nativeVoice||null;
+if(pocketPalBridge){const localBridgeLink=$("assistant-local-bridge");if(localBridgeLink)localBridgeLink.hidden=true;}
 function avatarState(state){
   if(!avatarPanel)return;
   avatarPanel.classList.toggle("is-speaking",state==="speaking");
