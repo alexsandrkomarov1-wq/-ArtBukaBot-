@@ -2,12 +2,32 @@
 layout: default
 title: Облако и настройки · KOMAROVA_CORE
 permalink: /settings/
-description: Управление подключениями, хранилищами, контрольной точкой выпуска и восстановлением KOMAROVA_CORE.
+description: Управление подключениями, хранилищами, профилем устройства и восстановлением KOMAROVA_CORE.
 ---
 <section class="page-heading">
 <p class="eyebrow">KOMAROVA_CORE · УПРАВЛЕНИЕ</p>
 <h1>Облако и <em>настройки.</em></h1>
 <p class="lead">Центр управления подключениями, параметрами приложения и восстановлением. Состояние каждого внешнего сервиса показывается только после фактической проверки.</p>
+</section>
+<section class="kc-device-settings" aria-labelledby="kc-device-settings-title">
+<style>
+.kc-device-settings{margin:1.5rem 0 2rem;padding:1.2rem;border:1px solid var(--line,#ded6ca);border-radius:18px;background:var(--paper,#faf7f2)}
+.kc-device-settings h2{margin-top:0}
+.kc-device-settings__row{display:flex;flex-wrap:wrap;align-items:center;gap:.8rem}
+.kc-device-settings select{min-height:44px;max-width:100%;padding:.55rem .8rem;border:1px solid #cfc3d6;border-radius:10px;background:#fff;color:#29242b}
+.kc-device-settings__status{margin:.75rem 0 0;color:var(--muted,#655d63);line-height:1.55}
+</style>
+<h2 id="kc-device-settings-title">Адаптация под устройство</h2>
+<p>Приложение подбирает нагрузку автоматически. Выбранный вручную режим сохраняется только на этом устройстве и в этом браузере.</p>
+<div class="kc-device-settings__row">
+<label for="kc-device-mode"><strong>Режим работы</strong></label>
+<select id="kc-device-mode">
+<option value="auto">Авто · подстройка устройства</option>
+<option value="economy">Экономия · меньше анимации и загрузок</option>
+<option value="maximum">Максимум · повышенное качество</option>
+</select>
+</div>
+<p class="kc-device-settings__status" id="kc-device-status" role="status" aria-live="polite">Определяем возможности устройства…</p>
 </section>
 <section class="kc-home-grid" aria-label="Облачные сервисы и управление">
 <a class="kc-home-card" href="{{ '/media/#archive-storage' | relative_url }}"><strong>Google Drive</strong><span>Семейная папка и отдельные копии материалов.</span><small>Перейти к настройке ↗</small></a>
@@ -48,3 +68,4 @@ description: Управление подключениями, хранилища
 <p class="kc-recovery-note"><strong>Известные локальные материалы:</strong> резервная копия Android release keystore ранее зафиксирована по пути <code>E:\KOMAROVA_CORE\backup\KOMAROVA_CORE-release.jks</code>; каталог Android предназначен для комплектов в <code>E:\KOMAROVA_CORE\Android\</code>. Наличие полного установочного комплекта 1343 в папке Recovery пока не подтверждено. Ключи и пароли не размещать в GitHub.</p>
 <p class="kc-recovery-note"><strong>Важно:</strong> локальная автономная процедура описана как алгоритм, а не как уже проверенная автоматическая функция этой веб-страницы. До восстановления не форматировать диск, не удалять резервные копии и не запускать очистку.</p>
 </section>
+<script src="{{ '/assets/js/device-profile-settings.js' | relative_url }}?v=20261223-device-profile-settings-1" defer></script>
