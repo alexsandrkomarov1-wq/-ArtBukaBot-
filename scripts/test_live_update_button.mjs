@@ -129,9 +129,20 @@ try {
     });
     assert.equal(speechCalled, true,
       target.name + " assistant must render a local chat reply and invoke the speech output path inside its own frame");
+    // Wait until the first reply has fully released the send control before issuing a navigation command.
+    await page.waitForFunction(() => {
+      const frame = document.querySelector(".kc-ira-panel__frame");
+      const send = frame?.contentDocument?.querySelector("#assistant-send");
+      return Boolean(send && !send.disabled);
+    }, null, { timeout: 10000 });
+    const expectedHealthPath = await page.evaluate(() => {
+      const base = (document.documentElement.dataset.baseurl || "").replace(/\\/$/, "");
+      return base + "/health/";
+    });
     await chatInput.fill("Открой раздел здоровья");
     await chatInput.press("Enter");
-    await page.waitForURL(url => url.pathname.endsWith("/health/"), { timeout: 15000 });
+    await page.waitForURL(url => url.pathname === expectedHealthPath, { timeout: 15000 });
+    await page.locator("main h1, main h2").first().waitFor({ state: "visible", timeout: 10000 });
     const aiPage = await context.newPage();
     const aiErrors = [];
     aiPage.on("pageerror", error => aiErrors.push(error.message));

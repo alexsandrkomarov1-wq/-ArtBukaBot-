@@ -84,9 +84,12 @@
     if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
     const data = event.data;
     if (!data || data.type !== "kc-ira-navigate" || typeof data.path !== "string") return;
+    const routePath = data.path.split(/[?#]/, 1)[0];
+    if (!allowedAssistantRoutes.has(routePath)) return;
+    const requestedPath = data.path.startsWith("/") ? data.path : "/" + data.path;
     let target;
-    try { target = new URL(data.path, window.location.origin); } catch (_) { return; }
-    if (target.origin !== window.location.origin || !allowedAssistantRoutes.has(target.pathname)) return;
+    try { target = new URL(base + requestedPath, window.location.origin); } catch (_) { return; }
+    if (target.origin !== window.location.origin) return;
     window.location.assign(target.href);
   });
   const openPanel = () => {
