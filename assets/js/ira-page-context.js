@@ -1,6 +1,18 @@
 (() => {
 "use strict";
 let indexPromise = null;
+const categoryCatalog = [
+ {name:"Мой мир",description:"Главный экран и быстрые переходы",sections:[{name:"Главная",tools:[["Мой мир","/"],["Рабочее пространство","/workspace/"]]}]},
+ {name:"Семья",description:"Фотографии, близкие и общие даты",sections:[{name:"Семейная память",tools:[["Семейный альбом","/media/"],["Семейная история","/family-board/"],["Поколения","/generations/"]]},{name:"События и даты",tools:[["Семейный календарь","/events/"],["Семейная карта","/family-board/#fb-map-panel"]]}]},
+ {name:"Путешествия",description:"Города, карты и интересные места",sections:[{name:"Города и маршруты",tools:[["Путешествия","/travel/"],["Картография","/cartography/"],["Городской гид","/walks-module/"]]},{name:"Места и экскурсии",tools:[["Музеи и искусство","/museums/"],["Пешеходные маршруты","/walk/"],["Обсерватория","/observatory/"]]}]},
+ {name:"Книги и истории",description:"Чтение, рассказы и личные тексты",sections:[{name:"Книжный мир",tools:[["Книжный мир","/books/"],["Книжные заметки","/books/#book-world-shelf"]]},{name:"Истории и записи",tools:[["Журналистика и истории","/journalism/"],["Документы","/documents/"]]}]},
+ {name:"Творчество",description:"Рисование, проекты и галерея",sections:[{name:"Творческая мастерская",tools:[["Творческая мастерская","/ira-art/"],["Художественная галерея","/art-gallery/"],["Проекты","/projects/"]]}]},
+ {name:"Медиатека",description:"Фото, видео и семейный архив",sections:[{name:"Фото и видео",tools:[["Семейный альбом","/media/"],["Медиаплеер","/media-player/"]]},{name:"Облачный архив",tools:[["Google Drive и папки","/media/#archive-storage"]]}]},
+ {name:"Музыка и аудио",description:"Музыка, аудиокниги и экскурсии",sections:[{name:"Музыкальная комната",tools:[["Музыка","/music/"],["Аудиокниги","/books/"],["Аудиогиды","/walks-module/"],["Telegram","/telegram/"]]}]},
+ {name:"Движение и здоровье",description:"Активность, йога и личные записи",sections:[{name:"Самочувствие и движение",tools:[["Здоровье","/health/"],["Движение и йога","/movement/"],["Прогулки и дистанция","/movement/#walk-log-title"]]}]},
+ {name:"Заметки и задачи",description:"Планы, поручения и личные записи",sections:[{name:"Повседневные дела",tools:[["Мои задачи","/tasks/"],["Заметки и тексты","/journalism/"],["Рабочее пространство","/workspace/"]]}]},
+ {name:"Настройки",description:"Параметры приложения и приватность",sections:[{name:"Приложение",tools:[["Настройки","/settings/"],["Личный кабинет","/account/"],["Установка приложения","/install/"]]},{name:"Приватность",tools:[["Политика конфиденциальности","/legal/#privacy"],["Условия использования","/legal/#terms"]]}]}
+];
 const stopWords = new Set(["это","как","где","что","для","или","при","про","мне","меня","моя","мой","мои","есть","был","была","были","этот","эта","эти","там","тут","все","всё","страница","раздел","можно","нужно","the","and","for","with","from","this","that"]);
 function pageDocument() {
   try {
@@ -88,7 +100,8 @@ async function capture(query = "") {
     headings,
     content,
     links,
-    relatedPages
+    relatedPages,
+    assistantCategories: categoryCatalog
   };
 }
 window.KCIraPageContext = { capture };
