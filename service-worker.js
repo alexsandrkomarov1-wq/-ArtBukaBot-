@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v75";
+const CACHE_NAME = "komarova-core-offline-v76";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   "/assets/js/kc-natal-engine.js", "/assets/js/kc-natal-chart.js", "/assets/js/kc-transit-calendar.js", "/assets/js/kc-tarot.js", "/assets/js/kc-knowledge-weather.js", "/assets/js/kc-horoscope.js", "/assets/js/kc-dream-interpreter.js",
   "/assets/css/kc-natal-chart.css", "/assets/css/kc-tarot.css", "/assets/css/kc-personal-symbolic.css",
   "/assets/js/app-update.js", "/assets/css/app-update.css", "/assets/js/kc-site-search.js", "/search-index.json",
-  "/assets/js/assistant-floating-panel.js", "/assets/js/ira-avatar-3d.js", "/assets/images/ira-fullbody.webp.b64", "/assets/js/live-assistant.js", "/assets/js/ira-ai-mode.js", "/assets/js/local-ai-chat.js", "/tools/local-ai-bridge.ps1",
+  "/assets/js/assistant-floating-panel.js", "/assets/js/ira-avatar-3d.js", "/assets/images/ira-fullbody.webp.b64", "/assets/js/ira-page-context.js", "/assets/js/live-assistant.js", "/assets/js/ira-ai-mode.js", "/assets/js/local-ai-chat.js", "/tools/local-ai-bridge.ps1",
   "/assets/js/kc-compact-player.js", "/assets/js/music-workspace.js", "/assets/js/music-rest-mode.js",
   "/assets/js/home-family-gallery.js", "/assets/js/home-favorite-quotes.js", "/assets/js/kc-desktop-wallpaper.js", "/assets/css/kc-desktop-wallpaper.css", "/assets/css/home-family-gallery.css",
   "/assets/js/experience-shell.js", "/assets/js/assistant-menu.js", "/assets/js/books-world.js", "/assets/js/book-engine.js", "/assets/js/ira-books-home.js", "/assets/css/kc-books-home.css", "/assets/data/family-album-sources.js",
