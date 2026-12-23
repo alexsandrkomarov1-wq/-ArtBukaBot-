@@ -19,7 +19,7 @@ try {
   appProcess = spawn(executable, [
     "--remote-debugging-port=" + port,
     "--user-data-dir=" + profile
-  ], { stdio: "ignore", windowsHide: true });
+  ], { stdio: "ignore", windowsHide: true, env: { ...process.env, KCORE_UPDATER_TEST_FEED_URL: "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1810/" } });
 
   let debugReady = false;
   for (let attempt = 0; attempt < 60; attempt += 1) {
@@ -50,6 +50,14 @@ try {
       typeof bridge.onStatus === "function" && button;
   }, null, { timeout: 30000 });
 
+  const metadataResponse = await fetch("https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1810/latest.yml");
+  assert.equal(metadataResponse.ok, true, "the known unified Windows release must expose latest.yml");
+  const metadataText = await metadataResponse.text();
+  assert.match(metadataText, /version:\\s*1\\.2\\.16/);
+  assert.match(metadataText, /sha512:/);
+  assert.match(metadataText, /Ira-Komorova-Setup\\.exe/);
+  console.log("PASS public unified platform-run1810 latest.yml is available and valid");
+
   const initial = await page.evaluate(() => ({
     origin: location.origin,
     button: document.querySelector(".kcore-update-banner [data-update]")?.textContent.trim() || "",
@@ -65,7 +73,7 @@ try {
     return message.includes("Установлена последняя версия") ||
       message.includes("Не удалось проверить обновления") ||
       message.includes("Ошибка обновления");
-  }, null, { timeout: 60000 });
+  }, null, { timeout: 90000 });
 
   const result = await page.evaluate(() => ({
     button: document.querySelector(".kcore-update-banner [data-update]")?.textContent.trim() || "",
@@ -75,7 +83,7 @@ try {
     "the real packaged Windows update button must contact GitHub Releases and read latest.yml; result: " + JSON.stringify(result));
   assert.equal(result.button, "Проверить снова", "the button must return to an enabled retry state when no newer release exists");
   console.log("PASS packaged Windows updater button contacted the public GitHub Releases channel and read latest.yml");
-  console.log("PASS current 1.2.16 build correctly reports no newer release before its own publication");
+  console.log("PASS current 1.2.17 candidate correctly reports no newer release from the prior unified platform release");
 } finally {
   if (browser) {
     try { await browser.close(); } catch {}

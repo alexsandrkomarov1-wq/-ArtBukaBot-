@@ -149,6 +149,11 @@ function configureAutoUpdates() {
   autoUpdater.autoInstallOnAppQuit = false;
   autoUpdater.allowPrerelease = false;
   autoUpdater.allowDowngrade = false;
+  const testFeedUrl = process.env.KCORE_UPDATER_TEST_FEED_URL;
+  if (testFeedUrl && /^https:\/\/github\.com\/alexsandrkomarov1-wq\/-ArtBukaBot-\/releases\/download\/platform-run\d+\/$/.test(testFeedUrl)) {
+    autoUpdater.setFeedURL({ provider: "generic", url: testFeedUrl });
+    console.log("KOMAROVA_CORE updater test feed:", testFeedUrl);
+  }
   autoUpdater.logger = console;
   autoUpdater.on("checking-for-update", () => reportUpdate("checking", "Проверяем наличие новой версии…"));
   autoUpdater.on("update-available", info => {
