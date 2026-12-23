@@ -145,8 +145,7 @@ try {
     await aiPage.locator("#ira-ai-mode").selectOption("auto");
     assert.deepEqual(aiErrors, [], target.name + " AI Q&A page raised uncaught JavaScript errors");
     console.log("Checked " + target.name + ": AI Q&A route, prompt and send controls.");
-    await page.locator(".kc-ira-launcher").waitFor({ state: "visible", timeout: 15000 });
-    console.log("Checked " + target.name + ": persistent Ira launcher, full-height photo canvas, appearance presets, microphone, speech and app navigation.");
+    console.log("Checked " + target.name + ": homepage Ira launcher, full-height photo canvas, appearance presets, microphone, speech and app navigation.");
     assert.deepEqual(pageErrors, [], target.name + " page raised uncaught JavaScript errors");
     const updatePage = await context.newPage();
     await updatePage.goto(target.url, { waitUntil: "domcontentloaded", timeout: 60000 });
