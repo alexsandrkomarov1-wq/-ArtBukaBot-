@@ -17,7 +17,7 @@
 
 ## Локальные движки
 
-- Windows / обычный браузер: llama.cpp на 127.0.0.1:8080, мост KOMAROVA_CORE на 127.0.0.1:8765.
+- Windows / обычный браузер: llama.cpp на 127.0.0.1:8080, мост KOMAROVA_CORE на 127.0.0.1:8766.
 - Windows Desktop: существующий loopback IPC assistant:chat.
 - Android: PocketPal Local API Server на том же устройстве. В приложении запрос выполняется через нативный Java/Kotlin bridge, поэтому WebView не открывает произвольный cleartext-доступ. Разрешены только 127.0.0.1 и localhost с явно указанным портом.
 - Обычный браузер: PocketPal API можно использовать только при включённом в PocketPal параметре Allow web apps и разрешении браузера на доступ к локальной сети. Не сохранять API key в браузерном хранилище.
