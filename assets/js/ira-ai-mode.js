@@ -29,7 +29,9 @@ async function startSignIn(){
 }
 async function cloud(prompt){
  if(!config?.configured)throw new Error("Интернет-режим не настроен на Worker: нужны параметры провайдера и разрешённая учётная запись.");
- if(!$("ira-ai-cloud-consent")?.checked)throw new Error("Облачная отправка запрещена без явного согласия для этого сообщения.");
+ const consent=$("ira-ai-cloud-consent");
+ if(!consent?.checked)throw new Error("Облачная отправка запрещена без явного согласия для этого сообщения.");
+ consent.checked=false;
  if(!idToken)throw new Error("Сначала выполните вход через Google.");
  const response=await fetch(API+"/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({prompt}),cache:"no-store"});
  const result=await response.json().catch(()=>({}));
