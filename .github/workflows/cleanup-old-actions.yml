@@ -71,7 +71,14 @@ jobs:
             const artifacts=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
             const beforeBytes=artifacts.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
             let deletedCount=0,deletedBytes=0,keptRecent=0,keptLatest=0,keptActive=0,unmatched=0;
+            const mib=n=>(n/1024/1024).toFixed(1)+" MiB";
             const candidates=artifacts.filter(a=>!a.expired);
+            const unmatchedCandidates=candidates.filter(a=>!runById.has(a.workflow_run?.id));
+            if (unmatchedCandidates.length>0) {
+              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
+              core.setFailed(`АВТОМАТИЧЕСКАЯ ПАУЗА: ${unmatchedCandidates.length} артефактов не сопоставлены с запуском. Ничего не удалено; требуется проверка метаданных.`);
+              return;
+            }
             const eligible=candidates.filter(a=>{
               const run=runById.get(a.workflow_run?.id);
               const created=Date.parse(a.created_at||"");
@@ -91,14 +98,19 @@ jobs:
               if (run.status!=="completed") { keptActive++; continue; }
               if (protectedRunIds.has(runId)) { keptLatest++; continue; }
               if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
-              await github.rest.actions.deleteArtifact({owner,repo,artifact_id:artifact.id});
+              try {
+                await github.rest.actions.deleteArtifact({owner,repo,artifact_id:artifact.id});
+              } catch(error) {
+                await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
+                core.setFailed(`АВТОМАТИЧЕСКАЯ ПАУЗА: удаление прервано на артефакте ${artifact.id}. Следующие запуски заблокированы; проверьте частичный результат. Причина: ${error.message}`);
+                throw error;
+              }
               deletedCount++;
               deletedBytes+=artifact.size_in_bytes||0;
               core.info(`Deleted artifact ${artifact.id} "${artifact.name}" (${((artifact.size_in_bytes||0)/1024/1024).toFixed(1)} MiB), run ${runId}, created ${artifact.created_at}`);
             }
             const remaining=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
             const remainingBytes=remaining.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
-            const mib=n=>(n/1024/1024).toFixed(1)+" MiB";
             const warning=750*1024*1024,hardLimit=1024*1024*1024;
             core.info(`Mode: ${force?"FORCED MANUAL":"scheduled/standard"}; age threshold: ${minAgeHours} hours; retained newest runs/workflow: ${keepRuns}.`);
             core.info(`Artifacts before: ${artifacts.length} / ${mib(beforeBytes)}; deleted: ${deletedCount} / ${mib(deletedBytes)}; remaining: ${remaining.length} / ${mib(remainingBytes)}.`);
@@ -106,7 +118,7 @@ jobs:
               .addTable([
                 [{data:"Показатель",header:true},{data:"Результат",header:true}],
                 ["Режим",force?"Принудительная ручная очистка":"Плановая очистка"],
-                ["Порог возраста",force?"1 час":"14 дней"],
+                ["Порог возраста",force?"3 дня":"14 дней"],
                 ["Защищено последних запусков на workflow",String(keepRuns)],
                 ["Артефактов до очистки",String(artifacts.length)],
                 ["Объём до очистки",mib(beforeBytes)],
