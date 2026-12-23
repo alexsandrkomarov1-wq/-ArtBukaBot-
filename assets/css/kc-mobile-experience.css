@@ -71,3 +71,12 @@ body[data-kc-theme="lavender"] :is(button:focus-visible,a:focus-visible,input:fo
 }
 @media(hover:none) and (pointer:coarse){.kc-home-scene:hover img{transform:none}.kc-home-card:hover{transform:none}}
 @media(prefers-reduced-motion:reduce){.kc-home-scene img,.kc-home-card{transition:none!important}}
+
+
+/* Adaptive device profiles: preserve content and reduce optional visual cost only. */
+html[data-tier="lite"] :is(.kc-home-scene img,.kc-home-card,.kc-home-scene){transition-duration:.12s!important}
+html[data-tier="lite"] :is(.kc-home-scene:hover img,.kc-home-card:hover){transform:none!important}
+html[data-tier="lite"] :is([data-kc-media-engine="2.5d"],.archive-book-spread){transform:none!important;filter:none!important}
+html[data-motion="reduced"] *,html[data-motion="reduced"] *::before,html[data-motion="reduced"] *::after{scroll-behavior:auto!important;animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+html[data-input="touch"] :is(button,a,[role="button"],input,select){touch-action:manipulation}
+@media(max-width:720px){html[data-layout="mobile"] .page-content{min-width:0;max-width:100%;overflow-wrap:anywhere}}
