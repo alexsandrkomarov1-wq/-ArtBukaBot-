@@ -641,7 +641,7 @@ jobs:
           if-no-files-found: error
           retention-days: 1
 
-  # Normal pushes validate packages; append [publish-platform] only to the explicitly approved release commit to publish installers.
+  # Owner-approved release gate: only a main commit marked [publish-platform] may publish the complete validated cross-platform release.
   publish-platform-release:
     if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')) || (github.event_name == 'workflow_dispatch' && inputs.approve_release == true))
     name: Publish unified Android, Windows, Linux and macOS release
