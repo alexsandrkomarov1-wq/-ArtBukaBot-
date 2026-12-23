@@ -103,15 +103,19 @@ function routeForQuestion(value){
 const dialogueHistory=[];
 let dialogueBusy=false;
 async function askLocalModel(prompt){
- const payload={prompt,history:dialogueHistory};
- const desktop=window.komarovaDesktop;
- if(desktop&&typeof desktop.chat==="function")return await desktop.chat(payload);
- if(nativeVoice&&typeof nativeVoice.chat==="function")return await nativeVoice.chat(payload);
- if(nativeVoice)throw new Error("На Android сейчас доступны голосовой ввод и озвучивание, но локальная Qwen3 к этому устройству не подключена.");
- const response=await fetch("http://127.0.0.1:8765/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
- let result={};try{result=await response.json();}catch(_){}
- if(!response.ok||!result.ok)throw new Error(result.message||result.error||"Локальная модель не ответила.");
- return result;
+ const localRequest=async()=>{
+  const payload={prompt,history:dialogueHistory};
+  const desktop=window.komarovaDesktop;
+  if(desktop&&typeof desktop.chat==="function")return await desktop.chat(payload);
+  if(nativeVoice&&typeof nativeVoice.chat==="function")return await nativeVoice.chat(payload);
+  if(nativeVoice)throw new Error("На Android доступны голосовой ввод и озвучивание, но локальная Qwen3 к этому устройству не подключена.");
+  const response=await fetch("http://127.0.0.1:8765/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
+  let result={};try{result=await response.json();}catch(_){}
+  if(!response.ok||!result.ok)throw new Error(result.message||result.error||"Локальная модель не ответила.");
+  return result;
+ };
+ if(window.KCIraAI&&typeof window.KCIraAI.ask==="function")return window.KCIraAI.ask(prompt,localRequest);
+ return localRequest();
 }
 async function submit(value){
  const prompt=String(value||"").trim();
@@ -122,7 +126,7 @@ async function submit(value){
  dialogueBusy=true;
  const sendButton=$("assistant-send");
  if(sendButton)sendButton.disabled=true;
- $("assistant-answer").textContent="Слушаю вопрос и обращаюсь к локальной модели…";
+ $("assistant-answer").textContent="Выбираю доступный режим ИИ…";
  try{
   stopSpeaking();
   const result=await askLocalModel(prompt);
@@ -131,7 +135,7 @@ async function submit(value){
   dialogueHistory.push({role:"user",content:prompt},{role:"assistant",content:answer});
   if(dialogueHistory.length>20)dialogueHistory.splice(0,dialogueHistory.length-20);
   say(answer);
-  $("assistant-voice-note").textContent="Ответ подготовлен локальной моделью и передан голосу.";
+  $("assistant-voice-note").textContent="Ответ подготовлен через "+(result.mode==="internet"?"интернет-модель":"локальную модель")+" и передан голосу.";
  }catch(error){
   const detail=error?.message||"";
   const hint=/failed to fetch|networkerror|load failed|econnrefused|connection refused/i.test(detail)?"В браузере скачайте ссылку «Запустить локальный мозг Qwen3» под полем диалога и откройте файл в PowerShell 7. Скрипт сам запустит модель и мост.":detail;
