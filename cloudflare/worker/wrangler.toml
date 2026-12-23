@@ -26,6 +26,6 @@ binding = "AI"
 [assets]
 directory = "../../_site"
 binding = "ASSETS"
-run_worker_first = true
+run_worker_first = ["/api/*", "/health", "/release.json"]
 not_found_handling = "404-page"
 html_handling = "auto-trailing-slash"
