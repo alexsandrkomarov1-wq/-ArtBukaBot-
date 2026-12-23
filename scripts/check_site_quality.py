@@ -38,12 +38,13 @@ def main():
     if not pages: print("FAIL: no generated HTML pages"); return 1
     failures=[]; total=0
     for page in pages:
-        # Google Search Console serves a provider-issued plain-text verification token,
-        # not a designed HTML page. Keep the token byte-for-byte intact and exclude
-        # only this exact root-level verification artifact from page-quality scoring.
+        # Search-engine verification files contain provider-issued tokens,
+        # not designed pages. Preserve their contents and exclude only these
+        # exact root-level verification artifacts from page-quality scoring.
         if page.relative_to(root).as_posix() in {
             "google906c0d53a84665ad.html",
             "yandex_7754dcbc33c2ed05.html",
+            "yandex_d8ededa895a15aca.html",
         }:
             continue
         raw=page.read_text(encoding="utf-8",errors="replace")
