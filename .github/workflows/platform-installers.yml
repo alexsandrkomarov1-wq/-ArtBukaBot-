@@ -11,8 +11,8 @@ on:
   push:
     branches: [main]
     paths-ignore:
-      - "*.md"
-      - "**/*.md"
+      # Documentation-only edits do not rebuild installers. Site Markdown pages do,
+      # because Android and desktop ship the same generated site assets.
       - "docs/**"
       # Workflow edits must run the platform validation pipeline; never ignore them.
       # Release inventory and readiness metadata are published through Pages
