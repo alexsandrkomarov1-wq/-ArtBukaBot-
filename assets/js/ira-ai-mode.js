@@ -1,0 +1,60 @@
+(() => {
+"use strict";
+const API="https://artbukabot.alexsandr-komarov1.workers.dev";
+const $=id=>document.getElementById(id);
+let config=null,idToken="",gisLoading=null;
+function status(message,state="info"){const node=$("ira-ai-mode-status");if(node){node.textContent=message;node.dataset.state=state;}}
+async function loadConfig(){
+ try{
+  const response=await fetch(API+"/api/ai/config",{cache:"no-store"});
+  config=await response.json();if(!response.ok)throw new Error(config.error||"Worker AI config unavailable");
+  const button=$("ira-ai-google-signin");if(button)button.hidden=!config.googleSignInAvailable;
+  status(config.configured?"Интернет-режим настроен. Нужны Google-вход и согласие для каждого сообщения.":"Интернет-режим пока не настроен на сервере.",config.configured?"info":"warning");
+ }catch(error){config={configured:false,googleSignInAvailable:false};status("Серверный AI-маршрут недоступен: "+error.message,"warning");}
+}
+function loadGIS(){
+ if(window.google?.accounts?.id)return Promise.resolve();
+ if(gisLoading)return gisLoading;
+ gisLoading=new Promise((resolve,reject)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client";s.async=true;s.defer=true;s.onload=resolve;s.onerror=()=>reject(new Error("Не удалось загрузить Google Sign-In."));document.head.appendChild(s);});
+ return gisLoading;
+}
+async function startSignIn(){
+ if(!config?.googleSignInAvailable||!config.clientId){status("Google-вход для интернет-режима не настроен.","warning");return;}
+ try{
+  await loadGIS();const host=$("ira-ai-google-button");if(!host)return;host.replaceChildren();
+  google.accounts.id.initialize({client_id:config.clientId,callback:r=>{idToken=r?.credential||"";status(idToken?"Google-вход выполнен. Токен хранится только в памяти этой вкладки.":"Не удалось получить Google-токен.",idToken?"success":"warning");},auto_select:false,cancel_on_tap_outside:true});
+  google.accounts.id.renderButton(host,{theme:"outline",size:"large",text:"signin_with",shape:"pill",locale:"ru"});
+  status("Нажмите кнопку Google для входа в разрешённую учётную запись.");
+ }catch(e){status(e.message,"warning");}
+}
+async function cloud(prompt){
+ if(!config?.configured)throw new Error("Интернет-режим не настроен на Worker: нужны AI_BASE_URL, AI_MODEL, секрет AI_API_KEY и AI_ALLOWED_EMAILS.");
+ if(!$("ira-ai-cloud-consent")?.checked)throw new Error("Облачная отправка запрещена без явного согласия для этого сообщения.");
+ if(!idToken)throw new Error("Сначала выполните вход через Google.");
+ const response=await fetch(API+"/api/ai/chat",{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+idToken},body:JSON.stringify({prompt}),cache:"no-store"});
+ const result=await response.json().catch(()=>({}));
+ if(!response.ok||!result.ok)throw new Error(result.error||"AI Worker вернул HTTP "+response.status);
+ return result;
+}
+async function ask(prompt,localRequest){
+ const mode=$("ira-ai-mode")?.value||"auto";
+ if(mode==="local"){status("Локальный режим. Облачная отправка отключена.","success");return localRequest();}
+ if(mode==="internet"){status("Интернет-режим: отправляется только текущее сообщение.");return cloud(prompt);}
+ try{status("Авто: проверяю локальную модель…");const result=await localRequest();status("Ответ получен локально. Ничего не отправлялось в интернет.","success");return result;}
+ catch(localError){
+  if(!$("ira-ai-cloud-consent")?.checked){status("Локальная модель недоступна. Автопереход запрещён без согласия.","warning");throw new Error((localError?.message||"Локальная модель недоступна.")+" Облачный резерв не использован: согласие не дано.");}
+  status("Локальная модель недоступна. Проверяю интернет-резерв…","warning");
+  try{const result=await cloud(prompt);status("Ответ получен через интернет. Отправлено только текущее сообщение.","success");return result;}
+  catch(e){throw new Error((localError?.message||"Локальная модель недоступна.")+" Интернет-режим: "+e.message);}
+ }
+}
+function init(){
+ const select=$("ira-ai-mode");if(!select||select.dataset.ready)return;select.dataset.ready="1";
+ select.addEventListener("change",()=>{const v=select.value;status(v==="local"?"Локальный режим: облако выключено.":v==="internet"?"Интернет-режим: нужен Google-вход и согласие на каждое сообщение.":"Авто: локально в первую очередь; облачный резерв только с согласием.");});
+ $("ira-ai-google-signin")?.addEventListener("click",startSignIn);
+ $("ira-ai-cloud-consent")?.addEventListener("change",e=>{if(e.target.checked)status("Согласие относится к облачной отправке текущего сообщения. История не отправляется.","warning");});
+ loadConfig();
+}
+window.KCIraAI={ask,refreshConfig:loadConfig,signIn:startSignIn};
+if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
+})();
