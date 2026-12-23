@@ -53,9 +53,9 @@ try {
   const metadataResponse = await fetch("https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1810/latest.yml");
   assert.equal(metadataResponse.ok, true, "the known unified Windows release must expose latest.yml");
   const metadataText = await metadataResponse.text();
-  assert.match(metadataText, /version:\\s*1\\.2\\.16/);
+  assert.match(metadataText, /version:\s*1\.2\.16/);
   assert.match(metadataText, /sha512:/);
-  assert.match(metadataText, /Ira-Komorova-Setup\\.exe/);
+  assert.match(metadataText, /Ira-Komorova-Setup\.exe/);
   console.log("PASS public unified platform-run1810 latest.yml is available and valid");
 
   const initial = await page.evaluate(() => ({
