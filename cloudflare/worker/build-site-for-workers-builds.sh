@@ -20,6 +20,9 @@ fi
 python3 -m pip install Pillow
 python3 scripts/generate_pwa_icons.py
 JEKYLL_BASEURL="/-ArtBukaBot-" bash scripts/build-site.sh
+test -s _site/search-index.json
+python3 -m json.tool _site/search-index.json > /dev/null
+test -s _site/assets/js/ira-page-context.js
 
 test -s _site/index.html
 test -s _site/media/index.html
