@@ -2,10 +2,10 @@
 "use strict";
 const root=document.querySelector("[data-tv-player]");
 if(!root)return;
-const applyDeviceMediaProfile=()=>{const preference=window.KomCoreDeviceProfile?.getVideoPreference?.();if(video&&preference)video.preload=preference.preload;};
-applyDeviceMediaProfile();window.addEventListener("kcore:device-profile-change",applyDeviceMediaProfile);
 const $=(id)=>document.getElementById(id);
 const video=$("kc-tv-video"),empty=$("kc-tv-empty"),status=$("kc-tv-status"),list=$("kc-tv-playlist"),count=$("kc-tv-count");
+const applyDeviceMediaProfile=()=>{const preference=window.KomCoreDeviceProfile?.getVideoPreference?.();if(video&&preference)video.preload=preference.preload;};
+applyDeviceMediaProfile();window.addEventListener("kcore:device-profile-change",applyDeviceMediaProfile);
 const controls={previous:$("kc-tv-previous"),play:$("kc-tv-play"),stop:$("kc-tv-stop"),back:$("kc-tv-back-10"),forward:$("kc-tv-forward-10"),volumeDown:$("kc-tv-volume-down"),volumeUp:$("kc-tv-volume-up"),fullscreen:$("kc-tv-fullscreen"),next:$("kc-tv-next")};
 let queue=[],current=-1,currentUrl=null;
 const isVideo=(file)=>file&&((file.type||"").startsWith("video/")||/\.(mp4|m4v|webm|mov|ogv|3gp|mpeg|mpg)$/i.test(file.name||""));
