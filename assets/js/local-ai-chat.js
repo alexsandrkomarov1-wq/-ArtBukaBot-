@@ -18,8 +18,8 @@ async function check() {
   try {
     const response = await fetch(endpoint + "/health", { cache: "no-store" });
     const data = await response.json();
-    if (!response.ok || !data.ok) throw new Error(data.error || "Qwen3 пока не отвечает.");
-    status("ok", "Qwen3 подключена");
+    if (!response.ok || !data.ok) throw new Error(data.error || "Локальная модель пока не отвечает.");
+    status("ok", "Локальная модель подключена");
     $("ai-model-note").textContent = "Модель: " + data.model + " · локальный сервер 127.0.0.1:8080";
     $("ai-connection").textContent = "Локальный мост работает. Запросы обрабатываются на этом компьютере и не уходят в облако.";
   } catch (error) {
@@ -40,12 +40,12 @@ async function check() {
       } catch (desktopError) {
         status("error", "Локальная модель недоступна");
         $("ai-model-note").textContent = desktopError.message || error.message;
-        $("ai-connection").textContent = "Проверьте запуск Qwen3. В обычном браузере скачайте local-ai-bridge.ps1 и запустите его в PowerShell 7. Скрипт сам запустит Qwen3 и локальный мост.";
+        $("ai-connection").textContent = "Проверьте запуск локальной модели. В обычном браузере скачайте local-ai-bridge.ps1 и запустите его в PowerShell 7. Скрипт сам запустит локальную модель и локальный мост.";
       }
     } else {
       status("error", "Локальный мост не найден");
       $("ai-model-note").textContent = error.message || "Нет ответа от локального моста.";
-      $("ai-connection").textContent = "Скачайте local-ai-bridge.ps1 по ссылке ниже и запустите в PowerShell 7. Скрипт автоматически запустит Qwen3 (если она ещё не запущена), дождётся загрузки и откроет мост на 127.0.0.1:8765. Окно PowerShell оставьте открытым.";
+      $("ai-connection").textContent = "Скачайте local-ai-bridge.ps1 по ссылке ниже и запустите в PowerShell 7. Скрипт автоматически запустит локальную модель (если она ещё не запущена), дождётся загрузки и откроет мост на 127.0.0.1:8765. Окно PowerShell оставьте открытым.";
     }
   }
 }
