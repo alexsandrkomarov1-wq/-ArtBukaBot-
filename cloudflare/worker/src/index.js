@@ -16,6 +16,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // Windows packaged updater runtime test exercises production platform-release discovery from this SHA.
 // The packaged updater test discovers the newest Windows release dynamically, so later tags remain covered.
 // The packaged updater test accepts both current-version and no-newer-Windows-release states.
+// The updates dashboard no longer hardcodes a stale platform release.
 // Windows updater metadata test uses the same dynamic release filter as production.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
