@@ -171,6 +171,8 @@ try {
   assert.ok(stoppedSpeech.cancelled > 0, "stop button must cancel the active speech synthesis queue");
   assert.match(stoppedSpeech.note, /Рассказ остановлен/, "stop action must report that speaking has stopped");
   assert.deepEqual(errors, [], "local package must not throw uncaught JavaScript errors");
+  const categoryDisclosure = page.locator(".assistant-sections");
+  if (!(await categoryDisclosure.getAttribute("open"))) await categoryDisclosure.locator("summary").click();
   await page.locator('[data-assistant-prompt="Открой категорию Путешествия"]').click();
   await page.waitForURL(url => url.pathname.endsWith("/travel/"), { timeout: 15000 });
   await context.close();
