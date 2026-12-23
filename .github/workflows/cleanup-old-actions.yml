@@ -111,7 +111,7 @@ jobs:
             }
             const remaining=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
             const remainingBytes=remaining.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
-            const warning=750*1024*1024,hardLimit=1024*1024*1024;
+            const warning=750*1024*1024,hardLimit=5*1024*1024*1024;
             core.info(`Mode: ${force?"FORCED MANUAL":"scheduled/standard"}; age threshold: ${minAgeHours} hours; retained newest runs/workflow: ${keepRuns}.`);
             core.info(`Artifacts before: ${artifacts.length} / ${mib(beforeBytes)}; deleted: ${deletedCount} / ${mib(deletedBytes)}; remaining: ${remaining.length} / ${mib(remainingBytes)}.`);
             await core.summary.addHeading("KOMAROVA_CORE · статистика и очистка хранилища")
@@ -134,10 +134,9 @@ jobs:
             core.summary.addQuote("Удаляются только отдельные GitHub Actions artifacts старше порога. Активные workflow runs и их артефакты, исходный код, Pages, опубликованные GitHub Releases и семейные данные не удаляются.").write();
             if (remainingBytes>=hardLimit) {
               await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
-              core.setFailed(`КРИТИЧЕСКИЙ УРОВЕНЬ: после безопасной очистки Actions artifacts осталось ${mib(remainingBytes)} (порог 1 ГиБ). Автоматически удалять защищённые свежие артефакты запрещено.`);
+              core.setFailed(`КРИТИЧЕСКИЙ УРОВЕНЬ: после безопасной очистки Actions artifacts осталось ${mib(remainingBytes)} (порог 5 ГиБ). Автоматическая очистка приостановлена; защищённые свежие артефакты не удаляются.`);
             } else if (remainingBytes>=warning) {
-              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
-              core.warning(`Предупреждение: осталось ${mib(remainingBytes)} Actions artifacts (порог 750 МиБ).`);
+              core.warning(`Предупреждение: осталось ${mib(remainingBytes)} Actions artifacts (порог 750 МиБ). Очистка продолжает работать по безопасным правилам.`);
             } else {
               core.info(`Норма: остаточный объём ${mib(remainingBytes)} ниже 750 МиБ.`);
             }
