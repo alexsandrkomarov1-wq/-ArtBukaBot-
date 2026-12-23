@@ -1,7 +1,7 @@
 (() => {
 "use strict";
 const $ = id => document.getElementById(id);
-const endpoint = "http://127.0.0.1:8765";
+const endpoint = "http://127.0.0.1:8766";
 const history = [];
 let busy = false;
 function status(state, message) {
@@ -45,7 +45,7 @@ async function check() {
     } else {
       status("error", "Локальный мост не найден");
       $("ai-model-note").textContent = error.message || "Нет ответа от локального моста.";
-      $("ai-connection").textContent = "Скачайте local-ai-bridge.ps1 по ссылке ниже и запустите в PowerShell 7. Скрипт автоматически запустит локальную модель (если она ещё не запущена), дождётся загрузки и откроет мост на 127.0.0.1:8765. Окно PowerShell оставьте открытым.";
+      $("ai-connection").textContent = "Скачайте local-ai-bridge.ps1 по ссылке ниже и запустите в PowerShell 7. Скрипт автоматически запустит локальную модель (если она ещё не запущена), дождётся загрузки и откроет мост на 127.0.0.1:8766. Окно PowerShell оставьте открытым.";
     }
   }
 }
