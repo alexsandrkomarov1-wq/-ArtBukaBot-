@@ -100,6 +100,7 @@ checks.update({
     "assistant dialogue calls the local model instead of random filler": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8766/chat" in runtime and "function randomChatter()" not in runtime,
 })
 checks["floating Ira launcher portrait has a visible idle motion"] = "kc-ira-launcher-float" in panel and "translateY(-3px)" in panel
+checks["browser assistant verifies loopback bridge health before posting and explains Chrome local-network denial"] = 'fetch(bridge+"/health"' in runtime and 'fetch(bridge+"/chat"' in runtime and "разрешение доступа к локальной сети" in runtime
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
