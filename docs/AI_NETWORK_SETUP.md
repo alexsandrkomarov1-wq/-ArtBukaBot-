@@ -106,7 +106,7 @@ ChatGPT в обычном чате не имеет постоянного фон
 
 | Компонент | Статус | Условие включения |
 |---|---|---|
-| Независимая модель | `CONFIGURED_DISABLED` | Локальный API key и нейтральный тест |
+| Независимая модель | `CONFIGURED_DISABLED` | Cloudflare Workers AI binding + Google owner allowlist + обезличенный тест |
 | Telegram | `WAITING_FOR_BOT_TOKEN` | BotFather token + owner user ID |
 | WhatsApp | `WAITING_FOR_META_SETUP` | Meta Cloud API credentials + HTTPS webhook |
 | Gmail | `WAITING_FOR_OAUTH_CONSENT` | Отдельный Gmail OAuth readonly scope |
