@@ -1,4 +1,5 @@
 from html.parser import HTMLParser
+import json
 from pathlib import Path
 import sys
 
@@ -52,4 +53,16 @@ assert "max-width:760px" in css and "prefers-reduced-motion" in css
 assert "AudioContext" in js and "data-clean-gallery" in js
 assert "\n\n" not in css and "\n\n" not in js,"New CSS and JS must not contain blank lines"
 assert "data-kc-menu-network" not in layout,"Technical network controls must not remain in the user menu"
+
+assistant_page=(root/"assistant"/"index.html").read_text(encoding="utf-8")
+assert "kc-locale.js" in assistant_page and 'data-i18n="assistant.mic"' in assistant_page,"The Ira dialogue must share the selected locale"
+assert 'data-kc-locale' in home,"The homepage must expose the language selector"
+assert "kc-chinese-ui.js" not in home,"The legacy Chinese-only script must not be loaded globally"
+for code in ("en","zh","it"):
+    pack_path=root/"assets"/"locales"/f"{code}.json"
+    assert pack_path.is_file(),f"Missing lazy locale pack: {code}"
+    pack=json.loads(pack_path.read_text(encoding="utf-8"))
+    assert pack.get("hero.cta") and pack.get("assistant.mic"),f"Incomplete core UI translations: {code}"
+    assert pack_path.stat().st_size < 12000,f"Locale pack is unexpectedly large: {code}"
+
 print("Site contract passed: three-screen workspace navigation, family helper, seven-photo homepage, three-window family gallery and separate music workspace.")

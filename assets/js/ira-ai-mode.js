@@ -23,7 +23,7 @@ async function startSignIn(){
  try{
   await loadGIS();const host=$("ira-ai-google-button");if(!host)return;host.replaceChildren();
   google.accounts.id.initialize({client_id:config.clientId,callback:r=>{idToken=r?.credential||"";status(idToken?"Google-вход выполнен. Токен хранится только в памяти этой вкладки.":"Не удалось получить Google-токен.",idToken?"success":"warning");},auto_select:false,cancel_on_tap_outside:true});
-  google.accounts.id.renderButton(host,{theme:"outline",size:"large",text:"signin_with",shape:"pill",locale:"ru"});
+  google.accounts.id.renderButton(host,{theme:"outline",size:"large",text:"signin_with",shape:"pill",locale:window.KC_LOCALE?.code||"ru"});
   status("Нажмите кнопку Google для входа в разрешённую учётную запись.");
  }catch(e){status(e.message,"warning");}
 }
