@@ -5,6 +5,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // Ira context integration: the shared page reader, global page-index lookup and local PocketPal adapter ship in the same Pages/Worker source revision.
 // Cloud chat remains prompt-only; page context and conversation history stay on the selected local engine.
 // Platform release 1.2.17 carries the same shared site bundle into the Android and desktop packages.
+// The legacy local process on 8765 is left untouched; the new browser bridge uses 8766.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
