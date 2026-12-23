@@ -36,5 +36,5 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-6" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-3" defer></script>
-<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261223-local-bridge-health-4" defer></script>
+<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261223-local-bridge-health-5" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
