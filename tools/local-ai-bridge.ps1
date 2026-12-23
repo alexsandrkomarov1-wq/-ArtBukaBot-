@@ -3,7 +3,7 @@
 # The model and bridge bind to loopback only; nothing is exposed to the LAN.
 $ErrorActionPreference = "Stop"
 $ModelBase = "http://127.0.0.1:8080"
-$ListenPrefix = "http://127.0.0.1:8765/"
+$ListenPrefix = "http://127.0.0.1:8766/"
 $AiRoot = $null
 $ModelExe = $null
 $ModelPath = $null
