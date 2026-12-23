@@ -45,7 +45,7 @@ if (-not $model) {
   try { $tcp.Connect("127.0.0.1", 8080); $serverPortOpen = $true } catch {} finally { $tcp.Dispose() }
   if (-not $serverPortOpen) {
     Write-Host "Запускаю Qwen3 на CPU, порт 8080…" -ForegroundColor Cyan
-    $serverProcess = Start-Process -FilePath $ModelExe -ArgumentList @("--host","127.0.0.1","--port","8080","-m",$ModelPath,"-c","1024","-ngl","0") -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $serverProcess = Start-Process -FilePath $ModelExe -ArgumentList @("--host","127.0.0.1","--port","8080","-m",$ModelPath,"-c","2048","-ngl","0") -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
   } else {
     Write-Host "Сервер 8080 уже запущен, ожидаю завершения загрузки модели…" -ForegroundColor Cyan
     $serverProcess = $null
