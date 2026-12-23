@@ -32,6 +32,11 @@ if (-not $model) {
   if (-not (Test-Path -LiteralPath $ModelPath -PathType Leaf)) {
     throw "Не найдена модель Qwen3: $ModelPath"
   }
+  $modelFile = Get-Item -LiteralPath $ModelPath
+  if ($modelFile.Length -lt 100MB) {
+    $modelSizeMB = [math]::Round($modelFile.Length / 1MB, 1)
+    throw "Файл Qwen3 неполный или повреждён: $modelSizeMB MB. Нужен полноценный GGUF-файл (не менее 100 MB). Существующий файл не удалён и не заменён."
+  }
   New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
   $stdout = Join-Path $LogRoot "qwen-server.log"
   $stderr = Join-Path $LogRoot "qwen-server-error.log"
