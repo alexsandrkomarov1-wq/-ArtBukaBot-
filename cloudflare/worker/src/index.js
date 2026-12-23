@@ -370,7 +370,10 @@ export default {
       const config = aiProviderConfig(env);
       return json({
         configured: config.configured,
-        googleSignInAvailable: Boolean(env.GOOGLE_OAUTH_CLIENT_ID && aiAllowedEmails(env).length),
+        googleSignInAvailable: config.configured,
+        workersAiBindingAvailable: Boolean(env.AI),
+        ownerAllowlistConfigured: aiAllowedEmails(env).length > 0,
+        googleOAuthConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID),
         clientId: env.GOOGLE_OAUTH_CLIENT_ID || "",
         provider: config.provider,
         model: config.configured ? config.model : "",
