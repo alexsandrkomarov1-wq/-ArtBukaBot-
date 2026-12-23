@@ -31,8 +31,8 @@ description: Отдельный диалог с локальной Qwen3 в KOMA
 <div class="ai-actions"><button class="ai-action" id="ai-check" type="button">Проверить подключение</button><button class="ai-action" id="ai-clear" type="button">Очистить диалог</button><button class="ai-action" id="ai-speak" type="button">Озвучить ответ</button></div>
 <p class="ai-note" id="ai-model-note">Модель ещё не определена.</p>
 </div>
-<p class="ai-note"><strong>Первый запуск в браузере:</strong> скачайте скрипт ниже и откройте его через PowerShell 7. Он сам запустит Qwen3 с диска E: (если она ещё не работает), дождётся готовности и включит мост. Окно PowerShell нужно оставить открытым. Остановка: Ctrl+C.</p>
-<p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать и запустить локальный мост Qwen3</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
+<p class="ai-note"><strong>Первый запуск в браузере:</strong> скачайте скрипт ниже и откройте его через PowerShell 7. Он сам запустит локальную модель с диска E: (если она ещё не работает), дождётся готовности и включит мост. Окно PowerShell нужно оставить открытым. Остановка: Ctrl+C.</p>
+<p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать и запустить локальный ИИ-мост</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-5" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-1" defer></script>
