@@ -61,7 +61,7 @@ async function send() {
       const desktop = desktopChat();
       const context = await window.KCIraPageContext?.capture?.(prompt) || null;
       if (desktop) return await desktop({ prompt, history, context });
-      const response = await fetch(endpoint + "/chat",
+      const response = await fetch(endpoint + "/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ prompt, history, context }),
