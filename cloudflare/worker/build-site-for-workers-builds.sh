@@ -32,6 +32,9 @@ grep -Fq "status-dashboard.js" _site/status/index.html
 test -s _site/assets/js/status-dashboard.js
 node --check assets/js/status-dashboard.js
 node --check assets/js/app-update.js
+node --check assets/js/ira-page-context.js
+node --check assets/js/live-assistant.js
+node --check assets/js/ira-ai-mode.js
 node --check cloudflare/worker/src/index.js
 
 # Both the static asset manifest and Worker runtime import are generated from
