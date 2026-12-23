@@ -15,6 +15,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // This revision keeps the Worker build identity aligned with the corrected updater feed.
 // Windows packaged updater runtime test exercises production platform-release discovery from this SHA.
 // The packaged updater test discovers the newest Windows release dynamically, so later tags remain covered.
+// Windows updater metadata test uses the same dynamic release filter as production.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.

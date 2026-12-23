@@ -62,14 +62,14 @@ try {
     .sort((a, b) => Date.parse(b.published_at || b.created_at) - Date.parse(a.published_at || a.created_at));
   const expectedRelease = platformReleases[0];
   assert.ok(expectedRelease, "GitHub Releases must contain a published Windows platform release with latest.yml and installer assets");
-  assert.match(expectedRelease.tag_name, /^platform-run\\d+$/);
+  assert.match(expectedRelease.tag_name, /^platform-run\d+$/);
   const metadataAsset = expectedRelease.assets.find(asset => asset.name === "latest.yml");
   const metadataResponse = await fetch(metadataAsset.browser_download_url);
   assert.equal(metadataResponse.ok, true, "the newest Windows platform release must expose latest.yml");
   const metadataText = await metadataResponse.text();
-  assert.match(metadataText, /version:\\s*[0-9]+\\.[0-9]+\\.[0-9]+/);
+  assert.match(metadataText, /version:\s*[0-9]+\.[0-9]+\.[0-9]+/);
   assert.match(metadataText, /sha512:/);
-  assert.match(metadataText, /Ira-Komorova-Setup\\.exe/);
+  assert.match(metadataText, /Ira-Komorova-Setup\.exe/);
   const expectedReleaseTag = expectedRelease.tag_name;
   console.log("PASS public Windows platform release " + expectedReleaseTag + " exposes valid latest.yml");
 
