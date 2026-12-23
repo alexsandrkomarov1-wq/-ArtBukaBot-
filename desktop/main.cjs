@@ -143,6 +143,51 @@ function armUpdateDownloadWatchdog() {
     reportUpdate("stalled", "Загрузка не сообщает прогресс. Повторная загрузка заблокирована, чтобы не скачивать установщик заново. Дождитесь ответа загрузчика или перезапустите приложение после восстановления сети.", { version: updateDownloadVersion });
   }, 120000);
 }
+function compareVersionStrings(left, right) {
+  const parse = value => {
+    const match = String(value || "").trim().match(/^v?(\\d+)\\.(\\d+)\\.(\\d+)(?:[-+][0-9A-Za-z.-]+)?$/);
+    if (!match) throw new Error("Некорректная версия в GitHub Releases: " + value);
+    return match.slice(1, 4).map(Number);
+  };
+  const a = parse(left), b = parse(right);
+  for (let index = 0; index < 3; index += 1) {
+    if (a[index] !== b[index]) return a[index] > b[index] ? 1 : -1;
+  }
+  return 0;
+}
+async function getLatestWindowsPlatformRelease() {
+  const apiUrl = "https://api.github.com/repos/alexsandrkomarov1-wq/-ArtBukaBot-/releases?per_page=100";
+  const headers = { "Accept": "application/vnd.github+json", "User-Agent": "KOMAROVA_CORE-Windows-Updater" };
+  const releasesResponse = await fetch(apiUrl, { headers, cache: "no-store", signal: AbortSignal.timeout(15000) });
+  if (!releasesResponse.ok) throw new Error("GitHub Releases API вернул HTTP " + releasesResponse.status + ".");
+  const releases = await releasesResponse.json();
+  const requiredAssets = new Set(["latest.yml", "Ira-Komorova-Setup.exe", "Ira-Komorova-Setup.exe.blockmap"]);
+  const candidates = (Array.isArray(releases) ? releases : [])
+    .filter(release => !release.draft && !release.prerelease && Array.isArray(release.assets))
+    .filter(release => {
+      const names = new Set(release.assets.map(asset => asset.name));
+      return [...requiredAssets].every(name => names.has(name));
+    })
+    .sort((a, b) => Date.parse(b.published_at || b.created_at) - Date.parse(a.published_at || a.created_at));
+  const release = candidates[0];
+  if (!release) throw new Error("Не найден опубликованный GitHub Release с Windows-установщиком, blockmap и latest.yml.");
+  const metadataAsset = release.assets.find(asset => asset.name === "latest.yml" && asset.browser_download_url);
+  if (!metadataAsset) throw new Error("В Windows-релизе отсутствует доступный latest.yml.");
+  const metadataResponse = await fetch(metadataAsset.browser_download_url, {
+    headers: { "Accept": "text/plain", "User-Agent": "KOMAROVA_CORE-Windows-Updater" },
+    cache: "no-store",
+    signal: AbortSignal.timeout(15000)
+  });
+  if (!metadataResponse.ok) throw new Error("Не удалось прочитать latest.yml из " + release.tag_name + ": HTTP " + metadataResponse.status + ".");
+  const metadataText = await metadataResponse.text();
+  const versionMatch = metadataText.match(/^version:\\s*['"]?([0-9]+\\.[0-9]+\\.[0-9]+(?:[-+][0-9A-Za-z.-]+)?)/m);
+  if (!versionMatch) throw new Error("В latest.yml релиза " + release.tag_name + " не найдена версия.");
+  return {
+    tag: release.tag_name,
+    version: versionMatch[1],
+    feedUrl: new URL(".", metadataAsset.browser_download_url).href
+  };
+}
 function configureAutoUpdates() {
   if (!app.isPackaged || process.platform !== "win32") return;
   autoUpdater.autoDownload = false;
@@ -206,6 +251,21 @@ function configureAutoUpdates() {
     updateCheckInProgress = true;
     let timeout;
     try {
+      const testFeedUrl = process.env.KCORE_UPDATER_TEST_FEED_URL;
+      if (!testFeedUrl) {
+        const platformRelease = await getLatestWindowsPlatformRelease();
+        const currentVersion = app.getVersion();
+        const comparison = compareVersionStrings(platformRelease.version, currentVersion);
+        if (comparison <= 0) {
+          const message = comparison < 0
+            ? "Установлена версия " + currentVersion + ". Более новой Windows-версии в GitHub Releases пока нет (последний Windows-пакет: " + platformRelease.tag + ")."
+            : "Установлена последняя версия (" + currentVersion + ").";
+          reportUpdate("not-available", message, { version: platformRelease.version, releaseTag: platformRelease.tag });
+          return { ok: true, available: false, version: platformRelease.version, currentVersion, releaseTag: platformRelease.tag, message };
+        }
+        autoUpdater.setFeedURL({ provider: "generic", url: platformRelease.feedUrl });
+        console.log("KOMAROVA_CORE updater selected Windows platform release:", platformRelease.tag, platformRelease.version);
+      }
       const result = await Promise.race([
         autoUpdater.checkForUpdates(),
         new Promise((_, reject) => { timeout = setTimeout(() => reject(new Error("Проверка обновлений превысила лимит времени.")), 60000); })

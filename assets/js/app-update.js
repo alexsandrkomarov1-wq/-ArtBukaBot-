@@ -80,7 +80,7 @@ async function checkDesktopUpdate(button,message){
   desktopDownloaded=false;
   button.disabled=false;
   button.textContent="Проверить снова";
-  message.textContent="Установлена последняя версия ("+(result.currentVersion||"текущая")+").";
+  message.textContent=result.message||"Установлена последняя версия ("+(result.currentVersion||"текущая")+").";
  }
 }
 async function waitForWorkerInstall(registration, timeoutMs = 20000) {

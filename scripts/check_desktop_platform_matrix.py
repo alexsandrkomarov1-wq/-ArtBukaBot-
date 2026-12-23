@@ -30,6 +30,10 @@ assert "check_cartography_workspace.py desktop/site" in desktop_workflow, "Deskt
 assert 'applicationId = "org.komarova.core"' in android
 assert 'media3-exoplayer:1.9.4' in android and 'media3-ui:1.9.4' in android
 assert "mobile/native-android/app/src/main/assets" in workflow
+assert "getLatestWindowsPlatformRelease" in desktop_main, "Windows updater must select a platform release, not the newest arbitrary GitHub release"
+assert '"latest.yml"' in desktop_main and '"Ira-Komorova-Setup.exe"' in desktop_main, "Windows updater must require the platform latest.yml and installer assets"
+assert 'provider: "generic"' in desktop_main and "platformRelease.feedUrl" in desktop_main, "Windows updater must pin electron-updater to the selected platform release tag"
+assert "releases/latest/download/latest.yml" not in desktop_main, "Windows updater must not follow an Android-only latest GitHub release"
 assert "https.createServer" not in desktop_main, "Desktop local site must not be changed to an insecure network listener"
 if len(sys.argv) > 1:
     site = Path(sys.argv[1]) / "cartography/index.html"
