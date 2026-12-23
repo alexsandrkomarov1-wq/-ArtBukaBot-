@@ -23,7 +23,7 @@ document.body.classList.remove("family-helper-open");
 if(returnFocus&&typeof returnFocus.focus==="function")returnFocus.focus();
 }
 document.addEventListener("click",function(event){
-if(event.target.closest("[data-family-helper-open]")){event.preventDefault();open();return;}
+if(event.target.closest("[data-family-helper-open]:not([data-ira-chat-open])")){event.preventDefault();open();return;}
 if(event.target.closest("[data-family-helper-close]")){close();return;}
 const action=event.target.closest("[data-family-helper-action]");
 if(action){answer.textContent=content[action.dataset.familyHelperAction]||"Выберите тему.";return;}
