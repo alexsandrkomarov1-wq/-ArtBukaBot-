@@ -102,6 +102,7 @@ checks.update({
 })
 checks["floating Ira launcher portrait has a visible idle motion"] = "kc-ira-launcher-float" in panel and "translateY(-3px)" in panel
 checks.update({
+    "Ira keeps the full-height photo canvas while reducing portrait footprint": "min-height:320px" in page and "width:min(210px,96%)" in page and "min-height:310px" in page,
     "Ira keeps all ten category shortcuts in a collapsed conversation panel": '<details class="assistant-sections">' in page and '<summary>Быстрые разделы · 10 категорий</summary>' in page and 'data-assistant-prompt="Открой категорию Настройки"' in page,
     "selected AI mode stays visible while advanced provider controls are collapsed": 'class="assistant-mode-picker"' in page and 'id="ira-ai-mode"' in page and '<details class="assistant-settings">' in page and 'id="ira-ai-cloud-consent"' in page and 'id="ira-pocketpal-settings"' in page,
     "Ira portrait is compact without removing the photo stage or voice animation": "min-height:240px" in page and ".assistant-avatar.is-speaking{" in page and ".assistant-avatar.is-listening{" in page and "data-ira-3d" in page,
