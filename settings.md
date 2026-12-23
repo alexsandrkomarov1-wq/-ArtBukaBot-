@@ -50,22 +50,23 @@ description: Управление подключениями, хранилища
 .kc-recovery-steps li{margin:.35rem 0}
 </style>
 <h2 id="kc-recovery-title">Контрольная точка и восстановление</h2>
-<p><strong>Последний опубликованный комплект:</strong> Android 1.2.9 (versionCode 101516), Windows Desktop 1.2.9, выпуск <code>platform-run1516</code> от 20.12.2026. Это текущая публикация, а не подтверждение установки на каждом устройстве.</p>
+<p><strong>Последний опубликованный комплект для всех платформ:</strong> Android 1.2.16 (versionCode 101810), Windows Desktop 1.2.16, Linux и macOS arm64, выпуск <code>platform-run1810</code> от 23.12.2026. Исходный commit: <code>67d648171fc7d0eff7c624dd466d6949cac6b848</code>. Публикация комплекта не подтверждает установку или запуск на каждом устройстве.</p>
+<p><strong>Более позднее отдельное обновление Android:</strong> Android 1.2.16 (versionCode 101812), выпуск <code>android-v1.2.16-code101812-run1812</code>. Это отдельный APK, а не новый общий комплект Windows/Android.</p>
 <p><strong>Отдельная контрольная точка восстановления:</strong> выпуск <code>platform-run1343</code> от 19.12.2026, Android 1.2.3 (versionCode 101343), Windows 1.2.4. Она сохранена как прежняя точка возврата и намеренно не переименована в текущую версию.</p>
 <div class="kc-recovery-actions">
 <a class="kc-recovery-button kc-recovery-button--green" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1343">Контрольная точка восстановления · 1343 ↗</a>
-<a class="kc-recovery-button kc-recovery-button--yellow" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1516">Текущий опубликованный комплект · 1516 ↗</a>
+<a class="kc-recovery-button kc-recovery-button--yellow" href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1810">Текущий опубликованный комплект · 1810 ↗</a>
 </div>
 <p class="kc-recovery-note">Наличие нового выпуска не должно удалять программу, локальные файлы или семейный архив. Контрольная точка 1343 остаётся отдельной возможностью возврата.</p>
 <h3 id="offline-restore-algorithm">Если интернет недоступен</h3>
 <ol class="kc-recovery-steps">
 <li>Подключить локальный диск <code>E:</code> и проверить, что это диск KOMAROVA_CORE, а не другой накопитель.</li>
 <li>Найти заранее сохранённый установочный комплект контрольной точки 1343. Ожидаемая папка для локального комплекта: <code>E:\KOMAROVA_CORE\Recovery\platform-run1343\</code>.</li>
-<li>Сверить файл с <code>SHA256SUMS</code> или контрольной суммой из журнала выпуска. При несовпадении не запускать установщик.</li>
+<li>Сверить файл с <code>SHA256SUMS.txt</code> или контрольной суммой из журнала выпуска. При несовпадении не запускать установщик.</li>
 <li>Установить программу поверх/рядом только после проверки совместимости; не удалять старую рабочую установку и не перезаписывать данные.</li>
 <li>Восстановить архив в отдельную временную папку, проверить содержимое и контрольные суммы, затем подключить его к программе.</li>
 </ol>
 <p class="kc-recovery-note"><strong>Известные локальные материалы:</strong> резервная копия Android release keystore ранее зафиксирована по пути <code>E:\KOMAROVA_CORE\backup\KOMAROVA_CORE-release.jks</code>; каталог Android предназначен для комплектов в <code>E:\KOMAROVA_CORE\Android\</code>. Наличие полного установочного комплекта 1343 в папке Recovery пока не подтверждено. Ключи и пароли не размещать в GitHub.</p>
-<p class="kc-recovery-note"><strong>Важно:</strong> локальная автономная процедура описана как алгоритм, а не как уже проверенная автоматическая функция этой веб-страницы. До восстановления не форматировать диск, не удалять резервные копии и не запускать очистку.</p>
+<p class="kc-recovery-note"><strong>Важно:</strong> локальная автономная процедура описана как алгоритм, а не как уже проверенная автоматическая функция этой страницы. До восстановления не форматировать диск, не удалять резервные копии и не запускать очистку.</p>
 </section>
 <script src="{{ '/assets/js/device-profile-settings.js' | relative_url }}?v=20261223-device-profile-settings-1" defer></script>
