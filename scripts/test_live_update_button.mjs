@@ -17,6 +17,12 @@ try {
         };
       }
       window.__kcSpeechCalls = 0;
+      Object.defineProperty(window, "komarovaDesktop", {
+        configurable: true,
+        value: {
+          chat: async () => ({ ok: true, text: "Здравствуйте! Я Ирочка. Рада вас слышать.", model: "test-local" })
+        }
+      });
       try {
         const synth = window.speechSynthesis;
         const prototype = Object.getPrototypeOf(synth);
@@ -107,15 +113,11 @@ try {
     const mic = assistantFrame.locator("#assistant-mic");
     await mic.waitFor({ state: "visible", timeout: 30000 });
     assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");
-    const introPrompt = assistantFrame.locator('[data-assistant-prompt="Расскажи о себе"]');
-    await introPrompt.waitFor({ state: "visible", timeout: 15000 });
-    // The assistant lives inside a transformed, draggable iframe panel. Chromium's
-    // pointer hit-testing can stall on this nested frame even though the button is
-    // visible and stable. Keyboard activation is a real accessible button action:
-    // it dispatches the native click event and exercises the same production handler.
-    await introPrompt.focus();
-    await introPrompt.press("Enter");
-    await assistantFrame.locator("#assistant-answer").waitFor({ state: "visible" });
+    const chatInput = assistantFrame.locator("#assistant-input");
+    await chatInput.fill("Привет, Ирочка");
+    await chatInput.press("Enter");
+    await assistantFrame.locator("#assistant-answer .assistant-message.assistant").filter({ hasText: "Я Ирочка" })
+      .waitFor({ state: "visible", timeout: 15000 });
     const speechCalled = await assistantFrame.locator("#assistant-answer").evaluate(async node => {
       const view = node.ownerDocument.defaultView;
       const deadline = Date.now() + 10000;
@@ -126,9 +128,9 @@ try {
       return false;
     });
     assert.equal(speechCalled, true,
-      target.name + " assistant must invoke the speech output path inside its own frame");
-    await assistantFrame.locator("#assistant-input").fill("Открой раздел здоровья");
-    await assistantFrame.locator("#assistant-input").press("Enter");
+      target.name + " assistant must render a local chat reply and invoke the speech output path inside its own frame");
+    await chatInput.fill("Открой раздел здоровья");
+    await chatInput.press("Enter");
     await page.waitForURL(url => url.pathname.endsWith("/health/"), { timeout: 15000 });
     const aiPage = await context.newPage();
     const aiErrors = [];
