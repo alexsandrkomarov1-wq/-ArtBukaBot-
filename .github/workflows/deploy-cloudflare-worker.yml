@@ -397,12 +397,19 @@ jobs:
           const fs = require("node:fs");
           const config = JSON.parse(fs.readFileSync("/tmp/kc-ai-config.json", "utf8"));
           if (typeof config.configured !== "boolean" || typeof config.googleSignInAvailable !== "boolean" ||
-              config.privacy !== "single_prompt_only_no_history" ||
+              typeof config.provider !== "string" || config.privacy !== "single_prompt_only_no_history" ||
               Object.hasOwn(config, "apiKey") || Object.hasOwn(config, "secret")) {
             throw new Error("AI config endpoint exposed secrets or returned an invalid contract");
           }
-          console.log("AI internet mode configuration is private; provider configured=" + config.configured);
+          console.log("AI internet mode configuration is private; provider=" + config.provider + "; configured=" + config.configured);
           NODE
+          AI_UNAUTH_CODE="$(curl --connect-timeout 10 --max-time 20 --silent --show-error -X POST -H "Origin: https://alexsandrkomarov1-wq.github.io" -H "Content-Type: application/json" --data '{"prompt":"smoke"}' -o /tmp/kc-ai-unauthorized.json -w '%{http_code}' "$BASE/api/ai/chat")"
+          if [ "$AI_UNAUTH_CODE" != "401" ]; then
+            echo "::error::AI Worker route did not reject an unauthenticated request with HTTP 401 (got $AI_UNAUTH_CODE)."
+            cat /tmp/kc-ai-unauthorized.json
+            exit 1
+          fi
+          echo "Verified AI Worker route rejects unauthenticated requests without running inference."
           fetch_page "/api/drive/config" /tmp/kc-drive-config.json
           node <<'NODE'
           const fs = require("node:fs");
