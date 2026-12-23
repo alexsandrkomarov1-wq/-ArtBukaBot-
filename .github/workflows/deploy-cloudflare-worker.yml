@@ -397,11 +397,15 @@ jobs:
           const fs = require("node:fs");
           const config = JSON.parse(fs.readFileSync("/tmp/kc-ai-config.json", "utf8"));
           if (typeof config.configured !== "boolean" || typeof config.googleSignInAvailable !== "boolean" ||
-              typeof config.provider !== "string" || config.privacy !== "single_prompt_only_no_history" ||
-              Object.hasOwn(config, "apiKey") || Object.hasOwn(config, "secret")) {
+              typeof config.workersAiBindingAvailable !== "boolean" || typeof config.ownerAllowlistConfigured !== "boolean" ||
+              typeof config.googleOAuthConfigured !== "boolean" || typeof config.provider !== "string" ||
+              config.privacy !== "single_prompt_only_no_history" ||
+              Object.hasOwn(config, "apiKey") || Object.hasOwn(config, "secret") || Object.hasOwn(config, "ownerEmail")) {
             throw new Error("AI config endpoint exposed secrets or returned an invalid contract");
           }
-          console.log("AI internet mode configuration is private; provider=" + config.provider + "; configured=" + config.configured);
+          console.log("AI internet readiness: provider=" + config.provider + "; configured=" + config.configured +
+            "; workersAiBinding=" + config.workersAiBindingAvailable + "; ownerAllowlist=" + config.ownerAllowlistConfigured +
+            "; googleOAuth=" + config.googleOAuthConfigured);
           NODE
           AI_UNAUTH_CODE="$(curl --connect-timeout 10 --max-time 20 --silent --show-error -X POST -H "Origin: https://alexsandrkomarov1-wq.github.io" -H "Content-Type: application/json" --data '{"prompt":"smoke"}' -o /tmp/kc-ai-unauthorized.json -w '%{http_code}' "$BASE/api/ai/chat")"
           if [ "$AI_UNAUTH_CODE" != "401" ]; then
