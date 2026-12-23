@@ -50,6 +50,19 @@ class NativeAssistantActivity : ComponentActivity() {
 
     inner class NativeVoiceBridge {
         @JavascriptInterface
+        fun chat(payloadJson: String, serverUrl: String, apiKey: String, callbackId: String) {
+            Thread {
+                val result = runCatching {
+                    requestPocketPalChat(payloadJson, serverUrl, apiKey)
+                }.getOrElse { error ->
+                    JSONObject().put("ok", false).put("error", error.message ?: "Не удалось подключиться к PocketPal")
+                }
+                val callback = "window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat&&window.KCNativeVoice.resolvePocketPalChat(${JSONObject.quote(callbackId)},$result)"
+                assistantWebView?.post { assistantWebView?.evaluateJavascript(callback, null) }
+            }.start()
+        }
+
+        @JavascriptInterface
         fun startListening() {
             runOnUiThread {
                 if (ContextCompat.checkSelfPermission(this@NativeAssistantActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
@@ -197,6 +210,62 @@ class NativeAssistantActivity : ComponentActivity() {
 
     private fun errorResponse(status: Int, reason: String) =
         WebResourceResponse("text/plain", "UTF-8", status, reason, Collections.emptyMap(), null)
+
+    private fun requestPocketPalChat(payloadJson: String, serverUrl: String, apiKey: String): JSONObject {
+        val baseUri = Uri.parse(serverUrl.trim().trimEnd('/'))
+        val host = baseUri.host?.lowercase(Locale.ROOT)
+        if (baseUri.scheme != "http" || host !in setOf("127.0.0.1", "localhost") || baseUri.port !in 1024..65535) {
+            throw IllegalArgumentException("PocketPal должен быть запущен на этом устройстве. Укажите его локальный Server URL с портом, например http://127.0.0.1:1234.")
+        }
+        val base = serverUrl.trim().trimEnd('/')
+        val auth = apiKey.trim()
+        val modelsJson = requestPocketPalHttp("$base/v1/models", "GET", null, auth)
+        val modelData = JSONObject(modelsJson).optJSONArray("data")
+        val model = modelData?.optJSONObject(0)?.optString("id").orEmpty()
+        if (model.isBlank()) throw IOException("PocketPal не сообщает загруженную модель. Загрузите модель и включите Local API server.")
+        val request = JSONObject(payloadJson).put("model", model)
+        val responseJson = requestPocketPalHttp("$base/v1/chat/completions", "POST", request.toString(), auth)
+        val response = JSONObject(responseJson)
+        val choices = response.optJSONArray("choices")
+        val message = choices?.optJSONObject(0)?.optJSONObject("message")
+            ?: throw IOException("PocketPal вернул ответ без message.")
+        val raw = message.opt("content")
+        val answer = when (raw) {
+            is String -> raw
+            is org.json.JSONArray -> buildString {
+                for (index in 0 until raw.length()) {
+                    val part = raw.optJSONObject(index)
+                    append(part?.optString("text").orEmpty())
+                }
+            }
+            else -> ""
+        }.trim()
+        if (answer.isBlank()) throw IOException("PocketPal вернул пустой текст. Проверьте модель и лимит генерации.")
+        return JSONObject().put("ok", true).put("model", response.optString("model", model)).put("text", answer).put("mode", "pocketpal")
+    }
+
+    private fun requestPocketPalHttp(url: String, method: String, body: String?, apiKey: String): String {
+        val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        try {
+            connection.requestMethod = method
+            connection.connectTimeout = 6000
+            connection.readTimeout = 180000
+            connection.setRequestProperty("Accept", "application/json")
+            if (apiKey.isNotBlank()) connection.setRequestProperty("Authorization", "Bearer $apiKey")
+            if (body != null) {
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) throw IOException("PocketPal HTTP $code: ${text.take(400)}")
+            return text
+        } finally {
+            connection.disconnect()
+        }
+    }
 
     private fun startNativeRecognition() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
