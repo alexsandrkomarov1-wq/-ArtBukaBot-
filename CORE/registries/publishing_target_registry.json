@@ -1,0 +1,59 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "KCORE-PUBLISHING-REGISTRY-0001",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "source_of_truth": {
+    "provider": "GitHub",
+    "repository": "alexsandrkomarov1-wq/-ArtBukaBot-",
+    "branch": "main",
+    "rule": "Both publishing targets build from the same canonical main history; no shadow source branch."
+  },
+  "targets": [
+    {
+      "target_id": "KCORE-PUBLISH-CLOUDFLARE-WORKER-0001",
+      "provider": "Cloudflare Workers Static Assets",
+      "service": "artbukabot",
+      "role": "PRIMARY_PUBLIC_SITE_AND_API",
+      "url": "https://artbukabot.alexsandr-komarov1.workers.dev/",
+      "api_base": "https://artbukabot.alexsandr-komarov1.workers.dev/api/",
+      "build_system": "Cloudflare Workers Builds",
+      "production_branch": "main",
+      "status": "CONFIGURED_LIVE_VERIFICATION_PENDING_AFTER_CURRENT_WRANGLER_CHANGE",
+      "static_assets": "DIRECT_ASSET_FIRST",
+      "worker_first_paths": [
+        "/api/*",
+        "/health",
+        "/release.json",
+        "/-ArtBukaBot-",
+        "/-ArtBukaBot-/*"
+      ],
+      "free_tier_guard": {
+        "requests_per_day": 100000,
+        "static_asset_requests": "free_and_unlimited_when_served_directly_without_invoking_worker_script",
+        "paid_billing": false,
+        "r2_enabled": false
+      },
+      "last_verified_sha": "3280f54f32bb5654640fea9a93634edb743bdd28",
+      "last_verified_note": "A previous deployment check confirmed Worker commit/runtime/asset SHA identity and health. Current run_worker_first optimization must pass a new production deployment check before status becomes LIVE_VERIFIED."
+    },
+    {
+      "target_id": "KCORE-PUBLISH-GITHUB-PAGES-0001",
+      "provider": "GitHub Pages",
+      "role": "BACKUP_STATIC_SITE",
+      "url": "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/",
+      "build_system": "GitHub Actions Pages build and deploy",
+      "production_branch": "main",
+      "status": "CONFIGURED_LIVE_VERIFICATION_PENDING_FOR_CURRENT_MAIN_SHA",
+      "api_available": false,
+      "note": "Static backup only. Private family operations and dynamic API remain on the primary Cloudflare Worker."
+    }
+  ],
+  "invariants": [
+    "Project UID must match KCORE-7F3A6B2E-2026-0001 on both targets.",
+    "Pages commit_sha and Worker commit_sha/runtime_sha/asset_sha must match the exact same 40-character main commit SHA.",
+    "Worker health must return ok=true before the primary endpoint is marked healthy.",
+    "One endpoint failing must not disable the other endpoint or local application features.",
+    "A backup static page must never be advertised as providing private archive API or authenticated family operations.",
+    "No automatic process may delete main, GitHub Releases, Pages, Worker service, recovery checkpoints, or family originals."
+  ]
+}
