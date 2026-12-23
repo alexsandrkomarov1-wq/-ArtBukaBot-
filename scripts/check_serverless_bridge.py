@@ -33,7 +33,14 @@ for token in ("google.accounts.id.initialize", "google.accounts.oauth2.initToken
 assert "oauth2/v3/certs" in WORKER
 assert "openidconnect.googleapis.com/v1/userinfo" in WORKER
 assert "crypto.subtle.verify" in WORKER and "claims.aud === env.GOOGLE_OAUTH_CLIENT_ID" in WORKER
-assert "/api/ai/chat" not in WORKER and "env.AI.run" not in WORKER
+assert 'url.pathname === "/api/ai/config"' in WORKER
+assert 'url.pathname === "/api/ai/chat"' in WORKER
+assert "AI_API_KEY" in WORKER and "AI_ALLOWED_EMAILS" in WORKER
+assert "AI_BASE_URL" in WORKER and "AI_MODEL" in WORKER
+assert "aiOwnerAllowed(identity, env)" in WORKER
+assert "Deliberately do not accept or forward browser conversation history" in WORKER
+assert 'redirect: "error"' in WORKER
+assert "env.AI.run" not in WORKER
 assert 'binding = "AI"' not in CONFIG
 assert "drive.file" in DOC
 assert "MAX_DRIVE_CHUNK_BYTES = 8 * 1024 * 1024" in WORKER
