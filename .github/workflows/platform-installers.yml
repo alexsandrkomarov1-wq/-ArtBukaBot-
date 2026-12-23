@@ -564,7 +564,7 @@ jobs:
         run: |
           curl --fail --location --retry 3 --retry-all-errors "https://codeload.github.com/${GITHUB_REPOSITORY}/tar.gz/${GITHUB_SHA}" --output package/KOMAROVA_CORE-Source-Recovery.tar.gz
           test -s package/KOMAROVA_CORE-Source-Recovery.tar.gz
-          tar -tzf package/KOMAROVA_CORE-Source-Recovery.tar.gz | head -n 5
+          tar -tzf package/KOMAROVA_CORE-Source-Recovery.tar.gz | sed -n '1,5p'
           cat > package/RECOVERY-IDENTITY.txt <<EOF
           KOMAROVA_CORE recovery checkpoint
           Source commit: ${GITHUB_SHA}
