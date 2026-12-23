@@ -13,6 +13,7 @@ runtime = read("assets/js/live-assistant.js")
 avatar = read("assets/js/ira-avatar-3d.js")
 ai_page = read("ai/index.md")
 ai_runtime = read("assets/js/local-ai-chat.js")
+ai_mode = read("assets/js/ira-ai-mode.js")
 ai_bridge = read("tools/local-ai-bridge.ps1")
 android = read("mobile/native-android/app/src/main/java/org/komarova/core/NativeAssistantActivity.kt")
 manifest = read("mobile/native-android/app/src/main/AndroidManifest.xml")
@@ -55,6 +56,12 @@ checks = {
     "Ira voice dialogue uses the existing local model bridge": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8765/chat" in runtime and "function randomChatter()" not in runtime,
     "separate AI page is published as its own route": "permalink: /ai/" in ai_page and "local-ai-chat.js" in ai_page and "local-ai-bridge.ps1" in ai_page,
     "separate AI page supports the desktop IPC bridge and browser loopback bridge": "window.komarovaDesktop.chat" in ai_runtime and "127.0.0.1:8765" in ai_runtime and '/chat' in ai_runtime,
+    "Ira assistant exposes Local Internet Auto modes and explicit cloud consent": 'id="ira-ai-mode"' in page and 'id="ira-ai-cloud-consent"' in page and 'id="ira-ai-mode-status"' in page and 'id="ira-ai-mode"' in ai_page,
+    "AI mode controller supports local, internet and auto": 'mode==="local"' in ai_mode and 'mode==="internet"' in ai_mode and 'value="auto"' in ai_page,
+    "cloud fallback requires explicit consent and does not send history": 'if(!$("ira-ai-cloud-consent")?.checked)' in ai_mode and 'body:JSON.stringify({prompt})' in ai_mode and "Автопереход запрещён без согласия" in ai_mode,
+    "Google ID token remains in memory and AI provider secret never appears in browser code": 'let config=null,idToken="",gisLoading=null' in ai_mode and "AI_API_KEY" not in ai_mode and "localStorage" not in ai_mode and "sessionStorage" not in ai_mode,
+    "main assistant delegates dialogue to the AI mode controller": "window.KCIraAI.ask(prompt,localRequest)" in runtime and "ira-ai-mode.js" in page,
+    "dedicated AI page delegates dialogue to the AI mode controller": "window.KCIraAI.ask(prompt, localRequest)" in ai_runtime and "ira-ai-mode.js" in ai_page,
     "browser local AI bridge binds only to loopback and forwards to local model": '$ListenPrefix = "http://127.0.0.1:8765/"' in ai_bridge and '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and '/v1/chat/completions' in ai_bridge and "Access-Control-Allow-Private-Network" in ai_bridge,
     "browser bridge can start the installed Qwen3 runtime without a separate manual server command": '$ModelExe = "E:\\KOMAROVA_CORE\\AI\\runtime\\llama.cpp-build\\bin\\llama-server.exe"' in ai_bridge and '$ModelPath = "E:\\KOMAROVA_CORE\\AI\\models\\Qwen3-1.7B-Q4_K_M.gguf"' in ai_bridge and "Start-Process -FilePath $ModelExe" in ai_bridge and "Get-LoadedModel" in ai_bridge,
     "browser bridge waits for model readiness and reports startup failures": "AddSeconds(240)" in ai_bridge and "qwen-server-error.log" in ai_bridge and "Qwen3 не стала доступна" in ai_bridge,
