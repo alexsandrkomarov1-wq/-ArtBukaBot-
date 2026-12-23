@@ -106,11 +106,11 @@ const dialogueHistory=[];
 let dialogueBusy=false;
 let pocketPalSequence=0;
 const pocketPalPending=new Map();
-function currentPageContext(){
+async function currentPageContext(query){
  try{
-  const context=window.KCIraPageContext?.capture?.()||null;
+  const context=await window.KCIraPageContext?.capture?.(query)||null;
   const statusNode=$("ira-page-context-status");
-  if(statusNode)statusNode.textContent=context?"Контекст страницы прочитан: "+(context.title||context.url)+" · "+(context.headings?.length||0)+" заголовков · "+(context.links?.length||0)+" ссылок. В локальный запрос передаётся только нужный контекст.":"Контекст страницы пока недоступен.";
+  if(statusNode)statusNode.textContent=context?"Страница прочитана: "+(context.title||context.url)+" · "+(context.links?.length||0)+" ссылок · найдено связанных страниц: "+(context.relatedPages?.length||0)+".":"Контекст страницы пока недоступен.";
   return context;
  }catch(_){return null;}
 }
@@ -124,7 +124,7 @@ function nativePocketPal(payload,endpoint,apiKey){
  });
 }
 async function askLocalModel(prompt){
- const context=currentPageContext();
+ const context=await currentPageContext(prompt);
  const payload={prompt,history:dialogueHistory,context};
  const localRequest=async()=>{
   const desktop=window.komarovaDesktop;
