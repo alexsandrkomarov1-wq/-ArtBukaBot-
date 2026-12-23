@@ -46,10 +46,10 @@ try {
     await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 60000 });
     const menuToggle = page.locator(".kc-menu-toggle");
     const menuLabel = (await menuToggle.textContent()) || "";
-    assert.match(menuLabel, /ЗАНЯТИЯ/, target.name + " must expose the current shared-activities menu label");
+    assert.match(menuLabel, /ЗАНЯТИЯ|ACTIVITIES|活动|ATTIVITÀ/, target.name + " must expose the localized shared-activities menu label");
     assert.doesNotMatch(menuLabel, /ПРОСТРАНСТВА/i, target.name + " must not expose the legacy Spaces menu label");
     const menuBackLabel = (await page.locator('[data-kc-nav-back="1"]').textContent()) || "";
-    assert.equal(menuBackLabel.trim(), "← Разделы", target.name + " must use the current Sections back label");
+    assert.match(menuBackLabel.trim(), /^(← Разделы|← Back|← 返回|← Indietro)$/, target.name + " must use the localized Sections back label");
     const iraLauncher = page.locator(".kc-ira-launcher");
     await iraLauncher.waitFor({ state: "visible", timeout: 30000 });
     await iraLauncher.click();
@@ -59,7 +59,7 @@ try {
     await portrait.waitFor({ state: "attached", timeout: 30000 });
     await canvas.waitFor({ state: "visible", timeout: 30000 });
     await assistantFrame.locator('canvas[data-ira-3d][data-rendered="true"]').waitFor({ state: "visible", timeout: 15000 });
-    assert.equal(await assistantFrame.locator("h1").textContent(), "Ирочка",
+    assert.match((await assistantFrame.locator("h1").textContent()) || "", /^(Ирочка|Ira|伊拉)$/,
       target.name + " popup must open the assistant page, not the homepage");
     await portrait.evaluate(img => new Promise((resolve, reject) => {
       if (img.complete && img.naturalWidth > 0) return resolve();
