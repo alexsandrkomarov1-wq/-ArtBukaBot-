@@ -299,6 +299,36 @@ async function createWindow(port) {
   windowRef.on("closed", () => { windowRef = null; });
   await windowRef.loadURL("http://127.0.0.1:" + port + "/");
 }
+async function getDirectoryBytes(directory) {
+  let total = 0;
+  let entries = [];
+  try { entries = await fs.promises.readdir(directory, { withFileTypes: true }); } catch (_) { return 0; }
+  for (const entry of entries) {
+    const target = path.join(directory, entry.name);
+    try {
+      if (entry.isDirectory()) total += await getDirectoryBytes(target);
+      else if (entry.isFile()) total += (await fs.promises.stat(target)).size;
+    } catch (_) {}
+  }
+  return total;
+}
+function isTrustedStorageSender(event) {
+  try { return new URL(event.senderFrame.url).origin === "http://127.0.0.1:43871"; }
+  catch (_) { return false; }
+}
+ipcMain.handle("storage:desktop-diagnostics", async event => {
+  if (!isTrustedStorageSender(event)) return { ok: false, message: "Недоверенный источник." };
+  const cachePath = app.getPath("cache");
+  return { ok: true, cachePath, cacheBytes: await getDirectoryBytes(cachePath), userDataUntouched: true };
+});
+ipcMain.handle("storage:desktop-clear-cache", async event => {
+  if (!isTrustedStorageSender(event)) return { ok: false, message: "Недоверенный источник." };
+  try {
+    await session.defaultSession.clearCache();
+    return { ok: true, message: "Очищен только сетевой кэш Chromium. Папка данных пользователя и личные файлы не затронуты.",
+      cachePath: app.getPath("cache"), cacheBytes: await getDirectoryBytes(app.getPath("cache")) };
+  } catch (error) { return { ok: false, message: error?.message || "Не удалось очистить кэш Chromium." }; }
+});
 app.whenReady().then(async () => {
   app.setName("Ира Комарова");
   configureVoicePermissions();
