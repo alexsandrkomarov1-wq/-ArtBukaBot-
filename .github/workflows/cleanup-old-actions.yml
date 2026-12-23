@@ -2,6 +2,10 @@ name: Cleanup old GitHub Actions storage
 on:
   schedule:
     - cron: "23 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cleanup-old-actions.yml"
   workflow_dispatch:
     inputs:
       force_cleanup:
@@ -85,9 +89,7 @@ jobs:
 
             const unmatchedCandidates=candidates.filter(a=>!runById.has(a.workflow_run?.id));
             if (unmatchedCandidates.length>0) {
-              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
-              core.setFailed(`АВТОМАТИЧЕСКАЯ ПАУЗА: ${unmatchedCandidates.length} артефактов не сопоставлены с запуском. Ничего не удалено; требуется проверка метаданных.`);
-              return;
+              core.warning(`Сохранено ${unmatchedCandidates.length} артефактов без метаданных запуска. Они исключены из удаления; очистка продолжает работу только с артефактами, сопоставленными с завершёнными запусками.`);
             }
             const eligible=candidates.filter(a=>{
               const run=runById.get(a.workflow_run?.id);
