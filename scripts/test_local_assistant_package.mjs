@@ -89,6 +89,24 @@ try {
   assert.equal(await page.evaluate(() => navigator.serviceWorker?.getRegistrations().then(x => x.length) ?? 0), 0,
     "local Windows package must not register a browser Service Worker");
 
+    const menuToggle = page.locator("[data-kc-menu-toggle]");
+    await menuToggle.click();
+    const navScreen = step => page.locator('[data-kc-nav-screen="' + step + '"]');
+    await navScreen(1).locator(".kc-nav-card").filter({ hasText: "Творчество" }).click();
+    assert.equal(await navScreen(3).isVisible(), true, "single-section category must skip the empty intermediate screen");
+    assert.equal(await navScreen(2).isVisible(), false, "single-section category must not show a redundant subsection screen");
+    await navScreen(3).locator("[data-kc-nav-back]").click();
+    assert.equal(await navScreen(1).isVisible(), true, "single-section category back button must return to category list");
+    await navScreen(1).locator(".kc-nav-card").filter({ hasText: "Путешествия" }).click();
+    assert.equal(await navScreen(2).isVisible(), true, "multi-section category must retain its subsection screen");
+    await navScreen(2).locator(".kc-nav-card").filter({ hasText: "Города и маршруты" }).click();
+    assert.equal(await navScreen(3).isVisible(), true, "multi-section category must open its selected tool list");
+    await navScreen(3).locator("[data-kc-nav-back]").click();
+    assert.equal(await navScreen(2).isVisible(), true, "multi-section back button must return to its subsection screen");
+    await navScreen(2).locator("[data-kc-nav-back]").click();
+    assert.equal(await navScreen(1).isVisible(), true, "subsection back button must return to category list");
+    await page.locator("[data-kc-menu-close]").click();
+
   const assistant = await page.goto(base + "/assistant/", { waitUntil: "domcontentloaded", timeout: 30000 });
   assert.equal(assistant.status(), 200, "assistant route must load from the packaged site");
   const portrait = page.locator(".assistant-fullbody");
@@ -171,23 +189,7 @@ try {
   assert.ok(stoppedSpeech.cancelled > 0, "stop button must cancel the active speech synthesis queue");
   assert.match(stoppedSpeech.note, /Рассказ остановлен/, "stop action must report that speaking has stopped");
   assert.deepEqual(errors, [], "local package must not throw uncaught JavaScript errors");
-  const menuToggle = page.locator("[data-kc-menu-toggle]");
-  await menuToggle.click();
-  const navScreen = step => page.locator('[data-kc-nav-screen="' + step + '"]');
-  await navScreen(1).locator(".kc-nav-card").filter({ hasText: "Творчество" }).click();
-  assert.equal(await navScreen(3).isVisible(), true, "single-section category must skip the empty intermediate screen");
-  assert.equal(await navScreen(2).isVisible(), false, "single-section category must not show a redundant subsection screen");
-  await navScreen(3).locator("[data-kc-nav-back]").click();
-  assert.equal(await navScreen(1).isVisible(), true, "single-section category back button must return to category list");
-  await navScreen(1).locator(".kc-nav-card").filter({ hasText: "Путешествия" }).click();
-  assert.equal(await navScreen(2).isVisible(), true, "multi-section category must retain its subsection screen");
-  await navScreen(2).locator(".kc-nav-card").filter({ hasText: "Города и маршруты" }).click();
-  assert.equal(await navScreen(3).isVisible(), true, "multi-section category must open its selected tool list");
-  await navScreen(3).locator("[data-kc-nav-back]").click();
-  assert.equal(await navScreen(2).isVisible(), true, "multi-section back button must return to its subsection screen");
-  await navScreen(2).locator("[data-kc-nav-back]").click();
-  assert.equal(await navScreen(1).isVisible(), true, "subsection back button must return to category list");
-  await page.locator("[data-kc-menu-close]").click();
+
 
   const categoryDisclosure = page.locator(".assistant-sections");
   if (!(await categoryDisclosure.evaluate(element => element.open))) await categoryDisclosure.locator("summary").click();
