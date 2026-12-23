@@ -93,5 +93,7 @@
   "menu.tool./tasks/": "Attività",
   "menu.tool./settings/": "Impostazioni",
   "menu.tool./account/": "Account personale",
-  "menu.tool./install/": "Installa l'app"
+  "menu.tool./install/": "Installa l'app",
+  "menu.toggle": "ATTIVITÀ",
+  "gallery.cartography": "Mappe, città e cielo"
 }

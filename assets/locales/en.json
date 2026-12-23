@@ -93,5 +93,7 @@
   "menu.tool./tasks/": "Tasks",
   "menu.tool./settings/": "Settings",
   "menu.tool./account/": "Personal account",
-  "menu.tool./install/": "Install app"
+  "menu.tool./install/": "Install app",
+  "menu.toggle": "ACTIVITIES",
+  "gallery.cartography": "Maps, cities and sky"
 }

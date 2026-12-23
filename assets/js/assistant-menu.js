@@ -1,5 +1,6 @@
 (function(){
 "use strict";
+// Release marker: validate the unified 1.2.18 family companion and locale package.
 const spaces=[
 {id:"home",icon:"⌂",name:"Мой мир",desc:"Главный экран и быстрые переходы",sections:[{id:"start",name:"Главная",desc:"Домашний экран и рабочие панели",tools:[["Мой мир","/"],["Рабочее пространство","/workspace/"]]}]},
 {id:"family",icon:"♡",name:"Наша память",desc:"Семейный альбом, фотографии, памятные даты и истории",sections:[{id:"memories",name:"Альбом и воспоминания",desc:"Фотографии, семейная история и поколения",tools:[["Семейный альбом","/media/"],["Семейная история","/family-board/"],["Поколения","/generations/"]]},{id:"dates",name:"Семейные даты",desc:"Памятные дни и общие планы",tools:[["Семейный календарь","/events/"],["Семейная карта","/family-board/#fb-map-panel"]]}]},

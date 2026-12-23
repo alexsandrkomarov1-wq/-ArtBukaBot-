@@ -93,5 +93,7 @@
   "menu.tool./tasks/": "任务",
   "menu.tool./settings/": "设置",
   "menu.tool./account/": "个人账户",
-  "menu.tool./install/": "安装应用"
+  "menu.tool./install/": "安装应用",
+  "menu.toggle": "活动",
+  "gallery.cartography": "地图、城市与天空"
 }
