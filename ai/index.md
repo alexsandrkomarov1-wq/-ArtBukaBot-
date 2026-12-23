@@ -34,5 +34,5 @@ description: Отдельный диалог с локальной Qwen3 в KOMA
 <p class="ai-note"><strong>Первый запуск в браузере:</strong> скачайте скрипт ниже и откройте его через PowerShell 7. Он сам запустит Qwen3 с диска E: (если она ещё не работает), дождётся готовности и включит мост. Окно PowerShell нужно оставить открытым. Остановка: Ctrl+C.</p>
 <p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать и запустить локальный мост Qwen3</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
 </section>
-<script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-4" defer></script>
+<script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-5" defer></script>
 <script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261223-ai-mode-2" defer></script>
