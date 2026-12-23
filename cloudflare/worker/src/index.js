@@ -17,6 +17,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // The packaged updater test discovers the newest Windows release dynamically, so later tags remain covered.
 // The packaged updater test accepts both current-version and no-newer-Windows-release states.
 // Release dashboard base-path fix and its cache-busted script are included in this shared main revision.
+// This revision keeps the offline cache identity aligned across Pages, Worker and Android.
 // The updates dashboard no longer hardcodes a stale platform release.
 // Windows updater metadata test uses the same dynamic release filter as production.
 /**
