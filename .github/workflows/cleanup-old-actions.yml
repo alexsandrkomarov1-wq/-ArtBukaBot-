@@ -50,8 +50,8 @@ jobs:
                 .addQuote("Защитная блокировка активна. Никакие артефакты не удалялись. Для возобновления требуется отдельный ручной запуск с resume_cleanup=true после проверки.").write();
               return;
             }
-            const minAgeHours=force ? 24*3 : 24*14;
-            const keepRuns=force ? 2 : 10;
+            const minAgeHours=force ? 6 : 24;
+            const keepRuns=1;
             const cutoff=Date.now()-minAgeHours*60*60*1000;
             const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,per_page:100});
             const groups=new Map();
@@ -70,12 +70,14 @@ jobs:
             }
             const artifacts=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
             const beforeBytes=artifacts.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
-            let deletedCount=0,deletedBytes=0,keptRecent=0,keptLatest=0,keptActive=0,keptRecovery=0,unmatched=0;
+            let deletedCount=0,deletedBytes=0,keptRecent=0,keptLatest=0,keptActive=0,keptRecovery=0,deletedPublished=0,unmatched=0;
             const mib=n=>(n/1024/1024).toFixed(1)+" MiB";
             const isRecoveryArtifact=a=>/recovery[-_ ]checkpoint/i.test(String(a.name||""));
             const candidates=artifacts.filter(a=>!a.expired);
-            const recoveryArtifacts=candidates.filter(isRecoveryArtifact);
-            const protectedRecoveryIds=new Set(recoveryArtifacts.map(a=>a.id));
+            const releases=await github.paginate(github.rest.repos.listReleases,{owner,repo,per_page:100});
+            const releaseTags=new Set(releases.map(release=>release.tag_name));
+            const hasPermanentRelease=run=>Boolean(run && run.name==="KOMAROVA_CORE platform installers" && run.conclusion==="success" && releaseTags.has("platform-run"+run.run_number));
+
             const unmatchedCandidates=candidates.filter(a=>!runById.has(a.workflow_run?.id));
             if (unmatchedCandidates.length>0) {
               await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
@@ -85,7 +87,7 @@ jobs:
             const eligible=candidates.filter(a=>{
               const run=runById.get(a.workflow_run?.id);
               const created=Date.parse(a.created_at||"");
-              return run && run.status==="completed" && !protectedRunIds.has(run.id) && !isRecoveryArtifact(a) && Number.isFinite(created) && created<cutoff;
+              return run && run.status==="completed" && Number.isFinite(created) && (hasPermanentRelease(run) || (!protectedRunIds.has(run.id) && !isRecoveryArtifact(a) && created<cutoff));
             });
             const eligibleBytes=eligible.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
             if (eligible.length>100 || eligibleBytes>5*1024*1024*1024) {
@@ -98,10 +100,13 @@ jobs:
               const runId=artifact.workflow_run?.id;
               const run=runById.get(runId);
               if (!run) { unmatched++; continue; }
-              if (isRecoveryArtifact(artifact)) { keptRecovery++; continue; }
               if (run.status!=="completed") { keptActive++; continue; }
-              if (protectedRunIds.has(runId)) { keptLatest++; continue; }
-              if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+              if (hasPermanentRelease(run)) { deletedPublished++; }
+              else {
+                if (isRecoveryArtifact(artifact)) { keptRecovery++; continue; }
+                if (protectedRunIds.has(runId)) { keptLatest++; continue; }
+                if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+              }
               try {
                 await github.rest.actions.deleteArtifact({owner,repo,artifact_id:artifact.id});
               } catch(error) {
@@ -122,11 +127,12 @@ jobs:
               .addTable([
                 [{data:"Показатель",header:true},{data:"Результат",header:true}],
                 ["Режим",force?"Принудительная ручная очистка":"Плановая очистка"],
-                ["Порог возраста",force?"3 дня":"14 дней"],
+                ["Порог возраста",force?"6 часов":"24 часа"],
                 ["Защищено последних запусков на workflow",String(keepRuns)],
                 ["Артефактов до очистки",String(artifacts.length)],
                 ["Объём до очистки",mib(beforeBytes)],
                 ["Удалено временных артефактов",String(deletedCount)],
+                ["Удалено после подтверждённой копии в GitHub Release",String(deletedPublished)],
                 ["Освобождено",mib(deletedBytes)],
                 ["Осталось артефактов",String(remaining.length)],
                 ["Остаточный объём",mib(remainingBytes)],
