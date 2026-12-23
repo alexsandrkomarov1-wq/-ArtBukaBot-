@@ -5,7 +5,12 @@ on:
   workflow_dispatch:
     inputs:
       force_cleanup:
-        description: "Усиленная ручная очистка: удалить временные артефакты старше 1 часа, сохранив последние 2 запуска каждого workflow"
+        description: "Усиленная ручная очистка: удалить временные артефакты старше 3 дней, сохранив последние 2 запуска каждого workflow"
+        required: false
+        type: boolean
+        default: false
+      resume_cleanup:
+        description: "Снять автоматическую блокировку после проверки причин паузы"
         required: false
         type: boolean
         default: false
@@ -25,7 +30,27 @@ jobs:
           script: |
             const {owner,repo}=context.repo;
             const force=context.eventName==="workflow_dispatch" && (context.payload.inputs?.force_cleanup==="true" || context.payload.inputs?.force_cleanup===true);
-            const minAgeHours=force ? 1 : 24*14;
+            const resume=context.eventName==="workflow_dispatch" && (context.payload.inputs?.resume_cleanup==="true" || context.payload.inputs?.resume_cleanup===true);
+            const variableName="KCORE_STORAGE_CLEANUP_PAUSED";
+            let paused=false;
+            try {
+              const variable=await github.rest.actions.getRepoVariable({owner,repo,name:variableName});
+              paused=String(variable.data.value).toLowerCase()==="true";
+            } catch(error) {
+              if (error.status!==404) throw error;
+            }
+            if (resume) {
+              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"false"});
+              paused=false;
+              core.notice("Ручная разблокировка принята. Автоочистка снова разрешена.");
+            }
+            if (paused) {
+              core.notice("АВТООЧИСТКА ПРИОСТАНОВЛЕНА защитным выключателем. Удалений не будет. Сначала проверьте предыдущий отчёт; для снятия паузы запустите workflow с resume_cleanup=true.");
+              await core.summary.addHeading("KOMAROVA_CORE · очистка приостановлена")
+                .addQuote("Защитная блокировка активна. Никакие артефакты не удалялись. Для возобновления требуется отдельный ручной запуск с resume_cleanup=true после проверки.").write();
+              return;
+            }
+            const minAgeHours=force ? 24*3 : 24*14;
             const keepRuns=force ? 2 : 10;
             const cutoff=Date.now()-minAgeHours*60*60*1000;
             const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,per_page:100});
@@ -47,6 +72,17 @@ jobs:
             const beforeBytes=artifacts.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
             let deletedCount=0,deletedBytes=0,keptRecent=0,keptLatest=0,keptActive=0,unmatched=0;
             const candidates=artifacts.filter(a=>!a.expired);
+            const eligible=candidates.filter(a=>{
+              const run=runById.get(a.workflow_run?.id);
+              const created=Date.parse(a.created_at||"");
+              return run && run.status==="completed" && !protectedRunIds.has(run.id) && Number.isFinite(created) && created<cutoff;
+            });
+            const eligibleBytes=eligible.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
+            if (eligible.length>100 || eligibleBytes>5*1024*1024*1024) {
+              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
+              core.setFailed(`АВТОМАТИЧЕСКАЯ ПАУЗА: план очистки превышает защитный предел (${eligible.length} артефактов, ${mib(eligibleBytes)}). Ничего не удалено. Проверьте отчёт и снимайте блокировку только вручную.`);
+              return;
+            }
             for (const artifact of candidates) {
               const created=Date.parse(artifact.created_at||"");
               const runId=artifact.workflow_run?.id;
@@ -85,8 +121,10 @@ jobs:
               ]).write();
             core.summary.addQuote("Удаляются только отдельные GitHub Actions artifacts старше порога. Активные workflow runs и их артефакты, исходный код, Pages, опубликованные GitHub Releases и семейные данные не удаляются.").write();
             if (remainingBytes>=hardLimit) {
+              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
               core.setFailed(`КРИТИЧЕСКИЙ УРОВЕНЬ: после безопасной очистки Actions artifacts осталось ${mib(remainingBytes)} (порог 1 ГиБ). Автоматически удалять защищённые свежие артефакты запрещено.`);
             } else if (remainingBytes>=warning) {
+              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
               core.warning(`Предупреждение: осталось ${mib(remainingBytes)} Actions artifacts (порог 750 МиБ).`);
             } else {
               core.info(`Норма: остаточный объём ${mib(remainingBytes)} ниже 750 МиБ.`);
