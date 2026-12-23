@@ -75,7 +75,7 @@ try {
     "the real packaged Windows update button must contact GitHub Releases and read latest.yml; result: " + JSON.stringify(result));
   assert.equal(result.button, "Проверить снова", "the button must return to an enabled retry state when no newer release exists");
   console.log("PASS packaged Windows updater button contacted the public GitHub Releases channel and read latest.yml");
-  console.log("PASS current 1.2.15 build correctly reports no newer release before its own publication");
+  console.log("PASS current 1.2.16 build correctly reports no newer release before its own publication");
 } finally {
   if (browser) {
     try { await browser.close(); } catch {}
