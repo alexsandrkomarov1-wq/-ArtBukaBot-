@@ -16,10 +16,23 @@ description: Отдельный диалог с локальной Qwen3 в KOMA
 <p class="ai-note" id="ai-connection">Браузерный мост: 127.0.0.1:8765 · модель: 127.0.0.1:8080.</p>
 <div class="ai-answer" id="ai-answer" aria-live="polite">Здесь появятся ответы локальной модели.</div>
 <div class="ai-controls"><textarea id="ai-prompt" maxlength="4000" placeholder="Напишите вопрос Ирочке…"></textarea><button class="primary" id="ai-send" type="button">Отправить</button></div>
+<div style="margin-top:.8rem;padding:.8rem;border:1px solid #e4dce9;border-radius:12px;background:#faf8fc">
+<label for="ira-ai-mode"><strong>Режим ИИ</strong></label>
+<select id="ira-ai-mode" style="display:block;width:100%;margin:.4rem 0;padding:.6rem;border:1px solid #d8cde2;border-radius:9px">
+<option value="auto" selected>Авто · локально, затем интернет с согласием</option>
+<option value="local">Локально · только этот компьютер</option>
+<option value="internet">Интернет · облачная модель</option>
+</select>
+<label style="display:block;font-size:.8rem;margin:.5rem 0"><input id="ira-ai-cloud-consent" type="checkbox"> Я разрешаю отправить только это сообщение внешнему ИИ-провайдеру. История диалога не отправляется.</label>
+<button id="ira-ai-google-signin" type="button" class="ai-action" hidden>Подключить Google для интернет-режима</button>
+<div id="ira-ai-google-button" style="margin-top:.45rem"></div>
+<p id="ira-ai-mode-status" class="ai-note">Проверяю доступность интернет-режима…</p>
+</div>
 <div class="ai-actions"><button class="ai-action" id="ai-check" type="button">Проверить подключение</button><button class="ai-action" id="ai-clear" type="button">Очистить диалог</button><button class="ai-action" id="ai-speak" type="button">Озвучить ответ</button></div>
 <p class="ai-note" id="ai-model-note">Модель ещё не определена.</p>
 </div>
 <p class="ai-note"><strong>Первый запуск в браузере:</strong> скачайте скрипт ниже и откройте его через PowerShell 7. Он сам запустит Qwen3 с диска E: (если она ещё не работает), дождётся готовности и включит мост. Окно PowerShell нужно оставить открытым. Остановка: Ctrl+C.</p>
 <p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать и запустить локальный мост Qwen3</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
 </section>
-<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261223-ai-bridge-2" defer></script>
+<script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-1" defer></script>
+<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261223-ai-mode-2" defer></script>
