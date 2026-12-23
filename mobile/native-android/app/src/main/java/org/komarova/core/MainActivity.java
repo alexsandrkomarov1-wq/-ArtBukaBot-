@@ -115,6 +115,22 @@ public final class MainActivity extends ComponentActivity {
                     .show());
             }
         }, "KCCoreBridge");
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void chat(String payloadJson, String serverUrl, String apiKey, String callbackId) {
+                new Thread(() -> {
+                    JSONObject result;
+                    try { result = requestPocketPalChat(payloadJson, serverUrl, apiKey); }
+                    catch (Exception error) {
+                        result = new JSONObject();
+                        try { result.put("ok", false).put("error", error.getMessage() == null ? "Не удалось подключиться к PocketPal" : error.getMessage()); }
+                        catch (Exception ignored) {}
+                    }
+                    String callback = "window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat&&window.KCNativeVoice.resolvePocketPalChat("
+                        + JSONObject.quote(callbackId) + "," + result.toString() + ")";
+                    runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(callback, null); });
+                }).start();
+            }
+        }, "KCPocketPalBridge");
         FrameLayout content = new FrameLayout(this);
         content.addView(webView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         nativeHome = buildNativeHome();
@@ -156,6 +172,68 @@ public final class MainActivity extends ComponentActivity {
         navParams.topMargin = dp(8);
         shell.addView(bar, navParams);
         setContentView(shell);
+    }
+
+    private JSONObject requestPocketPalChat(String payloadJson, String serverUrl, String apiKey) throws Exception {
+        Uri uri = Uri.parse(serverUrl == null ? "" : serverUrl.trim());
+        String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(java.util.Locale.ROOT);
+        if (!"http".equals(uri.getScheme()) || !(host.equals("127.0.0.1") || host.equals("localhost")) || uri.getPort() < 1024 || uri.getPort() > 65535) {
+            throw new IllegalArgumentException("Укажите локальный Server URL PocketPal с портом, например http://127.0.0.1:1234.");
+        }
+        String base = serverUrl.trim().replaceAll("/+$", "");
+        String key = apiKey == null ? "" : apiKey.trim();
+        JSONObject models = new JSONObject(requestPocketPalHttp(base + "/v1/models", "GET", null, key));
+        JSONArray data = models.optJSONArray("data");
+        JSONObject first = data == null ? null : data.optJSONObject(0);
+        String model = first == null ? "" : first.optString("id", "");
+        if (model.isEmpty()) throw new IOException("PocketPal не сообщает загруженную модель. Загрузите модель и включите Local API server.");
+        JSONObject request = new JSONObject(payloadJson);
+        request.put("model", model);
+        JSONObject response = new JSONObject(requestPocketPalHttp(base + "/v1/chat/completions", "POST", request.toString(), key));
+        JSONArray choices = response.optJSONArray("choices");
+        JSONObject message = choices == null ? null : choices.optJSONObject(0) == null ? null : choices.optJSONObject(0).optJSONObject("message");
+        if (message == null) throw new IOException("PocketPal вернул ответ без message.");
+        Object raw = message.opt("content");
+        String answer = "";
+        if (raw instanceof String) answer = ((String) raw).trim();
+        else if (raw instanceof JSONArray) {
+            JSONArray parts = (JSONArray) raw;
+            StringBuilder combined = new StringBuilder();
+            for (int i = 0; i < parts.length(); i++) combined.append(parts.optJSONObject(i) == null ? "" : parts.optJSONObject(i).optString("text", ""));
+            answer = combined.toString().trim();
+        }
+        if (answer.isEmpty()) throw new IOException("PocketPal вернул пустой текст. Проверьте загруженную модель и лимит генерации.");
+        return new JSONObject().put("ok", true).put("model", response.optString("model", model)).put("text", answer).put("mode", "pocketpal");
+    }
+
+    private String requestPocketPalHttp(String address, String method, String body, String apiKey) throws Exception {
+        HttpURLConnection connection = (HttpURLConnection) new URL(address).openConnection();
+        try {
+            connection.setRequestMethod(method);
+            connection.setConnectTimeout(6000);
+            connection.setReadTimeout(180000);
+            connection.setRequestProperty("Accept", "application/json");
+            if (apiKey != null && !apiKey.isEmpty()) connection.setRequestProperty("Authorization", "Bearer " + apiKey);
+            if (body != null) {
+                connection.setDoOutput(true);
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8");
+                try (java.io.OutputStream output = connection.getOutputStream()) {
+                    output.write(body.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                }
+            }
+            int code = connection.getResponseCode();
+            InputStream stream = code >= 200 && code < 300 ? connection.getInputStream() : connection.getErrorStream();
+            String response;
+            if (stream == null) response = "";
+            else try (InputStream input = stream; java.io.ByteArrayOutputStream output = new java.io.ByteArrayOutputStream()) {
+                byte[] buffer = new byte[8192];
+                int count;
+                while ((count = input.read(buffer)) != -1) output.write(buffer, 0, count);
+                response = output.toString("UTF-8");
+            }
+            if (code < 200 || code >= 300) throw new IOException("PocketPal HTTP " + code + ": " + response.substring(0, Math.min(400, response.length())));
+            return response;
+        } finally { connection.disconnect(); }
     }
 
     private int dp(float value) { return Math.round(value * getResources().getDisplayMetrics().density); }
