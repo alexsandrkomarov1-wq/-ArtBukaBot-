@@ -66,9 +66,24 @@ async function refreshLocalRuntime(){
 function statusText(){const lines=[];lines.push("Живая диагностика KOMAROVA_CORE.");lines.push("GitHub Actions: "+(state.runs.length?state.runs.slice(0,6).map(r=>r.name+" — "+labels[runStatus(r)]).join("; "):"данные не получены"));lines.push("GitHub Pages: "+(state.pages?"SHA "+(state.pages.commit_sha||"не указан"):"недоступен"));lines.push("Cloudflare Worker: "+(state.worker?"SHA "+(state.worker.commit_sha||"не указан")+"; health "+(state.health?.ok===true?"OK":"не подтверждён"):"недоступен"));lines.push("Последнее обновление: "+(state.updated?state.updated.toLocaleString("ru-RU"):"ещё не выполнялось"));return lines.join("\n");}
 function answer(question){const q=question.toLocaleLowerCase("ru-RU");if(/статус|сборк|диагност|провер/.test(q))return statusText()+"\n\n"+(state.lastError?"Обнаружен последний сбой: "+state.lastError.name+". "+diagnosticWorkaround(state.lastError):"Последний сбой среди полученных запусков не обнаружен. Проверка устройства отдельно не подтверждена.");if(/main|коммит|изменени|нов(ое|ого)/.test(q))return "Последний SHA запуска GitHub Actions: "+(state.runs[0]?.head_sha||"нет данных")+". Это не обязательно HEAD main. Текущий код и коммиты: https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/commits/main";if(/ошиб|лог|обход/.test(q))return $("assistant-diagnostic").textContent+"\n\nПолный журнал доступен по ссылке «Открыть лог GitHub Actions».";if(/голос|микрофон|говор/.test(q))return "Микрофон включается только после нажатия кнопки. На Android используются системные службы распознавания и синтеза речи. В браузере доступность распознавания зависит от SpeechRecognition и разрешений.";if(/помощ|что уме|возможност/.test(q))return "Я могу отвечать на вопросы о статусе KOMAROVA_CORE и последних проверках. В Windows-приложении подключена локальная языковая модель; в браузере и Android пока доступны голосовые функции без такого LLM-моста.";return "Я локальный помощник диагностики. Могу проверить статус сборки, Pages, Worker и объяснить последние ошибки. Для свободного AI-диалога в приложении пока нет подключённой языковой модели.";}
 function stopSpeaking(){if(nativeVoice&&typeof nativeVoice.stopSpeaking==="function"){try{nativeVoice.stopSpeaking();}catch(error){$("assistant-voice-note").textContent="Не удалось остановить голос Android: "+(error?.message||String(error));}}if("speechSynthesis"in window){try{speechSynthesis.cancel();}catch(_){}}avatarState("idle");}
+function appendChatMessage(role,text,pending=false){
+ const log=$("assistant-answer");
+ const node=document.createElement("div");
+ node.className="assistant-message "+(role==="user"?"user":"assistant")+(pending?" pending":"");
+ node.textContent=String(text||"");
+ log.appendChild(node);
+ log.scrollTop=log.scrollHeight;
+ return node;
+}
+function updateChatMessage(node,text,pending=false){
+ if(!node)return;
+ node.textContent=String(text||"");
+ node.classList.toggle("pending",pending);
+ const log=$("assistant-answer");
+ log.scrollTop=log.scrollHeight;
+}
 function say(text){
  const message=String(text||"").slice(0,1800);
- $("assistant-answer").textContent=message;
  if(nativeVoice&&typeof nativeVoice.speak==="function"){
   try{nativeVoice.speak(message);$("assistant-voice-note").textContent="Передаю ответ системному голосу Android…";return;}
   catch(error){$("assistant-voice-note").textContent="Системная озвучка Android недоступна: "+error.message;}
@@ -185,12 +200,13 @@ async function submit(value){
  const prompt=String(value||"").trim();
  if(!prompt||dialogueBusy)return;
  const route=routeForQuestion(prompt);
- if(route){$("assistant-answer").textContent="Открываю нужный раздел…";const message={type:"kc-ira-navigate",path:route.path};if(window.parent!==window)window.parent.postMessage(message,window.location.origin);else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}
+ if(route){appendChatMessage("user",prompt);appendChatMessage("assistant","Открываю нужный раздел…");const message={type:"kc-ira-navigate",path:route.path};if(window.parent!==window)window.parent.postMessage(message,window.location.origin);else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}
  $("assistant-input").value="";
+ appendChatMessage("user",prompt);
+ const replyNode=appendChatMessage("assistant","Ирочка думает…",true);
  dialogueBusy=true;
  const sendButton=$("assistant-send");
  if(sendButton)sendButton.disabled=true;
- $("assistant-answer").textContent="Выбираю доступный режим ИИ…";
  try{
   stopSpeaking();
   const result=await askLocalModel(prompt);
@@ -198,13 +214,14 @@ async function submit(value){
   const answer=String(result.text).trim().slice(0,6000);
   dialogueHistory.push({role:"user",content:prompt},{role:"assistant",content:answer});
   if(dialogueHistory.length>20)dialogueHistory.splice(0,dialogueHistory.length-20);
+  updateChatMessage(replyNode,answer);
   say(answer);
   $("assistant-voice-note").textContent="Ответ подготовлен через "+(result.mode==="internet"?"интернет-модель":"локальную модель")+" и передан голосу.";
  }catch(error){
   const detail=error?.message||"";
   const hint=/failed to fetch|networkerror|load failed|econnrefused|connection refused/i.test(detail)?"В браузере скачайте ссылку «Запустить локальный мозг Qwen3» под полем диалога и откройте файл в PowerShell 7. Скрипт сам запустит модель и мост.":detail;
   const message="Сейчас локальная модель недоступна. "+(hint||"Проверьте подключение локальной модели.");
-  $("assistant-answer").textContent=message;
+  updateChatMessage(replyNode,message);
   $("assistant-voice-note").textContent="Голосовой ввод работает, но для умного ответа нужна доступная локальная модель.";
   say(message);
  }finally{
@@ -216,7 +233,7 @@ async function submit(value){
 $("assistant-send").addEventListener("click",()=>submit($("assistant-input").value));
 const stopButton=$("assistant-stop");
 if(stopButton){stopButton.addEventListener("click",()=>{stopSpeaking();$("assistant-voice-note").textContent="Рассказ остановлен. Ирочка не будет продолжать текущую озвучку.";stopButton.textContent="Остановлено";});}
-$("assistant-input").addEventListener("keydown",event=>{if(event.key==="Enter")submit($("assistant-input").value);});
+$("assistant-input").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();submit($("assistant-input").value);}});
 document.querySelectorAll("[data-assistant-prompt]").forEach(button=>button.addEventListener("click",()=>submit(button.dataset.assistantPrompt)));
 $("assistant-refresh").addEventListener("click",refresh);
 window.KCNativeVoice={onResult:transcript=>{avatarState("idle");submit(transcript);},onError:message=>{avatarState("idle");$("assistant-voice-note").textContent="Голосовая функция: "+String(message||"ошибка");},onListening:()=>{avatarState("listening");$("assistant-voice-note").textContent="Слушаю. Говорите после системного сигнала.";},onTtsQueued:()=>{$("assistant-voice-note").textContent="Голосовой модуль запускается. Ответ сохранён и будет произнесён после готовности TTS.";},onTtsReady:()=>{$("assistant-voice-note").textContent="Системный голос Android готов.";},onSpeechStart:()=>{avatarState("speaking");$("assistant-voice-note").textContent="Ирочка говорит…";},onSpeechDone:()=>{avatarState("idle");$("assistant-voice-note").textContent="Ответ произнесён.";},resolvePocketPalChat:(id,result)=>{const pending=pocketPalPending.get(id);if(!pending)return;pocketPalPending.delete(id);if(result?.ok)pending.resolve(result);else pending.reject(new Error(result?.error||"PocketPal не смог ответить."));}}
