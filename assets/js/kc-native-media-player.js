@@ -24,6 +24,9 @@
   const slideshow = byId("kc-native-slideshow");
   const clear = byId("kc-native-clear");
   if (!input || !folderInput || !list || !status || !title || !launch || !stage) return;
+  const applyDeviceMediaProfile = () => { const preference = window.KomCoreDeviceProfile?.getVideoPreference?.(); if (video && preference) video.preload = preference.preload; };
+  applyDeviceMediaProfile();
+  window.addEventListener("kcore:device-profile-change", applyDeviceMediaProfile);
 
   let items = [];
   let visible = [];
