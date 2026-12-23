@@ -1,5 +1,5 @@
 ---
-layout: default
+layout: assistant-embed
 title: Ирочка · голосовой помощник
 permalink: /assistant/
 description: Голосовой помощник Ирочка.
@@ -15,13 +15,13 @@ html.kc-ira-embedded .assistant-hero h1{font-size:1.35rem}
 html.kc-ira-embedded .assistant-grid{display:block!important;margin:.5rem 0}
 html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:none!important}
 html.kc-ira-embedded .assistant-card{padding:.7rem;box-shadow:none}
-html.kc-ira-embedded .assistant-avatar{display:grid!important;min-height:340px!important;padding:.35rem}html.kc-ira-embedded .assistant-figure{width:min(250px,92%)}
-html.kc-ira-embedded .assistant-note:not(#assistant-voice-note){display:none!important}
+html.kc-ira-embedded .assistant-avatar{display:grid!important;min-height:132px!important;height:132px!important;padding:.2rem;margin:0 auto;max-width:180px}html.kc-ira-embedded .assistant-figure{width:88px!important;height:132px!important;aspect-ratio:2/3}html.kc-ira-embedded .ira-appearance-button{display:none!important}
+html.kc-ira-embedded .assistant-note:not(#assistant-voice-note){display:none!important}html.kc-ira-embedded .assistant-ai-mode{padding:.45rem!important;margin-top:.45rem!important}html.kc-ira-embedded #ira-ai-cloud-consent,html.kc-ira-embedded #ira-ai-google-signin,html.kc-ira-embedded #ira-ai-google-button{display:none!important}
 html.kc-ira-embedded .assistant-hero .assistant-note{display:none!important}
 html.kc-ira-embedded .assistant>p:last-child{display:none!important}
 html.kc-ira-embedded .assistant-portrait{width:142px!important}
-html.kc-ira-embedded .assistant-answer{min-height:70px;margin-top:.5rem;padding:.7rem}
-html.kc-ira-embedded .assistant-quick{gap:5px;margin:.5rem 0}
+html.kc-ira-embedded .assistant-answer{height:clamp(150px,28vh,240px)!important;min-height:150px!important;margin-top:.5rem;padding:.7rem;flex:1 1 auto}
+html.kc-ira-embedded .assistant-quick{gap:5px;margin:.35rem 0}html.kc-ira-embedded .assistant-quick button{font-size:.72rem;padding:.4rem .55rem}
 html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls button{padding:.55rem .65rem}
  html.kc-ira-embedded .assistant-figure{aspect-ratio:2/3}.assistant-fullbody[hidden],.ira-eye-overlay[hidden]{display:none!important}
 </style>
