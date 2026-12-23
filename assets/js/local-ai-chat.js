@@ -59,11 +59,11 @@ async function send() {
   try {
     const localRequest = async () => {
       const desktop = desktopChat();
-      if (desktop) return await desktop({ prompt, history });
+      if (desktop) return await desktop({ prompt, history, context: window.KCIraPageContext?.capture?.() || null });
       const response = await fetch(endpoint + "/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt, history }),
+        body: JSON.stringify({ prompt, history, context: window.KCIraPageContext?.capture?.() || null }),
         cache: "no-store"
       });
       const localResult = await response.json();
