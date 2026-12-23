@@ -12,6 +12,7 @@
     </queries>
     <application
         android:allowBackup="false"
+        android:networkSecurityConfig="@xml/network_security_config"
         android:label="Ира Комарова"
         android:theme="@android:style/Theme.Material.Light.NoActionBar"
         android:supportsRtl="true">
