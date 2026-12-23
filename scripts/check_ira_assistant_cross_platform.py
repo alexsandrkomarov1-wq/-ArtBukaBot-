@@ -45,7 +45,7 @@ checks = {
     "photo canvas visibly animates and resumes after page restoration": "pageshow" in avatar and "Math.sin(now * .0009) * .022" in avatar and "Math.sin(now * .009) * .012" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261223-local-bridge-health-6" in page and "20261223-ai-mode-7" in page and "20261223-page-context-3" in page,
+    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261223-dialogue-ui-1" in page and "20261223-ai-mode-7" in page and "20261223-page-context-3" in page,
     "cloud config failure is reported separately and does not mislabel local AI as unavailable": "Облачный резерв недоступен" in ai_mode and 'selectedMode==="local"||selectedMode==="pocketpal"' in ai_mode,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
