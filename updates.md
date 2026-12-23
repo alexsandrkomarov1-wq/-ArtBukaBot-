@@ -4,13 +4,13 @@ title: Обновления KOMAROVA_CORE
 permalink: /updates/
 description: Автоматическая проверка версии, публикации, сборок и доступности KOMAROVA_CORE для Windows, Android, Apple и браузера.
 ---
-<link rel="stylesheet" href="{{ '/assets/css/release-dashboard.css' | relative_url }}?v=20261218-release-dashboard-1">
+<link rel="stylesheet" href="{{ '/assets/css/release-dashboard.css' | relative_url }}?v=20261223-release-dashboard-2">
 <section class="page-heading">
 <p class="eyebrow">KOMAROVA_CORE · ЦЕНТР ОБНОВЛЕНИЙ</p>
 <h1>Версии и <span>состояние.</span></h1>
 <p class="lead">Страница автоматически сверяет Pages, Cloudflare Worker, последние GitHub Actions и матрицу платформ. Результаты проверок не заменяются ручными обещаниями.</p>
 <p><strong>Единый источник кода:</strong> <code>main</code> · <span data-checked-at>Проверка ещё не запускалась.</span></p>
-<p><strong>Последний опубликованный платформенный выпуск:</strong> Android и Windows Desktop 1.2.12, <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1632">platform-run1632</a>. <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/latest">Открыть актуальный GitHub Release</a>. Android обновляется только подписанным APK с прежним сертификатом и подтверждением пользователя; Windows Desktop — отдельным установщиком; браузерная PWA — только файлами сайта.</p>
+<p><strong>Платформенные выпуски:</strong> <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases">все опубликованные GitHub Releases</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/latest">последний GitHub Release</a>. Версия считается актуальной только после проверки опубликованных артефактов и их исходного commit. Android обновляется только подписанным APK с прежним сертификатом и подтверждением пользователя; Windows Desktop — отдельным установщиком; браузерная PWA — только файлами сайта.</p>
 </section>
 <section class="release-dashboard" aria-live="polite">
 <div class="release-overall" data-overall data-state="pending">
