@@ -86,11 +86,19 @@
     if (!data || data.type !== "kc-ira-navigate" || !allowedAssistantRoutes.has(data.path)) return;
     window.location.assign(new URL(base + data.path, window.location.origin).href);
   });
+  const openPanel = () => {
+    panel.hidden = false;
+    launcher.setAttribute("aria-expanded", "true");
+    if (!frame.src) frame.src = assistantUrl;
+  };
   const close = () => { panel.hidden = true; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
   launcher.addEventListener("click", () => {
-    panel.hidden = !panel.hidden;
-    launcher.setAttribute("aria-expanded", String(!panel.hidden));
-    if (!frame.src) frame.src = assistantUrl;
+    if (panel.hidden) openPanel(); else close();
+  });
+  document.addEventListener("click", event => {
+    if (!event.target.closest("[data-ira-chat-open]")) return;
+    event.preventDefault();
+    openPanel();
   });
   panel.querySelector(".kc-ira-panel__close").addEventListener("click", close);
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !panel.hidden) close(); });
