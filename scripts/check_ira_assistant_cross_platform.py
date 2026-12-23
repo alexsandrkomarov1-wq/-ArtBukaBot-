@@ -80,7 +80,7 @@ checks = {
 checks.update({
     "shared page-context reader captures the host page and searches the site index": "window.parent.document" in page_context and "main.page-content" in page_context and 'querySelectorAll("a[href]")' in page_context and "search-index.json" in page_context and "relatedPages" in page_context,
     "Ira dialogue sends page context only to local engines": "context=await currentPageContext(prompt)" in runtime and "inputData.context" in ai_bridge and "window.KCIraAI.ask(prompt,localRequest,pocketpalRequest)" in runtime,
-    "dedicated AI page also supplies its current page context": "ira-page-context.js" in ai_page and "window.KCIraPageContext?.capture?.()" in ai_runtime,
+    "dedicated AI page also supplies its current page context": "ira-page-context.js" in ai_page and "window.KCIraPageContext?.capture?.(prompt)" in ai_runtime,
     "PocketPal local provider is an explicit mode with a local-only endpoint and in-memory key": 'value="pocketpal"' in page and 'id="ira-pocketpal-url"' in page and 'id="ira-pocketpal-key"' in page and 'mode==="pocketpal"' in ai_mode and "localStorage" not in ai_mode,
     "Android site WebView exposes PocketPal API only through a native loopback bridge": "KCPocketPalBridge" in android_home and "requestPocketPalChat" in android_home and "127.0.0.1" in android_home,
     "Android assistant activity supports PocketPal local API": "fun chat(payloadJson: String" in android and "requestPocketPalChat" in android,
