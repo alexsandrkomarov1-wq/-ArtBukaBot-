@@ -14,24 +14,37 @@ function desktopChat() {
     ? window.komarovaDesktop.chat.bind(window.komarovaDesktop) : null;
 }
 async function check() {
-  status("wait", "Проверяю…");
+  status("wait", "Проверяю локальную модель…");
   try {
     const response = await fetch(endpoint + "/health", { cache: "no-store" });
     const data = await response.json();
-    if (!response.ok || !data.ok) throw new Error(data.error || "Локальная модель не отвечает.");
-    status("ok", "Модель подключена");
-    $("ai-model-note").textContent = "Модель: " + data.model + " · сервер 127.0.0.1:8080";
-    $("ai-connection").textContent = "Локальный мост работает. Вопросы обрабатываются на этом компьютере.";
+    if (!response.ok || !data.ok) throw new Error(data.error || "Qwen3 пока не отвечает.");
+    status("ok", "Qwen3 подключена");
+    $("ai-model-note").textContent = "Модель: " + data.model + " · локальный сервер 127.0.0.1:8080";
+    $("ai-connection").textContent = "Локальный мост работает. Запросы обрабатываются на этом компьютере и не уходят в облако.";
   } catch (error) {
     const desktop = desktopChat();
     if (desktop) {
-      status("ok", "Windows Desktop · локальный движок");
-      $("ai-model-note").textContent = "Диалог идёт через встроенный Windows-мост к локальной модели.";
-      $("ai-connection").textContent = "Используется уже существующее подключение Electron к 127.0.0.1:8080.";
+      status("wait", "Проверяю встроенный Windows-мост…");
+      try {
+        const result = await desktop({ prompt: "__health_check__", history: [] });
+        if (!result || (!result.ok && !result.message)) throw new Error("Windows-мост не подтвердил состояние.");
+        if (result.ok) {
+          status("ok", "Windows Desktop · локальный движок");
+          $("ai-model-note").textContent = "Диалог идёт через встроенный Windows-мост к локальной модели.";
+          $("ai-connection").textContent = "Используется подключение Electron к 127.0.0.1:8080.";
+          return;
+        }
+        throw new Error(result.message || "Qwen3 не отвечает.");
+      } catch (desktopError) {
+        status("error", "Локальная модель недоступна");
+        $("ai-model-note").textContent = desktopError.message || error.message;
+        $("ai-connection").textContent = "Проверьте запуск Qwen3. В обычном браузере скачайте local-ai-bridge.ps1 и запустите его в PowerShell 7. Скрипт сам запустит Qwen3 и локальный мост.";
+      }
     } else {
       status("error", "Локальный мост не найден");
       $("ai-model-note").textContent = error.message || "Нет ответа от локального моста.";
-      $("ai-connection").textContent = "Запустите tools/local-ai-bridge.ps1 в PowerShell 7 на этом компьютере, затем повторите проверку. Если браузер спросит доступ к локальной сети, разрешите его для этого сайта.";
+      $("ai-connection").textContent = "Скачайте local-ai-bridge.ps1 по ссылке ниже и запустите в PowerShell 7. Скрипт автоматически запустит Qwen3 (если она ещё не запущена), дождётся загрузки и откроет мост на 127.0.0.1:8765. Окно PowerShell оставьте открытым.";
     }
   }
 }
@@ -66,7 +79,7 @@ async function send() {
   } catch (error) {
     $("ai-answer").textContent = "Не удалось получить ответ.\n\n" + (error.message || String(error));
     status("error", "Ошибка подключения");
-    $("ai-model-note").textContent = "Проверьте, что Qwen3 запущена на 127.0.0.1:8080 и локальный мост активен.";
+    $("ai-model-note").textContent = "Проверьте, что Qwen3 и локальный мост доступны. Если окно моста уже открыто, не запускайте второй экземпляр.";
   } finally {
     busy = false;
     $("ai-send").disabled = false;
