@@ -33,8 +33,8 @@
         "paid_billing": false,
         "r2_enabled": false
       },
-      "last_verified_sha": "3280f54f32bb5654640fea9a93634edb743bdd28",
-      "last_verified_note": "A previous deployment check confirmed Worker commit/runtime/asset SHA identity and health. Current run_worker_first optimization must pass a new production deployment check before status becomes LIVE_VERIFIED."
+      "last_verified_sha": "a5e1a0d0a1c58bb4908c4d5388e91d160f5232ce",
+      "last_verified_note": "The CI run at this SHA confirmed Worker commit/runtime/asset SHA identity, health and HTTP smoke tests, but a separate browser UI smoke test failed on avatar canvas height. Current run_worker_first optimization must pass a new production deployment check before status becomes LIVE_VERIFIED."
     },
     {
       "target_id": "KCORE-PUBLISH-GITHUB-PAGES-0001",
