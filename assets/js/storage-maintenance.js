@@ -62,10 +62,11 @@
       const sampleBytes = sample.reduce((sum, item) => sum + Number(item.size_in_bytes || 0), 0);
       setText("kc-storage-github-count", Number(data.total_count || 0).toLocaleString("ru-RU"));
       setText("kc-storage-github-sample", format(sampleBytes) + " / " + sample.length + " последних записей");
-      setText("kc-storage-github-status", "Доступен. Полный объём и точный итог очистки смотри в отчёте GitHub Actions.");
+      setText("kc-storage-github-status", "Доступен. Показаны последние " + sample.length + " записей; полный объём проверяется в отчёте GitHub Actions.");
       const warning = 750 * 1024 * 1024, limit = 1024 * 1024 * 1024;
-      if (sampleBytes >= limit) status.textContent = "Критический уровень в выборке GitHub Actions. Открой отчёт очистки и проверь полную статистику.";
+      if (sampleBytes >= limit) status.textContent = "Критический уровень: только выборка GitHub Actions превышает 1 ГиБ. Открой полный отчёт очистки.";
       else if (sampleBytes >= warning) status.textContent = "Предупреждение: выборка GitHub уже превысила 750 МиБ. Проверь полный отчёт очистки.";
+      else if (Number(data.total_count || 0) > sample.length) status.textContent = "ВНИМАНИЕ: GitHub API показал только часть артефактов. Полный объём неизвестен до отчёта Actions, поэтому не считай выборку итоговой статистикой.";
     } catch (error) {
       setText("kc-storage-github-count", "недоступно");
       setText("kc-storage-github-sample", "нет данных");
@@ -99,8 +100,9 @@
           ? (desktopResult.message || "сетевой кэш настольной программы очищен")
           : (desktopResult?.message || "очистка кэша настольной программы не выполнена");
       }
-      status.textContent = "Готово: удалено кэш-хранилищ браузера " + removed + "; " + desktopMessage + ". IndexedDB, localStorage, документы, фото и семейный архив не затронуты.";
+      const completionMessage = "Готово: удалено кэш-хранилищ браузера " + removed + "; " + desktopMessage + ". IndexedDB, localStorage, документы, фото и семейный архив не затронуты.";
       await refresh();
+      if (!/Предупреждение|Критический|ВНИМАНИЕ/.test(status.textContent)) status.textContent = completionMessage;
     } catch (error) {
       status.textContent = "Очистка не завершена: " + error.message;
     } finally { button.disabled = false; }
