@@ -7,7 +7,7 @@ description: Семейная история, фотографии, памятн
 <link rel="stylesheet" href="{{ '/assets/css/home-family-gallery.css' | relative_url }}?v=20261217-gallery-wider-cards-4">
 <section class="kc-home" aria-labelledby="kc-home-title">
 <div class="kc-desktop-wallpaper" data-kc-desktop-wallpaper aria-hidden="true"><img data-kc-wallpaper-image alt="" decoding="async" fetchpriority="high"></div>
-<header class="kc-home-hero kc-memory-hero" aria-labelledby="kc-home-title">
+<header class="kc-home-hero" aria-labelledby="kc-home-title">
 <div class="kc-memory-hero__copy">
 <p class="kc-home-eyebrow" data-i18n="hero.eyebrow">KOMAROVA_CORE · НАША ПАМЯТЬ</p>
 <h1 id="kc-home-title"><span data-i18n="hero.title">Моменты моей жизни</span><span class="kc-memory-hero__english" lang="en">Moments of My Life</span></h1>
