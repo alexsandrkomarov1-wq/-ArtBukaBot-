@@ -3,10 +3,12 @@ on:
   schedule:
     - cron: "23 3 * * *"
   workflow_dispatch:
-  push:
-    branches: [main]
-    paths:
-      - ".github/workflows/cleanup-old-actions.yml"
+    inputs:
+      force_cleanup:
+        description: "Усиленная ручная очистка: удалить старые артефакты старше 3 дней, сохранив последние 2 запуска каждого workflow"
+        required: false
+        type: boolean
+        default: false
 permissions:
   actions: write
   contents: read
@@ -17,52 +19,73 @@ jobs:
   cleanup:
     runs-on: ubuntu-latest
     steps:
-      - name: Keep only the newest completed run per workflow
+      - name: Analyze and safely remove old Actions artifacts
         uses: actions/github-script@v9
         with:
           script: |
             const {owner,repo}=context.repo;
+            const force=context.eventName==="workflow_dispatch" && (context.payload.inputs?.force_cleanup==="true" || context.payload.inputs?.force_cleanup===true);
+            const minAgeDays=force ? 3 : 14;
+            const keepRuns=force ? 2 : 10;
+            const cutoff=Date.now()-minAgeDays*24*60*60*1000;
             const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,per_page:100});
             const groups=new Map();
+            const runById=new Map();
             for (const run of runs) {
+              runById.set(run.id,run);
               if (run.status!=="completed") continue;
               const group=groups.get(run.workflow_id)||[];
               group.push(run);
               groups.set(run.workflow_id,group);
             }
-            let deleted=0;
+            const protectedRunIds=new Set();
             for (const group of groups.values()) {
               group.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
-              for (const run of group.slice(1)) {
-                await github.rest.actions.deleteWorkflowRun({owner,repo,run_id:run.id});
-                core.info(`Deleted superseded run ${run.id}: ${run.name} (${run.created_at})`);
-                deleted++;
-              }
+              for (const run of group.slice(0,keepRuns)) protectedRunIds.add(run.id);
             }
-            core.info(`Scanned ${runs.length} runs; kept the newest completed run per workflow; deleted ${deleted} superseded runs and their temporary artifacts. Active runs and published Releases were not touched.`);
-      - name: Measure remaining Actions artifact storage and enforce warning threshold
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const {owner,repo}=context.repo;
             const artifacts=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
-            const bytes=artifacts.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
-            const mib=bytes/1024/1024;
-            const warning=750*1024*1024;
-            const hardLimit=1024*1024*1024;
-            core.info(`Remaining Actions artifacts: ${mib.toFixed(1)} MiB across ${artifacts.length} artifacts.`);
-            await core.summary.addHeading("KOMAROVA_CORE storage check")
+            const beforeBytes=artifacts.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
+            let deletedCount=0,deletedBytes=0,keptRecent=0,keptLatest=0,unmatched=0;
+            const candidates=artifacts.filter(a=>!a.expired);
+            for (const artifact of candidates) {
+              const created=Date.parse(artifact.created_at||"");
+              const runId=artifact.workflow_run?.id;
+              const run=runById.get(runId);
+              if (!run) { unmatched++; continue; }
+              if (protectedRunIds.has(runId)) { keptLatest++; continue; }
+              if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+              await github.rest.actions.deleteArtifact({owner,repo,artifact_id:artifact.id});
+              deletedCount++;
+              deletedBytes+=artifact.size_in_bytes||0;
+              core.info(`Deleted artifact ${artifact.id} "${artifact.name}" (${((artifact.size_in_bytes||0)/1024/1024).toFixed(1)} MiB), run ${runId}, created ${artifact.created_at}`);
+            }
+            const remaining=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
+            const remainingBytes=remaining.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
+            const mib=n=>(n/1024/1024).toFixed(1)+" MiB";
+            const warning=750*1024*1024,hardLimit=1024*1024*1024;
+            core.info(`Mode: ${force?"FORCED MANUAL":"scheduled/standard"}; age threshold: ${minAgeDays} days; retained newest runs/workflow: ${keepRuns}.`);
+            core.info(`Artifacts before: ${artifacts.length} / ${mib(beforeBytes)}; deleted: ${deletedCount} / ${mib(deletedBytes)}; remaining: ${remaining.length} / ${mib(remainingBytes)}.`);
+            await core.summary.addHeading("KOMAROVA_CORE · статистика и очистка хранилища")
               .addTable([
-                [{data:"Metric",header:true},{data:"Value",header:true}],
-                ["Actions artifacts",`${mib.toFixed(1)} MiB`],
-                ["Warning threshold","750 MiB"],
-                ["Hard limit","1024 MiB"],
-                ["Artifacts",String(artifacts.length)]
+                [{data:"Показатель",header:true},{data:"Результат",header:true}],
+                ["Режим",force?"Принудительная ручная очистка":"Плановая очистка"],
+                ["Порог возраста",minAgeDays+" дней"],
+                ["Защищено последних запусков на workflow",String(keepRuns)],
+                ["Артефактов до очистки",String(artifacts.length)],
+                ["Объём до очистки",mib(beforeBytes)],
+                ["Удалено временных артефактов",String(deletedCount)],
+                ["Освобождено",mib(deletedBytes)],
+                ["Осталось артефактов",String(remaining.length)],
+                ["Остаточный объём",mib(remainingBytes)],
+                ["Сохранено в последних запусках",String(keptLatest)],
+                ["Сохранено по возрасту",String(keptRecent)],
+                ["Не сопоставлено с запуском",String(unmatched)]
               ]).write();
-            if (bytes>=hardLimit) {
-              core.setFailed(`CRITICAL: Actions artifact storage is ${mib.toFixed(1)} MiB, above the 1 GiB limit. Preserved latest workflow outputs were not deleted automatically.`);
-            } else if (bytes>=warning) {
-              core.warning(`Storage warning: Actions artifacts reached ${mib.toFixed(1)} MiB (warning threshold 750 MiB; hard limit 1 GiB).`);
+            core.summary.addQuote("Удаляются только отдельные GitHub Actions artifacts старше порога. Сами workflow runs, исходный код, Pages, опубликованные GitHub Releases и семейные данные не удаляются.").write();
+            if (remainingBytes>=hardLimit) {
+              core.setFailed(`КРИТИЧЕСКИЙ УРОВЕНЬ: после безопасной очистки Actions artifacts осталось ${mib(remainingBytes)} (порог 1 ГиБ). Автоматически удалять защищённые свежие артефакты запрещено.`);
+            } else if (remainingBytes>=warning) {
+              core.warning(`Предупреждение: осталось ${mib(remainingBytes)} Actions artifacts (порог 750 МиБ).`);
             } else {
-              core.info(`Storage is below the 750 MiB warning threshold (${mib.toFixed(1)} MiB).`);
+              core.info(`Норма: остаточный объём ${mib(remainingBytes)} ниже 750 МиБ.`);
             }
