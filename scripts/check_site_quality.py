@@ -41,7 +41,10 @@ def main():
         # Google Search Console serves a provider-issued plain-text verification token,
         # not a designed HTML page. Keep the token byte-for-byte intact and exclude
         # only this exact root-level verification artifact from page-quality scoring.
-        if page.relative_to(root).as_posix() == "google906c0d53a84665ad.html":
+        if page.relative_to(root).as_posix() in {
+            "google906c0d53a84665ad.html",
+            "yandex_7754dcbc33c2ed05.html",
+        }:
             continue
         raw=page.read_text(encoding="utf-8",errors="replace")
         p=Audit(); p.feed(raw)
