@@ -59,6 +59,7 @@ description: Управление подключениями, хранилища
 <div class="kc-storage-metric"><small>Кэш KOMAROVA_CORE в браузере</small><strong id="kc-storage-browser-cache">Загрузка…</strong><small>Хранилищ: <span id="kc-storage-browser-cache-count">…</span></small></div>
 <div class="kc-storage-metric"><small>Использовано хранилища этого сайта</small><strong id="kc-storage-origin-usage">Загрузка…</strong><small>Доля квоты: <span id="kc-storage-origin-percent">…</span></small></div>
 <div class="kc-storage-metric"><small>Квота браузера для сайта</small><strong id="kc-storage-origin-quota">Загрузка…</strong><small id="kc-storage-github-status">Проверяем GitHub…</small></div>
+<div class="kc-storage-metric"><small>Кэш настольной программы</small><strong id="kc-storage-desktop-cache">Проверяем…</strong><small id="kc-storage-desktop-path">Путь кэша приложения</small></div>
 </div>
 <p class="kc-storage-status" id="kc-storage-status" role="status" aria-live="polite">Собираем статистику…</p>
 <div class="kc-storage-actions">
@@ -70,7 +71,7 @@ description: Управление подключениями, хранилища
 <p class="kc-storage-note"><strong>Пороги GitHub Actions:</strong> предупреждение от 750 МиБ, критический уровень от 1 ГиБ. Статистика в браузере относится только к текущему сайту на этом устройстве. Google Drive, OneDrive, MEGA и другие облака не сканируются без авторизации и отдельного подключения. Данные chatgpt.com и серверное хранилище ChatGPT не доступны KOMAROVA_CORE для измерения или очистки.</p>
 <p class="kc-storage-note"><strong>Защита:</strong> кнопка выше удаляет только Cache Storage приложения в текущем браузере. Она не очищает cookies, localStorage, IndexedDB, документы, фотографии, загруженные модели, папки на диске, облачные файлы или резервные копии.</p>
 </section>
-<script src="{{ '/assets/js/storage-maintenance.js' | relative_url }}?v=20261223-storage-panel-1" defer></script>
+<script src="{{ '/assets/js/storage-maintenance.js' | relative_url }}?v=20261223-storage-panel-2" defer></script>
 
 <section class="kc-recovery-panel" aria-labelledby="kc-recovery-title">
 <style>
