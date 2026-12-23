@@ -127,9 +127,11 @@ async function askLocalModel(prompt){
  const context=await currentPageContext(prompt);
  const payload={prompt,history:dialogueHistory.slice(-4),context};
  const localRequest=async()=>{
+  const pocketPalUrl=String($("ira-pocketpal-url")?.value||"").trim();
+  if(pocketPalUrl)return pocketpalRequest();
+  if(pocketPalBridge)throw new Error("На Android включите Local API Server в PocketPal и укажите его Server URL в настройках режима ИИ.");
   const desktop=window.komarovaDesktop;
   if(desktop&&typeof desktop.chat==="function")return await desktop.chat(payload);
-  if(nativeVoice)throw new Error("На Android выберите PocketPal как локальный движок и включите его локальный API-сервер.");
   const response=await fetch("http://127.0.0.1:8765/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store"});
   let result={};try{result=await response.json();}catch(_){}
   if(!response.ok||!result.ok)throw new Error(result.message||result.error||"Локальная модель не ответила.");
