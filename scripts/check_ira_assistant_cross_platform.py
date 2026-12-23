@@ -54,7 +54,7 @@ checks = {
     "assistant UI reports GPU discovery separately from confirmed model offload": 'id="assistant-local-runtime"' in page and 'Ускорение инференса GPU: не подтверждено сервером.' in runtime,
     "Windows desktop exposes a loopback-only local LLM chat IPC": 'ipcMain.handle("assistant:chat"' in desktop and 'hostname: "127.0.0.1"' in desktop and 'port: 8080' in desktop and 'senderOrigin !== "http://127.0.0.1:43871"' in desktop,
     "desktop preload exposes the assistant chat bridge without Node access": 'chat: payload => ipcRenderer.invoke("assistant:chat", payload)' in read("desktop/preload.cjs"),
-    "Ira voice dialogue uses the existing local model bridge": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8766/chat" in runtime and "function randomChatter()" not in runtime,
+    "Ira voice dialogue uses the existing local model bridge": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "http://127.0.0.1:8766" in runtime and 'bridge+"/chat"' in runtime and 'bridge+"/health"' in runtime and "function randomChatter()" not in runtime,
     "separate AI page is published as its own route": "permalink: /ai/" in ai_page and "local-ai-chat.js" in ai_page and "local-ai-bridge.ps1" in ai_page,
     "separate AI page supports the desktop IPC bridge and browser loopback bridge": "window.komarovaDesktop.chat" in ai_runtime and "127.0.0.1:8766" in ai_runtime and '/chat' in ai_runtime,
     "Ira assistant exposes Local Internet Auto modes and explicit cloud consent": 'id="ira-ai-mode"' in page and 'id="ira-ai-cloud-consent"' in page and 'id="ira-ai-mode-status"' in page and 'id="ira-ai-mode"' in ai_page,
@@ -97,7 +97,7 @@ checks.update({
     "photo avatar renderer is cached offline while the unfinished GLB is not": "/assets/js/ira-avatar-3d.js" in read("service-worker.js") and "/assets/models/ira/ira-avatar.glb" not in read("service-worker.js"),
     "assistant exposes a visible stop-speaking button": 'id="assistant-stop"' in page and "Остановить голос" in page,
     "stop button cancels browser speech and Android native TTS": 'stopButton.addEventListener("click"' in runtime and "speechSynthesis.cancel()" in runtime and "nativeVoice.stopSpeaking()" in runtime,
-    "assistant dialogue calls the local model instead of random filler": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "127.0.0.1:8766/chat" in runtime and "function randomChatter()" not in runtime,
+    "assistant dialogue calls the local model instead of random filler": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "http://127.0.0.1:8766" in runtime and 'bridge+"/chat"' in runtime and 'bridge+"/health"' in runtime and "function randomChatter()" not in runtime,
 })
 checks["floating Ira launcher portrait has a visible idle motion"] = "kc-ira-launcher-float" in panel and "translateY(-3px)" in panel
 checks["browser assistant verifies loopback bridge health before posting and explains Chrome local-network denial"] = 'fetch(bridge+"/health"' in runtime and 'fetch(bridge+"/chat"' in runtime and "разрешение доступа к локальной сети" in runtime
