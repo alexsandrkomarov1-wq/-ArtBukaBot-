@@ -117,18 +117,30 @@ public final class MainActivity extends ComponentActivity {
         }, "KCCoreBridge");
         webView.addJavascriptInterface(new Object() {
             @JavascriptInterface public void chat(String payloadJson, String serverUrl, String apiKey, String callbackId) {
-                new Thread(() -> {
-                    JSONObject result;
-                    try { result = requestPocketPalChat(payloadJson, serverUrl, apiKey); }
-                    catch (Exception error) {
-                        result = new JSONObject();
-                        try { result.put("ok", false).put("error", error.getMessage() == null ? "Не удалось подключиться к PocketPal" : error.getMessage()); }
+                runOnUiThread(() -> {
+                    Uri caller = Uri.parse(webView == null ? "" : webView.getUrl());
+                    if (!"https".equals(caller.getScheme()) || !"localhost".equals(caller.getHost()) || callbackId == null || callbackId.length() > 80) {
+                        JSONObject denied = new JSONObject();
+                        try { denied.put("ok", false).put("error", "PocketPal bridge разрешён только внутренним страницам KOMAROVA_CORE."); }
                         catch (Exception ignored) {}
+                        String callback = "window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat&&window.KCNativeVoice.resolvePocketPalChat("
+                            + JSONObject.quote(callbackId == null ? "" : callbackId) + "," + denied.toString() + ")";
+                        if (webView != null) webView.evaluateJavascript(callback, null);
+                        return;
                     }
-                    String callback = "window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat&&window.KCNativeVoice.resolvePocketPalChat("
-                        + JSONObject.quote(callbackId) + "," + result.toString() + ")";
-                    runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(callback, null); });
-                }).start();
+                    new Thread(() -> {
+                        JSONObject result;
+                        try { result = requestPocketPalChat(payloadJson, serverUrl, apiKey); }
+                        catch (Exception error) {
+                            result = new JSONObject();
+                            try { result.put("ok", false).put("error", error.getMessage() == null ? "Не удалось подключиться к PocketPal" : error.getMessage()); }
+                            catch (Exception ignored) {}
+                        }
+                        String callback = "window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat&&window.KCNativeVoice.resolvePocketPalChat("
+                            + JSONObject.quote(callbackId) + "," + result.toString() + ")";
+                        runOnUiThread(() -> { if (webView != null) webView.evaluateJavascript(callback, null); });
+                    }).start();
+                });
             }
         }, "KCPocketPalBridge");
         FrameLayout content = new FrameLayout(this);
@@ -611,7 +623,13 @@ public final class MainActivity extends ComponentActivity {
             @Override public boolean shouldOverrideUrlLoading(WebView view, android.webkit.WebResourceRequest request) {
                 Uri uri = request.getUrl();
                 String scheme = uri.getScheme() == null ? "" : uri.getScheme().toLowerCase();
-                if ("http".equals(scheme) || "https".equals(scheme)) return false;
+                if ("https".equals(scheme) && "localhost".equals(uri.getHost())) return false;
+                if ("http".equals(scheme) && "127.0.0.1".equals(uri.getHost()) && uri.getPort() == 43871) return false;
+                if ("http".equals(scheme) || "https".equals(scheme)) {
+                    try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
+                    catch (Exception ex) { Toast.makeText(MainActivity.this, "Не удалось открыть внешнюю ссылку", Toast.LENGTH_SHORT).show(); }
+                    return true;
+                }
                 if ("mailto".equals(scheme) || "tel".equals(scheme) || "sms".equals(scheme) || "tg".equals(scheme) || "vk".equals(scheme)) {
                     try { startActivity(new Intent(Intent.ACTION_VIEW, uri)); }
                     catch (Exception ex) { Toast.makeText(MainActivity.this, "Нет установленного приложения для этого действия", Toast.LENGTH_SHORT).show(); }
