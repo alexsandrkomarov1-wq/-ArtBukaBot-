@@ -35,6 +35,6 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 <p class="assistant-note">Ирочка помогает найти нужный раздел, перейти на страницу и поговорить голосом. Микрофон включается только после нажатия кнопки.</p>
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-6" defer></script>
-<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-1" defer></script>
-<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261223-unified-context-pocketpal-1" defer></script>
+<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-2" defer></script>
+<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261223-unified-context-pocketpal-2" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
