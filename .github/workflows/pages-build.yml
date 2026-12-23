@@ -122,6 +122,8 @@ jobs:
           node --check assets/js/kc-transit-calendar.js
           node --check assets/js/kc-knowledge-weather.js
           node scripts/test_natal_solar.js
+          node --check assets/js/device-profile.js
+          node --check assets/js/device-profile-settings.js
           node --check assets/js/core-module-runtime.js
           node --check assets/js/region-resilience.js
           node --check assets/js/fathers-readiness.js
@@ -174,6 +176,25 @@ jobs:
           node --check assets/js/server-city-discovery.js
           node --check assets/js/server-control-actions.js
           node --check neon/functions/aistatus/index.mjs
+      - name: Validate adaptive device profile runtime
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          root = Path("./_site")
+          home = (root / "index.html").read_text(encoding="utf-8")
+          settings = (root / "settings/index.html").read_text(encoding="utf-8")
+          checks = {
+              "shared layout loads DeviceProfile": "device-profile.js" in home,
+              "profile script is published": (root / "assets/js/device-profile.js").is_file(),
+              "settings control is published": 'id="kc-device-mode"' in settings,
+              "settings controller is published": (root / "assets/js/device-profile-settings.js").is_file(),
+              "profile API exposes manual mode": 'setMode(next)' in (root / "assets/js/device-profile.js").read_text(encoding="utf-8"),
+          }
+          failed = [name for name, ok in checks.items() if not ok]
+          if failed:
+              raise SystemExit("Adaptive profile validation failed: " + ", ".join(failed))
+          print("Adaptive DeviceProfile and manual settings verified in generated site.")
+          PY
       - name: Check three native workspace tools
         run: python3 scripts/check_workspace_shell.py ./_site
       - name: Validate navigation drawer markup
