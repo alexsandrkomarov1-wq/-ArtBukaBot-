@@ -184,7 +184,7 @@ async function submit(value){
  }catch(error){
   const detail=error?.message||"";
   const hint=/failed to fetch|networkerror|load failed|econnrefused|connection refused/i.test(detail)?"В браузере скачайте ссылку «Запустить локальный мозг Qwen3» под полем диалога и откройте файл в PowerShell 7. Скрипт сам запустит модель и мост.":detail;
-  const message="Сейчас локальная модель недоступна. "+(hint||"Проверьте подключение Qwen3.");
+  const message="Сейчас локальная модель недоступна. "+(hint||"Проверьте подключение локальной модели.");
   $("assistant-answer").textContent=message;
   $("assistant-voice-note").textContent="Голосовой ввод работает, но для умного ответа нужна доступная локальная модель.";
   say(message);
