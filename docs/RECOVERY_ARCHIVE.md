@@ -2,32 +2,36 @@
 
 ## Purpose
 
-GitHub Actions artifacts are temporary build outputs. They have an expiration date and must never be treated as the permanent version archive. A recovery release is a separate GitHub Release containing a verified installer bundle, Android verification evidence, the source commit identity and SHA-256 checksums.
+GitHub Actions artifacts are temporary build outputs. Permanent recovery points are published GitHub Releases containing the full platform installer bundle, a separate source recovery checkpoint ZIP and SHA-256 checksums. The Actions cleanup workflow must not treat a temporary artifact as the only recovery copy.
 
-## Create a recovery archive
+## Two-point recovery rule
 
-1. Open **Actions → KOMAROVA_CORE platform installers**.
-2. Select a completed run on `main` whose conclusion is **success**. Do not select a failed, cancelled, queued or in-progress run.
-3. Copy that run's numeric ID from its URL.
-4. Open **Actions → Archive KOMAROVA_CORE recovery release → Run workflow**.
-5. Enter the source run ID and start the workflow.
-6. Confirm that the resulting GitHub Release has the tag `recovery-<12-character-commit>` and contains:
-   - `KOMAROVA_CORE-Installers.zip`
-   - `KOMAROVA_CORE-Android-Release-Evidence.zip`
-   - `RECOVERY-MANIFEST.txt`
-   - `SHA256SUMS.txt`
+- Keep at least the two most recent successful platform Releases on the canonical `main` history.
+- Each point must include `KOMAROVA_CORE-All-Platform-Installers.zip`, `KOMAROVA_CORE-Recovery-Checkpoint.zip` and `SHA256SUMS.txt`.
+- Never automatically delete, overwrite or expire a GitHub Release.
+- Current verified inventory from the GitHub Releases API: `platform-run1950` and `platform-run1810` both contain the complete bundle, separate recovery checkpoint and checksum manifest. This is an asset-presence check; it does not replace a SHA-256 download-and-restore test.
+- After an approved platform Release is published, the platform workflow verifies the three permanent assets and then removes temporary artifacts belonging to that same run.
+- If Release publication or asset verification fails, the cleanup job does not run; the temporary recovery artifact remains available for diagnosis and recovery.
 
-The workflow refuses unsuccessful runs, runs from another workflow or branch, commits no longer contained in `main`, missing artifacts, invalid ZIP archives, and replacement of an existing recovery release. The release tag points to the exact source commit. The release is marked prerelease because it is a recovery snapshot, not a production approval.
+## Verify a recovery point
 
-## Retention and limitations
+1. Open **Actions → Verify KOMAROVA_CORE recovery release → Run workflow**.
+2. Enter the numeric ID of a successful **KOMAROVA_CORE platform installers** run on `main`.
+3. The workflow locates the corresponding `platform-run<run_number>` Release.
+4. It downloads only the platform bundle, separate recovery ZIP and checksum manifest from the permanent Release.
+5. It verifies both SHA-256 values and tests both ZIP archives. It does not create duplicate Release assets and does not delete anything.
 
-- The cleanup job now retains at least the 50 newest completed runs per workflow and does not delete older runs until they are over 30 days old.
-- Actions artifacts still have their own expiration dates. The platform installer bundle and Android evidence are temporary transfer artifacts. The approved platform Release is the permanent recovery point; after its assets and checksums are verified, the platform workflow deletes its temporary Actions artifacts. The shared site build artifact is retained for one day.
-- GitHub Releases do not use the short Actions-artifact retention window and do not consume the GitHub Actions artifact-storage allowance. They remain available until someone with repository permissions deletes them or the repository/account becomes unavailable. Keep at least the two most recent successful platform Releases, each with the full platform bundle, the separate recovery checkpoint ZIP and SHA-256 manifest. Automated cleanup must never delete Releases.
-- A GitHub Release is durable storage within GitHub, not an independent off-GitHub backup. A complete GitHub outage or loss of repository access still requires a separate offline copy. No external paid storage provider is configured by this policy.
-- Recovery archives contain program installers and public verification metadata only. They never contain family photos, documents, credentials, signing keys or other user data.
-- The archived installer bundle and Android evidence are tied to the exact source run. The archive is a recovery snapshot, not an assertion that every platform has production approval or has passed physical-device testing. Repository readiness registries may lag behind the source commit and are therefore not copied as if they were fresh evidence.
+## Storage limits
 
-## Rollback
+- GitHub Free includes 500 MB of Actions artifact storage; Actions artifacts and GitHub Packages share this allowance. Account-level Packages usage and current billing must be checked in GitHub Billing.
+- Project warning threshold: 350 MiB. Critical pause threshold: 450 MiB.
+- Normal temporary artifact age: 24 hours; manual force cleanup: 6 hours. Keep the latest completed run per workflow unless a successful platform Release with the complete recovery assets has already been verified.
+- The shared site artifact used by the platform matrix is retained for one day.
+- GitHub Releases are not Actions artifacts and do not use the short Actions-artifact retention window. They remain subject to GitHub account/repository availability and must be copied offline for protection against total GitHub account loss.
+- The off-GitHub backup is not marked verified until an independent copy has been read back, SHA-256 checked and successfully tested for restoration.
 
-A binary recovery archive restores the exact installer files. A source rollback is a separate operation: create a reviewed revert commit on `main`, then rebuild and redeploy Pages and Worker from that commit. Never force-push or rewrite `main`. Never roll back or delete family data as part of a program rollback.
+## Scope and limitations
+
+Recovery archives contain program source, installers and public verification metadata only. They never contain family photos, documents, credentials, signing keys or private user data. A GitHub Release is not an independent off-GitHub backup.
+
+A binary recovery archive restores exact installer files. A source rollback is a separate operation: create a reviewed revert commit on `main`, then rebuild and redeploy Pages and Worker from that commit. Never force-push or rewrite `main`. Never roll back or delete family data as part of a program rollback.
