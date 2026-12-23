@@ -27,15 +27,16 @@ async function check() {
     if (desktop) {
       status("wait", "Проверяю встроенный Windows-мост…");
       try {
-        const result = await desktop({ prompt: "__health_check__", history: [] });
-        if (!result || (!result.ok && !result.message)) throw new Error("Windows-мост не подтвердил состояние.");
-        if (result.ok) {
+        if (typeof window.komarovaDesktop.diagnostics !== "function") throw new Error("Диагностика Windows-моста недоступна.");
+        const diagnostics = await window.komarovaDesktop.diagnostics();
+        const localModel = diagnostics?.localModel;
+        if (diagnostics?.ok && localModel?.available) {
           status("ok", "Windows Desktop · локальный движок");
-          $("ai-model-note").textContent = "Диалог идёт через встроенный Windows-мост к локальной модели.";
-          $("ai-connection").textContent = "Используется подключение Electron к 127.0.0.1:8080.";
+          $("ai-model-note").textContent = "Модель: " + localModel.model + " · сервер 127.0.0.1:8080";
+          $("ai-connection").textContent = "Используется встроенный Windows-мост. Запросы остаются на этом компьютере.";
           return;
         }
-        throw new Error(result.message || "Qwen3 не отвечает.");
+        throw new Error(localModel?.error || diagnostics?.message || "Qwen3 не отвечает.");
       } catch (desktopError) {
         status("error", "Локальная модель недоступна");
         $("ai-model-note").textContent = desktopError.message || error.message;
