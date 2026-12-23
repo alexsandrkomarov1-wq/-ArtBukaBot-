@@ -79,7 +79,7 @@
   launcher.addEventListener("pointerup",finishLauncherDrag);launcher.addEventListener("pointercancel",finishLauncherDrag);
   window.addEventListener("resize",()=>{if(!launcher.style.left)return;const rect=launcher.getBoundingClientRect();launcher.style.left=Math.max(4,Math.min(innerWidth-launcher.offsetWidth-4,rect.left))+"px";launcher.style.top=Math.max(4,Math.min(innerHeight-launcher.offsetHeight-4,rect.top))+"px";});
   const frame = panel.querySelector("iframe");
-  const allowedAssistantRoutes = new Set(["/sky-atlas/","/health/","/books/","/walk/","/walks-module/","/real-map/"]);
+  const allowedAssistantRoutes = new Set(["/","/media/","/travel/","/books/","/ira-art/","/music/","/health/","/tasks/","/settings/","/events/","/family-board/","/generations/","/workspace/","/documents/","/projects/","/cartography/","/walk/","/walks-module/","/museums/","/observatory/","/media-player/","/movement/","/telegram/","/account/","/install/","/sky-atlas/","/real-map/"]);
   window.addEventListener("message", event => {
     if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
     const data = event.data;
