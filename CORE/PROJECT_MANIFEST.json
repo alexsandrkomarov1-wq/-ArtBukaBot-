@@ -148,6 +148,7 @@
     "tinyfish_google": "GOOGLE_CONNECTED; this does not prove Gmail API mailbox access",
     "account_slots": "Keep both Gmail slots separate; neither is verified by this check"
   },
+  "storage_quota_policy": "CORE/protocols/storage_quota_and_recovery_policy.md",
   "registry_refs": {
     "folder_identity_registry": "CORE/registries/folder_identity_registry.json",
     "mail_account_registry": "CORE/registries/mail_account_registry.json",
