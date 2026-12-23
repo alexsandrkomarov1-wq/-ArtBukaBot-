@@ -35,5 +35,5 @@ description: Отдельный диалог с локальной Qwen3 в KOMA
 <p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать и запустить локальный ИИ-мост</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-5" defer></script>
-<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-1" defer></script>
-<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261223-page-context-1" defer></script>
+<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-2" defer></script>
+<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261223-page-context-2" defer></script>
