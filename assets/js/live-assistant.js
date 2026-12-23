@@ -101,16 +101,33 @@ function say(text){
 }
 function routeForQuestion(value){
  const q=String(value||"").toLocaleLowerCase("ru-RU");
- if(/настройк|приватност|параметр приложен/.test(q))return {path:"/settings/",label:"настройки приложения"};
+ if(/политик.*конфиденц|условия использован|приватност/.test(q))return {path:"/legal/#privacy",label:"политику приватности"};
+ if(/личн.*кабинет|аккаунт/.test(q))return {path:"/account/",label:"личный кабинет"};
+ if(/установк.*приложен/.test(q))return {path:"/install/",label:"установку приложения"};
+ if(/поколен/.test(q))return {path:"/generations/",label:"поколения семьи"};
+ if(/семейн.*истор|истори.*семь|семейн.*карта/.test(q))return {path:"/family-board/",label:"семейную историю"};
+ if(/календар|событ|дат/.test(q))return {path:"/events/",label:"семейный календарь"};
+ if(/картограф/.test(q))return {path:"/cartography/",label:"картографию"};
+ if(/обсерватор/.test(q))return {path:"/observatory/",label:"обсерваторию"};
+ if(/художествен.*галере|арт.*галере/.test(q))return {path:"/art-gallery/",label:"художественную галерею"};
+ if(/проект/.test(q))return {path:"/projects/",label:"проекты"};
+ if(/медиаплеер|видеоплеер/.test(q))return {path:"/media-player/",label:"медиаплеер"};
+ if(/облачн.*архив|google drive|диск и папк/.test(q))return {path:"/media/#archive-storage",label:"подключение архива"};
+ if(/аудиокниг|книжн.*заметк/.test(q))return {path:"/books/#book-world-shelf",label:"книжные заметки и аудиокниги"};
+ if(/аудиогид|telegram/.test(q))return {path:/telegram/.test(q)?"/telegram/":"/walks-module/",label:"аудиогиды"};
+ if(/движен|йог|дистанц/.test(q))return {path:"/movement/",label:"движение и йогу"};
+ if(/документ/.test(q))return {path:"/documents/",label:"документы"};
+ if(/журналист|текст|запис/.test(q))return {path:"/journalism/",label:"тексты и записи"};
+ if(/настройк|параметр приложен/.test(q))return {path:"/settings/",label:"настройки приложения"};
  if(/мой мир|домой|главн.*экран|открой категорию мой/.test(q))return {path:"/",label:"категорию «Мой мир»"};
- if(/семь|альбом|календар|событ|поколен/.test(q))return {path:/календар|событ|дат/.test(q)?"/events/":"/media/",label:"семейную категорию"};
+ if(/семь|альбом|поколен/.test(q))return {path:"/media/",label:"семейную категорию"};
  if(/путешеств|город|карт|маршрут|экскурс/.test(q))return {path:/пеш|прогулк|пешеход/.test(q)?"/walks-module/":"/travel/",label:"категорию «Путешествия»"};
  if(/медиатек|фото|видео|архив|drive/.test(q))return {path:"/media/",label:"категорию «Медиатека»"};
  if(/творч|рисован|картина|галере/.test(q))return {path:"/ira-art/",label:"категорию «Творчество»"};
  if(/музык|аудио|плеер/.test(q))return {path:"/music/",label:"категорию «Музыка и аудио»"};
  if(/книг|читать|истори|сказк/.test(q))return {path:"/books/",label:"категорию «Книги и истории»"};
  if(/задач|заметк|план|дела/.test(q))return {path:"/tasks/",label:"категорию «Заметки и задачи»"};
- if(/здоров|медицин|самочувств|пульс|движение и здоровье/.test(q))return {path:"/health/",label:"категорию «Движение и здоровье»"};
+ if(/здоров|медицин|самочувств|пульс/.test(q))return {path:"/health/",label:"категорию «Движение и здоровье»"};
  if(/таро|торо|натальн|астролог|гороскоп|зодиак/.test(q))return {path:"/sky-atlas/",label:"небесный атлас, натальная карта и Таро"};
  if(/музе|искусств/.test(q))return {path:"/museums/",label:"музеи и искусство"};
  if(/пеш(ую|ей|ком)|прогулк|маршрут|экскурс/.test(q))return {path:"/walk/",label:"пешеходную экскурсию"};
