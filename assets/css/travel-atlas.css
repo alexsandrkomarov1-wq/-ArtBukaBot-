@@ -49,3 +49,16 @@
 @media(max-width:850px){#kc-travel .ta-city-rail{grid-template-columns:repeat(3,minmax(0,1fr))}#kc-travel .ta-hero{grid-template-columns:1fr 240px}}
 @media(max-width:620px){#kc-travel .ta-hero{grid-template-columns:1fr;padding:22px}#kc-travel .ta-hero-art{min-height:190px}#kc-travel .ta-city-rail{grid-template-columns:repeat(2,minmax(0,1fr))}#kc-travel .ta-city-card{min-height:100px}#kc-travel .travel-stage{height:340px}}
 @media(prefers-reduced-motion:reduce){#kc-travel .ta-city-card{transition:none}}
+
+#kc-travel .ta-planner{display:grid;grid-template-columns:1fr auto;gap:14px;align-items:center;margin:20px 0;padding:18px 20px;border:1px solid rgba(169,149,201,.24);border-radius:20px;background:linear-gradient(120deg,rgba(255,255,255,.82),rgba(245,239,250,.84))}
+#kc-travel .ta-planner h3{margin:0 0 5px;color:#40364e;font:500 1.25rem Georgia,serif}
+#kc-travel .ta-planner p{margin:0;color:#756c80;font-size:.86rem;line-height:1.55}
+#kc-travel .ta-planner-controls{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+#kc-travel .ta-planner select{min-height:42px;padding:8px 12px;border:1px solid #d6cbe2;border-radius:12px;background:#fff;color:#40364e;font:inherit}
+#kc-travel .ta-planner button{min-height:42px;padding:9px 15px;border:1px solid #8e78a8;border-radius:999px;background:#79658f;color:#fff;font:inherit;font-weight:700}
+#kc-travel .ta-itinerary{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:10px;margin:12px 0 22px}
+#kc-travel .ta-stop{padding:14px;border:1px solid rgba(169,149,201,.24);border-radius:16px;background:rgba(255,255,255,.8)}
+#kc-travel .ta-stop small{color:#987faf;font-size:.7rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+#kc-travel .ta-stop strong{display:block;margin:6px 0;color:#3f354d;font:500 1.05rem Georgia,serif}
+#kc-travel .ta-stop a{display:inline-block;margin-top:8px;color:#715d88;font-size:.8rem;font-weight:700}
+@media(max-width:620px){#kc-travel .ta-planner{grid-template-columns:1fr}#kc-travel .ta-planner-controls{display:grid;grid-template-columns:1fr}#kc-travel .ta-planner select,#kc-travel .ta-planner button{width:100%}}
