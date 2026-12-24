@@ -194,7 +194,7 @@ public final class MainActivity extends ComponentActivity {
         Uri uri = Uri.parse(serverUrl == null ? "" : serverUrl.trim());
         String host = uri.getHost() == null ? "" : uri.getHost().toLowerCase(java.util.Locale.ROOT);
         if (!"http".equals(uri.getScheme()) || !(host.equals("127.0.0.1") || host.equals("localhost")) || uri.getPort() < 1024 || uri.getPort() > 65535) {
-            throw new IllegalArgumentException("Укажите локальный Server URL PocketPal с портом, например http://127.0.0.1:1234.");
+            throw new IllegalArgumentException("Укажите локальный Server URL PocketPal с портом, например http://127.0.0.1:8080.");
         }
         String base = serverUrl.trim().replaceAll("/+$", "");
         String key = apiKey == null ? "" : apiKey.trim();
