@@ -140,6 +140,26 @@ public final class MainActivity extends ComponentActivity {
                 });
             }
         }, "KCPocketPalBridge");
+        webView.addJavascriptInterface(new Object() {
+            @JavascriptInterface public void chat(String payloadJson, String serverUrl, String pin, String fingerprint, String callbackId) {
+                Uri caller = Uri.parse(webView == null ? "" : webView.getUrl());
+                if (!"https".equals(caller.getScheme()) || !"localhost".equals(caller.getHost()) || callbackId == null || callbackId.length() > 80) {
+                    deliverFirnCallback(callbackId == null ? "" : callbackId, new JSONObject().putSafe("ok", false).putSafe("error", "Firn bridge разрешён только внутренним страницам KOMAROVA_CORE."));
+                    return;
+                }
+                new Thread(() -> {
+                    JSONObject result;
+                    try { result = FirnClient.INSTANCE.chat(MainActivity.this, payloadJson, serverUrl, pin, fingerprint); }
+                    catch (Exception error) {
+                        result = new JSONObject();
+                        try { result.put("ok", false).put("error", error.getMessage() == null ? "Не удалось подключиться к Firn" : error.getMessage()); }
+                        catch (Exception ignored) {}
+                    }
+                    JSONObject callbackResult = result;
+                    runOnUiThread(() -> deliverFirnCallback(callbackId, callbackResult));
+                }).start();
+            }
+        }, "KCFirnBridge");
         FrameLayout content = new FrameLayout(this);
         content.addView(webView, new FrameLayout.LayoutParams(FrameLayout.LayoutParams.MATCH_PARENT, FrameLayout.LayoutParams.MATCH_PARENT));
         nativeHome = buildNativeHome();
@@ -181,6 +201,12 @@ public final class MainActivity extends ComponentActivity {
         navParams.topMargin = dp(8);
         shell.addView(bar, navParams);
         setContentView(shell);
+    }
+
+    private void deliverFirnCallback(String callbackId, JSONObject result) {
+        String callback = "(function(){var id=" + JSONObject.quote(callbackId) + ";var data=" + result.toString()
+            + ";if(window.KCFirnBridgeCallbacks&&window.KCFirnBridgeCallbacks.resolve){window.KCFirnBridgeCallbacks.resolve(id,data);}})();";
+        if (webView != null) webView.evaluateJavascript(callback, null);
     }
 
     private void deliverPocketPalCallback(String callbackId, JSONObject result) {
