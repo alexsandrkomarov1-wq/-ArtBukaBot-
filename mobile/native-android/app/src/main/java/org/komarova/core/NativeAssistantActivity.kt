@@ -97,6 +97,22 @@ class NativeAssistantActivity : ComponentActivity() {
         }
     }
 
+    inner class NativeFirnBridge {
+        @JavascriptInterface
+        fun chat(payloadJson: String, serverUrl: String, pin: String, fingerprint: String, callbackId: String) {
+            if (callbackId.isBlank() || callbackId.length > 80) return
+            Thread {
+                val result = runCatching {
+                    FirnClient.chat(this@NativeAssistantActivity, payloadJson, serverUrl, pin, fingerprint)
+                }.getOrElse { error ->
+                    JSONObject().put("ok", false).put("error", error.message ?: "Не удалось подключиться к Firn")
+                }
+                val script = "window.KCNativeVoice&&window.KCNativeVoice.resolveFirnChat&&window.KCNativeVoice.resolveFirnChat(${JSONObject.quote(callbackId)},$result)"
+                assistantWebView?.post { assistantWebView?.evaluateJavascript(script, null) }
+            }.start()
+        }
+    }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         textToSpeech = TextToSpeech(this) { status ->
@@ -140,6 +156,7 @@ class NativeAssistantActivity : ComponentActivity() {
         webView.settings.mediaPlaybackRequiresUserGesture = true
         webView.settings.safeBrowsingEnabled = true
         webView.addJavascriptInterface(NativeVoiceBridge(), "KCNativeVoiceBridge")
+        webView.addJavascriptInterface(NativeFirnBridge(), "KCFirnBridge")
 
         val loader = WebViewAssetLoader.Builder()
             .setDomain("localhost")
