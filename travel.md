@@ -64,6 +64,19 @@ description: Интерактивный глобус, шесть городов 
 <h1>Мир становится ближе</h1>
 <p class="kc-subsection-link"><a href="{{ '/walk/' | relative_url }}">Прогулки и аудиогид по городу ↗</a></p>
 <p class="travel-intro">Выбирай город и открывай его самые красивые места.</p>
+<section class="ta-hero" aria-label="Интерактивный атлас путешествий">
+  <div class="ta-hero-copy">
+    <p class="ta-kicker">KOMAROVA_CORE · FAMILY TRAVEL ATLAS</p>
+    <h2>Не просто смотреть на мир. Открывать его.</h2>
+    <p>Выбери направление, собери собственный маршрут и переходи от большой карты к конкретным улицам, музеям и семейным впечатлениям. Глобус здесь — только точка входа, а не весь аттракцион.</p>
+    <div class="ta-stats"><span class="ta-stat"><strong>06</strong> городов для старта</span><span class="ta-stat"><strong>24+</strong> мест для открытия</span><span class="ta-stat"><strong>2D / 3D</strong> карта по возможностям устройства</span></div>
+  </div>
+  <div class="ta-hero-art" aria-hidden="true"><div class="ta-orbit"></div><div class="ta-planet"></div><span class="ta-orbit-label one">Твой следующий маршрут</span><span class="ta-orbit-label two">Семейный атлас</span></div>
+</section>
+<p class="ta-section-label">Выбери направление</p>
+<div class="ta-city-rail" data-ta-city-rail aria-label="Быстрый выбор города"></div>
+<div class="ta-route-strip" aria-label="Как устроено путешествие"><span class="ta-route-stop"><i></i>Выбрать город</span><span class="ta-route-line"></span><span class="ta-route-stop"><i></i>Открыть места</span><span class="ta-route-line"></span><span class="ta-route-stop"><i></i>Собрать маршрут</span><span class="ta-route-line"></span><span class="ta-route-stop"><i></i>Исследовать на карте</span></div>
+<p class="ta-section-label">Планетарий маршрутов · обзор мира</p>
 <div class="travel-stage">
 <canvas id="kc-travel-globe" role="img" aria-label="Интерактивный схематичный глобус с шестью городами и демонстрационными линиями маршрутов">
 Твой браузер не поддерживает графику canvas. Список городов доступен ниже.
@@ -94,7 +107,7 @@ description: Интерактивный глобус, шесть городов 
 <div class="travel-places-head"><h2 id="kc-travel-places-title">Что посетить в выбранном городе</h2><p id="kc-travel-places-caption">Пекин · главные места для первой поездки</p></div>
 <div class="travel-place-grid" id="kc-travel-places-grid"><p class="travel-empty">Загружаем достопримечательности…</p></div>
 </section>
-<section class="travel-places" id="china-flight-20261210" aria-labelledby="china-flight-title">
+<section class="travel-places ta-family-flight" id="china-flight-20261210" aria-labelledby="china-flight-title">
 <div class="travel-places-head"><div><p class="eyebrow">СЕМЕЙНЫЙ МАРШРУТ · KCORE-TRAVEL-CN-FLIGHT-20261210-01</p><h2 id="china-flight-title">Полёт в Китай</h2></div><p>Два момента из окна самолёта</p></div>
 <div class="travel-place-grid">
 <article class="travel-place"><small>Кадр 01 · заснеженные хребты</small><h3>Горы под золотой полосой заката</h3><p>Под облаками раскрываются белые горные гребни и глубокие синие долины. На горизонте небо подсвечено тонкой золотистой полосой.</p></article>
@@ -105,6 +118,8 @@ description: Интерактивный глобус, шесть городов 
 <p class="travel-note">Выбери место, чтобы рассмотреть его ближе. Для прогулки по улицам открой городской гид.</p>
 <noscript><div class="travel-fallback">Интерактивный глобус требует JavaScript. Названия городов и их описания выше доступны без него.</div></noscript>
 </section>
+<link rel="stylesheet" href="{{ '/assets/css/travel-atlas.css' | relative_url }}?v=20261225-atlas-1">
+<script src="{{ '/assets/js/travel-atlas.js' | relative_url }}?v=20261225-atlas-1" defer></script>
 <script>
 (function(){
 'use strict';
