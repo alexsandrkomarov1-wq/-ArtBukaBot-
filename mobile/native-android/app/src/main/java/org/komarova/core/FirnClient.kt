@@ -72,6 +72,7 @@ object FirnClient {
     }
 
     private fun ensureKeyPair(): java.security.KeyPair {
+        if (android.os.Build.VERSION.SDK_INT < 33) throw UnsupportedOperationException("Сопряжение Firn через Android Keystore Ed25519 требует Android 13 или новее.")
         val store = KeyStore.getInstance("AndroidKeyStore").apply { load(null) }
         if (store.containsAlias(KEY_ALIAS)) {
             val certificate = store.getCertificate(KEY_ALIAS)
