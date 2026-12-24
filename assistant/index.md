@@ -25,6 +25,7 @@ html.kc-ira-embedded .assistant-quick{gap:5px;margin:.35rem 0}html.kc-ira-embedd
 html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls button{padding:.55rem .65rem}
  html.kc-ira-embedded .assistant-figure{aspect-ratio:2/3}.assistant-fullbody[hidden],.ira-eye-overlay[hidden]{display:none!important}
 </style>
+<link rel="stylesheet" href="{{ '/assets/css/ira-companion-workspace.css' | relative_url }}?v=20261225-ira-workspace-1">
 <script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('kc-ira-embedded');</script>
 <section class="assistant">
 <div class="assistant-hero"><div><p class="eyebrow" data-i18n="assistant.title">Ирочка</p><h1 data-i18n="assistant.title">Ирочка</h1><p class="assistant-note" data-i18n="assistant.tagline">Поговорим?</p></div><div class="assistant-live" id="assistant-live-state" data-state="pending">Подключаюсь…</div></div>
@@ -49,3 +50,5 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-category-catalog-3" defer></script>
 <script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261224-firn-android-2" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
+
+<script src="{{ '/assets/js/ira-companion-enhance.js' | relative_url }}?v=20261225-ira-workspace-1" defer></script>
