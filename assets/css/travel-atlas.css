@@ -1,0 +1,51 @@
+/* KOMAROVA_CORE Travel Atlas: editorial discovery layer */
+#kc-travel{--ta-ink:#28243a;--ta-muted:#6d687d;--ta-lilac:#a995c9;--ta-gold:#d8b979;--ta-glass:rgba(255,255,255,.72)}
+#kc-travel .travel-intro{font-size:clamp(1.05rem,2vw,1.3rem);max-width:680px;color:var(--ta-muted)}
+#kc-travel .ta-hero{position:relative;display:grid;grid-template-columns:minmax(0,1.1fr) minmax(260px,.9fr);gap:22px;align-items:stretch;margin:24px 0 20px;padding:clamp(20px,4vw,38px);overflow:hidden;border:1px solid rgba(169,149,201,.28);border-radius:30px;background:radial-gradient(circle at 82% 18%,rgba(216,185,121,.3),transparent 30%),radial-gradient(circle at 15% 100%,rgba(169,149,201,.27),transparent 38%),linear-gradient(135deg,#fcf9ff,#f3eff8 58%,#fdf8ef);box-shadow:0 18px 55px rgba(58,45,79,.09)}
+#kc-travel .ta-hero-copy{position:relative;z-index:1;align-self:center}
+#kc-travel .ta-kicker{margin:0 0 10px;color:#88739f;font-size:.72rem;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
+#kc-travel .ta-hero h2{max-width:560px;margin:0 0 12px;color:#302940;font:400 clamp(2rem,4.5vw,3.8rem)/1.02 Georgia,serif;letter-spacing:-.035em}
+#kc-travel .ta-hero p:not(.ta-kicker){max-width:550px;color:#696276;line-height:1.7}
+#kc-travel .ta-hero-art{position:relative;min-height:230px;display:grid;place-items:center;isolation:isolate}
+#kc-travel .ta-orbit{position:absolute;width:min(78%,290px);aspect-ratio:1;border:1px solid rgba(137,116,166,.38);border-radius:50%;box-shadow:0 0 0 22px rgba(255,255,255,.22),0 0 0 46px rgba(255,255,255,.13)}
+#kc-travel .ta-orbit:before,#kc-travel .ta-orbit:after{content:"";position:absolute;inset:12%;border:1px dashed rgba(137,116,166,.42);border-radius:50%;transform:rotate(58deg) scaleX(.42)}
+#kc-travel .ta-orbit:after{transform:rotate(-48deg) scaleX(.42)}
+#kc-travel .ta-planet{position:relative;width:min(58%,210px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 32% 26%,#fff7dd 0 4%,transparent 5%),radial-gradient(ellipse at 38% 30%,#b5c5b5 0 13%,transparent 14%),radial-gradient(ellipse at 70% 63%,#b8a4c9 0 17%,transparent 18%),radial-gradient(circle at 35% 35%,#dce8df,#9cb5b0 48%,#718c9a 76%,#566b82);box-shadow:inset -22px -18px 35px rgba(38,48,72,.25),0 22px 45px rgba(66,57,87,.2)}
+#kc-travel .ta-planet:after{content:"";position:absolute;inset:0;border-radius:50%;background:linear-gradient(115deg,transparent 42%,rgba(255,255,255,.3) 50%,transparent 60%)}
+#kc-travel .ta-orbit-label{position:absolute;z-index:2;padding:7px 11px;border:1px solid rgba(255,255,255,.8);border-radius:999px;background:rgba(255,255,255,.76);backdrop-filter:blur(12px);color:#51465f;font-size:.72rem;font-weight:750;box-shadow:0 5px 18px rgba(51,42,68,.08)}
+#kc-travel .ta-orbit-label.one{top:12%;right:3%}#kc-travel .ta-orbit-label.two{bottom:12%;left:0}
+#kc-travel .ta-stats{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+#kc-travel .ta-stat{padding:9px 12px;border:1px solid rgba(169,149,201,.24);border-radius:14px;background:rgba(255,255,255,.62);color:#625970;font-size:.78rem}
+#kc-travel .ta-stat strong{color:#473b59}
+#kc-travel .ta-section-label{margin:30px 0 12px;color:#8a769f;font-size:.72rem;font-weight:850;letter-spacing:.14em;text-transform:uppercase}
+#kc-travel .ta-city-rail{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:12px 0 20px}
+#kc-travel .ta-city-card{position:relative;min-width:0;min-height:112px;padding:14px 12px;border:1px solid rgba(169,149,201,.28);border-radius:18px;background:linear-gradient(145deg,rgba(255,255,255,.94),rgba(245,240,250,.86));color:#342d42;text-align:left;transition:transform .2s,border-color .2s,box-shadow .2s}
+#kc-travel .ta-city-card:hover{transform:translateY(-3px);box-shadow:0 10px 24px rgba(66,53,88,.1)}
+#kc-travel .ta-city-card[aria-pressed=true]{border-color:#9c83ba;background:linear-gradient(145deg,#fff,#eee6f6);box-shadow:0 0 0 2px rgba(156,131,186,.14),0 10px 25px rgba(66,53,88,.09)}
+#kc-travel .ta-city-card .ta-city-symbol{display:grid;place-items:center;width:34px;height:34px;margin-bottom:9px;border-radius:12px;background:linear-gradient(135deg,#eee7f6,#f9edda);color:#806b9a;font-size:1.1rem}
+#kc-travel .ta-city-card strong{display:block;font:600 .96rem Georgia,serif}
+#kc-travel .ta-city-card small{display:block;margin-top:4px;color:#81798d;font-size:.72rem;line-height:1.3}
+#kc-travel .ta-route-strip{display:flex;align-items:center;gap:10px;overflow-x:auto;padding:13px 15px;border:1px solid rgba(169,149,201,.2);border-radius:18px;background:rgba(255,255,255,.58)}
+#kc-travel .ta-route-stop{display:flex;align-items:center;gap:8px;white-space:nowrap;color:#655c73;font-size:.78rem}
+#kc-travel .ta-route-stop i{width:9px;height:9px;border-radius:50%;background:#b49ccf;box-shadow:0 0 0 4px rgba(180,156,207,.15)}
+#kc-travel .ta-route-line{width:34px;height:1px;flex:0 0 34px;background:linear-gradient(90deg,#c2b1d5,#ddc18d)}
+#kc-travel .travel-stage{height:min(48vh,420px);min-height:280px;margin-top:18px;border:1px solid rgba(169,149,201,.3);border-radius:24px;background:radial-gradient(ellipse at 50% 40%,#526c7c 0%,#263d55 55%,#1c293f 100%);box-shadow:inset 0 0 55px rgba(8,18,35,.18),0 14px 36px rgba(38,39,61,.12)}
+#kc-travel .travel-toolbar{padding:10px 12px;border:1px solid rgba(169,149,201,.2);border-radius:18px;background:rgba(255,255,255,.7)}
+#kc-travel .travel-action{border-color:rgba(145,123,170,.35);background:#f8f4fc;color:#544666}
+#kc-travel .travel-action:hover,#kc-travel .travel-action:focus-visible{background:#eee6f6;color:#352a46}
+#kc-travel .travel-status{background:rgba(255,255,255,.8);border:1px solid rgba(169,149,201,.16)}
+#kc-travel .travel-place{border-color:rgba(169,149,201,.22);border-radius:20px;background:linear-gradient(145deg,rgba(255,255,255,.96),rgba(246,241,250,.92));box-shadow:0 10px 28px rgba(50,42,68,.06)}
+#kc-travel .travel-place h3{font-family:Georgia,serif;font-weight:500;font-size:1.22rem}
+#kc-travel .travel-place small{color:#8d76a6}
+#kc-travel .travel-place-map-options summary,#kc-travel .travel-map-links a{border-color:#d9cfe3;background:rgba(255,255,255,.8);color:#655476}
+#kc-travel .travel-filter>summary{border-color:rgba(169,149,201,.35);background:rgba(255,255,255,.72)}
+#kc-travel .travel-filter-panel{padding:16px;border:1px solid rgba(169,149,201,.2);border-radius:18px;background:rgba(255,255,255,.65)}
+#kc-travel .travel-filter-controls select{border-color:#d6cbe2;border-radius:13px}
+#kc-travel .ta-family-flight{padding:clamp(18px,3vw,28px);border:1px solid rgba(216,185,121,.35);border-radius:24px;background:radial-gradient(circle at 95% 0,rgba(216,185,121,.2),transparent 35%),linear-gradient(135deg,#fffaf0,#f6f1fa)}
+#kc-travel .ta-flight-card{position:relative;overflow:hidden;border-radius:18px;background:linear-gradient(130deg,#d9e3ed,#f4d8c8 48%,#7f8eaa);min-height:165px;padding:18px;display:flex;flex-direction:column;justify-content:end;color:#293449}
+#kc-travel .ta-flight-card:nth-child(2){background:linear-gradient(130deg,#d7e5ed,#d8c8df 52%,#6c7d99)}
+#kc-travel .ta-flight-card:before{content:"";position:absolute;width:180px;height:70px;right:-20px;top:15px;border:1px solid rgba(255,255,255,.7);border-radius:50%;transform:rotate(-22deg);box-shadow:0 0 0 14px rgba(255,255,255,.12),0 0 0 30px rgba(255,255,255,.1)}
+#kc-travel .ta-flight-card>*{position:relative}
+@media(max-width:850px){#kc-travel .ta-city-rail{grid-template-columns:repeat(3,minmax(0,1fr))}#kc-travel .ta-hero{grid-template-columns:1fr 240px}}
+@media(max-width:620px){#kc-travel .ta-hero{grid-template-columns:1fr;padding:22px}#kc-travel .ta-hero-art{min-height:190px}#kc-travel .ta-city-rail{grid-template-columns:repeat(2,minmax(0,1fr))}#kc-travel .ta-city-card{min-height:100px}#kc-travel .travel-stage{height:340px}}
+@media(prefers-reduced-motion:reduce){#kc-travel .ta-city-card{transition:none}}
