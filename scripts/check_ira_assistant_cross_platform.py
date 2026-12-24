@@ -110,7 +110,7 @@ checks.update({
 })
 
 checks.update({
-    "Ira offers Firn as an explicit Android local-only model provider": 'value="firn"' in page and 'id="ira-firn-settings"' in page and 'mode)==="firn"' in runtime and 'v==="firn"' in ai_mode,
+    "Ira offers Firn as an explicit Android local-only model provider": 'value="firn"' in page and 'id="ira-firn-settings"' in page and '==="firn")return firnRequest();' in runtime and 'v==="firn"' in ai_mode,
     "Ira Android chat calls the native Firn bridge and resolves its callback": "KCFirnBridge" in runtime and "resolveFirnChat" in runtime and "bridge.chat(JSON.stringify(payload),endpoint,pin,fingerprint,id)" in runtime,
     "Android MainActivity exposes Firn only to the trusted local WebView origin": '"KCFirnBridge"' in android_home and "FirnClient.INSTANCE.chat" in android_home and "deliverFirnCallback" in android_home and '"https".equals(caller.getScheme())' in android_home,
     "Firn client pairs with one-time PIN and signs requests with Ed25519": '"/v1/pair"' in firn_client and '"Firn-Ed25519:$timestamp"' in firn_client and "KeyGenParameterSpec" in firn_client,
