@@ -22,6 +22,7 @@ desktop = read("desktop/main.cjs")
 pwa_install = read("assets/js/pwa-install.js")
 desktop_package = read("desktop/package.json")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
+firn_client = read("mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt")
 checks = {
     "Ira assistant page uses the supplied full-body portrait asset": "ira-fullbody.webp.b64" in page and "assistant-fullbody" in page and 'alt="Ирочка"' in page,
     "assistant photo canvas is present and becomes visible after the source portrait loads": "data-ira-3d" in page and "canvas.hidden = false" in avatar and ".assistant-avatar{position:relative;display:grid!important" in page and "canvas[data-ira-3d][hidden]" in page,
@@ -108,6 +109,14 @@ checks.update({
     "Ira portrait is compact without removing the photo stage or voice animation": "min-height:240px" in page and ".assistant-avatar.is-speaking{" in page and ".assistant-avatar.is-listening{" in page and "data-ira-3d" in page,
 })
 
+checks.update({
+    "Ira offers Firn as an explicit Android local-only model provider": 'value="firn"' in page and 'id="ira-firn-settings"' in page and 'mode)==="firn"' in runtime and 'v==="firn"' in ai_mode,
+    "Ira Android chat calls the native Firn bridge and resolves its callback": "KCFirnBridge" in runtime and "resolveFirnChat" in runtime and "bridge.chat(JSON.stringify(payload),endpoint,pin,fingerprint,id)" in runtime,
+    "Android MainActivity exposes Firn only to the trusted local WebView origin": '"KCFirnBridge"' in android_home and "FirnClient.INSTANCE.chat" in android_home and "deliverFirnCallback" in android_home and '"https".equals(caller.getScheme())' in android_home,
+    "Firn client pairs with one-time PIN and signs requests with Ed25519": '"/v1/pair"' in firn_client and '"Firn-Ed25519:$timestamp"' in firn_client and "KeyGenParameterSpec" in firn_client,
+    "Firn TLS is pinned to the QR SHA-256 fingerprint without trust-all bypass": "X509TrustManager" in firn_client and "MessageDigest.getInstance(\"SHA-256\")" in firn_client and "hostnameVerifier = HttpsURLConnection.getDefaultHostnameVerifier()" in firn_client and "Trust-all" not in firn_client,
+    "Standalone Android Ira activity also exposes Firn bridge": '"KCFirnBridge"' in android and "FirnClient.chat" in android,
+})
 checks["browser assistant verifies loopback bridge health before posting and explains Chrome local-network denial"] = 'fetch(bridge+"/health"' in runtime and 'fetch(bridge+"/chat"' in runtime and "разрешение доступа к локальной сети" in runtime
 catalog = read("assets/js/ira-page-context.js")
 checks.update({
