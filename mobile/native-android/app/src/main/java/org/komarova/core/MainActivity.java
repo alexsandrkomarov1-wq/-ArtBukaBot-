@@ -144,7 +144,9 @@ public final class MainActivity extends ComponentActivity {
             @JavascriptInterface public void chat(String payloadJson, String serverUrl, String pin, String fingerprint, String callbackId) {
                 Uri caller = Uri.parse(webView == null ? "" : webView.getUrl());
                 if (!"https".equals(caller.getScheme()) || !"localhost".equals(caller.getHost()) || callbackId == null || callbackId.length() > 80) {
-                    deliverFirnCallback(callbackId == null ? "" : callbackId, new JSONObject().putSafe("ok", false).putSafe("error", "Firn bridge разрешён только внутренним страницам KOMAROVA_CORE."));
+                    JSONObject denied = new JSONObject();
+                    try { denied.put("ok", false).put("error", "Firn bridge разрешён только внутренним страницам KOMAROVA_CORE."); } catch (Exception ignored) {}
+                    deliverFirnCallback(callbackId == null ? "" : callbackId, denied);
                     return;
                 }
                 new Thread(() -> {
