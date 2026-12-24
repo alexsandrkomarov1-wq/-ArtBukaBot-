@@ -1,4 +1,4 @@
-# KOMAROVA_CORE local browser bridge and optional Qwen3 launcher.
+# KOMAROVA_CORE local browser bridge and Llama 3.2 1B launcher.
 # Run with PowerShell 7 on the PC that stores the local model.
 # The model and bridge bind to loopback only; nothing is exposed to the LAN.
 $ErrorActionPreference = "Stop"
@@ -24,33 +24,36 @@ function Get-LoadedModel {
   return $null
 }
 
-# Reuse any ready local model. If none is running, discover the AI folder and start Qwen3.
+# Reuse only the requested Llama model. Never silently substitute another model.
 $model = Get-LoadedModel
+if ($model -and $model -notmatch '(?i)Llama-3\.2-1B-Instruct-Q4_K_M') {
+  throw "На порту 8080 уже запущена другая модель: $model. Остановите только этот llama-server и повторите запуск; скрипт не будет подменять модель молча."
+}
 if (-not $model) {
-  $AiRoot = Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):\KOMAROVA_CORE\AI" } | Where-Object { (Test-Path -LiteralPath (Join-Path $_ "runtime\llama.cpp-build\bin\llama-server.exe")) -and (Test-Path -LiteralPath (Join-Path $_ "models\Qwen3-1.7B-Q4_K_M.gguf")) } | Select-Object -First 1
-  if (-not $AiRoot) { throw "Не найдена папка KOMAROVA_CORE\AI с llama-server.exe и моделью Qwen3 ни на одном подключённом диске." }
+  $AiRoot = Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):\KOMAROVA_CORE\AI" } | Where-Object { (Test-Path -LiteralPath (Join-Path $_ "runtime\llama.cpp-build\bin\llama-server.exe")) -and (Test-Path -LiteralPath (Join-Path $_ "models\Llama-3.2-1B-Instruct-Q4_K_M.gguf")) } | Select-Object -First 1
+  if (-not $AiRoot) { throw "Не найдена Llama-3.2-1B-Instruct-Q4_K_M.gguf вместе с llama-server.exe в KOMAROVA_CORE\AI ни на одном подключённом диске." }
   $ModelExe = Join-Path $AiRoot "runtime\llama.cpp-build\bin\llama-server.exe"
-  $ModelPath = Join-Path $AiRoot "models\Qwen3-1.7B-Q4_K_M.gguf"
+  $ModelPath = Join-Path $AiRoot "models\Llama-3.2-1B-Instruct-Q4_K_M.gguf"
   $LogRoot = $AiRoot
   if (-not (Test-Path -LiteralPath $ModelExe -PathType Leaf)) {
     throw "Не найден llama-server.exe: $ModelExe"
   }
   if (-not (Test-Path -LiteralPath $ModelPath -PathType Leaf)) {
-    throw "Не найдена модель Qwen3: $ModelPath"
+    throw "Не найдена модель Llama 3.2 1B: $ModelPath"
   }
   $modelFile = Get-Item -LiteralPath $ModelPath
-  if ($modelFile.Length -lt 100MB) {
+  if ($modelFile.Length -lt 500MB) {
     $modelSizeMB = [math]::Round($modelFile.Length / 1MB, 1)
-    throw "Файл Qwen3 неполный или повреждён: $modelSizeMB MB. Нужен полноценный GGUF-файл (не менее 100 MB). Существующий файл не удалён и не заменён."
+    throw "Файл Llama выглядит неполным: $modelSizeMB MB. Ожидается полноценный GGUF около 770 MB. Исходный файл не изменён."
   }
   New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
-  $stdout = Join-Path $LogRoot "qwen-server.log"
-  $stderr = Join-Path $LogRoot "qwen-server-error.log"
+  $stdout = Join-Path $LogRoot "llama-3.2-1b-server.log"
+  $stderr = Join-Path $LogRoot "llama-3.2-1b-server-error.log"
   $tcp = [System.Net.Sockets.TcpClient]::new()
   $serverPortOpen = $false
   try { $tcp.Connect("127.0.0.1", 8080); $serverPortOpen = $true } catch {} finally { $tcp.Dispose() }
   if (-not $serverPortOpen) {
-    Write-Host "Запускаю Qwen3 на CPU, порт 8080…" -ForegroundColor Cyan
+    Write-Host "Запускаю Llama 3.2 1B Q4_K_M на CPU, порт 8080…" -ForegroundColor Cyan
     $serverProcess = Start-Process -FilePath $ModelExe -ArgumentList @("--host","127.0.0.1","--port","8080","-m",$ModelPath,"-c","2048","-ngl","0") -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
   } else {
     Write-Host "Сервер 8080 уже запущен, ожидаю завершения загрузки модели…" -ForegroundColor Cyan
@@ -61,12 +64,12 @@ if (-not $model) {
     $model = Get-LoadedModel
     if ($model) { break }
     if ($serverProcess -and $serverProcess.HasExited) {
-      throw "llama-server завершился при загрузке Qwen3. Проверьте лог: $stderr"
+      throw "llama-server завершился при загрузке Llama 3.2 1B. Проверьте лог: $stderr"
     }
     Start-Sleep -Seconds 2
   }
   if (-not $model) {
-    throw "Qwen3 не стала доступна за 240 секунд. Проверьте $stderr, свободную память и место на диске с KOMAROVA_CORE\AI."
+    throw "Llama 3.2 1B не стала доступна за 240 секунд. Проверьте $stderr, свободную память и место на диске с KOMAROVA_CORE\AI."
   }
 }
 Write-Host "Локальная модель готова: $model" -ForegroundColor Green
