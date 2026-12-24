@@ -43,9 +43,9 @@ description: Единый локальный диалог Ирочки с кон
 <p class="ai-note" id="ai-model-note">Модель ещё не определена.</p>
 <p class="ai-note" id="ai-context-status">Контекст открытой страницы ещё не прочитан.</p>
 </div>
-<p class="ai-note"><strong>Первый запуск в браузере:</strong> скачайте скрипт ниже и откройте его через PowerShell 7. Он найдёт папку KOMAROVA_CORE\AI на подключённом диске, использует уже запущенную модель или запустит Qwen3, дождётся готовности и включит отдельный мост на порту 8766. Старый процесс на 8765 не затрагивается. Окно PowerShell нужно оставить открытым. Остановка: Ctrl+C.</p>
+<p class="ai-note"><strong>Первый запуск в браузере:</strong> скачайте скрипт ниже и откройте его через PowerShell 7. Он найдёт папку KOMAROVA_CORE\AI на подключённом диске, использует уже запущенную Llama 3.2 1B или запустит файл Llama-3.2-1B-Instruct-Q4_K_M.gguf с диска KOMAROVA_CORE, дождётся готовности и включит отдельный мост на порту 8766. Старый процесс на 8765 не затрагивается. Окно PowerShell нужно оставить открытым. Остановка: Ctrl+C.</p>
 <p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать и запустить локальный ИИ-мост</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-pocketpal-1" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-3" defer></script>
-<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261223-pocketpal-1" defer></script>
+<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261224-windows-llama-1" defer></script>
