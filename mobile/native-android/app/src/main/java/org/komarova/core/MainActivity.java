@@ -207,7 +207,7 @@ public final class MainActivity extends ComponentActivity {
 
     private void deliverFirnCallback(String callbackId, JSONObject result) {
         String callback = "(function(){var id=" + JSONObject.quote(callbackId) + ";var data=" + result.toString()
-            + ";if(window.KCFirnBridgeCallbacks&&window.KCFirnBridgeCallbacks.resolve){window.KCFirnBridgeCallbacks.resolve(id,data);}})();";
+            + ";if(window.KCNativeVoice&&window.KCNativeVoice.resolveFirnChat){window.KCNativeVoice.resolveFirnChat(id,data);}})();";
         if (webView != null) webView.evaluateJavascript(callback, null);
     }
 
