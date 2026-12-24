@@ -60,9 +60,10 @@ async function ask(prompt,localRequest,pocketpalRequest){
 function init(){
  const select=$("ira-ai-mode");if(!select||select.dataset.ready)return;select.dataset.ready="1";
  const pocketpalSettings=$("ira-pocketpal-settings");
- const syncProviderUi=()=>{if(pocketpalSettings)pocketpalSettings.hidden=select.value!=="pocketpal";};
+ const firnSettings=$("ira-firn-settings");
+ const syncProviderUi=()=>{if(pocketpalSettings)pocketpalSettings.hidden=select.value!=="pocketpal";if(firnSettings)firnSettings.hidden=select.value!=="firn";};
  syncProviderUi();
- select.addEventListener("change",()=>{const v=select.value;syncProviderUi();status(v==="local"?"Локальный режим: облако выключено.":v==="pocketpal"?"PocketPal: только локальный API на этом устройстве; интернет-резерв не используется.":v==="internet"?"Интернет-режим: нужен Google-вход и согласие на каждое сообщение.":"Авто: локально в первую очередь; облачный резерв только с согласием.");});
+ select.addEventListener("change",()=>{const v=select.value;syncProviderUi();status(v==="local"?"Локальный режим: облако выключено.":v==="pocketpal"?"PocketPal: только локальный API на этом устройстве; интернет-резерв не используется.":v==="firn"?"Firn: локальная модель и HTTPS-сервер на телефоне; интернет-резерв отключён.":v==="internet"?"Интернет-режим: нужен Google-вход и согласие на каждое сообщение.":"Авто: локально в первую очередь; облачный резерв только с согласием.");});
  $("ira-ai-google-signin")?.addEventListener("click",startSignIn);
  $("ira-ai-cloud-consent")?.addEventListener("change",e=>{if(e.target.checked)status("Согласие относится к облачной отправке текущего сообщения. История не отправляется.","warning");});
  loadConfig();
