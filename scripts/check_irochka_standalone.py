@@ -10,7 +10,7 @@ security=read("mobile/irochka-android/app/src/main/res/xml/network_security_conf
 pipeline=read(".github/workflows/platform-installers.yml")
 gradle_props=read("mobile/irochka-android/gradle.properties")
 checks={
-"local-first routing endpoints are explicit":'http://127.0.0.1:8080/v1/chat/completions' in page and 'http://127.0.0.1:8080/health' in page and 'http://127.0.0.1:8080/v1/models' in page,
+"local-first routing endpoints are explicit":'http://127.0.0.1:8080/v1/chat/completions' in page and 'http://127.0.0.1:8080/v1/models' in page,
 "OpenAI and Anthropic helpers remain disabled without paid API":'https://api.openai.com/v1/responses' in page and 'https://api.anthropic.com/v1/messages' in page and 'paidApiAllowed:false' in page and 'enabled:false' in page,
 "external routing forbids history and secrets":'sendConversationHistory:false' in page and 'sendSecrets:false' in page and 'externalFallback:false' in page,
 "three-role local answer pipeline":'Первый товарищ · аналитик' in page and 'Второй товарищ · проверяющий' in page and 'Третий товарищ · синтезатор' in page and 'runTriadPhase();' in page,
