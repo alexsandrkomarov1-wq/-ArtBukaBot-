@@ -1,34 +1,42 @@
 {
   "schema_version": 1,
   "project": "KOMAROVA_CORE",
-  "status": "published_platform_release_physical_validation_pending",
-  "updated_at": "2026-12-20",
-  "canonical_target_version": "1.2.7",
+  "status": "platform_run2275_published_device_validation_pending",
+  "updated_at": "2026-12-25",
+  "canonical_target_version": "1.2.21",
   "version_alignment": {
     "android": {
-      "source_version": "1.2.7",
-      "verified_artifact_version": "1.2.7",
-      "verified_artifact_source_commit": "5d559aa445d6393199bd1312d294bb3852af8dc0",
+      "source_version": "1.2.21",
+      "verified_artifact_version": "1.2.21",
+      "version_code": 102275,
+      "verified_artifact_source_commit": "e4d2cb579157878f4bd2d103fe5162d93802c1c6",
       "required_action": "physical_install_update_and_data_continuity_validation_on_samsung_m55"
     },
     "windows_macos_linux": {
-      "source_version": "1.2.7",
-      "last_verified_artifact_version": "1.2.7",
-      "last_verified_artifact_source_commit": "5d559aa445d6393199bd1312d294bb3852af8dc0",
+      "source_version": "1.2.21",
+      "last_verified_artifact_version": "1.2.21",
+      "verified_artifact_source_commit": "e4d2cb579157878f4bd2d103fe5162d93802c1c6",
       "required_action": "physical_platform_install_validation_and_signing_status_review"
     }
   },
   "verified_builds": {
-    "platform_installer_run": 50621135048,
-    "platform_installer_run_number": 1460,
-    "source_commit": "5d559aa445d6393199bd1312d294bb3852af8dc0",
+    "platform_installer_run": 51858207251,
+    "platform_installer_run_number": 2275,
+    "source_commit": "e4d2cb579157878f4bd2d103fe5162d93802c1c6",
     "all_native_build_jobs": "success",
-    "release_tag": "platform-run1460",
-    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460",
-    "android_apksigner": "verified_v2_expected_certificate",
-    "windows_authenticode": "unsigned",
+    "pages_job": "success",
+    "release_publication": "success",
+    "release_tag": "platform-run2275",
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2275",
+    "android_version": "1.2.21",
+    "android_version_code": 102275,
+    "desktop_version": "1.2.21",
+    "android_signing": "verified_during_ci_with_configured_owner_keystore",
+    "windows_authenticode": "unsigned_unless_signing_secrets_configured",
     "linux_signing": "unsigned",
-    "macos_signing_and_notarization": "unsigned_notarized_no",
+    "macos_signing_and_notarization": "not_confirmed",
+    "recovery_checkpoint": "published_and_verified_in_release",
+    "sha256_manifest": "published_and_verified_in_release",
     "physical_device_validation": "pending"
   },
   "implemented_repository_corrections": [
@@ -50,47 +58,51 @@
     }
   ],
   "blocking_gates": {
-    "rebuild_desktop_packages_from_current_main": "passed_run_1460",
-    "rerun_main_stability_audit_after_cache_assertion_fix": "passed_run_1509",
     "end_to_end_authenticated_cloud_sync": "not_implemented_or_not_verified",
     "durable_offline_outbox_and_cross_device_reconciliation": "not_verified",
-    "windows_macos_linux_signing": "not_configured",
-    "macos_notarization": "not_configured",
+    "windows_authenticode_signing": "not_configured_or_not_verified",
+    "macos_signing_and_notarization": "not_configured_or_not_verified",
     "macos_intel_x64_package": "not_built",
     "native_ios_ipados_ipa": "not_built",
     "physical_install_update_and_data_continuity": "not_verified",
-    "hardware_resource_measurements": "not_verified"
+    "hardware_resource_measurements": "not_verified",
+    "runtime_feature_parity_across_platforms": "not_verified"
   },
   "backend_connection_check": {
     "supabase_mcp_project_list": "no_projects_returned",
     "project_ref_in_repository": "rwxpuskxjwkzvgymfvdf",
     "live_backend_state": "not_inspected_through_connected_supabase_project"
   },
-  "distribution_policy": "Do not label or distribute this as a complete synchronized cross-platform release until all blocking gates relevant to the target platform matrix pass.",
-  "last_code_change_commit": "5d559aa445d6393199bd1312d294bb3852af8dc0",
+  "distribution_policy": "Do not label the project complete or claim full cross-device synchronization until platform-specific blocking gates and physical-device tests pass. CI publication and Pages/Worker SHA agreement are confirmed for platform-run2275.",
+  "last_code_change_commit": "e4d2cb579157878f4bd2d103fe5162d93802c1c6",
   "latest_published_release": {
-    "tag": "platform-run1460",
-    "workflow_run_id": 50621135048,
-    "workflow_run_number": 1460,
-    "source_commit": "5d559aa445d6393199bd1312d294bb3852af8dc0",
-    "published_at": "2026-12-20T11:52:39Z",
+    "tag": "platform-run2275",
+    "workflow_run_id": 51858207251,
+    "workflow_run_number": 2275,
+    "source_commit": "e4d2cb579157878f4bd2d103fe5162d93802c1c6",
+    "published_at": "2026-12-25T22:41:27Z",
     "android": {
-      "version": "1.2.7",
-      "version_code": 101460,
+      "version": "1.2.21",
+      "version_code": 102275,
       "package_id": "org.komarova.core",
       "asset": "Ira-Komarova-Android-Release.apk",
-      "size_bytes": 68698702,
-      "sha256": "648e73da7b8bf4ac9382004a5cf5e7caa2b601f43c1cd75991a52c2717ff13a6",
-      "certificate_sha256": "6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925",
-      "apksigner": "verified_v2"
+      "signing": "verified_during_ci_with_configured_owner_keystore"
     },
     "desktop": {
-      "version": "1.2.7",
-      "windows_authenticode": "unsigned",
+      "version": "1.2.21",
+      "windows_authenticode": "unsigned_unless_configured",
       "linux_appimage": "unsigned",
-      "macos_arm64_dmg": "unsigned_notarization_not_performed"
+      "macos_arm64_dmg": "signature_and_notarization_not_confirmed"
     },
-    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1460"
+    "assets": {
+      "platform_bundle": "KOMAROVA_CORE-All-Platform-Installers.zip",
+      "recovery_checkpoint": "KOMAROVA_CORE-Recovery-Checkpoint.zip",
+      "checksums": "SHA256SUMS.txt"
+    },
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2275",
+    "pages_worker_release_gate": "passed_same_commit_sha_runtime_assets_and_health",
+    "physical_device_validation": "pending",
+    "cloud_sync": "not_verified_end_to_end"
   },
   "historical_verified_builds_2026_12_18": {
     "platform_installer_run": 50180703611,
