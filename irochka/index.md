@@ -33,6 +33,14 @@ button,textarea{font:inherit}button{border:1px solid #d9cfe0;border-radius:14px;
 (() => {
 "use strict";
 const $=id=>document.getElementById(id),bridge=window.IraAppBridge||null;
+const ROUTING=Object.freeze({
+ local:{health:"http://127.0.0.1:8080/health",models:"http://127.0.0.1:8080/v1/models",chat:"http://127.0.0.1:8080/v1/chat/completions",model:"qwen2.5-1.5b-instruct-q4_k_m.gguf"},
+ helpers:{
+  openai:{endpoint:"https://api.openai.com/v1/responses",enabled:false,requiresExplicitConsent:true,paidApiAllowed:false},
+  anthropic:{endpoint:"https://api.anthropic.com/v1/messages",enabled:false,requiresExplicitConsent:true,paidApiAllowed:false}
+ },
+ policy:{localFirst:true,externalFallback:false,sendConversationHistory:false,sendSecrets:false,automaticCodeChanges:false}
+});
 const stage=$("stage"),status=$("status"),state=$("state"),messages=$("messages"),input=$("input"),mic=$("mic"),send=$("send");
 const history=[{role:"system",content:"Ты Ирочка, доброжелательный семейный помощник. Отвечай по-русски, естественно, тепло и по делу. Не выдумывай факты. Если не знаешь, честно скажи."}];
 let busy=false,callbackCounter=0;
@@ -68,6 +76,12 @@ $("power").addEventListener("click",()=>{if(bridge&&bridge.stopModel)bridge.stop
 $("close").addEventListener("click",()=>{if(bridge&&bridge.closeApp)bridge.closeApp();});
 const portrait=$("portrait");
 fetch(portrait.dataset.source,{cache:"force-cache",credentials:"omit"}).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.text();}).then(encoded=>{const binary=atob(encoded.trim()),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));portrait.onload=()=>URL.revokeObjectURL(url);portrait.src=url;}).catch(error=>{status.textContent="Не удалось открыть фотографию: "+error.message;addMessage("assistant","Фотография не загрузилась из пакета приложения.",true);});
-if(!bridge)status.textContent="Открой Ирочку из отдельного Android-приложения";
+if(bridge&&typeof bridge.checkConnection==="function"){
+ bridge.checkConnection("startup-"+Date.now());
+}else if(!bridge)status.textContent="Открой Ирочку из отдельного Android-приложения";
+window.IraApp.resolveConnection=function(result){
+ if(result&&result.ok){status.textContent="Qwen 2.5 подключена · локально";setMode("idle","Локальная модель готова");}
+ else{status.textContent="Локальная модель запустится при первом сообщении";setMode("idle","Локальный режим · без облачных расходов");}
+};
 })();
 </script></body></html>
