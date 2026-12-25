@@ -4,7 +4,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // Release contract: each production main revision must rebuild this Worker so runtime and Pages asset SHAs converge.
 // Ira context integration: the shared page reader, global page-index lookup and local PocketPal adapter ship in the same Pages/Worker source revision.
 // Cloud chat remains prompt-only; page context and conversation history stay on the selected local engine.
-// Platform release 1.2.18 carries the same shared site bundle into the Android and desktop packages.
+// Platform release 1.2.19 carries the same shared site bundle into the Android and desktop packages.
 // The legacy local process on 8765 is left untouched; the new browser bridge uses 8766.
 // This final revision also routes Android PocketPal replies back to the embedded same-origin Ira frame.
 // The production build, Pages bundle and native packages are validated from the same main commit.
