@@ -50,7 +50,7 @@ checks = {
     "photo canvas visibly animates and resumes after page restoration": "pageshow" in avatar and "Math.sin(now * .0009) * .022" in avatar and "Math.sin(now * .009) * .012" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261225-dialogue-persist-2" in page and "20261224-firn-android-1" in page and "20261223-category-catalog-3" in page,
+    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261225-qwen3-bridge-2" in page and "20261224-firn-android-1" in page and "20261223-category-catalog-3" in page,
     "cloud config failure is reported separately and does not mislabel local AI as unavailable": "Облачный резерв недоступен" in ai_mode and 'selectedMode==="local"||selectedMode==="pocketpal"' in ai_mode,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
@@ -148,7 +148,7 @@ checks.update({
     "Ira state is reported to the floating launcher": 'kc-ira-state' in read("assets/js/live-assistant.js") and 'launcher.dataset.state = data.state' in read("assets/js/assistant-floating-panel.js"),
     "embedded Ira panel retains the chat and microphone card": 'html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:block!important}' in page,
     "Ira chat history and draft are restored from local storage": 'kc-ira-dialogue-v1' in read("assets/js/live-assistant.js") and 'kc-ira-draft-v1' in read("assets/js/live-assistant.js") and 'restoreDialogueHistory()' in read("assets/js/live-assistant.js"),
-    "Updated Ira voice and navigation assets have cache-busting versions": '20261225-long-press-1' in read("_layouts/default.html") and '20261225-dialogue-persist-2' in read("assistant/index.md"),
+    "Updated Ira voice and navigation assets have cache-busting versions": '20261225-long-press-1' in read("_layouts/default.html") and '20261225-qwen3-bridge-2' in read("assistant/index.md"),
 })
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
