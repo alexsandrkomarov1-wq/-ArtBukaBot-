@@ -1,10 +1,12 @@
 (function(root,factory){
   "use strict";
-  const api=factory();
+  const astronomy=typeof module!=="undefined"&&module.exports?require("./vendor/astronomy.browser.min.js"):root.Astronomy;
+  const api=factory(astronomy);
   if(typeof module!=="undefined"&&module.exports)module.exports=api;
   if(root)root.KCNatalEngine=api;
-})(typeof globalThis!=="undefined"?globalThis:this,function(){
+})(typeof globalThis!=="undefined"?globalThis:this,function(Astronomy){
   "use strict";
+  if(!Astronomy)throw new Error("Astronomy Engine не загружен. Проверь локальный файл эфемерид.");
   const RAD=Math.PI/180,DEG=180/Math.PI;
   const SIGNS=["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"];
   const CITIES=[
@@ -71,29 +73,11 @@
     ["Мехико","Мексика",19.4326,-99.1332,"America/Mexico_City"],
     ["Кейптаун","ЮАР",-33.9249,18.4241,"Africa/Johannesburg"]
   ];
-  const PLANETS=[
-    ["Солнце","earth",0],
-    ["Луна","moon",0],
-    ["Меркурий","mercury",0],
-    ["Венера","venus",0],
-    ["Марс","mars",0],
-    ["Юпитер","jupiter",0],
-    ["Сатурн","saturn",0],
-    ["Уран","uranus",0],
-    ["Нептун","neptune",0],
-    ["Плутон","pluto",0]
+
+  const BODIES=[
+    ["Солнце",Astronomy.Body.Sun],["Луна",Astronomy.Body.Moon],["Меркурий",Astronomy.Body.Mercury],["Венера",Astronomy.Body.Venus],["Марс",Astronomy.Body.Mars],
+    ["Юпитер",Astronomy.Body.Jupiter],["Сатурн",Astronomy.Body.Saturn],["Уран",Astronomy.Body.Uranus],["Нептун",Astronomy.Body.Neptune],["Плутон",Astronomy.Body.Pluto]
   ];
-  const ORBITS={
-    earth:[0,0,282.9404,1,0.016709,356.0470,0,0,0,0,0,0.9856002585],
-    mercury:[48.3313,7.0047,29.1241,0.387098,0.205635,168.6562,3.24587e-5,5.00e-8,1.01444e-5,0,5.59e-10,4.0923344368],
-    venus:[76.6799,3.3946,54.8910,0.723330,0.006773,48.0052,2.46590e-5,2.75e-8,1.38374e-5,0,-1.302e-9,1.6021302244],
-    mars:[49.5574,1.8497,286.5016,1.523688,0.093405,18.6021,2.11081e-5,-1.78e-8,2.92961e-5,0,2.516e-9,0.5240207766],
-    jupiter:[100.4542,1.3030,273.8777,5.20256,0.048498,19.8950,2.76854e-5,-1.557e-7,1.64505e-5,0,4.469e-9,0.0830853001],
-    saturn:[113.6634,2.4886,339.3939,9.55475,0.055546,316.9670,2.38980e-5,-1.081e-7,2.97661e-5,0,-9.499e-9,0.0334442282],
-    uranus:[74.0005,0.7733,96.6612,19.18171,0.047318,142.5905,1.3978e-5,1.9e-8,3.0565e-5,-1.55e-8,7.45e-9,0.011725806],
-    neptune:[131.7806,1.7700,272.8461,30.05826,0.008606,260.2471,3.0173e-5,-2.55e-7,-6.027e-6,2.15e-9,2.15e-9,0.005995147],
-    pluto:[110.3035,17.1417,113.7633,39.4817,0.248807,14.53,-1.08e-5,0,0,0,0,0.0039757]
-  };
   function norm(v){return ((v%360)+360)%360;}
   function rad(v){return v*RAD;}
   function deg(v){return v*DEG;}
@@ -101,76 +85,72 @@
   function zoneOffset(date,zone){
     const parts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",second:"2-digit",hourCycle:"h23"}).formatToParts(date);
     const p={};parts.forEach(x=>{if(x.type!=="literal")p[x.type]=Number(x.value);});
-    const asUtc=Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second);
-    return Math.round((asUtc-date.getTime())/60000);
+    return Math.round((Date.UTC(p.year,p.month-1,p.day,p.hour,p.minute,p.second)-date.getTime())/60000);
   }
   function wallTimeToUtc(dateText,timeText,zone){
     if(!zone)throw new Error("Укажи часовой пояс места рождения.");
     const d=dateText.split("-").map(Number),t=timeText.split(":").map(Number);
     if(d.length!==3||t.length<2||!d[0]||!d[1]||!d[2])throw new Error("Проверь дату и время рождения.");
-    const wall=Date.UTC(d[0],d[1]-1,d[2],t[0],t[1],0);
-    let guess=wall;
-    for(let i=0;i<4;i++){const offset=zoneOffset(new Date(guess),zone);guess=wall-offset*60000;}
-    const checkParts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(guess));
-    const check={};checkParts.forEach(x=>{if(x.type!=="literal")check[x.type]=Number(x.value);});
+    const wall=Date.UTC(d[0],d[1]-1,d[2],t[0],t[1],0);let guess=wall;
+    for(let i=0;i<5;i++)guess=wall-zoneOffset(new Date(guess),zone)*60000;
+    const parts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(guess));
+    const check={};parts.forEach(x=>{if(x.type!=="literal")check[x.type]=Number(x.value);});
     if(check.year!==d[0]||check.month!==d[1]||check.day!==d[2]||check.hour!==t[0]||check.minute!==t[1])throw new Error("Такого местного времени не существует из-за перехода на летнее или зимнее время. Проверь время рождения.");
     return new Date(guess);
   }
-  function solveKepler(m,e){
-    let E=m+e*Math.sin(m)*(1+e*Math.cos(m));
-    for(let i=0;i<12;i++){const delta=(E-e*Math.sin(E)-m)/(1-e*Math.cos(E));E-=delta;if(Math.abs(delta)<1e-10)break;}
-    return E;
+  function rawPosition(body,date){
+    if(body===Astronomy.Body.Sun){const p=Astronomy.SunPosition(date);return {longitude:norm(p.elon),latitude:p.elat,distance:p.vec.Length()};}
+    if(body===Astronomy.Body.Moon){const p=Astronomy.EclipticGeoMoon(date);return {longitude:norm(p.lon),latitude:p.lat,distance:p.dist};}
+    const v=Astronomy.GeoVector(body,date,true),p=Astronomy.Ecliptic(v);
+    return {longitude:norm(p.elon),latitude:p.elat,distance:v.Length()};
   }
-  function heliocentric(key,days){
-    const o=ORBITS[key],N=rad(norm(o[0]+o[6]*days)),inc=rad(o[1]+o[7]*days),w=rad(norm(o[2]+o[8]*days));
-    const a=o[3]+o[9]*days,e=o[4]+o[10]*days,M=rad(norm(o[5]+o[11]*days));
-    const E=solveKepler(M,e),xv=a*(Math.cos(E)-e),yv=a*Math.sqrt(1-e*e)*Math.sin(E),v=Math.atan2(yv,xv),r=Math.sqrt(xv*xv+yv*yv);
-    const x=r*(Math.cos(N)*Math.cos(v+w)-Math.sin(N)*Math.sin(v+w)*Math.cos(inc));
-    const y=r*(Math.sin(N)*Math.cos(v+w)+Math.cos(N)*Math.sin(v+w)*Math.cos(inc));
-    const z=r*Math.sin(v+w)*Math.sin(inc);
-    return {x:x,y:y,z:z};
-  }
-  function moonLongitude(days,sunMean){
-    const L=norm(218.316+13.176396*days),Mm=norm(134.963+13.064993*days),D=norm(297.850+12.190749*days),F=norm(93.272+13.229350*days);
-    const m=rad(Mm),d=rad(D),f=rad(F),sm=rad(sunMean);
-    return norm(L+6.289*Math.sin(m)+1.274*Math.sin(2*d-m)+0.658*Math.sin(2*d)+0.214*Math.sin(2*m)-0.186*Math.sin(sm)-0.114*Math.sin(2*f)+0.059*Math.sin(2*d-2*m)+0.057*Math.sin(2*d-m-sm)+0.053*Math.sin(2*d+m)+0.046*Math.sin(2*d-sm)-0.041*Math.sin(m-sm));
-  }
+  function signedAngle(delta){let d=norm(delta);if(d>180)d-=360;return d;}
   function positions(date){
-    const days=jd(date)-2451543.5,sunGeo=heliocentric("earth",days),earth={x:-sunGeo.x,y:-sunGeo.y,z:-sunGeo.z},sunMean=norm(356.0470+0.9856002585*days);
-    const sunLon=norm(deg(Math.atan2(sunGeo.y,sunGeo.x)));
-    const out=[{name:"Солнце",longitude:sunLon,latitude:0}];
-    out.push({name:"Луна",longitude:moonLongitude(days,sunMean),latitude:0});
-    ["mercury","venus","mars","jupiter","saturn","uranus","neptune","pluto"].forEach((key,i)=>{
-      const p=heliocentric(key,days),x=p.x-earth.x,y=p.y-earth.y,z=p.z-earth.z;
-      out.push({name:PLANETS[i+2][0],longitude:norm(deg(Math.atan2(y,x))),latitude:deg(Math.atan2(z,Math.sqrt(x*x+y*y)))});
+    return BODIES.map(([name,body])=>{
+      const p=rawPosition(body,date);let speed=null,retrograde=null;
+      if(body!==Astronomy.Body.Sun&&body!==Astronomy.Body.Moon){
+        const before=rawPosition(body,new Date(date.getTime()-43200000)),after=rawPosition(body,new Date(date.getTime()+43200000));
+        speed=signedAngle(after.longitude-before.longitude);retrograde=speed<0;
+      }
+      return {name,longitude:p.longitude,latitude:p.latitude,distance:p.distance,speed,retrograde};
     });
-    return out;
   }
   function angles(date,lat,lon){
-    const J=jd(date),T=(J-2451545)/36525;
-    const gmst=norm(280.46061837+360.98564736629*(J-2451545)+0.000387933*T*T-T*T*T/38710000);
-    const theta=rad(norm(gmst+lon)),phi=rad(lat),eps=rad(23.439291-0.0130042*T);
-    const asc=norm(deg(Math.atan2(-Math.cos(theta),Math.sin(eps)*Math.tan(phi)+Math.cos(eps)*Math.sin(theta))));
-    const mc=norm(deg(Math.atan2(Math.sin(theta),Math.cos(theta)*Math.cos(eps))));
-    return {ascendant:asc,mc:mc};
+    const T=(jd(date)-2451545)/36525;
+    const eps=(84381.406-46.836769*T-0.0001831*T*T+0.00200340*T*T*T-0.000000576*T*T*T*T-0.0000000434*T*T*T*T*T)/3600;
+    const gast=norm(Astronomy.SiderealTime(date)*15+lon),theta=rad(gast),phi=rad(lat),ob=rad(eps);
+    const asc=norm(deg(Math.atan2(-Math.cos(theta),Math.sin(ob)*Math.tan(phi)+Math.cos(ob)*Math.sin(theta))));
+    const mc=norm(deg(Math.atan2(Math.sin(theta),Math.cos(theta)*Math.cos(ob))));
+    return {ascendant:asc,mc:mc,obliquity:eps,gast};
   }
   function signAt(lon){const n=norm(lon),i=Math.floor(n/30);return {name:SIGNS[i],degree:n-i*30,index:i};}
   function aspects(list){
     const types=[["Соединение",0,8],["Секстиль",60,5],["Квадрат",90,6],["Трин",120,6],["Оппозиция",180,8]],out=[];
     for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
-      let d=Math.abs(norm(list[i].longitude-list[j].longitude));if(d>180)d=360-d;
-      types.forEach(a=>{const orb=Math.abs(d-a[1]);if(orb<=a[2])out.push({a:list[i].name,b:list[j].name,type:a[0],orb:Number(orb.toFixed(1))});});
+      const d=Math.abs(signedAngle(list[i].longitude-list[j].longitude));
+      types.forEach(a=>{const orb=Math.abs(d-a[1]);if(orb<=a[2])out.push({a:list[i].name,b:list[j].name,type:a[0],orb:Number(orb.toFixed(2))});});
     }
     return out;
   }
   function calculate(input){
     const lat=Number(input.latitude),lon=Number(input.longitude);
     if(!Number.isFinite(lat)||lat < -90||lat>90||!Number.isFinite(lon)||lon < -180||lon>180)throw new Error("Координаты должны быть в пределах широты −90…90 и долготы −180…180.");
-    const date=wallTimeToUtc(input.date,input.time,input.timeZone);
-    const p=positions(date),a=angles(date,lat,lon);
-    const bodies=p.map(x=>({name:x.name,longitude:Number(x.longitude.toFixed(3)),sign:signAt(x.longitude).name,signDegree:Number(signAt(x.longitude).degree.toFixed(2)),house:Math.floor(norm(x.longitude-a.ascendant)/30)+1}));
+    if(!input.date||!input.time||!input.timeZone)throw new Error("Для полной натальной карты нужны дата, точное местное время и часовой пояс места рождения.");
+    const date=wallTimeToUtc(input.date,input.time,input.timeZone),p=positions(date),a=angles(date,lat,lon);
+    const bodies=p.map(x=>{
+      const s=signAt(x.longitude);
+      return {name:x.name,longitude:Number(x.longitude.toFixed(5)),latitude:Number(x.latitude.toFixed(5)),distanceAU:Number(x.distance.toFixed(7)),speedDegPerDay:x.speed===null?null:Number(x.speed.toFixed(5)),retrograde:x.retrograde,sign:s.name,signDegree:Number(s.degree.toFixed(3)),house:Math.floor(norm(x.longitude-a.ascendant)/30)+1};
+    });
     const asc=signAt(a.ascendant),mc=signAt(a.mc);
-    return {utc:date.toISOString(),place:input.place||"",latitude:lat,longitude:lon,timeZone:input.timeZone,system:"Тропический зодиак · равнодомная система от Асцендента",ascendant:{longitude:Number(a.ascendant.toFixed(3)),sign:asc.name,degree:Number(asc.degree.toFixed(2))},mc:{longitude:Number(a.mc.toFixed(3)),sign:mc.name,degree:Number(mc.degree.toFixed(2))},planets:bodies,aspects:aspects(p),precision:"Приближённые геоцентрические положения по аналитическим орбитальным элементам; не заменяют профессиональную эфемериду. Положение Луны и быстрых планет требует дополнительной проверки."};
+    return {
+      utc:date.toISOString(),place:input.place||"",latitude:lat,longitude:lon,timeZone:input.timeZone,
+      system:"Тропический зодиак · равнодомная система от Асцендента",coordinateFrame:"Геоцентрическая эклиптика даты (ECT)",
+      ephemeris:"Astronomy Engine 2.1.19 · VSOP87 / NOVAS",
+      ascendant:{longitude:Number(a.ascendant.toFixed(5)),sign:asc.name,degree:Number(asc.degree.toFixed(3))},
+      mc:{longitude:Number(a.mc.toFixed(5)),sign:mc.name,degree:Number(mc.degree.toFixed(3))},
+      obliquity:Number(a.obliquity.toFixed(6)),siderealTimeHours:Number((a.gast/15).toFixed(6)),planets:bodies,aspects:aspects(p),
+      precision:"Положения планет рассчитаны локальной Astronomy Engine 2.1.19 на моделях VSOP87 и лунной теории; библиотека указывает точность порядка ±1 угловой минуты для поддерживаемых астрономических расчётов. Асцендент и MC рассчитаны отдельно по местному звёздному времени и средней наклонности эклиптики IAU 2006. Дома и аспекты зависят от выбранных астрологических правил и не являются физическими характеристиками."
+    };
   }
-  return {version:"0.1.1-approx",cities:CITIES.map(c=>({name:c[0],country:c[1],latitude:c[2],longitude:c[3],timeZone:c[4]})),calculate:calculate,wallTimeToUtc:wallTimeToUtc,signAt:signAt};
+  return {version:"0.2.0-astronomy-engine-2.1.19",ephemeris:"Astronomy Engine 2.1.19",cities:CITIES.map(c=>({name:c[0],country:c[1],latitude:c[2],longitude:c[3],timeZone:c[4]})),calculate,wallTimeToUtc,signAt};
 });

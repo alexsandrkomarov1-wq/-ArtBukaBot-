@@ -38,7 +38,7 @@ permalink: /sky-atlas/
     <div data-natal-output aria-live="polite"></div>
     <h3>Сохранённые карты на этом устройстве</h3>
     <div class="kc-natal-history" data-natal-history></div>
-    <p class="kc-sky-note">Сейчас используется собственный приближённый астрономический алгоритм и равнодомная система. Результат помечается как предварительный до проверки против независимой высокоточной эфемериды. Исторический часовой пояс рассчитывается по встроенной базе часовых поясов устройства. Неизвестное время рождения не следует заменять догадкой.</p>
+    <p class="kc-sky-note">Положения Солнца, Луны и планет рассчитываются локально библиотекой Astronomy Engine 2.1.19 (модели VSOP87 и лунная теория). Показаны геоцентрические координаты эклиптики даты, расстояния и направление движения планет. Асцендент и MC рассчитываются по местному звёздному времени и модели наклонности эклиптики IAU 2006. Используется равнодомная система домов от Асцендента. Астрологические знаки, дома, аспекты и их трактовки — символическая традиция, а не научно подтверждённая психология или прогноз.</p>
   </section>
   <section class="kc-sky-panel" data-sky-panel="transits" hidden>
     <section class="kc-personal-symbolic" data-transit-calendar>
@@ -124,9 +124,10 @@ permalink: /sky-atlas/
     <p data-weather-status role="status" aria-live="polite"></p>
     <div data-weather-result></div>
   </section>
-  <p class="kc-sky-note">Натальная карта, Таро и гороскоп относятся к символическим практикам, а не к научным методам предсказания. Интернет-справки и погода являются дополнительными источниками; отсутствие сети не блокирует локальные расчёты и сохранённые данные.</p>
+  <p class="kc-sky-note">Астрономические координаты — вычисляемые физические данные. Знаки, дома, аспекты, Таро и гороскоп — отдельный символический слой без доказанной предсказательной силы. Интернет-справки и погода являются дополнительными источниками; отсутствие сети не блокирует локальные расчёты и сохранённые данные.</p>
 </section>
-<script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261219-1" defer></script>
+<script src="{{ '/assets/js/vendor/astronomy.browser.min.js' | relative_url }}?v=2.1.19" defer></script>
+<script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261225-astronomy-1" defer></script>
 <script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261219-1" defer></script>
 <script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-3" defer></script>

@@ -65,8 +65,8 @@
     },
     "natal-and-symbolic-tools": {
       "title": "Натальные карты, гороскопы и Таро",
-      "status": "local_natal_engine_prototype_added_ci_and_cross_platform_validation_pending",
-      "primary_engine": "local analytical natal-chart engine prototype plus local Tarot deck, date-and-zodiac horoscope generator and dream-symbol interpreter; high-precision ephemeris verification and native storage parity remain pending",
+      "status": "astronomy_engine_2_1_19_integrated_ci_and_cross_platform_validation_pending",
+      "primary_engine": "locally bundled Astronomy Engine 2.1.19 (MIT, VSOP87/NOVAS-based planetary positions) plus separate local astrology interpretation, Tarot, date-and-zodiac horoscope and dream-symbol modules; independent regression and cross-platform validation pending",
       "fallbacks": [
         "static_2d_chart_and_tables",
         "offline_saved_birth_profile"
@@ -92,8 +92,8 @@
         "learning"
       ],
       "engines": {
-        "astronomy": "local versioned ephemeris and star-catalog engine; verified against fixed reference cases",
-        "natal_chart": "local birth-time/time-zone/place calculation prototype; tropical zodiac and equal houses; approximate orbital elements; precision validation pending",
+        "astronomy": "locally bundled Astronomy Engine 2.1.19 (MIT; upstream commit 865d3da7d8112bbc7911238052c6af4aaf877181); fixed regression tests and device validation pending",
+        "natal_chart": "geocentric ecliptic positions from Astronomy Engine; tropical zodiac; equal houses from Ascendant; GAST and IAU 2006 mean obliquity for angles; CI and cross-platform validation pending",
         "astrology": "separate symbolic interpretation engine; selectable zodiac and house system",
         "tarot": "local 78-card deck and reproducible local reading archive; implemented, CI and device validation pending",
         "horoscope": "local date-and-zodiac symbolic daily text; not an ephemeris or transit calculation",
@@ -122,7 +122,7 @@
         "offline glossary and cached weather fallback tests"
       ],
       "known_limitations": [
-        "current natal positions are approximate and must not be presented as high-precision ephemerides",
+        "planetary positions use Astronomy Engine 2.1.19; Ascendant and MC use a separate sidereal-time/mean-obliquity model and have their own uncertainty",
         "offline place catalogue is limited; custom locations require coordinates and an IANA time-zone identifier",
         "private profiles currently use browser-local storage; native Android and desktop private-storage bridge validation remains pending",
         "Wikipedia and live weather require internet but are optional and do not block local features"
