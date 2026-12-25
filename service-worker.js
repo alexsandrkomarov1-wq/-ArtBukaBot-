@@ -13,7 +13,7 @@ const CORE_ASSETS = [
   "/assets/js/kc-natal-engine.js", "/assets/js/kc-natal-chart.js", "/assets/js/kc-transit-calendar.js", "/assets/js/kc-tarot.js", "/assets/js/kc-knowledge-weather.js", "/assets/js/kc-horoscope.js", "/assets/js/kc-dream-interpreter.js",
   "/assets/css/kc-natal-chart.css", "/assets/css/kc-tarot.css", "/assets/css/kc-personal-symbolic.css",
   "/assets/js/app-update.js", "/assets/css/app-update.css", "/assets/js/kc-site-search.js", "/search-index.json",
-  "/assets/js/assistant-floating-panel.js", "/assets/js/ira-avatar-3d.js", "/assets/images/ira-fullbody.webp.b64", "/assets/js/ira-page-context.js", "/assets/js/live-assistant.js", "/assets/js/ira-ai-mode.js", "/assets/js/ira-memory-cards.js", "/assets/css/ira-memory-cards.css", "/assets/js/local-ai-chat.js", "/tools/local-ai-bridge.ps1",
+  "/assets/js/assistant-floating-panel.js", "/assets/js/ira-avatar-3d.js", "/assets/images/ira-fullbody.webp.b64", "/assets/js/ira-page-context.js", "/assets/js/kc-mobile-dock.js", "/assets/css/kc-mobile-dock.css", "/assets/js/live-assistant.js", "/assets/js/ira-ai-mode.js", "/assets/js/ira-memory-cards.js", "/assets/css/ira-memory-cards.css", "/assets/js/local-ai-chat.js", "/tools/local-ai-bridge.ps1",
   "/assets/js/kc-compact-player.js", "/assets/js/music-workspace.js", "/assets/js/music-rest-mode.js",
   "/assets/js/home-family-gallery.js", "/assets/js/home-favorite-quotes.js", "/assets/js/kc-desktop-wallpaper.js", "/assets/css/kc-desktop-wallpaper.css", "/assets/css/home-family-gallery.css",
   "/assets/css/kc-memory-hero.css",
