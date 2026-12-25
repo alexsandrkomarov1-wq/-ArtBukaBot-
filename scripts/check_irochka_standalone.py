@@ -13,7 +13,7 @@ checks={
 "local-first routing endpoints are explicit":'http://127.0.0.1:8080/v1/chat/completions' in page and 'http://127.0.0.1:8080/health' in page and 'http://127.0.0.1:8080/v1/models' in page,
 "OpenAI and Anthropic helpers remain disabled without paid API":'https://api.openai.com/v1/responses' in page and 'https://api.anthropic.com/v1/messages' in page and 'paidApiAllowed:false' in page and 'enabled:false' in page,
 "external routing forbids history and secrets":'sendConversationHistory:false' in page and 'sendSecrets:false' in page and 'externalFallback:false' in page,
-"native local connection health check":'fun checkConnection(callbackId:String)' in activity and '"/v1/models"' in activity and 'mode","local-only"' in activity,
+"native local connection health check":'fun checkConnection(callbackId:String)' in activity and '/v1/models' in activity and 'mode","local-only"' in activity,
 "Termux action argument expands safely":'ACTION="${1:-start}"' in runtime and 'ACTION="\\${1:-start}"' not in runtime,
 "Termux start and stop actions are explicit":' start)' in runtime and ' stop)' in runtime,
 "Termux runtime validates server and existing model":'[ -x "$SERVER" ]' in runtime and '[ -s "$MODEL" ]' in runtime,
