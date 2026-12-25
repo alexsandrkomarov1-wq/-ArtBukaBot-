@@ -308,6 +308,7 @@ async function submit(value){
  appendChatMessage("user",prompt);
  const replyNode=appendChatMessage("assistant","Ирочка думает…",true);
  dialogueBusy=true;
+ avatarState("thinking");
  const sendButton=$("assistant-send");
  if(sendButton)sendButton.disabled=true;
  try{
