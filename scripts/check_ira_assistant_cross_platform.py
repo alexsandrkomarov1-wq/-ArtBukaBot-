@@ -24,6 +24,10 @@ desktop_package = read("desktop/package.json")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
 firn_client = read("mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt")
 checks = {
+    "Windows local bridge discovers only existing Qwen3 GGUF and never downloads a duplicate": '"Qwen3*.gguf"' in ai_bridge and "Ничего не скачано и не скопировано" in ai_bridge and "(?i)Qwen3" in ai_bridge,
+    "Windows desktop refuses non-Qwen3 models": '"/Qwen3/i.test(model)' in desktop and "Windows bridge accepts only Qwen3" in desktop,
+    "Ira browser bridge verifies Qwen3 before sending chat": '!/Qwen3/i.test(String(health.model||""))' in runtime,
+    "Ira launcher instructions identify Qwen3 rather than Llama": "Qwen3 GGUF" in page and "Llama 3.2 1B" not in page,
     "Ira assistant page uses the supplied full-body portrait asset": "ira-fullbody.webp.b64" in page and "assistant-fullbody" in page and 'alt="Ирочка"' in page,
     "assistant photo canvas is present and becomes visible after the source portrait loads": "data-ira-3d" in page and "canvas.hidden = false" in avatar and ".assistant-avatar{position:relative;display:grid!important" in page and "canvas[data-ira-3d][hidden]" in page,
     "desktop and web launcher displays the real Ira portrait": "ira-board-portrait.webp" in panel and 'createElement("img")' in panel and "kc-ira-launcher__face" in panel,
