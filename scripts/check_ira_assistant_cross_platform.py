@@ -123,6 +123,14 @@ checks.update({
     "Ira page context exposes all ten catalogue categories with natural-language aliases": catalog.count("keywords:[") == 10 and "window.KCIraCatalog = categoryCatalog" in catalog,
     "Ira dialogue resolves category requests from the multilingual page-context catalogue": "categoryIntent" in runtime and "category" in runtime and "section" in runtime and "open" in runtime and "window.KCIraCatalog" in runtime and "firstTool" in runtime and "our memories" in page_context,
 })
+memory_cards = read("assets/js/ira-memory-cards.js")
+checks.update({
+    "Ira personal photo and note cards are part of the assistant page": 'data-ira-memory-cards' in page and 'data-memory-form' in page and 'data-memory-photo' in page and 'ira-memory-cards.js' in page and 'ira-memory-cards.css' in page,
+    "Ira personal cards persist locally in IndexedDB and never upload photos": 'indexedDB.open(DB_NAME, 1)' in memory_cards and 'store.add({' in memory_cards and 'fetch(' not in memory_cards and 'localStorage' not in memory_cards,
+    "Ira memory cards validate image types and file size and support deletion": 'MAX_IMAGE_BYTES = 10 * 1024 * 1024' in memory_cards and 'image/jpeg' in memory_cards and 'Удалить карточку' in memory_cards and 'store.delete(item.id)' in memory_cards,
+    "PWA caches the Ira personal memory card assets": '"/assets/js/ira-memory-cards.js"' in read("service-worker.js") and '"/assets/css/ira-memory-cards.css"' in read("service-worker.js"),
+})
+
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
