@@ -147,6 +147,24 @@ function routeForQuestion(value){
  return null;
 }
 const dialogueHistory=[];
+const DIALOGUE_STORAGE_KEY="kc-ira-dialogue-v1";
+const DRAFT_STORAGE_KEY="kc-ira-draft-v1";
+function saveDialogueHistory(){
+ try{localStorage.setItem(DIALOGUE_STORAGE_KEY,JSON.stringify(dialogueHistory.slice(-20)));}
+ catch(_){if($("assistant-voice-note"))$("assistant-voice-note").textContent="История диалога доступна до закрытия вкладки; локальное сохранение недоступно.";}
+}
+function restoreDialogueHistory(){
+ try{
+  const saved=JSON.parse(localStorage.getItem(DIALOGUE_STORAGE_KEY)||"[]");
+  if(!Array.isArray(saved))return;
+  saved.slice(-20).forEach(item=>{
+   if(!item||!["user","assistant"].includes(item.role)||typeof item.content!=="string")return;
+   const content=item.content.slice(0,6000);
+   dialogueHistory.push({role:item.role,content});
+   appendChatMessage(item.role,content);
+  });
+ }catch(_){}
+}
 let dialogueBusy=false;
 let pocketPalSequence=0;
 const pocketPalPending=new Map();
@@ -286,6 +304,7 @@ async function submit(value){
  const route=routeForQuestion(prompt);
  if(route){appendChatMessage("user",prompt);appendChatMessage("assistant","Открываю нужный раздел…");const message={type:"kc-ira-navigate",path:route.path};if(window.parent!==window)window.parent.postMessage(message,window.location.origin);else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}
  $("assistant-input").value="";
+ try{localStorage.removeItem(DRAFT_STORAGE_KEY);}catch(_){}
  appendChatMessage("user",prompt);
  const replyNode=appendChatMessage("assistant","Ирочка думает…",true);
  dialogueBusy=true;
@@ -299,6 +318,7 @@ async function submit(value){
    if(result.wikipedia)answer+="\n\nИсточник: "+result.wikipedia.title+" — "+result.wikipedia.url;
   dialogueHistory.push({role:"user",content:prompt},{role:"assistant",content:answer});
   if(dialogueHistory.length>20)dialogueHistory.splice(0,dialogueHistory.length-20);
+  saveDialogueHistory();
   updateChatMessage(replyNode,answer);
   say(answer);
   $("assistant-voice-note").textContent="Ответ подготовлен через "+(result.mode==="wikipedia"?"справку Wikipedia":result.mode==="internet"?"интернет-модель":result.mode==="firn"?"Firn":"локальную модель")+(result.wikipedia?" с источником Wikipedia":"")+" и передан голосу.";
@@ -316,6 +336,14 @@ async function submit(value){
  }
 }
 
+restoreDialogueHistory();
+try{
+ const draft=localStorage.getItem(DRAFT_STORAGE_KEY);
+ if(draft&&$("assistant-input")&&!$("assistant-input").value)$("assistant-input").value=draft.slice(0,2000);
+}catch(_){}
+$("assistant-input").addEventListener("input",()=>{
+ try{localStorage.setItem(DRAFT_STORAGE_KEY,$("assistant-input").value.slice(0,2000));}catch(_){}
+});
 $("assistant-send").addEventListener("click",()=>submit($("assistant-input").value));
 const stopButton=$("assistant-stop");
 if(stopButton){stopButton.addEventListener("click",()=>{stopSpeaking();$("assistant-voice-note").textContent="Рассказ остановлен. Ирочка не будет продолжать текущую озвучку.";stopButton.textContent="Остановлено";});}
