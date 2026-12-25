@@ -60,6 +60,8 @@
 
 ## Документы проекта
 
+- [Оценка качества документации и релизной достоверности](docs/DOCUMENTATION_AND_RELEASE_QUALITY_REVIEW.md)
+
 - [Единый стандарт интерактивного меню и вкладок для PUBLIC / LOCAL / ONLINE](docs/ui-navigation-standard.md)
 - [Краткое описание проекта и технические задачи](docs/project-brief-and-support-case.md)
 - [Переносимая архитектура, офлайн-режим и дорожная карта сообщества](docs/portable-platform-and-community-roadmap.md)
