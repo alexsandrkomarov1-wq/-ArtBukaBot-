@@ -160,13 +160,17 @@ class IrochkaActivity : ComponentActivity() {
    val ids=runCatching{
     val response=JSONObject(httpRequest("$base/v1/models","GET",null,700,1200))
     val entries=response.optJSONArray("data")?:response.optJSONArray("models")
-    buildList {
-     if(entries!=null)for(index in 0 until entries.length()){
-      val item=entries.optJSONObject(index)?:continue
-      val id=item.optString("id",item.optString("name","")).trim()
-      if(id.isNotEmpty()&&!contains(id))add(id)
+    val found=mutableListOf<String>()
+    if(entries!=null){
+     for(index in 0 until entries.length()){
+      val item=entries.optJSONObject(index)
+      if(item!=null){
+       val id=item.optString("id",item.optString("name","")).trim()
+       if(id.isNotEmpty()&&!found.contains(id))found.add(id)
+      }
      }
     }
+    found
    }.getOrDefault(emptyList())
    if(ids.isNotEmpty()){activeServerUrl=base;return base to ids}
   }
