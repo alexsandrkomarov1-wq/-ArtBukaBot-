@@ -700,14 +700,13 @@ jobs:
           path: release-assets
       - name: Validate and publish permanent release
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
           APK="release-assets/Irochka-Standalone-Android.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK" || true
           SHA256="$(sha256sum "$APK" | awk '{print $1}')"
-          TAG="irochka-v0.1.0-code$((300000 + GITHUB_RUN_NUMBER))-run\${GITHUB_RUN_NUMBER}"
+          TAG="irochka-v0.1.0-code$((300000 + GITHUB_RUN_NUMBER))-run${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" \
             "$APK#Irochka standalone Android app" \
             "release-assets/SHA256SUMS.txt#SHA256SUMS.txt" \

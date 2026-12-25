@@ -7,6 +7,7 @@ manifest=read("mobile/irochka-android/app/src/main/AndroidManifest.xml")
 runtime=read("mobile/irochka-android/app/src/main/assets/termux/irochka-llama-control.sh")
 gradle=read("mobile/irochka-android/app/build.gradle.kts")
 security=read("mobile/irochka-android/app/src/main/res/xml/network_security_config.xml")
+pipeline=read(".github/workflows/platform-installers.yml")
 checks={
 "separate Android package":'applicationId="org.komarova.irochka"' in gradle,
 "separate launcher label and icon":'android:label="Ирочка"' in manifest and "ira_launcher_icon" in manifest,
