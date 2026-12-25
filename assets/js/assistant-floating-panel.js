@@ -9,6 +9,7 @@
   const launcher = document.createElement("button");
   launcher.type = "button";
   launcher.className = "kc-ira-launcher";
+  launcher.dataset.state = "idle";
   launcher.setAttribute("aria-label", "Открыть голосового помощника Ирочку");
   launcher.setAttribute("aria-expanded", "false");
   const portrait = document.createElement("img");
