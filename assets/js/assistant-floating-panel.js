@@ -59,7 +59,7 @@
     @keyframes kc-ira-launcher-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
     @media(prefers-reduced-motion:reduce){.kc-ira-launcher__face{animation:none}}
     .kc-ira-launcher__label{display:block;line-height:1.2;font-size:13px}
-    .kc-ira-panel{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:14px;z-index:10021;width:min(560px,calc(100vw - 24px));height:min(820px,calc(100dvh - 28px));min-height:420px;overflow:hidden;border:1px solid #d8c8e5;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(37,27,48,.28)}
+    .kc-ira-panel{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:14px;z-index:10021;width:min(640px,calc(100vw - 32px));height:min(900px,calc(100dvh - 28px));min-height:520px;overflow:hidden;border:1px solid #d8c8e5;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(37,27,48,.28)}
     .kc-ira-panel[hidden]{display:none}
     .kc-ira-panel__head{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px 8px 14px;background:#f4eff8;border-bottom:1px solid #e3d8eb;cursor:grab;touch-action:none;user-select:none}
     .kc-ira-panel__head:active{cursor:grabbing}.kc-ira-panel__title{font:600 14px Georgia,serif;color:#443653}.kc-ira-panel__hint{margin-left:auto;color:#887b91;font:10px system-ui,sans-serif}
