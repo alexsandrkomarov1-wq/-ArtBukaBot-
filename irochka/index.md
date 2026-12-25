@@ -51,19 +51,38 @@ function speak(text){if(bridge&&typeof bridge.speak==="function")bridge.speak(St
 function sendText(value){
  const prompt=String(value||"").trim();if(!prompt||busy)return;
  input.value="";addMessage("user",prompt);history.push({role:"user",content:prompt});while(history.length>9)history.splice(1,2);
- setBusy(true);setMode("thinking");status.textContent="Подключаю локальную модель…";
+ setBusy(true);setMode("thinking","Три товарища обсуждают запрос…");status.textContent="Аналитик → проверяющий → общий ответ";
  if(!bridge||typeof bridge.chat!=="function"){setBusy(false);addMessage("assistant","Нативное подключение к Termux не найдено.",true);setMode("idle");return;}
- const id="ira-"+Date.now()+"-"+(++callbackCounter),payload={messages:history,temperature:0.65,max_tokens:384,stream:false};
- bridge.chat(JSON.stringify(payload),id);
+ triadState={prompt,phase:"analyst",analysis:"",review:"",requestId:""};
+ runTriadPhase();
+}
+let triadState=null;
+function runTriadPhase(){
+ if(!triadState)return;
+ const t=triadState;
+ const roles={
+  analyst:{label:"Первый товарищ · аналитик",system:"Ты первый участник команды. Разбери запрос, выдели задачу, факты, ограничения и возможные варианты. Дай краткую рабочую основу ответа. Не раскрывай скрытые рассуждения, только выводы и неопределённости.",user:t.prompt,max:256},
+  reviewer:{label:"Второй товарищ · проверяющий",system:"Ты независимый критик первого ответа. Ищи фактические ошибки, пропуски, рискованные предположения и несоответствие запросу. Исправь слабые места. Не повторяй скрытые рассуждения, выдай краткую проверку и поправки.",user:"Исходный вопрос:\n"+t.prompt+"\n\nЧерновой вывод первого участника:\n"+t.analysis,max:256},
+  synthesis:{label:"Третий товарищ · синтезатор",system:"Ты третий участник. Составь ясный окончательный ответ на исходный вопрос, учитывая основу аналитика и замечания проверяющего. Если мнения расходятся, укажи неопределённость, не выдумывай согласие. Покажи только итог и краткое обоснование, не раскрывай внутреннюю цепочку рассуждений.",user:"Вопрос пользователя:\n"+t.prompt+"\n\nОснова аналитика:\n"+t.analysis+"\n\nПроверка второго участника:\n"+t.review,max:384}
+ };
+ const role=roles[t.phase];status.textContent=role.label;setMode("thinking",role.label);
+ const id="triad-"+Date.now()+"-"+(++callbackCounter);t.requestId=id;
+ bridge.chat(JSON.stringify({messages:[{role:"system",content:role.system},{role:"user",content:role.user}],temperature:0.35,max_tokens:role.max,stream:false}),id);
+}
+function finishTriadError(message){
+ triadState=null;setBusy(false);setMode("idle");status.textContent="Локальная проверка не завершена";addMessage("assistant",message,true);
 }
 window.IraApp={
  resolveChat(id,result){
-  if(!result||!result.ok){addMessage("assistant",result?.error||"Локальная модель не ответила.",true);status.textContent="Проверь Termux и разрешения";setMode("idle");setBusy(false);return;}
-  const text=String(result.text||"").trim();if(!text){addMessage("assistant","Модель вернула пустой ответ.",true);setMode("idle");setBusy(false);return;}
+  if(!triadState||id!==triadState.requestId)return;
+  if(!result||!result.ok){finishTriadError(result?.error||"Локальная модель не ответила.");return;}
+  const text=String(result.text||"").trim();if(!text){finishTriadError("Локальная модель вернула пустой ответ.");return;}
+  if(triadState.phase==="analyst"){triadState.analysis=text;triadState.phase="reviewer";runTriadPhase();return;}
+  if(triadState.phase==="reviewer"){triadState.review=text;triadState.phase="synthesis";runTriadPhase();return;}
   history.push({role:"assistant",content:text});while(history.length>9)history.splice(1,2);
-  addMessage("assistant",text);status.textContent="Локальная модель · "+(result.model||"Qwen 2.5");setBusy(false);setMode("idle");speak(text);
+  triadState=null;addMessage("assistant",text);status.textContent="Три проверки завершены · "+(result.model||"Qwen 2.5");setBusy(false);setMode("idle");speak(text);
  },
- onListening(){mic.dataset.listening="true";setMode("listening");status.textContent="Слушаю тебя…";},
+onListening(){mic.dataset.listening="true";setMode("listening");status.textContent="Слушаю тебя…";},
  onResult(text){mic.dataset.listening="false";setMode("idle");sendText(text);},
  onSpeechStart(){setMode("speaking");status.textContent="Ирочка говорит…";},
  onSpeechDone(){setMode("idle");status.textContent="Готова продолжить";},
