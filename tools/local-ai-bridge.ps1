@@ -50,7 +50,7 @@ if (-not $model) {
   try { $tcp.Connect("127.0.0.1", 8080); $serverPortOpen = $true } catch {} finally { $tcp.Dispose() }
   if (-not $serverPortOpen) {
     Write-Host "Запускаю найденную Qwen3 GGUF через llama-server на CPU, порт 8080…" -ForegroundColor Cyan
-    $serverProcess = Start-Process -FilePath $ModelExe -ArgumentList @("--host","127.0.0.1","--port","8080","-m",$ModelPath,"-c","4096","-ngl","0") -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    $serverProcess = Start-Process -FilePath $ModelExe -ArgumentList @("--host","127.0.0.1","--port","8080","-m",$ModelPath,"--alias","Qwen3","-c","4096","-ngl","0") -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
   } else {
     Write-Host "Сервер 8080 уже запущен; проверяю, что он загрузил именно Qwen3…" -ForegroundColor Cyan
     $serverProcess = $null
