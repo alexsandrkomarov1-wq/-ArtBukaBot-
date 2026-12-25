@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="960" height="720" viewBox="0 0 960 720">
+<rect width="960" height="720" fill="#f8eee0"/>
+<path d="M0 520 Q180 455 360 520 T720 510 T960 500 V720 H0Z" fill="#d8e5c7"/>
+<path d="M0 610 Q220 555 430 615 T960 590 V720 H0Z" fill="#b5cda9"/>
+<circle cx="790" cy="145" r="72" fill="#f2c56b"/>
+<path d="M470 520 Q455 410 390 315 M470 520 Q510 390 600 285 M465 520 Q355 420 300 380 M475 520 Q580 430 680 400" fill="none" stroke="#68875a" stroke-width="18" stroke-linecap="round"/>
+<path d="M388 390 Q300 310 280 250 Q370 245 425 340Z" fill="#8eae79"/>
+<path d="M520 405 Q520 300 600 245 Q650 325 560 420Z" fill="#a9c48e"/>
+<path d="M340 450 Q250 405 215 335 Q310 330 380 425Z" fill="#769966"/>
+<path d="M575 455 Q650 360 735 355 Q720 450 600 485Z" fill="#8eae79"/>
+<g stroke="#82624e" stroke-width="8"><path d="M390 300v-65 M590 270v-70 M285 250v-60 M700 345v-55"/></g>
+<g><circle cx="390" cy="215" r="42" fill="#e58d9c"/><circle cx="350" cy="225" r="34" fill="#f1b1b5"/><circle cx="430" cy="225" r="34" fill="#f1b1b5"/><circle cx="390" cy="175" r="34" fill="#f1b1b5"/><circle cx="390" cy="255" r="34" fill="#f1b1b5"/><circle cx="390" cy="215" r="17" fill="#e9bd57"/></g>
+<g><circle cx="590" cy="185" r="38" fill="#e8a34f"/><circle cx="552" cy="195" r="31" fill="#f3c477"/><circle cx="628" cy="195" r="31" fill="#f3c477"/><circle cx="590" cy="150" r="31" fill="#f3c477"/><circle cx="590" cy="225" r="31" fill="#f3c477"/><circle cx="590" cy="185" r="15" fill="#8b694b"/></g>
+<g><circle cx="280" cy="165" r="35" fill="#9c8ac2"/><circle cx="245" cy="175" r="28" fill="#c1b2dc"/><circle cx="315" cy="175" r="28" fill="#c1b2dc"/><circle cx="280" cy="135" r="28" fill="#c1b2dc"/><circle cx="280" cy="200" r="28" fill="#c1b2dc"/><circle cx="280" cy="165" r="13" fill="#e9bd57"/></g>
+<path d="M355 500 Q360 585 325 640 Q470 685 615 640 Q580 585 585 500Z" fill="#c47f69" stroke="#8f5f50" stroke-width="12"/>
+<ellipse cx="470" cy="500" rx="118" ry="28" fill="#d89a83" stroke="#8f5f50" stroke-width="10"/>
+<path d="M0 0H960V720H0Z" fill="none" stroke="#fffaf2" stroke-width="22"/>
+</svg>
