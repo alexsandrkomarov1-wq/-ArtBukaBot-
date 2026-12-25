@@ -10,6 +10,10 @@ security=read("mobile/irochka-android/app/src/main/res/xml/network_security_conf
 pipeline=read(".github/workflows/platform-installers.yml")
 gradle_props=read("mobile/irochka-android/gradle.properties")
 checks={
+"Termux action argument expands safely":'ACTION="${1:-start}"' in runtime and 'ACTION="\\${1:-start}"' not in runtime,
+"Termux start and stop actions are explicit":' start)' in runtime and ' stop)' in runtime,
+"Termux runtime validates server and existing model":'[ -x "$SERVER" ]' in runtime and '[ -s "$MODEL" ]' in runtime,
+"Termux server binds only to loopback":'--host 127.0.0.1 --port 8080' in runtime,
 "separate Android package":'applicationId="org.komarova.irochka"' in gradle,
 "separate launcher label and icon":'android:label="Ирочка"' in manifest and "ira_launcher_icon" in manifest,
 "full-body local portrait":"ira-fullbody.webp.b64" in page and "Полнофигурная фотография Ирочки" in page,
