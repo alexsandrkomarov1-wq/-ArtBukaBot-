@@ -48,4 +48,4 @@ description: Единый локальный диалог Ирочки с кон
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-pocketpal-1" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-3" defer></script>
-<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261224-windows-llama-1" defer></script>
+<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261225-qwen3-local-bridge-2" defer></script>
