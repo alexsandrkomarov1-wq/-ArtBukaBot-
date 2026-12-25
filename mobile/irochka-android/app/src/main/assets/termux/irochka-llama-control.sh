@@ -1,6 +1,6 @@
 #!/data/data/com.termux/files/usr/bin/bash
 set -eu
-ACTION="\${1:-start}"
+ACTION="${1:-start}"
 SERVER="$PREFIX/bin/llama-server-snapdragon"
 MODEL="$HOME/models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
 STATE_DIR="$HOME/.irochka-runtime"
