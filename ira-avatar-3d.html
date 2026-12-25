@@ -1,17 +1,41 @@
 ---
 layout: ira-scene
-title: Ирочка · голосовой помощник
+title: Ирочка · 3D-образ и разговор
 permalink: /ira-avatar-3d/
-description: Голосовой помощник Ирочка.
+description: Интерактивная 3D-модель Ирочки и отдельный голосовой диалог.
 ---
 <style>
-.ira-scene{max-width:620px;margin:0 auto;padding:24px 18px 40px;color:#403448;font-family:Georgia,serif;text-align:center}
-.ira-scene__portrait{display:block;width:min(280px,80vw);height:min(430px,65vh);object-fit:contain;margin:20px auto;border-radius:20px;background:#f8f3fa}
-.ira-scene__button{display:inline-block;padding:11px 18px;border-radius:999px;background:#66517d;color:white;text-decoration:none;font:14px system-ui}
+.ira-scene{max-width:980px;margin:0 auto;padding:22px 16px 38px;color:#403448;font-family:Georgia,serif}
+.ira-scene h1,.ira-scene h2{text-align:center;font-weight:500}
+.ira-scene__intro{text-align:center;color:#756b7d;line-height:1.6}
+.ira-scene__model{display:block;width:min(100%,560px);height:min(68vh,680px);min-height:390px;margin:18px auto;border-radius:22px;background:radial-gradient(ellipse at 50% 40%,#eee5f5,#fbf8fc 70%);--poster-color:transparent}
+.ira-scene__fallback{display:block;width:min(280px,80vw);height:430px;object-fit:contain;margin:16px auto}
+.ira-scene__talk{margin:28px auto 0;max-width:760px;border:1px solid #e6deeb;border-radius:20px;background:#fff;overflow:hidden}
+.ira-scene__talk h2{margin:18px 10px 4px}
+.ira-scene__talk p{text-align:center;color:#756b7d;margin:0 12px 12px}
+.ira-scene__frame{display:block;width:100%;height:900px;border:0;background:#fff}
+.ira-scene__link{display:block;width:max-content;max-width:100%;margin:12px auto;padding:10px 17px;border-radius:999px;background:#66517d;color:white;text-decoration:none;font:14px system-ui}
+@media(max-width:600px){.ira-scene{padding:14px 10px 28px}.ira-scene__model{height:58vh;min-height:340px}.ira-scene__frame{height:980px}}
 </style>
+<script type="module" src="https://cdn.jsdelivr.net/npm/@google/model-viewer@4.0.0/dist/model-viewer.min.js"></script>
 <main class="ira-scene">
 <h1>Ирочка</h1>
-<img class="ira-scene__portrait" src="{{ '/assets/images/ira-board-portrait.webp' | relative_url }}" alt="Портрет Ирочки">
-<p>Ирочка рядом. Откройте голосовой помощник, чтобы поговорить.</p>
-<a class="ira-scene__button" href="{{ '/assistant/?embed=1' | relative_url }}">Открыть Ирочку</a>
+<p class="ira-scene__intro">Интерактивный образ: вращайте модель пальцем или мышью, приближайте и рассматривайте со всех сторон.</p>
+<model-viewer class="ira-scene__model"
+  src="{{ '/assets/models/ira/ira-avatar.glb' | relative_url }}"
+  poster="{{ '/assets/images/ira-board-portrait.webp' | relative_url }}"
+  alt="Полнофигурная 3D-модель Ирочки"
+  camera-controls touch-action="pan-y" interaction-prompt="auto"
+  shadow-intensity="0.7" exposure="1" environment-image="neutral"
+  camera-orbit="0deg 75deg 2.7m" min-camera-orbit="auto 20deg auto"
+  max-camera-orbit="auto 160deg auto" ar>
+  <img class="ira-scene__fallback" slot="poster" src="{{ '/assets/images/ira-board-portrait.webp' | relative_url }}" alt="Портрет Ирочки">
+</model-viewer>
+<p class="ira-scene__intro">Если 3D не загрузился, можно открыть исходный файл модели отдельно.</p>
+<a class="ira-scene__link" href="{{ '/assets/models/ira/ira-avatar.glb' | relative_url }}">Открыть файл 3D-модели GLB</a>
+<section class="ira-scene__talk">
+<h2>Поговорить с Ирочкой</h2>
+<p>Напишите сообщение или нажмите кнопку микрофона внутри диалога. Голосовой ввод включается только по вашему нажатию.</p>
+<iframe class="ira-scene__frame" src="{{ '/assistant/?embed=1' | relative_url }}" title="Голосовой и текстовый диалог с Ирочкой" allow="microphone; autoplay" loading="lazy"></iframe>
+</section>
 </main>
