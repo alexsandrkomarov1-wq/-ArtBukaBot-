@@ -15,7 +15,7 @@ checks={
 "full-body local portrait":"ira-fullbody.webp.b64" in page and "Полнофигурная фотография Ирочки" in page,
 "large portrait stage":".stage{" in page and ".figure{" in page and "height:min(62vh,610px)" in page,
 "transparent living portrait overlay":"opacity:.94" in page and "mix-blend-mode:normal" in page and "@keyframes ira-idle" in page,
-"WebView uses supported Android asset HTTPS origin":"appassets.androidplatform.net" in activity and "https://appassets.androidplatform.net/irochka/" in activity and "https://localhost/irochka/" not in activity,
+"WebView uses supported Android asset HTTPS origin":"appassets.androidplatform.net" in activity and "https://appassets.androidplatform.net/irochka/index.html" in activity and "https://localhost/irochka/" not in activity,
 "idle/listening/speaking motion":"@keyframes ira-idle" in page and "@keyframes ira-listening" in page and "@keyframes ira-speaking" in page,
 "native Russian speech recognition":"SpeechRecognizer.createSpeechRecognizer" in activity and '"ru-RU"' in activity,
 "native Android TTS":"TextToSpeech(this)" in activity and "speakNative" in activity,
