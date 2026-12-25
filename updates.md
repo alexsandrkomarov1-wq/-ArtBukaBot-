@@ -27,6 +27,7 @@ description: Автоматическая проверка версии, пуб�
 <p class="release-identity">Commit Pages: <code data-pages-sha>не получен</code><br>Commit Worker: <code data-worker-sha>не получен</code></p>
 <h2>2. Сборки и автоматические проверки GitHub</h2>
 <p>Статус берётся из публичного журнала GitHub Actions для ветки main. Ожидающие и выполняющиеся задачи не считаются выполненными.</p>
+<section class="release-check" aria-labelledby="local-runtime-heading"><h3 id="local-runtime-heading">Локальная диагностика Windows</h3><p id="assistant-local-runtime" data-local-runtime>GPU и состояние локальной модели проверяются только внутри Windows-приложения. Ускорение инференса GPU не считается подтверждённым без ответа сервера модели.</p></section>
 <div class="release-actions-list" data-actions-list><p>Загружаем результаты GitHub Actions…</p></div>
 <h2>3. Поддержка платформ</h2>
 <div class="release-platform-grid">
