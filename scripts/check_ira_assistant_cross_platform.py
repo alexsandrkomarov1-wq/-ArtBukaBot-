@@ -131,6 +131,12 @@ checks.update({
     "PWA caches the Ira personal memory card assets": '"/assets/js/ira-memory-cards.js"' in read("service-worker.js") and '"/assets/css/ira-memory-cards.css"' in read("service-worker.js"),
 })
 
+checks.update({
+    "Mobile dock is integrated in the shared layout": 'kc-mobile-dock.css' in read("_layouts/default.html") and 'kc-mobile-dock.js' in read("_layouts/default.html"),
+    "Mobile dock provides four grouped category sheets": 'kc-mobile-sections__grid' in read("assets/js/kc-mobile-dock.js") and 'Память и медиа' in read("assets/js/kc-mobile-dock.js") and 'Прогулки и звук' in read("assets/js/kc-mobile-dock.js") and 'Досуг и творчество' in read("assets/js/kc-mobile-dock.js") and 'Дела и система' in read("assets/js/kc-mobile-dock.js"),
+    "Mobile dock keeps Ira as the centered assistant launcher": '.kc-ira-launcher' in read("assets/css/kc-mobile-dock.css") and 'Открыть чат с Ирочкой' in read("assets/js/kc-mobile-dock.js"),
+    "Mobile navigation assets are included in offline cache": '"/assets/js/kc-mobile-dock.js"' in read("service-worker.js") and '"/assets/css/kc-mobile-dock.css"' in read("service-worker.js"),
+})
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
