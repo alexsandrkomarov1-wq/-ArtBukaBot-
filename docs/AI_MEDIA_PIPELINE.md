@@ -1,47 +1,41 @@
-# AI media restoration pipeline
+# AI media processing: current status and recovery path
 
-## Implemented worker primitives
+**Status checked:** 26 December 2026.  
+**Current truth:** AI photo/video enhancement is not connected to the active user-facing product. Do not describe it as deployed or available.
 
-- backend/app/ai_media_worker.py provides fail-closed ClamAV scanning,
-  Pillow-safe EXIF-aware preparation, Real-ESRGAN NCNN Vulkan neural super-resolution
-  for photos (default 4×), OpenCV + scikit-image contrast/denoise/detail finishing,
-  restrained Pillow brightness/color correction, frame-by-frame Real-ESRGAN
-  inference for video (default 2×), FFmpeg muxing, SHA-256 calculation,
-  dimension verification, and strict source/output path inequality.
-- The authenticated archive enhancement route invokes this AI worker only
-  after the original has passed ClamAV and its stored checksum is verified.
-- The worker never writes to the original path. The derivative is scanned,
-  checksum-verified, stored separately and registered with a new MATERIAL-ID
-  linked to the original.
-- Missing ClamAV, Real-ESRGAN executable/model weights, FFmpeg, or FFprobe is
-  a hard error. There is no browser-filter fallback or pretend AI result.
-- The public UI has a dedicated nature atmosphere, original generated ambient
-  music and Russian voice commands. The music is synthesized locally; it is
-  not a commercial radio stream.
+## What exists today
 
-## Deployment requirements still outstanding
+- The active media archive supports file selection, local viewing/playback, metadata and safe file handling.
+- The current backend media primitives include normalization/validation and queued media-job records; malware scanning is part of the guarded processing path.
+- The active Pages workflow runs `scripts/check_media_processing_removed.py`. That check explicitly requires the previous AI enhancement worker and UI to remain absent:
+  - `backend/app/ai_media_worker.py` must not exist;
+  - `assets/js/ai-media-enhancer.js` must not exist;
+  - the former AI enhancement route and worker must not be exposed;
+  - Real-ESRGAN and OpenCV processing are not part of the current processor.
+- Therefore the old descriptions of a deployed Real-ESRGAN photo/video restoration pipeline are historical design notes, not evidence of a working feature.
 
-The authenticated API route and MATERIAL-ID workflow are implemented, but
-the public GitHub Pages site still has no deployed private backend URL or
-authenticated session configuration. Therefore public visitors cannot yet
-invoke the server-side Real-ESRGAN worker from the page.
+## Not currently available to users
 
-Before live processing, provision a private worker host and install:
-1. ClamAV / clamdscan;
-2. Real-ESRGAN NCNN Vulkan executable and model weights;
-3. FFmpeg and FFprobe;
-4. private storage and the database;
-5. HTTPS API deployment and the site's authenticated API configuration.
+- AI photo upscaling or restoration;
+- AI video enhancement or frame interpolation;
+- face restoration or identity-preserving generation;
+- generative image creation;
+- inpainting/local masked edits;
+- selfie quality scoring for blur, darkness or face suitability.
 
-Do not substitute the browser's contrast filter for a missing neural model.
-If the worker or model is missing, fail closed and preserve the original.
+The existence of a specification or old code description does not make these functions available. The current CI guard is authoritative for the active build.
 
-## Worker runtime requirements
+## Requirements before reintroduction
 
-Install and configure ClamAV (clamdscan), realesrgan-ncnn-vulkan with model
-files, FFmpeg and FFprobe on a private worker host. Optional binary paths and
-model name are configured through CORE_CLAMDSCAN_BINARY,
-CORE_REALESRGAN_BINARY, CORE_REALESRGAN_MODEL, CORE_FFMPEG_BINARY,
-and CORE_FFPROBE_BINARY. No credentials or model weights are committed.
-The browser fallback is intentionally disabled: no neural output is shown
-unless the private API returns a verified derivative.
+1. Select a free, locally runnable, license-compatible model/runtime for each task.
+2. Keep the inference process isolated from the archive and bound to a local interface.
+3. Preserve originals; write every derivative to a new path and MATERIAL-ID.
+4. Scan inputs and outputs, verify hashes and perform read-back before success.
+5. Measure latency, RAM, thermal load, power use and visual quality on target devices.
+6. Provide explicit model readiness, progress, cancellation, failure and fallback states.
+7. Keep family originals local by default. Any remote provider requires separate per-operation consent.
+8. Add automated tests for corruption, cancellation, insufficient memory, model absence, process crash and recovery.
+
+## Recovery rule
+
+If an optional model or worker is missing, the media archive and ordinary playback must continue working. The interface must show “AI processing is not connected” and must not simulate an enhancement result.
