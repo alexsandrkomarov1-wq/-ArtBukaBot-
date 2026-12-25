@@ -119,7 +119,7 @@
   "assistant.mode.label": "Modalità IA",
   "assistant.mode.auto": "Auto · prima in locale, internet con consenso",
   "assistant.mode.local": "Locale · questo dispositivo",
-  "assistant.mode.pocketpal": "PocketPal · modello locale Android",
+  "assistant.mode.pocketpal": "API locale · modello su questo dispositivo",
   "assistant.mode.internet": "Internet · modello cloud",
   "assistant.settings.summary": "Impostazioni IA aggiuntive",
   "assistant.cloud.consent": "Autorizzo l'invio del solo messaggio corrente a un provider IA esterno. Non inviare la cronologia.",

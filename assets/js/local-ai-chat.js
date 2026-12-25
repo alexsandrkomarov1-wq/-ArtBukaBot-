@@ -52,9 +52,9 @@ async function pocketPalModels(config) {
     headers: pocketPalHeaders(config.apiKey), cache: "no-store"
   });
   const result = await response.json().catch(() => ({}));
-  if (!response.ok) throw new Error(result.error?.message || "PocketPal /v1/models: HTTP " + response.status);
+  if (!response.ok) throw new Error(result.error?.message || "Локальный API /v1/models: HTTP " + response.status);
   const model = result.data?.[0]?.id;
-  if (!model) throw new Error("PocketPal не сообщает загруженную модель. Загрузите модель и включите Local API server.");
+  if (!model) throw new Error("Локальный API не сообщает загруженную модель. Запустите runtime и загрузите модель.");
   return model;
 }
 async function pocketPalRequest(prompt) {
@@ -79,8 +79,8 @@ async function pocketPalRequest(prompt) {
   if (!response.ok) throw new Error(result.error?.message || "PocketPal chat: HTTP " + response.status);
   const raw = result.choices?.[0]?.message?.content;
   const text = Array.isArray(raw) ? raw.map(part => part.text || "").join("") : String(raw || "");
-  if (!text.trim()) throw new Error("PocketPal вернул пустой ответ. Проверьте загруженную модель и лимит генерации.");
-  status("ok", "PocketPal подключён · " + (result.model || model) + " · ответ обработан локально.");
+  if (!text.trim()) throw new Error("Локальная модель вернула пустой ответ. Проверьте runtime и лимит генерации.");
+  status("ok", "Локальный API подключён · " + (result.model || model) + " · ответ обработан локально.");
   return { ok: true, model: result.model || model, text, mode: "pocketpal" };
 }
 async function check() {

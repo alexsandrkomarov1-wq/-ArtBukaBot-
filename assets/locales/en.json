@@ -119,7 +119,7 @@
   "assistant.mode.label": "AI mode",
   "assistant.mode.auto": "Auto · local first, internet with consent",
   "assistant.mode.local": "Local · this device",
-  "assistant.mode.pocketpal": "PocketPal · local Android model",
+  "assistant.mode.pocketpal": "Local API · this device",
   "assistant.mode.internet": "Internet · cloud model",
   "assistant.settings.summary": "Additional AI settings",
   "assistant.cloud.consent": "I allow only this message to be sent to an external AI provider. Do not send chat history.",

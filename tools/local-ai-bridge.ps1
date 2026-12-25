@@ -13,7 +13,7 @@ function Get-LoadedModels {
     $ids = @()
     if ($result.data) { foreach ($entry in $result.data) { $id=[string]$entry.id; if (-not [string]::IsNullOrWhiteSpace($id)) { $ids += $id } } }
     if (-not $ids.Count -and $result.models) { foreach ($entry in $result.models) { $id=[string]$entry.name; if (-not [string]::IsNullOrWhiteSpace($id)) { $ids += $id } } }
-    return ,@($ids | Select-Object -Unique)
+    return @($ids | Select-Object -Unique)
   } catch { return ,@() }
 }
 function Get-LoadedModel { $available=@(Get-LoadedModels); if($available.Count -gt 0){return [string]$available[0]}; return $null }

@@ -119,7 +119,7 @@
   "assistant.mode.label": "AI 模式",
   "assistant.mode.auto": "自动 · 优先本地，联网需同意",
   "assistant.mode.local": "本地 · 此设备",
-  "assistant.mode.pocketpal": "PocketPal · Android 本地模型",
+  "assistant.mode.pocketpal": "本地 API · 此设备模型",
   "assistant.mode.internet": "互联网 · 云端模型",
   "assistant.settings.summary": "其他 AI 设置",
   "assistant.cloud.consent": "我仅允许将当前消息发送给外部 AI 服务商。不要发送聊天记录。",

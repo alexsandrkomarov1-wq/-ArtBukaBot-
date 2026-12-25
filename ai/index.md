@@ -21,17 +21,17 @@ description: Единый локальный диалог Ирочки с кон
 <select id="ira-ai-mode" style="display:block;width:100%;margin:.4rem 0;padding:.6rem;border:1px solid #d8cde2;border-radius:9px">
 <option value="auto" selected>Авто · локально, затем интернет с согласием</option>
 <option value="local">Локально · только этот компьютер</option>
-<option value="pocketpal">PocketPal · локальная модель на этом устройстве</option>
+<option value="pocketpal">Локальный API · модель на этом устройстве</option>
 <option value="internet">Интернет · облачная модель</option>
 </select>
 <div id="ira-pocketpal-settings" hidden style="margin:.6rem 0;padding:.7rem;border:1px solid #d8cde2;border-radius:10px;background:#fff">
-<label for="ira-pocketpal-url" style="display:block;font-size:.8rem">Server URL из PocketPal
+<label for="ira-pocketpal-url" style="display:block;font-size:.8rem">Адрес локального OpenAI-совместимого API
 <input id="ira-pocketpal-url" type="url" inputmode="url" placeholder="http://127.0.0.1:1234" autocomplete="off" style="display:block;width:100%;margin:.3rem 0;padding:.6rem;border:1px solid #d8cde2;border-radius:8px">
 </label>
 <label for="ira-pocketpal-key" style="display:block;font-size:.8rem;margin-top:.5rem">API key (если задан в PocketPal)
 <input id="ira-pocketpal-key" type="password" placeholder="Ключ остаётся в этой вкладке" autocomplete="off" style="display:block;width:100%;margin:.3rem 0;padding:.6rem;border:1px solid #d8cde2;border-radius:8px">
 </label>
-<p class="ai-note">В PocketPal загрузите модель и включите Settings → Local API server. Для обычного браузера включите Allow web apps. В версии Google Play локальный API может требовать PocketPal Plus. Запрос и история остаются на устройстве.</p>
+<p class="ai-note">Укажите локальный адрес OpenAI-совместимого API вашего runtime (например, PocketPal, Ollama, LM Studio или llama-server). Адрес должен вести на localhost или 127.0.0.1 этого же устройства. Включите доступ из браузера, если runtime требует CORS-разрешение. Запросы остаются на устройстве.</p>
 <a href="https://play.google.com/store/apps/details?id=com.pocketpalai" target="_blank" rel="noopener">PocketPal в Google Play</a>
 </div>
 <label style="display:block;font-size:.8rem;margin:.5rem 0"><input id="ira-ai-cloud-consent" type="checkbox"> Я разрешаю отправить только это сообщение внешнему ИИ-провайдеру. История диалога не отправляется.</label>

@@ -257,7 +257,7 @@ async function askLocalModel(prompt){
   if(apiKey)headers.Authorization="Bearer "+apiKey;
   const modelsResponse=await fetch(endpoint+"/v1/models",{headers,cache:"no-store"});
   const models=await modelsResponse.json().catch(()=>({}));
-  if(!modelsResponse.ok)throw new Error(models.error?.message||"PocketPal /v1/models: HTTP "+modelsResponse.status);
+  if(!modelsResponse.ok)throw new Error(models.error?.message||"Локальный API /v1/models: HTTP "+modelsResponse.status);
   const model=models.data?.[0]?.id;
   if(model)request.model=model;
   const response=await fetch(endpoint+"/v1/chat/completions",{method:"POST",headers,body:JSON.stringify(request),cache:"no-store"});
@@ -265,7 +265,7 @@ async function askLocalModel(prompt){
   if(!response.ok)throw new Error(result.error?.message||"PocketPal chat: HTTP "+response.status);
   const raw=result.choices?.[0]?.message?.content;
   const text=Array.isArray(raw)?raw.map(part=>part.text||"").join(""):String(raw||"");
-  if(!text.trim())throw new Error("PocketPal вернул пустой ответ. Проверьте загруженную модель и лимит токенов.");
+  if(!text.trim())throw new Error("Локальная модель вернула пустой ответ. Проверьте runtime и лимит токенов.");
   return {ok:true,model:result.model||model||"PocketPal",text,mode:"pocketpal"};
  };
  const firnRequest=async()=>{
