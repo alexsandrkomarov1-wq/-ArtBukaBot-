@@ -10,10 +10,14 @@ const nativeVoice=window.KCNativeVoiceBridge||null;
 const pocketPalBridge=window.KCPocketPalBridge||nativeVoice||null;
 if(pocketPalBridge){const localBridgeLink=$("assistant-local-bridge");if(localBridgeLink)localBridgeLink.hidden=true;}
 function avatarState(state){
-  if(!avatarPanel)return;
-  avatarPanel.classList.toggle("is-speaking",state==="speaking");
-  avatarPanel.classList.toggle("is-listening",state==="listening");
-  avatarPanel.dataset.state=state;
+  if(avatarPanel){
+    avatarPanel.classList.toggle("is-speaking",state==="speaking");
+    avatarPanel.classList.toggle("is-listening",state==="listening");
+    avatarPanel.dataset.state=state;
+  }
+  if(window.parent!==window){
+    try{window.parent.postMessage({type:"kc-ira-state",state},window.location.origin);}catch(_){}
+  }
 }
 if(avatarPanel){avatarPanel.style.display="grid";const portrait=avatarPanel.querySelector(".assistant-fullbody");if(portrait){const source=avatarPanel.dataset.avatarSource;if(source){fetch(source,{cache:"force-cache",credentials:"omit"}).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.text();}).then(encoded=>{const binary=atob(encoded.trim());const bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const objectUrl=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));portrait.onload=()=>URL.revokeObjectURL(objectUrl);portrait.src=objectUrl;}).catch(error=>{$("assistant-voice-note").textContent="Не удалось загрузить полноразмерный образ Ирочки: "+error.message;});}}}
 
@@ -307,6 +311,7 @@ async function submit(value){
   say(message);
  }finally{
   dialogueBusy=false;
+  avatarState("idle");
   if(sendButton)sendButton.disabled=false;
  }
 }
@@ -333,6 +338,11 @@ if(nativeVoice&&typeof nativeVoice.startListening==="function"){
 }else{
  mic.disabled=true;mic.textContent="Голос недоступен";$("assistant-voice-note").textContent="Это окружение не предоставляет распознавание речи. Используйте текстовое поле; озвучивание ответа доступно отдельно, если в системе установлен голос.";
 }
+window.addEventListener("message",event=>{
+ if(event.source!==window.parent||event.origin!==window.location.origin||event.data?.type!=="kc-ira-start-listening")return;
+ if(!mic||mic.disabled){$("assistant-voice-note").textContent="Голосовой ввод недоступен в этом окружении. Можно продолжить текстом.";return;}
+ mic.click();
+});
 const diagnosticMode=new URLSearchParams(window.location.search).has("diagnostics");
 let diagnosticTimer=null;
 if(diagnosticMode){
