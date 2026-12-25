@@ -24,7 +24,7 @@ desktop_package = read("desktop/package.json")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
 firn_client = read("mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt")
 checks = {
-    "Windows local bridge discovers only existing Qwen3 GGUF and never downloads a duplicate": '"Qwen3*.gguf"' in ai_bridge and "Ничего не скачано и не скопировано" in ai_bridge and "(?i)Qwen3" in ai_bridge,
+    "Windows local bridge discovers only existing Qwen3 GGUF and never downloads a duplicate": '"Qwen3-1.7B-Q4_K_M.gguf"' in ai_bridge and "Ничего не скачано и не скопировано" in ai_bridge and "(?i)Qwen3" in ai_bridge,
     "Windows desktop refuses non-Qwen3 models": '"/Qwen3/i.test(model)' in desktop and "Windows bridge принимает только Qwen3" in desktop,
     "Ira browser bridge verifies Qwen3 before sending chat": '!/Qwen3/i.test(String(health.model||""))' in runtime,
     "Ira launcher instructions identify Qwen3 rather than Llama": "Qwen3 GGUF" in page and "Llama 3.2 1B" not in page,
@@ -76,7 +76,7 @@ checks = {
     "browser bridge waits for the requested Llama model, rejects incomplete GGUF files and reports startup failures": "AddSeconds(240)" in ai_bridge and "llama-3.2-1b-server-error.log" in ai_bridge and "Llama 3.2 1B не стала доступна" in ai_bridge and "$modelFile.Length -lt 500MB" in ai_bridge and "другая модель" in ai_bridge,
     "new Ira bridge is isolated from the existing 8765 process": "127.0.0.1:8765" not in runtime and "127.0.0.1:8765" not in ai_runtime and '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge,
     "browser bridge accepts the deployed Pages and Worker origins but stays on loopback": '"https://alexsandrkomarov1-wq.github.io"' in ai_bridge and '"https://artbukabot.alexsandr-komarov1.workers.dev"' in ai_bridge and '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge,
-"browser AI page offers the self-starting Qwen3 PowerShell bridge as a download": 'download href="{{ \'/tools/local-ai-bridge.ps1\' | relative_url }}' in ai_page and "найдёт папку KOMAROVA_CORE" in ai_page and "Qwen3*.gguf" in ai_page and "Ничего не скачивается и не копируется" in ai_page,
+"browser AI page offers the self-starting Qwen3 PowerShell bridge as a download": 'download href="{{ \'/tools/local-ai-bridge.ps1\' | relative_url }}' in ai_page and "найдёт папку KOMAROVA_CORE" in ai_page and "Qwen3-1.7B-Q4_K_M.gguf" in ai_page and "Ничего не скачивается и не копируется" in ai_page,
     "Windows browser diagnostics use the native diagnostic IPC instead of sending a fake prompt": "window.komarovaDesktop.diagnostics()" in ai_runtime and "__health_check__" not in ai_runtime,
     "Windows desktop clears only its loopback PWA worker/cache before opening the packaged site": 'clearStorageData({' in desktop and '"serviceworkers", "cachestorage"' in desktop and 'origin: "http://127.0.0.1:" + port' in desktop,
     "Local Windows package unregisters and skips browser PWA workers": "isLocalPackage" in pwa_install and "navigator.serviceWorker.getRegistrations()" in pwa_install and 'if (!isLocalPackage && "serviceWorker" in navigator' in pwa_install,
