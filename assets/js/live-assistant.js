@@ -180,7 +180,9 @@ async function currentPageContext(query){
 }
 async function fetchWikipediaReference(query){
  const value=String(query||"").trim();
- if(value.length<4||/^(привет|здравствуй|спасибо|пока|как дела)[!.? ]*$/i.test(value))return null;
+ if(value.length<4||/^(?:привет|здравствуй|добрый (?:день|вечер|утро)|спасибо|пока|как дела)(?:\s*[,!?.]\s*(?:ирочка|ира|друг|друзья))?[!.? ]*$/i.test(value))return null;
+ const researchIntent=/[?]|(?:кто такой|кто такая|что такое|где находится|где расположен|когда произошло|почему|зачем|сколько|какой|какая|какие|расскажи (?:о|про)|найди информацию|объясни|опиши|биография|история|столица|население|факты о)/i.test(value);
+ if(!researchIntent)return null;
  const locale=window.KC_LOCALE?.code||"ru",lang=["ru","en","it","zh"].includes(locale)?locale:"ru",api="https://"+lang+".wikipedia.org/w/api.php";
  const params=new URLSearchParams({action:"query",list:"search",srsearch:value,srlimit:"1",format:"json",origin:"*"});
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),4500);

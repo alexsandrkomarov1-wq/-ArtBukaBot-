@@ -59,6 +59,18 @@ try {
     if (!localStorage.getItem("kc-ui-locale-v1")) localStorage.setItem("kc-ui-locale-v1", "ru");
     window.__ttsTest = { spoken: 0, cancelled: 0, lastText: "" };
     window.__chatTest = { calls: [] };
+    window.__wikiRequests = 0;
+    const originalFetch = window.fetch.bind(window);
+    window.fetch = (input, init) => {
+      const url = typeof input === "string" ? input : String(input?.url || "");
+      if (url.includes("wikipedia.org/w/api.php")) {
+        window.__wikiRequests += 1;
+        return Promise.resolve(new Response(JSON.stringify({ query: { search: [] } }), {
+          status: 200, headers: { "Content-Type": "application/json" }
+        }));
+      }
+      return originalFetch(input, init);
+    };
     Object.defineProperty(window, "SpeechSynthesisUtterance", {
       configurable: true,
       value: class { constructor(text) { this.text = text; this.lang = ""; this.rate = 1; this.pitch = 1; this.voice = null; } }
@@ -190,6 +202,7 @@ try {
     spoken: window.__ttsTest.lastText
   }));
   assert.equal(conversation.prompt, "Привет, Ирочка", "voice companion must send the user's text to the local model bridge");
+  assert.equal(await page.evaluate(() => window.__wikiRequests), 0, "casual greetings must not trigger an irrelevant Wikipedia lookup");
   assert.match(conversation.answer, /Я Ирочка/, "local model answer must appear in the conversation");
   assert.match(conversation.spoken, /Я Ирочка/, "local model answer must be passed to speech synthesis");
 
