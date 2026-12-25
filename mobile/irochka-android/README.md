@@ -37,6 +37,6 @@ Termux:API и Termux:Widget не нужны: микрофон и TTS работ�
 
 Скрипт хранит PID только собственного процесса в ~/.irochka-runtime/llama-server.pid и проверяет командную строку перед остановкой. Если Snapdragon-сборка не принимает указанные параметры сервера, проверь llama-server-snapdragon --help в обычной оболочке Termux и скорректируй параметры без переустановки модели.
 
-## Сборка
+## Сборка и публикация
 
-Workflow .github/workflows/irochka-android.yml собирает отдельный APK с существующим владельческим сертификатом и публикует его отдельным GitHub Release irochka-v...
+Отдельный APK собирается внутри защищённого workflow .github/workflows/platform-installers.yml, чтобы использовать тот же существующий Android keystore и сертификат. Публикация отдельного GitHub Release выполняется при сообщении коммита с меткой [publish-irochka] или при ручном запуске workflow с approve_release=true.
