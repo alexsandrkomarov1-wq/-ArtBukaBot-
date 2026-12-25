@@ -83,6 +83,10 @@
   window.addEventListener("message", event => {
     if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
     const data = event.data;
+    if (data?.type === "kc-ira-state" && ["idle", "listening", "speaking", "thinking"].includes(data.state)) {
+      launcher.dataset.state = data.state;
+      return;
+    }
     if (!data || data.type !== "kc-ira-navigate" || typeof data.path !== "string") return;
     const routePath = data.path.split(/[?#]/, 1)[0];
     if (!allowedAssistantRoutes.has(routePath)) return;
@@ -92,6 +96,15 @@
     if (target.origin !== window.location.origin) return;
     window.location.assign(target.href);
   });
+  let pendingLongPressListen = false;
+  let assistantFrameReady = false;
+  frame.addEventListener("load", () => {
+    assistantFrameReady = true;
+    if (pendingLongPressListen) {
+      pendingLongPressListen = false;
+      frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }, window.location.origin);
+    }
+  });
   const openPanel = () => {
     panel.hidden = false;
     launcher.setAttribute("aria-expanded", "true");
@@ -99,8 +112,40 @@
   };
   const close = () => { panel.hidden = true; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
   launcher.addEventListener("click", () => {
+    if (ignoreLauncherClick) { ignoreLauncherClick = false; return; }
     if (panel.hidden) openPanel(); else close();
   });
+  // Long press requests voice input. The assistant still owns mic permissions and recognition.
+  let longPressTimer = null;
+  let longPressStart = null;
+  const cancelLongPress = () => {
+    if (longPressTimer) clearTimeout(longPressTimer);
+    longPressTimer = null;
+    longPressStart = null;
+  };
+  launcher.addEventListener("pointerdown", event => {
+    if (event.button !== undefined && event.button !== 0) return;
+    cancelLongPress();
+    longPressStart = { x: event.clientX, y: event.clientY, pointerId: event.pointerId };
+    longPressTimer = setTimeout(() => {
+      if (!longPressStart || launcherDrag?.moved) return;
+      pendingLongPressListen = !assistantFrameReady;
+      openPanel();
+      if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }, window.location.origin);
+      else {
+        const hint = panel.querySelector(".kc-ira-panel__hint");
+        if (hint) hint.textContent = "Чат открывается. Нажмите микрофон, когда он загрузится.";
+      }
+      ignoreLauncherClick = true;
+      setTimeout(() => { ignoreLauncherClick = false; }, 700);
+      cancelLongPress();
+    }, 400);
+  });
+  launcher.addEventListener("pointermove", event => {
+    if (!longPressStart || longPressStart.pointerId !== event.pointerId) return;
+    if (Math.hypot(event.clientX - longPressStart.x, event.clientY - longPressStart.y) > 8) cancelLongPress();
+  });
+  ["pointerup", "pointercancel", "lostpointercapture"].forEach(type => launcher.addEventListener(type, cancelLongPress));
   document.addEventListener("click", event => {
     if (!event.target.closest("[data-ira-chat-open]")) return;
     event.preventDefault();
