@@ -20,3 +20,9 @@
 .book-world-extra>section{margin-top:14px}
 .book-engine-reader{margin-top:16px}
 @media(max-width:600px){.book-world-modes{position:sticky;top:8px;z-index:5}.book-world-modes button{min-height:50px}.book-world-local-engine,.book-world-listen-card{border-radius:16px}}
+
+.book-world-local-engine input#book-local-import{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.book-world-local-engine>p#book-engine-status{min-height:1.4em;font-size:.9rem}
+.book-world-local-engine .book-engine-reader{padding:14px;border:1px solid #e8dfeb;border-radius:16px;background:#fff}
+.book-world-local-engine .book-engine-controls{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.book-world-local-engine .book-engine-controls button,.book-world-local-engine .book-engine-controls a{padding:9px 12px;border:1px solid #ded2e5;border-radius:10px;background:#fff;color:#5d4c6c;text-decoration:none}

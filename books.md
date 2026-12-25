@@ -4,7 +4,7 @@ title: Книжный мир · KOMAROVA_CORE
 permalink: /books/
 description: Открытые книжные каталоги, доступные электронные издания и личная читательская полка.
 ---
-<link rel="stylesheet" href="{{ '/assets/css/book-world.css' | relative_url }}?v=20261216-book-world-1">
+<link rel="stylesheet" href="{{ '/assets/css/book-world.css' | relative_url }}?v=20261225-focus-1">
 <main class="book-world" data-book-world>
 <header class="book-world-hero"><p class="book-world-kicker">ТИХОЕ МЕСТО ДЛЯ ИСТОРИЙ</p><h1>Книжный <em>мир</em></h1><p>Выберите: читать на экране или слушать. Остальные инструменты не мешают книге.</p></header>
 <nav class="book-world-modes" aria-label="Режим книги"><button type="button" class="is-active" data-book-mode-button="read" aria-pressed="true">📖 Читать</button><button type="button" data-book-mode-button="listen" aria-pressed="false">🎧 Слушать</button></nav>
