@@ -46,7 +46,7 @@ checks = {
     "photo canvas visibly animates and resumes after page restoration": "pageshow" in avatar and "Math.sin(now * .0009) * .022" in avatar and "Math.sin(now * .009) * .012" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261224-firn-android-2" in page and "20261224-firn-android-1" in page and "20261223-category-catalog-3" in page,
+    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261225-dialogue-persist-1" in page and "20261224-firn-android-1" in page and "20261223-category-catalog-3" in page,
     "cloud config failure is reported separately and does not mislabel local AI as unavailable": "Облачный резерв недоступен" in ai_mode and 'selectedMode==="local"||selectedMode==="pocketpal"' in ai_mode,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
@@ -110,7 +110,7 @@ checks.update({
 })
 
 checks.update({
-    "Ira offers Firn as an explicit Android local-only model provider": 'value="firn"' in page and 'id="ira-firn-settings"' in page and '==="firn")return firnRequest();' in runtime and 'v==="firn"' in ai_mode,
+    "Ira offers Firn as an explicit Android local-only model provider": 'value="firn"' in page and 'id="ira-firn-settings"' in page and ')==="firn")result=await firnRequest();' in runtime and 'v==="firn"' in ai_mode,
     "Ira Android chat calls the native Firn bridge and resolves its callback": "KCFirnBridge" in runtime and "resolveFirnChat" in runtime and "bridge.chat(JSON.stringify(payload),endpoint,pin,fingerprint,id)" in runtime,
     "Android MainActivity exposes Firn only to the trusted local WebView origin": '"KCFirnBridge"' in android_home and "FirnClient.INSTANCE.chat" in android_home and "deliverFirnCallback" in android_home and '"https".equals(caller.getScheme())' in android_home,
     "Firn client pairs with one-time PIN and signs requests with Ed25519": '"/v1/pair"' in firn_client and '"Firn-Ed25519:$timestamp"' in firn_client and "KeyGenParameterSpec" in firn_client,
