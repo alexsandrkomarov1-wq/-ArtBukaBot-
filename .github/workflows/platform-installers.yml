@@ -804,7 +804,6 @@ jobs:
         run: |
           gh release create "${{ steps.platform-release.outputs.tag }}" \
             "release-assets/published/Ira-Komarova-Android-Release.apk#KOMAROVA_CORE Android APK" \
-            "release-assets/published/Ira-Komorova-Windows-x64-Setup.exe#KOMAROVA_CORE Windows x64 installer" \
             "release-assets/published/Ira-Komorova-Setup.exe#Windows updater package (electron-builder filename)" \
             "release-assets/published/latest.yml#Windows electron-updater metadata" \
             release-assets/published/*.blockmap \
@@ -829,7 +828,8 @@ jobs:
           grep -Fxq "KOMAROVA_CORE-All-Platform-Installers.zip" "$RUNNER_TEMP/release-assets.txt"
           grep -Fxq "KOMAROVA_CORE-Recovery-Checkpoint.zip" "$RUNNER_TEMP/release-assets.txt"
           grep -Fxq "Ira-Komorova-Setup.exe" "$RUNNER_TEMP/release-assets.txt"
-          test "$(grep -Ec '\.exe          grep -Fxq "SHA256SUMS.txt" "$RUNNER_TEMP/release-assets.txt"
+          test "$(grep -Ec '\.exe$' "$RUNNER_TEMP/release-assets.txt")" -eq 1
+          grep -Fxq "SHA256SUMS.txt" "$RUNNER_TEMP/release-assets.txt"
           echo "Permanent platform and recovery assets verified in Release $RELEASE_TAG."
 
   cleanup-published-artifacts:
