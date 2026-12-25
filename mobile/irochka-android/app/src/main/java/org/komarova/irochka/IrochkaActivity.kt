@@ -110,7 +110,7 @@ class IrochkaActivity : ComponentActivity() {
     return true
    }
   }
-  webView=view;setContentView(view);view.loadUrl("https://appassets.androidplatform.net/irochka/")
+  webView=view;setContentView(view);view.loadUrl("https://appassets.androidplatform.net/irochka/index.html")
  }
 
  private fun ensureLocalServer(){
