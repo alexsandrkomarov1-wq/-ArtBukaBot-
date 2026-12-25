@@ -1,0 +1,22 @@
+.ira-memory-cards{margin:1rem 0;padding:1rem;border:1px solid #e5dce9;border-radius:16px;background:linear-gradient(145deg,#fff 0%,#fbf8fd 100%)}
+.ira-memory-cards__head h2{margin:0 0 .25rem;font:500 1.25rem Georgia,serif;color:#51465f}
+.ira-memory-cards__head p,.ira-memory-cards__status{font-size:.78rem;line-height:1.5;color:#777080}
+.ira-memory-cards__form{display:grid;gap:.6rem;margin:.8rem 0}
+.ira-memory-cards__form label{display:grid;gap:.3rem;font-size:.78rem;color:#62566e}
+.ira-memory-cards__form input[type=text],.ira-memory-cards__form textarea{box-sizing:border-box;width:100%;border:1px solid #d8cde2;border-radius:10px;padding:.7rem;font:inherit;background:#fff;color:#302b37}
+.ira-memory-cards__form textarea{min-height:76px;resize:vertical}
+.ira-memory-cards__form input[type=file]{max-width:100%;font-size:.78rem}
+.ira-memory-cards__form button,.ira-memory-card__delete{border:1px solid #d8cde2;border-radius:10px;padding:.65rem .85rem;background:#66517d;color:#fff;font:600 .8rem system-ui;cursor:pointer}
+.ira-memory-cards__form button:disabled{opacity:.55;cursor:wait}
+.ira-memory-cards__status{min-height:1.2em;margin:.45rem 0}
+.ira-memory-cards__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.ira-memory-card{min-width:0;overflow:hidden;border:1px solid #e7dfeb;border-radius:12px;background:#fff}
+.ira-memory-card img{display:block;width:100%;max-height:180px;object-fit:cover;background:#f4eff7}
+.ira-memory-card__body{padding:.65rem}
+.ira-memory-card h3{margin:0 0 .35rem;font:600 .88rem Georgia,serif;color:#51465f;overflow-wrap:anywhere}
+.ira-memory-card p{margin:0 0 .55rem;font-size:.78rem;line-height:1.45;color:#514b58;white-space:pre-wrap;overflow-wrap:anywhere}
+.ira-memory-card time{display:block;margin-bottom:.5rem;font-size:.66rem;color:#8a8190}
+.ira-memory-card__delete{padding:.4rem .55rem;background:#fff;color:#80504b;border-color:#ead3d0;font-size:.7rem}
+.ira-memory-cards__empty{padding:.8rem;border:1px dashed #d9cde3;border-radius:10px;color:#81768a;font-size:.78rem;text-align:center}
+@media(max-width:420px){.ira-memory-cards{padding:.75rem}.ira-memory-cards__grid{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.ira-memory-cards *{scroll-behavior:auto!important}}
