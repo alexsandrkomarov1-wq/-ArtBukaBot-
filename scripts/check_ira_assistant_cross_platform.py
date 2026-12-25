@@ -25,7 +25,7 @@ android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/M
 firn_client = read("mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt")
 checks = {
     "Windows local bridge accepts any model advertised by the local OpenAI-compatible runtime": "Get-LoadedModels" in ai_bridge and "/v1/models" in ai_bridge and "127.0.0.1:8766" in ai_bridge and "Qwen3" not in ai_bridge,
-    "Windows desktop accepts any non-empty model ID returned by its local runtime": "localModel = model" in desktop and "/v1/models" in desktop and "/Qwen3/i.test(model)" not in desktop,
+    "Windows desktop accepts any non-empty model ID returned by its discovered local runtime": "discoverLocalModelServer()" in desktop and "discovered.model" in desktop and "/v1/models" in desktop and "/Qwen3/i.test(model)" not in desktop,
     "Ira browser bridge accepts any model ID reported by the local bridge": 'typeof health.model!=="string"' in runtime and '/Qwen3/i.test' not in runtime,
     "Ira launcher instructions preserve per-device local model ownership": "собственные модели и собственный сервер" in page and "PocketPal или Firn" in page and "Qwen3 GGUF" not in page,
     "Ira assistant page uses the supplied full-body portrait asset": "ira-fullbody.webp.b64" in page and "assistant-fullbody" in page and 'alt="Ирочка"' in page,
