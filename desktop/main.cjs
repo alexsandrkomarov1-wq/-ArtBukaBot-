@@ -179,7 +179,7 @@ async function getLatestWindowsPlatformRelease() {
   const releases = await releasesResponse.json();
   const requiredAssets = new Set(["latest.yml", "Ira-Komorova-Setup.exe", "Ira-Komorova-Setup.exe.blockmap"]);
   const candidates = (Array.isArray(releases) ? releases : [])
-    .filter(release => !release.draft && !release.prerelease && Array.isArray(release.assets))
+    .filter(release => !release.draft && !release.prerelease && /^platform-run\d+$/.test(String(release.tag_name || "")) && Array.isArray(release.assets))
     .filter(release => {
       const names = new Set(release.assets.map(asset => asset.name));
       return [...requiredAssets].every(name => names.has(name));
