@@ -350,7 +350,7 @@ const stopButton=$("assistant-stop");
 if(stopButton){stopButton.addEventListener("click",()=>{stopSpeaking();$("assistant-voice-note").textContent="Рассказ остановлен. Ирочка не будет продолжать текущую озвучку.";stopButton.textContent="Остановлено";});}
 $("assistant-input").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();submit($("assistant-input").value);}});
 document.querySelectorAll("[data-assistant-prompt]").forEach(button=>button.addEventListener("click",()=>submit(button.dataset.assistantPrompt)));
-$("assistant-refresh").addEventListener("click",refresh);
+const diagnosticRefreshButton=$("assistant-refresh");if(diagnosticRefreshButton)diagnosticRefreshButton.addEventListener("click",refresh);
 window.KCNativeVoice={onResult:transcript=>{avatarState("idle");submit(transcript);},onError:message=>{avatarState("idle");$("assistant-voice-note").textContent="Голосовая функция: "+String(message||"ошибка");},onListening:()=>{avatarState("listening");$("assistant-voice-note").textContent="Слушаю. Говорите после системного сигнала.";},onTtsQueued:()=>{$("assistant-voice-note").textContent="Голосовой модуль запускается. Ответ сохранён и будет произнесён после готовности TTS.";},onTtsReady:()=>{$("assistant-voice-note").textContent="Системный голос Android готов.";},onSpeechStart:()=>{avatarState("speaking");$("assistant-voice-note").textContent="Ирочка говорит…";},onSpeechDone:()=>{avatarState("idle");$("assistant-voice-note").textContent="Ответ произнесён.";},resolvePocketPalChat:(id,result)=>{const pending=pocketPalPending.get(id);if(!pending)return;pocketPalPending.delete(id);if(result?.ok)pending.resolve(result);else pending.reject(new Error(result?.error||"PocketPal не смог ответить."));},resolveFirnChat:(id,result)=>{const pending=firnPending.get(id);if(!pending)return;firnPending.delete(id);if(result?.ok)pending.resolve(result);else pending.reject(new Error(result?.error||"Firn не смог ответить."));}}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mic=$("assistant-mic");
@@ -372,12 +372,6 @@ window.addEventListener("message",event=>{
  if(!mic||mic.disabled){$("assistant-voice-note").textContent="Голосовой ввод недоступен в этом окружении. Можно продолжить текстом.";return;}
  mic.click();
 });
-const diagnosticMode=new URLSearchParams(window.location.search).has("diagnostics");
-let diagnosticTimer=null;
-if(diagnosticMode){
- refresh();
- diagnosticTimer=setInterval(()=>{if(!document.hidden)refresh();},120000);
- document.addEventListener("visibilitychange",()=>{if(!document.hidden){refresh();refreshLocalRuntime();}});
-}
-window.addEventListener("pagehide",()=>{if(diagnosticTimer)clearInterval(diagnosticTimer);stopSpeaking();});
+if(new URLSearchParams(window.location.search).has("diagnostics")){window.location.replace(new URL((document.documentElement.dataset.baseurl||"")+"/updates/",window.location.origin).href);}
+window.addEventListener("pagehide",()=>stopSpeaking());
 })();
