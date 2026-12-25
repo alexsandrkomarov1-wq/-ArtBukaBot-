@@ -79,12 +79,13 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 
 ## Документы проекта
 
-- [Архитектурная дорожная карта](docs/portable-platform-and-community-roadmap.md)
-- [Распределённая устойчивость и коллегиальное управление](docs/DISTRIBUTED_GOVERNANCE_AND_RESILIENCE.md)
-- [Реестр платформ и клиентских возможностей](CORE/registries/platform_client_manifest.json)
-- [Реестр фактических CI-артефактов](CORE/registries/release_artifact_registry.json)
-- [Состояние готовности релиза](CORE/registries/release_readiness.json)
-- [Политика цифровой подписи](code-signing-policy/)
+- [Публичная документация и оценка качества]({{ '/docs/' | relative_url }})
+- [Архитектурная дорожная карта](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/portable-platform-and-community-roadmap.md)
+- [Распределённая устойчивость и коллегиальное управление](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/DISTRIBUTED_GOVERNANCE_AND_RESILIENCE.md)
+- [Реестр платформ и клиентских возможностей](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/CORE/registries/platform_client_manifest.json)
+- [Реестр фактических CI-артефактов](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/CORE/registries/release_artifact_registry.json)
+- [Состояние готовности релиза](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/CORE/registries/release_readiness.json)
+- [Политика цифровой подписи]({{ '/code-signing-policy/' | relative_url }})
 
 ---
 
