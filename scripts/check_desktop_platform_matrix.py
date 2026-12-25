@@ -34,6 +34,7 @@ assert "getLatestWindowsPlatformRelease" in desktop_main, "Windows updater must 
 assert '"latest.yml"' in desktop_main and '"Ira-Komorova-Setup.exe"' in desktop_main, "Windows updater must require the platform latest.yml and installer assets"
 assert 'provider: "generic"' in desktop_main and "platformRelease.feedUrl" in desktop_main, "Windows updater must pin electron-updater to the selected platform release tag"
 assert "releases/latest/download/latest.yml" not in desktop_main, "Windows updater must not follow an Android-only latest GitHub release"
+assert '/^platform-run\\d+$/.test(String(release.tag_name || ""))' in desktop_main, "Windows updater must ignore the standalone Irochka-only release"
 assert "https.createServer" not in desktop_main, "Desktop local site must not be changed to an insecure network listener"
 if len(sys.argv) > 1:
     site = Path(sys.argv[1]) / "cartography/index.html"
