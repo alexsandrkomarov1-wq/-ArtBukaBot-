@@ -96,7 +96,7 @@ class IrochkaActivity : ComponentActivity() {
     pendingSpeech?.let{pendingSpeech=null;speakNative(it)}
    }else notifyJs("onError","Не удалось запустить системный синтез речи Android.")
   }
-  val loader=WebViewAssetLoader.Builder().setDomain("localhost").addPathHandler("/",WebViewAssetLoader.AssetsPathHandler(this)).build()
+  val loader=WebViewAssetLoader.Builder().setDomain("appassets.androidplatform.net").addPathHandler("/",WebViewAssetLoader.AssetsPathHandler(this)).build()
   val view=WebView(this)
   view.settings.javaScriptEnabled=true;view.settings.domStorageEnabled=true;view.settings.allowFileAccess=false;view.settings.allowContentAccess=false
   view.settings.safeBrowsingEnabled=true;view.settings.mediaPlaybackRequiresUserGesture=true;view.settings.mixedContentMode=android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
@@ -105,12 +105,12 @@ class IrochkaActivity : ComponentActivity() {
    override fun shouldInterceptRequest(view:WebView,request:WebResourceRequest):WebResourceResponse?=loader.shouldInterceptRequest(request.url)?:super.shouldInterceptRequest(view,request)
    override fun shouldOverrideUrlLoading(view:WebView,request:WebResourceRequest):Boolean{
     val uri=request.url
-    if(uri.scheme=="https"&&uri.host=="localhost")return false
+    if(uri.scheme=="https"&&uri.host=="appassets.androidplatform.net")return false
     if(uri.scheme=="https")runCatching{startActivity(Intent(Intent.ACTION_VIEW,uri))}
     return true
    }
   }
-  webView=view;setContentView(view);view.loadUrl("https://localhost/irochka/")
+  webView=view;setContentView(view);view.loadUrl("https://appassets.androidplatform.net/irochka/")
  }
 
  private fun ensureLocalServer(){
