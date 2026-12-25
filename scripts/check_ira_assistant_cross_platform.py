@@ -54,6 +54,7 @@ checks = {
     "Windows desktop exposes GPU and local model diagnostics over trusted loopback IPC": 'ipcMain.handle("assistant:diagnostics"' in desktop and 'app.getGPUInfo("basic")' in desktop and 'inferenceOffload: "not-reported"' in desktop,
     "desktop preload exposes runtime diagnostics without Node access": 'diagnostics: () => ipcRenderer.invoke("assistant:diagnostics")' in read("desktop/preload.cjs"),
     "assistant UI reports GPU discovery separately from confirmed model offload in the technical section": 'id="assistant-local-runtime"' in read("updates.md") and 'Ускорение инференса GPU: не подтверждено сервером.' in runtime,
+    "technical updates page loads its standalone local runtime diagnostics": "desktop-runtime-diagnostics.js" in read("updates.md") and "desktop.diagnostics()" in read("assets/js/desktop-runtime-diagnostics.js"),
     "Windows desktop exposes a loopback-only local LLM chat IPC": 'ipcMain.handle("assistant:chat"' in desktop and 'hostname: "127.0.0.1"' in desktop and 'port: 8080' in desktop and 'senderOrigin !== "http://127.0.0.1:43871"' in desktop,
     "desktop preload exposes the assistant chat bridge without Node access": 'chat: payload => ipcRenderer.invoke("assistant:chat", payload)' in read("desktop/preload.cjs"),
     "Ira voice dialogue uses the existing local model bridge": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "http://127.0.0.1:8766" in runtime and 'bridge+"/chat"' in runtime and 'bridge+"/health"' in runtime and "function randomChatter()" not in runtime,
