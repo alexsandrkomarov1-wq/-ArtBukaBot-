@@ -46,7 +46,8 @@ class IrochkaActivity : ComponentActivity() {
  private var textToSpeech:TextToSpeech?=null
  private var ttsReady=false
  private var pendingSpeech:String?=null
- @Volatile private var modelStartedByIra=false\n @Volatile private var activeServerUrl:String?=null
+ @Volatile private var modelStartedByIra=false
+ @Volatile private var activeServerUrl:String?=null
  @Volatile private var activeRequests=0
  private val worker=Executors.newSingleThreadExecutor()
  private val mainHandler=Handler(Looper.getMainLooper())
