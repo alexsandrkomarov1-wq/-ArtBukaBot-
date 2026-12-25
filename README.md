@@ -60,6 +60,9 @@
 
 ## Документы проекта
 
+- [Требования к аватару Ира и управляющей ИИ-системе, текущая оценка Android/Web и целевые показатели](docs/IRA_AVATAR_PRODUCT_REQUIREMENTS.md)
+- [Публичная документация сайта](https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/documentation/)
+
 - [Оценка качества документации и релизной достоверности](docs/DOCUMENTATION_AND_RELEASE_QUALITY_REVIEW.md)
 
 - [Единый стандарт интерактивного меню и вкладок для PUBLIC / LOCAL / ONLINE](docs/ui-navigation-standard.md)
