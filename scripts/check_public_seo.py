@@ -9,7 +9,7 @@ ROOT = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 BASE = "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-"
 GOOGLE_VERIFICATION = "google906c0d53a84665ad.html"
 GOOGLE_VERIFICATION_BODY = "google-site-verification: google906c0d53a84665ad.html"
-PUBLIC = ["/", "/about/", "/downloads/", "/support/", "/privacy/", "/code-signing-policy/"]
+PUBLIC = ["/", "/about/", "/downloads/", "/docs/", "/support/", "/privacy/", "/code-signing-policy/"]
 NS = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
 def fail(message):
