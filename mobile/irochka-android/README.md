@@ -40,3 +40,7 @@ Termux:API и Termux:Widget не нужны: микрофон и TTS работ�
 ## Сборка и публикация
 
 Отдельный APK собирается внутри защищённого workflow .github/workflows/platform-installers.yml, чтобы использовать тот же существующий Android keystore и сертификат. Публикация отдельного GitHub Release выполняется при сообщении коммита с меткой [publish-irochka] или при ручном запуске workflow с approve_release=true.
+
+## Состав платформенного релиза
+
+Общий архив KOMAROVA_CORE содержит два самостоятельных Android-пакета: `Ira-Komarova-Android-Release.apk` (основное приложение KOMAROVA_CORE 1.2.21) и `Irochka-Standalone-Android.apk` (отдельный аватар-чат Ирочка 0.2.1). Это разные приложения с разными назначениями; оба сохраняются в релизе. Также общий пакет включает Windows x64, Linux x64 и macOS arm64 сборки.
