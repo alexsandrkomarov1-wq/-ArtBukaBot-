@@ -105,7 +105,7 @@ async function check() {
     if (!response.ok || !data.ok) throw new Error(data.error || "Локальная модель пока не отвечает.");
     if (typeof data.model !== "string" || !data.model.trim()) throw new Error("Локальный runtime не сообщил идентификатор доступной модели.");
     status("ok", "Локальная модель подключена");
-    $("ai-model-note").textContent = "Модель: " + data.model + " · локальный сервер 127.0.0.1:8080";
+    $("ai-model-note").textContent = "Модель: " + data.model + " · локальный сервер " + (data.endpoint || "на этом устройстве");
     $("ai-connection").textContent = "Локальный мост работает. Запросы обрабатываются на этом компьютере и не уходят в облако.";
   } catch (error) {
     const desktop = desktopChat();
@@ -117,7 +117,7 @@ async function check() {
         const localModel = diagnostics?.localModel;
         if (diagnostics?.ok && localModel?.available && typeof localModel.model === "string" && localModel.model.trim()) {
           status("ok", "Windows Desktop · локальный движок");
-          $("ai-model-note").textContent = "Модель: " + localModel.model + " · сервер 127.0.0.1:8080";
+          $("ai-model-note").textContent = "Модель: " + localModel.model + " · сервер " + (localModel.endpoint || "на этом устройстве");
           $("ai-connection").textContent = "Используется встроенный Windows-мост. Запросы остаются на этом компьютере.";
           return;
         }
