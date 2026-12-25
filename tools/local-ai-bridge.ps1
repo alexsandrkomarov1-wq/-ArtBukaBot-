@@ -1,4 +1,4 @@
-# KOMAROVA_CORE local browser bridge and Llama 3.2 1B launcher.
+# KOMAROVA_CORE local browser bridge and Qwen3 GGUF launcher.
 # Run with PowerShell 7 on the PC that stores the local model.
 # The model and bridge bind to loopback only; nothing is exposed to the LAN.
 $ErrorActionPreference = "Stop"
@@ -24,55 +24,49 @@ function Get-LoadedModel {
   return $null
 }
 
-# Reuse only the requested Llama model. Never silently substitute another model.
+# Qwen3 is the only accepted Windows model for this bridge. llama-server is the GGUF runtime, not a model identity.
 $model = Get-LoadedModel
-if ($model -and $model -notmatch '(?i)Llama-3\.2-1B-Instruct-Q4_K_M') {
-  throw "На порту 8080 уже запущена другая модель: $model. Остановите только этот llama-server и повторите запуск; скрипт не будет подменять модель молча."
+if ($model -and $model -notmatch '(?i)Qwen3') {
+  throw "На порту 8080 загружена не Qwen3, а другая модель: $model. Остановите только неверный runtime и повторите запуск. Автоподмена запрещена."
 }
 if (-not $model) {
-  $AiRoot = Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):\KOMAROVA_CORE\AI" } | Where-Object { (Test-Path -LiteralPath (Join-Path $_ "runtime\llama.cpp-build\bin\llama-server.exe")) -and (Test-Path -LiteralPath (Join-Path $_ "models\Llama-3.2-1B-Instruct-Q4_K_M.gguf")) } | Select-Object -First 1
-  if (-not $AiRoot) { throw "Не найдена Llama-3.2-1B-Instruct-Q4_K_M.gguf вместе с llama-server.exe в KOMAROVA_CORE\AI ни на одном подключённом диске." }
+  $AiRoots = Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):\KOMAROVA_CORE\AI" } | Where-Object { Test-Path -LiteralPath (Join-Path $_ "runtime\llama.cpp-build\bin\llama-server.exe") }
+  $Candidates = foreach ($root in $AiRoots) {
+    Get-ChildItem -LiteralPath (Join-Path $root "models") -Filter "Qwen3*.gguf" -File -ErrorAction SilentlyContinue | ForEach-Object { [pscustomobject]@{ Root = $root; Model = $_.FullName; Length = $_.Length } }
+  }
+  $Candidate = $Candidates | Sort-Object Length -Descending | Select-Object -First 1
+  if (-not $Candidate) { throw "Qwen3 GGUF не найдена в KOMAROVA_CORE\AI\models ни на одном подключённом диске. Ничего не скачано и не скопировано. Проверьте, где находится уже установленная Qwen3." }
+  $AiRoot = $Candidate.Root
   $ModelExe = Join-Path $AiRoot "runtime\llama.cpp-build\bin\llama-server.exe"
-  $ModelPath = Join-Path $AiRoot "models\Llama-3.2-1B-Instruct-Q4_K_M.gguf"
+  $ModelPath = $Candidate.Model
   $LogRoot = $AiRoot
-  if (-not (Test-Path -LiteralPath $ModelExe -PathType Leaf)) {
-    throw "Не найден llama-server.exe: $ModelExe"
-  }
-  if (-not (Test-Path -LiteralPath $ModelPath -PathType Leaf)) {
-    throw "Не найдена модель Llama 3.2 1B: $ModelPath"
-  }
-  $modelFile = Get-Item -LiteralPath $ModelPath
-  if ($modelFile.Length -lt 500MB) {
-    $modelSizeMB = [math]::Round($modelFile.Length / 1MB, 1)
-    throw "Файл Llama выглядит неполным: $modelSizeMB MB. Ожидается полноценный GGUF около 770 MB. Исходный файл не изменён."
-  }
+  if (-not (Test-Path -LiteralPath $ModelExe -PathType Leaf)) { throw "Не найден движок llama-server.exe: $ModelExe" }
+  if (-not (Test-Path -LiteralPath $ModelPath -PathType Leaf)) { throw "Не найдена модель Qwen3: $ModelPath" }
   New-Item -ItemType Directory -Force -Path $LogRoot | Out-Null
-  $stdout = Join-Path $LogRoot "llama-3.2-1b-server.log"
-  $stderr = Join-Path $LogRoot "llama-3.2-1b-server-error.log"
+  $stdout = Join-Path $LogRoot "qwen3-server.log"
+  $stderr = Join-Path $LogRoot "qwen3-server-error.log"
   $tcp = [System.Net.Sockets.TcpClient]::new()
   $serverPortOpen = $false
   try { $tcp.Connect("127.0.0.1", 8080); $serverPortOpen = $true } catch {} finally { $tcp.Dispose() }
   if (-not $serverPortOpen) {
-    Write-Host "Запускаю Llama 3.2 1B Q4_K_M на CPU, порт 8080…" -ForegroundColor Cyan
-    $serverProcess = Start-Process -FilePath $ModelExe -ArgumentList @("--host","127.0.0.1","--port","8080","-m",$ModelPath,"-c","2048","-ngl","0") -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
+    Write-Host "Запускаю найденную Qwen3 GGUF через llama-server на CPU, порт 8080…" -ForegroundColor Cyan
+    $serverProcess = Start-Process -FilePath $ModelExe -ArgumentList @("--host","127.0.0.1","--port","8080","-m",$ModelPath,"-c","4096","-ngl","0") -WindowStyle Hidden -PassThru -RedirectStandardOutput $stdout -RedirectStandardError $stderr
   } else {
-    Write-Host "Сервер 8080 уже запущен, ожидаю завершения загрузки модели…" -ForegroundColor Cyan
+    Write-Host "Сервер 8080 уже запущен; проверяю, что он загрузил именно Qwen3…" -ForegroundColor Cyan
     $serverProcess = $null
   }
-  $deadline = (Get-Date).AddSeconds(240)
+  $deadline = (Get-Date).AddSeconds(300)
   while ((Get-Date) -lt $deadline) {
     $model = Get-LoadedModel
     if ($model) { break }
-    if ($serverProcess -and $serverProcess.HasExited) {
-      throw "llama-server завершился при загрузке Llama 3.2 1B. Проверьте лог: $stderr"
-    }
+    if ($serverProcess -and $serverProcess.HasExited) { throw "llama-server завершился при загрузке Qwen3. Проверьте лог: $stderr" }
     Start-Sleep -Seconds 2
   }
-  if (-not $model) {
-    throw "Llama 3.2 1B не стала доступна за 240 секунд. Проверьте $stderr, свободную память и место на диске с KOMAROVA_CORE\AI."
-  }
+  if (-not $model) { throw "Qwen3 не стала доступна за 300 секунд. Проверьте $stderr и свободную память." }
+  if ($model -notmatch '(?i)Qwen3') { throw "Сервер 8080 загрузил не Qwen3: $model. Мост остановлен, подмена модели запрещена." }
 }
-Write-Host "Локальная модель готова: $model" -ForegroundColor Green
+if ($model -notmatch '(?i)Qwen3') { throw "Отказ: локальная модель не распознана как Qwen3: $model" }
+Write-Host "Локальная модель Qwen3 готова: $model" -ForegroundColor Green
 
 # Avoid a confusing second bridge instance when port 8766 is already occupied.
 $tcp = [System.Net.Sockets.TcpClient]::new()
