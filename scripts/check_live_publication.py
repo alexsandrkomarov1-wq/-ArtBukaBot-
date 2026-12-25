@@ -13,7 +13,7 @@ VERIFICATION_URL = BASE + "/" + VERIFICATION_FILE
 VERIFICATION_BODY = "google-site-verification: " + VERIFICATION_FILE
 PAGES = {
     "Главная": BASE + "/",
-    "Документация": BASE + "/docs/",
+    "Документация": BASE + "/documentation/",
     "Загрузки": BASE + "/downloads/",
     "Карта сайта": BASE + "/sitemap.xml",
     "Путешествия": BASE + "/travel/",
