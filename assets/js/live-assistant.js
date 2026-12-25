@@ -327,7 +327,7 @@ async function submit(value){
   $("assistant-voice-note").textContent="Ответ подготовлен через "+(result.mode==="wikipedia"?"справку Wikipedia":result.mode==="internet"?"интернет-модель":result.mode==="firn"?"Firn":"локальную модель")+(result.wikipedia?" с источником Wikipedia":"")+" и передан голосу.";
  }catch(error){
   const detail=error?.message||"";
-  const hint=/failed to fetch|networkerror|load failed|econnrefused|connection refused/i.test(detail)?"В браузере скачайте ссылку «Запустить локальный мозг Qwen3» под полем диалога и откройте файл в PowerShell 7. Скрипт сам запустит модель и мост.":detail;
+  const hint=/failed to fetch|networkerror|load failed|econnrefused|connection refused/i.test(detail)?"Под полем диалога нажмите «Скачать локальный мост для Windows · PowerShell 7», откройте скачанный файл в PowerShell 7 и оставьте окно открытым. Скрипт запускает локальную Llama 3.2 1B и мост.":detail;
   const message="Сейчас локальная модель недоступна. "+(hint||"Проверьте подключение локальной модели.");
   updateChatMessage(replyNode,message);
   $("assistant-voice-note").textContent="Голосовой ввод работает, но для умного ответа нужна доступная локальная модель.";
