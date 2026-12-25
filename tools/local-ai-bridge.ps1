@@ -30,13 +30,27 @@ if ($model -and $model -notmatch '(?i)Qwen3') {
   throw "На порту 8080 загружена не Qwen3, а другая модель: $model. Остановите только неверный runtime и повторите запуск. Автоподмена запрещена."
 }
 if (-not $model) {
-  $AiRoots = Get-Volume | Where-Object { $_.DriveLetter } | ForEach-Object { "$($_.DriveLetter):\KOMAROVA_CORE\AI" } | Where-Object { Test-Path -LiteralPath (Join-Path $_ "runtime\llama.cpp-build\bin\llama-server.exe") }
-  $Candidates = foreach ($root in $AiRoots) {
-    Get-ChildItem -LiteralPath (Join-Path $root "models") -Filter "Qwen3*.gguf" -File -ErrorAction SilentlyContinue | ForEach-Object { [pscustomobject]@{ Root = $root; Model = $_.FullName; Length = $_.Length } }
+  $Volumes = Get-Volume | Where-Object { $_.DriveLetter }
+  $AiRoots = $Volumes | ForEach-Object { "$($_.DriveLetter):\KOMAROVA_CORE\AI" } | Where-Object { Test-Path -LiteralPath (Join-Path $_ "runtime\llama.cpp-build\bin\llama-server.exe") }
+  $ModelSearchRoots = @()
+  foreach ($volume in $Volumes) {
+    $driveRoot = "$($volume.DriveLetter):\"
+    foreach ($relative in @("KOMAROVA_CORE", "Download", "Downloads", "AI")) {
+      $searchRoot = Join-Path $driveRoot $relative
+      if (Test-Path -LiteralPath $searchRoot -PathType Container) { $ModelSearchRoots += $searchRoot }
+    }
+  }
+  foreach ($userRoot in @((Join-Path $env:USERPROFILE "Downloads"), (Join-Path $env:USERPROFILE "Desktop"), (Join-Path $env:USERPROFILE "Documents"))) {
+    if (Test-Path -LiteralPath $userRoot -PathType Container) { $ModelSearchRoots += $userRoot }
+  }
+  $ModelSearchRoots = $ModelSearchRoots | Sort-Object -Unique
+  $Candidates = foreach ($root in $ModelSearchRoots) {
+    Get-ChildItem -LiteralPath $root -Filter "Qwen3-1.7B-Q4_K_M.gguf" -File -Recurse -ErrorAction SilentlyContinue | ForEach-Object { [pscustomobject]@{ Model = $_.FullName; Length = $_.Length } }
   }
   $Candidate = $Candidates | Sort-Object Length -Descending | Select-Object -First 1
-  if (-not $Candidate) { throw "Qwen3 GGUF не найдена в KOMAROVA_CORE\AI\models ни на одном подключённом диске. Ничего не скачано и не скопировано. Проверьте, где находится уже установленная Qwen3." }
-  $AiRoot = $Candidate.Root
+  if (-not $Candidate) { throw "Не найден уже установленный Qwen3-1.7B-Q4_K_M.gguf. Проверены папки KOMAROVA_CORE, Download, Downloads и AI на подключённых дисках, а также папки пользователя. Ничего не скачано и не скопировано." }
+  $AiRoot = $AiRoots | Select-Object -First 1
+  if (-not $AiRoot) { throw "Модель Qwen3 найдена ($($Candidate.Model)), но движок llama-server.exe не найден в KOMAROVA_CORE\AI\runtime\llama.cpp-build\bin ни на одном подключённом диске." }
   $ModelExe = Join-Path $AiRoot "runtime\llama.cpp-build\bin\llama-server.exe"
   $ModelPath = $Candidate.Model
   $LogRoot = $AiRoot
