@@ -1,7 +1,7 @@
 ---
 layout: default
 title: Документация · KOMAROVA_CORE
-permalink: /docs/
+permalink: /documentation/
 description: Публичная документация KOMAROVA_CORE: архитектура, платформы, релизы, безопасность, синхронизация и подтверждённые статусы.
 ---
 
