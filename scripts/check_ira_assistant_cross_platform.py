@@ -137,6 +137,13 @@ checks.update({
     "Mobile dock keeps Ira as the centered assistant launcher": '.kc-ira-launcher' in read("assets/css/kc-mobile-dock.css") and 'Открыть чат с Ирочкой' in read("assets/js/kc-mobile-dock.js"),
     "Mobile navigation assets are included in offline cache": '"/assets/js/kc-mobile-dock.js"' in read("service-worker.js") and '"/assets/css/kc-mobile-dock.css"' in read("service-worker.js"),
 })
+checks.update({
+    "Ira launcher supports a guarded 400ms long press voice request": 'setTimeout(() =>' in read("assets/js/assistant-floating-panel.js") and 'kc-ira-start-listening' in read("assets/js/assistant-floating-panel.js") and 'pointercancel' in read("assets/js/assistant-floating-panel.js"),
+    "Ira voice request is accepted only from the same-origin parent": 'event.source!==window.parent' in read("assets/js/live-assistant.js") and 'event.origin!==window.location.origin' in read("assets/js/live-assistant.js") and 'kc-ira-start-listening' in read("assets/js/live-assistant.js"),
+    "Ira state is reported to the floating launcher": 'kc-ira-state' in read("assets/js/live-assistant.js") and 'data-state = data.state' in read("assets/js/assistant-floating-panel.js"),
+    "Ira chat history and draft are restored from local storage": 'kc-ira-dialogue-v1' in read("assets/js/live-assistant.js") and 'kc-ira-draft-v1' in read("assets/js/live-assistant.js") and 'restoreDialogueHistory()' in read("assets/js/live-assistant.js"),
+    "Updated Ira voice and navigation assets have cache-busting versions": '20261225-long-press-1' in read("_layouts/default.html") and '20261225-dialogue-persist-1' in read("assistant/index.md"),
+})
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
