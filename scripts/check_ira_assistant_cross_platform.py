@@ -25,7 +25,7 @@ android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/M
 firn_client = read("mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt")
 checks = {
     "Windows local bridge discovers only existing Qwen3 GGUF and never downloads a duplicate": '"Qwen3-1.7B-Q4_K_M.gguf"' in ai_bridge and "Ничего не скачано и не скопировано" in ai_bridge and "(?i)Qwen3" in ai_bridge,
-    "Windows desktop refuses non-Qwen3 models": '"/Qwen3/i.test(model)' in desktop and "Windows bridge принимает только Qwen3" in desktop,
+    "Windows desktop refuses non-Qwen3 models": '/Qwen3/i.test(model)' in desktop and "Windows bridge принимает только Qwen3" in desktop,
     "Ira browser bridge verifies Qwen3 before sending chat": '!/Qwen3/i.test(String(health.model||""))' in runtime,
     "Ira launcher instructions identify Qwen3 rather than Llama": "Qwen3 GGUF" in page and "Llama 3.2 1B" not in page,
     "Ira assistant page uses the supplied full-body portrait asset": "ira-fullbody.webp.b64" in page and "assistant-fullbody" in page and 'alt="Ирочка"' in page,
