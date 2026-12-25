@@ -2,65 +2,90 @@
 layout: default
 title: Downloads · KOMAROVA_CORE
 permalink: /downloads/
-description: Official KOMAROVA_CORE releases, platform installers, version and digital-signature status.
+description: Официальные сборки KOMAROVA_CORE, происхождение релиза, статусы платформ и проверки.
 ---
 
-# KOMAROVA_CORE downloads
+# KOMAROVA_CORE · загрузки и состояние платформ
 
-Download packages are published through the project's [GitHub Releases](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/latest). The release page contains the current installers, the complete platform ZIP and SHA-256 checksums.
+**Последний подтверждённый общий CI-релиз:** [platform-run2275](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2275)
 
-**Current published release (21 December 2026):** `platform-run1632`, built from source commit `96980c23561a3a6680150519107c3771e4f1b522` (platform installers workflow run `platform release workflow`, run number `1516`). Android is version **1.2.12**, versionCode **101632**. Windows Desktop is version **1.2.12**. The release is published as a permanent GitHub Release. Use the [explicit platform-run1632 release page](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1632) to inspect all assets and the SHA-256 manifest.
+- Исходная ветка: `main`
+- Исходный commit: `e4d2cb579157878f4bd2d103fe5162d93802c1c6`
+- Workflow run: [51858207251](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/51858207251)
+- KOMAROVA_CORE Android: **1.2.21**, versionCode **102275**
+- KOMAROVA_CORE Desktop: **1.2.21**
+- Публикация общего релиза: **успешна**
+- Проверка наличия платформенных ZIP, recovery checkpoint и SHA256SUMS в постоянном GitHub Release: **успешна**.
 
-The previous release references to platform-run1349 and platform-run1350 described an earlier release-ordering incident and are no longer current. They must not be used to identify the current package.
+> Важно: успешная CI-сборка и публикация не равны подтверждённой установке на каждом физическом устройстве. Статусы ниже разделяют сборку, подпись, публикацию и реальное испытание.
 
-## Platform packages
+## Загрузить опубликованный релиз
 
-| Platform | Current published version | Package | Signature status |
-|---|---:|---|---|
-| Android | 1.2.12 · versionCode 101632 | Android APK | Build workflow verifies the release signing certificate against the expected certificate fingerprint. APK signature verification passed with one signer using APK Signature Scheme v2. |
-| Windows | 1.2.12 | Windows x64 Setup.exe | Unsigned: Authenticode is not configured. |
-| Linux | 1.2.12 | x86_64 AppImage | Unsigned. |
-| macOS | 1.2.12 | arm64 DMG | Unsigned and not notarized. |
+Все файлы и актуальные SHA-256 находятся в одном постоянном релизе:
 
-The Android APK SHA-256 is `ca73077ca5ecad7df517d1918b0960ccbaeeb90978d5deb1c5307eed4e23ce91`. The Windows x64 installer SHA-256 is `8394bbae1e908c4b1b5ec907cfdfc966ee86812207ecd1856a4adc0327912caeb`. The Android build log reports the previously verified certificate SHA-256 fingerprint:
-`6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925`.
-This confirms the build used the expected certificate. The offline cache was advanced to v59 and the family-board portrait is precached. It does not prove that the APK has been installed on every device.
+**[Открыть platform-run2275 и все файлы](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2275)**
 
-The macOS package is for Apple Silicon (arm64); it is not an Intel macOS installer.
+| Платформа | Пакет | Версия | Статус |
+|---|---|---:|---|
+| Android | `Ira-Komarova-Android-Release.apk` | 1.2.21 | Сборка опубликована; подпись проверяется в CI с настроенным сертификатом владельца |
+| Windows x64 | `Ira-Komorova-Setup.exe` | 1.2.21 | Сборка опубликована; Authenticode не подтверждён |
+| Linux x86_64 | `ira-komarova-linux-x86_64.AppImage` | 1.2.21 | Сборка опубликована; без подписи |
+| macOS arm64 | `Ira-Komorova-macOS-arm64.dmg` | 1.2.21 | Сборка опубликована; подпись и notarization не подтверждены |
+| Web / PWA | GitHub Pages | текущий `main` | Публикация Pages прошла проверку SHA |
+| iPhone / iPad | Safari PWA | — | Доступна веб-версия; нативная IPA в этом релизе не собиралась |
 
-## Прямые отдельные загрузки
+Дополнительные файлы релиза:
 
-- **Android APK 1.2.12:** [Ira-Komarova-Android-Release.apk](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1632/Ira-Komarova-Android-Release.apk)
-- **Windows x64 installer 1.2.12:** [Ira-Komorova-Windows-x64-Setup.exe](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1632/Ira-Komorova-Windows-x64-Setup.exe)
-- **Linux x86_64 AppImage 1.2.12:** [ira-komarova-linux-x86_64.AppImage](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run1632/ira-komarova-linux-x86_64.AppImage)
-- **Браузерная версия / PWA:** [Открыть приложение](https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/). Это веб-приложение с установкой средствами браузера, а не отдельный EXE/APK-пакет. В Chrome/Edge используйте значок «Установить приложение» в адресной строке или меню браузера, если он доступен.
+- `KOMAROVA_CORE-All-Platform-Installers.zip` — комплект платформенных установщиков.
+- `KOMAROVA_CORE-Recovery-Checkpoint.zip` — контрольный архив исходников и состояния восстановления.
+- `SHA256SUMS.txt` — контрольные суммы опубликованных файлов.
+- `latest.yml` и `.blockmap` — метаданные Windows updater.
 
-## Publication and device status
+## Что именно подтверждено
 
-The release workflow completed package creation and published the release assets. GitHub Pages and Cloudflare Worker publication are separate deployment targets. A GitHub Release does not by itself prove that the Worker is serving the same release metadata or that already-installed devices have received an update.
+1. Все пять основных CI jobs: сайт, Windows, macOS, Linux и Android — завершились успешно.
+2. Объединённый релиз опубликован как `platform-run2275`.
+3. Workflow проверил наличие платформенного ZIP, recovery checkpoint и SHA256SUMS в постоянном релизе.
+4. Release gate подтвердил совпадение commit SHA для GitHub Pages, Worker runtime, Worker assets и health: `e4d2cb579157878f4bd2d103fe5162d93802c1c6`.
+5. Публикация не подтверждает физическую установку, сохранность пользовательских данных после обновления, функциональный паритет или сквозную облачную синхронизацию. Эти испытания остаются отдельными задачами.
 
-Worker live status and update receipt on physical devices must be marked confirmed only after direct endpoint checks and device-side version/signature checks. Android update discovery is implemented in the native app: open the main screen and tap **Проверить обновление Android APK**. The dialog displays installed and available versionName/versionCode; installation still requires Android confirmation. No physical installation or device-wide automatic update is claimed by this page.
+## Статусы подписи и безопасности
 
-## Important Windows update notice
+- Android: workflow проверяет APK подпись и сертификат владельца. Перед установкой сверяйте фактический APK и запись SHA-256 в релизе.
+- Windows: установщик считается неподписанным, если в свойствах файла нет действительной Authenticode-подписи. Наличие `latest.yml` не является подписью.
+- Linux: AppImage опубликован без подписи.
+- macOS: arm64 DMG опубликован; подпись и notarization не подтверждены.
+- Не используйте контрольную сумму как замену цифровой подписи. SHA-256 подтверждает совпадение файла с опубликованным манифестом, но не устанавливает личность издателя.
 
-The release includes latest.yml and a .blockmap for the Windows updater. These files are update metadata, not proof of Authenticode signing. The Windows updater currently keeps `verifyUpdateCodeSignature: false` as explicitly required by the owner. This setting does not sign the installer. The platform-run1632 Windows installer is unsigned because Authenticode credentials were not configured; verify the release checksum and do not describe it as Authenticode-signed.
+## Установка и проверка
 
-## Verify a download
+1. Откройте [platform-run2275](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2275).
+2. Выберите пакет своей платформы.
+3. При необходимости скачайте `SHA256SUMS.txt` из того же релиза и проверьте файл локально.
+4. Сверьте статус подписи выше.
+5. После установки проверьте отображаемую версию приложения и сохранность локальных данных.
 
-1. Download the required installer from the [explicit platform-run1632 release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1632).
-2. Download SHA256SUMS.txt from the same release.
-3. Calculate the local SHA-256 digest and compare it with the matching entry in the manifest.
-4. Check the signature status stated above before running the installer.
+## Что ещё не объявляется готовым
 
-A matching SHA-256 digest confirms file integrity relative to the published manifest. It does not establish the identity of the publisher or replace a digital signature.
+Проект продолжает развиваться. Не считаются завершёнными только на основании наличия исходного кода или успешной сборки:
 
-## Policies and project information
+- физическая установка и обновление на Samsung Galaxy M55;
+- установка и проверка Windows Desktop поверх предыдущей версии;
+- физическая проверка macOS на Apple Silicon;
+- нативная iOS/iPadOS IPA;
+- сквозная авторизованная синхронизация между устройствами;
+- полный паритет локального ИИ, голосового цикла и аппаратного ускорения на всех платформах;
+- измерения производительности, памяти, температуры и автономности на целевых устройствах.
 
-- [Code Signing Policy]({{ '/code-signing-policy/' | relative_url }})
-- [Privacy Policy]({{ '/privacy/' | relative_url }})
-- [About KOMAROVA_CORE]({{ '/about/' | relative_url }})
-- [Installation instructions]({{ '/install/' | relative_url }})
+## Документы проекта
 
-**SignPath Foundation status:** the project owner has submitted an application; the review outcome is pending. No SignPath certificate has been issued or configured, and no release is represented as SignPath-signed. The Windows x64 installer is built unsigned unless separate Authenticode signing credentials are configured and the signature is verified. The repository currently has no LICENSE file and is not declared open-source; this may affect eligibility for a program requiring an OSI-approved license. No license change is implied or authorized.
+- [Архитектурная дорожная карта](docs/portable-platform-and-community-roadmap.md)
+- [Распределённая устойчивость и коллегиальное управление](docs/DISTRIBUTED_GOVERNANCE_AND_RESILIENCE.md)
+- [Реестр платформ и клиентских возможностей](CORE/registries/platform_client_manifest.json)
+- [Реестр фактических CI-артефактов](CORE/registries/release_artifact_registry.json)
+- [Состояние готовности релиза](CORE/registries/release_readiness.json)
+- [Политика цифровой подписи](code-signing-policy/)
 
-The attribution “Free code signing provided by SignPath.io, certificate by SignPath Foundation” will appear only after actual approval and signing of a release.
+---
+
+**Правило достоверности:** версия, commit, workflow и файлы указываются как текущие только после проверки конкретного GitHub Release и его CI-журнала. Исторические записи не переписываются под новые релизы. Если актуальность не подтверждена, статус должен быть «не проверено», а не предположение.
