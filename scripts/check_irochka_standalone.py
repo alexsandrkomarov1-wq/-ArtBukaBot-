@@ -19,6 +19,8 @@ checks={
 "idle/listening/speaking motion":"@keyframes ira-idle" in page and "@keyframes ira-listening" in page and "@keyframes ira-speaking" in page,
 "native Russian speech recognition":"SpeechRecognizer.createSpeechRecognizer" in activity and '"ru-RU"' in activity,
 "native Android TTS":"TextToSpeech(this)" in activity and "speakNative" in activity,
+"chat response callback returns valid JavaScript":"resolveChat(${JSONObject.quote(id)},$result)" in activity and "resolveChat(\\${" not in activity,
+"voice callbacks return valid JavaScript":"$function(${JSONObject.quote(value)})" in activity and "$function(\\${" not in activity,
 "Termux RUN_COMMAND integration":"com.termux.app.RunCommandService" in activity and "com.termux.RUN_COMMAND_STDIN" in activity,
 "existing Qwen file only":"qwen2.5-1.5b-instruct-q4_k_m.gguf" in runtime and "llama-server-snapdragon" in runtime,
 "local-only server bind":"--host 127.0.0.1 --port 8080" in runtime,
