@@ -13,6 +13,9 @@ VERIFICATION_URL = BASE + "/" + VERIFICATION_FILE
 VERIFICATION_BODY = "google-site-verification: " + VERIFICATION_FILE
 PAGES = {
     "Главная": BASE + "/",
+    "Документация": BASE + "/docs/",
+    "Загрузки": BASE + "/downloads/",
+    "Карта сайта": BASE + "/sitemap.xml",
     "Путешествия": BASE + "/travel/",
     "Прогулки": BASE + "/walk/",
     "3D-мир": BASE + "/world-3d/",
