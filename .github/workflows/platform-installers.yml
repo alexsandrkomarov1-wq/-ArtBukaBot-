@@ -23,9 +23,10 @@ on:
 permissions:
   contents: read
 concurrency:
-  # One canonical production build lane for main. New commits supersede queued or stale builds.
-  group: komarova-core-platform-installers-main-v2
-  cancel-in-progress: true
+  # Keep each source commit's production build isolated. A later push must not
+  # cancel an APK while it is being signed, uploaded, or published.
+  group: komarova-core-platform-installers-${{ github.sha }}
+  cancel-in-progress: false
 jobs:
   build-site:
     runs-on: ubuntu-24.04
