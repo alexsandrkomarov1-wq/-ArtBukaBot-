@@ -12,7 +12,7 @@ android {
   minSdk=26
   targetSdk=35
   versionCode=System.getenv("IROCHKA_VERSION_CODE")?.toIntOrNull()?:1
-  versionName="0.2.0"
+  versionName="0.2.1"
  }
  signingConfigs {
   if(signingReady) create("ownerRelease") {
