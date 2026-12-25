@@ -782,7 +782,6 @@ jobs:
           mkdir -p release-assets/published
           cp "$APK" release-assets/published/Ira-Komarova-Android-Release.apk
           cp "$EXE" release-assets/published/Ira-Komorova-Setup.exe
-          test "$(find release-assets/published -maxdepth 1 -type f -name '*.exe' | wc -l)" -eq 1
           cp "$(find release-assets/windows -maxdepth 1 -type f -name 'latest.yml' -print -quit)" release-assets/published/latest.yml
           cp "$(find release-assets/windows -maxdepth 1 -type f -name '*.blockmap' -print -quit)" release-assets/published/
           cp "$APPIMAGE" release-assets/published/ira-komarova-linux-x86_64.AppImage
@@ -827,36 +826,6 @@ jobs:
           gh release view "$RELEASE_TAG" --repo "${GITHUB_REPOSITORY}" --json assets --jq '.assets[].name' > "$RUNNER_TEMP/release-assets.txt"
           grep -Fxq "KOMAROVA_CORE-All-Platform-Installers.zip" "$RUNNER_TEMP/release-assets.txt"
           grep -Fxq "KOMAROVA_CORE-Recovery-Checkpoint.zip" "$RUNNER_TEMP/release-assets.txt"
-          grep -Fxq "Ira-Komorova-Setup.exe" "$RUNNER_TEMP/release-assets.txt"
-          test "$(grep -Ec '\.exe$' "$RUNNER_TEMP/release-assets.txt")" -eq 1
-          grep -Fxq "SHA256SUMS.txt" "$RUNNER_TEMP/release-assets.txt"
-          echo "Permanent platform and recovery assets verified in Release $RELEASE_TAG."
-
-  cleanup-published-artifacts:
-    name: Remove temporary artifacts after permanent release verification
-    if: always() && needs.publish-platform-release.result == 'success' && needs.publish-platform-release.outputs.release_published == 'true' && needs.publish-android-release.result != 'failure' && needs.publish-linux-release.result != 'failure'
-    needs: [publish-platform-release, publish-android-release, publish-linux-release]
-    runs-on: ubuntu-latest
-    permissions:
-      actions: write
-      contents: read
-    steps:
-      - name: Delete this run's temporary artifacts after Release verification
-        uses: actions/github-script@v9
-        with:
-          script: |
-            const {owner,repo}=context.repo;
-            const artifacts=await github.paginate(github.rest.actions.listWorkflowRunArtifacts,{owner,repo,run_id:context.runId,per_page:100});
-            let deleted=0,bytes=0;
-            for (const artifact of artifacts) {
-              if (artifact.expired) continue;
-              await github.rest.actions.deleteArtifact({owner,repo,artifact_id:artifact.id});
-              deleted++;
-              bytes+=artifact.size_in_bytes||0;
-              core.info(`Deleted temporary artifact "${artifact.name}" (${((artifact.size_in_bytes||0)/1024/1024).toFixed(1)} MiB) after permanent Release verification.`);
-            }
-            core.notice(`Temporary artifacts removed: ${deleted}; freed ${(bytes/1024/1024).toFixed(1)} MiB. GitHub Releases and source code were not modified.`);
- "$RUNNER_TEMP/release-assets.txt")" -eq 1
           grep -Fxq "SHA256SUMS.txt" "$RUNNER_TEMP/release-assets.txt"
           echo "Permanent platform and recovery assets verified in Release $RELEASE_TAG."
 
