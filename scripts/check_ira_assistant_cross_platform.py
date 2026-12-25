@@ -142,6 +142,7 @@ checks.update({
     "Ira launcher supports a guarded 400ms long press voice request": 'setTimeout(() =>' in read("assets/js/assistant-floating-panel.js") and 'kc-ira-start-listening' in read("assets/js/assistant-floating-panel.js") and 'pointercancel' in read("assets/js/assistant-floating-panel.js"),
     "Ira voice request is accepted only from the same-origin parent": 'event.source!==window.parent' in read("assets/js/live-assistant.js") and 'event.origin!==window.location.origin' in read("assets/js/live-assistant.js") and 'kc-ira-start-listening' in read("assets/js/live-assistant.js"),
     "Ira state is reported to the floating launcher": 'kc-ira-state' in read("assets/js/live-assistant.js") and 'launcher.dataset.state = data.state' in read("assets/js/assistant-floating-panel.js"),
+    "embedded Ira panel retains the chat and microphone card": 'html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:block!important}' in page,
     "Ira chat history and draft are restored from local storage": 'kc-ira-dialogue-v1' in read("assets/js/live-assistant.js") and 'kc-ira-draft-v1' in read("assets/js/live-assistant.js") and 'restoreDialogueHistory()' in read("assets/js/live-assistant.js"),
     "Updated Ira voice and navigation assets have cache-busting versions": '20261225-long-press-1' in read("_layouts/default.html") and '20261225-dialogue-persist-2' in read("assistant/index.md"),
 })

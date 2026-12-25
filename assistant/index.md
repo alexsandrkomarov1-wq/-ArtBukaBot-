@@ -13,7 +13,7 @@ html.kc-ira-embedded .assistant-hero{gap:6px}
 html.kc-ira-embedded .assistant-live{display:none!important}
 html.kc-ira-embedded .assistant-hero h1{font-size:1.35rem}
 html.kc-ira-embedded .assistant-grid{display:block!important;margin:.5rem 0}
-html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:none!important}
+html.kc-ira-embedded .assistant-grid{grid-template-columns:1fr!important;gap:.45rem!important}html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:block!important}
 html.kc-ira-embedded .assistant-card{padding:.7rem;box-shadow:none}
 html.kc-ira-embedded .assistant-avatar{display:grid!important;min-height:132px!important;height:132px!important;padding:.2rem;margin:0 auto;max-width:180px}html.kc-ira-embedded .assistant-figure{width:88px!important;height:132px!important;aspect-ratio:2/3}html.kc-ira-embedded .ira-appearance-button{display:none!important}
 html.kc-ira-embedded .assistant-note:not(#assistant-voice-note){display:none!important}html.kc-ira-embedded .assistant-ai-mode{padding:.45rem!important;margin-top:.45rem!important}html.kc-ira-embedded #ira-ai-cloud-consent,html.kc-ira-embedded #ira-ai-google-signin,html.kc-ira-embedded #ira-ai-google-button{display:none!important}
