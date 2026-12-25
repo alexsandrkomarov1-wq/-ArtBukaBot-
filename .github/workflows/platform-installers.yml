@@ -166,6 +166,9 @@ jobs:
           mkdir -p mobile/irochka-android/app/src/main/assets/assets/images
           cp _site_shared/irochka/index.html mobile/irochka-android/app/src/main/assets/irochka/index.html
           cp _site_shared/assets/images/ira-fullbody.webp.b64 mobile/irochka-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
+          test -s mobile/irochka-android/app/src/main/assets/irochka/index.html
+          test -s mobile/irochka-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
+          python scripts/check_irochka_standalone.py
       - name: Validate unified Android navigation contract
         run: python scripts/check_android_java_shell.py
       - name: Build the production Android application
