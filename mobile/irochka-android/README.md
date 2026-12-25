@@ -43,4 +43,4 @@ Termux:API и Termux:Widget не нужны: микрофон и TTS работ�
 
 ## Состав платформенного релиза
 
-Общий архив KOMAROVA_CORE содержит два самостоятельных Android-пакета: `Ira-Komarova-Android-Release.apk` (основное приложение KOMAROVA_CORE 1.2.21) и `Irochka-Standalone-Android.apk` (отдельный аватар-чат Ирочка 0.2.1). Это разные приложения с разными назначениями; оба сохраняются в релизе. Также общий пакет включает Windows x64, Linux x64 и macOS arm64 сборки.
+Общий архив KOMAROVA_CORE содержит два самостоятельных Android-пакета: `Ira-Komarova-Android-Release.apk` (основное приложение KOMAROVA_CORE 1.2.21) и `Irochka-Standalone-Android.apk` (отдельный аватар-чат Ирочка 0.2.1). Это разные приложения с разными назначениями; оба сохраняются в релизе. При полном платформенном релизе оба Android-артефакта выгружаются отдельно и входят в общий ZIP. Также общий пакет включает Windows x64, Linux x64 и macOS arm64 сборки.
