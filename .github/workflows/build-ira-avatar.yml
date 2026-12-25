@@ -19,19 +19,26 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
-      - name: Install Blender
+      - name: Install Blender and headless graphics runtime
         run: |
           sudo apt-get update
-          sudo apt-get install -y blender python3-numpy libegl1 libgl1 libxkbcommon0
+          sudo apt-get install -y blender python3-numpy libegl1t64 libegl-mesa0 libgl1 libglx-mesa0 libxkbcommon0
+      - name: Verify EGL runtime
+        run: |
+          ldconfig -p | grep -E 'libEGL\.so\.1|libGL\.so\.1'
+          test -e /usr/lib/x86_64-linux-gnu/libEGL.so.1
       - name: Generate isolated review candidate
+        env:
+          LIBGL_ALWAYS_SOFTWARE: "1"
+          EGL_PLATFORM: "surfaceless"
+          IRA_AVATAR_OUT: artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.glb
+          IRA_AVATAR_BLEND_OUT: artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.blend
+          IRA_REFERENCE_IMAGE: references/22.jpg
+          IRA_AVATAR_PREVIEW_OUT: artifacts/ira-avatar-candidate/ira-avatar-photo-overlay-review.png
         run: |
           mkdir -p artifacts/ira-avatar-candidate references
           curl -fL https://raw.githubusercontent.com/alexsandrkomarov1-wq/-ArtBukaBot-/main/22.jpg -o references/22.jpg
           test -s references/22.jpg
-          IRA_AVATAR_OUT=artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.glb \
-          IRA_AVATAR_BLEND_OUT=artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.blend \
-          IRA_REFERENCE_IMAGE=references/22.jpg \
-          IRA_AVATAR_PREVIEW_OUT=artifacts/ira-avatar-candidate/ira-avatar-photo-overlay-review.png \
           blender -b --python tools/ira-avatar-3d/build_ira_avatar.py
           test -s artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.glb
           test -s artifacts/ira-avatar-candidate/ira-avatar-sculpt-candidate.json
