@@ -727,7 +727,7 @@ jobs:
           cp "$APK" "$EXE" "$METADATA" release-assets/checksums/
           cp release-assets/windows/*.blockmap release-assets/checksums/ 2>/dev/null || true
           (cd release-assets/checksums && sha256sum * > ../SHA256SUMS.txt)
-          TAG="irochka-v0.2.0-windows-v${VERSION}-run${GITHUB_RUN_NUMBER}"
+          TAG="irochka-v0.2.1-windows-v${VERSION}-run${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" \
             "$APK#Ирочка · отдельное Android-приложение APK" \
             "$EXE#KOMAROVA_CORE Windows 10/11 x64 installer · assistant full screen" \
@@ -736,8 +736,8 @@ jobs:
             "release-assets/SHA256SUMS.txt#SHA-256 checksums" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Ирочка · Windows ${VERSION} + Android 0.2.0 · build $GITHUB_RUN_NUMBER" \
-            --notes "Двухплатформенный релиз из main.\n\nИсходный commit: $GITHUB_SHA\nWorkflow run: $GITHUB_RUN_ID\n\nWindows: KOMAROVA_CORE desktop ${VERSION}, x64 NSIS installer; окно открывается развёрнутым, панель Ирочки увеличена и имеет переход к полноэкранному чату.\nAndroid: отдельное приложение org.komarova.irochka v0.2.0 с собственным значком, универсальным поиском установленной GGUF-модели, переиспользованием уже работающего локального OpenAI-совместимого API и управлением только собственным Termux runtime.\n\nМодели не включены в установщики, не скачиваются и не заменяются. Голосовой ввод предпочитает on-device Android SpeechRecognizer; озвучивание предпочитает установленный офлайн русский TTS voice.\n\nTermux: разрешите Run commands in Termux environment и включите allow-external-apps=true. Внешние runtime и процессы приложение не останавливает.\n\nSHA-256 проверяйте по приложенному SHA256SUMS.txt"
+            --title "Ирочка · Windows ${VERSION} + Android 0.2.1 · build $GITHUB_RUN_NUMBER" \
+            --notes "Двухплатформенный релиз из main.\n\nИсходный commit: $GITHUB_SHA\nWorkflow run: $GITHUB_RUN_ID\n\nWindows: KOMAROVA_CORE desktop ${VERSION}, x64 NSIS installer; окно открывается развёрнутым, панель Ирочки увеличена и имеет переход к полноэкранному чату.\nAndroid: отдельное приложение org.komarova.irochka v0.2.1 с собственным значком, универсальным поиском установленной GGUF-модели, переиспользованием уже работающего локального OpenAI-совместимого API и управлением только собственным Termux runtime.\n\nМодели не включены в установщики, не скачиваются и не заменяются. Голосовой ввод предпочитает on-device Android SpeechRecognizer; озвучивание предпочитает установленный офлайн русский TTS voice.\n\nTermux: разрешите Run commands in Termux environment и включите allow-external-apps=true. Внешние runtime и процессы приложение не останавливает.\n\nSHA-256 проверяйте по приложенному SHA256SUMS.txt"
   publish-platform-release:
     if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')) || (github.event_name == 'workflow_dispatch' && inputs.approve_release == true))
     name: Publish unified Android, Windows, Linux and macOS release
