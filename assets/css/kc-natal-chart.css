@@ -21,3 +21,15 @@
 @media(max-width:600px){.kc-forecast-form{grid-template-columns:1fr}.kc-forecast-submit{grid-column:auto}}
 
 .kc-natal-form select{box-sizing:border-box;width:100%;min-height:44px;padding:10px 12px;border:1px solid #cfc2d9;border-radius:10px;background:#fff;color:#30283b;font:inherit}
+
+/* Современная подача: данные эфемерид и символическая трактовка визуально разделены. */
+.kc-natal-summary{display:grid;gap:8px;background:linear-gradient(135deg,#fffdfa,#f3eef7);border-color:#d8cadd}
+.kc-natal-summary h2{margin-bottom:2px}
+.kc-natal-wheel{padding:clamp(10px,2vw,20px);border:1px solid #e3d9e8;border-radius:20px;background:radial-gradient(circle at 50% 45%,#fff 0,#fbf8fd 70%,#f3edf6 100%)}
+.kc-natal-table-wrap{border:1px solid #e5dce9;border-radius:14px;background:#fff;box-shadow:0 6px 20px rgba(49,36,61,.04)}
+.kc-natal-table{min-width:720px}
+.kc-natal-table th{position:sticky;top:0;background:#f7f2f8}
+.kc-natal-table td{font-variant-numeric:tabular-nums}
+.kc-natal-interpretation{background:linear-gradient(145deg,#fffdfa,#f8f4fa)}
+.kc-natal-caveat{overflow-wrap:anywhere}
+@media(max-width:600px){.kc-natal-wheel{padding:6px;border-radius:14px}.kc-natal-table th,.kc-natal-table td{padding:8px 9px}}

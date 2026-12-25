@@ -10,7 +10,7 @@ tabs.forEach(b=>b.addEventListener("click",()=>{
 }));
 if(!window.KCNatalEngine){
  const status=$("[data-natal-status]");
- if(status)status.textContent="Движок натальной карты не загрузился. Переключение вкладок и независимые инструменты остаются доступными; обнови приложение после восстановления сети.";
+ if(status)status.textContent="Локальный астрономический движок не загрузился. Проверь комплектность файлов приложения; расчёт не переключается на случайные или сетевые данные."
  return;
 }
 const engine=window.KCNatalEngine;
@@ -90,63 +90,26 @@ function buildInterpretation(data){
 }
 
 
-function buildScientificForecast(){
- const box=node("section","kc-scientific-forecast");
- box.append(node("h2","","Научный вероятностный прогноз"));
- box.append(node("p","","Этот расчёт не использует знаки зодиака и положения планет. Он оценивает вероятность повторения выбранного исхода по вашим наблюдениям, используя байесовскую модель Beta(1,1). Чем больше сопоставимых наблюдений, тем информативнее оценка."));
- const form=node("form","kc-forecast-form");
- const eventLabel=node("label","","Какой исход оцениваем?");
- const event=node("input");event.type="text";event.required=true;event.maxLength=180;event.placeholder="Например: удастся завершить запланированный проект";event.value="";
- eventLabel.append(event);
- const periodLabel=node("label","","Горизонт прогноза");
- const period=node("select");[["day","Ближайший день"],["month","Ближайший месяц"],["year","Ближайший год"]].forEach(([v,t])=>{const o=node("option","",t);o.value=v;period.append(o)});periodLabel.append(period);
- const nLabel=node("label","","Сколько было сопоставимых случаев?");
- const n=node("input");n.type="number";n.min="0";n.max="100000";n.step="1";n.required=true;n.value="10";n.inputMode="numeric";nLabel.append(n);
- const kLabel=node("label","","В скольких случаях исход был благоприятным?");
- const k=node("input");k.type="number";k.min="0";k.max="100000";k.step="1";k.required=true;k.value="6";k.inputMode="numeric";kLabel.append(k);
- const submit=node("button","kc-forecast-submit","Рассчитать вероятность");submit.type="submit";
- form.append(eventLabel,periodLabel,nLabel,kLabel,submit);
- const result=node("div","kc-forecast-result");result.setAttribute("aria-live","polite");
- const note=node("p","kc-natal-caveat","Модель предполагает, что прошлые случаи сопоставимы с будущим. Она не учитывает автоматически изменения обстоятельств, причинность и внешние факторы. При отсутствии данных результат не вычисляется. Это статистическая оценка, а не гарантия и не персональное предсказание судьбы.");
- form.addEventListener("submit",e=>{
-  e.preventDefault();
-  const total=Number(n.value),success=Number(k.value),label=event.value.trim();
-  if(!label||!Number.isInteger(total)||!Number.isInteger(success)||total<0||success<0||success>total||total>100000){result.textContent="Проверь данные: число благоприятных исходов должно быть целым и находиться между нулём и общим числом случаев.";return;}
-  if(total===0){result.textContent="Пока нет сопоставимых наблюдений. Научную вероятность по одной дате рождения рассчитать нельзя. Сначала собери данные или используй базовую частоту из надёжного источника.";return;}
-  const a=success+1,b=total-success+1,prob=a/(a+b);
-  const z=1.96,den=1+z*z/total,center=(success/total+z*z/(2*total))/den,half=z*Math.sqrt((success/total*(1-success/total)+z*z/(4*total))/total)/den;
-  result.replaceChildren();
-  result.append(node("h3","","Оценка для: "+label));
-  result.append(node("p","kc-forecast-probability",(prob*100).toFixed(1).replace(".",",")+"%"));
-  result.append(node("p","","Горизонт: "+period.options[period.selectedIndex].text+". Байесовская средняя вероятность при априорном распределении Beta(1,1)."));
-  result.append(node("p","","Наблюдения: "+success+" благоприятных из "+total+". Частота в выборке: "+(success/total*100).toFixed(1).replace(".",",")+"%."));
-  result.append(node("p","","Приближённый 95% интервал неопределённости по интервалу Уилсона для частоты: "+(Math.max(0,center-half)*100).toFixed(1).replace(".",",")+"–"+(Math.min(1,center+half)*100).toFixed(1).replace(".",",")+"%."));
-  result.append(node("p","kc-natal-caveat","Это не вероятность того, что событие обязательно произойдёт: оценка имеет смысл только если прошлые случаи действительно похожи на будущую ситуацию. Выбранный горизонт сам по себе не меняет статистику."));
- });
- box.append(form,result,note);
- return box;
-}
-
 function render(data){
  output.replaceChildren();
  const summary=node("div","kc-natal-summary");
  summary.append(node("h2","","Результат расчёта"));
- summary.append(node("p","",data.place+" · "+data.utc+" UTC"));
+ summary.append(node("p","",data.place+" · "+data.utc+" UTC"));summary.append(node("p","kc-natal-caveat","Эфемерида: "+data.ephemeris+" · Система: "+data.system+" · Координаты: "+data.coordinateFrame));
  const angles=node("div","kc-natal-angles");
  angles.append(node("p","","Асцендент: "+data.ascendant.sign+" "+formatDeg(data.ascendant.degree)));
  angles.append(node("p","","MC: "+data.mc.sign+" "+formatDeg(data.mc.degree)));
  summary.append(angles);output.append(summary);
  const visual=node("div","kc-natal-wheel");visual.append(renderChart(data));output.append(visual);
  const table=node("div","kc-natal-table-wrap"),tableEl=node("table","kc-natal-table"),thead=node("thead"),tr=node("tr");
- ["Объект","Знак","Градус","Дом"].forEach(x=>tr.append(node("th","",x)));thead.append(tr);tableEl.append(thead);
- const body=node("tbody");data.planets.forEach(p=>{const row=node("tr");[p.name,p.sign,formatDeg(p.signDegree),String(p.house)].forEach(v=>row.append(node("td","",v)));body.append(row);});tableEl.append(body);table.append(tableEl);output.append(table);
+ ["Объект","Тропический знак","Долгота","Широта","Дом","Движение"].forEach(x=>tr.append(node("th","",x)));thead.append(tr);tableEl.append(thead);
+ const body=node("tbody");data.planets.forEach(p=>{const row=node("tr");[p.name,p.sign,formatDeg(p.longitude),formatDeg(p.latitude),String(p.house),p.retrograde===null?"—":(p.retrograde?"Ретроградное":"Прямое")].forEach(v=>row.append(node("td","",v)));body.append(row);});tableEl.append(body);table.append(tableEl);output.append(table);
  output.append(buildInterpretation(data));
- output.append(buildScientificForecast());
- const ah=node("h3","","Аспекты");output.append(ah);
+ 
+ const ah=node("h3","","Астрологические аспекты · символические правила");output.append(ah);
  const list=node("ul","kc-natal-aspects");if(!data.aspects.length)list.append(node("li","","В выбранном орбисе значимых основных аспектов не найдено."));
  data.aspects.forEach(a=>list.append(node("li","",a.a+" · "+a.type+" · "+a.b+" (орбис "+a.orb+"°)")));output.append(list);
  output.append(node("p","kc-natal-caveat",data.precision));
- output.append(node("p","kc-natal-caveat","Астрологические значения ниже относятся к символической традиции и не являются научным прогнозом."));
+ output.append(node("p","kc-natal-caveat","Астрономическая таблица содержит расчётные координаты. Знаки, дома, аспекты и их трактовки относятся к астрологической символике, а не к научно подтверждённым свойствам личности или предсказаниям."));
  const save=node("button","kc-natal-save","Сохранить карту на этом устройстве");save.type="button";save.addEventListener("click",()=>saveProfile(data));output.append(save);
 }
 function saveProfile(data){
