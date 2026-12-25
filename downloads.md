@@ -79,7 +79,7 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 
 ## Документы проекта
 
-- [Публичная документация и оценка качества]({{ '/docs/' | relative_url }})
+- [Публичная документация и оценка качества]({{ '/documentation/' | relative_url }})
 - [Архитектурная дорожная карта](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/portable-platform-and-community-roadmap.md)
 - [Распределённая устойчивость и коллегиальное управление](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/DISTRIBUTED_GOVERNANCE_AND_RESILIENCE.md)
 - [Реестр платформ и клиентских возможностей](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/CORE/registries/platform_client_manifest.json)
