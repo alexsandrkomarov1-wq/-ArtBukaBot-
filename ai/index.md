@@ -10,7 +10,7 @@ description: Единый локальный диалог Ирочки с кон
 <section class="ai-room">
 <p class="eyebrow">KOMAROVA_CORE · ЛОКАЛЬНЫЙ ИИ</p>
 <h1>Локальный мозг Иры</h1>
-<p class="ai-muted">Единый диалог Ирочки с контекстом открытой страницы и связанными материалами сайта. Доступны локальная модель компьютера, PocketPal на Android или в браузере, а также облачный режим только с отдельным согласием.</p>
+<p class="ai-muted">Единый диалог Ирочки с контекстом открытой страницы. Модели остаются в локальном хранилище каждого устройства; поддерживаются локальные OpenAI-совместимые runtime, Android PocketPal/Firn и другие совместимые серверы. Облачный режим доступен только с отдельным согласием.</p>
 <div class="ai-panel">
 <p><span class="ai-status" id="ai-status" data-state="wait">Проверяю локальную модель…</span></p>
 <p class="ai-note" id="ai-connection">Браузерный мост: 127.0.0.1:8766 · модель: 127.0.0.1:8080.</p>
@@ -43,9 +43,9 @@ description: Единый локальный диалог Ирочки с кон
 <p class="ai-note" id="ai-model-note">Модель ещё не определена.</p>
 <p class="ai-note" id="ai-context-status">Контекст открытой страницы ещё не прочитан.</p>
 </div>
-<p class="ai-note"><strong>Первый запуск в браузере:</strong> скачайте скрипт ниже и откройте его через PowerShell 7. Он найдёт папку KOMAROVA_CORE\AI на подключённом диске, обнаружит уже установленный файл Qwen3-1.7B-Q4_K_M.gguf в папках проекта или пользователя и запустит его через движок llama-server. Ничего не скачивается и не копируется. Скрипт проверит, что на порту 8080 действительно отвечает Qwen3, затем включит отдельный мост на порту 8766. Старый процесс на 8765 не затрагивается. Окно PowerShell нужно оставить открытым. Остановка: Ctrl+C.</p>
-<p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать и запустить локальный ИИ-мост</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
+<p class="ai-note"><strong>Локальное подключение:</strong> на каждом устройстве запустите установленный там runtime и загрузите свою модель. Ирочка получает фактические model ID через локальный OpenAI-совместимый API и не проверяет название модели. На Windows скачайте мост ниже и откройте его в PowerShell 7: он подключится к уже работающему runtime на 127.0.0.1:8080 и откроет мост на 127.0.0.1:8766. Он не скачивает, не копирует, не переименовывает и не останавливает модели. Окно PowerShell оставьте открытым. Остановка моста: Ctrl+C. На Android используйте локальный PocketPal или Firn; на macOS — установленный локальный runtime с OpenAI-совместимым API. Сервер и файлы модели должны оставаться на том же устройстве.</p>
+<p><a download href="{{ '/tools/local-ai-bridge.ps1' | relative_url }}">Скачать локальный мост для Windows · PowerShell 7</a> · <a href="{{ '/assistant/' | relative_url }}">Вернуться к Ирочке</a></p>
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261223-ai-mode-pocketpal-1" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-page-context-3" defer></script>
-<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261225-qwen3-local-bridge-2" defer></script>
+<script src="{{ '/assets/js/local-ai-chat.js' | relative_url }}?v=20261225-universal-local-model-1" defer></script>

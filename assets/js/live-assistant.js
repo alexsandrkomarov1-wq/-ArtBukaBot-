@@ -231,7 +231,7 @@ async function askLocalModel(prompt){
    throw new Error("Chrome не смог обратиться к локальному ИИ-мосту 127.0.0.1:8766. Проверьте разрешение доступа к локальной сети для сайта KOMAROVA_CORE и оставьте окно PowerShell с мостом открытым. "+detail);
   }
   if(!healthResponse.ok||health.ok!==true||health.bridge!==true)throw new Error(health.error||"Локальный ИИ-мост не подтвердил готовность на 127.0.0.1:8766/health.");
-  if(!/Qwen3/i.test(String(health.model||"")))throw new Error("Мост не подтвердил Qwen3. Полученная модель: "+String(health.model||"неизвестна")+". Запрос не отправлен.");
+  if(typeof health.model!=="string"||!health.model.trim())throw new Error("Локальный runtime не сообщил идентификатор доступной модели. Запрос не отправлен.");
   let response,result={};
   try{
    response=await fetch(bridge+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",credentials:"omit"});
@@ -328,7 +328,7 @@ async function submit(value){
   $("assistant-voice-note").textContent="Ответ подготовлен через "+(result.mode==="wikipedia"?"справку Wikipedia":result.mode==="internet"?"интернет-модель":result.mode==="firn"?"Firn":"локальную модель")+(result.wikipedia?" с источником Wikipedia":"")+" и передан голосу.";
  }catch(error){
   const detail=error?.message||"";
-  const hint=/failed to fetch|networkerror|load failed|econnrefused|connection refused/i.test(detail)?"Под полем диалога нажмите «Скачать локальный мост для Windows · PowerShell 7», откройте скачанный файл в PowerShell 7 и оставьте окно открытым. Скрипт запускает установленную локальную Qwen3 GGUF через движок llama-server и мост.":detail;
+  const hint=/failed to fetch|networkerror|load failed|econnrefused|connection refused/i.test(detail)?"Под полем диалога нажмите «Скачать локальный мост для Windows · PowerShell 7», откройте скачанный файл в PowerShell 7 и оставьте окно открытым. Скрипт подключает уже запущенный локальный OpenAI-совместимый runtime и мост; модель остаётся на этом устройстве.":detail;
   const message="Сейчас локальная модель недоступна. "+(hint||"Проверьте подключение локальной модели.");
   updateChatMessage(replyNode,message);
   $("assistant-voice-note").textContent="Голосовой ввод работает, но для умного ответа нужна доступная локальная модель.";

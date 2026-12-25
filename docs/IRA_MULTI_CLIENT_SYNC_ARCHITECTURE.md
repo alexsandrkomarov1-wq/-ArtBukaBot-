@@ -22,7 +22,7 @@
 | Windows Electron | встроенный локальный runtime компьютера | тот же UI Ирочки, native mic/TTS bridge | штатный Windows installer и updater |
 | Android | PocketPal или Firn через локальный/native bridge | тот же диалог и native Android voice/TTS | штатный Android package; не подменять его браузерным PWA |
 
-Модельные адаптеры не должны молча заменять модель друг другом. В частности, Windows bridge, который сейчас ищет Llama 3.2 1B, нельзя подписывать как Qwen3. Android PocketPal/Firn остаются отдельными runtime-адаптерами.
+Модельные адаптеры не должны молча заменять модель друг другом или зависеть от имени семейства. Каждый клиент обнаруживает модели только в локальном runtime своего устройства через совместимый API. Windows использует loopback runtime/bridge, Android — PocketPal или Firn через локальный/native adapter, macOS — установленный локальный OpenAI-совместимый runtime. Модельные файлы не синхронизируются и не отправляются в облако.
 
 ## 3. Общий протокол диалога
 

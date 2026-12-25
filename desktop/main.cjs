@@ -90,11 +90,9 @@ ipcMain.handle("assistant:diagnostics", async event => {
       const health = await requestLocalModel("/health", "GET", null, 3000);
       const models = await requestLocalModel("/v1/models", "GET", null, 5000);
       const model = models?.data?.[0]?.id || models?.models?.[0]?.name || null;
-      if (model && !/Qwen3/i.test(model)) {
-        localModel = { available: false, model, endpoint: "127.0.0.1:8080", error: "Загружена не Qwen3: " + model + ". Windows bridge принимает только Qwen3." };
-      } else {
-        localModel = { available: Boolean(model), health: health?.status || "reachable", model, endpoint: "127.0.0.1:8080", inferenceOffload: "not-reported" };
-      }
+      localModel = model
+        ? { available: true, health: health?.status || "reachable", model, endpoint: "127.0.0.1:8080", inferenceOffload: "not-reported" }
+        : { available: false, model: null, endpoint: "127.0.0.1:8080", error: "Локальный runtime не сообщает доступных моделей через /v1/models." };
     } catch (error) {
       localModel.error = error?.message || "Локальный сервер модели недоступен.";
     }
@@ -124,8 +122,7 @@ ipcMain.handle("assistant:chat", async (event, input = {}) => {
     }
     const models = await requestLocalModel("/v1/models", "GET", null, 8000);
     const model = models?.data?.[0]?.id || models?.models?.[0]?.name;
-    if (!model) return { ok: false, message: "На локальном сервере не найдена загруженная модель Qwen3." };
-    if (!/Qwen3/i.test(model)) return { ok: false, message: "Отказ: Windows-клиент KOMAROVA_CORE настроен на Qwen3, но на порту 8080 загружена другая модель: " + model + "." };
+    if (!model) return { ok: false, message: "На этом устройстве не найдена доступная локальная модель через /v1/models." };
     const result = await requestLocalModel("/v1/chat/completions", "POST", {
       model, messages: [
         { role: "system", content: systemPrompt },

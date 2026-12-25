@@ -24,10 +24,10 @@ desktop_package = read("desktop/package.json")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
 firn_client = read("mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt")
 checks = {
-    "Windows local bridge discovers only existing Qwen3 GGUF and never downloads a duplicate": '"Qwen3-1.7B-Q4_K_M.gguf"' in ai_bridge and "Ничего не скачано и не скопировано" in ai_bridge and "(?i)Qwen3" in ai_bridge,
-    "Windows desktop refuses non-Qwen3 models": '/Qwen3/i.test(model)' in desktop and "Windows bridge принимает только Qwen3" in desktop,
-    "Ira browser bridge verifies Qwen3 before sending chat": '!/Qwen3/i.test(String(health.model||""))' in runtime,
-    "Ira launcher instructions identify Qwen3 rather than Llama": "Qwen3 GGUF" in page and "Llama 3.2 1B" not in page,
+    "Windows local bridge accepts any model advertised by the local OpenAI-compatible runtime": "Get-LoadedModels" in ai_bridge and "/v1/models" in ai_bridge and "127.0.0.1:8766" in ai_bridge and "Qwen3" not in ai_bridge,
+    "Windows desktop accepts any non-empty model ID returned by its local runtime": "localModel = model" in desktop and "/v1/models" in desktop and "/Qwen3/i.test(model)" not in desktop,
+    "Ira browser bridge accepts any model ID reported by the local bridge": 'typeof health.model!=="string"' in runtime and '/Qwen3/i.test' not in runtime,
+    "Ira launcher instructions preserve per-device local model ownership": "модель остаётся на этом устройстве" in page and "PocketPal или Firn" in page and "Qwen3 GGUF" not in page,
     "Ira assistant page uses the supplied full-body portrait asset": "ira-fullbody.webp.b64" in page and "assistant-fullbody" in page and 'alt="Ирочка"' in page,
     "assistant photo canvas is present and becomes visible after the source portrait loads": "data-ira-3d" in page and "canvas.hidden = false" in avatar and ".assistant-avatar{position:relative;display:grid!important" in page and "canvas[data-ira-3d][hidden]" in page,
     "desktop and web launcher displays the real Ira portrait": "ira-board-portrait.webp" in panel and 'createElement("img")' in panel and "kc-ira-launcher__face" in panel,
@@ -50,7 +50,7 @@ checks = {
     "photo canvas visibly animates and resumes after page restoration": "pageshow" in avatar and "Math.sin(now * .0009) * .022" in avatar and "Math.sin(now * .009) * .012" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261225-qwen3-bridge-3" in page and "20261224-firn-android-1" in page and "20261223-category-catalog-3" in page,
+    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261225-universal-local-model-1" in page and "20261224-firn-android-1" in page and "20261223-category-catalog-3" in page,
     "cloud config failure is reported separately and does not mislabel local AI as unavailable": "Облачный резерв недоступен" in ai_mode and 'selectedMode==="local"||selectedMode==="pocketpal"' in ai_mode,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
@@ -72,11 +72,11 @@ checks = {
     "dedicated AI page delegates local, PocketPal and cloud dialogue to the shared AI mode controller": "window.KCIraAI.ask(prompt, localRequest, pocketpalRequest)" in ai_runtime and "ira-ai-mode.js" in ai_page,
     "PWA caches the dedicated AI page, mode controller and browser bridge": '"/ai/"' in read("service-worker.js") and "/assets/js/ira-ai-mode.js" in read("service-worker.js") and "/assets/js/ira-page-context.js" in read("service-worker.js") and "/assets/js/local-ai-chat.js" in read("service-worker.js") and "/tools/local-ai-bridge.ps1" in read("service-worker.js"),
     "browser local AI bridge binds only to loopback and forwards to local model": '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge and '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and '/v1/chat/completions' in ai_bridge and "Access-Control-Allow-Private-Network" in ai_bridge,
-    "browser bridge discovers the installed Qwen3 and runtime without a fixed drive letter": "Get-Volume" in ai_bridge and "KOMAROVA_CORE\\AI" in ai_bridge and "Qwen3-1.7B-Q4_K_M.gguf" in ai_bridge and "llama-server.exe" in ai_bridge and "Start-Process -FilePath $ModelExe" in ai_bridge and "E:\\KOMAROVA_CORE" not in ai_bridge,
-    "browser bridge waits for the requested Qwen3 model, rejects other models and reports startup failures": "AddSeconds(300)" in ai_bridge and "qwen3-server-error.log" in ai_bridge and "Qwen3 не стала доступна" in ai_bridge and "(?i)Qwen3" in ai_bridge and "другая модель" in ai_bridge,
+    "Windows bridge reuses the already-running local runtime and does not search or alter model files": "Get-LoadedModels" in ai_bridge and "$ModelBase = \"http://127.0.0.1:8080\"" in ai_bridge and "Start-Process" not in ai_bridge and "Get-ChildItem" not in ai_bridge,
+    "Windows bridge reports a missing local runtime without substituting or stopping a model": "нет доступной модели" in ai_bridge and "ничего не скачано, не заменено и не остановлено" in ai_bridge and "8766" in ai_bridge,
     "new Ira bridge is isolated from the existing 8765 process": "127.0.0.1:8765" not in runtime and "127.0.0.1:8765" not in ai_runtime and '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge,
     "browser bridge accepts the deployed Pages and Worker origins but stays on loopback": '"https://alexsandrkomarov1-wq.github.io"' in ai_bridge and '"https://artbukabot.alexsandr-komarov1.workers.dev"' in ai_bridge and '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge,
-"browser AI page offers the self-starting Qwen3 PowerShell bridge as a download": 'download href="{{ \'/tools/local-ai-bridge.ps1\' | relative_url }}' in ai_page and "найдёт папку KOMAROVA_CORE" in ai_page and "Qwen3-1.7B-Q4_K_M.gguf" in ai_page and "Ничего не скачивается и не копируется" in ai_page,
+"browser AI page offers the universal Windows local bridge and per-device model instructions": 'download href="{{ \'/tools/local-ai-bridge.ps1\' | relative_url }}' in ai_page and "OpenAI-совместимым API" in ai_page and "macOS" in ai_page and "Qwen3-1.7B-Q4_K_M.gguf" not in ai_page,
     "Windows browser diagnostics use the native diagnostic IPC instead of sending a fake prompt": "window.komarovaDesktop.diagnostics()" in ai_runtime and "__health_check__" not in ai_runtime,
     "Windows desktop clears only its loopback PWA worker/cache before opening the packaged site": 'clearStorageData({' in desktop and '"serviceworkers", "cachestorage"' in desktop and 'origin: "http://127.0.0.1:" + port' in desktop,
     "Local Windows package unregisters and skips browser PWA workers": "isLocalPackage" in pwa_install and "navigator.serviceWorker.getRegistrations()" in pwa_install and 'if (!isLocalPackage && "serviceWorker" in navigator' in pwa_install,
@@ -148,7 +148,7 @@ checks.update({
     "Ira state is reported to the floating launcher": 'kc-ira-state' in read("assets/js/live-assistant.js") and 'launcher.dataset.state = data.state' in read("assets/js/assistant-floating-panel.js"),
     "embedded Ira panel retains the chat and microphone card": 'html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:block!important}' in page,
     "Ira chat history and draft are restored from local storage": 'kc-ira-dialogue-v1' in read("assets/js/live-assistant.js") and 'kc-ira-draft-v1' in read("assets/js/live-assistant.js") and 'restoreDialogueHistory()' in read("assets/js/live-assistant.js"),
-    "Updated Ira voice and navigation assets have cache-busting versions": '20261225-long-press-1' in read("_layouts/default.html") and '20261225-qwen3-bridge-3' in read("assistant/index.md"),
+    "Updated Ira voice and navigation assets have cache-busting versions": '20261225-long-press-1' in read("_layouts/default.html") and '20261225-universal-local-model-1' in read("assistant/index.md"),
 })
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
