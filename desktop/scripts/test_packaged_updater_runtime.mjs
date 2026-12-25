@@ -57,7 +57,7 @@ try {
   const releases = await releasesResponse.json();
   const requiredAssets = new Set(["latest.yml", "Ira-Komorova-Setup.exe", "Ira-Komorova-Setup.exe.blockmap"]);
   const platformReleases = releases
-    .filter(release => !release.draft && !release.prerelease && Array.isArray(release.assets))
+    .filter(release => !release.draft && !release.prerelease && /^platform-run\\d+$/.test(String(release.tag_name || "")) && Array.isArray(release.assets))
     .filter(release => [...requiredAssets].every(name => release.assets.some(asset => asset.name === name)))
     .sort((a, b) => Date.parse(b.published_at || b.created_at) - Date.parse(a.published_at || a.created_at));
   const expectedRelease = platformReleases[0];
