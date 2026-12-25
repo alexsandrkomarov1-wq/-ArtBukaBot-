@@ -110,9 +110,12 @@ try {
     const appearanceAfter = await standaloneCanvas.getAttribute("data-appearance");
     assert.notEqual(appearanceAfter, appearanceBefore, target.name + " standalone assistant must switch its visual appearance preset");
     assert.deepEqual(standaloneErrors, [], target.name + " standalone assistant raised uncaught JavaScript errors");
-    const mic = assistantFrame.locator("#assistant-mic");
-    await mic.waitFor({ state: "visible", timeout: 30000 });
-    assert.equal(await mic.isDisabled(), false, target.name + " assistant microphone control must be available");
+    await page.waitForFunction(() => {
+      const frame = document.querySelector(".kc-ira-panel__frame");
+      const mic = frame?.contentDocument?.querySelector("#assistant-mic");
+      return Boolean(mic && mic.getClientRects().length > 0 && !mic.disabled);
+    }, null, { timeout: 30000 });
+    console.log("Verified " + target.name + ": embedded assistant microphone is visible and enabled.");
     const chatInput = assistantFrame.locator("#assistant-input");
     await chatInput.fill("Привет, Ирочка");
     await chatInput.press("Enter");
