@@ -194,8 +194,8 @@ class IrochkaActivity : ComponentActivity() {
   }.onFailure{notifyJs("onError",it.message?:"Не удалось включить микрофон.")}
  }
  private fun speakNative(message:String){if(textToSpeech?.speak(message,TextToSpeech.QUEUE_FLUSH,null,"ira-voice")==TextToSpeech.ERROR)notifyJs("onError","Android не смог запустить голосовой ответ.")}
- private fun deliverChat(id:String,result:JSONObject){val js="window.IraApp&&window.IraApp.resolveChat(\${JSONObject.quote(id)},$result)";runOnUiThread{webView?.evaluateJavascript(js,null)}}
- private fun notifyJs(function:String,value:String){val js="window.IraApp&&window.IraApp.$function(\${JSONObject.quote(value)})";runOnUiThread{webView?.evaluateJavascript(js,null)}}
+ private fun deliverChat(id:String,result:JSONObject){val js="window.IraApp&&window.IraApp.resolveChat(${JSONObject.quote(id)},$result)";runOnUiThread{webView?.evaluateJavascript(js,null)}}
+ private fun notifyJs(function:String,value:String){val js="window.IraApp&&window.IraApp.$function(${JSONObject.quote(value)})";runOnUiThread{webView?.evaluateJavascript(js,null)}}
 
  override fun onDestroy(){
   mainHandler.removeCallbacks(idleStop);speechRecognizer?.cancel();speechRecognizer?.destroy();speechRecognizer=null
