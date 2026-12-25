@@ -63,6 +63,19 @@ class IrochkaActivity : ComponentActivity() {
     if(activeRequests==0&&modelStartedByIra)mainHandler.postDelayed(idleStop,120_000L)
    }
   }
+  @JavascriptInterface fun checkConnection(callbackId:String){
+   if(callbackId.isBlank()||callbackId.length>80)return
+   worker.execute{
+    val result=runCatching{
+     if(!serverHealthy())throw IOException("Локальный сервер пока не запущен.")
+     val models=JSONObject(httpRequest("$SERVER_URL/v1/models","GET",null))
+     val model=models.optJSONArray("data")?.optJSONObject(0)?.optString("id").orEmpty().ifBlank{"Qwen 2.5"}
+     JSONObject().put("ok",true).put("model",model).put("mode","local-only")
+    }.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Проверка локальной связи не удалась.")}
+    val js="window.IraApp&&window.IraApp.resolveConnection&&window.IraApp.resolveConnection($result)"
+    runOnUiThread{webView?.evaluateJavascript(js,null)}
+   }
+  }
   @JavascriptInterface fun startListening(){runOnUiThread{
    if(ContextCompat.checkSelfPermission(this@IrochkaActivity,Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)startRecognition()
    else requestMicPermission.launch(Manifest.permission.RECORD_AUDIO)
