@@ -36,6 +36,9 @@ engine=(root/"assets/js/book-engine.js").read_text(encoding="utf-8")
 page=(root/"books.md").read_text(encoding="utf-8")
 assert "data-book-local-engine" in page and "book-local-import" in page
 assert "book-engine.js" in page and "book-world.css" in page
+assert "data-book-mode-button=\"read\"" in page and "data-book-mode-button=\"listen\"" in page
+assert "book-world-extra" in page and "book-world-modes.js" in page
+assert "book-audio-player" in page and "book-audio-import" in page
 assert "indexedDB.open" in engine and "komarova-book-engine-v1" in engine
 assert "application/pdf" in page and ".epub" in page and ".markdown" in page
 assert "renderTo(host" in engine and "navigator.share" in engine
