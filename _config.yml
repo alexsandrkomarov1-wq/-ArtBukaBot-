@@ -10,6 +10,7 @@ plugins:
   - jekyll-seo-tag
 header_pages:
   - about.md
+  - documentation.md
   - downloads.md
   - support.md
   - privacy.md
