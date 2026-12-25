@@ -1,0 +1,73 @@
+---
+layout: null
+permalink: /irochka/
+---
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#faf7f2"><title>Ирочка</title>
+<style>
+:root{color-scheme:light;--ink:#302b37;--muted:#756d7c;--lav:#66517d;--paper:#faf7f2}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--paper);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+button,textarea{font:inherit}button{border:1px solid #d9cfe0;border-radius:14px;background:#fff;color:#51465f;padding:11px 14px;min-height:44px;font-weight:650}button:disabled{opacity:.55}
+.app{height:100dvh;min-height:100%;display:grid;grid-template-rows:auto minmax(0,1fr) auto;background:linear-gradient(180deg,#fffdf9 0%,#f7f1f8 100%);padding:env(safe-area-inset-top) 12px env(safe-area-inset-bottom);gap:8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:5px 2px}.brand h1{font:500 25px Georgia,serif;margin:0;color:#514064}.brand p{font-size:12px;color:var(--muted);margin:3px 0 0}.actions{display:flex;gap:6px}.actions button{font-size:11px;padding:8px 10px;min-height:38px}#power{background:#fff8e9;border-color:#ead9aa}#close{background:#fff4f1;border-color:#e8c9c1}
+.stage{position:relative;min-height:0;display:grid;place-items:center;overflow:hidden;border-radius:24px;background:radial-gradient(ellipse at 50% 43%,#f0e5f7 0%,#fffaf5 60%,#f8f2f8 100%);border:1px solid rgba(218,207,226,.65)}
+.halo{position:absolute;width:min(78vw,390px);aspect-ratio:1;border-radius:50%;background:rgba(255,255,255,.55);box-shadow:0 0 55px 25px rgba(205,185,222,.18)}
+.figure{position:relative;z-index:1;height:min(62vh,610px);max-height:100%;width:auto;max-width:90%;aspect-ratio:2/3;display:grid;place-items:center;transform-origin:50% 78%;animation:ira-idle 4.2s ease-in-out infinite;filter:drop-shadow(0 13px 20px rgba(70,50,80,.17))}
+.figure img{display:block;width:100%;height:100%;object-fit:contain;object-position:center bottom}.stage.is-speaking .figure{animation:ira-speaking 1.05s ease-in-out infinite}.stage.is-listening .figure{animation:ira-listening 2.1s ease-in-out infinite}
+.stage.is-speaking:after{content:"";position:absolute;inset:12% 18%;border:2px solid rgba(174,145,204,.45);border-radius:48%;animation:voice-ring 1.3s ease-out infinite}
+.state-chip{position:absolute;z-index:2;bottom:10px;left:50%;transform:translateX(-50%);background:rgba(255,255,255,.9);border:1px solid #e6ddeb;border-radius:999px;padding:7px 13px;font-size:12px;color:#62566d;white-space:nowrap}
+.chat{display:grid;grid-template-rows:minmax(74px,1fr) auto;gap:8px;min-height:0}.messages{overflow:auto;min-height:74px;max-height:22vh;padding:9px;border:1px solid #e7deeb;border-radius:16px;background:rgba(255,255,255,.85);display:flex;flex-direction:column;gap:7px;scroll-behavior:smooth}
+.msg{max-width:92%;padding:9px 12px;border-radius:14px;font-size:13px;line-height:1.45;white-space:pre-wrap;overflow-wrap:anywhere}.msg.bot{align-self:flex-start;background:#f4eef8;border:1px solid #e6dced}.msg.user{align-self:flex-end;background:#eee6f4;border:1px solid #ddd0e9}.msg.error{background:#fff1ed;border-color:#ecc8bf;color:#87473d}
+.controls{display:grid;grid-template-columns:48px minmax(0,1fr) 54px;gap:7px;align-items:stretch}#mic{font-size:19px;padding:8px;background:#fff}#mic[data-listening=true]{background:#d85c5c;color:#fff;border-color:#d85c5c}#input{width:100%;min-width:0;resize:none;min-height:48px;max-height:86px;border:1px solid #d9cfe0;border-radius:14px;padding:12px;background:#fff;color:var(--ink);outline:none}#send{background:var(--lav);border-color:var(--lav);color:#fff;font-size:18px;padding:6px}.footer-note{text-align:center;color:#8b8290;font-size:10px;padding-bottom:2px}
+@keyframes ira-idle{0%,100%{transform:translateY(0) rotate(-.45deg) scale(1)}50%{transform:translateY(-7px) rotate(.55deg) scale(1.012)}}@keyframes ira-speaking{0%,100%{transform:translateY(0) rotate(-.35deg) scale(1)}50%{transform:translateY(-5px) rotate(.8deg) scale(1.018)}}@keyframes ira-listening{0%,100%{transform:translateY(0) rotate(-.25deg)}50%{transform:translateY(-4px) rotate(.45deg)}}@keyframes voice-ring{0%{transform:scale(.94);opacity:.6}100%{transform:scale(1.08);opacity:0}}
+@media(max-height:700px){.top{padding:0}.brand h1{font-size:21px}.figure{height:min(55vh,460px)}.messages{max-height:19vh}.app{gap:5px}}@media(prefers-reduced-motion:reduce){.figure,.stage:after{animation:none!important}}
+</style></head>
+<body><div class="app">
+<header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="power" type="button">Выключить ИИ</button><button id="close" type="button">Выйти</button></div></header>
+<main class="stage" id="stage" aria-label="Полнофигурный образ Ирочки"><div class="halo" aria-hidden="true"></div><figure class="figure"><img id="portrait" alt="Полнофигурная фотография Ирочки" data-source="{{ '/assets/images/ira-fullbody.webp.b64' | relative_url }}" loading="eager" decoding="async"></figure><div class="state-chip" id="state">Ожидаю разговора</div></main>
+<section class="chat" aria-label="Разговор с Ирочкой"><div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Напиши Ирочке…" aria-label="Сообщение Ирочке"></textarea><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальный разговор на телефоне · модель запускается только по запросу</div></section>
+</div>
+<script>
+(() => {
+"use strict";
+const $=id=>document.getElementById(id),bridge=window.IraAppBridge||null;
+const stage=$("stage"),status=$("status"),state=$("state"),messages=$("messages"),input=$("input"),mic=$("mic"),send=$("send");
+const history=[{role:"system",content:"Ты Ирочка, доброжелательный семейный помощник. Отвечай по-русски, естественно, тепло и по делу. Не выдумывай факты. Если не знаешь, честно скажи."}];
+let busy=false,callbackCounter=0;
+function setMode(mode,label){stage.classList.toggle("is-speaking",mode==="speaking");stage.classList.toggle("is-listening",mode==="listening");state.textContent=label||({idle:"Ожидаю разговора",listening:"Слушаю тебя",thinking:"Думаю…",speaking:"Говорю"}[mode]||"Готова");}
+function addMessage(role,text,error=false){const node=document.createElement("div");node.className="msg "+(role==="user"?"user":"bot")+(error?" error":"");node.textContent=String(text||"");messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
+function setBusy(value){busy=value;send.disabled=value;input.disabled=value;}
+function speak(text){if(bridge&&typeof bridge.speak==="function")bridge.speak(String(text).slice(0,1800));}
+function sendText(value){
+ const prompt=String(value||"").trim();if(!prompt||busy)return;
+ input.value="";addMessage("user",prompt);history.push({role:"user",content:prompt});while(history.length>9)history.splice(1,2);
+ setBusy(true);setMode("thinking");status.textContent="Подключаю локальную модель…";
+ if(!bridge||typeof bridge.chat!=="function"){setBusy(false);addMessage("assistant","Нативное подключение к Termux не найдено.",true);setMode("idle");return;}
+ const id="ira-"+Date.now()+"-"+(++callbackCounter),payload={messages:history,temperature:0.65,max_tokens:384,stream:false};
+ bridge.chat(JSON.stringify(payload),id);
+}
+window.IraApp={
+ resolveChat(id,result){
+  if(!result||!result.ok){addMessage("assistant",result?.error||"Локальная модель не ответила.",true);status.textContent="Проверь Termux и разрешения";setMode("idle");setBusy(false);return;}
+  const text=String(result.text||"").trim();if(!text){addMessage("assistant","Модель вернула пустой ответ.",true);setMode("idle");setBusy(false);return;}
+  history.push({role:"assistant",content:text});while(history.length>9)history.splice(1,2);
+  addMessage("assistant",text);status.textContent="Локальная модель · "+(result.model||"Qwen 2.5");setBusy(false);setMode("idle");speak(text);
+ },
+ onListening(){mic.dataset.listening="true";setMode("listening");status.textContent="Слушаю тебя…";},
+ onResult(text){mic.dataset.listening="false";setMode("idle");sendText(text);},
+ onSpeechStart(){setMode("speaking");status.textContent="Ирочка говорит…";},
+ onSpeechDone(){setMode("idle");status.textContent="Готова продолжить";},
+ onError(message){mic.dataset.listening="false";setMode("idle");status.textContent=String(message||"Голосовая функция недоступна");if(message)addMessage("assistant",message,true);setBusy(false);},
+ onModelStopped(message){status.textContent=String(message||"Локальная модель выключена");setMode("idle");}
+};
+send.addEventListener("click",()=>sendText(input.value));input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendText(input.value);}});
+mic.addEventListener("click",()=>{if(!bridge||typeof bridge.startListening!=="function"){addMessage("assistant","Голосовой мост Android недоступен.",true);return;}bridge.startListening();});
+$("power").addEventListener("click",()=>{if(bridge&&bridge.stopModel)bridge.stopModel();if(bridge&&bridge.stopSpeaking)bridge.stopSpeaking();setMode("idle");status.textContent="Останавливаю локальную модель…";});
+$("close").addEventListener("click",()=>{if(bridge&&bridge.closeApp)bridge.closeApp();});
+const portrait=$("portrait");
+fetch(portrait.dataset.source,{cache:"force-cache",credentials:"omit"}).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.text();}).then(encoded=>{const binary=atob(encoded.trim()),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));portrait.onload=()=>URL.revokeObjectURL(url);portrait.src=url;}).catch(error=>{status.textContent="Не удалось открыть фотографию: "+error.message;addMessage("assistant","Фотография не загрузилась из пакета приложения.",true);});
+if(!bridge)status.textContent="Открой Ирочку из отдельного Android-приложения";
+})();
+</script></body></html>

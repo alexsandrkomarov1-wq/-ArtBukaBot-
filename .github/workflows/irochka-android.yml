@@ -1,0 +1,98 @@
+name: Irochka standalone Android app
+on:
+  push:
+    branches: [main]
+    paths:
+      - "irochka/**"
+      - "assets/images/ira-fullbody.webp.b64"
+      - "mobile/irochka-android/**"
+      - "scripts/check_irochka_standalone.py"
+      - ".github/workflows/irochka-android.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: irochka-standalone-android-main
+  cancel-in-progress: true
+jobs:
+  build-and-publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: "21"
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler-cache: true
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.9"
+      - name: Install Android SDK
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -n "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+      - name: Validate standalone assistant contract
+        run: python3 scripts/check_irochka_standalone.py
+      - name: Build local assistant page and bundle the existing photo
+        run: |
+          bundle exec jekyll build --baseurl "" --destination _site_irochka
+          test -s _site_irochka/irochka/index.html
+          test -s _site_irochka/assets/images/ira-fullbody.webp.b64
+          mkdir -p mobile/irochka-android/app/src/main/assets/irochka
+          mkdir -p mobile/irochka-android/app/src/main/assets/assets/images
+          cp _site_irochka/irochka/index.html mobile/irochka-android/app/src/main/assets/irochka/index.html
+          cp _site_irochka/assets/images/ira-fullbody.webp.b64 mobile/irochka-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
+      - name: Build signed standalone APK
+        env:
+          ANDROID_KEYSTORE_BASE64: \${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          ANDROID_KEYSTORE_PATH: \${{ runner.temp }}/android-release.p12
+          ANDROID_KEYSTORE_PASSWORD: \${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          ANDROID_KEY_ALIAS: \${{ secrets.ANDROID_KEY_ALIAS || 'komarova-core-android' }}
+          ANDROID_KEY_PASSWORD: \${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          set -euo pipefail
+          test -n "$ANDROID_KEYSTORE_BASE64" || { echo "Owner Android keystore is not configured; refusing to publish an unsigned standalone APK."; exit 1; }
+          test -n "$ANDROID_KEYSTORE_PASSWORD"
+          test -n "$ANDROID_KEY_PASSWORD"
+          test "$ANDROID_KEY_ALIAS" = "komarova-core-android"
+          printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > "$ANDROID_KEYSTORE_PATH"
+          export IROCHKA_VERSION_CODE="$((200000 + GITHUB_RUN_NUMBER))"
+          gradle --no-daemon -p mobile/irochka-android assembleRelease
+          APK="mobile/irochka-android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$APK"
+          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
+          CERT_SHA256="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | grep "Signer #1 certificate SHA-256 digest:" | awk '{print toupper($NF)}' | tr -d ':')"
+          EXPECTED_CERT_SHA256="6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925"
+          test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256"
+          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -q "package: name='org.komarova.irochka'"
+          mkdir -p mobile/irochka-android/dist
+          cp "$APK" mobile/irochka-android/dist/Irochka-Standalone-Android.apk
+          sha256sum mobile/irochka-android/dist/Irochka-Standalone-Android.apk > mobile/irochka-android/dist/SHA256SUMS.txt
+      - uses: actions/upload-artifact@v7
+        with:
+          name: Irochka-Standalone-Android-APK
+          path: mobile/irochka-android/dist/
+          if-no-files-found: error
+          retention-days: 7
+      - name: Publish permanent standalone Android release
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          set -euo pipefail
+          APK="mobile/irochka-android/dist/Irochka-Standalone-Android.apk"
+          SHA256="$(sha256sum "$APK" | awk '{print $1}')"
+          TAG="irochka-v0.1.0-code$((200000 + GITHUB_RUN_NUMBER))-run\${GITHUB_RUN_NUMBER}"
+          gh release create "$TAG" \
+            "$APK#Irochka standalone Android app" \
+            "mobile/irochka-android/dist/SHA256SUMS.txt#SHA256SUMS.txt" \
+            --repo "$GITHUB_REPOSITORY" \
+            --target "$GITHUB_SHA" \
+            --title "Irochka Android v0.1.0 build $GITHUB_RUN_NUMBER" \
+            --notes "Отдельное Android-приложение org.komarova.irochka.\n\nСборка из main: $GITHUB_SHA\nЛокальная модель: существующий ~/models/qwen2.5-1.5b-instruct-q4_k_m.gguf в Termux. Повторная загрузка модели не требуется.\nPocketPal не используется и не изменяется.\nДля запуска модели требуется разрешить Ирочке Run commands in Termux environment и включить allow-external-apps=true в Termux.\nSHA-256 APK: $SHA256"

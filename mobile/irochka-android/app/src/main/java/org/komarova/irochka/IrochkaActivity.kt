@@ -1,0 +1,207 @@
+package org.komarova.irochka
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.webkit.JavascriptInterface
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewClientCompat
+import org.json.JSONArray
+import org.json.JSONObject
+import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
+import java.util.concurrent.Executors
+
+class IrochkaActivity : ComponentActivity() {
+ companion object {
+  private const val TERMUX_PACKAGE="com.termux"
+  private const val TERMUX_SERVICE="com.termux.app.RunCommandService"
+  private const val TERMUX_ACTION="com.termux.RUN_COMMAND"
+  private const val TERMUX_PERMISSION="com.termux.permission.RUN_COMMAND"
+  private const val TERMUX_BASH="/data/data/com.termux/files/usr/bin/bash"
+  private const val TERMUX_HOME="/data/data/com.termux/files/home"
+  private const val SERVER_URL="http://127.0.0.1:8080"
+ }
+ private var webView:WebView?=null
+ private var speechRecognizer:SpeechRecognizer?=null
+ private var textToSpeech:TextToSpeech?=null
+ private var ttsReady=false
+ private var pendingSpeech:String?=null
+ @Volatile private var modelStartedByIra=false
+ @Volatile private var activeRequests=0
+ private val worker=Executors.newSingleThreadExecutor()
+ private val mainHandler=Handler(Looper.getMainLooper())
+ private val idleStop=Runnable{if(activeRequests==0&&modelStartedByIra)stopOwnedModel()}
+ private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
+
+ inner class IraBridge {
+  @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
+   if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
+   worker.execute{
+    activeRequests++;mainHandler.removeCallbacks(idleStop)
+    val result=runCatching{ensureLocalServer();requestLocalChat(payloadJson)}.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Не удалось обратиться к локальной модели.")}
+    activeRequests--;deliverChat(callbackId,result)
+    if(activeRequests==0&&modelStartedByIra)mainHandler.postDelayed(idleStop,120_000L)
+   }
+  }
+  @JavascriptInterface fun startListening(){runOnUiThread{
+   if(ContextCompat.checkSelfPermission(this@IrochkaActivity,Manifest.permission.RECORD_AUDIO)==PackageManager.PERMISSION_GRANTED)startRecognition()
+   else requestMicPermission.launch(Manifest.permission.RECORD_AUDIO)
+  }}
+  @JavascriptInterface fun speak(text:String){runOnUiThread{val msg=text.take(1800);if(ttsReady)speakNative(msg)else pendingSpeech=msg}}
+  @JavascriptInterface fun stopSpeaking(){runOnUiThread{pendingSpeech=null;textToSpeech?.stop()}}
+  @JavascriptInterface fun stopModel(){runOnUiThread{
+   mainHandler.removeCallbacks(idleStop)
+   worker.execute{val result=runCatching{stopOwnedModel(force=true)};runOnUiThread{
+    val msg=if(result.isSuccess)"Локальная модель выключена." else "Не удалось остановить модель: \${result.exceptionOrNull()?.message}"
+    notifyJs("onModelStopped",msg)
+   }}
+  }}
+  @JavascriptInterface fun closeApp(){runOnUiThread{finish()}}
+ }
+
+ override fun onCreate(savedInstanceState:Bundle?){
+  super.onCreate(savedInstanceState)
+  WindowCompat.setDecorFitsSystemWindows(window,false)
+  WindowInsetsControllerCompat(window,window.decorView).apply{hide(WindowInsetsCompat.Type.systemBars());systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE}
+  textToSpeech=TextToSpeech(this){result->
+   ttsReady=result==TextToSpeech.SUCCESS
+   if(ttsReady){
+    val language=textToSpeech?.setLanguage(java.util.Locale("ru","RU"))
+    if(language==TextToSpeech.LANG_MISSING_DATA||language==TextToSpeech.LANG_NOT_SUPPORTED){ttsReady=false;notifyJs("onError","На телефоне не установлен русский голос Android TTS.")}
+    textToSpeech?.setOnUtteranceProgressListener(object:UtteranceProgressListener(){
+     override fun onStart(id:String?){if(id=="ira-voice")notifyJs("onSpeechStart","")}
+     override fun onDone(id:String?){if(id=="ira-voice")notifyJs("onSpeechDone","")}
+     override fun onError(id:String?){notifyJs("onError","Не удалось воспроизвести голосовой ответ.")}
+    })
+    pendingSpeech?.let{pendingSpeech=null;speakNative(it)}
+   }else notifyJs("onError","Не удалось запустить системный синтез речи Android.")
+  }
+  val loader=WebViewAssetLoader.Builder().setDomain("localhost").addPathHandler("/",WebViewAssetLoader.AssetsPathHandler(this)).build()
+  val view=WebView(this)
+  view.settings.javaScriptEnabled=true;view.settings.domStorageEnabled=true;view.settings.allowFileAccess=false;view.settings.allowContentAccess=false
+  view.settings.safeBrowsingEnabled=true;view.settings.mediaPlaybackRequiresUserGesture=true;view.settings.mixedContentMode=android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+  view.addJavascriptInterface(IraBridge(),"IraAppBridge")
+  view.webViewClient=object:WebViewClientCompat(){
+   override fun shouldInterceptRequest(view:WebView,request:WebResourceRequest):WebResourceResponse?=loader.shouldInterceptRequest(request.url)?:super.shouldInterceptRequest(view,request)
+   override fun shouldOverrideUrlLoading(view:WebView,request:WebResourceRequest):Boolean{
+    val uri=request.url
+    if(uri.scheme=="https"&&uri.host=="localhost")return false
+    if(uri.scheme=="https")runCatching{startActivity(Intent(Intent.ACTION_VIEW,uri))}
+    return true
+   }
+  }
+  webView=view;setContentView(view);view.loadUrl("https://localhost/irochka/")
+ }
+
+ private fun ensureLocalServer(){
+  if(serverHealthy())return
+  if(!packageInstalled(TERMUX_PACKAGE))throw IOException("Termux не найден на устройстве.")
+  if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED)throw SecurityException("Разреши Ирочке право «Run commands in Termux environment» в дополнительных разрешениях Android.")
+  runTermuxCommand("start");modelStartedByIra=true
+  repeat(90){Thread.sleep(1000);if(serverHealthy())return}
+  throw IOException("Termux не поднял локальный сервер за 90 секунд. Проверь allow-external-apps=true и лог ~/.irochka-runtime/llama-server.log.")
+ }
+ private fun serverHealthy():Boolean=runCatching{
+  val c=URL("$SERVER_URL/health").openConnection() as HttpURLConnection
+  try{c.connectTimeout=1500;c.readTimeout=1500;c.requestMethod="GET";c.responseCode in 200..299}finally{c.disconnect()}
+ }.getOrDefault(false)
+
+ private fun requestLocalChat(payloadJson:String):JSONObject{
+  val models=JSONObject(httpRequest("$SERVER_URL/v1/models","GET",null))
+  val modelId=models.optJSONArray("data")?.optJSONObject(0)?.optString("id").orEmpty().ifBlank{"local-model"}
+  val request=JSONObject(payloadJson).put("model",modelId).put("stream",false)
+  val response=JSONObject(httpRequest("$SERVER_URL/v1/chat/completions","POST",request.toString()))
+  val message=response.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?:throw IOException("Локальный сервер вернул ответ без message.")
+  val raw=message.opt("content")
+  val answer=when(raw){is String->raw;is JSONArray->buildString{for(i in 0 until raw.length())append(raw.optJSONObject(i)?.optString("text").orEmpty())};else->""}.trim()
+  if(answer.isBlank())throw IOException("Локальная модель вернула пустой ответ.")
+  return JSONObject().put("ok",true).put("model",response.optString("model",modelId)).put("text",answer).put("mode","termux-qwen")
+ }
+ private fun httpRequest(address:String,method:String,body:String?):String{
+  val c=URL(address).openConnection() as HttpURLConnection
+  try{
+   c.requestMethod=method;c.connectTimeout=8000;c.readTimeout=180000;c.setRequestProperty("Accept","application/json")
+   if(body!=null){c.doOutput=true;c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.outputStream.use{it.write(body.toByteArray(Charsets.UTF_8))}}
+   val code=c.responseCode;val stream=if(code in 200..299)c.inputStream else c.errorStream
+   val text=stream?.bufferedReader(Charsets.UTF_8)?.use{it.readText()}.orEmpty()
+   if(code !in 200..299)throw IOException("Локальный сервер HTTP $code: \${text.take(500)}")
+   return text
+  }finally{c.disconnect()}
+ }
+ private fun packageInstalled(name:String):Boolean=runCatching{packageManager.getPackageInfo(name,0)}.isSuccess
+
+ private fun runTermuxCommand(action:String){
+  if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED)throw SecurityException("Нет разрешения Android на запуск команд Termux.")
+  val script=assets.open("termux/irochka-llama-control.sh").bufferedReader(Charsets.UTF_8).use{it.readText()}
+  val intent=Intent(TERMUX_ACTION).apply{
+   setClassName(TERMUX_PACKAGE,TERMUX_SERVICE)
+   putExtra("com.termux.RUN_COMMAND_PATH",TERMUX_BASH)
+   putExtra("com.termux.RUN_COMMAND_ARGUMENTS",arrayOf("-s","--",action))
+   putExtra("com.termux.RUN_COMMAND_STDIN",script)
+   putExtra("com.termux.RUN_COMMAND_WORKDIR",TERMUX_HOME)
+   putExtra("com.termux.RUN_COMMAND_RUNNER","app-shell")
+   putExtra("com.termux.RUN_COMMAND_BACKGROUND",true)
+  }
+  if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.O)startForegroundService(intent)else startService(intent)
+ }
+ private fun stopOwnedModel(force:Boolean=false){
+  mainHandler.removeCallbacks(idleStop)
+  if((modelStartedByIra||force)&&packageInstalled(TERMUX_PACKAGE)&&checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED)runTermuxCommand("stop")
+  modelStartedByIra=false
+ }
+
+ private fun startRecognition(){
+  if(!SpeechRecognizer.isRecognitionAvailable(this)){notifyJs("onError","На устройстве недоступно системное распознавание речи.");return}
+  runCatching{
+   speechRecognizer?.destroy()
+   speechRecognizer=SpeechRecognizer.createSpeechRecognizer(this).also{r->
+    r.setRecognitionListener(object:RecognitionListener{
+     override fun onReadyForSpeech(params:Bundle?){notifyJs("onListening","")}
+     override fun onBeginningOfSpeech(){notifyJs("onListening","")}
+     override fun onRmsChanged(rmsdB:Float){}
+     override fun onBufferReceived(buffer:ByteArray?){}
+     override fun onEndOfSpeech(){}
+     override fun onError(error:Int){notifyJs("onError","Ошибка распознавания речи Android: $error")}
+     override fun onResults(results:Bundle?){val text=results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty();if(text.isBlank())notifyJs("onError","Не удалось распознать речь.")else notifyJs("onResult",text)}
+     override fun onPartialResults(partialResults:Bundle?){}
+     override fun onEvent(eventType:Int,params:Bundle?){}
+    })
+    val intent=Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply{
+     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);putExtra(RecognizerIntent.EXTRA_LANGUAGE,"ru-RU");putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE,"ru-RU");putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1)
+    }
+    r.startListening(intent)
+   }
+  }.onFailure{notifyJs("onError",it.message?:"Не удалось включить микрофон.")}
+ }
+ private fun speakNative(message:String){if(textToSpeech?.speak(message,TextToSpeech.QUEUE_FLUSH,null,"ira-voice")==TextToSpeech.ERROR)notifyJs("onError","Android не смог запустить голосовой ответ.")}
+ private fun deliverChat(id:String,result:JSONObject){val js="window.IraApp&&window.IraApp.resolveChat(\${JSONObject.quote(id)},$result)";runOnUiThread{webView?.evaluateJavascript(js,null)}}
+ private fun notifyJs(function:String,value:String){val js="window.IraApp&&window.IraApp.$function(\${JSONObject.quote(value)})";runOnUiThread{webView?.evaluateJavascript(js,null)}}
+
+ override fun onDestroy(){
+  mainHandler.removeCallbacks(idleStop);speechRecognizer?.cancel();speechRecognizer?.destroy();speechRecognizer=null
+  textToSpeech?.stop();textToSpeech?.shutdown();textToSpeech=null
+  if(modelStartedByIra)runCatching{stopOwnedModel()}
+  worker.shutdownNow();webView?.let{it.stopLoading();it.removeJavascriptInterface("IraAppBridge");it.destroy()};webView=null
+  super.onDestroy()
+ }
+}

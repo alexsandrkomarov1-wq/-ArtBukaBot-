@@ -1,0 +1,31 @@
+from pathlib import Path
+ROOT=Path(__file__).resolve().parents[1]
+def read(path): return (ROOT/path).read_text(encoding="utf-8")
+page=read("irochka/index.md")
+activity=read("mobile/irochka-android/app/src/main/java/org/komarova/irochka/IrochkaActivity.kt")
+manifest=read("mobile/irochka-android/app/src/main/AndroidManifest.xml")
+runtime=read("mobile/irochka-android/app/src/main/assets/termux/irochka-llama-control.sh")
+gradle=read("mobile/irochka-android/app/build.gradle.kts")
+security=read("mobile/irochka-android/app/src/main/res/xml/network_security_config.xml")
+checks={
+"separate Android package":'applicationId="org.komarova.irochka"' in gradle,
+"separate launcher label and icon":'android:label="Ирочка"' in manifest and "ira_launcher_icon" in manifest,
+"full-body local portrait":"ira-fullbody.webp.b64" in page and "Полнофигурная фотография Ирочки" in page,
+"large portrait stage":".stage{" in page and ".figure{" in page and "height:min(62vh,610px)" in page,
+"idle/listening/speaking motion":"@keyframes ira-idle" in page and "@keyframes ira-listening" in page and "@keyframes ira-speaking" in page,
+"native Russian speech recognition":"SpeechRecognizer.createSpeechRecognizer" in activity and '"ru-RU"' in activity,
+"native Android TTS":"TextToSpeech(this)" in activity and "speakNative" in activity,
+"Termux RUN_COMMAND integration":"com.termux.app.RunCommandService" in activity and "com.termux.RUN_COMMAND_STDIN" in activity,
+"existing Qwen file only":"qwen2.5-1.5b-instruct-q4_k_m.gguf" in runtime and "llama-server-snapdragon" in runtime,
+"local-only server bind":"--host 127.0.0.1 --port 8080" in runtime,
+"context and thread limits":"--ctx-size 2048 --threads 4" in runtime,
+"owned process shutdown":"process_matches" in runtime and 'kill -TERM "$PID"' in runtime and "pkill" not in runtime,
+"idle shutdown":"120_000L" in activity and "stopOwnedModel" in activity,
+"no WakeLock or PocketPal dependency":"WakeLock" not in activity and "PocketPal" not in activity,
+"Termux permission":"com.termux.permission.RUN_COMMAND" in manifest,
+"loopback-only cleartext":"127.0.0.1" in security and 'cleartextTrafficPermitted="false"' in security,
+}
+failed=[name for name,ok in checks.items() if not ok]
+for name,ok in checks.items(): print(("PASS " if ok else "FAIL ")+name)
+if failed: raise SystemExit(f"{len(failed)} Irochka contract check(s) failed")
+print(f"All {len(checks)} Irochka standalone checks passed.")
