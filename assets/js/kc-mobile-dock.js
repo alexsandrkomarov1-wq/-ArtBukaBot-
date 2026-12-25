@@ -11,9 +11,9 @@
  ];
  const dock=document.createElement("nav");dock.className="kc-mobile-dock";dock.setAttribute("aria-label","Нижняя навигация");
  const home=document.createElement("a");home.className="kc-mobile-dock__action";home.href=base+"/";home.innerHTML="<span aria-hidden='true'>⌂</span><span>Мой мир</span>";
- const open=document.createElement("button");open.type="button";open.className="kc-mobile-dock__action";open.innerHTML="<span aria-hidden='true'>☷</span><span>Разделы</span>";
+ const open=document.createElement("button");open.type="button";open.className="kc-mobile-dock__action";open.setAttribute("aria-label","Открыть разделы");open.setAttribute("aria-controls","kc-mobile-sections");open.setAttribute("aria-expanded","false");open.innerHTML="<span aria-hidden='true'>☷</span><span>Разделы</span>";
  dock.append(home,open);
- const sheet=document.createElement("div");sheet.className="kc-mobile-sections";sheet.hidden=true;sheet.setAttribute("aria-hidden","true");
+ const sheet=document.createElement("div");sheet.id="kc-mobile-sections";sheet.className="kc-mobile-sections";sheet.hidden=true;sheet.setAttribute("aria-hidden","true");
  const panel=document.createElement("section");panel.className="kc-mobile-sections__sheet";panel.setAttribute("role","dialog");panel.setAttribute("aria-modal","true");panel.setAttribute("aria-labelledby","kc-mobile-sections-title");
  const grab=document.createElement("div");grab.className="kc-mobile-sections__grab";grab.setAttribute("aria-hidden","true");
  const head=document.createElement("header");head.className="kc-mobile-sections__head";
@@ -36,7 +36,17 @@
  function closeSheet(){sheet.classList.remove("is-open");sheet.setAttribute("aria-hidden","true");document.body.classList.remove("kc-mobile-sheet-open");open.setAttribute("aria-expanded","false");window.setTimeout(()=>{if(!sheet.classList.contains("is-open"))sheet.hidden=true;},220);open.focus();}
  open.addEventListener("click",openSheet);close.addEventListener("click",closeSheet);back.addEventListener("click",showCategories);
  sheet.addEventListener("click",e=>{if(e.target===sheet)closeSheet();});
- document.addEventListener("keydown",e=>{if(e.key==="Escape"&&!sheet.hidden)closeSheet();});
+ document.addEventListener("keydown",e=>{
+  if(sheet.hidden)return;
+  if(e.key==="Escape"){closeSheet();return;}
+  if(e.key==="Tab"){
+   const focusable=[...panel.querySelectorAll('button:not([hidden]),a[href]:not([hidden])')].filter(el=>!el.disabled&&el.offsetParent!==null);
+   if(!focusable.length)return;
+   const first=focusable[0],last=focusable[focusable.length-1];
+   if(e.shiftKey&&document.activeElement===first){e.preventDefault();last.focus();}
+   else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+  }
+ });
  let startY=null;panel.addEventListener("touchstart",e=>{if(e.touches.length===1)startY=e.touches[0].clientY;},{passive:true});
  panel.addEventListener("touchend",e=>{if(startY!==null&&e.changedTouches[0].clientY-startY>85)closeSheet();startY=null;},{passive:true});
  const launcher=document.querySelector(".kc-ira-launcher");
