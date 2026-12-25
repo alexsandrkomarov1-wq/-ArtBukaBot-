@@ -46,7 +46,7 @@ class IrochkaActivity : ComponentActivity() {
  private var textToSpeech:TextToSpeech?=null
  private var ttsReady=false
  private var pendingSpeech:String?=null
- @Volatile private var modelStartedByIra=false
+ @Volatile private var modelStartedByIra=false\n @Volatile private var activeServerUrl:String?=null
  @Volatile private var activeRequests=0
  private val worker=Executors.newSingleThreadExecutor()
  private val mainHandler=Handler(Looper.getMainLooper())
@@ -68,9 +68,8 @@ class IrochkaActivity : ComponentActivity() {
    worker.execute{
     val result=runCatching{
      if(!serverHealthy())throw IOException("Локальный сервер пока не запущен.")
-     val models=JSONObject(httpRequest("$SERVER_URL/v1/models","GET",null))
-     val model=loadedModelId()?:throw IOException("Локальный API не сообщил ID загруженной модели.")
-     JSONObject().put("ok",true).put("model",model).put("mode","local-only")
+     val server=discoverModelServer()?:throw IOException("На устройстве не найден локальный OpenAI-совместимый runtime с доступной моделью.")
+     JSONObject().put("ok",true).put("model",server.second.first()).put("endpoint",server.first).put("mode","local-only")
     }.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Проверка локальной связи не удалась.")}
     val js="window.IraApp&&window.IraApp.resolveConnection&&window.IraApp.resolveConnection($result)"
     runOnUiThread{webView?.evaluateJavascript(js,null)}
@@ -154,27 +153,44 @@ class IrochkaActivity : ComponentActivity() {
   repeat(90){Thread.sleep(1000);if(serverHealthy())return}
   throw IOException("Termux не поднял локальный сервер за 90 секунд. Проверь allow-external-apps=true и лог ~/.irochka-runtime/llama-server.log.")
  }
- private fun loadedModelId():String?=runCatching{
-  val models=JSONObject(httpRequest("$SERVER_URL/v1/models","GET",null))
-  models.optJSONArray("data")?.optJSONObject(0)?.optString("id")?.takeIf{!it.isNullOrBlank()}
- }.getOrNull()
- private fun serverHealthy():Boolean=!loadedModelId().isNullOrBlank()
+ private fun discoverModelServer():Pair<String,List<String>>? {
+  val ports=listOf(8080,1234,12345,11434,8000,8081,8082)
+  val candidates=(listOfNotNull(activeServerUrl)+ports.map{"http://127.0.0.1:$it"}).distinct()
+  for(base in candidates){
+   val ids=runCatching{
+    val response=JSONObject(httpRequest("$base/v1/models","GET",null,700,1200))
+    val entries=response.optJSONArray("data")?:response.optJSONArray("models")
+    buildList {
+     if(entries!=null)for(index in 0 until entries.length()){
+      val item=entries.optJSONObject(index)?:continue
+      val id=item.optString("id",item.optString("name","")).trim()
+      if(id.isNotEmpty()&&!contains(id))add(id)
+     }
+    }
+   }.getOrDefault(emptyList())
+   if(ids.isNotEmpty()){activeServerUrl=base;return base to ids}
+  }
+  return null
+ }
+ private fun loadedModelId():String?=discoverModelServer()?.second?.firstOrNull()
+ private fun serverHealthy():Boolean=discoverModelServer()!=null
 
  private fun requestLocalChat(payloadJson:String):JSONObject{
-  val models=JSONObject(httpRequest("$SERVER_URL/v1/models","GET",null))
-  val modelId=models.optJSONArray("data")?.optJSONObject(0)?.optString("id").orEmpty().ifBlank{throw IOException("Локальный API не сообщил ID загруженной модели.")}
+  val server=discoverModelServer()?:throw IOException("На устройстве не найден локальный OpenAI-совместимый runtime с доступной моделью.")
+  val base=server.first
+  val modelId=server.second.first()
   val request=JSONObject(payloadJson).put("model",modelId).put("stream",false)
-  val response=JSONObject(httpRequest("$SERVER_URL/v1/chat/completions","POST",request.toString()))
+  val response=JSONObject(httpRequest("$base/v1/chat/completions","POST",request.toString()))
   val message=response.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?:throw IOException("Локальный сервер вернул ответ без message.")
   val raw=message.opt("content")
   val answer=when(raw){is String->raw;is JSONArray->buildString{for(i in 0 until raw.length())append(raw.optJSONObject(i)?.optString("text").orEmpty())};else->""}.trim()
   if(answer.isBlank())throw IOException("Локальная модель вернула пустой ответ.")
   return JSONObject().put("ok",true).put("model",response.optString("model",modelId)).put("text",answer).put("mode","local-only")
  }
- private fun httpRequest(address:String,method:String,body:String?):String{
+ private fun httpRequest(address:String,method:String,body:String?,connectTimeout:Int=8000,readTimeout:Int=180000):String{
   val c=URL(address).openConnection() as HttpURLConnection
   try{
-   c.requestMethod=method;c.connectTimeout=8000;c.readTimeout=180000;c.setRequestProperty("Accept","application/json")
+   c.requestMethod=method;c.connectTimeout=connectTimeout;c.readTimeout=readTimeout;c.setRequestProperty("Accept","application/json")
    if(body!=null){c.doOutput=true;c.setRequestProperty("Content-Type","application/json; charset=utf-8");c.outputStream.use{it.write(body.toByteArray(Charsets.UTF_8))}}
    val code=c.responseCode;val stream=if(code in 200..299)c.inputStream else c.errorStream
    val text=stream?.bufferedReader(Charsets.UTF_8)?.use{it.readText()}.orEmpty()
