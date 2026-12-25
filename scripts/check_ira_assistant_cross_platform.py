@@ -148,7 +148,7 @@ checks.update({
     "Ira state is reported to the floating launcher": 'kc-ira-state' in read("assets/js/live-assistant.js") and 'launcher.dataset.state = data.state' in read("assets/js/assistant-floating-panel.js"),
     "embedded Ira panel retains the chat and microphone card": 'html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:block!important}' in page,
     "Ira chat history and draft are restored from local storage": 'kc-ira-dialogue-v1' in read("assets/js/live-assistant.js") and 'kc-ira-draft-v1' in read("assets/js/live-assistant.js") and 'restoreDialogueHistory()' in read("assets/js/live-assistant.js"),
-    "Updated Ira voice and navigation assets have cache-busting versions": '20261225-long-press-1' in read("_layouts/default.html") and '20261225-universal-local-model-1' in read("assistant/index.md"),
+    "Updated Ira voice and navigation assets have cache-busting versions": '20261225-ira-panel-2' in read("_layouts/default.html") and '20261225-universal-local-model-1' in read("assistant/index.md"),
 })
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
