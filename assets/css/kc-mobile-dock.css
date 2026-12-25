@@ -4,6 +4,7 @@
 @media(max-width:768px){
  .kc-mobile-sections[hidden],.kc-mobile-sections [hidden]{display:none!important}
  body{padding-bottom:calc(86px + env(safe-area-inset-bottom))!important}
+ .kc-menu-toggle{display:none!important}
  .kc-mobile-dock{position:fixed;z-index:10018;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr;align-items:end;min-height:66px;padding:7px max(22px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(22px,env(safe-area-inset-left));background:rgba(255,253,250,.94);border-top:1px solid rgba(133,111,157,.2);box-shadow:0 -7px 24px rgba(49,38,61,.10);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
  .kc-mobile-dock__action{display:flex;align-items:center;justify-content:center;gap:6px;min-height:48px;border:0;border-radius:16px;background:transparent;color:#59476c;text-decoration:none;font:650 12px/1.1 system-ui,sans-serif;cursor:pointer;touch-action:manipulation}
  .kc-mobile-dock__action span:first-child{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f0eaf5;color:#745d8e;font-size:19px}
