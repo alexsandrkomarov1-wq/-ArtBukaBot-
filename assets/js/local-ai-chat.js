@@ -103,6 +103,7 @@ async function check() {
     const response = await fetch(endpoint + "/health", { cache: "no-store" });
     const data = await response.json();
     if (!response.ok || !data.ok) throw new Error(data.error || "Локальная модель пока не отвечает.");
+    if (!/Qwen3/i.test(String(data.model || ""))) throw new Error("Локальный мост не подтвердил Qwen3. Полученная модель: " + String(data.model || "неизвестна") + ".");
     status("ok", "Локальная модель подключена");
     $("ai-model-note").textContent = "Модель: " + data.model + " · локальный сервер 127.0.0.1:8080";
     $("ai-connection").textContent = "Локальный мост работает. Запросы обрабатываются на этом компьютере и не уходят в облако.";
@@ -114,7 +115,7 @@ async function check() {
         if (typeof window.komarovaDesktop.diagnostics !== "function") throw new Error("Диагностика Windows-моста недоступна.");
         const diagnostics = await window.komarovaDesktop.diagnostics();
         const localModel = diagnostics?.localModel;
-        if (diagnostics?.ok && localModel?.available) {
+        if (diagnostics?.ok && localModel?.available && /Qwen3/i.test(String(localModel.model || ""))) {
           status("ok", "Windows Desktop · локальный движок");
           $("ai-model-note").textContent = "Модель: " + localModel.model + " · сервер 127.0.0.1:8080";
           $("ai-connection").textContent = "Используется встроенный Windows-мост. Запросы остаются на этом компьютере.";
