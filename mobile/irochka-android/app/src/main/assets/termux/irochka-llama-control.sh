@@ -23,7 +23,7 @@ case "$ACTION" in
    if [ -n "$PID" ] && kill -0 "$PID" 2>/dev/null && process_matches "$PID"; then echo "Ирочка: модель уже запущена.";exit 0;fi
    rm -f "$PID_FILE"
   fi
-  nohup "$SERVER" --model "$MODEL" --ctx-size 2048 --threads 4 --host 127.0.0.1 --port 8080 >"$LOG_FILE" 2>&1 </dev/null &
+  nohup env LD_LIBRARY_PATH="$PREFIX/lib${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$SERVER" --model "$MODEL" --ctx-size 2048 --threads 4 --host 127.0.0.1 --port 8080 >"$LOG_FILE" 2>&1 </dev/null &
   PID="$!"
   printf '%s\n' "$PID" > "$PID_FILE"
   echo "Ирочка: запускаю существующую Qwen 2.5, PID $PID."
