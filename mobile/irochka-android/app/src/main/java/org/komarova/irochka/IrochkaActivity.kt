@@ -69,7 +69,7 @@ class IrochkaActivity : ComponentActivity() {
     val result=runCatching{
      if(!serverHealthy())throw IOException("Локальный сервер пока не запущен.")
      val models=JSONObject(httpRequest("$SERVER_URL/v1/models","GET",null))
-     val model=models.optJSONArray("data")?.optJSONObject(0)?.optString("id").orEmpty().ifBlank{"Qwen 2.5"}
+     val model=loadedModelId()?:throw IOException("Локальный API не сообщил ID загруженной модели.")
      JSONObject().put("ok",true).put("model",model).put("mode","local-only")
     }.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Проверка локальной связи не удалась.")}
     val js="window.IraApp&&window.IraApp.resolveConnection&&window.IraApp.resolveConnection($result)"
@@ -82,10 +82,26 @@ class IrochkaActivity : ComponentActivity() {
   }}
   @JavascriptInterface fun speak(text:String){runOnUiThread{val msg=text.take(1800);if(ttsReady)speakNative(msg)else pendingSpeech=msg}}
   @JavascriptInterface fun stopSpeaking(){runOnUiThread{pendingSpeech=null;textToSpeech?.stop()}}
+  @JavascriptInterface fun toggleModel(){
+   worker.execute{
+    mainHandler.removeCallbacks(idleStop)
+    val active=loadedModelId()
+    if(active.isNullOrBlank()){
+     val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Runtime запущен, но модель не появилась в /v1/models.")}
+     runOnUiThread{if(result.isSuccess)notifyJs("onModelStarted","Локальная модель подключена: ${result.getOrNull()}")else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
+    }else{
+     val stopped=runCatching{runTermuxCommand("stop");Thread.sleep(11_000L);loadedModelId()}
+     runOnUiThread{
+      if(stopped.isSuccess&&stopped.getOrNull().isNullOrBlank())notifyJs("onModelStopped","Собственный локальный процесс Ирочки остановлен.")
+      else notifyJs("onExternalModel","Обнаружена работающая внешняя модель: ${active}. Её не останавливаю; управляйте ею в приложении, которое её запустило.")
+     }
+    }
+   }
+  }
   @JavascriptInterface fun stopModel(){runOnUiThread{
    mainHandler.removeCallbacks(idleStop)
    worker.execute{val result=runCatching{stopOwnedModel(force=true)};runOnUiThread{
-    val msg=if(result.isSuccess)"Локальная модель выключена." else "Не удалось остановить модель: \${result.exceptionOrNull()?.message}"
+    val msg=if(result.isSuccess)"Локальная модель выключена." else "Не удалось остановить модель: ${result.exceptionOrNull()?.message}"
     notifyJs("onModelStopped",msg)
    }}
   }}
@@ -99,8 +115,12 @@ class IrochkaActivity : ComponentActivity() {
   textToSpeech=TextToSpeech(this){result->
    ttsReady=result==TextToSpeech.SUCCESS
    if(ttsReady){
-    val language=textToSpeech?.setLanguage(java.util.Locale("ru","RU"))
-    if(language==TextToSpeech.LANG_MISSING_DATA||language==TextToSpeech.LANG_NOT_SUPPORTED){ttsReady=false;notifyJs("onError","На телефоне не установлен русский голос Android TTS.")}
+    val localRussianVoice=textToSpeech?.voices?.filter{it.locale.language=="ru"&&!it.isNetworkConnectionRequired}?.maxByOrNull{it.quality}
+    if(localRussianVoice!=null)textToSpeech?.voice=localRussianVoice
+    else{
+     val language=textToSpeech?.setLanguage(java.util.Locale("ru","RU"))
+     if(language==TextToSpeech.LANG_MISSING_DATA||language==TextToSpeech.LANG_NOT_SUPPORTED){ttsReady=false;notifyJs("onError","На телефоне не установлен русский голос Android TTS.")}
+    }
     textToSpeech?.setOnUtteranceProgressListener(object:UtteranceProgressListener(){
      override fun onStart(id:String?){if(id=="ira-voice")notifyJs("onSpeechStart","")}
      override fun onDone(id:String?){if(id=="ira-voice")notifyJs("onSpeechDone","")}
@@ -127,28 +147,29 @@ class IrochkaActivity : ComponentActivity() {
  }
 
  private fun ensureLocalServer(){
-  if(serverHealthy())return
+  if(!loadedModelId().isNullOrBlank())return
   if(!packageInstalled(TERMUX_PACKAGE))throw IOException("Termux не найден на устройстве.")
   if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED)throw SecurityException("Разреши Ирочке право «Run commands in Termux environment» в дополнительных разрешениях Android.")
   runTermuxCommand("start");modelStartedByIra=true
   repeat(90){Thread.sleep(1000);if(serverHealthy())return}
   throw IOException("Termux не поднял локальный сервер за 90 секунд. Проверь allow-external-apps=true и лог ~/.irochka-runtime/llama-server.log.")
  }
- private fun serverHealthy():Boolean=runCatching{
-  val c=URL("$SERVER_URL/health").openConnection() as HttpURLConnection
-  try{c.connectTimeout=1500;c.readTimeout=1500;c.requestMethod="GET";c.responseCode in 200..299}finally{c.disconnect()}
- }.getOrDefault(false)
+ private fun loadedModelId():String?=runCatching{
+  val models=JSONObject(httpRequest("$SERVER_URL/v1/models","GET",null))
+  models.optJSONArray("data")?.optJSONObject(0)?.optString("id")?.takeIf{!it.isNullOrBlank()}
+ }.getOrNull()
+ private fun serverHealthy():Boolean=!loadedModelId().isNullOrBlank()
 
  private fun requestLocalChat(payloadJson:String):JSONObject{
   val models=JSONObject(httpRequest("$SERVER_URL/v1/models","GET",null))
-  val modelId=models.optJSONArray("data")?.optJSONObject(0)?.optString("id").orEmpty().ifBlank{"local-model"}
+  val modelId=models.optJSONArray("data")?.optJSONObject(0)?.optString("id").orEmpty().ifBlank{throw IOException("Локальный API не сообщил ID загруженной модели.")}
   val request=JSONObject(payloadJson).put("model",modelId).put("stream",false)
   val response=JSONObject(httpRequest("$SERVER_URL/v1/chat/completions","POST",request.toString()))
   val message=response.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?:throw IOException("Локальный сервер вернул ответ без message.")
   val raw=message.opt("content")
   val answer=when(raw){is String->raw;is JSONArray->buildString{for(i in 0 until raw.length())append(raw.optJSONObject(i)?.optString("text").orEmpty())};else->""}.trim()
   if(answer.isBlank())throw IOException("Локальная модель вернула пустой ответ.")
-  return JSONObject().put("ok",true).put("model",response.optString("model",modelId)).put("text",answer).put("mode","termux-qwen")
+  return JSONObject().put("ok",true).put("model",response.optString("model",modelId)).put("text",answer).put("mode","local-only")
  }
  private fun httpRequest(address:String,method:String,body:String?):String{
   val c=URL(address).openConnection() as HttpURLConnection
@@ -187,7 +208,7 @@ class IrochkaActivity : ComponentActivity() {
   if(!SpeechRecognizer.isRecognitionAvailable(this)){notifyJs("onError","На устройстве недоступно системное распознавание речи.");return}
   runCatching{
    speechRecognizer?.destroy()
-   speechRecognizer=SpeechRecognizer.createSpeechRecognizer(this).also{r->
+   speechRecognizer=(if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S&&SpeechRecognizer.isOnDeviceRecognitionAvailable(this))SpeechRecognizer.createOnDeviceSpeechRecognizer(this)else SpeechRecognizer.createSpeechRecognizer(this)).also{r->
     r.setRecognitionListener(object:RecognitionListener{
      override fun onReadyForSpeech(params:Bundle?){notifyJs("onListening","")}
      override fun onBeginningOfSpeech(){notifyJs("onListening","")}

@@ -25,16 +25,16 @@ button,textarea{font:inherit}button{border:1px solid #d9cfe0;border-radius:14px;
 @media(max-height:700px){.top{padding:0}.brand h1{font-size:21px}.figure{height:min(55vh,460px)}.messages{max-height:19vh}.app{gap:5px}}@media(prefers-reduced-motion:reduce){.figure,.stage:after{animation:none!important}}
 </style></head>
 <body><div class="app">
-<header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="power" type="button">Выключить ИИ</button><button id="close" type="button">Выйти</button></div></header>
+<header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="power" type="button">Запустить ИИ</button><button id="close" type="button">Выйти</button></div></header>
 <main class="stage" id="stage" aria-label="Полнофигурный образ Ирочки"><div class="halo" aria-hidden="true"></div><figure class="figure"><img id="portrait" alt="Полнофигурная фотография Ирочки" data-source="{{ '/assets/images/ira-fullbody.webp.b64' | relative_url }}" loading="eager" decoding="async"></figure><div class="state-chip" id="state">Ожидаю разговора</div></main>
-<section class="chat" aria-label="Разговор с Ирочкой"><div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Напиши Ирочке…" aria-label="Сообщение Ирочке"></textarea><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная Qwen на телефоне · OpenAI и Claude выключены, платных API нет</div></section>
+<section class="chat" aria-label="Разговор с Ирочкой"><div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Напиши Ирочке…" aria-label="Сообщение Ирочке"></textarea><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная текстовая модель · системные голосовые службы Android · без облачных API</div></section>
 </div>
 <script>
 (() => {
 "use strict";
 const $=id=>document.getElementById(id),bridge=window.IraAppBridge||null;
 const ROUTING=Object.freeze({
- local:{health:"http://127.0.0.1:8080/health",models:"http://127.0.0.1:8080/v1/models",chat:"http://127.0.0.1:8080/v1/chat/completions",model:"qwen2.5-1.5b-instruct-q4_k_m.gguf"},
+ local:{models:"http://127.0.0.1:8080/v1/models",chat:"http://127.0.0.1:8080/v1/chat/completions"},
  helpers:{
   openai:{endpoint:"https://api.openai.com/v1/responses",enabled:false,requiresExplicitConsent:true,paidApiAllowed:false},
   anthropic:{endpoint:"https://api.anthropic.com/v1/messages",enabled:false,requiresExplicitConsent:true,paidApiAllowed:false}
@@ -80,18 +80,20 @@ window.IraApp={
   if(triadState.phase==="analyst"){triadState.analysis=text;triadState.phase="reviewer";runTriadPhase();return;}
   if(triadState.phase==="reviewer"){triadState.review=text;triadState.phase="synthesis";runTriadPhase();return;}
   history.push({role:"assistant",content:text});while(history.length>9)history.splice(1,2);
-  triadState=null;addMessage("assistant",text);status.textContent="Три проверки завершены · "+(result.model||"Qwen 2.5");setBusy(false);setMode("idle");speak(text);
+  triadState=null;addMessage("assistant",text);status.textContent="Три проверки завершены · "+(result.model||"локальная модель");setBusy(false);setMode("idle");speak(text);
  },
 onListening(){mic.dataset.listening="true";setMode("listening");status.textContent="Слушаю тебя…";},
  onResult(text){mic.dataset.listening="false";setMode("idle");sendText(text);},
  onSpeechStart(){setMode("speaking");status.textContent="Ирочка говорит…";},
  onSpeechDone(){setMode("idle");status.textContent="Готова продолжить";},
  onError(message){mic.dataset.listening="false";setMode("idle");status.textContent=String(message||"Голосовая функция недоступна");if(message)addMessage("assistant",message,true);setBusy(false);},
- onModelStopped(message){status.textContent=String(message||"Локальная модель выключена");setMode("idle");}
+ onModelStarted(message){status.textContent=String(message||"Локальная модель запущена");setMode("idle","Локальная модель готова");$("power").textContent="Выключить ИИ";$("power").disabled=false;},
+ onExternalModel(message){status.textContent=String(message||"Внешняя локальная модель подключена");setMode("idle","Внешний runtime · управление в исходном приложении");$("power").textContent="Внешний ИИ подключён";$("power").disabled=true;},
+ onModelStopped(message){status.textContent=String(message||"Локальная модель выключена");setMode("idle","Локальная модель выключена");$("power").textContent="Запустить ИИ";$("power").disabled=false;}
 };
 send.addEventListener("click",()=>sendText(input.value));input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendText(input.value);}});
 mic.addEventListener("click",()=>{if(!bridge||typeof bridge.startListening!=="function"){addMessage("assistant","Голосовой мост Android недоступен.",true);return;}bridge.startListening();});
-$("power").addEventListener("click",()=>{if(bridge&&bridge.stopModel)bridge.stopModel();if(bridge&&bridge.stopSpeaking)bridge.stopSpeaking();setMode("idle");status.textContent="Останавливаю локальную модель…";});
+$("power").addEventListener("click",()=>{if(!bridge||typeof bridge.toggleModel!=="function"){status.textContent="Управление локальным runtime недоступно.";return;}if(bridge.stopSpeaking)bridge.stopSpeaking();$("power").disabled=true;status.textContent="Проверяю локальный runtime…";bridge.toggleModel();});
 $("close").addEventListener("click",()=>{if(bridge&&bridge.closeApp)bridge.closeApp();});
 const portrait=$("portrait");
 fetch(portrait.dataset.source,{cache:"force-cache",credentials:"omit"}).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.text();}).then(encoded=>{const binary=atob(encoded.trim()),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));portrait.onload=()=>URL.revokeObjectURL(url);portrait.src=url;}).catch(error=>{status.textContent="Не удалось открыть фотографию: "+error.message;addMessage("assistant","Фотография не загрузилась из пакета приложения.",true);});
@@ -99,8 +101,9 @@ if(bridge&&typeof bridge.checkConnection==="function"){
  bridge.checkConnection("startup-"+Date.now());
 }else if(!bridge)status.textContent="Открой Ирочку из отдельного Android-приложения";
 window.IraApp.resolveConnection=function(result){
- if(result&&result.ok){status.textContent="Qwen 2.5 подключена · локально";setMode("idle","Локальная модель готова");}
- else{status.textContent="Локальная модель запустится при первом сообщении";setMode("idle","Локальный режим · без облачных расходов");}
+ if(result&&result.ok){status.textContent="Подключена локальная модель · "+result.model;setMode("idle","Локальная модель готова");$("power").textContent="Выключить ИИ";}
+ else{status.textContent="Локальная модель запустится при первом сообщении";setMode("idle","Локальный режим · без облачных расходов");$("power").textContent="Запустить ИИ";}
+ $("power").disabled=false;
 };
 })();
 </script></body></html>

@@ -296,8 +296,8 @@ function configureAutoUpdates() {
 }
   ipcMain.handle("app:close-window", async () => { if (windowRef && !windowRef.isDestroyed()) windowRef.close(); return { ok: true }; });
 async function createWindow(port) {
-  windowRef = new BrowserWindow({ width: 1280, height: 860, minWidth: 360, minHeight: 560, show: false, autoHideMenuBar: true, backgroundColor: "#faf7f2", title: "Ира Комарова · Семейный мир", webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
-  windowRef.once("ready-to-show", () => windowRef.show());
+  windowRef = new BrowserWindow({ width: 1600, height: 1000, minWidth: 1024, minHeight: 720, show: false, autoHideMenuBar: true, backgroundColor: "#faf7f2", title: "Ира Комарова · Семейный мир", webPreferences: { preload: path.join(__dirname, "preload.cjs"), contextIsolation: true, nodeIntegration: false, sandbox: true } });
+  windowRef.once("ready-to-show", () => { windowRef.show(); windowRef.maximize(); });
   windowRef.on("closed", () => { windowRef = null; });
   await windowRef.loadURL("http://127.0.0.1:" + port + "/");
 }

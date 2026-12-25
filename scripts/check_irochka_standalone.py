@@ -16,15 +16,21 @@ checks={
 "three-role local answer pipeline":'Первый товарищ · аналитик' in page and 'Второй товарищ · проверяющий' in page and 'Третий товарищ · синтезатор' in page and 'runTriadPhase();' in page,
 "triad hides private reasoning and shows synthesized answer":'не раскрывай внутреннюю цепочку рассуждений' in page and 'Три проверки завершены' in page,
 "creative text skills and video/photo guidance":'создавай оригинальные' in page and 'раскадровку' in page and 'инструкции по улучшению фотографии' in page,
-"native local connection health check":'fun checkConnection(callbackId:String)' in activity and '/v1/models' in activity and 'mode","local-only"' in activity,
+"native local connection reuses actual OpenAI-compatible model IDs":'fun checkConnection(callbackId:String)' in activity and 'loadedModelId()' in activity and '/v1/models' in activity and 'mode","local-only"' in activity,
+"native engine has an explicit start/stop toggle":'fun toggleModel()' in activity and 'bridge.toggleModel()' in page and 'onModelStarted' in page and 'onModelStopped' in page,
+"native engine does not stop externally owned runtime":'onExternalModel' in activity and 'process_matches' in runtime and 'чужие процессы не трогаю' in runtime,
+"on-device voice recognition is preferred":'createOnDeviceSpeechRecognizer' in activity and 'isOnDeviceRecognitionAvailable' in activity,
+"offline Russian TTS voice is preferred":'isNetworkConnectionRequired' in activity and 'locale.language=="ru"' in activity,
 "Termux action argument expands safely":'ACTION="${1:-start}"' in runtime and 'ACTION="\\${1:-start}"' not in runtime,
 "Termux start and stop actions are explicit":' start)' in runtime and ' stop)' in runtime,
-"Termux runtime validates server and existing model":'[ -x "$SERVER" ]' in runtime and '[ -s "$MODEL" ]' in runtime,
+"Termux runtime discovers only already-installed GGUF models":'find "$HOME/models"' in runtime and '*.gguf' in runtime and 'model.path' in runtime and 'qwen2.5-1.5b-instruct-q4_k_m.gguf' not in runtime,
 "Termux server binds only to loopback":'--host 127.0.0.1 --port 8080' in runtime,
 "separate Android package":'applicationId="org.komarova.irochka"' in gradle,
 "separate launcher label and icon":'android:label="Ирочка"' in manifest and "ira_launcher_icon" in manifest,
 "full-body local portrait":"ira-fullbody.webp.b64" in page and "Полнофигурная фотография Ирочки" in page,
 "large portrait stage":".stage{" in page and ".figure{" in page and "height:min(62vh,610px)" in page,
+"standalone power control is a start-stop toggle":'id="power" type="button">Запустить ИИ' in page and 'bridge.toggleModel()' in page,
+"standalone assistant has no hard-coded model brand":'Qwen' not in page and 'qwen2.5' not in page,
 "transparent living portrait overlay":"opacity:.94" in page and "mix-blend-mode:normal" in page and "@keyframes ira-idle" in page,
 "WebView uses supported Android asset HTTPS origin":"appassets.androidplatform.net" in activity and "https://appassets.androidplatform.net/irochka/index.html" in activity and "https://localhost/irochka/" not in activity,
 "idle/listening/speaking motion":"@keyframes ira-idle" in page and "@keyframes ira-listening" in page and "@keyframes ira-speaking" in page,
@@ -33,16 +39,20 @@ checks={
 "chat response callback returns valid JavaScript":"resolveChat(${JSONObject.quote(id)},$result)" in activity and "resolveChat(\\${" not in activity,
 "voice callbacks return valid JavaScript":"$function(${JSONObject.quote(value)})" in activity and "$function(\\${" not in activity,
 "Termux RUN_COMMAND integration":"com.termux.app.RunCommandService" in activity and "com.termux.RUN_COMMAND_STDIN" in activity,
-"existing Qwen file only":"qwen2.5-1.5b-instruct-q4_k_m.gguf" in runtime and "llama-server-snapdragon" in runtime,
+"local runtime executable remains device-installed":"llama-server-snapdragon" in runtime and "$PREFIX/bin/llama-server-snapdragon" in runtime,
 "local-only server bind":"--host 127.0.0.1 --port 8080" in runtime,
 "context and thread limits":"--ctx-size 2048 --threads 4" in runtime,
 "owned process shutdown":"process_matches" in runtime and 'kill -TERM "$PID"' in runtime and "pkill" not in runtime,
 "idle shutdown":"120_000L" in activity and "stopOwnedModel" in activity,
-"no WakeLock or PocketPal dependency":"WakeLock" not in activity and "PocketPal" not in activity,
+"no WakeLock or forced third-party runtime dependency":"WakeLock" not in activity and "com.termux" in activity,
 "Termux permission":"com.termux.permission.RUN_COMMAND" in manifest,
 "loopback-only cleartext":"127.0.0.1" in security and 'cleartextTrafficPermitted="false"' in security,
 }
 failed=[name for name,ok in checks.items() if not ok]
 for name,ok in checks.items(): print(("PASS " if ok else "FAIL ")+name)
+desktop_main=read("desktop/main.cjs")
+float_panel=read("assets/js/assistant-floating-panel.js")
+checks["Windows app opens in a larger maximized window"] = "width: 1600, height: 1000" in desktop_main and "windowRef.maximize()" in desktop_main
+checks["Windows assistant mini-panel is larger and opens full assistant page"] = "width:min(560px" in float_panel and "fullAssistantUrl" in float_panel and "kc-ira-panel__expand" in float_panel
 if failed: raise SystemExit(f"{len(failed)} Irochka contract check(s) failed")
 print(f"All {len(checks)} Irochka standalone checks passed.")

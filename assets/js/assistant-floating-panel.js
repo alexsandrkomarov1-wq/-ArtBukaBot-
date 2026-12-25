@@ -6,6 +6,7 @@
 
   const base = (document.documentElement.dataset.baseurl || "").replace(/\/$/, "");
   const assistantUrl = new URL(base + "/assistant/?embed=1", window.location.origin).href;
+  const fullAssistantUrl = new URL(base + "/assistant/", window.location.origin).href;
   const launcher = document.createElement("button");
   launcher.type = "button";
   launcher.className = "kc-ira-launcher";
@@ -49,7 +50,7 @@
   panel.hidden = true;
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", "Голосовой помощник Ирочка");
-  panel.innerHTML = '<header class="kc-ira-panel__head"><span class="kc-ira-panel__title">Ирочка · помощник</span><span class="kc-ira-panel__hint">Голосовой режим · нажмите микрофон</span><button type="button" class="kc-ira-panel__close" aria-label="Закрыть помощника">×</button></header><iframe class="kc-ira-panel__frame" title="Голосовой помощник Ирочка" loading="eager" allow="microphone; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  panel.innerHTML = '<header class="kc-ira-panel__head"><span class="kc-ira-panel__title">Ирочка · помощник</span><span class="kc-ira-panel__hint">Голосовой режим · нажмите микрофон</span><button type="button" class="kc-ira-panel__expand" aria-label="Открыть Ирочку на весь экран" title="Открыть полный экран">⛶</button><button type="button" class="kc-ira-panel__close" aria-label="Закрыть помощника">×</button></header><iframe class="kc-ira-panel__frame" title="Голосовой помощник Ирочка" loading="eager" allow="microphone; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 
   const style = document.createElement("style");
   style.textContent = `
@@ -58,11 +59,11 @@
     @keyframes kc-ira-launcher-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
     @media(prefers-reduced-motion:reduce){.kc-ira-launcher__face{animation:none}}
     .kc-ira-launcher__label{display:block;line-height:1.2;font-size:13px}
-    .kc-ira-panel{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:164px;z-index:10021;width:min(440px,calc(100vw - 24px));height:min(690px,calc(100dvh - 194px));min-height:320px;overflow:hidden;border:1px solid #d8c8e5;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(37,27,48,.28)}
+    .kc-ira-panel{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:14px;z-index:10021;width:min(560px,calc(100vw - 24px));height:min(820px,calc(100dvh - 28px));min-height:420px;overflow:hidden;border:1px solid #d8c8e5;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(37,27,48,.28)}
     .kc-ira-panel[hidden]{display:none}
     .kc-ira-panel__head{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px 8px 14px;background:#f4eff8;border-bottom:1px solid #e3d8eb;cursor:grab;touch-action:none;user-select:none}
     .kc-ira-panel__head:active{cursor:grabbing}.kc-ira-panel__title{font:600 14px Georgia,serif;color:#443653}.kc-ira-panel__hint{margin-left:auto;color:#887b91;font:10px system-ui,sans-serif}
-    .kc-ira-panel__close{width:34px;height:34px;border:0;border-radius:50%;background:#fff;color:#51415f;font-size:23px;cursor:pointer}
+    .kc-ira-panel__expand,.kc-ira-panel__close{width:36px;height:36px;flex:0 0 36px;border:1px solid #e1d7e8;border-radius:50%;background:#fff;color:#51415f;font-size:20px;cursor:pointer}.kc-ira-panel__expand{font-size:19px}
     .kc-ira-panel__frame{display:block;width:100%;height:calc(100% - 49px);border:0;background:#fff}
     body:has(.kcore-update-banner:not([hidden])) .kc-ira-launcher{top:max(72px,env(safe-area-inset-top));bottom:auto}
     @media(max-width:600px){.kc-ira-panel{left:8px;right:8px;bottom:132px;width:calc(100vw - 16px);height:min(68dvh,600px);min-height:300px}.kc-ira-launcher{left:max(10px,env(safe-area-inset-left));right:auto;bottom:max(10px,env(safe-area-inset-bottom));width:86px;min-height:122px;padding:6px 5px}.kc-ira-launcher__face{width:68px;height:88px;flex-basis:88px}.kc-ira-launcher__face--fullbody{width:70px;height:90px}.kc-ira-launcher__label{font-size:12px}.kc-ira-panel__hint{display:none}}
@@ -153,6 +154,7 @@
     openPanel();
   });
   panel.querySelector(".kc-ira-panel__close").addEventListener("click", close);
+  panel.querySelector(".kc-ira-panel__expand").addEventListener("click", () => { window.location.assign(fullAssistantUrl); });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !panel.hidden) close(); });
 
   const head = panel.querySelector(".kc-ira-panel__head");
