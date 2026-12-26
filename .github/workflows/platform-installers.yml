@@ -34,7 +34,7 @@ jobs:
       - uses: actions/checkout@v7
       - uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version-file: .python-version
       - uses: actions/setup-node@v7
         with:
           node-version: "24"
@@ -363,7 +363,7 @@ jobs:
         working-directory: desktop
         run: |
           npm install --no-audit --no-fund
-          python -m pip install Pillow
+          python -m pip install Pillow==13.0.0
       - name: Install Playwright for real Electron bridge smoke test
         working-directory: desktop
         run: npm install --no-save --no-package-lock playwright@1.58.2
