@@ -147,7 +147,7 @@ onPartialResult(text){input.value=String(text||"");status.textContent="Расп�
  onResult(text){mic.dataset.listening="false";input.value=String(text||"");status.textContent="Речь распознана, отправляю в локальную модель…";setMode("thinking","Речь распознана");sendText(text);},
  onSpeechStart(){setMode("speaking");status.textContent="Ирочка говорит…";},
  onSpeechDone(){setMode("idle");status.textContent="Готова продолжить";},
- onError(message){mic.dataset.listening="false";setMode("idle");status.textContent=String(message||"Голосовая функция недоступна");if(message)addMessage("assistant",message,true);setBusy(false);},
+ onError(message){mic.dataset.listening="false";setMode("idle");const detail=String(message||"Голосовая функция недоступна");if(/Termux|локальн|модель|runtime|сервер/i.test(detail))reportRuntimeError(detail);else{status.textContent=detail;if(message)addMessage("assistant",detail,true);}setBusy(false);},
  onModelStarted(message){status.textContent=String(message||"Локальная модель запущена");setMode("idle","Локальная модель готова");$("power").textContent="Выключить ИИ";$("power").disabled=false;},
  onExternalModel(message){status.textContent=String(message||"Внешняя локальная модель подключена");setMode("idle","Внешний runtime · управление в исходном приложении");$("power").textContent="Внешний ИИ подключён";$("power").disabled=true;},
  onModelStopped(message){status.textContent=String(message||"Локальная модель выключена");setMode("idle","Локальная модель выключена");$("power").textContent="Запустить ИИ";$("power").disabled=false;},
