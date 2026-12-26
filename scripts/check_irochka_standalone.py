@@ -29,6 +29,7 @@ checks={
 "separate launcher label and icon":'android:label="Ирочка"' in manifest and "ira_launcher_icon" in manifest,
 "full-body local portrait":"ira-fullbody.webp.b64" in page and "Полнофигурная фотография Ирочки" in page,
 "standalone portrait validates WebP payload and uses an inline decoded image":"bytes.length<16" in page and "RIFF" in page and "WEBP" in page and "data:image/webp;base64," in page and "portrait.naturalWidth" not in page,
+"standalone portrait strips actual whitespace from Base64 payload":".replace(/\\s/g,\"\")" in page,
 "large portrait stage":".stage{" in page and ".figure{" in page and "height:min(62vh,610px)" in page,
 "standalone power control is a start-stop toggle":'id="power" type="button">Запустить ИИ' in page and 'bridge.toggleModel()' in page,
 "standalone assistant has no hard-coded model brand":'Qwen' not in page and 'qwen2.5' not in page,
