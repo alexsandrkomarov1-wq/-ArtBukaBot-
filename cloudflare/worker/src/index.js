@@ -528,3 +528,5 @@ export default {
 // Ira desktop settings Chromium smoke-test selector fix: keep Worker build identity on this exact main revision.
 
 // Health navigation routing regression check: rebuild the independent Worker for this exact revision.
+
+// Ira child-mode profile isolation and skills catalogue: rebuild the independent Worker from this exact main revision.
