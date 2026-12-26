@@ -6,7 +6,6 @@
 
   const base = (document.documentElement.dataset.baseurl || "").replace(/\/$/, "");
   const assistantUrl = new URL(base + "/assistant/?embed=1", window.location.origin).href;
-  const fullAssistantUrl = new URL(base + "/assistant/", window.location.origin).href;
   const launcher = document.createElement("button");
   launcher.type = "button";
   launcher.className = "kc-ira-launcher";
@@ -27,18 +26,7 @@
     fallback.textContent = "И";
     portrait.replaceWith(fallback);
   }, { once: true });
-  // Upgrade the small cached face to the bundled full-body WebP portrait.
-  // Keep the face portrait as an immediate/offline fallback.
-  const fullBodyUrl = new URL(base + "/assets/images/ira-fullbody.webp.b64", window.location.origin).href;
-  fetch(fullBodyUrl, { cache: "force-cache" }).then(response => {
-    if (!response.ok) throw new Error("portrait unavailable");
-    return response.text();
-  }).then(payload => {
-    const encoded = payload.replace(/\s+/g, "");
-    if (!encoded.startsWith("UklGR")) throw new Error("invalid WebP payload");
-    portrait.src = "data:image/webp;base64," + encoded;
-    portrait.classList.add("kc-ira-launcher__face--fullbody");
-  }).catch(() => {});
+  // Keep the launcher face crop lightweight; the full-body portrait loads inside the dialogue.
 
   const launcherLabel = document.createElement("span");
   launcherLabel.className = "kc-ira-launcher__label";
@@ -50,27 +38,36 @@
   panel.hidden = true;
   panel.setAttribute("role", "dialog");
   panel.setAttribute("aria-label", "Голосовой помощник Ирочка");
-  panel.innerHTML = '<header class="kc-ira-panel__head"><span class="kc-ira-panel__title">Ирочка · помощник</span><span class="kc-ira-panel__hint">Голосовой режим · нажмите микрофон</span><button type="button" class="kc-ira-panel__expand" aria-label="Открыть Ирочку на весь экран" title="Открыть полный экран">⛶</button><button type="button" class="kc-ira-panel__close" aria-label="Закрыть помощника">×</button></header><iframe class="kc-ira-panel__frame" title="Голосовой помощник Ирочка" loading="eager" allow="microphone; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
+  panel.innerHTML = '<header class="kc-ira-panel__head"><span class="kc-ira-panel__title">Ирочка · помощник</span><span class="kc-ira-panel__hint">Голосовой режим · микрофон по нажатию</span><button type="button" class="kc-ira-panel__expand" aria-label="Полноэкранный режим" title="Развернуть">⛶</button><button type="button" class="kc-ira-panel__close" aria-label="Свернуть помощника">×</button></header><iframe class="kc-ira-panel__frame" title="Голосовой помощник Ирочка" loading="eager" allow="microphone; autoplay" referrerpolicy="strict-origin-when-cross-origin"></iframe>';
 
   const style = document.createElement("style");
   style.textContent = `
-    .kc-ira-launcher{touch-action:none;user-select:none;-webkit-user-select:none;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:10020;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;width:108px;min-height:150px;padding:8px 7px 7px;border:1px solid #d8c8e5;border-radius:22px;background:linear-gradient(160deg,#fff 0%,#f4edf9 100%);color:#51415f;box-shadow:0 8px 28px rgba(48,35,63,.22);font:700 14px system-ui,sans-serif;cursor:pointer}
-    .kc-ira-launcher__face{display:block;width:86px;height:112px;flex:0 0 112px;object-fit:contain;object-position:center bottom;border:1px solid rgba(255,255,255,.9);border-radius:15px;background:radial-gradient(ellipse at 50% 42%,#eee5f5,#fff 76%);box-shadow:0 2px 8px rgba(48,35,63,.12);animation:kc-ira-launcher-float 3.8s ease-in-out infinite}.kc-ira-launcher__face--fullbody{width:90px;height:116px;object-fit:contain}.kc-ira-launcher__face--fallback{display:grid;place-items:center;background:linear-gradient(145deg,#8b70a5,#5d4775);color:white;font:500 22px Georgia,serif}
+    .kc-ira-backdrop{position:fixed;inset:0;z-index:10019;background:transparent;backdrop-filter:none;-webkit-backdrop-filter:none}
+    .kc-ira-backdrop[hidden]{display:none}
+    .kc-ira-launcher{touch-action:none;user-select:none;-webkit-user-select:none;position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:10020;display:grid;place-items:center;width:80px;height:80px;min-height:0;padding:5px;border:1px solid rgba(216,200,229,.8);border-radius:50%;background:rgba(250,247,242,.48);color:#51415f;box-shadow:0 5px 20px rgba(48,35,63,.18);cursor:pointer;overflow:visible}
+    .kc-ira-launcher__face{display:block;width:68px;height:68px;object-fit:cover;object-position:center 30%;border:1px solid rgba(255,255,255,.9);border-radius:50%;background:rgba(238,229,245,.5);box-shadow:0 2px 8px rgba(48,35,63,.12);animation:kc-ira-launcher-float 3.8s ease-in-out infinite}
+    .kc-ira-launcher__face--fallback{display:grid;place-items:center;background:linear-gradient(145deg,#8b70a5,#5d4775);color:white;font:500 22px Georgia,serif}
     @keyframes kc-ira-launcher-float{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
     @media(prefers-reduced-motion:reduce){.kc-ira-launcher__face{animation:none}}
-    .kc-ira-launcher__label{display:block;line-height:1.2;font-size:13px}
-    .kc-ira-panel{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:14px;z-index:10021;width:min(640px,calc(100vw - 32px));height:min(900px,calc(100dvh - 28px));min-height:520px;overflow:hidden;border:1px solid #d8c8e5;border-radius:18px;background:#fff;box-shadow:0 18px 55px rgba(37,27,48,.28)}
+    .kc-ira-launcher__label{position:absolute;right:0;bottom:-17px;padding:2px 7px;border-radius:999px;background:rgba(250,247,242,.82);color:#51415f;font:600 10px system-ui,sans-serif;white-space:nowrap}
+    .kc-ira-panel{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:max(14px,env(safe-area-inset-bottom));z-index:10021;width:min(320px,calc(100vw - 28px));height:min(450px,calc(100dvh - 28px));min-height:300px;overflow:hidden;border:1px solid rgba(216,200,229,.72);border-radius:20px;background:rgba(250,247,242,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 42px rgba(37,27,48,.22)}
     .kc-ira-panel[hidden]{display:none}
-    .kc-ira-panel__head{display:flex;align-items:center;gap:10px;min-height:48px;padding:8px 10px 8px 14px;background:#f4eff8;border-bottom:1px solid #e3d8eb;cursor:grab;touch-action:none;user-select:none}
-    .kc-ira-panel__head:active{cursor:grabbing}.kc-ira-panel__title{font:600 14px Georgia,serif;color:#443653}.kc-ira-panel__hint{margin-left:auto;color:#887b91;font:10px system-ui,sans-serif}
-    .kc-ira-panel__expand,.kc-ira-panel__close{width:36px;height:36px;flex:0 0 36px;border:1px solid #e1d7e8;border-radius:50%;background:#fff;color:#51415f;font-size:20px;cursor:pointer}.kc-ira-panel__expand{font-size:19px}
-    .kc-ira-panel__frame{display:block;width:100%;height:calc(100% - 49px);border:0;background:#fff}
+    .kc-ira-panel[data-mode="focus"]{inset:0;width:100vw;height:100dvh;max-width:none;min-height:0;border-radius:0;border:0;background:rgba(250,247,242,.88)}
+    .kc-ira-panel__head{display:flex;align-items:center;gap:8px;min-height:44px;padding:5px 8px 5px 12px;background:rgba(244,239,248,.72);border-bottom:1px solid rgba(227,216,235,.65);cursor:grab;touch-action:none;user-select:none}
+    .kc-ira-panel__head:active{cursor:grabbing}.kc-ira-panel__title{font:600 13px Georgia,serif;color:#443653}.kc-ira-panel__hint{margin-left:auto;color:#887b91;font:10px system-ui,sans-serif}
+    .kc-ira-panel__expand,.kc-ira-panel__close{width:34px;height:34px;flex:0 0 34px;border:1px solid #e1d7e8;border-radius:50%;background:rgba(255,255,255,.72);color:#51415f;font-size:19px;cursor:pointer}
+    .kc-ira-panel__frame{display:block;width:100%;height:calc(100% - 45px);border:0;background:transparent}
+    .kc-ira-panel[data-mode="focus"]+.kc-ira-launcher{display:none}
     body:has(.kcore-update-banner:not([hidden])) .kc-ira-launcher{top:max(72px,env(safe-area-inset-top));bottom:auto}
-    @media(max-width:600px){.kc-ira-panel{left:8px;right:8px;bottom:132px;width:calc(100vw - 16px);height:min(68dvh,600px);min-height:300px}.kc-ira-launcher{left:max(10px,env(safe-area-inset-left));right:auto;bottom:max(10px,env(safe-area-inset-bottom));width:86px;min-height:122px;padding:6px 5px}.kc-ira-launcher__face{width:68px;height:88px;flex-basis:88px}.kc-ira-launcher__face--fullbody{width:70px;height:90px}.kc-ira-launcher__label{font-size:12px}.kc-ira-panel__hint{display:none}}
+    @media(max-width:600px){.kc-ira-launcher{left:max(10px,env(safe-area-inset-left));right:auto;bottom:max(10px,env(safe-area-inset-bottom));width:64px;height:64px}.kc-ira-launcher__face{width:54px;height:54px}.kc-ira-panel{left:8px;right:8px;bottom:max(82px,calc(env(safe-area-inset-bottom) + 72px));width:calc(100vw - 16px);height:min(44dvh,420px);min-height:280px}.kc-ira-panel[data-mode="focus"]{inset:0;width:100vw;height:100dvh;min-height:0}.kc-ira-panel__hint{display:none}}
     @media(prefers-reduced-motion:no-preference){.kc-ira-launcher,.kc-ira-panel{transition:box-shadow .16s ease,transform .16s ease}}
   `;
+  const backdrop = document.createElement("div");
+  backdrop.className = "kc-ira-backdrop";
+  backdrop.hidden = true;
+  backdrop.setAttribute("aria-hidden", "true");
   document.head.append(style);
-  document.body.append(launcher, panel);
+  document.body.append(backdrop, launcher, panel);
 
   // Drag the portrait launcher with a mouse or finger and retain its position.
   let launcherDrag=null,ignoreLauncherClick=false;
@@ -109,13 +106,29 @@
   });
   const openPanel = () => {
     panel.hidden = false;
+    panel.dataset.mode = "dialog";
+    backdrop.hidden = false;
     launcher.setAttribute("aria-expanded", "true");
     if (!frame.src) frame.src = assistantUrl;
   };
-  const close = () => { panel.hidden = true; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
+  const setFocusMode = enabled => {
+    panel.dataset.mode = enabled ? "focus" : "dialog";
+    backdrop.style.backdropFilter = enabled ? "blur(7px)" : "none";
+    backdrop.style.webkitBackdropFilter = enabled ? "blur(7px)" : "none";
+    backdrop.style.background = enabled ? "rgba(35,25,45,.12)" : "transparent";
+    const button = panel.querySelector(".kc-ira-panel__expand");
+    button.textContent = enabled ? "↙" : "⛶";
+    button.title = enabled ? "Вернуться к странице" : "Развернуть";
+    button.setAttribute("aria-label", enabled ? "Вернуться к странице" : "Полноэкранный режим");
+  };
+  const close = () => { panel.hidden = true; backdrop.hidden = true; panel.dataset.mode = "dialog"; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
   launcher.addEventListener("click", () => {
     if (ignoreLauncherClick) { ignoreLauncherClick = false; return; }
-    if (panel.hidden) openPanel(); else close();
+    if (panel.hidden) {
+      openPanel();
+      pendingLongPressListen = !assistantFrameReady;
+      if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }, window.location.origin);
+    } else close();
   });
   // Long press requests voice input. The assistant still owns mic permissions and recognition.
   let longPressTimer = null;
@@ -154,13 +167,15 @@
     openPanel();
   });
   panel.querySelector(".kc-ira-panel__close").addEventListener("click", close);
-  panel.querySelector(".kc-ira-panel__expand").addEventListener("click", () => { window.location.assign(fullAssistantUrl); });
+  panel.querySelector(".kc-ira-panel__expand").addEventListener("click", () => setFocusMode(panel.dataset.mode !== "focus"));
+  backdrop.addEventListener("click", () => { if (panel.dataset.mode === "focus") setFocusMode(false); else close(); });
   document.addEventListener("keydown", event => { if (event.key === "Escape" && !panel.hidden) close(); });
 
   const head = panel.querySelector(".kc-ira-panel__head");
   let drag = null;
   head.addEventListener("pointerdown", event => {
     if (event.target.closest("button")) return;
+    if (panel.dataset.mode === "focus") return;
     const rect = panel.getBoundingClientRect();
     drag = {x:event.clientX,y:event.clientY,left:rect.left,top:rect.top};
     head.setPointerCapture(event.pointerId);
