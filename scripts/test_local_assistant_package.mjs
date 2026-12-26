@@ -60,6 +60,13 @@ try {
     window.__ttsTest = { spoken: 0, cancelled: 0, lastText: "" };
     window.__chatTest = { calls: [] };
     window.__wikiRequests = 0;
+    window.__speechTest = { starts: 0, stops: 0 };
+    class TestSpeechRecognition {
+      start() { window.__speechTest.starts += 1; this.onstart?.(); }
+      stop() { window.__speechTest.stops += 1; this.onend?.(); }
+      abort() { this.stop(); }
+    }
+    Object.defineProperty(window, "SpeechRecognition", { configurable: true, value: TestSpeechRecognition });
     const originalFetch = window.fetch.bind(window);
     window.fetch = (input, init) => {
       const url = typeof input === "string" ? input : String(input?.url || "");
@@ -119,6 +126,57 @@ try {
     await navScreen(2).locator("[data-kc-nav-back]").click();
     assert.equal(await navScreen(1).isVisible(), true, "subsection back button must return to category list");
     await page.locator("[data-kc-menu-close]").click();
+
+  // Verify the floating Ira shortcut opens the chat without silently requesting microphone access.
+  const iraLauncher = page.locator(".kc-ira-launcher");
+  await iraLauncher.waitFor({ state: "visible", timeout: 10000 });
+  await iraLauncher.click();
+  await page.waitForFunction(() => {
+    const panel = document.querySelector(".kc-ira-panel");
+    return panel && !panel.hidden;
+  }, null, { timeout: 10000 });
+  const iraFrame = page.frameLocator(".kc-ira-panel__frame");
+  await iraFrame.locator("#ira-settings-toggle").waitFor({ state: "visible", timeout: 15000 });
+  assert.equal(await iraFrame.locator("body").evaluate(() => window.__speechTest.starts), 0,
+    "a normal launcher click must not start microphone recognition");
+  await iraFrame.locator("#ira-settings-toggle").click();
+  assert.equal(await iraFrame.locator("#ira-settings-panel").isVisible(), true,
+    "top-right Ira settings button must open its settings panel");
+  const iraSettingsText = await iraFrame.locator("#ira-settings-panel").innerText();
+  assert.match(iraSettingsText, /Мои устройства/);
+  assert.match(iraSettingsText, /РБК Новости/);
+  assert.equal(await iraFrame.locator("#ira-theme").inputValue(), "auto",
+    "Ira theme must default to automatic mode");
+  assert.equal(await iraFrame.locator("#ira-news-source").inputValue(), "rbc",
+    "Ira morning news source must default to RBC");
+  assert.equal(await iraFrame.locator("#ira-wake-word").isChecked(), false,
+    "wake phrase must remain opt-in by default");
+  await iraFrame.locator("#ira-wake-word").check();
+  await page.waitForFunction(() => {
+    const frame = document.querySelector(".kc-ira-panel__frame");
+    return frame?.contentWindow?.__speechTest?.starts === 1;
+  }, null, { timeout: 5000 });
+  await iraFrame.locator("#ira-wake-word").uncheck();
+  await iraFrame.locator("#ira-theme").selectOption("dark");
+  assert.equal(await iraFrame.locator(".assistant").evaluate(el => el.classList.contains("ira-assistant-dark")), true,
+    "dark theme selection must update the assistant appearance");
+  await iraFrame.locator("#ira-theme").selectOption("auto");
+  await iraFrame.locator("#ira-settings-close").click();
+  await page.locator(".kc-ira-panel__close").click();
+
+  // A deliberate long press remains the separate shortcut for starting voice input.
+  const launcherBox = await iraLauncher.boundingBox();
+  assert.ok(launcherBox, "Ira launcher must have a clickable surface");
+  await page.mouse.move(launcherBox.x + launcherBox.width / 2, launcherBox.y + launcherBox.height / 2);
+  await page.mouse.down();
+  await page.waitForTimeout(500);
+  await page.mouse.up();
+  await page.waitForFunction(() => {
+    const panel = document.querySelector(".kc-ira-panel");
+    const frame = panel?.querySelector("iframe");
+    return panel && !panel.hidden && frame?.contentWindow?.__speechTest?.starts >= 2;
+  }, null, { timeout: 10000 });
+  await page.locator(".kc-ira-panel__close").click();
 
   await Promise.all([
     page.waitForNavigation({ waitUntil: "domcontentloaded" }),
