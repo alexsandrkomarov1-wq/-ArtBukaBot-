@@ -32,6 +32,24 @@ const GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
 const DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
+const CANONICAL_PAGES_ORIGIN = "https://alexsandrkomarov1-wq.github.io";
+const CANONICAL_PAGES_BASE_PATH = "/-ArtBukaBot-";
+
+async function fetchCanonicalSiteFile(path, request) {
+  const target = new URL(CANONICAL_PAGES_BASE_PATH + (path.startsWith("/") ? path : "/" + path), CANONICAL_PAGES_ORIGIN);
+  if (request?.url) target.search = new URL(request.url).search;
+  const init = request ? new Request(target, request) : new Request(target, {
+    method: "GET",
+    headers: { "Cache-Control": "no-cache" }
+  });
+  return fetch(init);
+}
+
+async function sha256Hex(value) {
+  const bytes = typeof value === "string" ? new TextEncoder().encode(value) : value;
+  const digest = await crypto.subtle.digest("SHA-256", bytes);
+  return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+}
 
 function allowedOrigins(env) {
   return (env.ALLOWED_ORIGINS || "https://alexsandrkomarov1-wq.github.io")
@@ -403,27 +421,42 @@ export default {
     }
     if (request.method === "GET" && url.pathname === "/api/telegram/status") { const botTokenConfigured = Boolean(env.TELEGRAM_BOT_TOKEN); const chatIdConfigured = Boolean(env.TELEGRAM_CHAT_ID); const configured = botTokenConfigured && chatIdConfigured; return json({ service: "telegram-bridge", configured, outbound: configured, botTokenConfigured, chatIdConfigured, ownerAuthorizationConfigured: Boolean(String(env.TELEGRAM_ALLOWED_EMAILS || "").trim()), googleOAuthConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID), inbound: false, botProcess: "independent", storage: "unchanged" }, 200, headers); }
     if (request.method === "GET" && (url.pathname === "/release.json" || url.pathname === "/health")) {
-      const assetUrl = new URL("/release.json", request.url);
-      const assetResponse = await env.ASSETS.fetch(new Request(assetUrl, { method: "GET" }));
       let release = null;
-      if (assetResponse.ok) {
-        try { release = await assetResponse.json(); } catch {}
-      }
+      let manifest = null;
+      let manifestText = "";
+      try {
+        const [releaseResponse, manifestResponse] = await Promise.all([
+          fetchCanonicalSiteFile("/release.json"),
+          fetchCanonicalSiteFile("/site-assets.sha256.json")
+        ]);
+        if (releaseResponse.ok) release = await releaseResponse.json();
+        if (manifestResponse.ok) {
+          manifestText = await manifestResponse.text();
+          manifest = JSON.parse(manifestText);
+        }
+      } catch {}
       const assetSha = release && release.project_uid === "KCORE-7F3A6B2E-2026-0001" && /^[0-9a-f]{40}$/.test(release.commit_sha || "") ? release.commit_sha : null;
       const runtimeSha = /^[0-9a-f]{40}$/.test(WORKER_BUILD_SHA || "") ? WORKER_BUILD_SHA : null;
+      const manifestSha256 = manifestText ? await sha256Hex(manifestText) : null;
+      const manifestValid = Boolean(manifest && manifest.schema === 1 && manifest.algorithm === "sha256" &&
+        Number.isInteger(manifest.file_count) && manifest.file_count > 0 &&
+        manifest.files && typeof manifest.files === "object" &&
+        Object.keys(manifest.files).length === manifest.file_count);
       const releaseSha = assetSha || runtimeSha || "unversioned";
       const identity = {
         project_uid: "KCORE-7F3A6B2E-2026-0001",
         app_name: "Ира Комарова",
         commit_sha: releaseSha,
-        artifact: release?.artifact || "worker-runtime",
+        artifact: release?.artifact || "canonical-pages-site",
         runtime_sha: runtimeSha,
         asset_sha: assetSha,
+        site_manifest_sha256: manifestSha256,
+        site_file_count: manifestValid ? manifest.file_count : 0
       };
       if (url.pathname === "/release.json") return json(identity, 200, headers);
       const releaseIdentityValid = Boolean(
         assetSha && runtimeSha && assetSha === runtimeSha &&
-        release.project_uid === "KCORE-7F3A6B2E-2026-0001"
+        release.project_uid === "KCORE-7F3A6B2E-2026-0001" && manifestValid && manifestSha256
       );
       return json({
         ok: releaseIdentityValid,
@@ -432,12 +465,15 @@ export default {
         releaseSha,
         runtimeReleaseSha: runtimeSha,
         assetReleaseSha: assetSha,
+        siteManifestSha256: manifestSha256,
+        siteFileCount: manifestValid ? manifest.file_count : 0,
         releaseIdentity: {
           valid: releaseIdentityValid,
-          projectUidValid: release.project_uid === "KCORE-7F3A6B2E-2026-0001",
+          projectUidValid: release?.project_uid === "KCORE-7F3A6B2E-2026-0001",
           runtimeShaPresent: Boolean(runtimeSha),
           assetShaPresent: Boolean(assetSha),
-          runtimeMatchesAssets: Boolean(runtimeSha && assetSha && runtimeSha === assetSha)
+          runtimeMatchesAssets: Boolean(runtimeSha && assetSha && runtimeSha === assetSha),
+          siteManifestValid: manifestValid
         },
         googleConfigured: Boolean(env.GOOGLE_OAUTH_CLIENT_ID),
         telegramConfigured: Boolean(env.TELEGRAM_BOT_TOKEN && env.TELEGRAM_CHAT_ID),
@@ -446,15 +482,9 @@ export default {
       }, 200, headers);
     }
     if ((request.method === "GET" || request.method === "HEAD") && !url.pathname.startsWith("/api/")) {
-      let assetResponse = await env.ASSETS.fetch(request);
-      // Resolve folder indexes explicitly for prefixed Workers URLs. Do not
-      // turn unrelated missing routes into the homepage.
-      if (assetResponse.status === 404 && url.pathname.endsWith("/") && url.pathname !== "/") {
-        const indexUrl = new URL(url);
-        indexUrl.pathname += "index.html";
-        assetResponse = await env.ASSETS.fetch(new Request(indexUrl, request));
-      }
-      return assetResponse;
+      // Static HTML, CSS, JS and images are served from the one canonical
+      // GitHub Pages artifact. The Worker never rebuilds or substitutes UI files.
+      return fetchCanonicalSiteFile(url.pathname, request);
     }
     try {
       if (url.pathname.startsWith("/api/archive/") || url.pathname.startsWith("/api/walks")) {
