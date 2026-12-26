@@ -466,3 +466,5 @@ jobs:
           npm install --no-save --no-package-lock playwright@1.58.2
           npx playwright install --with-deps chromium
           node scripts/test_live_update_button.mjs
+          python3 scripts/site_asset_parity.py --site-root ./_site --verify-remote --base-url "https://alexsandrkomarov1-wq.github.io" --base-path "/-ArtBukaBot-"
+          python3 scripts/site_asset_parity.py --site-root ./_site --verify-remote --base-url "https://artbukabot.alexsandr-komarov1.workers.dev" --base-path "/-ArtBukaBot-"
