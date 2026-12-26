@@ -27,7 +27,7 @@ python3 -m venv .venv
 .venv/bin/python -m pip install --disable-pip-version-check "Pillow==13.0.0"
 .venv/bin/python scripts/generate_pwa_icons.py
 
-bundle _2.6.9_ exec jekyll build --source ./ --destination ./_site
+JEKYLL_ENV=production bundle _2.6.9_ exec jekyll build --source ./ --destination ./_site
 
 python3 - "$release_sha" <<'PY'
 import json, sys
