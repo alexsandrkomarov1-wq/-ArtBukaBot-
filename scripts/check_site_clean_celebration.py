@@ -31,7 +31,7 @@ assert 'data-family-helper' in layout and layout.count('data-family-helper-actio
 MENU_JS=Path("assets/js/assistant-menu.js").read_text(encoding="utf-8")
 assert "Telegram" in MENU_JS and "/telegram/" in MENU_JS,"Telegram entry must remain available as a contextual secondary destination"
 assert "Для администратора" not in layout and "data-kc-admin" not in layout,"Administrator controls must not appear on the family-facing site"
-assert 'id="kc-home-title"' in home and 'class="kc-home-hero"' in home and 'data-i18n="hero.title"' in home and "Moments of My Life" in home and 'class="kc-memory-hero__ira"' in home and 'data-i18n="hero.cta"' in home and "Открыть альбом" in home,"The canonical family homepage must use the Ira-centered Moments of My Life album hero"
+assert 'id="kc-home-title"' in home and 'class="kc-home-hero"' in home and 'data-i18n="hero.title"' in home and "KOMAROVA_CORE" in home and "Family Digital Platform" in home and 'class="kc-memory-hero__ira"' in home and 'data-i18n="hero.cta"' in home and "Открыть альбом" in home,"The canonical homepage must identify KOMAROVA_CORE while retaining the Ira-centered family album hero"
 gallery=home.partition('class="kc-family-gallery"')[2].partition("</div>")[0]
 assert gallery.count("<figure")==7,"The canonical family homepage must contain seven family photographs"
 assert "С днём рождения, Ира" not in home,"The canonical homepage must not be a birthday dedication"
