@@ -722,7 +722,7 @@ jobs:
           test -s ../recovery-verify/RECOVERY-IDENTITY.txt
           echo "Recovery archive contents and every embedded SHA-256 verified."
       - uses: actions/upload-artifact@v7
-        if: github.ref == 'refs/heads/main' && ((github.event_name == 'workflow_dispatch' && inputs.approve_release == true) || (github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')))
+        if: github.ref == 'refs/heads/main'
         with:
           name: KOMAROVA_CORE-Recovery-Checkpoint-ZIP
           path: KOMAROVA_CORE-Recovery-Checkpoint.zip
