@@ -32,17 +32,11 @@ const GOOGLE_KEYS_URL = "https://www.googleapis.com/oauth2/v3/certs";
 const GOOGLE_USERINFO_URL = "https://openidconnect.googleapis.com/v1/userinfo";
 const DRIVE_API = "https://www.googleapis.com/drive/v3";
 const DRIVE_UPLOAD_API = "https://www.googleapis.com/upload/drive/v3";
-const CANONICAL_PAGES_ORIGIN = "https://alexsandrkomarov1-wq.github.io";
-const CANONICAL_PAGES_BASE_PATH = "/-ArtBukaBot-";
-
-async function fetchCanonicalSiteFile(path, request) {
-  const target = new URL(CANONICAL_PAGES_BASE_PATH + (path.startsWith("/") ? path : "/" + path), CANONICAL_PAGES_ORIGIN);
-  if (request?.url) target.search = new URL(request.url).search;
-  const init = request ? new Request(target, request) : new Request(target, {
-    method: "GET",
-    headers: { "Cache-Control": "no-cache" }
-  });
-  return fetch(init);
+async function fetchWorkerSiteFile(path, request, env) {
+  if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") throw new Error("Independent Worker static artifact is not bound");
+  const target = new URL(path.startsWith("/") ? path : "/" + path, request.url);
+  const init = request ? new Request(target, request) : new Request(target, { method: "GET", headers: { "Cache-Control": "no-cache" } });
+  return env.ASSETS.fetch(init);
 }
 
 async function sha256Hex(value) {
@@ -426,8 +420,8 @@ export default {
       let manifestText = "";
       try {
         const [releaseResponse, manifestResponse] = await Promise.all([
-          fetchCanonicalSiteFile("/release.json"),
-          fetchCanonicalSiteFile("/site-assets.sha256.json")
+          fetchWorkerSiteFile("/release.json", null, env),
+          fetchWorkerSiteFile("/site-assets.sha256.json", null, env)
         ]);
         if (releaseResponse.ok) release = await releaseResponse.json();
         if (manifestResponse.ok) {
@@ -482,9 +476,9 @@ export default {
       }, 200, headers);
     }
     if ((request.method === "GET" || request.method === "HEAD") && !url.pathname.startsWith("/api/")) {
-      // Static HTML, CSS, JS and images are served from the one canonical
-      // GitHub Pages artifact. The Worker never rebuilds or substitutes UI files.
-      return fetchCanonicalSiteFile(url.pathname, request);
+      // Static files are served from the independent Worker build.
+      if (!env.ASSETS || typeof env.ASSETS.fetch !== "function") return json({ error: "Worker static artifact is unavailable" }, 503, headers);
+      return env.ASSETS.fetch(request);
     }
     try {
       if (url.pathname.startsWith("/api/archive/") || url.pathname.startsWith("/api/walks")) {
