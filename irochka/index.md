@@ -60,7 +60,8 @@ function sendText(value){
   bridge.chat(JSON.stringify({messages:[history[0],{role:"user",content:prompt}],temperature:0.45,max_tokens:128,stream:false}),requestId);return;
  }
  directRequestId=null;setMode("thinking","Три товарища обсуждают запрос…");status.textContent="Аналитик → проверяющий → общий ответ";
- const priorContext=history.slice(1,-1).slice(-6).map(item=>(item.role==="user"?"Пользователь: ":"Ирочка: ")+item.content).join("\n");\n triadState={prompt,context:priorContext||"Предыдущих реплик нет. Используй категорию, прямо указанную в текущем вопросе.",phase:"analyst",analysis:"",review:"",requestId:""};runTriadPhase();
+ const priorContext=history.slice(1,-1).slice(-6).map(item=>(item.role==="user"?"Пользователь: ":"Ирочка: ")+item.content).join("\n");
+ triadState={prompt,context:priorContext||"Предыдущих реплик нет. Используй категорию, прямо указанную в текущем вопросе.",phase:"analyst",analysis:"",review:"",requestId:""};runTriadPhase();
 }
 let triadState=null;
 function runTriadPhase(){
