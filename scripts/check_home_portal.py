@@ -38,6 +38,6 @@ def main():
         print("HOMEPAGE CHECK FAILED")
         for error in errors: print("ERROR:",error)
         return 1
-    print("PASS: Ira-centered Moments of My Life hero, seven-photo mosaic and companion navigation verified.")
+    print("PASS: KOMAROVA_CORE platform identity, Ira companion, seven-photo mosaic and navigation verified.")
     return 0
 if __name__=="__main__": raise SystemExit(main())
