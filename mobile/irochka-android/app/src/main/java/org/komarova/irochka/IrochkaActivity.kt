@@ -29,6 +29,7 @@ import org.json.JSONObject
 import java.io.IOException
 import java.net.HttpURLConnection
 import java.net.URL
+import java.net.InetAddress
 import java.util.concurrent.Executors
 
 class IrochkaActivity : ComponentActivity() {
@@ -79,6 +80,14 @@ class IrochkaActivity : ComponentActivity() {
     activeRequests++;
     val result=runCatching{ensureLocalServer();requestLocalChat(payloadJson)}.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Не удалось обратиться к локальной модели.")}
     activeRequests--;deliverChat(callbackId,result)
+   }
+  }
+  @JavascriptInterface fun researchWeb(query:String,callbackId:String){
+   if(callbackId.isBlank()||callbackId.length>80||query.isBlank()||query.length>400)return
+   worker.execute{
+    val result=runCatching{performWebResearch(query)}.fold({it},{e->JSONObject().put("ok",false).put("error",e.message?:"Не удалось выполнить интернет-поиск.")})
+    val js="window.IraApp&&window.IraApp.resolveWebResearch(${JSONObject.quote(callbackId)},$result)"
+    runOnUiThread{webView?.evaluateJavascript(js,null)}
    }
   }
   @JavascriptInterface fun checkConnection(callbackId:String){
@@ -228,6 +237,87 @@ class IrochkaActivity : ComponentActivity() {
    if(code !in 200..299)throw IOException("Локальный сервер HTTP $code: \${text.take(500)}")
    return text
   }finally{c.disconnect()}
+ }
+ private fun validatePublicHttps(address:String):URL{
+  val uri=runCatching{java.net.URI(address)}.getOrElse{throw IOException("Некорректный адрес страницы.")}
+  if(!uri.scheme.equals("https",true)||uri.host.isNullOrBlank()||uri.userInfo!=null||uri.port !in listOf(-1,443))throw IOException("Разрешены только публичные HTTPS-страницы.")
+  val host=uri.host.lowercase(java.util.Locale.ROOT)
+  if(host=="localhost"||host.endsWith(".localhost")||host.endsWith(".local")||host.endsWith(".internal"))throw IOException("Локальные адреса недоступны интернет-модулю.")
+  val addresses=runCatching{InetAddress.getAllByName(host)}.getOrElse{throw IOException("Не удалось определить адрес сайта: $host")}
+  if(addresses.isEmpty()||addresses.any{a->
+   val b=a.address.map{it.toInt() and 255}
+   val privateV4=a is java.net.Inet4Address && (
+    b[0]==0||b[0]==10||b[0]==127||b[0]>=224||
+    (b[0]==169&&b[1]==254)||(b[0]==172&&b[1] in 16..31)||
+    (b[0]==192&&b[1]==168)||(b[0]==100&&b[1] in 64..127)||
+    (b[0]==192&&b[1]==0)||(b[0]==198&&b[1] in 18..19))
+   a.isAnyLocalAddress||a.isLoopbackAddress||a.isLinkLocalAddress||a.isSiteLocalAddress||a.isMulticastAddress||privateV4||
+    (a is java.net.Inet6Address && (b[0] and 0xfe)==0xfc)
+  })throw IOException("Сайт разрешается в локальный или служебный IP-адрес. Запрос заблокирован.")
+  return URL(uri.toASCIIString())
+ }
+ private fun getPublicPage(address:String,maxBytes:Int=1_500_000):Pair<String,String>{
+  var current=validatePublicHttps(address)
+  for(redirect in 0..3){
+   val c=current.openConnection() as HttpURLConnection
+   try{
+    c.instanceFollowRedirects=false;c.requestMethod="GET";c.connectTimeout=10000;c.readTimeout=15000
+    c.setRequestProperty("User-Agent","Mozilla/5.0 (Linux; Android 16) AppleWebKit/537.36 Chrome/131 Mobile Safari/537.36")
+    c.setRequestProperty("Accept","text/html,application/xhtml+xml,text/plain;q=0.9,*/*;q=0.1")
+    val code=c.responseCode
+    if(code in 300..399){
+     if(redirect==3)throw IOException("Слишком много перенаправлений сайта.")
+     val location=c.getHeaderField("Location")?:throw IOException("Сайт вернул перенаправление без адреса.")
+     current=validatePublicHttps(URL(current,location).toString())
+    }else{
+     if(code !in 200..299)throw IOException("Сайт вернул HTTP $code: ${current.host}")
+     val type=c.contentType?.lowercase(java.util.Locale.ROOT).orEmpty()
+     if(!type.contains("text/html")&&!type.contains("application/xhtml")&&!type.contains("text/plain"))throw IOException("Страница не содержит читаемый HTML или текст: $type")
+     val output=java.io.ByteArrayOutputStream()
+     c.inputStream.use{input->val buffer=ByteArray(8192);var total=0;while(true){val n=input.read(buffer);if(n<0)break;total+=n;if(total>maxBytes)throw IOException("Страница слишком большая для безопасного чтения.");output.write(buffer,0,n)}}
+     return current.toString() to output.toString(Charsets.UTF_8.name())
+    }
+   }finally{c.disconnect()}
+  }
+  throw IOException("Не удалось прочитать страницу.")
+ }
+ private fun htmlText(raw:String):String{
+  val cleaned=raw.replace(Regex("(?is)<!--.*?-->"),"")
+   .replace(Regex("(?is)<(script|style|noscript|svg|canvas|iframe|nav|footer|header|form|aside)\\b[^>]*>.*?</\\1\\s*>")," ")
+   .replace(Regex("(?is)<(br|p|div|li|h[1-6]|article|section|tr)\\b[^>]*>"),"\\n")
+  return android.text.Html.fromHtml(cleaned,android.text.Html.FROM_HTML_MODE_COMPACT).toString()
+   .replace(Regex("[\\t\\x0B\\f\\r ]+")," ").replace(Regex(" *\\n *"),"\\n").replace(Regex("\\n{3,}"),"\\n\\n").trim()
+ }
+ private fun performWebResearch(query:String):JSONObject{
+  val searchUrl="https://html.duckduckgo.com/html/?q="+java.net.URLEncoder.encode(query.take(300),"UTF-8")
+  val (_,html)=getPublicPage(searchUrl,900000)
+  val anchorPattern=Regex("(?is)<a\\b([^>]*)>(.*?)</a>")
+  val hrefPattern=Regex("(?i)href\\s*=\\s*[\"']([^\"']+)[\"']")
+  val results=mutableListOf<Pair<String,String>>()
+  for(match in anchorPattern.findAll(html)){
+   val attrs=match.groupValues[1]
+   if(!Regex("(?i)class\\s*=\\s*[\"'][^\"']*result-link").containsMatchIn(attrs))continue
+   val href=hrefPattern.find(attrs)?.groupValues?.get(1)?:continue
+   val title=android.text.Html.fromHtml(match.groupValues[2],android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()
+   val resolved=runCatching{
+    val candidate=URL(URL(searchUrl),href)
+    val redirected=candidate.query?.let{q->Regex("(?:^|&)uddg=([^&]+)").find(q)?.groupValues?.get(1)?.let{java.net.URLDecoder.decode(it,"UTF-8")}}?:candidate.toString()
+    validatePublicHttps(redirected).toString()
+   }.getOrNull()?:continue
+   if(title.isBlank()||results.any{it.second==resolved})continue
+   results.add(title.take(180) to resolved)
+   if(results.size>=5)break
+  }
+  if(results.isEmpty())throw IOException("Поисковая система не вернула читаемых результатов. Попробуй изменить запрос.")
+  val output=JSONArray()
+  for((title,url) in results.take(3)){
+   val page=runCatching{getPublicPage(url).second}.getOrElse{""}
+   val text=if(page.isBlank())"" else htmlText(page).take(3600)
+   val pageTitle=Regex("(?is)<title[^>]*>(.*?)</title>").find(page)?.groupValues?.get(1)?.let{android.text.Html.fromHtml(it,android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()}?.take(180).orEmpty().ifBlank{title}
+   output.put(JSONObject().put("title",pageTitle).put("url",url).put("text",text))
+  }
+  if(output.length()==0)throw IOException("Результаты найдены, но ни одну страницу не удалось прочитать.")
+  return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","DuckDuckGo HTML").put("results",output)
  }
  private fun packageInstalled(name:String):Boolean=runCatching{packageManager.getPackageInfo(name,0)}.isSuccess
 

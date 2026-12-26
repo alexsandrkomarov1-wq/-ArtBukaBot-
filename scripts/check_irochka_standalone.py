@@ -10,6 +10,13 @@ security=read("mobile/irochka-android/app/src/main/res/xml/network_security_conf
 pipeline=read(".github/workflows/platform-installers.yml")
 gradle_props=read("mobile/irochka-android/gradle.properties")
 checks={
+"Android internet research bridge is present":"fun researchWeb(query:String,callbackId:String)" in activity and "performWebResearch(query)" in activity and "resolveWebResearch" in activity,
+"web research validates HTTPS destinations and blocks private network targets":"validatePublicHttps(address:String)" in activity and "isLoopbackAddress" in activity and "isSiteLocalAddress" in activity and "instanceFollowRedirects=false" in activity,
+"web research searches, opens and extracts multiple pages":"html.duckduckgo.com/html/" in activity and "getPublicPage(url)" in activity and "htmlText(page)" in activity and "output.length()==0" in activity,
+"web mode is explicitly opt-in and defaults off":"internetModeEnabled=false" in page and 'aria-pressed="false"' in page and "webmode.addEventListener" in page,
+"web sources are supplied to all three local triad roles":"ПРОЧИТАННЫЕ ВЕБ-ИСТОЧНИКИ" in page and "sources:webSources" in page and "Источник " in page,
+"web sources are linked in final response":"Прочитанные источники:" in page and "addAssistantLink(source.url" in page,
+"failed web research does not fabricate sources":"Продолжаю локально, без выдуманных интернет-источников." in page,
 "local-first routing endpoints are explicit":'http://127.0.0.1:8080/v1/chat/completions' in page and 'http://127.0.0.1:8080/v1/models' in page,
  "Irochka routes natal chart and horoscope requests before LLM calls":"handleSkyCommand(prompt)" in page and "SKY_ATLAS_URL" in page and "wantsNatal" in page and "wantsHoroscope" in page,
  "horoscope uses device-local date and supports explicit dates and zodiac signs":"requestedDate(prompt)" in page and "zodiacFromPrompt(prompt)" in page and "localIsoDate" in page and "HOROSCOPE_THEMES" in page,
