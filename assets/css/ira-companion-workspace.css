@@ -105,3 +105,28 @@ html:not(.kc-ira-embedded) .assistant-live{border-radius:999px;padding:.55rem .8
 @media(prefers-reduced-motion:reduce){
  html:not(.kc-ira-embedded) .assistant-avatar:before{display:none}
 }
+
+
+/* Compact split view for the floating companion panel: portrait left, conversation right. */
+html.kc-ira-embedded .assistant-connect-wrap{display:flex;flex-direction:column;align-items:flex-end;gap:.25rem;max-width:250px}
+html.kc-ira-embedded .assistant-live{appearance:none;cursor:pointer;font:600 .75rem system-ui,sans-serif;color:#51465f}
+html.kc-ira-embedded .assistant-live:focus-visible{outline:3px solid rgba(158,128,183,.4);outline-offset:2px}
+html.kc-ira-embedded .assistant-connect-detail{max-width:240px;margin:0;color:#786d82;font-size:.65rem;line-height:1.35;text-align:right}
+html.kc-ira-embedded .assistant-grid>.assistant-card:first-child{padding:.45rem!important;min-width:0}
+html.kc-ira-embedded .assistant-grid>.assistant-card.assistant-chat-card{padding:.55rem!important;min-width:0;max-height:calc(100dvh - 105px);overflow-y:auto}
+html.kc-ira-embedded .assistant-avatar{height:clamp(205px,34vh,270px)!important;min-height:0!important;max-width:none!important;margin:0!important;padding:.15rem!important}
+html.kc-ira-embedded .assistant-figure{width:min(100%,160px)!important;height:100%!important;max-height:255px!important;aspect-ratio:2/3}
+html.kc-ira-embedded .assistant-answer{height:clamp(150px,30vh,250px)!important;min-height:130px!important;max-height:250px!important}
+html.kc-ira-embedded .assistant-controls{grid-template-columns:minmax(0,1fr) auto!important;gap:.35rem!important}
+html.kc-ira-embedded .assistant-controls textarea{grid-column:1/-1!important;min-height:64px!important;max-height:110px!important}
+html.kc-ira-embedded .assistant-controls #assistant-stop{grid-column:1/-1}
+html.kc-ira-embedded .assistant-chat-card .assistant-local-launcher{padding:.45rem!important;font-size:.72rem}
+html.kc-ira-embedded .assistant-chat-card .assistant-local-launcher .assistant-note{font-size:.65rem;line-height:1.35}
+html.kc-ira-embedded .assistant-chat-card .assistant-mode-picker{grid-template-columns:1fr!important}
+html.kc-ira-embedded .assistant-chat-card .assistant-sections .assistant-quick{grid-template-columns:1fr 1fr}
+@media(max-width:520px){
+ html.kc-ira-embedded .assistant-grid{grid-template-columns:minmax(104px,.62fr) minmax(0,1.38fr)!important}
+ html.kc-ira-embedded .assistant-avatar{height:190px!important}
+ html.kc-ira-embedded .assistant-figure{width:min(100%,126px)!important}
+ html.kc-ira-embedded .assistant-connect-detail{font-size:.58rem}
+}
