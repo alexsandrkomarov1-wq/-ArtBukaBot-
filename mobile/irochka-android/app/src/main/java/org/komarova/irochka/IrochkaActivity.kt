@@ -284,9 +284,9 @@ class IrochkaActivity : ComponentActivity() {
  private fun htmlText(raw:String):String{
   val cleaned=raw.replace(Regex("(?is)<!--.*?-->"),"")
    .replace(Regex("(?is)<(script|style|noscript|svg|canvas|iframe|nav|footer|header|form|aside)\\b[^>]*>.*?</\\1\\s*>")," ")
-   .replace(Regex("(?is)<(br|p|div|li|h[1-6]|article|section|tr)\\b[^>]*>"),"\\n")
+   .replace(Regex("(?is)<(br|p|div|li|h[1-6]|article|section|tr)\\b[^>]*>"),"\n")
   return android.text.Html.fromHtml(cleaned,android.text.Html.FROM_HTML_MODE_COMPACT).toString()
-   .replace(Regex("[\\t\\x0B\\f\\r ]+")," ").replace(Regex(" *\\n *"),"\\n").replace(Regex("\\n{3,}"),"\\n\\n").trim()
+   .replace(Regex("[\\t\\x0B\\f\\r ]+")," ").replace(Regex(" *\\n *"),"\n").replace(Regex("\\n{3,}"),"\n\n").trim()
  }
  private fun performWebResearch(query:String):JSONObject{
   val searchUrl="https://html.duckduckgo.com/html/?q="+java.net.URLEncoder.encode(query.take(300),"UTF-8")
