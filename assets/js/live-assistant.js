@@ -344,7 +344,7 @@ function commandHelpText(){
  return lines.join("\n");
 }
 function isCommandHelpRequest(value){
- return /^(?:помощь|справочник(?: команд)?|команды|что ты умеешь|что умеешь|какие у тебя возможности|как тобой пользоваться)[!?.\s]*$/i.test(String(value||"").trim());
+ return /^(?:(?:покажи|открой)\s+)?(?:помощь|справочник(?: команд)?|команды|что ты умеешь|что умеешь|какие у тебя возможности|как тобой пользоваться)[!?.\s]*$/i.test(String(value||"").trim());
 }
 async function submit(value){
  const prompt=String(value||"").trim();
