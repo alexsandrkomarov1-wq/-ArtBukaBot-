@@ -53,12 +53,14 @@ class IrochkaActivity : ComponentActivity() {
  private val mainHandler=Handler(Looper.getMainLooper())
  private var partialRecognitionText=""
  private var recognitionResultDelivered=false
- private var recognitionRetryCount=0
+ private var recognitionFallbackTried=false
+ private var recognitionUsingOnDevice=false
  private val recognitionFallback=Runnable{finishRecognition(partialRecognitionText)}
  private val recognitionTimeout=Runnable{
   mainHandler.removeCallbacks(recognitionFallback)
   if(partialRecognitionText.isNotBlank())finishRecognition(partialRecognitionText)
-  else{speechRecognizer?.cancel();notifyJs("onError","Не удалось получить распознанный текст за 20 секунд. Проверь микрофон и службу распознавания речи Android.")}
+  else if(recognitionUsingOnDevice&&!recognitionFallbackTried){recognitionFallbackTried=true;notifyJs("onListening","Офлайн-служба не ответила. Переключаюсь на системную службу распознавания Android…");startRecognition(retry=true,forceSystem=true)}
+  else{speechRecognizer?.cancel();notifyJs("onError","Служба распознавания Android не вернула текст за 20 секунд. Проверь выбранную службу распознавания и русский языковой пакет.")}
  }
  private val idleStop=Runnable{if(activeRequests==0&&modelStartedByIra)stopOwnedModel()}
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
@@ -264,15 +266,16 @@ class IrochkaActivity : ComponentActivity() {
   notifyJs("onResult",text)
  }
 
- private fun startRecognition(retry:Boolean=false){
+ private fun startRecognition(retry:Boolean=false,forceSystem:Boolean=false){
   if(!SpeechRecognizer.isRecognitionAvailable(this)){notifyJs("onError","На устройстве недоступно системное распознавание речи.");return}
   runCatching{
    mainHandler.removeCallbacks(recognitionTimeout)
    mainHandler.removeCallbacks(recognitionFallback)
-   if(!retry){partialRecognitionText="";recognitionResultDelivered=false;recognitionRetryCount=0}
+   if(!retry){partialRecognitionText="";recognitionResultDelivered=false;recognitionFallbackTried=false}
    speechRecognizer?.cancel()
    speechRecognizer?.destroy()
-   speechRecognizer=(if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S&&SpeechRecognizer.isOnDeviceRecognitionAvailable(this))SpeechRecognizer.createOnDeviceSpeechRecognizer(this)else SpeechRecognizer.createSpeechRecognizer(this)).also{r->
+   recognitionUsingOnDevice=Build.VERSION.SDK_INT>=Build.VERSION_CODES.S&&SpeechRecognizer.isOnDeviceRecognitionAvailable(this)&&!forceSystem
+   speechRecognizer=(if(recognitionUsingOnDevice)SpeechRecognizer.createOnDeviceSpeechRecognizer(this)else SpeechRecognizer.createSpeechRecognizer(this)).also{r->
     r.setRecognitionListener(object:RecognitionListener{
      override fun onReadyForSpeech(params:Bundle?){notifyJs("onListening","")}
      override fun onBeginningOfSpeech(){notifyJs("onListening","")}
@@ -286,15 +289,15 @@ class IrochkaActivity : ComponentActivity() {
       if(partialRecognitionText.isNotBlank()&&(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED||error==SpeechRecognizer.ERROR_NO_MATCH)){
        finishRecognition(partialRecognitionText);return
       }
-      if(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED&&recognitionRetryCount<1){
-       recognitionRetryCount++
-       notifyJs("onListening","Служба распознавания перезапустилась. Повторяю попытку…")
-       mainHandler.postDelayed({startRecognition(retry=true)},650L)
+      if(recognitionUsingOnDevice&&!recognitionFallbackTried&&(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED||error==SpeechRecognizer.ERROR_NO_MATCH)){
+       recognitionFallbackTried=true
+       notifyJs("onListening","Офлайн-распознаватель не справился. Пробую системную службу Android…")
+       mainHandler.postDelayed({startRecognition(retry=true,forceSystem=true)},650L)
        return
       }
       val message=when(error){
-       SpeechRecognizer.ERROR_NO_MATCH->"Не удалось разобрать фразу. Скажи немного громче и ближе к микрофону."
-       SpeechRecognizer.ERROR_SERVER_DISCONNECTED->"Служба распознавания Android отключилась. Нажми микрофон и повтори фразу."
+       SpeechRecognizer.ERROR_NO_MATCH->"Обе службы распознавания не разобрали фразу. Проверь русский языковой пакет и попробуй говорить ближе к микрофону."
+       SpeechRecognizer.ERROR_SERVER_DISCONNECTED->"Офлайн- и системная службы распознавания Android отключились. Проверь службу распознавания речи в настройках телефона."
        SpeechRecognizer.ERROR_NETWORK,SpeechRecognizer.ERROR_NETWORK_TIMEOUT->"Системная служба распознавания недоступна по сети. Проверь её офлайн-пакет русского языка и повтори."
        else->"Ошибка распознавания речи Android: $error"
       }
