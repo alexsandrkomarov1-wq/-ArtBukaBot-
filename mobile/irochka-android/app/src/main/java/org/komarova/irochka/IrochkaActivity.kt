@@ -217,7 +217,7 @@ class IrochkaActivity : ComponentActivity() {
    putExtra("com.termux.RUN_COMMAND_RUNNER","app-shell")
    putExtra("com.termux.RUN_COMMAND_BACKGROUND",true)
   }
-  if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.O)startForegroundService(intent)else startService(intent)
+  startService(intent)
  }
  private fun stopOwnedModel(force:Boolean=false){
   mainHandler.removeCallbacks(idleStop)
