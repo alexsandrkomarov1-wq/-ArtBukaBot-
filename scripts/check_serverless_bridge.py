@@ -60,11 +60,14 @@ assert "MAX_TELEGRAM_UPLOAD_BYTES = 10 * 1024 * 1024" in TELEGRAM
 assert "ALLOWED_ORIGINS" in WORKER and "Access-Control-Allow-Origin" in WORKER
 assert 'const pagesBasePath = "/-ArtBukaBot-"' in WORKER
 assert 'url.pathname.startsWith(pagesBasePath + "/")' in WORKER
-assert "let assetResponse = await env.ASSETS.fetch(request);" in WORKER
-assert "assetResponse = await env.ASSETS.fetch(new Request(indexUrl, request));" in WORKER
-assert "return assetResponse;" in WORKER
-assert 'run_worker_first = ["/api/*", "/health", "/release.json", "/-ArtBukaBot-", "/-ArtBukaBot-/*"]' in CONFIG
-assert "run_worker_first = true" not in CONFIG
+assert "return env.ASSETS.fetch(request);" in WORKER
+assert 'fetchWorkerSiteFile("/release.json", null, env)' in WORKER
+assert 'fetchWorkerSiteFile("/site-assets.sha256.json", null, env)' in WORKER
+assert 'directory = "../../_site"' in CONFIG
+assert 'binding = "ASSETS"' in CONFIG
+assert "run_worker_first = true" in CONFIG
+assert "fetchCanonicalSiteFile" not in WORKER
+assert "CANONICAL_PAGES_ORIGIN" not in WORKER
 assert 'Access-Control-Allow-Origin", "*"' not in WORKER
 assert "Cache-Control" in WORKER and "no-store" in WORKER
 assert "body.keys" in WORKER and "RSASSA-PKCS1-v1_5" in WORKER
