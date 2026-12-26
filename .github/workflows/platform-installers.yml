@@ -63,6 +63,7 @@ jobs:
           node --check assets/js/tv-player.js
           node --check assets/js/media-google-drive.js
           node --check assets/js/app-update.js
+          node --check assets/js/ira-assistant-settings.js
           node --check assets/js/assistant-floating-panel.js
           node --check assets/js/live-assistant.js
           node --check assets/js/ira-page-context.js
