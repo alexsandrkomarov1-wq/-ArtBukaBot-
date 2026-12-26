@@ -60,6 +60,8 @@ function horoscopeReply(prompt){const date=requestedDate(prompt),sign=zodiacFrom
 function addAssistantLink(url,label){const node=document.createElement("a");node.href=url;node.target="_blank";node.rel="noopener noreferrer";node.className="msg bot";node.textContent=label||"Открыть Небесную карту";messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
 let siteSearchContext=null;
 function wantsSiteSearch(prompt){return /на сайте komarova_core|в komarova_core|в нашем приложении|на нашем сайте|внутренн[а-яё]* поиск|раздел сайта|каталог сайта/i.test(prompt);}
+function wantsAstrologyResearch(prompt){return /астроразбор|астропоиск|гороскоп|транзит[а-яё]*|астрологическ[а-яё]* прогноз/i.test(String(prompt||""));}
+function webQueryForPrompt(prompt){if(!wantsAstrologyResearch(prompt))return prompt;const sign=zodiacFromPrompt(prompt);return "астрологический прогноз и транзиты на "+requestedDate(prompt)+(sign?" знак "+sign:"")+" эфемериды расчёт положений планет традиционные толкования источники";}
 function requestWebResearch(prompt){
  return new Promise((resolve,reject)=>{
   if(!bridge||typeof bridge.researchWeb!=="function"){reject(new Error("Интернет-модуль доступен только в отдельном Android-приложении."));return;}
@@ -73,7 +75,7 @@ function requestWebResearch(prompt){
 async function searchHomepageIndex(prompt){try{const result=await window.KCIraPageContext?.capture?.(prompt);siteSearchContext=result?{title:result.title,url:result.url,relatedPages:(result.relatedPages||[]).slice(0,3)}:null;return siteSearchContext;}catch(_){siteSearchContext=null;return null;}}
 function showSiteSearchResults(context,prompt){const found=context?.relatedPages||[];if(found.length){addMessage("assistant","Нашла в поиске KOMAROVA_CORE по запросу «"+prompt+"»:");for(const page of found)addAssistantLink(page.url,(page.title||"Раздел")+(page.description?" · "+page.description.slice(0,100):""));return;}addMessage("assistant","По этому запросу в индексе сайта совпадений не нашла. Можно воспользоваться общим поиском на главной странице.");addAssistantLink("https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/","Открыть главную страницу и поиск");}
 
-function handleSkyCommand(prompt){const p=prompt.toLowerCase(),wantsNatal=/натальн[а-яё]* карт|постро[а-яё]* натальн|астрологическ[а-яё]* карт/i.test(p),wantsHoroscope=/гороскоп|прогноз на сегодня|знак зодиак/i.test(p);if(!wantsNatal&&!wantsHoroscope)return false;if(wantsHoroscope&&internetModeEnabled)return false;const date=requestedDate(prompt);if(wantsHoroscope){const result=horoscopeReply(prompt);addMessage("assistant",result.text);addAssistantLink(result.url,"Открыть раздел гороскопа на "+new Date(date+"T12:00:00").toLocaleDateString("ru-RU"));if(wantsNatal)addAssistantLink(SKY_ATLAS_URL+"?tab=natal","Открыть построение натальной карты");status.textContent="Прогноз не выдумывался · нет локального расчёта транзитов";setBusy(false);setMode("idle");speak(result.text);return true;}const url=SKY_ATLAS_URL+"?tab=natal";addMessage("assistant","Нашла существующий раздел «Небесная карта». Открой его, чтобы построить натальную карту: нужны дата, местное время (если известно) и место рождения. Расчёт выполняется локально на странице.");addAssistantLink(url,"Открыть построение натальной карты");status.textContent="Раздел натальной карты найден";setBusy(false);setMode("idle");return true;}
+function handleSkyCommand(prompt){const p=prompt.toLowerCase(),wantsNatal=/натальн[а-яё]* карт|постро[а-яё]* натальн|астрологическ[а-яё]* карт/i.test(p),wantsHoroscope=/гороскоп|прогноз на сегодня|знак зодиак|астроразбор|астропоиск|транзит[а-яё]*/i.test(p);if(!wantsNatal&&!wantsHoroscope)return false;if(wantsHoroscope)return false;const url=SKY_ATLAS_URL+"?tab=natal";addMessage("assistant","Нашла существующий раздел «Небесная карта». Открой его, чтобы построить натальную карту: нужны дата, местное время (если известно) и место рождения. Расчёт выполняется локально на странице.");addAssistantLink(url,"Открыть построение натальной карты");status.textContent="Раздел натальной карты найден";setBusy(false);setMode("idle");return true;}
 function speak(text){
  const message=String(text||"").trim().slice(0,1800);if(!message)return false;
  if(bridge&&typeof bridge.speak==="function"){bridge.speak(message);return true;}
@@ -108,10 +110,11 @@ async function sendText(value){
  }
  if(handleSkyCommand(prompt))return;
  let webSources=[];
- if(internetModeEnabled){
-  setMode("thinking","Ищу в интернете и читаю страницы…");status.textContent="Поиск → открытие страниц → извлечение текста";
+ const forcedAstrologySearch=wantsAstrologyResearch(prompt);
+ if(internetModeEnabled||forcedAstrologySearch){
+  setMode("thinking",forcedAstrologySearch?"Астрологический код запущен · Google Search и чтение источников…":"Ищу в интернете и читаю страницы…");status.textContent="Google Search → до пяти страниц → даты публикации → три этапа анализа";
   try{
-   const research=await requestWebResearch(prompt);
+   const research=await requestWebResearch(webQueryForPrompt(prompt));
    webSources=(research.results||[]).filter(item=>item.url&&item.text).slice(0,5);
    if(!webSources.length)throw new Error("Поиск не дал ни одной страницы с доступным текстом.");
    siteSearchContext={relatedPages:webSources.map(item=>({title:item.title,url:item.url,description:"",excerpt:item.text.slice(0,1000)}))};
