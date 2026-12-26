@@ -25,7 +25,10 @@ assert.throws(()=>engine.calculate({date:"2000-01-01",time:"12:00",place:"Bad",l
 const dictionarySource=fs.readFileSync("assets/js/kc-astrology-dictionary.js","utf8");
 new vm.Script(dictionarySource,{filename:"kc-astrology-dictionary.js"});
 assert.ok(dictionarySource.includes("William Lilly")&&dictionarySource.includes("schemaVersion"),"versioned sourced astrology dictionary must exist");
-const transitSource=fs.readFileSync("assets/js/kc-transit-calendar.js","utf8");\nnew vm.Script(transitSource,{filename:"kc-transit-calendar.js"});\nassert.ok(transitSource.includes("window.KCAstrologyDictionary")&&!transitSource.includes("const THEMES="),"transit interpretations must use the sourced dictionary");\nconst chartSource=fs.readFileSync("assets/js/kc-natal-chart.js","utf8");
+const transitSource=fs.readFileSync("assets/js/kc-transit-calendar.js","utf8");
+new vm.Script(transitSource,{filename:"kc-transit-calendar.js"});
+assert.ok(transitSource.includes("window.KCAstrologyDictionary")&&!transitSource.includes("const THEMES="),"transit interpretations must use the sourced dictionary");
+const chartSource=fs.readFileSync("assets/js/kc-natal-chart.js","utf8");
 assert.ok(chartSource.includes("window.KCAstrologyDictionary")&&chartSource.includes("Словарь астрологических трактовок не загружен"),"natal interpretation must use the sourced dictionary and fail closed");
 new vm.Script(chartSource,{filename:"kc-natal-chart.js"});
 for(const contract of ["data-natal-time-mode","data-natal-house-system","data-natal-aspect-mode","Время неизвестно","whole-sign","kc-natal-history-delete","legacyCusps"])assert.ok(chartSource.includes(contract),"Natal UI contract missing: "+contract);
