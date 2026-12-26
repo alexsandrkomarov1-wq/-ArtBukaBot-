@@ -318,8 +318,19 @@ try {
   if (!(await categoryDisclosure.evaluate(element => element.open))) await categoryDisclosure.locator("summary").click();
   await page.locator('[data-assistant-prompt="Открой категорию Прогулки с Ирой"]').click();
   await page.waitForURL(url => url.pathname.endsWith("/travel/"), { timeout: 15000 });
+  const standalonePage = await context.newPage();
+  const standaloneResponse = await standalonePage.goto(base + "/irochka/", { waitUntil: "domcontentloaded", timeout: 30000 });
+  assert.equal(standaloneResponse.status(), 200, "standalone Irochka page must load from the local package");
+  await standalonePage.waitForFunction(() => {
+    const image = document.querySelector("#portrait");
+    return image && !image.hidden && image.complete && image.naturalWidth > 0;
+  }, null, { timeout: 10000 });
+  const portraitInfo = await standalonePage.locator("#portrait").evaluate(image => ({ width: image.naturalWidth, height: image.naturalHeight, source: image.currentSrc.slice(0, 32) }));
+  assert.ok(portraitInfo.width > 0 && portraitInfo.height > 0, "standalone Irochka must render the actual full-body portrait, not its alt-text placeholder");
+  await standalonePage.close();
+
   await context.close();
-  console.log("PASS: local home route, persistent photo canvas avatar, appearance presets, site navigation, local model bridge, speech playback and stop button.");
+  console.log("PASS: local home route, persistent photo canvas avatar, standalone Irochka full-body portrait, site navigation, local model bridge, speech playback and stop button.");
 } finally {
   await browser.close();
   await new Promise(resolve => server.close(resolve));
