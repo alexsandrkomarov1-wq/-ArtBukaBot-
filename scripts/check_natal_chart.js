@@ -1,5 +1,7 @@
 "use strict";
 const assert=require("node:assert/strict");
+const fs=require("node:fs");
+const vm=require("node:vm");
 const engine=require("../assets/js/kc-natal-engine.js");
 assert.equal(engine.cities.length>=20,true,"offline city catalogue is present");
 assert.equal(engine.signAt(0).name,"Овен");
@@ -20,4 +22,7 @@ assert.ok(chart.planets.filter(p=>p.speedDegPerDay!==null).every(p=>Number.isFin
 assert.ok(chart.planets.find(p=>p.name==="Солнце").longitude>270&&chart.planets.find(p=>p.name==="Солнце").longitude<300,"Sun longitude should be near the January tropical position");
 assert.ok(Array.isArray(chart.aspects));
 assert.throws(()=>engine.calculate({date:"2000-01-01",time:"12:00",place:"Bad",latitude:100,longitude:0,timeZone:"Europe/London"}),/Координаты/);
-console.log("Natal chart engine smoke tests passed: timezone conversion, coordinates, planets, houses, aspects.");
+const chartSource=fs.readFileSync("assets/js/kc-natal-chart.js","utf8");
+new vm.Script(chartSource,{filename:"kc-natal-chart.js"});
+for(const contract of ["data-natal-time-mode","data-natal-house-system","data-natal-aspect-mode","Время неизвестно","whole-sign","kc-natal-history-delete","legacyCusps"])assert.ok(chartSource.includes(contract),"Natal UI contract missing: "+contract);
+console.log("Natal chart checks passed: astronomy, timezone, time accuracy modes, house systems, aspects, local profile history and UI syntax.");
