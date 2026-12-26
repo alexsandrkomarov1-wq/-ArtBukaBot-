@@ -36,7 +36,7 @@ checks = {
     "protected product identity remains unchanged": '"appId": "org.komarova.core"' in desktop_package and '"productName": "KOMAROVA_CORE"' in desktop_package and '"executableName": "Ира Комарова"' in desktop_package and 'android:label="Ира Комарова"' in manifest,
     "embedded assistant owns its layout": "html.kc-ira-embedded .kc-menu-root" in page and "html.kc-ira-embedded .assistant-grid" in page,
     "launcher opens the dedicated assistant route": 'base + "/assistant/?embed=1"' in panel and 'allow="microphone; autoplay"' in panel,
-    "floating assistant provides compact, dialogue and fullscreen modes without leaving the current page": 'data-mode="dialog"' in panel and 'data-mode="focus"' in panel and "setFocusMode" in panel and "backdrop.addEventListener" in panel and "window.location.assign(fullAssistantUrl)" not in panel,
+    "floating assistant provides compact, dialogue and fullscreen modes without leaving the current page": 'panel.dataset.mode = "dialog"' in panel and 'panel.dataset.mode = enabled ? "focus" : "dialog"' in panel and "setFocusMode" in panel and "backdrop.addEventListener" in panel and "window.location.assign(fullAssistantUrl)" not in panel,
     "single tap on Ira opens dialogue and requests microphone with a visible fallback": 'pendingLongPressListen = !assistantFrameReady' in panel and 'kc-ira-start-listening' in panel and "kc-ira-backdrop" in panel,
     "embedded Ira avatar area is transparent while chat remains legible": "background:transparent!important" in page and ".assistant-grid>.assistant-card:first-child{background:transparent!important" in page,
     "runtime supports Android native voice and browser speech recognition": "KCNativeVoiceBridge" in runtime and "SpeechRecognition" in runtime,
@@ -151,7 +151,7 @@ checks.update({
     "Ira state is reported to the floating launcher": 'kc-ira-state' in read("assets/js/live-assistant.js") and 'launcher.dataset.state = data.state' in read("assets/js/assistant-floating-panel.js"),
     "embedded Ira panel retains the chat and microphone card": 'html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:block!important}' in page,
     "Ira chat history and draft are restored from local storage": 'kc-ira-dialogue-v1' in read("assets/js/live-assistant.js") and 'kc-ira-draft-v1' in read("assets/js/live-assistant.js") and 'restoreDialogueHistory()' in read("assets/js/live-assistant.js"),
-    "Updated Ira voice and navigation assets have cache-busting versions": '20261225-ira-panel-2' in read("_layouts/default.html") and '20261225-universal-local-model-1' in read("assistant/index.md"),
+    "Updated Ira voice and navigation assets have cache-busting versions": '20261226-ira-overlay-three-mode-1' in read("_layouts/default.html") and '20261225-universal-local-model-1' in read("assistant/index.md"),
 })
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
