@@ -150,7 +150,7 @@
    };
    wakeRecognition.onend = () => {
     wakeActive = false;
-    if (settings.wakeWord && document.visibilityState !== "hidden") {
+    if (settings.wakeWord && document.visibilityState !== "hidden" && $("assistant-mic")?.dataset.listening !== "true") {
      wakeRestartTimer = setTimeout(startWakeWord, 900);
     }
    };
