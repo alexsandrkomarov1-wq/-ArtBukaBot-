@@ -4,4 +4,4 @@ source "https://rubygems.org"
 # transitive Jekyll/plugin dependency for the independent Worker build.
 gem "github-pages", "= 233", group: :jekyll_plugins
 
-ruby "3.3.6"
+ruby "3.4.11"
