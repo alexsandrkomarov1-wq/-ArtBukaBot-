@@ -91,6 +91,10 @@ try {
     const rotationAfter = await canvas.evaluate(node => node.dataset.rotationY);
     assert.notEqual(rotationAfter, rotationBefore, target.name + " photo avatar must respond to pointer perspective control");
     const zoomBefore = await canvas.evaluate(node => node.dataset.zoom);
+    // The drag ends 35px away from the canvas center. Re-hover the canvas before
+    // sending the wheel event so a narrow embedded iframe cannot receive it outside
+    // the hit target and produce a false-negative zoom assertion.
+    await page.mouse.move(canvasBox.x + canvasBox.width / 2, canvasBox.y + canvasBox.height / 2);
     await page.mouse.wheel(0, -120);
     const zoomAfter = await canvas.evaluate(node => node.dataset.zoom);
     assert.notEqual(zoomAfter, zoomBefore, target.name + " photo avatar must respond to wheel zoom");
