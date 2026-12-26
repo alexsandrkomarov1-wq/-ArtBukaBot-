@@ -43,7 +43,7 @@ const ROUTING=Object.freeze({
  policy:{localFirst:true,externalFallback:false,sendConversationHistory:false,sendSecrets:false,automaticCodeChanges:false}
 });
 const stage=$("stage"),status=$("status"),state=$("state"),messages=$("messages"),input=$("input"),mic=$("mic"),send=$("send"),webmode=$("webmode");
-if(!bridge||typeof bridge.researchWeb!=="function"){webmode.disabled=true;webmode.title="Интернет-поиск доступен в отдельном Android-приложении";}
+if(!bridge||typeof bridge.researchWeb!=="function"){webmode.disabled=true;webmode.title="Общий поиск Google по ключевым словам; анализ первых пяти результатов и дат публикации";}
 const history=[{role:"system",content:"Ты Ирочка, доброжелательный семейный помощник. Отвечай по-русски, естественно, тепло и по делу. Не выдумывай факты. Если не знаешь, честно скажи."}];
 let busy=false,callbackCounter=0,directRequestId=null,chatTimeout=null,internetModeEnabled=false,webResearchTimeout=null;
 function setMode(mode,label){stage.classList.toggle("is-speaking",mode==="speaking");stage.classList.toggle("is-listening",mode==="listening");state.textContent=label||({idle:"Ожидаю разговора",listening:"Слушаю тебя",thinking:"Думаю…",speaking:"Говорю"}[mode]||"Готова");}
@@ -65,7 +65,7 @@ function requestWebResearch(prompt){
   if(!bridge||typeof bridge.researchWeb!=="function"){reject(new Error("Интернет-модуль доступен только в отдельном Android-приложении."));return;}
   const id="web-"+Date.now()+"-"+(++callbackCounter);
   if(webResearchTimeout)clearTimeout(webResearchTimeout);
-  webResearchTimeout=setTimeout(()=>{webResearchTimeout=null;reject(new Error("Интернет-поиск или чтение страниц заняло слишком много времени."));},65000);
+  webResearchTimeout=setTimeout(()=>{webResearchTimeout=null;reject(new Error("Интернет-поиск или чтение пяти страниц заняло слишком много времени."));},120000);
   window.IraApp.pendingWebResearch={id,resolve,reject};
   bridge.researchWeb(prompt,id);
  });
@@ -112,10 +112,10 @@ async function sendText(value){
   setMode("thinking","Ищу в интернете и читаю страницы…");status.textContent="Поиск → открытие страниц → извлечение текста";
   try{
    const research=await requestWebResearch(prompt);
-   webSources=(research.results||[]).filter(item=>item.url&&item.text).slice(0,3);
+   webSources=(research.results||[]).filter(item=>item.url&&item.text).slice(0,5);
    if(!webSources.length)throw new Error("Поиск не дал ни одной страницы с доступным текстом.");
    siteSearchContext={relatedPages:webSources.map(item=>({title:item.title,url:item.url,description:"",excerpt:item.text.slice(0,1000)}))};
-   addMessage("assistant","Интернет-поиск завершён. Прочитала "+webSources.length+" страницы. Передаю материалы трём участникам для анализа.");
+   addMessage("assistant","Google: проанализировала "+webSources.length+" из первых пяти результатов. Сопоставляю даты публикации и передаю материалы трём участникам.");
   }catch(error){
    addMessage("assistant","Интернет-поиск не удался: "+String(error.message||error)+". Продолжаю локально, без выдуманных интернет-источников.",true);
    siteSearchContext=null;webSources=[];
