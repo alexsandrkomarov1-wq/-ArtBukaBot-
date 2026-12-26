@@ -49,6 +49,9 @@ checks={
 "idle shutdown":"120_000L" in activity and "stopOwnedModel" in activity,
 "no WakeLock or forced third-party runtime dependency":"WakeLock" not in activity and "com.termux" in activity,
 "Termux permission":"com.termux.permission.RUN_COMMAND" in manifest,
+"Termux permission is requested by Android on first model start":"requestTermuxPermission.launch(TERMUX_PERMISSION)" in activity and "Доступ к терминалу разрешён" in activity,
+"microphone remains an explicit separate runtime permission":"requestMicPermission.launch(Manifest.permission.RECORD_AUDIO)" in activity,
+"no root or broad personal-data permissions are requested":"android.permission.RECORD_AUDIO" in manifest and "READ_SMS" not in manifest and "READ_CONTACTS" not in manifest and "MANAGE_EXTERNAL_STORAGE" not in manifest,
 "loopback-only cleartext":"127.0.0.1" in security and 'cleartextTrafficPermitted="false"' in security,
 }
 failed=[name for name,ok in checks.items() if not ok]
