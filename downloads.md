@@ -23,22 +23,36 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 
 ## Последний постоянный релиз отдельного приложения «Ирочка»
 
-<badge>Опубликован · GitHub Release</badge>
+<badge>Опубликован · постоянный GitHub Release · immutable</badge>
 
-**Ирочка Android 0.2.8 + Windows 1.2.22 · сборка 2503**  
-[Открыть постоянный GitHub Release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/irochka-v0.2.8-android14plus-windows-v1.2.22-run2503) · [Журнал CI](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/51981811056)
+**Ирочка Android 0.2.9 + Windows 1.2.22 · сборка 2520**  
+[Открыть постоянный GitHub Release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520) · [Журнал CI](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/51989507121)
 
-- Исходный commit: `df6fc15580476836b222cdc744fda35df288ba83`
-- Workflow run: **2503**, все сборочные jobs завершились успешно; публикация GitHub Release завершилась успешно.
-- Android: отдельное приложение `org.komarova.irochka`, версия **0.2.8**, Android 14–16.
+- Исходная ветка: `main`
+- Исходный commit: `9c46817a0c6ee9319f334a90ba124dcbe6c569ad`
+- Workflow run: **2520**, сборки Android, Windows, Linux и macOS завершились успешно; отдельный двухплатформенный Release опубликован.
+- Android: отдельное приложение `org.komarova.irochka`, версия **0.2.9**, Android 14–16.
 - Windows: установщик KOMAROVA_CORE x64, версия **1.2.22**.
-- Файлы: [Android APK](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.8-android14plus-windows-v1.2.22-run2503/Irochka-Standalone-Android.apk) · [Windows EXE](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.8-android14plus-windows-v1.2.22-run2503/Ira-Komorova-Setup.exe) · [latest.yml](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.8-android14plus-windows-v1.2.22-run2503/latest.yml) · [SHA256SUMS](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.8-android14plus-windows-v1.2.22-run2503/SHA256SUMS.txt).
+- Android APK: **5 580 880 байт**; Windows EXE: **96 659 434 байта**.
+- Файлы: [Android APK](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520/Irochka-Standalone-Android.apk) · [Windows EXE](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520/Ira-Komorova-Setup.exe) · [latest.yml](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520/latest.yml) · [SHA256SUMS](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520/SHA256SUMS.txt).
 
 Контрольные суммы релиза:
-- APK: `6e6bc7a4ee82d5a7bb327d69e3724c819e3badc4b7111612298391b17b0d45bd`
-- Windows EXE: `b06c110e61a74c8e80d625e76fe5e934902a0cf5f9b96541f76aae0ff40d0c8e`
+- APK: `33a6e527df2bcc7f5fc5b985e36522a6ea5ad666778a4e93502be3e59c3a9dbe`
+- Windows EXE: `cb1c5ef19d5615ac4cb76f374e8fe423ccc29a8406f3a197251e4649b2264fb8`
 
-Публикация в GitHub Releases постоянная. Она подтверждает наличие подписанных сборочных артефактов и публикацию, но не заменяет установочную проверку на физическом Samsung M55 и проверку живого моста Termux после установки.
+### Интернет-исследование в Ирочке
+
+В версии 0.2.9 добавлен отдельный переключатель 🌐 (по умолчанию выключен):
+- общий поиск Google по ключевым словам;
+- чтение до пяти найденных HTTPS-страниц и извлечение текста;
+- извлечение доступных дат публикации и сортировка материалов по дате, неизвестные даты идут последними;
+- передача прочитанных материалов трём локальным ролям: аналитику, проверяющему и синтезатору;
+- возможность прочитать прямую HTTPS-ссылку;
+- ссылки на прочитанные страницы показываются в итоговом ответе.
+
+Внешнему поиску передаётся только текущий поисковый запрос. История переписки и личные данные в поисковик не отправляются. Содержимое страниц анализирует локальная модель. При ограничении Google или недоступности сайта Ирочка сообщает об ошибке и продолжает локально, не придумывая источники.
+
+**Граница подтверждения:** CI подтвердил сборку сайта, браузерный smoke-тест, компиляцию Android, сборку APK и публикацию постоянного Release. Реальный поисковый запрос и чтение внешних страниц на физическом Samsung M55 после установки 0.2.9 ещё требуют отдельной проверки. Публикация APK сама по себе не доказывает, что сеть телефона и выдача Google работают в конкретной пользовательской среде.
 
 ## Загрузить опубликованный релиз
 
