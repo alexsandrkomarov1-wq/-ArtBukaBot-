@@ -522,3 +522,5 @@ export default {
 // Windows updater 1.2.10 release: rebuild the Worker from the same main revision as Pages.
 
 // Cross-platform release 1.2.10: rebuild Worker assets for this exact main SHA.
+
+// Ira desktop settings and launcher update: rebuild the independent Worker artifact from this exact main revision.
