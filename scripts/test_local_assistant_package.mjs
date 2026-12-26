@@ -147,7 +147,12 @@ try {
   assert.equal(await iraFrame.locator("#ira-child-mode").isChecked(), false,
     "child mode must require explicit adult opt-in");
   await iraFrame.locator("#ira-skills-catalog").waitFor({ state: "attached", timeout: 10000 });
-  assert.match(await iraFrame.locator("#ira-skills-catalog").innerText(), /Музыка и звуки|Видео и сказки|Игры и путешествия/);
+  if (!(await iraFrame.locator("#ira-skills-catalog").evaluate(element => element.open))) {
+    await iraFrame.locator("#ira-skills-catalog summary").click();
+  }
+  assert.match(await iraFrame.locator("#ira-skills-catalog").innerText(), /Музыка и звуки/);
+  assert.match(await iraFrame.locator("#ira-skills-catalog").innerText(), /Видео и сказки/);
+  assert.match(await iraFrame.locator("#ira-skills-catalog").innerText(), /Игры и путешествия/);
   assert.equal(await iraFrame.locator("#ira-child-mode").getAttribute("type"), "checkbox");
   await iraFrame.locator("body").evaluate(() => localStorage.setItem("kc-ira-dialogue-v1-adult",
     JSON.stringify([{ role: "assistant", content: "ADULT_HISTORY_SENTINEL" }])));
