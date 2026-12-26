@@ -108,7 +108,7 @@ ipcMain.handle("assistant:diagnostics", async event => {
         const health = await requestLocalModel("/health", "GET", null, 1200, discovered.port).catch(() => null);
         localModel = { available: true, health: health?.status || "reachable", model: discovered.model, models: discovered.models, endpoint: "127.0.0.1:" + discovered.port, inferenceOffload: "not-reported" };
       } else {
-        localModel.error = "На этом устройстве не найден доступный локальный OpenAI-совместимый runtime.";
+        localModel.error = "На этом устройстве не найден доступный локальный сервер, совместимый с интерфейсом OpenAI.";
       }
     } catch (error) {
       localModel.error = error?.message || "Локальный сервер модели недоступен.";
@@ -168,9 +168,9 @@ async function getLatestWindowsPlatformRelease() {
     })
     .sort((a, b) => Date.parse(b.published_at || b.created_at) - Date.parse(a.published_at || a.created_at));
   const release = candidates[0];
-  if (!release) throw new Error("Не найден опубликованный GitHub Release с Windows-установщиком, blockmap и latest.yml.");
+  if (!release) throw new Error("Не найден опубликованный GitHub Release с установщиком для Windows, blockmap и latest.yml.");
   const metadataAsset = release.assets.find(asset => asset.name === "latest.yml" && asset.browser_download_url);
-  if (!metadataAsset) throw new Error("В Windows-релизе отсутствует доступный latest.yml.");
+  if (!metadataAsset) throw new Error("В релизе для Windows отсутствует доступный latest.yml.");
   const metadataResponse = await fetch(metadataAsset.browser_download_url, {
     headers: { "Accept": "text/plain", "User-Agent": "KOMAROVA_CORE-Windows-Updater" },
     cache: "no-store",
@@ -256,8 +256,8 @@ function configureAutoUpdates() {
         const comparison = compareVersionStrings(platformRelease.version, currentVersion);
         if (comparison <= 0) {
           const message = comparison < 0
-            ? "Установлена версия " + currentVersion + ". Более новой Windows-версии в GitHub Releases пока нет (последний Windows-пакет: " + platformRelease.tag + ")."
-            : "Установлена последняя версия (" + currentVersion + ", Windows-релиз: " + platformRelease.tag + ").";
+            ? "Установлена версия " + currentVersion + ". Более новой версии для Windows в GitHub Releases пока нет (последний пакет для Windows: " + platformRelease.tag + ")."
+            : "Установлена последняя версия (" + currentVersion + ", релиз для Windows: " + platformRelease.tag + ").";
           reportUpdate("not-available", message, { version: platformRelease.version, releaseTag: platformRelease.tag });
           return { ok: true, available: false, version: platformRelease.version, currentVersion, releaseTag: platformRelease.tag, message };
         }
@@ -285,9 +285,9 @@ function configureAutoUpdates() {
     return { ok: true };
   });
   ipcMain.handle("updater:restart", async () => {
-    if (!app.isPackaged || process.platform !== "win32") return { ok: false, message: "Перезапуск обновления доступен только в установленном Windows-приложении." };
+    if (!app.isPackaged || process.platform !== "win32") return { ok: false, message: "Перезапуск обновления доступен только в установленном приложении для Windows." };
     setTimeout(() => { app.relaunch(); app.exit(0); }, 100);
-    return { ok: true, message: "Windows-приложение перезапускается." };
+    return { ok: true, message: "приложение для Windows перезапускается." };
   });
 }
   ipcMain.handle("app:close-window", async () => { if (windowRef && !windowRef.isDestroyed()) windowRef.close(); return { ok: true }; });
