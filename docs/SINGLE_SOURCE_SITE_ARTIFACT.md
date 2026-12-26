@@ -10,11 +10,11 @@ Worker API Ирочки, Google Drive и Telegram остаётся на Worker �
 
 cloudflare/worker/build-site-for-workers-builds.sh проверяет main и SHA сборки, выполняет bundle install при необходимости, запускает bundle exec jekyll build, создаёт собственный release.json и site-assets.sha256.json. cloudflare/worker/wrangler.toml публикует _site через ASSETS с run_worker_first = true.
 
-Ruby, Bundler, Jekyll и плагины должны быть закреплены в Gemfile.lock. Пока lock-файл отсутствует, воспроизводимость зависимостей остаётся открытым требованием. Сборка должна завершаться ошибкой, если Ruby/Bundler или Jekyll недоступны, а не переходить к Pages как к источнику файлов.
+Зависимости закреплены: Ruby `3.4.11` (`.ruby-version`), Bundler `2.6.9` (`BUNDLED WITH`), `github-pages 233`, Jekyll `3.10.0` и полный граф плагинов в `Gemfile.lock`. Pages и Worker запускают `bundle exec jekyll build` по одному lock-файлу. Python для генерации значков закреплён на `3.12` (`.python-version`), Pillow — `13.0.0`. Worker самостоятельно создаёт виртуальное окружение, генерирует те же PWA-значки и строит свой `_site`. Сборка завершается ошибкой при отсутствии lock-файла или несовпадении версии Ruby, а не переходит к Pages как к источнику файлов.
 
 ## SHA-256 и мониторинг
 
-scripts/site_asset_parity.py создаёт SHA-256 manifest для HTML, CSS, JS/MJS и изображений. Каждый опубликованный сайт проверяется независимо по собственному манифесту. Дополнительно сравниваются файлы Pages и Worker, собранные из одного SHA main. Расхождение фиксируется с перечислением файлов и хешей; оно не является основанием выключать исправную площадку.
+scripts/site_asset_parity.py создаёт SHA-256 manifest для HTML, CSS, JS/MJS и изображений. GitHub verifier скачивает точный Pages artifact, затем отдельно запускает `cloudflare/worker/build-site.sh` с тем же SHA и сравнивает два манифеста до проверки live Worker. После deployment сравниваются реальные опубликованные файлы Pages и Worker. Расхождение фиксируется с перечислением файлов и хешей; оно не является основанием выключать исправную площадку.
 
 Worker health читает release.json и manifest из собственного ASSETS. asset_sha — SHA исходного коммита, а site_manifest_sha256 — отдельный хеш манифеста файлов. Эти значения не следует смешивать.
 
