@@ -51,7 +51,14 @@ class IrochkaActivity : ComponentActivity() {
  @Volatile private var activeRequests=0
  private val worker=Executors.newSingleThreadExecutor()
  private val mainHandler=Handler(Looper.getMainLooper())
- private val recognitionTimeout=Runnable{speechRecognizer?.cancel();notifyJs("onError","Не удалось получить распознанный текст за 20 секунд. Проверь микрофон и службу распознавания речи Android.")}
+ private var partialRecognitionText=""
+ private var recognitionResultDelivered=false
+ private val recognitionFallback=Runnable{finishRecognition(partialRecognitionText)}
+ private val recognitionTimeout=Runnable{
+  mainHandler.removeCallbacks(recognitionFallback)
+  if(partialRecognitionText.isNotBlank())finishRecognition(partialRecognitionText)
+  else{speechRecognizer?.cancel();notifyJs("onError","Не удалось получить распознанный текст за 20 секунд. Проверь микрофон и службу распознавания речи Android.")}
+ }
  private val idleStop=Runnable{if(activeRequests==0&&modelStartedByIra)stopOwnedModel()}
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
  private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
@@ -246,9 +253,24 @@ class IrochkaActivity : ComponentActivity() {
   modelStartedByIra=false
  }
 
+ private fun finishRecognition(value:String){
+  if(recognitionResultDelivered)return
+  val text=value.trim()
+  if(text.isBlank())return
+  recognitionResultDelivered=true
+  mainHandler.removeCallbacks(recognitionTimeout)
+  mainHandler.removeCallbacks(recognitionFallback)
+  notifyJs("onResult",text)
+ }
+
  private fun startRecognition(){
   if(!SpeechRecognizer.isRecognitionAvailable(this)){notifyJs("onError","На устройстве недоступно системное распознавание речи.");return}
   runCatching{
+   mainHandler.removeCallbacks(recognitionTimeout)
+   mainHandler.removeCallbacks(recognitionFallback)
+   partialRecognitionText=""
+   recognitionResultDelivered=false
+   speechRecognizer?.cancel()
    speechRecognizer?.destroy()
    speechRecognizer=(if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S&&SpeechRecognizer.isOnDeviceRecognitionAvailable(this))SpeechRecognizer.createOnDeviceSpeechRecognizer(this)else SpeechRecognizer.createSpeechRecognizer(this)).also{r->
     r.setRecognitionListener(object:RecognitionListener{
@@ -256,10 +278,24 @@ class IrochkaActivity : ComponentActivity() {
      override fun onBeginningOfSpeech(){notifyJs("onListening","")}
      override fun onRmsChanged(rmsdB:Float){}
      override fun onBufferReceived(buffer:ByteArray?){}
-     override fun onEndOfSpeech(){}
-     override fun onError(error:Int){mainHandler.removeCallbacks(recognitionTimeout);notifyJs("onError","Ошибка распознавания речи Android: $error")}
-     override fun onResults(results:Bundle?){mainHandler.removeCallbacks(recognitionTimeout);val text=results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty();if(text.isBlank())notifyJs("onError","Android не вернул распознанный текст. Попробуй сказать фразу ещё раз.")else notifyJs("onResult",text)}
-     override fun onPartialResults(partialResults:Bundle?){val text=partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty();if(text.isNotBlank())notifyJs("onPartialResult",text)}
+     override fun onEndOfSpeech(){mainHandler.removeCallbacks(recognitionFallback);mainHandler.postDelayed(recognitionFallback,1800L)}
+     override fun onError(error:Int){
+      mainHandler.removeCallbacks(recognitionTimeout)
+      mainHandler.removeCallbacks(recognitionFallback)
+      if(recognitionResultDelivered)return
+      if(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED&&partialRecognitionText.isNotBlank()){finishRecognition(partialRecognitionText);return}
+      notifyJs("onError","Ошибка распознавания речи Android: $error")
+     }
+     override fun onResults(results:Bundle?){
+      mainHandler.removeCallbacks(recognitionTimeout)
+      mainHandler.removeCallbacks(recognitionFallback)
+      val text=results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+      if(text.isBlank())notifyJs("onError","Android не вернул распознанный текст. Попробуй сказать фразу ещё раз.")else finishRecognition(text)
+     }
+     override fun onPartialResults(partialResults:Bundle?){
+      val text=partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
+      if(text.isNotBlank()){partialRecognitionText=text;notifyJs("onPartialResult",text)}
+     }
      override fun onEvent(eventType:Int,params:Bundle?){}
     })
     val intent=Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply{
@@ -275,7 +311,7 @@ class IrochkaActivity : ComponentActivity() {
  private fun notifyJs(function:String,value:String){val js="window.IraApp&&window.IraApp.$function(${JSONObject.quote(value)})";runOnUiThread{webView?.evaluateJavascript(js,null)}}
 
  override fun onDestroy(){
-  mainHandler.removeCallbacks(idleStop);mainHandler.removeCallbacks(recognitionTimeout);speechRecognizer?.cancel();speechRecognizer?.destroy();speechRecognizer=null
+  mainHandler.removeCallbacks(idleStop);mainHandler.removeCallbacks(recognitionTimeout);mainHandler.removeCallbacks(recognitionFallback);speechRecognizer?.cancel();speechRecognizer?.destroy();speechRecognizer=null
   textToSpeech?.stop();textToSpeech?.shutdown();textToSpeech=null
   if(modelStartedByIra)runCatching{stopOwnedModel()}
   worker.shutdownNow();webView?.let{it.stopLoading();it.removeJavascriptInterface("IraAppBridge");it.destroy()};webView=null

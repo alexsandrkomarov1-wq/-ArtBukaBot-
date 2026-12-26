@@ -221,9 +221,9 @@ jobs:
           EXPECTED_CERT_SHA256="6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925"
           test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256"
           BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
-          printf "%s\n" "$BADGING" | grep -q "package: name=\x27org.komarova.irochka\x27"
-          printf "%s\n" "$BADGING" | grep -q "sdkVersion:\x2734\x27"
-          printf "%s\n" "$BADGING" | grep -q "targetSdkVersion:\x2736\x27"
+          printf "%s\n" "$BADGING" | grep -Fq "package: name='org.komarova.irochka'"
+          printf "%s\n" "$BADGING" | grep -Fq "sdkVersion:'34'"
+          printf "%s\n" "$BADGING" | grep -Fq "targetSdkVersion:'36'"
           mkdir -p mobile/irochka-android/dist
           cp "$APK" mobile/irochka-android/dist/Irochka-Standalone-Android.apk
           sha256sum mobile/irochka-android/dist/Irochka-Standalone-Android.apk > mobile/irochka-android/dist/SHA256SUMS.txt
