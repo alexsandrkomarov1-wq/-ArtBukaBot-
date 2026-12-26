@@ -1,42 +1,44 @@
 {
   "schema_version": 1,
   "project": "KOMAROVA_CORE",
-  "status": "platform_run2275_published_device_validation_pending",
-  "updated_at": "2026-12-25",
+  "status": "platform_run2300_published_device_validation_pending",
+  "updated_at": "2026-12-26",
   "canonical_target_version": "1.2.21",
   "version_alignment": {
     "android": {
       "source_version": "1.2.21",
       "verified_artifact_version": "1.2.21",
-      "version_code": 102275,
-      "verified_artifact_source_commit": "e4d2cb579157878f4bd2d103fe5162d93802c1c6",
+      "version_code": 102300,
+      "verified_artifact_source_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
       "required_action": "physical_install_update_and_data_continuity_validation_on_samsung_m55"
     },
     "windows_macos_linux": {
       "source_version": "1.2.21",
       "last_verified_artifact_version": "1.2.21",
-      "verified_artifact_source_commit": "e4d2cb579157878f4bd2d103fe5162d93802c1c6",
+      "verified_artifact_source_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
       "required_action": "physical_platform_install_validation_and_signing_status_review"
     }
   },
   "verified_builds": {
-    "platform_installer_run": 51858207251,
-    "platform_installer_run_number": 2275,
-    "source_commit": "e4d2cb579157878f4bd2d103fe5162d93802c1c6",
+    "platform_installer_run": 51870964146,
+    "platform_installer_run_number": 2300,
+    "source_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
     "all_native_build_jobs": "success",
     "pages_job": "success",
     "release_publication": "success",
-    "release_tag": "platform-run2275",
-    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2275",
+    "release_tag": "platform-run2300",
+    "release_id": 497874647,
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2300",
     "android_version": "1.2.21",
-    "android_version_code": 102275,
+    "android_version_code": 102300,
     "desktop_version": "1.2.21",
     "android_signing": "verified_during_ci_with_configured_owner_keystore",
-    "windows_authenticode": "unsigned_unless_signing_secrets_configured",
+    "windows_authenticode": "unsigned",
     "linux_signing": "unsigned",
-    "macos_signing_and_notarization": "not_confirmed",
+    "macos_signing_and_notarization": "not_configured_not_signed_not_notarized",
     "recovery_checkpoint": "published_and_verified_in_release",
     "sha256_manifest": "published_and_verified_in_release",
+    "pages_worker_release_gate": "passed_same_source_sha_runtime_assets_and_health",
     "physical_device_validation": "pending"
   },
   "implemented_repository_corrections": [
@@ -73,9 +75,89 @@
     "project_ref_in_repository": "rwxpuskxjwkzvgymfvdf",
     "live_backend_state": "not_inspected_through_connected_supabase_project"
   },
-  "distribution_policy": "Do not label the project complete or claim full cross-device synchronization until platform-specific blocking gates and physical-device tests pass. CI publication and Pages/Worker SHA agreement are confirmed for platform-run2275.",
-  "last_code_change_commit": "e4d2cb579157878f4bd2d103fe5162d93802c1c6",
+  "distribution_policy": "Do not label the project complete or claim full cross-device synchronization until platform-specific blocking gates and physical-device tests pass. platform-run2300 CI publication and Pages/Worker SHA agreement are confirmed for source commit e6532f8fea07c78ac295906cd7cbdcbc7bdf6230.",
+  "last_code_change_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
   "latest_published_release": {
+    "tag": "platform-run2300",
+    "release_id": 497874647,
+    "workflow_run_id": 51870964146,
+    "workflow_run_number": 2300,
+    "source_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
+    "published_at": "2026-12-26T00:35:13Z",
+    "android": {
+      "version": "1.2.21",
+      "version_code": 102300,
+      "package_id": "org.komarova.core",
+      "asset": "Ira-Komarova-Android-Release.apk",
+      "signing": "verified_during_ci_with_configured_owner_keystore"
+    },
+    "standalone_irochka_android": {
+      "version": "0.2.1",
+      "package_id": "org.komarova.irochka",
+      "asset": "Irochka-Standalone-Android.apk",
+      "delivery": "included_inside_KOMAROVA_CORE-All-Platform-Installers.zip; not a separate release asset",
+      "signing": "verified_during_ci"
+    },
+    "desktop": {
+      "version": "1.2.21",
+      "windows_authenticode": "unsigned",
+      "linux_appimage": "unsigned",
+      "macos_arm64_dmg": "unsigned_not_notarized"
+    },
+    "assets": {
+      "Ira-Komarova-Android-Release.apk": {
+        "size_bytes": 70795908,
+        "sha256": "d3e66870dfeb2c5c15daec338be6d2ccd2acf30dec266027044ebee37ce23e23"
+      },
+      "Ira-Komorova-Setup.exe": {
+        "size_bytes": 96630560,
+        "sha256": "76da171c7846023acd6ed7e6b1d774369ac6d4d051e818aa5c27636d261c90f4"
+      },
+      "Ira-Komorova-Setup.exe.blockmap": {
+        "size_bytes": 102662,
+        "sha256": "0e41b5fba39cc048e3c0a2b2708d22a92c0d7c8b8f0f2a226db0d76fbd9e6be5"
+      },
+      "ira-komarova-linux-x86_64.AppImage": {
+        "size_bytes": 119028573,
+        "sha256": "2fda4a233e6a94631d30c72e0fd9581102bdba616d2eb7157aecb67ff5362518"
+      },
+      "Ira-Komorova-macOS-arm64.dmg": {
+        "size_bytes": 113655677,
+        "sha256": "0ef26a325dc35974fcd261859477dc9f7b1c8e356be163c4bff9b07aa90c1195"
+      },
+      "KOMAROVA_CORE-All-Platform-Installers.zip": {
+        "size_bytes": 380736495,
+        "sha256": "11866be81016de8cdbfcebdb01b5672d796364a20bb02be9e3dfe9802fe9f5ca"
+      },
+      "KOMAROVA_CORE-Recovery-Checkpoint.zip": {
+        "size_bytes": 6280023,
+        "sha256": "7ae1783dd79751ed99dad2f4d251c837f6c6a8f62ef86a5bc5852e36bc7cc224"
+      },
+      "latest.yml": {
+        "size_bytes": 341,
+        "sha256": "1f9090e5006972d16eedee028cc09938e0ef395178ee2cdb757f8a8ef63a315c"
+      },
+      "SHA256SUMS.txt": {
+        "size_bytes": 771,
+        "sha256": "358be74ae0bc44936a4cb26168c0b64326f57168431b343034632012ff9d98e4"
+      }
+    },
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2300",
+    "pages_worker_release_gate": "passed_same_commit_sha_runtime_assets_and_health",
+    "physical_device_validation": "pending",
+    "cloud_sync": "not_verified_end_to_end"
+  },
+  "historical_verified_builds_2026_12_18": {
+    "platform_installer_run": 50180703611,
+    "platform_installer_run_number": 926,
+    "source_commit": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
+    "all_native_build_jobs": "success",
+    "bundle_artifact_id": 17174244798,
+    "bundle_sha256": "53c5d776f3eb0e121b459861d75b55a7139bc35cc69f3e0f4a9cc2fcd3441ad0",
+    "verified_checksum_entries": 294,
+    "checksum_failures": 0
+  },
+  "previous_published_release": {
     "tag": "platform-run2275",
     "workflow_run_id": 51858207251,
     "workflow_run_number": 2275,
@@ -103,15 +185,5 @@
     "pages_worker_release_gate": "passed_same_commit_sha_runtime_assets_and_health",
     "physical_device_validation": "pending",
     "cloud_sync": "not_verified_end_to_end"
-  },
-  "historical_verified_builds_2026_12_18": {
-    "platform_installer_run": 50180703611,
-    "platform_installer_run_number": 926,
-    "source_commit": "53ea3e8874a039cece97c78ab69121f5442ca2ba",
-    "all_native_build_jobs": "success",
-    "bundle_artifact_id": 17174244798,
-    "bundle_sha256": "53c5d776f3eb0e121b459861d75b55a7139bc35cc69f3e0f4a9cc2fcd3441ad0",
-    "verified_checksum_entries": 294,
-    "checksum_failures": 0
   }
 }
