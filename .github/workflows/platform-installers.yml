@@ -137,10 +137,10 @@ jobs:
           SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
           test -n "$SDKMANAGER"
           yes | "$SDKMANAGER" --licenses
-          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0"
+          "$SDKMANAGER" "platform-tools" "platforms;android-35" "build-tools;35.0.0" "platforms;android-36" "build-tools;36.0.0"
       - uses: gradle/actions/setup-gradle@v5
         with:
-          gradle-version: "8.9"
+          gradle-version: "8.11.1"
       - name: Audit Android runtime dependencies for paid SDK lock-in
         run: |
           gradle --no-daemon -p mobile/native-android :app:dependencies --configuration releaseRuntimeClasspath > "$RUNNER_TEMP/android-release-dependencies.txt"
@@ -216,11 +216,14 @@ jobs:
           gradle --no-daemon -p mobile/irochka-android assembleRelease
           APK="mobile/irochka-android/app/build/outputs/apk/release/app-release.apk"
           test -s "$APK"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs "$APK"
-          CERT_SHA256="$("$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK" | grep "Signer #1 certificate SHA-256 digest:" | awk '{print toupper($NF)}' | tr -d ':')"
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          CERT_SHA256="$("$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --print-certs "$APK" | grep "Signer #1 certificate SHA-256 digest:" | awk '{print toupper($NF)}' | tr -d ':')"
           EXPECTED_CERT_SHA256="6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925"
           test "$CERT_SHA256" = "$EXPECTED_CERT_SHA256"
-          "$ANDROID_HOME/build-tools/35.0.0/aapt" dump badging "$APK" | grep -q "package: name='org.komarova.irochka'"
+          BADGING="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump badging "$APK")"
+          printf "%s\n" "$BADGING" | grep -q "package: name=\x27org.komarova.irochka\x27"
+          printf "%s\n" "$BADGING" | grep -q "sdkVersion:\x2734\x27"
+          printf "%s\n" "$BADGING" | grep -q "targetSdkVersion:\x2736\x27"
           mkdir -p mobile/irochka-android/dist
           cp "$APK" mobile/irochka-android/dist/Irochka-Standalone-Android.apk
           sha256sum mobile/irochka-android/dist/Irochka-Standalone-Android.apk > mobile/irochka-android/dist/SHA256SUMS.txt
@@ -761,11 +764,13 @@ jobs:
           test -s "$EXE"
           test -s "$METADATA"
           VERSION="$(node -p "require('./desktop/package.json').version")"
+          IROCHKA_VERSION="$(sed -n 's/^[[:space:]]*versionName[[:space:]]*=[[:space:]]*"\([^"]*\)".*/\1/p' mobile/irochka-android/app/build.gradle.kts | head -n 1)"
+          test -n "$IROCHKA_VERSION"
           mkdir -p release-assets/checksums
           cp "$APK" "$EXE" "$METADATA" release-assets/checksums/
           cp release-assets/windows/*.blockmap release-assets/checksums/ 2>/dev/null || true
           (cd release-assets/checksums && sha256sum * > ../SHA256SUMS.txt)
-          TAG="irochka-v0.2.1-windows-v${VERSION}-run${GITHUB_RUN_NUMBER}"
+          TAG="irochka-v${IROCHKA_VERSION}-android14plus-windows-v${VERSION}-run${GITHUB_RUN_NUMBER}"
           gh release create "$TAG" \
             "$APK#Ирочка · отдельное Android-приложение APK" \
             "$EXE#KOMAROVA_CORE Windows 10/11 x64 installer · assistant full screen" \
@@ -774,8 +779,8 @@ jobs:
             "release-assets/SHA256SUMS.txt#SHA-256 checksums" \
             --repo "$GITHUB_REPOSITORY" \
             --target "$GITHUB_SHA" \
-            --title "Ирочка · Windows ${VERSION} + Android 0.2.1 · build $GITHUB_RUN_NUMBER" \
-            --notes "Двухплатформенный релиз из main.\n\nИсходный commit: $GITHUB_SHA\nWorkflow run: $GITHUB_RUN_ID\n\nWindows: KOMAROVA_CORE desktop ${VERSION}, x64 NSIS installer; окно открывается развёрнутым, панель Ирочки увеличена и имеет переход к полноэкранному чату.\nAndroid: отдельное приложение org.komarova.irochka v0.2.1 с собственным значком, универсальным поиском установленной GGUF-модели, переиспользованием уже работающего локального OpenAI-совместимого API и управлением только собственным Termux runtime.\n\nМодели не включены в установщики, не скачиваются и не заменяются. Голосовой ввод предпочитает on-device Android SpeechRecognizer; озвучивание предпочитает установленный офлайн русский TTS voice.\n\nTermux: разрешите Run commands in Termux environment и включите allow-external-apps=true. Внешние runtime и процессы приложение не останавливает.\n\nSHA-256 проверяйте по приложенному SHA256SUMS.txt"
+            --title "Ирочка · Android ${IROCHKA_VERSION} + Windows ${VERSION} · build $GITHUB_RUN_NUMBER" \
+            --notes "Двухплатформенный релиз из main.\n\nИсходный commit: $GITHUB_SHA\nWorkflow run: $GITHUB_RUN_ID\n\nWindows: KOMAROVA_CORE desktop ${VERSION}, x64 NSIS installer; окно открывается развёрнутым, панель Ирочки увеличена и имеет переход к полноэкранному чату.\nAndroid: отдельное приложение org.komarova.irochka v${IROCHKA_VERSION}, minSdk 34 (Android 14), targetSdk 36 (Android 16) с собственным значком, универсальным поиском установленной GGUF-модели, переиспользованием уже работающего локального OpenAI-совместимого API и управлением только собственным Termux runtime.\n\nМодели не включены в установщики, не скачиваются и не заменяются. Голосовой ввод предпочитает on-device Android SpeechRecognizer; озвучивание предпочитает установленный офлайн русский TTS voice.\n\nTermux: разрешите Run commands in Termux environment и включите allow-external-apps=true. Внешние runtime и процессы приложение не останавливает.\n\nSHA-256 проверяйте по приложенному SHA256SUMS.txt"
   publish-platform-release:
     if: github.ref == 'refs/heads/main' && ((github.event_name == 'push' && contains(github.event.head_commit.message, '[publish-platform]')) || (github.event_name == 'workflow_dispatch' && inputs.approve_release == true))
     name: Publish unified Android, Windows, Linux and macOS release
