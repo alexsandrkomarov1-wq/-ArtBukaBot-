@@ -1,8 +1,11 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
 
-# Cloudflare Workers Builds enters this directory as its configured root.
-# Build an independent Jekyll site and Worker runtime. Never fetch Pages as
-# the source of static HTML, CSS, JavaScript, or image assets.
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+# Workers Builds runs this command from the configured /cloudflare/worker root.
+# Resolve this file's absolute location so the same wrapper also works when
+# invoked from the repository root during local verification.
+SCRIPT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)"
+ROOT="$(cd -- "$SCRIPT_DIR/../.." && pwd)"
+test -s "$ROOT/Gemfile"
+test -s "$ROOT/.ruby-version"
 exec bash "$ROOT/cloudflare/worker/build-site-for-workers-builds.sh"
