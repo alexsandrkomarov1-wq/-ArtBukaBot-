@@ -267,7 +267,8 @@ try {
     "there must be no control for the unfinished walking model");
   assert.equal(await page.locator(".assistant-grid > .assistant-chat-card").isVisible(), true,
     "the second column must contain the visible Ira conversation panel beside the avatar");
-  assert.doesNotMatch(await page.locator(".assistant-message.assistant").innerText(), /Cloudflare Worker|GitHub Actions|Проверка платформ/,
+  const assistantMessages = (await page.locator(".assistant-message.assistant").allInnerTexts()).join("\n");
+  assert.doesNotMatch(assistantMessages, /Cloudflare Worker|GitHub Actions|Проверка платформ/,
     "technical report text must stay out of Ira's conversation window");
 
   const appearance = page.locator("#ira-appearance");
