@@ -63,7 +63,26 @@ async function searchHomepageIndex(prompt){try{const result=await window.KCIraPa
 function showSiteSearchResults(context,prompt){const found=context?.relatedPages||[];if(found.length){addMessage("assistant","Нашла в поиске KOMAROVA_CORE по запросу «"+prompt+"»:");for(const page of found)addAssistantLink(page.url,(page.title||"Раздел")+(page.description?" · "+page.description.slice(0,100):""));return;}addMessage("assistant","По этому запросу в индексе сайта совпадений не нашла. Можно воспользоваться общим поиском на главной странице.");addAssistantLink("https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/","Открыть главную страницу и поиск");}
 
 function handleSkyCommand(prompt){const p=prompt.toLowerCase(),wantsNatal=/натальн[а-яё]* карт|постро[а-яё]* натальн|астрологическ[а-яё]* карт/i.test(p),wantsHoroscope=/гороскоп|прогноз на сегодня|знак зодиак/i.test(p);if(!wantsNatal&&!wantsHoroscope)return false;const date=requestedDate(prompt);if(wantsHoroscope){const result=horoscopeReply(prompt);addMessage("assistant",result.text);addAssistantLink(result.url,"Открыть гороскоп на "+new Date(date+"T12:00:00").toLocaleDateString("ru-RU"));if(wantsNatal)addAssistantLink(SKY_ATLAS_URL+"?tab=natal","Открыть построение натальной карты");status.textContent="Гороскоп сформирован локально · без внешнего ИИ";setBusy(false);setMode("idle");speak(result.text);return true;}const url=SKY_ATLAS_URL+"?tab=natal";addMessage("assistant","Нашла существующий раздел «Небесная карта». Открой его, чтобы построить натальную карту: нужны дата, местное время (если известно) и место рождения. Расчёт выполняется локально на странице.");addAssistantLink(url,"Открыть построение натальной карты");status.textContent="Раздел натальной карты найден";setBusy(false);setMode("idle");return true;}
-function speak(text){if(bridge&&typeof bridge.speak==="function")bridge.speak(String(text).slice(0,1800));}
+function speak(text){
+ const message=String(text||"").trim().slice(0,1800);if(!message)return false;
+ if(bridge&&typeof bridge.speak==="function"){bridge.speak(message);return true;}
+ if("speechSynthesis" in window&&"SpeechSynthesisUtterance" in window){try{window.speechSynthesis.cancel();const utterance=new SpeechSynthesisUtterance(message);utterance.lang="ru-RU";window.speechSynthesis.speak(utterance);return true;}catch(_){}}
+ status.textContent="Озвучивание недоступно: нет голосового движка.";return false;
+}
+function diagnosticCommands(){
+ return 'Безопасная диагностика Termux (только чтение):\\n'+
+ 'echo "=== GGUF-модели ==="; find "$HOME/models" -maxdepth 2 -type f -name "*.gguf" -printf "%p (%s bytes)\\n" 2>/dev/null;\\n'+
+ 'echo "=== llama-server ==="; command -v llama-server || command -v llama-server-snapdragon;\\n'+
+ 'echo "=== журнал Ирочки ==="; tail -n 60 "$HOME/.irochka-runtime/llama-server.log" 2>/dev/null';
+}
+function reportRuntimeError(message,announce=true){
+ const detail=String(message||"Локальный ИИ не ответил.");
+ addMessage("assistant",detail+"\\n\\nПроверка локального движка: открой Termux и выполни команды ниже. Они только читают список моделей, расположение движка и журнал.",true);
+ const pre=document.createElement("pre");pre.className="msg bot";pre.textContent=diagnosticCommands();pre.style.maxWidth="100%";pre.style.fontSize="11px";pre.style.whiteSpace="pre-wrap";messages.appendChild(pre);
+ if(bridge&&typeof bridge.copyText==="function"){const copy=document.createElement("button");copy.type="button";copy.textContent="Скопировать команды для Termux";copy.addEventListener("click",()=>bridge.copyText(diagnosticCommands()));messages.appendChild(copy);}
+ messages.scrollTop=messages.scrollHeight;status.textContent="Ошибка локального ИИ · показана диагностика";
+ if(announce)speak(detail);
+}
 async function sendText(value){
  const prompt=String(value||"").trim();if(!prompt||busy)return;
  input.value="";addMessage("user",prompt);history.push({role:"user",content:prompt});while(history.length>9)history.splice(1,2);
@@ -84,7 +103,7 @@ async function sendText(value){
  const simpleGreeting=/^(привет|здравствуй|здравствуйте|доброе утро|добрый день|добрый вечер|как дела|ты здесь|ирочка[,! ]*)/i.test(prompt)&&prompt.split(/\s+/).length<=8;
  if(simpleGreeting){
   triadState=null;directRequestId="direct-"+Date.now()+"-"+(++callbackCounter);setMode("thinking","Отправляю приветствие локальной модели…");status.textContent="Запрос отправлен в локальный терминал";
-  if(chatTimeout)clearTimeout(chatTimeout);const requestId=directRequestId;chatTimeout=setTimeout(()=>{if(directRequestId===requestId){directRequestId=null;setBusy(false);setMode("idle");status.textContent="Локальная модель не ответила";addMessage("assistant","Ответ не пришёл за 75 секунд. Проверь, что локальная модель работает в Termux.",true);}},75000);
+  if(chatTimeout)clearTimeout(chatTimeout);const requestId=directRequestId;chatTimeout=setTimeout(()=>{if(directRequestId===requestId){directRequestId=null;setBusy(false);setMode("idle");reportRuntimeError("Ответ не пришёл за 75 секунд. Проверь запуск локальной модели в Termux.");}},75000);
   bridge.chat(JSON.stringify({messages:[history[0],{role:"user",content:prompt}],temperature:0.45,max_tokens:128,stream:false}),requestId);return;
  }
  directRequestId=null;setMode("thinking","Три товарища обсуждают запрос…");status.textContent="Аналитик → проверяющий → общий ответ";
@@ -106,15 +125,13 @@ function runTriadPhase(){
  const id="triad-"+Date.now()+"-"+(++callbackCounter);t.requestId=id;
  bridge.chat(JSON.stringify({messages:[{role:"system",content:role.system},{role:"user",content:role.user}],temperature:0.35,max_tokens:role.max,stream:false}),id);
 }
-function finishTriadError(message){
- triadState=null;setBusy(false);setMode("idle");status.textContent="Локальная проверка не завершена";addMessage("assistant",message,true);
-}
+function finishTriadError(message){triadState=null;setBusy(false);setMode("idle");reportRuntimeError("Локальная проверка не завершена: "+message);}
 window.IraApp={
  resolveChat(id,result){
   if(directRequestId===id){
    directRequestId=null;if(chatTimeout){clearTimeout(chatTimeout);chatTimeout=null;}
-   if(!result||!result.ok){setBusy(false);setMode("idle");status.textContent="Ошибка локального подключения";addMessage("assistant",result?.error||"Локальная модель не ответила.",true);return;}
-   const answer=String(result.text||"").trim();if(!answer){setBusy(false);setMode("idle");addMessage("assistant","Локальная модель вернула пустой ответ.",true);return;}
+   if(!result||!result.ok){setBusy(false);setMode("idle");reportRuntimeError(result?.error||"Локальная модель не ответила.");return;}
+   const answer=String(result.text||"").trim();if(!answer){setBusy(false);setMode("idle");reportRuntimeError("Локальная модель вернула пустой ответ.");return;}
    history.push({role:"assistant",content:answer});while(history.length>9)history.splice(1,2);addMessage("assistant",answer);status.textContent="Ответ получен от локальной модели · "+(result.model||"локальный runtime");setBusy(false);setMode("idle");speak(answer);return;
   }
   if(!triadState||id!==triadState.requestId)return;
@@ -133,7 +150,8 @@ onPartialResult(text){input.value=String(text||"");status.textContent="Расп�
  onError(message){mic.dataset.listening="false";setMode("idle");status.textContent=String(message||"Голосовая функция недоступна");if(message)addMessage("assistant",message,true);setBusy(false);},
  onModelStarted(message){status.textContent=String(message||"Локальная модель запущена");setMode("idle","Локальная модель готова");$("power").textContent="Выключить ИИ";$("power").disabled=false;},
  onExternalModel(message){status.textContent=String(message||"Внешняя локальная модель подключена");setMode("idle","Внешний runtime · управление в исходном приложении");$("power").textContent="Внешний ИИ подключён";$("power").disabled=true;},
- onModelStopped(message){status.textContent=String(message||"Локальная модель выключена");setMode("idle","Локальная модель выключена");$("power").textContent="Запустить ИИ";$("power").disabled=false;}
+ onModelStopped(message){status.textContent=String(message||"Локальная модель выключена");setMode("idle","Локальная модель выключена");$("power").textContent="Запустить ИИ";$("power").disabled=false;},
+  onStatusMessage(message){status.textContent=String(message||"Готова");}
 };
 send.addEventListener("click",()=>sendText(input.value));input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendText(input.value);}});
 mic.addEventListener("click",()=>{if(!bridge||typeof bridge.startListening!=="function"){addMessage("assistant","Голосовой мост Android недоступен.",true);return;}bridge.startListening();});
