@@ -21,7 +21,7 @@ permalink: /sky-atlas/
   </div>
   <section class="kc-sky-panel" data-sky-panel="natal">
     <h2>Построение натальной карты</h2>
-    <p>Введи дату, местное время и место рождения. Сначала выбери страну или территорию, затем реальный город. Координаты и часовой пояс подставятся из локального справочника; для остальных мест можно указать данные вручную.</p>
+    <p>Введи дату и место рождения. Время можно отметить как точное, приблизительное или неизвестное. При неизвестном времени Асцендент, MC и дома не рассчитываются. Доступны равнодомная и целознаковая системы домов, основные и расширенные аспекты. Профили сохраняются локально на устройстве.</p>
     <form class="kc-natal-form" data-natal-form>
       <label>Дата рождения<input type="date" data-natal-date autocomplete="bday" required></label>
       <label>Местное время рождения<input type="time" data-natal-time required><small>Укажи время по местным часам места рождения. Неизвестное время нельзя заменять значением 12:00.</small></label>
@@ -128,7 +128,7 @@ permalink: /sky-atlas/
 </section>
 <script src="{{ '/assets/js/vendor/astronomy.browser.min.js' | relative_url }}?v=2.1.19" defer></script>
 <script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261225-astronomy-1" defer></script>
-<script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261219-1" defer></script>
+<script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261226-natal-2" defer></script>
 <script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-3" defer></script>
 <script src="{{ '/assets/js/kc-knowledge-weather.js' | relative_url }}?v=20261218-4" defer></script>
