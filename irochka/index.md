@@ -39,7 +39,7 @@ const ROUTING=Object.freeze({
   openai:{endpoint:"https://api.openai.com/v1/responses",enabled:false,requiresExplicitConsent:true,paidApiAllowed:false},
   anthropic:{endpoint:"https://api.anthropic.com/v1/messages",enabled:false,requiresExplicitConsent:true,paidApiAllowed:false}
  },
- policy:{localFirst:true,externalFallback:false,sendConversationHistory:true,sendSecrets:false,automaticCodeChanges:false}
+ policy:{localFirst:true,externalFallback:false,sendConversationHistory:false,sendSecrets:false,automaticCodeChanges:false}
 });
 const stage=$("stage"),status=$("status"),state=$("state"),messages=$("messages"),input=$("input"),mic=$("mic"),send=$("send");
 const history=[{role:"system",content:"Ты Ирочка, доброжелательный семейный помощник. Отвечай по-русски, естественно, тепло и по делу. Не выдумывай факты. Если не знаешь, честно скажи."}];
