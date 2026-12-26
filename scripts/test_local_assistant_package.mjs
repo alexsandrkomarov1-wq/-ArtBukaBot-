@@ -158,7 +158,7 @@ try {
   }, null, { timeout: 5000 });
   await iraFrame.locator("#ira-wake-word").uncheck();
   await iraFrame.locator("#ira-theme").selectOption("dark");
-  assert.equal(await iraFrame.locator(".assistant").evaluate(el => el.classList.contains("ira-assistant-dark")), true,
+  assert.equal(await iraFrame.locator("section.assistant").evaluate(el => el.classList.contains("ira-assistant-dark")), true,
     "dark theme selection must update the assistant appearance");
   await iraFrame.locator("#ira-theme").selectOption("auto");
   await iraFrame.locator("#ira-settings-close").click();
