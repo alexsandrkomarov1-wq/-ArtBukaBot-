@@ -82,5 +82,6 @@ if not match or match.group(1) != release_sha:
 PY
 
 test "$(python3 -c 'import json; print(json.load(open("_site/release.json", encoding="utf-8"))["commit_sha"])')" = "$release_sha"
+python3 scripts/site_asset_parity.py --site-root ./_site --write
 grep -Fq "export const WORKER_BUILD_SHA = \"$release_sha\";" cloudflare/worker/src/release-identity.generated.js
 echo "Cloudflare Worker build prepared matching asset and runtime identities: $release_sha"
