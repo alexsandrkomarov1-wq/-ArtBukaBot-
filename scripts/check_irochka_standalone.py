@@ -72,7 +72,7 @@ checks={
 "external model status does not block text and voice chat":"Внешний локальный сервер · чат доступен" in page and "bridge.chat(JSON.stringify" in page,
 "context and thread limits":"--ctx-size 2048 --threads 4" in runtime,
 "owned process shutdown":"process_matches" in runtime and 'kill -TERM "$PID"' in runtime and "pkill" not in runtime,
-"idle shutdown":"120_000L" in activity and "stopOwnedModel" in activity,
+"runtime remains connected while app is open":"120_000L" not in activity and "idleStop" not in activity and "if(modelStartedByIra)runCatching{stopOwnedModel()}" in activity,
 "no WakeLock or forced third-party runtime dependency":"WakeLock" not in activity and "com.termux" in activity,
 "Termux permission":"com.termux.permission.RUN_COMMAND" in manifest,
 "Termux permission is requested by Android on first model start":"requestTermuxPermission.launch(TERMUX_PERMISSION)" in activity and "Доступ к Termux не разрешён" in activity and "Разрешение можно включить в настройках Android" in activity,
