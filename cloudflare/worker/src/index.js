@@ -524,3 +524,5 @@ export default {
 // Cross-platform release 1.2.10: rebuild Worker assets for this exact main SHA.
 
 // Ira desktop settings and launcher update: rebuild the independent Worker artifact from this exact main revision.
+
+// Ira desktop settings Chromium smoke-test selector fix: keep Worker build identity on this exact main revision.
