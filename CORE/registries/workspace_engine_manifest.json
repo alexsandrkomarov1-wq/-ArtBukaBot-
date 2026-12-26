@@ -123,7 +123,8 @@
         "astrology dictionary entries carry source IDs and missing entries do not generate text",
         "astrology codewords force Google Search and publish a sourced three-role answer in Irochka chat",
         "Google search queries never include private birth date, time, place, profile name or stored personal data",
-        "publication date is distinguished from the forecast target date"
+        "publication date is distinguished from the forecast target date",
+        "saved local natal profile and local transit result are connected to Irochka chat without sending birth data to Google"
       ],
       "known_limitations": [
         "planetary positions use Astronomy Engine 2.1.19; Ascendant and MC use a separate sidereal-time/mean-obliquity model and have their own uncertainty",
