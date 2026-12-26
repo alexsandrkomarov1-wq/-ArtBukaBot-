@@ -1,7 +1,7 @@
 // Release synchronization: keep this file in every platform-release commit so Workers Builds stamps the exact main SHA.
 import { sendTelegramText, sendTelegramFile } from "./telegram.js";
 import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
-// Release contract: each production main revision must rebuild this Worker so runtime and Pages asset SHAs converge.
+// Release contract: each production main revision rebuilds the Worker runtime and its own independent static artifact.
 // Ira context integration: the shared page reader, global page-index lookup and local PocketPal adapter ship in the same Pages/Worker source revision.
 // Cloud chat remains prompt-only; page context and conversation history stay on the selected local engine.
 // Platform release 1.2.19 carries the same shared site bundle into the Android and desktop packages.
