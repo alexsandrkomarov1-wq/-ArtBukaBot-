@@ -9,7 +9,7 @@ LOG_FILE="$STATE_DIR/llama-server.log"
 mkdir -p "$STATE_DIR"
 resolve_server() {
  local candidate
- for candidate in "$PREFIX/bin/llama-server-snapdragon" "$PREFIX/bin/llama-server"; do
+ for candidate in "$PREFIX/bin/llama-server-snapdragon" "$PREFIX/bin/llama-server" "$PREFIX/lib/node_modules/@mmmbuto/llama-cpp-termux-snapdragon/libexec/llama-server"; do
   if [ -f "$candidate" ] && [ -x "$candidate" ]; then printf '%s\n' "$candidate";return 0;fi
  done
  for candidate in "$PREFIX"/bin/llama-server*; do
