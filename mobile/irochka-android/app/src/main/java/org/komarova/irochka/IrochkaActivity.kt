@@ -316,7 +316,7 @@ class IrochkaActivity : ComponentActivity() {
   }
   val searchUrl="https://www.google.com/search?q="+java.net.URLEncoder.encode(query.take(300),"UTF-8")+"&num=5&filter=0"
   val (_,html)=getPublicPage(searchUrl,1_500_000)
-  if(Regex("(?is)(unusual traffic|our systems have detected|sorry/index|consent.google)").containsMatchIn(html))throw IOException("Google ограничил автоматический запрос или потребовал подтверждение. Попробуй повторить поиск позже.")
+  if(Regex("(?is)(unusual traffic|our systems have detected|sorry/index)").containsMatchIn(html))throw IOException("Google ограничил автоматический запрос или потребовал подтверждение. Попробуй повторить поиск позже.")
   val resultPattern=Regex("(?is)<a\\b([^>]*)href\\s*=\\s*[\"']([^\"']+)[\"']([^>]*)>\\s*<h3\\b[^>]*>(.*?)</h3>")
   val hrefPattern=Regex("(?i)href\\s*=\\s*[\"']([^\"']+)[\"']")
   val candidates=mutableListOf<Triple<String,String,String>>()
@@ -340,7 +340,7 @@ class IrochkaActivity : ComponentActivity() {
    val page=runCatching{getPublicPage(url).second}.getOrElse{""}
    val body=if(page.isBlank())"" else htmlText(page).take(3600)
    val pageTitle=Regex("(?is)<title[^>]*>(.*?)</title>").find(page)?.groupValues?.get(1)?.let{android.text.Html.fromHtml(it,android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()}?.take(180).orEmpty().ifBlank{title}
-   val date=if(page.isBlank())"" else extractPublicationDate(page)
+   val date=if(page.isBlank())extractPublicationDate(excerpt) else extractPublicationDate(page).ifBlank{extractPublicationDate(excerpt)}
    val content=body.ifBlank{excerpt}
    if(content.isNotBlank())collected.add(JSONObject().put("title",pageTitle).put("url",url).put("text",content).put("publishedAt",date).put("dateStatus",if(date.isBlank())"Дата публикации не подтверждена" else "Дата публикации: $date"))
   }
