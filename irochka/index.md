@@ -43,6 +43,7 @@ const ROUTING=Object.freeze({
  policy:{localFirst:true,externalFallback:false,sendConversationHistory:false,sendSecrets:false,automaticCodeChanges:false}
 });
 const stage=$("stage"),status=$("status"),state=$("state"),messages=$("messages"),input=$("input"),mic=$("mic"),send=$("send"),webmode=$("webmode");
+if(!bridge||typeof bridge.researchWeb!=="function"){webmode.disabled=true;webmode.title="Интернет-поиск доступен в отдельном Android-приложении";}
 const history=[{role:"system",content:"Ты Ирочка, доброжелательный семейный помощник. Отвечай по-русски, естественно, тепло и по делу. Не выдумывай факты. Если не знаешь, честно скажи."}];
 let busy=false,callbackCounter=0,directRequestId=null,chatTimeout=null,internetModeEnabled=false,webResearchTimeout=null;
 function setMode(mode,label){stage.classList.toggle("is-speaking",mode==="speaking");stage.classList.toggle("is-listening",mode==="listening");state.textContent=label||({idle:"Ожидаю разговора",listening:"Слушаю тебя",thinking:"Думаю…",speaking:"Говорю"}[mode]||"Готова");}

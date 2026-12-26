@@ -289,6 +289,14 @@ class IrochkaActivity : ComponentActivity() {
    .replace(Regex("[\\t\\x0B\\f\\r ]+")," ").replace(Regex(" *\\n *"),"\n").replace(Regex("\\n{3,}"),"\n\n").trim()
  }
  private fun performWebResearch(query:String):JSONObject{
+  val directUrl=Regex("https://[^\\s<>\\\"']+").find(query)?.value?.trimEnd('.',',',';',')',']')
+  if(!directUrl.isNullOrBlank()){
+   val (_,page)=getPublicPage(directUrl)
+   val text=htmlText(page).take(3600)
+   if(text.isBlank())throw IOException("Не удалось извлечь текст из указанной страницы.")
+   val title=Regex("(?is)<title[^>]*>(.*?)</title>").find(page)?.groupValues?.get(1)?.let{android.text.Html.fromHtml(it,android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()}?.take(180).orEmpty().ifBlank{directUrl}
+   return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","direct-https").put("results",JSONArray().put(JSONObject().put("title",title).put("url",directUrl).put("text",text)))
+  }
   val searchUrl="https://html.duckduckgo.com/html/?q="+java.net.URLEncoder.encode(query.take(300),"UTF-8")
   val (_,html)=getPublicPage(searchUrl,900000)
   val anchorPattern=Regex("(?is)<a\\b([^>]*)>(.*?)</a>")
