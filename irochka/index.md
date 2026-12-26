@@ -43,7 +43,7 @@ const ROUTING=Object.freeze({
 });
 const stage=$("stage"),status=$("status"),state=$("state"),messages=$("messages"),input=$("input"),mic=$("mic"),send=$("send");
 const history=[{role:"system",content:"Ты Ирочка, доброжелательный семейный помощник. Отвечай по-русски, естественно, тепло и по делу. Не выдумывай факты. Если не знаешь, честно скажи."}];
-let busy=false,callbackCounter=0;
+let busy=false,callbackCounter=0,directRequestId=null,chatTimeout=null;
 function setMode(mode,label){stage.classList.toggle("is-speaking",mode==="speaking");stage.classList.toggle("is-listening",mode==="listening");state.textContent=label||({idle:"Ожидаю разговора",listening:"Слушаю тебя",thinking:"Думаю…",speaking:"Говорю"}[mode]||"Готова");}
 function addMessage(role,text,error=false){const node=document.createElement("div");node.className="msg "+(role==="user"?"user":"bot")+(error?" error":"");node.textContent=String(text||"");messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
 function setBusy(value){busy=value;send.disabled=value;input.disabled=value;}
@@ -51,10 +51,16 @@ function speak(text){if(bridge&&typeof bridge.speak==="function")bridge.speak(St
 function sendText(value){
  const prompt=String(value||"").trim();if(!prompt||busy)return;
  input.value="";addMessage("user",prompt);history.push({role:"user",content:prompt});while(history.length>9)history.splice(1,2);
- setBusy(true);setMode("thinking","Три товарища обсуждают запрос…");status.textContent="Аналитик → проверяющий → общий ответ";
+ setBusy(true);
  if(!bridge||typeof bridge.chat!=="function"){setBusy(false);addMessage("assistant","Нативное подключение к Termux не найдено.",true);setMode("idle");return;}
- triadState={prompt,phase:"analyst",analysis:"",review:"",requestId:""};
- runTriadPhase();
+ const simpleGreeting=/^(привет|здравствуй|здравствуйте|доброе утро|добрый день|добрый вечер|как дела|ты здесь|ирочка[,! ]*)/i.test(prompt)&&prompt.split(/\s+/).length<=8;
+ if(simpleGreeting){
+  triadState=null;directRequestId="direct-"+Date.now()+"-"+(++callbackCounter);setMode("thinking","Отправляю приветствие локальной модели…");status.textContent="Запрос отправлен в локальный терминал";
+  if(chatTimeout)clearTimeout(chatTimeout);const requestId=directRequestId;chatTimeout=setTimeout(()=>{if(directRequestId===requestId){directRequestId=null;setBusy(false);setMode("idle");status.textContent="Локальная модель не ответила";addMessage("assistant","Ответ не пришёл за 75 секунд. Проверь, что локальная модель работает в Termux.",true);}},75000);
+  bridge.chat(JSON.stringify({messages:[history[0],{role:"user",content:prompt}],temperature:0.45,max_tokens:128,stream:false}),requestId);return;
+ }
+ directRequestId=null;setMode("thinking","Три товарища обсуждают запрос…");status.textContent="Аналитик → проверяющий → общий ответ";
+ triadState={prompt,phase:"analyst",analysis:"",review:"",requestId:""};runTriadPhase();
 }
 let triadState=null;
 function runTriadPhase(){
@@ -74,6 +80,12 @@ function finishTriadError(message){
 }
 window.IraApp={
  resolveChat(id,result){
+  if(directRequestId===id){
+   directRequestId=null;if(chatTimeout){clearTimeout(chatTimeout);chatTimeout=null;}
+   if(!result||!result.ok){setBusy(false);setMode("idle");status.textContent="Ошибка локального подключения";addMessage("assistant",result?.error||"Локальная модель не ответила.",true);return;}
+   const answer=String(result.text||"").trim();if(!answer){setBusy(false);setMode("idle");addMessage("assistant","Локальная модель вернула пустой ответ.",true);return;}
+   history.push({role:"assistant",content:answer});while(history.length>9)history.splice(1,2);addMessage("assistant",answer);status.textContent="Ответ получен от локальной модели · "+(result.model||"локальный runtime");setBusy(false);setMode("idle");speak(answer);return;
+  }
   if(!triadState||id!==triadState.requestId)return;
   if(!result||!result.ok){finishTriadError(result?.error||"Локальная модель не ответила.");return;}
   const text=String(result.text||"").trim();if(!text){finishTriadError("Локальная модель вернула пустой ответ.");return;}
