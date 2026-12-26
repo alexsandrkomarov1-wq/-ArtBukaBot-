@@ -526,3 +526,5 @@ export default {
 // Ira desktop settings and launcher update: rebuild the independent Worker artifact from this exact main revision.
 
 // Ira desktop settings Chromium smoke-test selector fix: keep Worker build identity on this exact main revision.
+
+// Health navigation routing regression check: rebuild the independent Worker for this exact revision.
