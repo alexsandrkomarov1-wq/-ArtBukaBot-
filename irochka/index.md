@@ -94,8 +94,9 @@ window.IraApp={
   history.push({role:"assistant",content:text});while(history.length>9)history.splice(1,2);
   triadState=null;addMessage("assistant",text);status.textContent="Три проверки завершены · "+(result.model||"локальная модель");setBusy(false);setMode("idle");speak(text);
  },
-onListening(){mic.dataset.listening="true";setMode("listening");status.textContent="Слушаю тебя…";},
- onResult(text){mic.dataset.listening="false";setMode("idle");sendText(text);},
+onListening(){mic.dataset.listening="true";input.value="";setMode("listening");status.textContent="Слушаю тебя…";},
+onPartialResult(text){input.value=String(text||"");status.textContent="Распознаю: "+String(text||"");},
+ onResult(text){mic.dataset.listening="false";input.value=String(text||"");status.textContent="Речь распознана, отправляю в локальную модель…";setMode("thinking","Речь распознана");sendText(text);},
  onSpeechStart(){setMode("speaking");status.textContent="Ирочка говорит…";},
  onSpeechDone(){setMode("idle");status.textContent="Готова продолжить";},
  onError(message){mic.dataset.listening="false";setMode("idle");status.textContent=String(message||"Голосовая функция недоступна");if(message)addMessage("assistant",message,true);setBusy(false);},
