@@ -48,6 +48,8 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 .ira-settings-field select{width:100%;min-width:0;padding:.5rem;border:1px solid #d8cde2;border-radius:8px;background:#fff;color:#51465f}
 .ira-settings-danger{border-color:#e4b7b2!important;color:#93443d!important}
 .assistant.ira-assistant-dark .assistant-card,.assistant.ira-assistant-dark .ira-settings-panel,.assistant.ira-assistant-dark .ira-settings-card{background:#292431;color:#f2edf7;border-color:#51465f}
+.assistant.ira-assistant-dark .assistant-avatar{background:radial-gradient(ellipse at 50% 42%,#44384f,#292431 72%)}
+html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
 .assistant.ira-assistant-dark .assistant-answer,.assistant.ira-assistant-dark .ira-settings-card{background:#211e28}
 .assistant.ira-assistant-dark .assistant-message.assistant{background:#34303d;color:#f2edf7;border-color:#51465f}
 .assistant.ira-assistant-dark .assistant-message.user{background:#51415f;color:#fff;border-color:#66517d}
@@ -64,7 +66,7 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
   <section class="ira-settings-card"><h3>Очистить историю</h3><p>Удалить историю поисковых запросов и кэш Ирочки на этом устройстве.</p><button type="button" class="assistant-chip ira-settings-danger" id="ira-clear-history">Очистить историю</button><p class="ira-settings-muted">Локальные карточки, фотографии и файлы семьи не затрагиваются. Офлайн-кэш самого приложения сохраняется.</p></section>
   <section class="ira-settings-card"><h3>Мои устройства</h3><p id="ira-devices-status" role="status">Общий реестр устройств пока не подключён. Здесь не будут показываться вымышленные устройства.</p><button type="button" class="assistant-chip" id="ira-devices-connect">Подключение к локальной ИИ</button></section>
   <section class="ira-settings-card"><h3>Основные</h3>
-   <label class="ira-settings-option"><input id="ira-wake-word" type="checkbox"> <span><strong>Откликаться на «Ирочка»</strong><small>Ира активируется, если вы позовёте её по имени в приложении. Требуется разрешение на микрофон; прослушивание работает только пока открыт помощник.</small></span></label>
+   <label class="ira-settings-option"><input id="ira-wake-word" type="checkbox"> <span><strong>Откликаться на «Ирочка»</strong><small>Ира активируется, если вы позовёте её по имени в приложении. Требуется разрешение на микрофон; прослушивание работает только пока открыт помощник. Распознавание выполняет браузер; обработка аудио зависит от браузера и может требовать интернет.</small></span></label>
    <div class="ira-settings-field"><label for="ira-news-source"><strong>Утренний эфир</strong><small>Источник новостей</small></label><select id="ira-news-source"><option value="rbc">РБК Новости</option></select></div>
    <div class="ira-settings-field"><label for="ira-theme"><strong>Тёмная тема</strong></label><select id="ira-theme"><option value="auto">Автоматический режим</option><option value="dark">Включена</option><option value="light">Выключена</option></select></div>
    <p class="ira-settings-muted" id="ira-wake-status" role="status">Активация по имени выключена.</p>
