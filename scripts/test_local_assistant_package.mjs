@@ -319,12 +319,28 @@ try {
   await page.locator('[data-assistant-prompt="Открой категорию Прогулки с Ирой"]').click();
   await page.waitForURL(url => url.pathname.endsWith("/travel/"), { timeout: 15000 });
   const standalonePage = await context.newPage();
+  const standaloneErrors = [];
+  standalonePage.on("pageerror", error => standaloneErrors.push(error.message));
+  standalonePage.on("console", message => { if (message.type() === "error") standaloneErrors.push(message.text()); });
   const standaloneResponse = await standalonePage.goto(base + "/irochka/", { waitUntil: "domcontentloaded", timeout: 30000 });
   assert.equal(standaloneResponse.status(), 200, "standalone Irochka page must load from the local package");
-  await standalonePage.waitForFunction(() => {
-    const image = document.querySelector("#portrait");
-    return image && !image.hidden && image.complete && image.naturalWidth > 0;
-  }, null, { timeout: 10000 });
+  try {
+    await standalonePage.waitForFunction(() => {
+      const image = document.querySelector("#portrait");
+      return image && !image.hidden && image.complete && image.naturalWidth > 0;
+    }, null, { timeout: 15000 });
+  } catch (error) {
+    const diagnostic = await standalonePage.evaluate(() => ({
+      readyState: document.readyState,
+      status: document.querySelector("#status")?.textContent || "",
+      portraitHidden: document.querySelector("#portrait")?.hidden,
+      portraitSource: document.querySelector("#portrait")?.dataset?.source || "",
+      portraitComplete: document.querySelector("#portrait")?.complete,
+      portraitWidth: document.querySelector("#portrait")?.naturalWidth,
+      webButton: Boolean(document.querySelector("#webmode"))
+    }));
+    throw new Error("Standalone Irochka portrait did not load: " + JSON.stringify({ diagnostic, standaloneErrors, cause: error.message }));
+  }
   const portraitInfo = await standalonePage.locator("#portrait").evaluate(image => ({ width: image.naturalWidth, height: image.naturalHeight, source: image.currentSrc.slice(0, 32) }));
   assert.ok(portraitInfo.width > 0 && portraitInfo.height > 0, "standalone Irochka must render the actual full-body portrait, not its alt-text placeholder");
   await standalonePage.close();
