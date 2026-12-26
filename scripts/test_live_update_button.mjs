@@ -6,6 +6,7 @@ const targets = [
   { name: "Cloudflare Worker", url: "https://artbukabot.alexsandr-komarov1.workers.dev/" }
 ];
 const browser = await chromium.launch({ headless: true });
+const paritySnapshots = [];
 try {
   for (const target of targets) {
     const context = await browser.newContext({ serviceWorkers: "allow" });
@@ -50,6 +51,32 @@ try {
     assert.doesNotMatch(menuLabel, /ПРОСТРАНСТВА/i, target.name + " must not expose the legacy Spaces menu label");
     const menuBackLabel = (await page.locator('[data-kc-nav-back="1"]').textContent()) || "";
     assert.match(menuBackLabel.trim(), /^(← Разделы|← Back|← 返回|← Indietro)$/, target.name + " must use the localized Sections back label");
+    const homeParity = await page.evaluate(() => {
+      const path = value => {
+        try { const url = new URL(value, location.href); return url.pathname + url.search; }
+        catch { return String(value || ""); }
+      };
+      const style = selector => {
+        const node = document.querySelector(selector);
+        if (!node) return null;
+        const css = getComputedStyle(node);
+        return { display: css.display, color: css.color, backgroundColor: css.backgroundColor,
+          backgroundImage: css.backgroundImage, fontFamily: css.fontFamily };
+      };
+      return {
+        title: document.title,
+        heading: document.querySelector("main h1, h1")?.textContent?.trim() || "",
+        menuLabel: document.querySelector(".kc-menu-toggle")?.textContent?.trim() || "",
+        backLabel: document.querySelector('[data-kc-nav-back="1"]')?.textContent?.trim() || "",
+        menuText: document.querySelector(".kc-menu-root")?.textContent?.replace(/\s+/g, " ").trim() || "",
+        stylesheets: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => path(node.href)).sort(),
+        heroStyle: style(".kc-home-hero"),
+        bodyStyle: style("body"),
+        images: Array.from(document.querySelectorAll("main img")).map(node => ({
+          src: path(node.currentSrc || node.src), alt: node.alt || ""
+        })).sort((a,b) => a.src.localeCompare(b.src))
+      };
+    });
     const iraLauncher = page.locator(".kc-ira-launcher");
     await iraLauncher.waitFor({ state: "visible", timeout: 30000 });
     await iraLauncher.click();
@@ -109,6 +136,29 @@ try {
     await standaloneCanvas.waitFor({ state: "visible", timeout: 30000 });
     const appearance = standaloneAssistant.locator("#ira-appearance");
     await appearance.waitFor({ state: "visible", timeout: 15000 });
+    const assistantParity = await standaloneAssistant.evaluate(() => {
+      const canvas = document.querySelector('canvas[data-ira-3d][data-rendered="true"]');
+      const portrait = document.querySelector(".assistant-fullbody");
+      const css = node => {
+        if (!node) return null;
+        const value = getComputedStyle(node);
+        return { display: value.display, visibility: value.visibility, opacity: value.opacity,
+          backgroundColor: value.backgroundColor, backgroundImage: value.backgroundImage };
+      };
+      const path = value => {
+        try { const url = new URL(value, location.href); return url.pathname + url.search; }
+        catch { return String(value || ""); }
+      };
+      return {
+        heading: document.querySelector("h1")?.textContent?.trim() || "",
+        avatar: { rendered: canvas?.dataset.rendered || "", source: canvas?.dataset.source || "",
+          appearance: canvas?.dataset.appearance || "", style: css(canvas) },
+        portrait: { src: path(portrait?.currentSrc || portrait?.src), loaded: Boolean(portrait?.naturalWidth) },
+        avatarPanel: css(document.querySelector(".assistant-avatar")),
+        stylesheets: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => path(node.href)).sort()
+      };
+    });
+    paritySnapshots.push({ name: target.name, home: homeParity, assistant: assistantParity });
     const appearanceBefore = await standaloneCanvas.getAttribute("data-appearance");
     await appearance.click();
     const appearanceAfter = await standaloneCanvas.getAttribute("data-appearance");
@@ -194,6 +244,11 @@ try {
     console.log("Checked " + target.name + ": update UI is independent; Pages/Worker SHA equality is not required.");
     await context.close();
   }
+  assert.deepEqual(paritySnapshots[1].home, paritySnapshots[0].home,
+    "GitHub Pages and Cloudflare Worker homepage markup, stylesheets, hero and images must match");
+  assert.deepEqual(paritySnapshots[1].assistant, paritySnapshots[0].assistant,
+    "GitHub Pages and Cloudflare Worker assistant splash, avatar and stylesheets must match");
+  console.log("Verified byte-level asset parity and browser-level homepage/assistant UI parity across both origins.");
 } finally {
   await browser.close();
 }
