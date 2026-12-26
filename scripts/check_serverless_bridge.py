@@ -126,6 +126,8 @@ assert "github-pages (233)" in GEM_LOCK and "jekyll (3.10.0)" in GEM_LOCK
 assert "ruby 3.4.11" in GEM_LOCK and "2.6.9" in GEM_LOCK
 assert (ROOT / ".ruby-version").read_text(encoding="utf-8").strip() == "3.4.11"
 assert (ROOT / ".python-version").read_text(encoding="utf-8").strip() == "3.12"
+assert (ROOT / "cloudflare/worker/.ruby-version").read_text(encoding="utf-8").strip() == "3.4.11"
+assert (ROOT / "cloudflare/worker/.python-version").read_text(encoding="utf-8").strip() == "3.12"
 assert 'bundle _2.6.9_ check' in WORKER_BUILD
 assert 'bundle _2.6.9_ exec jekyll build' in WORKER_BUILD
 assert 'BUNDLE_FROZEN=true' in WORKER_BUILD
