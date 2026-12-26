@@ -314,7 +314,7 @@ try {
   assert.deepEqual(errors, [], "local package must not throw uncaught JavaScript errors");
 
 
-  const categoryDisclosure = page.locator(".assistant-sections");
+  const categoryDisclosure = page.locator("details.assistant-sections").filter({ hasText: "Быстрые занятия" });
   if (!(await categoryDisclosure.evaluate(element => element.open))) await categoryDisclosure.locator("summary").click();
   await page.locator('[data-assistant-prompt="Открой категорию Прогулки с Ирой"]').click();
   await page.waitForURL(url => url.pathname.endsWith("/travel/"), { timeout: 15000 });
