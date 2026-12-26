@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 set -Eeuo pipefail
-ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
+ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd)"
 cd "$ROOT"
 if [[ "${WORKERS_CI:-}" != "1" ]]; then echo "This build must run inside Cloudflare Workers Builds." >&2; exit 1; fi
 release_sha="${WORKERS_CI_COMMIT_SHA:-}"
@@ -8,10 +8,26 @@ if [[ ! "$release_sha" =~ ^[0-9a-f]{40}$ ]]; then echo "Invalid WORKERS_CI_COMMI
 if [[ "${WORKERS_CI_BRANCH:-}" != "main" ]]; then echo "Production Worker builds are restricted to main." >&2; exit 1; fi
 
 # Build an independent disaster-recovery copy. Never fetch Pages during build or requests.
-command -v ruby >/dev/null || { echo "Ruby is required for the independent Jekyll build." >&2; exit 1; }
+test -s .ruby-version
+test -s .python-version
+test -s Gemfile.lock
+ruby_version="$(tr -d '[:space:]' < .ruby-version)"
+actual_ruby="$(ruby -e 'print RUBY_VERSION')"
+if [[ "$actual_ruby" != "$ruby_version" ]]; then
+  echo "Ruby version mismatch: expected $ruby_version, got $actual_ruby." >&2
+  exit 1
+fi
 command -v bundle >/dev/null || { echo "Bundler is required for the independent Jekyll build." >&2; exit 1; }
-bundle check || bundle install --jobs 4 --retry 3
-bundle exec jekyll build --destination ./_site
+bundle _2.6.9_ --version
+export BUNDLE_FROZEN=true
+bundle _2.6.9_ check || bundle _2.6.9_ install --jobs 4 --retry 3
+
+# Pages and Worker generate the same launcher icons before their independent Jekyll builds.
+python3 -m venv .venv
+.venv/bin/python -m pip install --disable-pip-version-check "Pillow==13.0.0"
+.venv/bin/python scripts/generate_pwa_icons.py
+
+bundle _2.6.9_ exec jekyll build --source ./ --destination ./_site
 
 python3 - "$release_sha" <<'PY'
 import json, sys
@@ -23,7 +39,7 @@ if not (root / "index.html").is_file():
     "project_uid": "KCORE-7F3A6B2E-2026-0001",
     "commit_sha": sys.argv[1],
     "artifact": "cloudflare-worker-independent-site"
-}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
 PY
 python3 scripts/site_asset_parity.py --site-root ./_site --write
 mkdir -p cloudflare/worker/src
