@@ -61,7 +61,7 @@ function addAssistantLink(url,label){const node=document.createElement("a");node
 let siteSearchContext=null;
 function wantsSiteSearch(prompt){return /на сайте komarova_core|в komarova_core|в нашем приложении|на нашем сайте|внутренн[а-яё]* поиск|раздел сайта|каталог сайта/i.test(prompt);}
 function wantsAstrologyResearch(prompt){return /астроразбор|астропоиск|гороскоп|транзит[а-яё]*|астрологическ[а-яё]* прогноз/i.test(String(prompt||""));}
-function webQueryForPrompt(prompt){if(!wantsAstrologyResearch(prompt))return prompt;const sign=zodiacFromPrompt(prompt);return "астрологический прогноз и транзиты на "+requestedDate(prompt)+(sign?" знак "+sign:"")+" эфемериды расчёт положений планет традиционные толкования источники";}
+function webQueryForPrompt(prompt){if(!wantsAstrologyResearch(prompt))return prompt;const sign=zodiacFromPrompt(prompt),topic=[];if(/любов|отношен|партн[её]р/i.test(prompt))topic.push("отношения");if(/работ|карьер|професс/i.test(prompt))topic.push("работа карьера");if(/деньг|финанс|ресурс/i.test(prompt))topic.push("финансы");if(/семь|домашн/i.test(prompt))topic.push("семья");if(/уч[её]б|обуч|экзамен/i.test(prompt))topic.push("обучение");return ["астрологический прогноз и транзиты",topic.join(" "), "на "+requestedDate(prompt),sign?"знак "+sign:"","эфемериды расчёт положений планет традиционные толкования источники"].filter(Boolean).join(" ");}
 function requestWebResearch(prompt){
  return new Promise((resolve,reject)=>{
   if(!bridge||typeof bridge.researchWeb!=="function"){reject(new Error("Интернет-модуль доступен только в отдельном Android-приложении."));return;}
