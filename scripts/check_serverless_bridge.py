@@ -61,8 +61,8 @@ assert "ALLOWED_ORIGINS" in WORKER and "Access-Control-Allow-Origin" in WORKER
 assert 'const pagesBasePath = "/-ArtBukaBot-"' in WORKER
 assert 'url.pathname.startsWith(pagesBasePath + "/")' in WORKER
 assert "return env.ASSETS.fetch(request);" in WORKER
-assert 'fetchWorkerSiteFile("/release.json", null, env)' in WORKER
-assert 'fetchWorkerSiteFile("/site-assets.sha256.json", null, env)' in WORKER
+assert 'fetchWorkerSiteFile("/release.json", request, env)' in WORKER
+assert 'fetchWorkerSiteFile("/site-assets.sha256.json", request, env)' in WORKER
 assert 'directory = "../../_site"' in CONFIG
 assert 'binding = "ASSETS"' in CONFIG
 assert "run_worker_first = true" in CONFIG
