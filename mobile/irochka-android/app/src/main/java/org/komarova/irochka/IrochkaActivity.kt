@@ -57,8 +57,8 @@ class IrochkaActivity : ComponentActivity() {
  private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
   if(granted){
    worker.execute{
-    val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Termux запустился, но локальная модель не появилась в /v1/models.")}
-    runOnUiThread{if(result.isSuccess)notifyJs("onModelStarted","Доступ к терминалу разрешён. Локальная модель подключена: ${result.getOrNull()}")else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
+    val result=runCatching{ensureLocalServer();val id=loadedModelId()?:throw IOException("Termux запустился, но локальная модель не появилась в /v1/models.");id to modelStartedByIra}
+    runOnUiThread{if(result.isSuccess){val (id,owned)=result.getOrThrow();notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через Termux: $id" else "Подключена уже работающая внешняя модель: $id. Её процесс остаётся под управлением исходного приложения.")}else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
    }
   }else notifyJs("onError","Доступ к Termux не разрешён. Разрешение можно включить в настройках Android для приложения «Ирочка».")
  }
@@ -79,7 +79,7 @@ class IrochkaActivity : ComponentActivity() {
     val result=runCatching{
      if(!serverHealthy())throw IOException("Локальный сервер пока не запущен.")
      val server=discoverModelServer()?:throw IOException("На устройстве не найден локальный OpenAI-совместимый runtime с доступной моделью.")
-     JSONObject().put("ok",true).put("model",server.second.first()).put("endpoint",server.first).put("mode","local-only")
+     JSONObject().put("ok",true).put("model",server.second.first()).put("endpoint",server.first).put("ownedByIra",modelStartedByIra).put("mode","local-only")
     }.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Проверка локальной связи не удалась.")}
     val js="window.IraApp&&window.IraApp.resolveConnection&&window.IraApp.resolveConnection($result)"
     runOnUiThread{webView?.evaluateJavascript(js,null)}
@@ -101,13 +101,15 @@ class IrochkaActivity : ComponentActivity() {
     worker.execute{
      val active=loadedModelId()
      if(active.isNullOrBlank()){
-      val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Runtime запущен, но модель не появилась в /v1/models.")}
-      runOnUiThread{if(result.isSuccess)notifyJs("onModelStarted","Локальная модель подключена: ${result.getOrNull()}")else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
+      val result=runCatching{ensureLocalServer();val id=loadedModelId()?:throw IOException("Runtime запущен, но модель не появилась в /v1/models.");id to modelStartedByIra}
+      runOnUiThread{if(result.isSuccess){val (id,owned)=result.getOrThrow();notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через Termux: $id" else "Подключена уже работающая внешняя модель: $id.")}else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
+     }else if(!modelStartedByIra){
+      runOnUiThread{notifyJs("onExternalModel","Обнаружена работающая внешняя модель: $active. Подключаю чат к ней, но не останавливаю чужой процесс.")}
      }else{
-      val stopped=runCatching{runTermuxCommand("stop");Thread.sleep(11_000L);loadedModelId()}
+      val stopped=runCatching{runTermuxCommand("stop");repeat(15){Thread.sleep(1000L);if(loadedModelId().isNullOrBlank())return@runCatching true};false}
       runOnUiThread{
-       if(stopped.isSuccess&&stopped.getOrNull().isNullOrBlank())notifyJs("onModelStopped","Собственный локальный процесс Ирочки остановлен.")
-       else notifyJs("onExternalModel","Обнаружена работающая внешняя модель: ${active}. Её не останавливаю; управляйте ею в приложении, которое её запустило.")
+       if(stopped.isSuccess&&stopped.getOrNull()==true){modelStartedByIra=false;notifyJs("onModelStopped","Собственный локальный процесс Ирочки остановлен.")}
+       else notifyJs("onError","Termux не подтвердил остановку собственного процесса Ирочки. Чужие процессы не затрагивались.")
       }
      }
     }
@@ -231,8 +233,12 @@ class IrochkaActivity : ComponentActivity() {
    putExtra("com.termux.RUN_COMMAND_WORKDIR",TERMUX_HOME)
    putExtra("com.termux.RUN_COMMAND_RUNNER","app-shell")
    putExtra("com.termux.RUN_COMMAND_BACKGROUND",true)
+   putExtra("com.termux.RUN_COMMAND_COMMAND_LABEL",if(action=="start")"Ирочка: запуск локального ИИ" else "Ирочка: остановка собственного ИИ")
+   putExtra("com.termux.RUN_COMMAND_COMMAND_DESCRIPTION","Управление локальным llama-server Ирочки в Termux. Используется только 127.0.0.1:8080; чужие процессы не останавливаются.")
+   putExtra("com.termux.RUN_COMMAND_COMMAND_HELP","Разреши com.termux.permission.RUN_COMMAND для приложения Ирочка и allow-external-apps=true в ~/.termux/termux.properties.")
   }
-  startService(intent)
+  val started=startService(intent)
+  if(started==null)throw IOException("Android не смог передать команду сервису com.termux.app.RunCommandService.")
  }
  private fun stopOwnedModel(force:Boolean=false){
   mainHandler.removeCallbacks(idleStop)

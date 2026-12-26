@@ -114,9 +114,10 @@ if(bridge&&typeof bridge.checkConnection==="function"){
  bridge.checkConnection("startup-"+Date.now());
 }else if(!bridge)status.textContent="Открой Ирочку из отдельного Android-приложения";
 window.IraApp.resolveConnection=function(result){
- if(result&&result.ok){status.textContent="Подключена локальная модель · "+result.model;setMode("idle","Локальная модель готова");$("power").textContent="Выключить ИИ";}
- else{status.textContent="Локальная модель запустится при первом сообщении";setMode("idle","Локальный режим · без облачных расходов");$("power").textContent="Запустить ИИ";}
- $("power").disabled=false;
+ if(result&&result.ok){
+  if(result.ownedByIra){status.textContent="Собственный runtime Ирочки подключён · "+result.model;setMode("idle","Локальная модель Ирочки готова");$("power").textContent="Выключить ИИ";$("power").disabled=false;}
+  else{status.textContent="Подключена уже работающая модель · "+result.model+" · "+(result.endpoint||"127.0.0.1");setMode("idle","Внешний локальный сервер · чат доступен");$("power").textContent="Внешний ИИ подключён";$("power").disabled=true;}
+ }else{status.textContent="Локальная модель запустится через Termux при нажатии «Запустить ИИ» или первом сообщении";setMode("idle","Локальный режим · без облачных расходов");$("power").textContent="Запустить ИИ";$("power").disabled=false;}
 };
 })();
 </script></body></html>
