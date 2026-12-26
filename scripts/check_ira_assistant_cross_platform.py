@@ -1,4 +1,5 @@
 from pathlib import Path
+import re
 import sys
 root = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
 def read(path):
@@ -180,6 +181,20 @@ checks.update({
     "wake phrase matching supports Russian Unicode letters": "ирочк[аеиу]?" in read("assets/js/ira-assistant-settings.js") and "\\p{L}" in read("assets/js/ira-assistant-settings.js"),
     "wake phrase explains browser-side audio processing and possible Internet use": "обработка аудио зависит от браузера и может требовать интернет" in page,
 })
+# Keep Russian interface words in Cyrillic; product names remain separate words.
+def mixed_script_hyphenated_words(source):
+    words = re.findall(r"[A-Za-zА-Яа-яЁё0-9]+(?:-[A-Za-zА-Яа-яЁё0-9]+)+", source)
+    return sorted({word for word in words if re.search(r"[A-Za-z]", word) and re.search(r"[А-Яа-яЁё]", word)})
+
+mixed_ui_words = {
+    "assistant/index.md": mixed_script_hyphenated_words(page),
+    "assets/js/live-assistant.js": mixed_script_hyphenated_words(runtime),
+    "desktop/main.cjs": mixed_script_hyphenated_words(desktop),
+}
+checks["Russian assistant interface has no words that mix Latin and Cyrillic letters"] = not any(mixed_ui_words.values())
+if any(mixed_ui_words.values()):
+    print("Mixed-script assistant words:", mixed_ui_words)
+
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
