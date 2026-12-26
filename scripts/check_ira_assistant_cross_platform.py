@@ -145,7 +145,9 @@ checks.update({
 catalog = read("assets/js/ira-page-context.js")
 ira_core = read("desktop/ira-core.cjs")
 ai_bridge = read("tools/local-ai-bridge.ps1")
+worker = read("cloudflare/worker/src/index.js")
 checks.update({
+    "Cloud AI prompt preserves creative requests and does not redirect stories to site pages": "Выполняй просьбы рассказать историю" in worker and "Не перенаправляй творческие запросы на страницы сайта" in worker and "требуется явная команда открыть или перейти" in worker,
     "Ira exposes a versioned command guide with conversation, creative, navigation and voice examples": "const assistantGuide = {" in catalog and "Истории и сказки" in catalog and "Голосовой диалог" in catalog and "window.KCIraCommandGuide = assistantGuide" in catalog,
     "Ira help request returns the real command guide without requiring a model": "function commandHelpText()" in runtime and "isCommandHelpRequest(prompt)" in runtime and "saveDialogueHistory()" in runtime and 'data-assistant-prompt="Покажи справочник команд"' in page,
     "Ira treats creative requests as conversation and navigates only on explicit open or go-to intent": "if(!navigationIntent)return null;" in runtime and "navigationIntent=" in runtime,
