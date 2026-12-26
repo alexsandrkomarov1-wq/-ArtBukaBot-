@@ -53,6 +53,14 @@ class IrochkaActivity : ComponentActivity() {
  private val mainHandler=Handler(Looper.getMainLooper())
  private val idleStop=Runnable{if(activeRequests==0&&modelStartedByIra)stopOwnedModel()}
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
+ private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+  if(granted){
+   worker.execute{
+    val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Termux запустился, но локальная модель не появилась в /v1/models.")}
+    runOnUiThread{if(result.isSuccess)notifyJs("onModelStarted","Доступ к терминалу разрешён. Локальная модель подключена: ${result.getOrNull()}")else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
+   }
+  }else notifyJs("onError","Доступ к Termux не разрешён. Разрешение можно включить в настройках Android для приложения «Ирочка».")
+ }
 
  inner class IraBridge {
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
@@ -83,17 +91,23 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun speak(text:String){runOnUiThread{val msg=text.take(1800);if(ttsReady)speakNative(msg)else pendingSpeech=msg}}
   @JavascriptInterface fun stopSpeaking(){runOnUiThread{pendingSpeech=null;textToSpeech?.stop()}}
   @JavascriptInterface fun toggleModel(){
-   worker.execute{
+   runOnUiThread{
     mainHandler.removeCallbacks(idleStop)
-    val active=loadedModelId()
-    if(active.isNullOrBlank()){
-     val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Runtime запущен, но модель не появилась в /v1/models.")}
-     runOnUiThread{if(result.isSuccess)notifyJs("onModelStarted","Локальная модель подключена: ${result.getOrNull()}")else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
-    }else{
-     val stopped=runCatching{runTermuxCommand("stop");Thread.sleep(11_000L);loadedModelId()}
-     runOnUiThread{
-      if(stopped.isSuccess&&stopped.getOrNull().isNullOrBlank())notifyJs("onModelStopped","Собственный локальный процесс Ирочки остановлен.")
-      else notifyJs("onExternalModel","Обнаружена работающая внешняя модель: ${active}. Её не останавливаю; управляйте ею в приложении, которое её запустило.")
+    if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
+     requestTermuxPermission.launch(TERMUX_PERMISSION)
+     return@runOnUiThread
+    }
+    worker.execute{
+     val active=loadedModelId()
+     if(active.isNullOrBlank()){
+      val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Runtime запущен, но модель не появилась в /v1/models.")}
+      runOnUiThread{if(result.isSuccess)notifyJs("onModelStarted","Локальная модель подключена: ${result.getOrNull()}")else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
+     }else{
+      val stopped=runCatching{runTermuxCommand("stop");Thread.sleep(11_000L);loadedModelId()}
+      runOnUiThread{
+       if(stopped.isSuccess&&stopped.getOrNull().isNullOrBlank())notifyJs("onModelStopped","Собственный локальный процесс Ирочки остановлен.")
+       else notifyJs("onExternalModel","Обнаружена работающая внешняя модель: ${active}. Её не останавливаю; управляйте ею в приложении, которое её запустило.")
+      }
      }
     }
    }
