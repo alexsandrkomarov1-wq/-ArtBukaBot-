@@ -147,7 +147,7 @@ ira_core = read("desktop/ira-core.cjs")
 ai_bridge = read("tools/local-ai-bridge.ps1")
 checks.update({
     "Ira exposes a versioned command guide with conversation, creative, navigation and voice examples": "const assistantGuide = {" in catalog and "Истории и сказки" in catalog and "Голосовой диалог" in catalog and "window.KCIraCommandGuide = assistantGuide" in catalog,
-    "Ira help request returns the real command guide without requiring a model": "function commandHelpText()" in runtime and "isCommandHelpRequest(prompt)" in runtime and "saveDialogueHistory()" in runtime,
+    "Ira help request returns the real command guide without requiring a model": "function commandHelpText()" in runtime and "isCommandHelpRequest(prompt)" in runtime and "saveDialogueHistory()" in runtime and 'data-assistant-prompt="Покажи справочник команд"' in page,
     "Ira treats creative requests as conversation and navigates only on explicit open or go-to intent": "if(!navigationIntent)return null;" in runtime and "navigationIntent=" in runtime,
     "PocketPal and Firn receive the command guide and must fulfil story and follow-up requests": "COMMAND GUIDE:" in runtime and "СПРАВОЧНИК КОМАНД:" in runtime and "Не отвечай общим приветствием вместо выполнения конкретной просьбы" in runtime,
     "Windows Ira Core and PowerShell bridge include creative-dialogue instructions and command guide": "Выполняй просьбы рассказать историю" in ira_core and "context.assistantGuide" in ira_core and "Выполняй просьбы рассказать историю" in ai_bridge and "inputData.context.assistantGuide" in ai_bridge,
