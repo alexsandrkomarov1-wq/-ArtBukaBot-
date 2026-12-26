@@ -51,6 +51,7 @@ class IrochkaActivity : ComponentActivity() {
  @Volatile private var activeRequests=0
  private val worker=Executors.newSingleThreadExecutor()
  private val mainHandler=Handler(Looper.getMainLooper())
+ private val recognitionTimeout=Runnable{speechRecognizer?.cancel();notifyJs("onError","Не удалось получить распознанный текст за 20 секунд. Проверь микрофон и службу распознавания речи Android.")}
  private val idleStop=Runnable{if(activeRequests==0&&modelStartedByIra)stopOwnedModel()}
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
  private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
@@ -250,14 +251,15 @@ class IrochkaActivity : ComponentActivity() {
      override fun onRmsChanged(rmsdB:Float){}
      override fun onBufferReceived(buffer:ByteArray?){}
      override fun onEndOfSpeech(){}
-     override fun onError(error:Int){notifyJs("onError","Ошибка распознавания речи Android: $error")}
-     override fun onResults(results:Bundle?){val text=results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty();if(text.isBlank())notifyJs("onError","Не удалось распознать речь.")else notifyJs("onResult",text)}
-     override fun onPartialResults(partialResults:Bundle?){}
+     override fun onError(error:Int){mainHandler.removeCallbacks(recognitionTimeout);notifyJs("onError","Ошибка распознавания речи Android: $error")}
+     override fun onResults(results:Bundle?){mainHandler.removeCallbacks(recognitionTimeout);val text=results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty();if(text.isBlank())notifyJs("onError","Android не вернул распознанный текст. Попробуй сказать фразу ещё раз.")else notifyJs("onResult",text)}
+     override fun onPartialResults(partialResults:Bundle?){val text=partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty();if(text.isNotBlank())notifyJs("onPartialResult",text)}
      override fun onEvent(eventType:Int,params:Bundle?){}
     })
     val intent=Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply{
-     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);putExtra(RecognizerIntent.EXTRA_LANGUAGE,"ru-RU");putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE,"ru-RU");putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1)
+     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);putExtra(RecognizerIntent.EXTRA_LANGUAGE,"ru-RU");putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE,"ru-RU");putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1);putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS,true);putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true)
     }
+    mainHandler.removeCallbacks(recognitionTimeout);mainHandler.postDelayed(recognitionTimeout,20_000L)
     r.startListening(intent)
    }
   }.onFailure{notifyJs("onError",it.message?:"Не удалось включить микрофон.")}
@@ -267,7 +269,7 @@ class IrochkaActivity : ComponentActivity() {
  private fun notifyJs(function:String,value:String){val js="window.IraApp&&window.IraApp.$function(${JSONObject.quote(value)})";runOnUiThread{webView?.evaluateJavascript(js,null)}}
 
  override fun onDestroy(){
-  mainHandler.removeCallbacks(idleStop);speechRecognizer?.cancel();speechRecognizer?.destroy();speechRecognizer=null
+  mainHandler.removeCallbacks(idleStop);mainHandler.removeCallbacks(recognitionTimeout);speechRecognizer?.cancel();speechRecognizer?.destroy();speechRecognizer=null
   textToSpeech?.stop();textToSpeech?.shutdown();textToSpeech=null
   if(modelStartedByIra)runCatching{stopOwnedModel()}
   worker.shutdownNow();webView?.let{it.stopLoading();it.removeJavascriptInterface("IraAppBridge");it.destroy()};webView=null
