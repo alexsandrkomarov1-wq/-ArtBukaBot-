@@ -1,7 +1,7 @@
 ---
 layout: default
 title: KOMAROVA_CORE — семейная цифровая платформа
-description: KOMAROVA_CORE — личная некоммерческая цифровая среда для семьи: фотографии и архив, книги, документы, календарь, путешествия и творчество. Windows, Android и браузер; приоритет локального хранения и приватности.
+description: KOMAROVA_CORE — самостоятельная некоммерческая семейная программная платформа для Windows, Android, Linux, macOS и браузера. Объединяет семейный архив, медиатеку, книги, документы, календарь, путешествия и творчество. Ирочка — интеллектуальный интерфейс и помощник внутри платформы; приоритет — локальная работа, сохранность данных и приватность.
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-desktop-wallpaper.css' | relative_url }}?v=20261217-wallpaper-1">
 <link rel="stylesheet" href="{{ '/assets/css/home-family-gallery.css' | relative_url }}?v=20261217-gallery-wider-cards-4">
@@ -10,11 +10,11 @@ description: KOMAROVA_CORE — личная некоммерческая циф�
 <div class="kc-desktop-wallpaper" data-kc-desktop-wallpaper aria-hidden="true"><img data-kc-wallpaper-image alt="" decoding="async" fetchpriority="high"></div>
 <header class="kc-home-hero" aria-labelledby="kc-home-title">
 <div class="kc-memory-hero__copy">
-<p class="kc-home-eyebrow" data-i18n="hero.eyebrow">KOMAROVA_CORE · НАША ПАМЯТЬ</p>
-<h1 id="kc-home-title"><span data-i18n="hero.title">Моменты моей жизни</span><span class="kc-memory-hero__english" lang="en">Moments of My Life</span></h1>
-<p class="kc-memory-hero__lead" data-i18n="hero.subtitle">Семейная цифровая среда KOMAROVA_CORE объединяет фотографии и архив, книги, документы, календарь, путешествия и творчество. Личные материалы остаются под контролем семьи, с приоритетом локального хранения и приватности.</p>
+<p class="kc-home-eyebrow" data-i18n="hero.eyebrow">KOMAROVA_CORE · СЕМЕЙНАЯ ЦИФРОВАЯ ПЛАТФОРМА</p>
+<h1 id="kc-home-title"><span data-i18n="hero.title">KOMAROVA_CORE</span><span class="kc-memory-hero__english" lang="en">Family Digital Platform</span></h1>
+<p class="kc-memory-hero__lead" data-i18n="hero.subtitle">KOMAROVA_CORE — самостоятельная семейная программная платформа, а не блог или профиль в социальной сети. Она объединяет семейный архив, медиатеку, книги, документы, календарь, путешествия и творчество на Windows, Android, Linux, macOS и в браузере. Ирочка — интеллектуальный интерфейс и помощник внутри KOMAROVA_CORE. Семейные данные остаются под контролем семьи.</p>
 <a class="kc-memory-hero__cta" href="{{ '/media/' | relative_url }}" data-i18n="hero.cta">Открыть альбом</a>
-<p class="kc-memory-hero__note" data-i18n="hero.note">Семейная память, повседневные дела и совместные открытия.</p>
+<p class="kc-memory-hero__note" data-i18n="hero.note">Самостоятельная семейная программная платформа. Локальная работа, сохранность данных и приватность.</p>
 </div>
 <div class="kc-memory-hero__visual">
 <img class="kc-memory-hero__cover" src="{{ '/assets/media/photos/1.jpg' | relative_url }}" alt="Фотография из семейного альбома" fetchpriority="high" decoding="async">
