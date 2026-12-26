@@ -19,7 +19,7 @@ assert len(spaces)==10 and actual==expected,f"Expected ten companion navigation 
 for workspace in ("Public Space","City Architecture","Interests / Hobbies","Media Player","AI & Knowledge","Art Space"):
     assert workspace in menu_js,f"Missing independent workspace entry: {workspace}"
 assert "location.href=base+path" in menu_js,"Navigation actions must open their target route"
-assert 'id="kc-home-title"' in home and 'class="kc-home-hero"' in home and "Moments of My Life" in home and 'class="kc-memory-hero__ira"' in home,"Canonical Ira-centered family album homepage is missing"
+assert 'id="kc-home-title"' in home and 'class="kc-home-hero"' in home and "KOMAROVA_CORE" in home and "Family Digital Platform" in home and 'class="kc-memory-hero__ira"' in home,"Canonical KOMAROVA_CORE platform homepage is missing"
 routes=set()
 for raw in re.findall(r'\["[^"]+","(/[^"]*)"\]',menu_js):
     path=urlsplit(raw).path
