@@ -99,8 +99,9 @@ function createIraCore({ app, safeStorage, requestLocalModel, discoverLocalModel
       : Array.isArray(raw) ? raw.map(part => part?.text || "").join("").trim() : "";
     if (!answer) return { ok: false, message: "Модель не вернула текстовый ответ.", engine: ENGINE_ID, model: discovered.model, cloud: false };
 
+    const baseHistory = stored.length ? stored : browserHistory;
     const nextHistory = [
-      ...stored,
+      ...baseHistory,
       { role: "user", content: prompt, at: new Date().toISOString() },
       { role: "assistant", content: answer, at: new Date().toISOString() }
     ];
