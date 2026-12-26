@@ -527,7 +527,40 @@ jobs:
           node --check preload.cjs
       - name: Build macOS arm64 DMG
         working-directory: desktop
-        run: npm run dist:mac -- --arm64
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p dist
+          rm -f dist/Ira-Komorova-arm64.dmg
+          BUILD_LOG="$RUNNER_TEMP/mac-dmg-build.log"
+          if npm run dist:mac -- --arm64 >"$BUILD_LOG" 2>&1; then
+            cat "$BUILD_LOG"
+            exit 0
+          else
+            BUILD_STATUS=$?
+            cat "$BUILD_LOG"
+          fi
+
+          # dmgbuild can finish writing a valid image but fail its final hdiutil eject
+          # when macOS temporarily holds the staging device. Recover only that case.
+          if ! grep -q "couldn't eject.*Resource busy" "$BUILD_LOG"; then
+            echo "DMG build failed for a reason other than a transient busy device."
+            exit "$BUILD_STATUS"
+          fi
+
+          DEVICE="$(sed -nE 's/.*couldn.t eject "?((disk)[0-9]+)"?.*/\1/p' "$BUILD_LOG" | tail -n 1)"
+          if [ -n "$DEVICE" ]; then
+            echo "Releasing only the temporary DMG staging device /dev/$DEVICE"
+            hdiutil detach "/dev/$DEVICE" -force || true
+          fi
+
+          DMG="dist/Ira-Komorova-arm64.dmg"
+          if [ ! -s "$DMG" ]; then
+            echo "DMG file was not produced; refusing to publish."
+            exit "$BUILD_STATUS"
+          fi
+          hdiutil verify "$DMG"
+          echo "The DMG image is complete and verified; recovered from a transient staging-device eject error."
       - name: Verify macOS DMG format and SHA-256
         shell: bash
         run: |
