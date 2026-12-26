@@ -40,6 +40,8 @@ checks={
 "voice callbacks return valid JavaScript":"$function(${JSONObject.quote(value)})" in activity and "$function(\\${" not in activity,
 "Termux RUN_COMMAND integration":"com.termux.app.RunCommandService" in activity and "com.termux.RUN_COMMAND_STDIN" in activity,
 "local runtime executable is discovered from installed llama-server variants":"resolve_server()" in runtime and "llama-server-snapdragon" in runtime and '"$PREFIX"/bin/llama-server*' in runtime,
+"installed Snapdragon npm runtime is discoverable":'$PREFIX/lib/node_modules/@mmmbuto/llama-cpp-termux-snapdragon/libexec/llama-server' in runtime,
+"Termux RUN_COMMAND uses the documented foreground activity service entry":'startService(intent)' in activity and "startForegroundService(intent)" not in activity,
 "local-only server bind":"--host 127.0.0.1 --port 8080" in runtime,
 "standalone app discovers OpenAI-compatible runtimes on common loopback ports":"discoverModelServer()" in activity and "1234" in activity and "11434" in activity and "v1/models" in activity,
 "context and thread limits":"--ctx-size 2048 --threads 4" in runtime,
