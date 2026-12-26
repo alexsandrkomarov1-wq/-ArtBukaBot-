@@ -53,6 +53,7 @@ class IrochkaActivity : ComponentActivity() {
  private val mainHandler=Handler(Looper.getMainLooper())
  private var partialRecognitionText=""
  private var recognitionResultDelivered=false
+ private var recognitionRetryCount=0
  private val recognitionFallback=Runnable{finishRecognition(partialRecognitionText)}
  private val recognitionTimeout=Runnable{
   mainHandler.removeCallbacks(recognitionFallback)
@@ -263,13 +264,12 @@ class IrochkaActivity : ComponentActivity() {
   notifyJs("onResult",text)
  }
 
- private fun startRecognition(){
+ private fun startRecognition(retry:Boolean=false){
   if(!SpeechRecognizer.isRecognitionAvailable(this)){notifyJs("onError","На устройстве недоступно системное распознавание речи.");return}
   runCatching{
    mainHandler.removeCallbacks(recognitionTimeout)
    mainHandler.removeCallbacks(recognitionFallback)
-   partialRecognitionText=""
-   recognitionResultDelivered=false
+   if(!retry){partialRecognitionText="";recognitionResultDelivered=false;recognitionRetryCount=0}
    speechRecognizer?.cancel()
    speechRecognizer?.destroy()
    speechRecognizer=(if(Build.VERSION.SDK_INT>=Build.VERSION_CODES.S&&SpeechRecognizer.isOnDeviceRecognitionAvailable(this))SpeechRecognizer.createOnDeviceSpeechRecognizer(this)else SpeechRecognizer.createSpeechRecognizer(this)).also{r->
@@ -283,14 +283,28 @@ class IrochkaActivity : ComponentActivity() {
       mainHandler.removeCallbacks(recognitionTimeout)
       mainHandler.removeCallbacks(recognitionFallback)
       if(recognitionResultDelivered)return
-      if(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED&&partialRecognitionText.isNotBlank()){finishRecognition(partialRecognitionText);return}
-      notifyJs("onError","Ошибка распознавания речи Android: $error")
+      if(partialRecognitionText.isNotBlank()&&(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED||error==SpeechRecognizer.ERROR_NO_MATCH)){
+       finishRecognition(partialRecognitionText);return
+      }
+      if(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED&&recognitionRetryCount<1){
+       recognitionRetryCount++
+       notifyJs("onListening","Служба распознавания перезапустилась. Повторяю попытку…")
+       mainHandler.postDelayed({startRecognition(retry=true)},650L)
+       return
+      }
+      val message=when(error){
+       SpeechRecognizer.ERROR_NO_MATCH->"Не удалось разобрать фразу. Скажи немного громче и ближе к микрофону."
+       SpeechRecognizer.ERROR_SERVER_DISCONNECTED->"Служба распознавания Android отключилась. Нажми микрофон и повтори фразу."
+       SpeechRecognizer.ERROR_NETWORK,SpeechRecognizer.ERROR_NETWORK_TIMEOUT->"Системная служба распознавания недоступна по сети. Проверь её офлайн-пакет русского языка и повтори."
+       else->"Ошибка распознавания речи Android: $error"
+      }
+      notifyJs("onError",message)
      }
      override fun onResults(results:Bundle?){
       mainHandler.removeCallbacks(recognitionTimeout)
       mainHandler.removeCallbacks(recognitionFallback)
       val text=results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
-      if(text.isBlank())notifyJs("onError","Android не вернул распознанный текст. Попробуй сказать фразу ещё раз.")else finishRecognition(text)
+      if(text.isBlank()&&partialRecognitionText.isNotBlank())finishRecognition(partialRecognitionText)else if(text.isBlank())notifyJs("onError","Android не вернул распознанный текст. Попробуй сказать фразу ещё раз.")else finishRecognition(text)
      }
      override fun onPartialResults(partialResults:Bundle?){
       val text=partialResults?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty().trim()
