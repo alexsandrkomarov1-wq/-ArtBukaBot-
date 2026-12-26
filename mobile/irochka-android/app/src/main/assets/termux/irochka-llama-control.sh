@@ -57,6 +57,7 @@ case "$ACTION" in
    fi
    rm -f "$PID_FILE"
   fi
+  # Keep Termux and Snapdragon package libraries visible to the Android linker.
   nohup env LD_LIBRARY_PATH="$PREFIX/lib:$PREFIX/lib/node_modules/@mmmbuto/llama-cpp-termux-snapdragon/libexec${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}" "$SERVER" --model "$MODEL" --ctx-size 2048 --threads 4 --host 127.0.0.1 --port 8080 >"$LOG_FILE" 2>&1 </dev/null &
   PID="$!"
   printf '%s\n' "$PID" > "$PID_FILE"
