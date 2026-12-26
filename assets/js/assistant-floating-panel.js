@@ -99,6 +99,7 @@
   let assistantFrameReady = false;
   frame.addEventListener("load", () => {
     assistantFrameReady = true;
+    if (!panel.hidden) frame.contentWindow.postMessage({ type: "kc-ira-panel-visibility", visible: true }, window.location.origin);
     if (pendingLongPressListen) {
       pendingLongPressListen = false;
       frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }, window.location.origin);
@@ -110,6 +111,7 @@
     backdrop.hidden = false;
     launcher.setAttribute("aria-expanded", "true");
     if (!frame.src) frame.src = assistantUrl;
+    else if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-panel-visibility", visible: true }, window.location.origin);
   };
   const setFocusMode = enabled => {
     panel.dataset.mode = enabled ? "focus" : "dialog";
@@ -121,7 +123,7 @@
     button.title = enabled ? "Вернуться к странице" : "Развернуть";
     button.setAttribute("aria-label", enabled ? "Вернуться к странице" : "Полноэкранный режим");
   };
-  const close = () => { panel.hidden = true; backdrop.hidden = true; panel.dataset.mode = "dialog"; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
+  const close = () => { if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-panel-visibility", visible: false }, window.location.origin); panel.hidden = true; backdrop.hidden = true; panel.dataset.mode = "dialog"; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
   // A normal click opens the chat only. Voice activation is reserved for an explicit long press,
   // so a shortcut tap cannot unexpectedly request microphone access.
   launcher.addEventListener("click", () => {
