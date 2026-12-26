@@ -288,6 +288,16 @@ class IrochkaActivity : ComponentActivity() {
   return android.text.Html.fromHtml(cleaned,android.text.Html.FROM_HTML_MODE_COMPACT).toString()
    .replace(Regex("[\\t\\x0B\\f\\r ]+")," ").replace(Regex(" *\\n *"),"\n").replace(Regex("\\n{3,}"),"\n\n").trim()
  }
+ private fun extractPublicationDate(source:String):String{
+  val meta=Regex("(?is)<meta\\b[^>]*(?:property|name)\\s*=\\s*[\"'](?:article:published_time|datePublished|datepublished|pubdate|publishdate|date) [\"'][^>]*>").find(source)
+   ?:Regex("(?is)<meta\\b[^>]*(?:property|name)\\s*=\\s*[\"'](?:article:published_time|datePublished|datepublished|pubdate|publishdate|date)[\"'][^>]*>").find(source)
+  val metaTag=meta?.value.orEmpty()
+  val content=Regex("(?i)content\\s*=\\s*[\"']([^\"']+)[\"']").find(metaTag)?.groupValues?.get(1)
+  val jsonDate=Regex("(?is)[\"']datePublished[\"']\\s*:\\s*[\"']([^\"']+)[\"']").find(source)?.groupValues?.get(1)
+  val timeDate=Regex("(?is)<time\\b[^>]*datetime\\s*=\\s*[\"']([^\"']+)[\"']").find(source)?.groupValues?.get(1)
+  val candidate=sequenceOf(content,jsonDate,timeDate).filterNotNull().firstOrNull{Regex("^20\\d{2}-\\d{2}-\\d{2}").containsMatchIn(it.trim())}
+  return candidate?.trim()?.take(40).orEmpty()
+ }
  private fun performWebResearch(query:String):JSONObject{
   val directUrl=Regex("https://[^\\s<>\\\"']+").find(query)?.value?.trimEnd('.',',',';',')',']')
   if(!directUrl.isNullOrBlank()){
@@ -295,37 +305,43 @@ class IrochkaActivity : ComponentActivity() {
    val text=htmlText(page).take(3600)
    if(text.isBlank())throw IOException("Не удалось извлечь текст из указанной страницы.")
    val title=Regex("(?is)<title[^>]*>(.*?)</title>").find(page)?.groupValues?.get(1)?.let{android.text.Html.fromHtml(it,android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()}?.take(180).orEmpty().ifBlank{directUrl}
-   return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","direct-https").put("results",JSONArray().put(JSONObject().put("title",title).put("url",directUrl).put("text",text)))
+   val date=extractPublicationDate(page)
+   return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","direct-https").put("results",JSONArray().put(JSONObject().put("title",title).put("url",directUrl).put("text",text).put("publishedAt",date).put("dateStatus",if(date.isBlank())"Дата публикации не подтверждена" else "Дата публикации: $date")))
   }
-  val searchUrl="https://html.duckduckgo.com/html/?q="+java.net.URLEncoder.encode(query.take(300),"UTF-8")
-  val (_,html)=getPublicPage(searchUrl,900000)
-  val anchorPattern=Regex("(?is)<a\\b([^>]*)>(.*?)</a>")
+  val searchUrl="https://www.google.com/search?q="+java.net.URLEncoder.encode(query.take(300),"UTF-8")+"&num=5&filter=0"
+  val (_,html)=getPublicPage(searchUrl,1_500_000)
+  if(Regex("(?is)(unusual traffic|our systems have detected|sorry/index|consent.google)").containsMatchIn(html))throw IOException("Google ограничил автоматический запрос или потребовал подтверждение. Попробуй повторить поиск позже.")
+  val resultPattern=Regex("(?is)<a\\b([^>]*)href\\s*=\\s*[\"']([^\"']+)[\"']([^>]*)>\\s*<h3\\b[^>]*>(.*?)</h3>")
   val hrefPattern=Regex("(?i)href\\s*=\\s*[\"']([^\"']+)[\"']")
-  val results=mutableListOf<Pair<String,String>>()
-  for(match in anchorPattern.findAll(html)){
-   val attrs=match.groupValues[1]
-   if(!Regex("(?i)class\\s*=\\s*[\"'][^\"']*result-link|result__a").containsMatchIn(attrs))continue
-   val href=hrefPattern.find(attrs)?.groupValues?.get(1)?:continue
-   val title=android.text.Html.fromHtml(match.groupValues[2],android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()
+  val candidates=mutableListOf<Triple<String,String,String>>()
+  for(match in resultPattern.findAll(html)){
+   val rawHref=match.groupValues[2]
+   val title=android.text.Html.fromHtml(match.groupValues[4],android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()
    val resolved=runCatching{
-    val candidate=URL(URL(searchUrl),href)
-    val redirected=candidate.query?.let{q->Regex("(?:^|&)uddg=([^&]+)").find(q)?.groupValues?.get(1)?.let{java.net.URLDecoder.decode(it,"UTF-8")}}?:candidate.toString()
+    val candidate=URL(URL(searchUrl),rawHref)
+    val redirected=candidate.query?.let{q->Regex("(?:^|&)q=([^&]+)").find(q)?.groupValues?.get(1)?.let{java.net.URLDecoder.decode(it,"UTF-8")}}?:candidate.toString()
     validatePublicHttps(redirected).toString()
    }.getOrNull()?:continue
-   if(title.isBlank()||results.any{it.second==resolved})continue
-   results.add(title.take(180) to resolved)
-   if(results.size>=5)break
+   if(title.isBlank()||resolved.contains("google.com/search")||candidates.any{it.second==resolved})continue
+   val from=maxOf(0,match.range.first-1400);val to=minOf(html.length,match.range.last+1800)
+   val excerpt=android.text.Html.fromHtml(html.substring(from,to),android.text.Html.FROM_HTML_MODE_COMPACT).toString().replace(Regex("\\s+")," ").trim().take(700)
+   candidates.add(Triple(title.take(180),resolved,excerpt))
+   if(candidates.size>=5)break
   }
-  if(results.isEmpty())throw IOException("Поисковая система не вернула читаемых результатов. Попробуй изменить запрос.")
-  val output=JSONArray()
-  for((title,url) in results.take(3)){
+  if(candidates.isEmpty())throw IOException("Google не вернул доступных результатов. Возможно, поисковая выдача изменилась или требуется подтверждение.")
+  val collected=mutableListOf<JSONObject>()
+  for((title,url,excerpt) in candidates.take(5)){
    val page=runCatching{getPublicPage(url).second}.getOrElse{""}
-   val text=if(page.isBlank())"" else htmlText(page).take(3600)
+   val body=if(page.isBlank())"" else htmlText(page).take(3600)
    val pageTitle=Regex("(?is)<title[^>]*>(.*?)</title>").find(page)?.groupValues?.get(1)?.let{android.text.Html.fromHtml(it,android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()}?.take(180).orEmpty().ifBlank{title}
-   output.put(JSONObject().put("title",pageTitle).put("url",url).put("text",text))
+   val date=if(page.isBlank())"" else extractPublicationDate(page)
+   val content=body.ifBlank{excerpt}
+   if(content.isNotBlank())collected.add(JSONObject().put("title",pageTitle).put("url",url).put("text",content).put("publishedAt",date).put("dateStatus",if(date.isBlank())"Дата публикации не подтверждена" else "Дата публикации: $date"))
   }
-  if(output.length()==0)throw IOException("Результаты найдены, но ни одну страницу не удалось прочитать.")
-  return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","DuckDuckGo HTML").put("results",output)
+  if(collected.isEmpty())throw IOException("Google показал результаты, но не удалось получить текст ни одной из пяти страниц.")
+  val sorted=collected.sortedWith(compareByDescending<JSONObject>{it.optString("publishedAt").take(10).ifBlank{"0000-00-00"}})
+  val output=JSONArray();sorted.forEach{output.put(it)}
+  return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","Google Search").put("requestedResults",5).put("analyzedResults",output.length()).put("dateOrder","publication-date-descending; unknown dates last").put("results",output)
  }
  private fun packageInstalled(name:String):Boolean=runCatching{packageManager.getPackageInfo(name,0)}.isSuccess
 
