@@ -170,8 +170,8 @@ try {
   assert.equal(await canvas.count(), 1, "the visible photo avatar canvas must be present exactly once");
   assert.equal(await page.locator("[data-ira-model-toggle]").count(), 0,
     "there must be no control for the unfinished walking model");
-  assert.equal(await page.locator(".assistant-grid > .assistant-card:nth-child(2)").isVisible(), false,
-    "technical platform diagnostics must not appear in the assistant screen");
+  assert.equal(await page.locator(".assistant-grid > .assistant-chat-card").isVisible(), true,
+    "the second column must contain the visible Ira conversation panel beside the avatar");
   assert.doesNotMatch(await page.locator(".assistant-message.assistant").innerText(), /Cloudflare Worker|GitHub Actions|Проверка платформ/,
     "technical report text must stay out of Ira's conversation window");
 
