@@ -62,7 +62,6 @@ class IrochkaActivity : ComponentActivity() {
   else if(recognitionUsingOnDevice&&!recognitionFallbackTried){recognitionFallbackTried=true;notifyJs("onListening","Офлайн-служба не ответила. Переключаюсь на системную службу распознавания Android…");startRecognition(retry=true,forceSystem=true)}
   else{speechRecognizer?.cancel();notifyJs("onError","Служба распознавания Android не вернула текст за 20 секунд. Проверь выбранную службу распознавания и русский языковой пакет.")}
  }
- private val idleStop=Runnable{if(activeRequests==0&&modelStartedByIra)stopOwnedModel()}
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
  private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
   if(granted){
@@ -77,10 +76,9 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
    if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
    worker.execute{
-    activeRequests++;mainHandler.removeCallbacks(idleStop)
+    activeRequests++;
     val result=runCatching{ensureLocalServer();requestLocalChat(payloadJson)}.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Не удалось обратиться к локальной модели.")}
     activeRequests--;deliverChat(callbackId,result)
-    if(activeRequests==0&&modelStartedByIra)mainHandler.postDelayed(idleStop,120_000L)
    }
   }
   @JavascriptInterface fun checkConnection(callbackId:String){
@@ -104,7 +102,7 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun copyText(value:String){runOnUiThread{val text=value.take(12000);if(text.isNotBlank()){val clipboard=getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager;clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Команды диагностики Ирочки",text));notifyJs("onStatusMessage","Команды диагностики скопированы. Вставь их в Termux вручную.")}}}
   @JavascriptInterface fun toggleModel(){
    runOnUiThread{
-    mainHandler.removeCallbacks(idleStop)
+    
     if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
      requestTermuxPermission.launch(TERMUX_PERMISSION)
      return@runOnUiThread
@@ -127,7 +125,7 @@ class IrochkaActivity : ComponentActivity() {
    }
   }
   @JavascriptInterface fun stopModel(){runOnUiThread{
-   mainHandler.removeCallbacks(idleStop)
+   
    worker.execute{val result=runCatching{stopOwnedModel(force=true)};runOnUiThread{
     val msg=if(result.isSuccess)"Локальная модель выключена." else "Не удалось остановить модель: ${result.exceptionOrNull()?.message}"
     notifyJs("onModelStopped",msg)
@@ -252,7 +250,7 @@ class IrochkaActivity : ComponentActivity() {
   if(started==null)throw IOException("Android не смог передать команду сервису com.termux.app.RunCommandService.")
  }
  private fun stopOwnedModel(force:Boolean=false){
-  mainHandler.removeCallbacks(idleStop)
+  
   if((modelStartedByIra||force)&&packageInstalled(TERMUX_PACKAGE)&&checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED)runTermuxCommand("stop")
   modelStartedByIra=false
  }
@@ -329,7 +327,7 @@ class IrochkaActivity : ComponentActivity() {
  private fun notifyJs(function:String,value:String){val js="window.IraApp&&window.IraApp.$function(${JSONObject.quote(value)})";runOnUiThread{webView?.evaluateJavascript(js,null)}}
 
  override fun onDestroy(){
-  mainHandler.removeCallbacks(idleStop);mainHandler.removeCallbacks(recognitionTimeout);mainHandler.removeCallbacks(recognitionFallback);speechRecognizer?.cancel();speechRecognizer?.destroy();speechRecognizer=null
+  mainHandler.removeCallbacks(recognitionTimeout);mainHandler.removeCallbacks(recognitionFallback);speechRecognizer?.cancel();speechRecognizer?.destroy();speechRecognizer=null
   textToSpeech?.stop();textToSpeech?.shutdown();textToSpeech=null
   if(modelStartedByIra)runCatching{stopOwnedModel()}
   worker.shutdownNow();webView?.let{it.stopLoading();it.removeJavascriptInterface("IraAppBridge");it.destroy()};webView=null
