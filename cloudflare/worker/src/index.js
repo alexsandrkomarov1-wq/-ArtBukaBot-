@@ -420,8 +420,8 @@ export default {
       let manifestText = "";
       try {
         const [releaseResponse, manifestResponse] = await Promise.all([
-          fetchWorkerSiteFile("/release.json", null, env),
-          fetchWorkerSiteFile("/site-assets.sha256.json", null, env)
+          fetchWorkerSiteFile("/release.json", request, env),
+          fetchWorkerSiteFile("/site-assets.sha256.json", request, env)
         ]);
         if (releaseResponse.ok) release = await releaseResponse.json();
         if (manifestResponse.ok) {
