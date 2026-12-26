@@ -13,7 +13,7 @@ checks={
 "Android internet research bridge is present":"fun researchWeb(query:String,callbackId:String)" in activity and "performWebResearch(query)" in activity and "resolveWebResearch" in activity,
 "web research validates HTTPS destinations and blocks private network targets":"validatePublicHttps(address:String)" in activity and "isLoopbackAddress" in activity and "isSiteLocalAddress" in activity and "instanceFollowRedirects=false" in activity,
 "web research searches, opens and extracts multiple pages":"html.duckduckgo.com/html/" in activity and "getPublicPage(url)" in activity and "htmlText(page)" in activity and "output.length()==0" in activity,
-"web research can open a user-provided HTTPS URL directly":"val directUrl=Regex" in activity and '"engine","direct-https"' in activity,
+"web research can open a user-provided HTTPS URL directly":"val directUrl=Regex" in activity and '"engine","direct-https"' in activity,,
 "web mode is explicitly opt-in and defaults off":"internetModeEnabled=false" in page and 'aria-pressed="false"' in page and "webmode.addEventListener" in page,
 "web sources are supplied to all three local triad roles":"ПРОЧИТАННЫЕ ВЕБ-ИСТОЧНИКИ" in page and "sources:webSources" in page and "Источник " in page,
 "web sources are linked in final response":"Прочитанные источники:" in page and "addAssistantLink(source.url" in page,
