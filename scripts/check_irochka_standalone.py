@@ -73,6 +73,7 @@ checks={
 "context and thread limits":"--ctx-size 2048 --threads 4" in runtime,
 "owned process shutdown":"process_matches" in runtime and 'kill -TERM "$PID"' in runtime and "pkill" not in runtime,
 "runtime remains connected while app is open":"120_000L" not in activity and "idleStop" not in activity and "if(modelStartedByIra)runCatching{stopOwnedModel()}" in activity,
+"owned runtime stops on app destruction":"if(modelStartedByIra)runCatching{stopOwnedModel()}" in activity and "worker.shutdownNow()" in activity,
 "no WakeLock or forced third-party runtime dependency":"WakeLock" not in activity and "com.termux" in activity,
 "Termux permission":"com.termux.permission.RUN_COMMAND" in manifest,
 "Termux permission is requested by Android on first model start":"requestTermuxPermission.launch(TERMUX_PERMISSION)" in activity and "Доступ к Termux не разрешён" in activity and "Разрешение можно включить в настройках Android" in activity,
