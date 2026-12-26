@@ -156,27 +156,27 @@ try {
   assert.equal(await iraFrame.locator("#ira-child-mode").getAttribute("type"), "checkbox");
   await iraFrame.locator("body").evaluate(() => localStorage.setItem("kc-ira-dialogue-v1-adult",
     JSON.stringify([{ role: "assistant", content: "ADULT_HISTORY_SENTINEL" }])));
+  const assistantFrameElement = await page.locator(".kc-ira-panel__frame").elementHandle();
+  const assistantFrame = await assistantFrameElement?.contentFrame();
+  assert.ok(assistantFrame, "Ira assistant iframe must be available for profile reload checks");
+  const childModeReload = page.waitForEvent("framenavigated", {
+    predicate: frame => frame === assistantFrame,
+    timeout: 15000
+  });
   await iraFrame.locator("#ira-child-mode").check();
-  await iraFrame.locator("#ira-child-mode").waitFor({ state: "visible", timeout: 15000 });
-  await iraFrame.locator("body").evaluate(() => window.__IRA_DIALOGUE_RESTORED__ === true);
-  await iraFrame.locator("body").evaluate(() => new Promise(resolve => {
-    const started = Date.now();
-    const check = () => window.__IRA_DIALOGUE_RESTORED__ === true ? resolve(true) :
-      Date.now() - started > 10000 ? resolve(false) : setTimeout(check, 50);
-    check();
-  }));
+  await childModeReload;
+  await assistantFrame.waitForFunction(() => window.__IRA_DIALOGUE_RESTORED__ === true, null, { timeout: 10000 });
   assert.equal(await iraFrame.locator("#ira-child-mode").isChecked(), true,
     "child mode preference must persist after assistant reload");
   assert.doesNotMatch(await iraFrame.locator("#assistant-answer").innerText(), /ADULT_HISTORY_SENTINEL/,
     "child mode must not render the adult-profile dialogue history");
+  const adultModeReload = page.waitForEvent("framenavigated", {
+    predicate: frame => frame === assistantFrame,
+    timeout: 15000
+  });
   await iraFrame.locator("#ira-child-mode").uncheck();
-  await iraFrame.locator("#ira-child-mode").waitFor({ state: "visible", timeout: 15000 });
-  await iraFrame.locator("body").evaluate(() => new Promise(resolve => {
-    const started = Date.now();
-    const check = () => window.__IRA_DIALOGUE_RESTORED__ === true ? resolve(true) :
-      Date.now() - started > 10000 ? resolve(false) : setTimeout(check, 50);
-    check();
-  }));
+  await adultModeReload;
+  await assistantFrame.waitForFunction(() => window.__IRA_DIALOGUE_RESTORED__ === true, null, { timeout: 10000 });
   assert.match(await iraFrame.locator("#assistant-answer").innerText(), /ADULT_HISTORY_SENTINEL/,
     "adult dialogue history must remain available only after leaving child mode");
   assert.match(iraSettingsText, /Мои устройства/);
