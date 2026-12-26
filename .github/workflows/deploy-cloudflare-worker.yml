@@ -117,7 +117,10 @@ jobs:
           mv _site _site_pages
           WORKERS_CI=1 WORKERS_CI_BRANCH=main WORKERS_CI_COMMIT_SHA="$EXPECTED_RELEASE_SHA" bash cloudflare/worker/build-site.sh
           python3 - <<'PY'
+          import difflib
+          import hashlib
           import json
+          import os
           from pathlib import Path
           pages = json.loads(Path("_site_pages/site-assets.sha256.json").read_text(encoding="utf-8"))
           worker = json.loads(Path("_site/site-assets.sha256.json").read_text(encoding="utf-8"))
@@ -126,12 +129,16 @@ jobs:
               missing = sorted(set(left) - set(right))
               extra = sorted(set(right) - set(left))
               changed = sorted(k for k in set(left) & set(right) if left[k] != right[k])
-              raise SystemExit(
-                  "Independent Worker build differs from the Pages artifact: "
-                  f"missing={missing[:20]}, extra={extra[:20]}, changed={changed[:20]}"
-              )
+              print(f"Manifest delta: missing={missing[:20]} extra={extra[:20]} changed={changed[:20]}")
+              for rel in changed[:5]:
+                  a = Path("_site_pages") / rel
+                  b = Path("_site") / rel
+                  old, new = a.read_text(encoding="utf-8").splitlines(), b.read_text(encoding="utf-8").splitlines()
+                  print(f"\n--- Pages {rel} sha256={hashlib.sha256(a.read_bytes()).hexdigest()}")
+                  print(f"+++ Worker {rel} sha256={hashlib.sha256(b.read_bytes()).hexdigest()}")
+                  print("\n".join(difflib.unified_diff(old, new, fromfile="Pages", tofile="Worker", lineterm=""))[:12000])
+              raise SystemExit("Independent Worker build differs from the Pages artifact; see the exact diff above.")
           release = json.loads(Path("_site/release.json").read_text(encoding="utf-8"))
-          import os
           if release.get("commit_sha") != os.environ["EXPECTED_RELEASE_SHA"]:
               raise SystemExit("Independent Worker artifact has the wrong source SHA")
           print(f"Verified independent Pages/Worker artifacts: {len(worker['files'])} identical files.")
