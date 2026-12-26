@@ -179,6 +179,7 @@ jobs:
           node --check assets/js/live-assistant.js
           node --check assets/js/ira-avatar-3d.js
           node --check assets/js/journalism-ira-search.js
+          node --check assets/js/ira-assistant-settings.js
           node --check assets/js/assistant-floating-panel.js
           node --check assets/js/release-dashboard.js
           node --check assets/js/public-resource-catalog.js
