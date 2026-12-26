@@ -178,6 +178,7 @@ checks.update({
     "normal click on Ira floating launcher opens chat without requesting microphone": 'if (panel.hidden) openPanel();' in read("assets/js/assistant-floating-panel.js") and 'kc-ira-start-listening' not in read("assets/js/assistant-floating-panel.js").split('launcher.addEventListener("click", () => {', 1)[1].split('// Long press', 1)[0],
     "wake phrase pauses when the embedded assistant panel is closed": "wakeAllowed" in read("assets/js/ira-assistant-settings.js") and "kc-ira-panel-visibility" in read("assets/js/assistant-floating-panel.js"),
     "wake phrase matching supports Russian Unicode letters": "ирочк[аеиу]?" in read("assets/js/ira-assistant-settings.js") and "\\p{L}" in read("assets/js/ira-assistant-settings.js"),
+    "wake phrase explains browser-side audio processing and possible Internet use": "обработка аудио зависит от браузера и может требовать интернет" in page,
 })
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
