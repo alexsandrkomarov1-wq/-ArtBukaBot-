@@ -159,24 +159,18 @@ try {
   const assistantFrameElement = await page.locator(".kc-ira-panel__frame").elementHandle();
   const assistantFrame = await assistantFrameElement?.contentFrame();
   assert.ok(assistantFrame, "Ira assistant iframe must be available for profile reload checks");
-  const childModeReload = page.waitForEvent("framenavigated", {
-    predicate: frame => frame === assistantFrame,
-    timeout: 15000
-  });
+  const adultDocumentTime = await assistantFrame.evaluate(() => performance.timeOrigin);
   await iraFrame.locator("#ira-child-mode").check();
-  await childModeReload;
-  await assistantFrame.waitForFunction(() => window.__IRA_DIALOGUE_RESTORED__ === true, null, { timeout: 10000 });
+  await assistantFrame.waitForFunction(previousTime => performance.timeOrigin !== previousTime &&
+    window.__IRA_DIALOGUE_RESTORED__ === true, adultDocumentTime, { timeout: 15000 });
   assert.equal(await iraFrame.locator("#ira-child-mode").isChecked(), true,
     "child mode preference must persist after assistant reload");
   assert.doesNotMatch(await iraFrame.locator("#assistant-answer").innerText(), /ADULT_HISTORY_SENTINEL/,
     "child mode must not render the adult-profile dialogue history");
-  const adultModeReload = page.waitForEvent("framenavigated", {
-    predicate: frame => frame === assistantFrame,
-    timeout: 15000
-  });
+  const childDocumentTime = await assistantFrame.evaluate(() => performance.timeOrigin);
   await iraFrame.locator("#ira-child-mode").uncheck();
-  await adultModeReload;
-  await assistantFrame.waitForFunction(() => window.__IRA_DIALOGUE_RESTORED__ === true, null, { timeout: 10000 });
+  await assistantFrame.waitForFunction(previousTime => performance.timeOrigin !== previousTime &&
+    window.__IRA_DIALOGUE_RESTORED__ === true, childDocumentTime, { timeout: 15000 });
   assert.match(await iraFrame.locator("#assistant-answer").innerText(), /ADULT_HISTORY_SENTINEL/,
     "adult dialogue history must remain available only after leaving child mode");
   assert.match(iraSettingsText, /Мои устройства/);
