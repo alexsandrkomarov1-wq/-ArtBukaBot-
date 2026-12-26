@@ -117,7 +117,7 @@
   try { wakeRecognition?.stop(); } catch (_) {}
  }
  function startWakeWord() {
-  if (!settings.wakeWord || document.visibilityState === "hidden" || wakeActive) return;
+  if (!settings.wakeWord || !wakeAllowed || document.visibilityState === "hidden" || wakeActive) return;
   const Speech = window.SpeechRecognition || window.webkitSpeechRecognition;
   if (!Speech) {
    settings.wakeWord = false; save();
@@ -150,7 +150,7 @@
    };
    wakeRecognition.onend = () => {
     wakeActive = false;
-    if (settings.wakeWord && document.visibilityState !== "hidden" && $("assistant-mic")?.dataset.listening !== "true") {
+    if (settings.wakeWord && wakeAllowed && document.visibilityState !== "hidden" && $("assistant-mic")?.dataset.listening !== "true") {
      wakeRestartTimer = setTimeout(startWakeWord, 900);
     }
    };
@@ -172,6 +172,12 @@
   });
  }
  $("assistant-mic")?.addEventListener("click", stopWakeWord);
+ window.addEventListener("message", event => {
+  if (event.origin !== location.origin || event.source !== window.parent || event.data?.type !== "kc-ira-panel-visibility") return;
+  wakeAllowed = event.data.visible === true;
+  if (wakeAllowed) startWakeWord();
+  else stopWakeWord();
+ });
  document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "hidden") stopWakeWord();
   else if (settings.wakeWord) startWakeWord();
