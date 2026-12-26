@@ -1,7 +1,7 @@
 ---
 layout: default
-title: Ира Комарова · Мой мир
-description: Семейная история, фотографии, памятные даты и места, которые объединяют поколения.
+title: KOMAROVA_CORE — семейная цифровая платформа
+description: KOMAROVA_CORE — личная некоммерческая цифровая среда для семьи: фотографии и архив, книги, документы, календарь, путешествия и творчество. Windows, Android и браузер; приоритет локального хранения и приватности.
 ---
 <link rel="stylesheet" href="{{ '/assets/css/kc-desktop-wallpaper.css' | relative_url }}?v=20261217-wallpaper-1">
 <link rel="stylesheet" href="{{ '/assets/css/home-family-gallery.css' | relative_url }}?v=20261217-gallery-wider-cards-4">
@@ -12,9 +12,9 @@ description: Семейная история, фотографии, памятн
 <div class="kc-memory-hero__copy">
 <p class="kc-home-eyebrow" data-i18n="hero.eyebrow">KOMAROVA_CORE · НАША ПАМЯТЬ</p>
 <h1 id="kc-home-title"><span data-i18n="hero.title">Моменты моей жизни</span><span class="kc-memory-hero__english" lang="en">Moments of My Life</span></h1>
-<p class="kc-memory-hero__lead" data-i18n="hero.subtitle">Семейный фотоальбом, дорогие истории и места, к которым хочется возвращаться. Здесь наши воспоминания и Ира, всегда готовая поддержать разговор.</p>
+<p class="kc-memory-hero__lead" data-i18n="hero.subtitle">Семейная цифровая среда KOMAROVA_CORE объединяет фотографии и архив, книги, документы, календарь, путешествия и творчество. Личные материалы остаются под контролем семьи, с приоритетом локального хранения и приватности.</p>
 <a class="kc-memory-hero__cta" href="{{ '/media/' | relative_url }}" data-i18n="hero.cta">Открыть альбом</a>
-<p class="kc-memory-hero__note" data-i18n="hero.note">Фотографии, семейные истории и совместные открытия.</p>
+<p class="kc-memory-hero__note" data-i18n="hero.note">Семейная память, повседневные дела и совместные открытия.</p>
 </div>
 <div class="kc-memory-hero__visual">
 <img class="kc-memory-hero__cover" src="{{ '/assets/media/photos/1.jpg' | relative_url }}" alt="Фотография из семейного альбома" fetchpriority="high" decoding="async">
@@ -43,10 +43,8 @@ description: Семейная история, фотографии, памятн
 <blockquote class="kc-favorite-quotes__quote" data-kc-quote aria-live="polite"><p>Загружаем цитату…</p></blockquote>
 <div class="kc-favorite-quotes__footer"><span data-kc-quote-source>Подборка Викицитатника</span><a data-kc-quote-link href="https://ru.wikiquote.org/" target="_blank" rel="noopener noreferrer">Источник · Викицитатник ↗</a></div>
 </section>
-
 </section>
 </section>
-
 <script src="{{ '/assets/js/kc-desktop-wallpaper.js' | relative_url }}?v=20261217-wallpaper-1" defer></script>
 <script src="{{ '/assets/js/home-family-gallery.js' | relative_url }}?v=20261217-gallery-viewer-2" defer></script>
 <script src="{{ '/assets/js/home-favorite-quotes.js' | relative_url }}?v=20261217-quotes-1" defer></script>
