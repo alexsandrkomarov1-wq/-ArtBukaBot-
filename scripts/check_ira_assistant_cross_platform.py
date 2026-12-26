@@ -126,6 +126,13 @@ checks.update({
     "Standalone Android Ira activity also exposes Firn bridge": '"KCFirnBridge"' in android and "FirnClient.chat" in android,
 })
 checks["browser assistant verifies loopback bridge health before posting and explains Chrome local-network denial"] = 'fetch(bridge+"/health"' in runtime and 'fetch(bridge+"/chat"' in runtime and "разрешение доступа к локальной сети" in runtime
+checks.update({
+    "first-party Ira Core has its own versioned orchestration identity": '$CoreEngineId = "KOMAROVA_IRA_CORE"' in ai_bridge and '$CoreEngineVersion = "1.0.0"' in ai_bridge,
+    "Ira Core persists dialogue only in Windows-user DPAPI encrypted local storage": 'dialogue.dpapi' in ai_bridge and 'ConvertFrom-SecureString -SecureString $secure' in ai_bridge and 'ConvertTo-SecureString -String $cipher' in ai_bridge and 'LOCALAPPDATA' in ai_bridge,
+    "Ira Core health reports local inference, local memory and cloud disabled": 'engine = $CoreEngineId' in ai_bridge and 'memory = "local-windows-dpapi"' in ai_bridge and 'cloud = $false' in ai_bridge,
+    "Ira Core uses its own encrypted dialogue history before browser-supplied fallback": 'Read-IraCoreHistory' in ai_bridge and '$storedHistory=@(Read-IraCoreHistory)' in ai_bridge and 'Save-IraCoreHistory $updatedHistory' in ai_bridge,
+    "Ira Core never routes local prompts to the public Worker": '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge and 'cloud=$false' in ai_bridge,
+})
 catalog = read("assets/js/ira-page-context.js")
 checks.update({
     "Ira page context exposes all ten catalogue categories with natural-language aliases": catalog.count("keywords:[") == 10 and "window.KCIraCatalog = categoryCatalog" in catalog,
