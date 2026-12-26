@@ -64,7 +64,14 @@ class IrochkaActivity : ComponentActivity() {
   else{speechRecognizer?.cancel();notifyJs("onError","Служба распознавания Android не вернула текст за 20 секунд. Проверь выбранную службу распознавания и русский языковой пакет.")}
  }
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
-
+ private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+  if(granted){
+   worker.execute{
+    val result=runCatching{ensureLocalServer();val id=loadedModelId()?:throw IOException("Termux запустился, но локальная модель не появилась в /v1/models.");id to modelStartedByIra}
+    runOnUiThread{if(result.isSuccess){val (id,owned)=result.getOrThrow();notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через Termux: $id" else "Подключена уже работающая внешняя модель: $id. Её процесс остаётся под управлением исходного приложения.")}else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
+   }
+  }else notifyJs("onError","Доступ к Termux не разрешён. Разрешение можно включить в настройках Android для приложения «Ирочка».")
+ }
 
  inner class IraBridge {
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
@@ -105,17 +112,8 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun toggleModel(){
    runOnUiThread{
     
-    if(!packageInstalled(TERMUX_PACKAGE)){
-     notifyJs("onError","Локальный runtime пока не может запуститься: системный компонент Termux (com.termux) не установлен. Он нужен только как фоновый исполнитель; вручную открывать его для разговора не требуется.")
-     return@runOnUiThread
-    }
-    val permissionOwner=runCatching{packageManager.getPermissionInfo(TERMUX_PERMISSION,0).packageName}.getOrNull()
-    if(permissionOwner!=TERMUX_PACKAGE){
-     notifyJs("onError","Android не зарегистрировал разрешение RUN_COMMAND от Termux. Проверь установку Termux из совместимого источника и перезапусти телефон.")
-     return@runOnUiThread
-    }
     if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-     notifyJs("onError","Termux установлен, но Android ещё не выдал Ирочке доступ RUN_COMMAND. Открой Настройки → Приложения → Ирочка → Разрешения → Дополнительные разрешения.")
+     requestTermuxPermission.launch(TERMUX_PERMISSION)
      return@runOnUiThread
     }
     worker.execute{
@@ -185,10 +183,8 @@ class IrochkaActivity : ComponentActivity() {
 
  private fun ensureLocalServer(){
   if(!loadedModelId().isNullOrBlank())return
-  if(!packageInstalled(TERMUX_PACKAGE))throw IOException("Не найден системный компонент Termux (com.termux). Он нужен только как фоновый исполнитель локального runtime; вручную открывать его не требуется.")
-  val permissionOwner=runCatching{packageManager.getPermissionInfo(TERMUX_PERMISSION,0).packageName}.getOrNull()
-  if(permissionOwner!=TERMUX_PACKAGE)throw SecurityException("Android не зарегистрировал разрешение com.termux.permission.RUN_COMMAND. Проверь установку Termux.")
-  if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED)throw SecurityException("Termux установлен, но доступ RUN_COMMAND для Ирочки не выдан в дополнительных разрешениях Android.")
+  if(!packageInstalled(TERMUX_PACKAGE))throw IOException("Termux не найден на устройстве.")
+  if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED)throw SecurityException("Разреши Ирочке право «Run commands in Termux environment» в дополнительных разрешениях Android.")
   runTermuxCommand("start");modelStartedByIra=true
   repeat(90){Thread.sleep(1000);if(serverHealthy())return}
   throw IOException("Termux не поднял локальный сервер за 90 секунд. Проверь allow-external-apps=true и лог ~/.irochka-runtime/llama-server.log.")
