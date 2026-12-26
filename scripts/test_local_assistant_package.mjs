@@ -182,6 +182,10 @@ try {
     "Ira theme must default to automatic mode");
   assert.equal(await iraFrame.locator("#ira-news-source").inputValue(), "rbc",
     "Ira morning news source must default to RBC");
+  // Profile switching reloads the assistant iframe and closes its settings drawer.
+  // Reopen the drawer before interacting with the wake-phrase checkbox.
+  await iraFrame.locator("#ira-settings-toggle").click();
+  await iraFrame.locator("#ira-settings-panel").waitFor({ state: "visible", timeout: 10000 });
   assert.equal(await iraFrame.locator("#ira-wake-word").isChecked(), false,
     "wake phrase must remain opt-in by default");
   await iraFrame.locator("#ira-wake-word").check();
