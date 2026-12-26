@@ -168,6 +168,15 @@ checks.update({
     "Ira chat history and draft are restored from local storage": 'kc-ira-dialogue-v1' in read("assets/js/live-assistant.js") and 'kc-ira-draft-v1' in read("assets/js/live-assistant.js") and 'restoreDialogueHistory()' in read("assets/js/live-assistant.js"),
     "Updated Ira voice and navigation assets have cache-busting versions": '20261226-ira-overlay-three-mode-1' in read("_layouts/default.html") and '20261226-ira-core-dpapi-1' in read("assistant/index.md"),
 })
+checks.update({
+    "desktop assistant exposes top-right settings panel with requested sections": 'id="ira-settings-toggle"' in page and 'id="ira-settings-panel"' in page and "Мои устройства" in page and "Утренний эфир" in page and "РБК Новости" in page and "Автоматический режим" in page,
+    "Ira settings keep internet reachability separate from local AI availability": 'id="ira-network-status"' in page and 'id="ira-local-ai-status"' in page and "127.0.0.1:8766/health" in read("assets/js/ira-assistant-settings.js"),
+    "Ira settings do not claim a production cross-device registry": "Общий реестр устройств пока не подключён" in read("assets/js/ira-assistant-settings.js"),
+    "Ira settings clear only assistant/search history and Ira-specific cache": "kc-ira-dialogue-v1" in read("assets/js/ira-assistant-settings.js") and "ira-assistant|ira-search" in read("assets/js/ira-assistant-settings.js") and "kc-ira-memory" not in read("assets/js/ira-assistant-settings.js"),
+    "Ira wake phrase is explicit opt-in and uses Russian speech recognition": 'id="ira-wake-word"' in page and "SpeechRecognition" in read("assets/js/ira-assistant-settings.js") and 'lang = "ru-RU"' in read("assets/js/ira-assistant-settings.js"),
+    "Ira settings script is cached for offline use": '"/assets/js/ira-assistant-settings.js"' in read("service-worker.js") and "komarova-core-offline-v106" in read("service-worker.js"),
+    "normal click on Ira floating launcher opens chat without requesting microphone": 'if (panel.hidden) openPanel();' in read("assets/js/assistant-floating-panel.js") and 'frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }' in read("assets/js/assistant-floating-panel.js"),
+})
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
