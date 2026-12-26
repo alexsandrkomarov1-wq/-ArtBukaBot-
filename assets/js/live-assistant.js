@@ -29,27 +29,49 @@ function latestByWorkflow(runs){const map=new Map();for(const run of runs){if(![
 function runStatus(run){if(run.status!=="completed")return "pending";if(run.conclusion==="success")return "success";if(["failure","timed_out","action_required"].includes(run.conclusion))return "failure";return "pending";}
 function diagnosticWorkaround(run,step=""){const text=((run?.name||"")+" "+step).toLowerCase();if(text.includes("android")||text.includes("installer"))return "Android: откройте полный лог Gradle. Не меняйте applicationId, keystore, alias и сертификат; не устанавливайте APK с другой подписью.";if(text.includes("pages")||text.includes("site"))return "Pages: проверьте сборку Jekyll и deploy step. До публикации используйте предыдущую подтверждённую версию, не удаляя локальные данные.";if(text.includes("worker")||text.includes("cloudflare"))return "Worker: отдельно проверьте deployment и /health. Не считайте HTTP 200 доказательством совпадения версии с Pages.";if(text.includes("backend"))return "Backend: откройте первый упавший тест, сохраните его полный текст и SHA коммита. Не делайте массовый откат.";return "Откройте лог запуска, найдите первую ошибку и сохраните SHA коммита. Не удаляйте локальные файлы и не откатывайте весь main.";}
 async function refresh(){
- if(state.busy)return;state.busy=true;paint("assistant-live-state","pending","Проверяю…");
- const jobs=await Promise.allSettled([get(API+"/actions/runs?branch=main&per_page=30"),get(PAGES+"/release.json"),get(WORKER+"/release.json"),get(WORKER+"/health")]);
- const [runs,pages,worker,health]=jobs;
- state.runs=runs.status==="fulfilled"?latestByWorkflow(runs.value.workflow_runs||[]):[];
- state.pages=pages.status==="fulfilled"?pages.value:null;state.worker=worker.status==="fulfilled"?worker.value:null;state.health=health.status==="fulfilled"?health.value:null;state.updated=new Date();
- const failed=state.runs.filter(r=>runStatus(r)==="failure");const active=state.runs.filter(r=>runStatus(r)==="pending");const mainRun=state.runs[0]||null;state.lastError=failed[0]||null;
- let failedStep="";if(state.lastError){try{const jobData=await get(API+"/actions/runs/"+state.lastError.id+"/jobs");const bad=(jobData.jobs||[]).find(j=>j.conclusion==="failure"||j.conclusion==="timed_out");const step=(bad?.steps||[]).find(s=>s.conclusion==="failure"||s.conclusion==="timed_out");failedStep=[bad?.name,step?.name].filter(Boolean).join(" → ");}catch(_){failedStep="не удалось получить имя упавшего шага";}}
- const pagesOK=state.pages?.project_uid===UID&&/^[0-9a-f]{40}$/.test(state.pages?.commit_sha||"");
- const workerOK=state.worker?.project_uid===UID&&/^[0-9a-f]{40}$/.test(state.worker?.commit_sha||"")&&state.health?.ok===true;
- const allReachable=jobs.every(x=>x.status==="fulfilled");
- const overall=failed.length?"failure":active.length||!allReachable||!pagesOK||!workerOK?"pending":"success";
- paint("assistant-live-state",overall,overall==="success"?"Проверки доступны":overall==="failure"?"Есть ошибка в последних проверках":"Часть проверок ожидает или недоступна");
- paint("assistant-main",runs.status==="fulfilled"?(mainRun?"Последний запуск · "+mainRun.head_sha.slice(0,8)+" · "+mainRun.name:"Запуски main не найдены"):"GitHub Actions недоступен");
- paint("assistant-pages",pagesOK?"Совпадает UID · "+state.pages.commit_sha.slice(0,8):pages.status==="fulfilled"?"UID/SHA не подтверждён":"Pages недоступен");
- paint("assistant-worker",workerOK?"Health OK · "+state.worker.commit_sha.slice(0,8):worker.status==="fulfilled"?"Health или UID/SHA не подтверждён":"Worker недоступен");
- const diagnostic=$("assistant-diagnostic");
- if(failed.length){const run=failed[0];diagnostic.textContent="Последняя ошибка: "+run.name+" · run "+run.run_number+(failedStep?" · "+failedStep:"")+". "+diagnosticWorkaround(run,failedStep);$("assistant-log").href=run.html_url;$("assistant-log").hidden=false;}
- else if(active.length){diagnostic.textContent="Выполняется: "+active[0].name+" · run "+active[0].run_number+". Дождитесь окончания сборки; промежуточный результат не устанавливайте.";$("assistant-log").href=active[0].html_url;$("assistant-log").hidden=false;}
- else if(allReachable&&pagesOK&&workerOK){diagnostic.textContent="В последних доступных проверках завершённых ошибок не обнаружено. Это не заменяет физическую проверку Android и Windows.";$("assistant-log").hidden=true;}
- else{diagnostic.textContent="Не все источники доступны. Это не означает, что приложение неисправно. Проверьте подключение и повторите запрос.";$("assistant-log").hidden=true;}
- $("assistant-updated").textContent=state.updated.toLocaleTimeString("ru-RU");state.busy=false;
+  if(state.busy)return;
+  state.busy=true;
+  paint("assistant-live-state","pending","Проверяю…");
+  const detail=$("assistant-connection-detail");
+  if(detail)detail.textContent="Проверяю GitHub Actions, опубликованный Pages и Worker…";
+  try{
+   const jobs=await Promise.allSettled([
+    get(API+"/actions/runs?branch=main&per_page=30"),
+    get(PAGES+"/release.json"),
+    get(WORKER+"/release.json"),
+    get(WORKER+"/health")
+   ]);
+   const [runs,pages,worker,health]=jobs;
+   state.runs=runs.status==="fulfilled"?latestByWorkflow(runs.value.workflow_runs||[]):[];
+   state.pages=pages.status==="fulfilled"?pages.value:null;
+   state.worker=worker.status==="fulfilled"?worker.value:null;
+   state.health=health.status==="fulfilled"?health.value:null;
+   state.updated=new Date();
+   const failed=state.runs.filter(r=>runStatus(r)==="failure");
+   const active=state.runs.filter(r=>runStatus(r)==="pending");
+   const mainRun=state.runs[0]||null;
+   state.lastError=failed[0]||null;
+   const pagesOK=state.pages?.project_uid===UID&&/^[0-9a-f]{40}$/.test(state.pages?.commit_sha||"");
+   const workerOK=state.worker?.project_uid===UID&&/^[0-9a-f]{40}$/.test(state.worker?.commit_sha||"")&&state.health?.ok===true;
+   const allReachable=jobs.every(item=>item.status==="fulfilled");
+   const overall=failed.length?"failure":active.length||!allReachable||!pagesOK||!workerOK?"pending":"success";
+   const message=overall==="success"?"Сервисы отвечают · нажмите для повторной проверки":overall==="failure"?"Есть ошибка в последних проверках · нажмите для деталей":"Часть проверок ожидает или недоступна · нажмите повторить";
+   paint("assistant-live-state",overall,message);
+   if(detail){
+    if(failed.length)detail.textContent="Ошибка: "+failed[0].name+" · запуск "+failed[0].run_number+".";
+    else if(active.length)detail.textContent="Выполняется: "+active[0].name+" · запуск "+active[0].run_number+".";
+    else if(!allReachable)detail.textContent="Не все источники доступны. Диалог с локальной моделью проверяется отдельно при отправке сообщения.";
+    else detail.textContent="Pages: "+(pagesOK?"версия опубликована":"версия не подтверждена")+" · Worker: "+(workerOK?"работает":"не подтверждён")+".";
+   }
+   paint("assistant-main",runs.status==="fulfilled"?(mainRun?"Последний запуск · "+mainRun.head_sha.slice(0,8)+" · "+mainRun.name:"Запуски main не найдены"):"GitHub Actions недоступен");
+   paint("assistant-pages",pagesOK?"Совпадает UID · "+state.pages.commit_sha.slice(0,8):pages.status==="fulfilled"?"UID/SHA не подтверждён":"Pages недоступен");
+   paint("assistant-worker",workerOK?"Health OK · "+state.worker.commit_sha.slice(0,8):worker.status==="fulfilled"?"Health или UID/SHA не подтверждён":"Worker недоступен");
+  }catch(error){
+   paint("assistant-live-state","failure","Не удалось проверить подключение · нажмите повторить");
+   if(detail)detail.textContent="Ошибка проверки: "+(error?.message||String(error));
+  }finally{
+   state.busy=false;
+  }
 }
 async function refreshLocalRuntime(){
  const target=$("assistant-local-runtime");if(!target)return;
@@ -353,7 +375,7 @@ const stopButton=$("assistant-stop");
 if(stopButton){stopButton.addEventListener("click",()=>{stopSpeaking();$("assistant-voice-note").textContent="Рассказ остановлен. Ирочка не будет продолжать текущую озвучку.";stopButton.textContent="Остановлено";});}
 $("assistant-input").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();submit($("assistant-input").value);}});
 document.querySelectorAll("[data-assistant-prompt]").forEach(button=>button.addEventListener("click",()=>submit(button.dataset.assistantPrompt)));
-const diagnosticRefreshButton=$("assistant-refresh");if(diagnosticRefreshButton)diagnosticRefreshButton.addEventListener("click",refresh);
+const diagnosticRefreshButton=$("assistant-refresh");if(diagnosticRefreshButton){diagnosticRefreshButton.addEventListener("click",refresh);refresh();window.setInterval(refresh,300000);}
 window.KCNativeVoice={onResult:transcript=>{avatarState("idle");submit(transcript);},onError:message=>{avatarState("idle");$("assistant-voice-note").textContent="Голосовая функция: "+String(message||"ошибка");},onListening:()=>{avatarState("listening");$("assistant-voice-note").textContent="Слушаю. Говорите после системного сигнала.";},onTtsQueued:()=>{$("assistant-voice-note").textContent="Голосовой модуль запускается. Ответ сохранён и будет произнесён после готовности TTS.";},onTtsReady:()=>{$("assistant-voice-note").textContent="Системный голос Android готов.";},onSpeechStart:()=>{avatarState("speaking");$("assistant-voice-note").textContent="Ирочка говорит…";},onSpeechDone:()=>{avatarState("idle");$("assistant-voice-note").textContent="Ответ произнесён.";},resolvePocketPalChat:(id,result)=>{const pending=pocketPalPending.get(id);if(!pending)return;pocketPalPending.delete(id);if(result?.ok)pending.resolve(result);else pending.reject(new Error(result?.error||"PocketPal не смог ответить."));},resolveFirnChat:(id,result)=>{const pending=firnPending.get(id);if(!pending)return;firnPending.delete(id);if(result?.ok)pending.resolve(result);else pending.reject(new Error(result?.error||"Firn не смог ответить."));}}
 const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;
 const mic=$("assistant-mic");
