@@ -134,7 +134,7 @@
    wakeRecognition.onresult = event => {
     for (let i = event.resultIndex; i < event.results.length; i++) {
      const phrase = String(event.results[i][0]?.transcript || "").toLocaleLowerCase("ru-RU").replace(/ё/g, "е");
-     if (/(^|[^\\p{L}])ирочк[аеиу]?($|[^\\p{L}])/u.test(phrase)) {
+     if (/(^|[^\p{L}])ирочк[аеиу]?($|[^\p{L}])/u.test(phrase)) {
       stopWakeWord();
       status("ira-wake-status", "Услышала имя. Включаю голосовой диалог.", "success");
       $("assistant-mic")?.click();
