@@ -1,4 +1,6 @@
-(function(root){\n  "use strict";\n  root.KCAstrologyDictionary = {
+(function(root){
+  "use strict";
+  root.KCAstrologyDictionary = {
   "schemaVersion": "1.0.0",
   "tradition": "Западная традиционная астрология; символический справочник по Уильяму Лилли",
   "sourceEdition": "William Lilly, Christian Astrology, first edition, 1647. Краткие пересказы, не дословные цитаты.",
@@ -327,4 +329,5 @@
     "aspect": "delta = min(abs(lambdaA-lambdaB), 360-abs(lambdaA-lambdaB)); orb = abs(delta-exactAngle). Aspect is present only if orb <= the selected configured orb.",
     "composition": "Interpretation is assembled only from present planet + sign + (if valid) house + detected aspect records. Missing dictionary entry means no interpretation; never synthesize a replacement."
   }
-};\n})(typeof window!=="undefined"?window:globalThis);\n
+};
+})(typeof window!=="undefined"?window:globalThis);
