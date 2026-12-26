@@ -11,6 +11,11 @@ pipeline=read(".github/workflows/platform-installers.yml")
 gradle_props=read("mobile/irochka-android/gradle.properties")
 checks={
 "local-first routing endpoints are explicit":'http://127.0.0.1:8080/v1/chat/completions' in page and 'http://127.0.0.1:8080/v1/models' in page,
+ "Irochka routes natal chart and horoscope requests before LLM calls":"handleSkyCommand(prompt)" in page and "SKY_ATLAS_URL" in page and "wantsNatal" in page and "wantsHoroscope" in page,
+ "horoscope uses device-local date and supports explicit dates and zodiac signs":"requestedDate(prompt)" in page and "zodiacFromPrompt(prompt)" in page and "localIsoDate" in page and "HOROSCOPE_THEMES" in page,
+ "Irochka creates a tappable link to the existing sky atlas":"addAssistantLink(result.url" in page and "sky-atlas/" in page,
+ "sky atlas accepts Irochka deep links for natal and horoscope tabs":"pageParams.get(\"tab\")" in read("assets/js/kc-natal-chart.js") and "params.get(\"date\")" in read("assets/js/kc-horoscope.js") and "params.get(\"sign\")" in read("assets/js/kc-horoscope.js"),
+ "deep-linked horoscope uses local calendar date rather than UTC date":"localDate(new Date())" in read("assets/js/kc-horoscope.js") and "toISOString().slice(0,10)" not in read("assets/js/kc-horoscope.js"),
 "OpenAI and Anthropic helpers remain disabled without paid API":'https://api.openai.com/v1/responses' in page and 'https://api.anthropic.com/v1/messages' in page and 'paidApiAllowed:false' in page and 'enabled:false' in page,
 "external routing forbids history and secrets":'sendConversationHistory:false' in page and 'sendSecrets:false' in page and 'externalFallback:false' in page,
 "three-role local answer pipeline":'Первый товарищ · аналитик' in page and 'Второй товарищ · проверяющий' in page and 'Третий товарищ · синтезатор' in page and 'runTriadPhase();' in page,
