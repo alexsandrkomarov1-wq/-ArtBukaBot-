@@ -6,13 +6,13 @@ val envKeyPassword=System.getenv("ANDROID_KEY_PASSWORD")
 val signingReady=!envStorePath.isNullOrBlank()&&!envStorePassword.isNullOrBlank()&&!envKeyAlias.isNullOrBlank()&&!envKeyPassword.isNullOrBlank()
 android {
  namespace="org.komarova.irochka"
- compileSdk=35
+ compileSdk=36
  defaultConfig {
   applicationId="org.komarova.irochka"
-  minSdk=26
-  targetSdk=35
+  minSdk=34
+  targetSdk=36
   versionCode=System.getenv("IROCHKA_VERSION_CODE")?.toIntOrNull()?:1
-  versionName="0.2.2"
+  versionName="0.2.3"
  }
  signingConfigs {
   if(signingReady) create("ownerRelease") {
