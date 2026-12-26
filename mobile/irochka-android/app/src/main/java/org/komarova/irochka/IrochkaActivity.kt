@@ -289,14 +289,20 @@ class IrochkaActivity : ComponentActivity() {
    .replace(Regex("[\\t\\x0B\\f\\r ]+")," ").replace(Regex(" *\\n *"),"\n").replace(Regex("\\n{3,}"),"\n\n").trim()
  }
  private fun extractPublicationDate(source:String):String{
-  val meta=Regex("(?is)<meta\\b[^>]*(?:property|name)\\s*=\\s*[\"'](?:article:published_time|datePublished|datepublished|pubdate|publishdate|date) [\"'][^>]*>").find(source)
-   ?:Regex("(?is)<meta\\b[^>]*(?:property|name)\\s*=\\s*[\"'](?:article:published_time|datePublished|datepublished|pubdate|publishdate|date)[\"'][^>]*>").find(source)
+  val meta=Regex("(?is)<meta\\b[^>]*(?:property|name)\\s*=\\s*[\"'](?:article:published_time|datePublished|datepublished|pubdate|publishdate|date)[\"'][^>]*>").find(source)
   val metaTag=meta?.value.orEmpty()
   val content=Regex("(?i)content\\s*=\\s*[\"']([^\"']+)[\"']").find(metaTag)?.groupValues?.get(1)
   val jsonDate=Regex("(?is)[\"']datePublished[\"']\\s*:\\s*[\"']([^\"']+)[\"']").find(source)?.groupValues?.get(1)
   val timeDate=Regex("(?is)<time\\b[^>]*datetime\\s*=\\s*[\"']([^\"']+)[\"']").find(source)?.groupValues?.get(1)
-  val candidate=sequenceOf(content,jsonDate,timeDate).filterNotNull().firstOrNull{Regex("^20\\d{2}-\\d{2}-\\d{2}").containsMatchIn(it.trim())}
+  val visibleDate=Regex("\\b20\\d{2}-\\d{2}-\\d{2}(?:T[0-9:.+Z-]+)?|\\b\\d{1,2}[./]\\d{1,2}[./]20\\d{2}").find(source)?.value
+  val candidate=sequenceOf(content,jsonDate,timeDate,visibleDate).filterNotNull().firstOrNull{Regex("^(?:20\\d{2}-\\d{2}-\\d{2}|\\d{1,2}[./]\\d{1,2}[./]20\\d{2})").containsMatchIn(it.trim())}
   return candidate?.trim()?.take(40).orEmpty()
+ }
+ private fun publicationDateSortKey(value:String):String{
+  val v=value.trim()
+  if(Regex("^20\\d{2}-\\d{2}-\\d{2}").containsMatchIn(v))return v.take(10)
+  val ru=Regex("^(\\d{1,2})[./](\\d{1,2})[./](20\\d{2})").find(v)?:return "0000-00-00"
+  return ru.groupValues[3]+"-"+ru.groupValues[2].padStart(2,'0')+"-"+ru.groupValues[1].padStart(2,'0')
  }
  private fun performWebResearch(query:String):JSONObject{
   val directUrl=Regex("https://[^\\s<>\\\"']+").find(query)?.value?.trimEnd('.',',',';',')',']')
@@ -339,7 +345,7 @@ class IrochkaActivity : ComponentActivity() {
    if(content.isNotBlank())collected.add(JSONObject().put("title",pageTitle).put("url",url).put("text",content).put("publishedAt",date).put("dateStatus",if(date.isBlank())"Дата публикации не подтверждена" else "Дата публикации: $date"))
   }
   if(collected.isEmpty())throw IOException("Google показал результаты, но не удалось получить текст ни одной из пяти страниц.")
-  val sorted=collected.sortedWith(compareByDescending<JSONObject>{it.optString("publishedAt").take(10).ifBlank{"0000-00-00"}})
+  val sorted=collected.sortedWith(compareByDescending<JSONObject>{publicationDateSortKey(it.optString("publishedAt"))})
   val output=JSONArray();sorted.forEach{output.put(it)}
   return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","Google Search").put("requestedResults",5).put("analyzedResults",output.length()).put("dateOrder","publication-date-descending; unknown dates last").put("results",output)
  }
