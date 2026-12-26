@@ -28,8 +28,49 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 <link rel="stylesheet" href="{{ '/assets/css/ira-companion-workspace.css' | relative_url }}?v=20261226-ira-split-panel-1">
 <link rel="stylesheet" href="{{ '/assets/css/ira-memory-cards.css' | relative_url }}?v=20261225-memory-cards-1">
 <script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('kc-ira-embedded');</script>
+<style>
+.assistant-hero-actions{display:flex;align-items:flex-start;gap:.65rem;position:relative}
+.ira-settings-toggle{width:42px;height:42px;flex:0 0 42px;border:1px solid #d8cde2;border-radius:13px;background:#fff;color:#51465f;font-size:1.2rem;cursor:pointer;box-shadow:0 3px 12px rgba(49,38,64,.08)}
+.ira-settings-toggle:hover,.ira-settings-toggle[aria-expanded=true]{background:#f2edf7;border-color:#b9a8c9}
+.ira-settings-panel{margin:.65rem 0 1rem;padding:1rem;border:1px solid #d8cde2;border-radius:16px;background:#fff;box-shadow:0 8px 26px rgba(49,38,64,.09)}
+.ira-settings-panel[hidden]{display:none!important}
+.ira-settings-panel__head{display:flex;justify-content:space-between;align-items:center;gap:1rem;margin-bottom:.75rem}
+.ira-settings-panel__head h2{margin:0;font:500 1.25rem Georgia,serif;color:#51415f}
+.ira-settings-panel__head button{width:34px;height:34px;border:1px solid #e4dce9;border-radius:50%;background:#fff;color:#51415f;font-size:1.3rem;cursor:pointer}
+.ira-settings-panel__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.ira-settings-card{min-width:0;padding:.8rem;border:1px solid #eee8f2;border-radius:12px;background:#faf8fc}
+.ira-settings-card h3{margin:0 0 .45rem;font-size:.92rem;color:#51415f}
+.ira-settings-card p{margin:.35rem 0 .6rem;font-size:.8rem;line-height:1.45}
+.ira-settings-muted,.ira-settings-option small,.ira-settings-field small{display:block;color:#777080;font-size:.72rem;line-height:1.45;margin-top:.25rem}
+.ira-settings-option{display:flex;gap:.55rem;align-items:flex-start;margin:.45rem 0 .8rem;font-size:.82rem}
+.ira-settings-option input{margin-top:.2rem;flex:0 0 auto}
+.ira-settings-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(120px,.8fr);align-items:center;gap:.5rem;margin:.55rem 0}
+.ira-settings-field select{width:100%;min-width:0;padding:.5rem;border:1px solid #d8cde2;border-radius:8px;background:#fff;color:#51465f}
+.ira-settings-danger{border-color:#e4b7b2!important;color:#93443d!important}
+.assistant.ira-assistant-dark .assistant-card,.assistant.ira-assistant-dark .ira-settings-panel,.assistant.ira-assistant-dark .ira-settings-card{background:#292431;color:#f2edf7;border-color:#51465f}
+.assistant.ira-assistant-dark .assistant-answer,.assistant.ira-assistant-dark .ira-settings-card{background:#211e28}
+.assistant.ira-assistant-dark .assistant-message.assistant{background:#34303d;color:#f2edf7;border-color:#51465f}
+.assistant.ira-assistant-dark .assistant-message.user{background:#51415f;color:#fff;border-color:#66517d}
+.assistant.ira-assistant-dark .ira-settings-panel__head h2,.assistant.ira-assistant-dark .ira-settings-card h3{color:#f2edf7}
+.assistant.ira-assistant-dark .ira-settings-field select{background:#34303d;color:#f2edf7;border-color:#66517d}
+@media(max-width:620px){.ira-settings-panel__grid{grid-template-columns:1fr}.assistant-hero-actions{gap:.4rem}.ira-settings-toggle{width:38px;height:38px;flex-basis:38px}.ira-settings-field{grid-template-columns:1fr}.ira-settings-field select{max-width:none}}
+</style>
 <section class="assistant">
-<div class="assistant-hero"><div><p class="eyebrow" data-i18n="assistant.title">Ирочка</p><h1 data-i18n="assistant.title">Ирочка</h1><p class="assistant-note" data-i18n="assistant.tagline">Поговорим?</p></div><div class="assistant-connect-wrap"><button type="button" class="assistant-live" id="assistant-refresh" data-state="pending" aria-live="polite" aria-controls="assistant-connection-detail" title="Нажмите, чтобы повторить проверку">Проверить подключение</button><p class="assistant-connect-detail" id="assistant-connection-detail" role="status">Проверяю сайт и сервисы. Локальная модель проверяется при отправке сообщения.</p></div></div>
+<div class="assistant-hero"><div><p class="eyebrow" data-i18n="assistant.title">Ирочка</p><h1 data-i18n="assistant.title">Ирочка</h1><p class="assistant-note" data-i18n="assistant.tagline">Поговорим?</p></div><div class="assistant-hero-actions"><button type="button" class="ira-settings-toggle" id="ira-settings-toggle" aria-expanded="false" aria-controls="ira-settings-panel" aria-label="Открыть настройки Ирочки" title="Настройки">⚙</button><div class="assistant-connect-wrap"><button type="button" class="assistant-live" id="assistant-refresh" data-state="pending" aria-live="polite" aria-controls="assistant-connection-detail" title="Нажмите, чтобы повторить проверку">Проверить подключение</button><p class="assistant-connect-detail" id="assistant-connection-detail" role="status">Проверяю сайт и сервисы. Локальная модель проверяется при отправке сообщения.</p></div></div></div>
+<section class="ira-settings-panel" id="ira-settings-panel" hidden aria-label="Настройки Ирочки">
+ <header class="ira-settings-panel__head"><h2>Настройки</h2><button type="button" id="ira-settings-close" aria-label="Закрыть настройки">×</button></header>
+ <div class="ira-settings-panel__grid">
+  <section class="ira-settings-card"><h3>Подключение</h3><p id="ira-network-status" role="status" aria-live="polite">Проверяю подключение к сети…</p><button type="button" class="assistant-chip" id="ira-network-retry">Повторить</button><p class="ira-settings-muted" id="ira-local-ai-status" role="status">Локальная ИИ ещё не проверена.</p><button type="button" class="assistant-chip" id="ira-local-ai-connect">Подключить к локальной ИИ</button></section>
+  <section class="ira-settings-card"><h3>Очистить историю</h3><p>Удалить историю поисковых запросов и кэш Ирочки на этом устройстве.</p><button type="button" class="assistant-chip ira-settings-danger" id="ira-clear-history">Очистить историю</button><p class="ira-settings-muted">Локальные карточки, фотографии и файлы семьи не затрагиваются. Офлайн-кэш самого приложения сохраняется.</p></section>
+  <section class="ira-settings-card"><h3>Мои устройства</h3><p id="ira-devices-status" role="status">Общий реестр устройств пока не подключён. Здесь не будут показываться вымышленные устройства.</p><button type="button" class="assistant-chip" id="ira-devices-connect">Подключение к локальной ИИ</button></section>
+  <section class="ira-settings-card"><h3>Основные</h3>
+   <label class="ira-settings-option"><input id="ira-wake-word" type="checkbox"> <span><strong>Откликаться на «Ирочка»</strong><small>Ира активируется, если вы позовёте её по имени в приложении. Требуется разрешение на микрофон; прослушивание работает только пока открыт помощник.</small></span></label>
+   <div class="ira-settings-field"><label for="ira-news-source"><strong>Утренний эфир</strong><small>Источник новостей</small></label><select id="ira-news-source"><option value="rbc">РБК Новости</option></select></div>
+   <div class="ira-settings-field"><label for="ira-theme"><strong>Тёмная тема</strong></label><select id="ira-theme"><option value="auto">Автоматический режим</option><option value="dark">Включена</option><option value="light">Выключена</option></select></div>
+   <p class="ira-settings-muted" id="ira-wake-status" role="status">Активация по имени выключена.</p>
+  </section>
+ </div>
+</section>
 <div class="assistant-grid">
 <section class="assistant-card"><div class="assistant-avatar" data-avatar-source="{{ '/assets/images/ira-fullbody.webp.b64' | relative_url }}"><div class="assistant-figure"><canvas data-ira-3d width="320" height="480" hidden aria-label="Полнофигурный образ Ирочки в интерактивной 2.5D-сцене" tabindex="0"></canvas><img class="assistant-fullbody" alt="Ирочка" width="192" height="288" loading="eager" decoding="async"><svg class="ira-eye-overlay" viewBox="0 0 192 288" aria-hidden="true"><defs><linearGradient id="ira-lid-tone" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e7b6a2"/><stop offset="1" stop-color="#d49a88"/></linearGradient></defs><g class="ira-blink-lids"><path d="M88.5 18.9 Q92.7 15.8 97 18.9 Q92.7 20.1 88.5 18.9Z" fill="url(#ira-lid-tone)"/><path d="M99.1 18.9 Q103.3 15.8 107.5 18.9 Q103.3 20.1 107.5 18.9Z" fill="url(#ira-lid-tone)"/></g></svg></div><button type="button" class="ira-appearance-button" id="ira-appearance" data-ira-appearance>Образ: Естественный</button></div></section><section class="assistant-card assistant-chat-card"><div class="assistant-answer" id="assistant-answer" role="log" aria-live="polite" aria-relevant="additions text"><div class="assistant-message assistant" data-i18n="assistant.greeting">Привет! Я здесь. Напиши мне сообщение, и мы продолжим разговор прямо здесь.</div></div><div class="assistant-controls"><textarea id="assistant-input" maxlength="2000" rows="3" placeholder="Напиши Ирочке сообщение…" data-i18n-placeholder="assistant.input.placeholder" autocomplete="off" aria-label="Сообщение Ирочке" data-i18n-aria="assistant.input.aria"></textarea><button id="assistant-mic" class="assistant-mic" type="button" data-i18n="assistant.mic">🎤 Голос</button><button id="assistant-send" class="primary" type="button" data-i18n="assistant.send">Ответить</button><button id="assistant-stop" class="assistant-stop" type="button" aria-label="Остановить голос Ирочки" data-i18n-aria="assistant.stop.aria" data-i18n="assistant.stop">■ Стоп</button></div>
 <div class="assistant-local-launcher" style="margin:.65rem 0 1rem;padding:.75rem;border:1px solid #d8cde2;border-radius:12px;background:#faf8fc">
@@ -69,3 +110,4 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 
 <script src="{{ '/assets/js/ira-memory-cards.js' | relative_url }}?v=20261225-memory-cards-1" defer></script>
 <script src="{{ '/assets/js/ira-companion-enhance.js' | relative_url }}?v=20261225-ira-workspace-1" defer></script>
+<script src="{{ '/assets/js/ira-assistant-settings.js' | relative_url }}?v=20261226-ira-settings-1" defer></script>
