@@ -27,7 +27,7 @@ button,textarea{font:inherit}button{border:1px solid #d9cfe0;border-radius:14px;
 <body><div class="app">
 <header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="power" type="button">Запустить ИИ</button><button id="close" type="button">Выйти</button></div></header>
 <main class="stage" id="stage" aria-label="Полнофигурный образ Ирочки"><div class="halo" aria-hidden="true"></div><figure class="figure"><img id="portrait" alt="Полнофигурная фотография Ирочки" data-source="{{ '/assets/images/ira-fullbody.webp.b64' | relative_url }}" loading="eager" decoding="async"></figure><div class="state-chip" id="state">Ожидаю разговора</div></main>
-<section class="chat" aria-label="Разговор с Ирочкой"><div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Напиши Ирочке…" aria-label="Сообщение Ирочке"></textarea><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная текстовая модель · системные голосовые службы Android · без облачных API</div></section>
+<section class="chat" aria-label="Разговор с Ирочкой"><div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Спроси о выбранной категории или продолжи разговор…" aria-label="Сообщение Ирочке"></textarea><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная текстовая модель · системные голосовые службы Android · без облачных API</div></section>
 </div>
 <script>
 (() => {
@@ -39,7 +39,7 @@ const ROUTING=Object.freeze({
   openai:{endpoint:"https://api.openai.com/v1/responses",enabled:false,requiresExplicitConsent:true,paidApiAllowed:false},
   anthropic:{endpoint:"https://api.anthropic.com/v1/messages",enabled:false,requiresExplicitConsent:true,paidApiAllowed:false}
  },
- policy:{localFirst:true,externalFallback:false,sendConversationHistory:false,sendSecrets:false,automaticCodeChanges:false}
+ policy:{localFirst:true,externalFallback:false,sendConversationHistory:true,sendSecrets:false,automaticCodeChanges:false}
 });
 const stage=$("stage"),status=$("status"),state=$("state"),messages=$("messages"),input=$("input"),mic=$("mic"),send=$("send");
 const history=[{role:"system",content:"Ты Ирочка, доброжелательный семейный помощник. Отвечай по-русски, естественно, тепло и по делу. Не выдумывай факты. Если не знаешь, честно скажи."}];
@@ -60,16 +60,16 @@ function sendText(value){
   bridge.chat(JSON.stringify({messages:[history[0],{role:"user",content:prompt}],temperature:0.45,max_tokens:128,stream:false}),requestId);return;
  }
  directRequestId=null;setMode("thinking","Три товарища обсуждают запрос…");status.textContent="Аналитик → проверяющий → общий ответ";
- triadState={prompt,phase:"analyst",analysis:"",review:"",requestId:""};runTriadPhase();
+ const priorContext=history.slice(1,-1).slice(-6).map(item=>(item.role==="user"?"Пользователь: ":"Ирочка: ")+item.content).join("\\n");\n triadState={prompt,context:priorContext||"Предыдущих реплик нет. Используй категорию, прямо указанную в текущем вопросе.",phase:"analyst",analysis:"",review:"",requestId:""};runTriadPhase();
 }
 let triadState=null;
 function runTriadPhase(){
  if(!triadState)return;
  const t=triadState;
  const roles={
-  analyst:{label:"Первый товарищ · аналитик",system:"Ты первый участник команды. Разбери запрос, выдели задачу, факты, ограничения и возможные варианты. Дай краткую рабочую основу ответа. Не раскрывай скрытые рассуждения, только выводы и неопределённости.",user:t.prompt,max:256},
-  reviewer:{label:"Второй товарищ · проверяющий",system:"Ты независимый критик первого ответа. Ищи фактические ошибки, пропуски, рискованные предположения и несоответствие запросу. Исправь слабые места. Не повторяй скрытые рассуждения, выдай краткую проверку и поправки.",user:"Исходный вопрос:\n"+t.prompt+"\n\nЧерновой вывод первого участника:\n"+t.analysis,max:256},
-  synthesis:{label:"Третий товарищ · синтезатор",system:"Ты третий участник. Составь ясный окончательный ответ на исходный вопрос, учитывая основу аналитика и замечания проверяющего. Если мнения расходятся, укажи неопределённость, не выдумывай согласие. Покажи только итог и краткое обоснование, не раскрывай внутреннюю цепочку рассуждений. Творческие навыки: создавай оригинальные песенки, стишки и стихотворения без копирования чужих текстов; для маленького видеоролика подготовь сценарий, раскадровку, планы кадров и монтажный план; для улучшения фотографии пока давай точные инструкции по улучшению фотографии и не утверждай, что обработал файл, если реальный инструмент обработки не запускался.",user:"Вопрос пользователя:\n"+t.prompt+"\n\nОснова аналитика:\n"+t.analysis+"\n\nПроверка второго участника:\n"+t.review,max:384}
+  analyst:{label:"Первый товарищ · аналитик",system:"Ты первый участник команды. Разбери запрос, выдели задачу, факты, ограничения и возможные варианты. Учитывай переданный контекст предыдущих реплик и явно названную или выбранную пользователем категорию. Короткие вопросы вроде «что посоветуешь?», «а подробнее?» и «что здесь можно сделать?» трактуй как продолжение предыдущей темы, если контекст позволяет. Не сбрасывай тему без причины. Если категория неясна, задай один конкретный уточняющий вопрос. Дай краткую рабочую основу ответа. Не раскрывай скрытые рассуждения, только выводы и неопределённости.",user:t.context+"\\n\\nТекущий вопрос пользователя:\\n"+t.prompt,max:320},
+  reviewer:{label:"Второй товарищ · проверяющий",system:"Ты независимый критик первого ответа. Сохраняй исходную тему и категорию пользователя, проверяй, что ответ действительно относится к ним и учитывает предыдущие реплики. Ищи фактические ошибки, пропуски, рискованные предположения и несоответствие запросу. Исправь слабые места. Не повторяй скрытые рассуждения, выдай краткую проверку и поправки.",user:"Контекст предыдущего диалога:\\n"+t.context+"\\n\\nИсходный вопрос:\\n"+t.prompt+"\\n\\nЧерновой вывод первого участника:\\n"+t.analysis,max:320},
+  synthesis:{label:"Третий товарищ · синтезатор",system:"Ты третий участник. Составь ясный окончательный ответ на исходный вопрос, учитывая основу аналитика и замечания проверяющего. Сохраняй категорию и тему предыдущего диалога. Если мнения расходятся, укажи неопределённость, не выдумывай согласие. Покажи только итог и краткое обоснование, не раскрывай внутреннюю цепочку рассуждений. Творческие навыки: создавай оригинальные песенки, стишки и стихотворения без копирования чужих текстов; для маленького видеоролика подготовь сценарий, раскадровку, планы кадров и монтажный план; для улучшения фотографии пока давай точные инструкции по улучшению фотографии и не утверждай, что обработал файл, если реальный инструмент обработки не запускался.",user:"Контекст предыдущего диалога:\\n"+t.context+"\\n\\nВопрос пользователя:\\n"+t.prompt+"\\n\\nОснова аналитика:\\n"+t.analysis+"\\n\\nПроверка второго участника:\\n"+t.review,max:448}
  };
  const role=roles[t.phase];status.textContent=role.label;setMode("thinking",role.label);
  const id="triad-"+Date.now()+"-"+(++callbackCounter);t.requestId=id;
