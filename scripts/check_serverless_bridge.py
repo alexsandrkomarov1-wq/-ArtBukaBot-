@@ -118,6 +118,22 @@ assert "for attempt in $(seq 1 36)" in DEPLOY_VERIFY
 assert "sleep 10" in DEPLOY_VERIFY
 assert "Wait for the independent Cloudflare Worker build" in DEPLOY_VERIFY
 WORKER_BUILD = (ROOT / "cloudflare/worker/build-site-for-workers-builds.sh").read_text(encoding="utf-8")
+GEMFILE = (ROOT / "Gemfile").read_text(encoding="utf-8")
+GEM_LOCK = (ROOT / "Gemfile.lock").read_text(encoding="utf-8")
+assert 'gem "github-pages", "= 233"' in GEMFILE
+assert 'ruby "3.4.11"' in GEMFILE
+assert "github-pages (233)" in GEM_LOCK and "jekyll (3.10.0)" in GEM_LOCK
+assert "ruby 3.4.11" in GEM_LOCK and "2.6.9" in GEM_LOCK
+assert (ROOT / ".ruby-version").read_text(encoding="utf-8").strip() == "3.4.11"
+assert (ROOT / ".python-version").read_text(encoding="utf-8").strip() == "3.12"
+assert 'bundle _2.6.9_ check' in WORKER_BUILD
+assert 'bundle _2.6.9_ exec jekyll build' in WORKER_BUILD
+assert 'BUNDLE_FROZEN=true' in WORKER_BUILD
+assert 'Pillow==13.0.0' in WORKER_BUILD
+assert 'scripts/generate_pwa_icons.py' in WORKER_BUILD
+BUILD_WRAPPER = (ROOT / "cloudflare/worker/build-site.sh").read_text(encoding="utf-8")
+assert 'BASH_SOURCE[0]' in BUILD_WRAPPER and 'SCRIPT_DIR=' in BUILD_WRAPPER
+assert 'test -s "$ROOT/Gemfile"' in BUILD_WRAPPER
 assert 'import { WORKER_BUILD_SHA } from "./release-identity.generated.js"' in WORKER
 assert "WORKER_BUILD_SHA" in WORKER and "env.KCORE_RELEASE_SHA" not in WORKER
 assert 'WORKERS_CI_COMMIT_SHA' in WORKER_BUILD
@@ -127,6 +143,11 @@ assert 'export const WORKER_BUILD_SHA' in WORKER_BUILD
 assert 'Path("_site")' in WORKER_BUILD
 assert "site_asset_parity.py --site-root ./_site --write" in WORKER_BUILD
 assert "npx --yes wrangler@4 deploy --config cloudflare/worker/wrangler.toml" in (ROOT / "cloudflare/worker/deploy-from-workers-builds.sh").read_text(encoding="utf-8")
+assert "Rebuild Worker-owned static site independently and compare with Pages artifact" in DEPLOY_VERIFY
+assert 'pages != worker' in DEPLOY_VERIFY and 'site-assets.sha256.json' in DEPLOY_VERIFY
+assert "bundle-cache: true" in (ROOT / ".github/workflows/pages-build.yml").read_text(encoding="utf-8")
+assert "bundle exec jekyll build --source ./ --destination ./_site" in (ROOT / ".github/workflows/pages-build.yml").read_text(encoding="utf-8")
+assert "python-version-file: .python-version" in (ROOT / ".github/workflows/pages-build.yml").read_text(encoding="utf-8")
 
 
 for token in ("KCORE-RESILIENCE-001", "no_majority_overwrite", "offline_outbox", "QUARANTINED_PENDING_REVIEW", "google_drive_unavailable", "github_unavailable", "cloudflare_unavailable", "policy_document"):
