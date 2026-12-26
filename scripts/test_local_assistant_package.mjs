@@ -167,6 +167,9 @@ try {
     "child mode preference must persist after assistant reload");
   assert.doesNotMatch(await iraFrame.locator("#assistant-answer").innerText(), /ADULT_HISTORY_SENTINEL/,
     "child mode must not render the adult-profile dialogue history");
+  await iraFrame.locator("#ira-settings-toggle").click();
+  await iraFrame.locator("#ira-settings-panel").waitFor({ state: "visible", timeout: 10000 });
+  await iraFrame.locator("#ira-child-mode").waitFor({ state: "visible", timeout: 10000 });
   const childDocumentTime = await assistantFrame.evaluate(() => performance.timeOrigin);
   await iraFrame.locator("#ira-child-mode").uncheck();
   await assistantFrame.waitForFunction(previousTime => performance.timeOrigin !== previousTime &&
