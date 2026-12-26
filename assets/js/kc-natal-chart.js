@@ -108,20 +108,27 @@ function renderChart(data){
  return svg;
 }
 
-const SIGN_THEMES={"Овен":"инициатива, прямота и самостоятельное действие","Телец":"устойчивость, практичность и надёжность","Близнецы":"любознательность, обмен идеями и гибкость мышления","Рак":"забота, память и эмоциональная безопасность","Лев":"творческое самовыражение и щедрость","Дева":"анализ, внимание к деталям и полезность","Весы":"партнёрство, справедливость и равновесие","Скорпион":"глубина, интенсивность и преобразование","Стрелец":"свобода, обучение и расширение горизонтов","Козерог":"ответственность, выдержка и долгосрочные цели","Водолей":"независимость, оригинальность и общественные идеи","Рыбы":"воображение, сочувствие и восприимчивость"};
+const ASTRO_DICTIONARY=window.KCAstrologyDictionary||null;
 function buildInterpretation(data){
- const by=Object.fromEntries(data.planets.map(p=>[p.name,p])),sun=by.Солнце,moon=by.Луна,venus=by.Венера,mars=by.Марс;
- const box=node("section","kc-natal-interpretation");box.append(node("h2","","Символический вывод по натальной карте"));
- box.append(node("p","","Вывод сформирован из положений планет и аспектов этой карты. Это язык астрологической традиции для самонаблюдения, а не научный психологический портрет."));
+ const dictionary=ASTRO_DICTIONARY;
+ const box=node("section","kc-natal-interpretation");
+ box.append(node("h2","","Толкование по версионируемому словарю"));
+ if(!dictionary||dictionary.schemaVersion!=="1.0.0"){box.append(node("p","kc-natal-caveat","Словарь астрологических трактовок не загружен. Толкование отключено, чтобы не выдумывать значения."));return box;}
+ box.append(node("p","","Система: "+dictionary.tradition+". Все значения ниже — исторические символические темы, не научный психологический портрет и не предсказание."));
  const add=(title,text)=>{const s=node("section","kc-natal-reading");s.append(node("h3","",title),node("p","",text));box.append(s);};
- if(sun)add("Общий жизненный стиль","Солнце в "+sun.sign+": "+(SIGN_THEMES[sun.sign]||"индивидуальный стиль самовыражения")+". В традиционной трактовке это центральная тема самоощущения и личных целей.");
- if(moon)add("Эмоциональные потребности","Луна в "+moon.sign+": "+(SIGN_THEMES[moon.sign]||"индивидуальные эмоциональные реакции")+". Это символическое описание привычного эмоционального фона, не диагноз.");
- if(data.ascendant&&data.ascendant.sign)add("Первое впечатление и способ начинать дела","Асцендент в "+data.ascendant.sign+": "+(SIGN_THEMES[data.ascendant.sign]||"свой способ входить в новые ситуации")+". Точность зависит от точности времени рождения.");
- if(venus&&mars)add("Отношения и способ действовать","Венера в "+venus.sign+" символически описывает ценности в близости ("+(SIGN_THEMES[venus.sign]||"личные ценности")+"), Марс в "+mars.sign+" — инициативу и способ отстаивать желания ("+(SIGN_THEMES[mars.sign]||"способ действовать")+"). Карта не определяет наличие брака, детей или число отношений.");
- const aspects=data.aspects.slice().sort((a,b)=>a.orb-b.orb).slice(0,3);
- if(aspects.length)add("Самые точные аспекты",aspects.map(a=>a.a+" · "+a.type+" · "+a.b+" (орбис "+a.orb+"°)").join("; ")+". Они показывают темы, которые астрологическая традиция рассматривает совместно.");
- add("Итог","Главный символический акцент: "+(sun?sun.sign:"не определён")+(moon?"; эмоциональная тема: "+moon.sign:"")+(data.ascendant?"; внешний стиль: "+data.ascendant.sign:"")+". Это не приговор и не прогноз неизбежных событий.");
- box.append(node("p","kc-natal-caveat","Математически из планет нельзя установить доброту, пол, возраст, семейное положение, количество детей или гарантированное будущее. Эти сведения нельзя выдумывать по карте."));
+ const placements=data.planets.map(p=>{
+  const planet=dictionary.planets[p.name],sign=dictionary.signs[p.sign],house=p.house?dictionary.houses[String(p.house)]:null;
+  const parts=[];
+  if(planet)parts.push("Тема планеты: "+planet.themes.join(", ")+". Источник: "+dictionary.sources[planet.source].title+".");else parts.push("В выбранной исторической базе нет отдельной трактовки для "+p.name+". Значение не генерируется.");
+  if(sign)parts.push("Знак "+p.sign+": стихия "+sign.element+", модальность "+sign.modality+".");
+  if(house)parts.push("Дом "+p.house+": "+house.themes.join(", ")+".");
+  if(p.retrograde===true)parts.push("В расчёте отмечено ретроградное видимое движение.");
+  return p.name+" в "+p.sign+(p.house?" · дом "+p.house:"")+" — "+parts.join(" ");
+ });
+ placements.forEach((value,i)=>add("Положение "+(i+1),value));
+ const aspects=data.aspects.slice().sort((a,b)=>a.orb-b.orb).slice(0,8);
+ if(aspects.length){const meanings=aspects.map(a=>{const rule=dictionary.aspects.find(x=>x.name===a.type);return a.a+" — "+a.type+" — "+a.b+"; угол "+(rule?rule.angle:"не указан")+"°, орбис "+a.orb+"°. "+(rule?rule.meaning:"Для этого аспекта нет записи в словаре.")+(rule?" Источник: "+dictionary.sources[rule.source].title+".":"");});add("Аспекты и основания",meanings.join(" "));}else add("Аспекты","В выбранных орбисах аспекты не обнаружены. Дополнительные трактовки не создаются.");
+ box.append(node("p","kc-natal-caveat","Справочник: "+dictionary.sourceEdition+" Сохраняется версия словаря, чтобы повторный расчёт можно было воспроизвести. Астрология не подтверждена как научный метод предсказания."));
  return box;
 }
 
