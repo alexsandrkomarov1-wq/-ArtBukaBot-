@@ -26,6 +26,9 @@ for route in (
 
 assert 'id="kc-drive-google-signin"' in MEDIA and 'id="kc-drive-upload-button"' in MEDIA
 assert "media-google-drive.js" in MEDIA
+FAMILY_BOARD = (ROOT / "family-board.md").read_text(encoding="utf-8")
+assert "site.time | date" not in FAMILY_BOARD, "Build-time timestamps make Pages/Worker HTML non-reproducible"
+assert "?v=20261226-family-board-map-1" in FAMILY_BOARD
 LAYOUT = (ROOT / "_layouts/default.html").read_text(encoding="utf-8")
 assert "accounts.google.com/gsi/client" in DRIVE_UI or "accounts.google.com/gsi/client" in LAYOUT or "google.accounts.id.initialize" in DRIVE_UI
 for token in ("google.accounts.id.initialize", "google.accounts.oauth2.initTokenClient", "drive.file", "/api/drive/folders", "/api/drive/files", "/api/drive/upload/start", "/api/drive/upload/chunk", "/api/drive/upload/status", "Content-Range", "file.slice(start, end"):
