@@ -64,7 +64,7 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261224-firn-android-1" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-category-catalog-3" defer></script>
-<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261226-ira-connect-retry-1-20261225-universal-local-model-1" defer></script>
+<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261226-ira-connect-retry-1-20261226-ira-core-dpapi-1" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
 
 <script src="{{ '/assets/js/ira-memory-cards.js' | relative_url }}?v=20261225-memory-cards-1" defer></script>
