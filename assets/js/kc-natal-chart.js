@@ -8,6 +8,8 @@ tabs.forEach(b=>b.addEventListener("click",()=>{
  tabs.forEach(x=>{const active=x===b;x.setAttribute("aria-selected",active?"true":"false");});
  root.querySelectorAll("[data-sky-panel]").forEach(p=>p.hidden=p.dataset.skyPanel!==b.dataset.skyTab);
 }));
+const pageParams=new URLSearchParams(location.search),requestedTab=pageParams.get("tab");
+if(requestedTab&&Array.from(tabs).some(b=>b.dataset.skyTab===requestedTab)){const target=Array.from(tabs).find(b=>b.dataset.skyTab===requestedTab);target.click();}
 if(!window.KCNatalEngine){
  const status=$("[data-natal-status]");
  if(status)status.textContent="Локальный астрономический движок не загрузился. Проверь комплектность файлов приложения; расчёт не переключается на случайные или сетевые данные."
