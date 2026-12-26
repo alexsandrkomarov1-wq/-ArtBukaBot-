@@ -122,13 +122,12 @@
     button.setAttribute("aria-label", enabled ? "Вернуться к странице" : "Полноэкранный режим");
   };
   const close = () => { panel.hidden = true; backdrop.hidden = true; panel.dataset.mode = "dialog"; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
+  // A normal click opens the chat only. Voice activation is reserved for an explicit long press,
+  // so a shortcut tap cannot unexpectedly request microphone access.
   launcher.addEventListener("click", () => {
     if (ignoreLauncherClick) { ignoreLauncherClick = false; return; }
-    if (panel.hidden) {
-      openPanel();
-      pendingLongPressListen = !assistantFrameReady;
-      if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }, window.location.origin);
-    } else close();
+    if (panel.hidden) openPanel();
+    else close();
   });
   // Long press requests voice input. The assistant still owns mic permissions and recognition.
   let longPressTimer = null;
