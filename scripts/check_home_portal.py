@@ -10,7 +10,7 @@ def main():
         return 1
     content=page.read_text(encoding="utf-8")
     errors=[]
-    if 'id="kc-home-title"' not in content or 'class="kc-home-hero"' not in content or "Moments of My Life" not in content or 'data-i18n="hero.cta"' not in content: errors.append("Moments of My Life family album hero is missing")
+    if 'id="kc-home-title"' not in content or 'class="kc-home-hero"' not in content or "KOMAROVA_CORE" not in content or "Family Digital Platform" not in content or 'data-i18n="hero.cta"' not in content: errors.append("KOMAROVA_CORE family platform hero is missing")
     if 'class="kc-memory-hero__ira"' not in content: errors.append("Ira companion portrait is missing from the homepage hero")
     gallery=content.partition('class="kc-family-gallery"')[2].partition("</div>")[0]
     count=gallery.count("<figure")
