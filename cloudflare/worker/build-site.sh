@@ -2,7 +2,7 @@
 set -Eeuo pipefail
 
 # Cloudflare Workers Builds enters this directory as its configured root.
-# Build only the Worker runtime. Static UI is served from the canonical
-# GitHub Pages artifact; never run a second Jekyll site build here.
+# Build an independent Jekyll site and Worker runtime. Never fetch Pages as
+# the source of static HTML, CSS, JavaScript, or image assets.
 ROOT="$(cd "$(dirname "$0")/../.." && pwd)"
 exec bash "$ROOT/cloudflare/worker/build-site-for-workers-builds.sh"
