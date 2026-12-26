@@ -53,8 +53,16 @@ try {
     assert.match(menuBackLabel.trim(), /^(← Разделы|← Back|← 返回|← Indietro)$/, target.name + " must use the localized Sections back label");
     const homeParity = await page.evaluate(() => {
       const path = value => {
-        try { const url = new URL(value, location.href); return url.pathname + url.search; }
-        catch { return String(value || ""); }
+        try {
+          const url = new URL(value, location.href);
+          // Pages serves this project below /-ArtBukaBot-/ while the Worker
+          // serves the same site at /. Compare logical site paths, not mount
+          // prefixes, so equivalent root assets do not create a false mismatch.
+          const pathname = url.pathname.replace(/^\/-ArtBukaBot-(?=\/|$)/, "") || "/";
+          return pathname + url.search;
+        } catch {
+          return String(value || "");
+        }
       };
       const style = selector => {
         const node = document.querySelector(selector);
