@@ -149,6 +149,6 @@ permalink: /family-board/
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
 <script src="{{ '/assets/js/family-board-tabs.js' | relative_url }}?v=20261220-family-tabs-history-2" defer></script>
 <script src="{{ '/assets/js/kc-workspace-interaction.js' | relative_url }}?v=20261220-workspace-gestures-1" defer></script>
-<script src="{{ '/assets/js/family-board-map.js' | relative_url }}?v={{ site.time | date: '%Y%m%d%H%M' }}" defer></script>
+<script src="{{ '/assets/js/family-board-map.js' | relative_url }}?v=20261226-family-board-map-1" defer></script>
 <script src="{{ '/assets/data/family-album-sources.js' | relative_url }}?v=20261217-free-audio-readers-1" defer></script>
 <script src="{{ '/assets/js/family-album-sources.js' | relative_url }}?v=20261217-free-audio-readers-1" defer></script>
