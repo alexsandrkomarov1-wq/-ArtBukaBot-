@@ -12,11 +12,11 @@ gradle_props=read("mobile/irochka-android/gradle.properties")
 checks={
 "Android internet research bridge is present":"fun researchWeb(query:String,callbackId:String)" in activity and "performWebResearch(query)" in activity and "resolveWebResearch" in activity,
 "web research validates HTTPS destinations and blocks private network targets":"validatePublicHttps(address:String)" in activity and "isLoopbackAddress" in activity and "isSiteLocalAddress" in activity and "instanceFollowRedirects=false" in activity,
-"web research searches, opens and extracts multiple pages":"html.duckduckgo.com/html/" in activity and "getPublicPage(url)" in activity and "htmlText(page)" in activity and "output.length()==0" in activity,
+"web research uses general Google keyword search and extracts up to five results":"www.google.com/search?q=" in activity and "&num=5&filter=0" in activity and "Google Search" in activity and "candidates.take(5)" in activity,\n"web research reads five result pages and extracts publication dates":"collected.sortedWith" in activity and "extractPublicationDate(page)" in activity and "publishedAt" in activity and "dateStatus" in activity,
 "web research can open a user-provided HTTPS URL directly":"val directUrl=Regex" in activity and '"engine","direct-https"' in activity,
 "web mode is explicitly opt-in and defaults off":"internetModeEnabled=false" in page and 'aria-pressed="false"' in page and "webmode.addEventListener" in page,
 "web sources are supplied to all three local triad roles":"ПРОЧИТАННЫЕ ВЕБ-ИСТОЧНИКИ" in page and "sources:webSources" in page and "Источник " in page,
-"web sources are linked in final response":"Прочитанные источники:" in page and "addAssistantLink(source.url" in page,
+"web sources are linked in final response":"Прочитанные источники:" in page and "addAssistantLink(source.url" in page,\n"web research timeout covers five sequential pages":"120000" in page and "первых пяти результатов" in page,
 "failed web research does not fabricate sources":"Продолжаю локально, без выдуманных интернет-источников." in page,
 "local-first routing endpoints are explicit":'http://127.0.0.1:8080/v1/chat/completions' in page and 'http://127.0.0.1:8080/v1/models' in page,
  "Irochka routes natal chart and horoscope requests before LLM calls":"handleSkyCommand(prompt)" in page and "SKY_ATLAS_URL" in page and "wantsNatal" in page and "wantsHoroscope" in page,
