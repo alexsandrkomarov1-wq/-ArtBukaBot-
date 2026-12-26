@@ -31,7 +31,8 @@
       "main.cjs",
       "preload.cjs",
       "site/**/*",
-      "package.json"
+      "package.json",
+      "ira-core.cjs"
     ],
     "publish": [
       {
