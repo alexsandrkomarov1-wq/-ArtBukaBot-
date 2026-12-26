@@ -205,8 +205,15 @@ try {
       while (base.endsWith("/")) base = base.slice(0, -1);
       return base + "/health/";
     });
+    await page.evaluate(() => {
+      window.__iraNavigationRequests = [];
+      window.addEventListener("message", event => {
+        if (event.data?.type === "kc-ira-navigate") window.__iraNavigationRequests.push(event.data.path);
+      });
+    });
     await chatInput.fill("Открой раздел здоровья");
     await chatInput.press("Enter");
+    await page.waitForFunction(() => window.__iraNavigationRequests?.includes("/health/"), null, { timeout: 10000 });
     await page.waitForURL(url => url.pathname === expectedHealthPath, { timeout: 15000 });
     await page.locator("main h1, main h2").first().waitFor({ state: "visible", timeout: 10000 });
     const aiPage = await context.newPage();
