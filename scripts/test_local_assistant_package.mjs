@@ -143,6 +143,23 @@ try {
   assert.equal(await iraFrame.locator("#ira-settings-panel").isVisible(), true,
     "top-right Ira settings button must open its settings panel");
   const iraSettingsText = await iraFrame.locator("#ira-settings-panel").innerText();
+  await iraFrame.locator("#ira-child-mode").waitFor({ state: "visible", timeout: 10000 });
+  assert.equal(await iraFrame.locator("#ira-child-mode").isChecked(), false,
+    "child mode must require explicit adult opt-in");
+  await iraFrame.locator("#ira-skills-catalog").waitFor({ state: "attached", timeout: 10000 });
+  assert.match(await iraFrame.locator("#ira-skills-catalog").innerText(), /Музыка и звуки|Видео и сказки|Игры и путешествия/);
+  await iraFrame.locator("body").evaluate(() => localStorage.setItem("kc-ira-dialogue-v1-adult",
+    JSON.stringify([{ role: "assistant", content: "ADULT_HISTORY_SENTINEL" }])));
+  await iraFrame.locator("#ira-child-mode").check();
+  await iraFrame.locator("#ira-child-mode").waitFor({ state: "visible", timeout: 15000 });
+  assert.equal(await iraFrame.locator("#ira-child-mode").isChecked(), true,
+    "child mode preference must persist after assistant reload");
+  assert.doesNotMatch(await iraFrame.locator("#assistant-answer").innerText(), /ADULT_HISTORY_SENTINEL/,
+    "child mode must not render the adult-profile dialogue history");
+  await iraFrame.locator("#ira-child-mode").uncheck();
+  await iraFrame.locator("#ira-child-mode").waitFor({ state: "visible", timeout: 15000 });
+  assert.match(await iraFrame.locator("#assistant-answer").innerText(), /ADULT_HISTORY_SENTINEL/,
+    "adult dialogue history must remain available only after leaving child mode");
   assert.match(iraSettingsText, /Мои устройства/);
   assert.match(iraSettingsText, /РБК Новости/);
   assert.equal(await iraFrame.locator("#ira-theme").inputValue(), "auto",
