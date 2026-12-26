@@ -94,9 +94,9 @@
       "engines": {
         "astronomy": "locally bundled Astronomy Engine 2.1.19 (MIT; upstream commit 865d3da7d8112bbc7911238052c6af4aaf877181); fixed regression tests and device validation pending",
         "natal_chart": "geocentric ecliptic positions from Astronomy Engine; tropical zodiac; equal houses from Ascendant; GAST and IAU 2006 mean obliquity for angles; CI and cross-platform validation pending",
-        "astrology": "separate symbolic interpretation engine; selectable zodiac and house system",
+        "astrology": "versioned local symbolic dictionary assets/js/kc-astrology-dictionary.js v1.0.0, sourced to William Lilly Christian Astrology (1647); missing entries fail closed; CI and device validation pending",
         "tarot": "local 78-card deck and reproducible local reading archive; implemented, CI and device validation pending",
-        "horoscope": "local date-and-zodiac symbolic daily text; not an ephemeris or transit calculation",
+        "horoscope": "codeword-triggered Google Search of up to five HTTPS pages, publication-date analysis and three-role chat synthesis; no synthetic local daily horoscope; transit calculation remains local and must be independently validated",
         "dream_interpreter": "local keyword-based symbol dictionary and device-local journal; not AI or clinical diagnosis",
         "encyclopedia": "offline local glossary with optional in-app Russian Wikipedia summary lookup",
         "weather": "optional Open-Meteo current-weather adapter with last-result local cache; never used in astrology calculations"
@@ -119,7 +119,11 @@
         "offline and private-storage tests on every platform",
         "physical install and update validation before release",
         "natal engine timezone, coordinate, planet and house smoke tests",
-        "offline glossary and cached weather fallback tests"
+        "offline glossary and cached weather fallback tests",
+        "astrology dictionary entries carry source IDs and missing entries do not generate text",
+        "astrology codewords force Google Search and publish a sourced three-role answer in Irochka chat",
+        "Google search queries never include private birth date, time, place, profile name or stored personal data",
+        "publication date is distinguished from the forecast target date"
       ],
       "known_limitations": [
         "planetary positions use Astronomy Engine 2.1.19; Ascendant and MC use a separate sidereal-time/mean-obliquity model and have their own uncertainty",
