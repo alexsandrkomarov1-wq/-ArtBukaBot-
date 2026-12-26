@@ -18,6 +18,7 @@ jobs:
         with:
           ruby-version: ".ruby-version"
       - name: Pin Bundler and resolve exact dependency graph
+        id: resolve
         run: |
           set -euo pipefail
           gem install bundler --no-document --version 2.6.9
@@ -29,9 +30,20 @@ jobs:
           grep -Fq '    jekyll (3.10.0)' Gemfile.lock
           grep -Fq 'BUNDLED WITH' Gemfile.lock
           grep -Fq '   2.6.9' Gemfile.lock
-      - name: Commit the generated dependency lock to main
+          echo "gemfile_sha=$(sha256sum Gemfile | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "ruby_sha=$(sha256sum .ruby-version | cut -d ' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Commit the generated dependency lock to current main
+        env:
+          EXPECTED_GEMFILE_SHA: ${{ steps.resolve.outputs.gemfile_sha }}
+          EXPECTED_RUBY_SHA: ${{ steps.resolve.outputs.ruby_sha }}
         run: |
           set -euo pipefail
+          cp Gemfile.lock "$RUNNER_TEMP/Gemfile.lock"
+          git fetch origin main
+          git checkout -B main origin/main
+          test "$(sha256sum Gemfile | cut -d ' ' -f1)" = "$EXPECTED_GEMFILE_SHA" || { echo "Gemfile changed while resolving the lock; refusing stale lock commit."; exit 1; }
+          test "$(sha256sum .ruby-version | cut -d ' ' -f1)" = "$EXPECTED_RUBY_SHA" || { echo ".ruby-version changed while resolving the lock; refusing stale lock commit."; exit 1; }
+          cp "$RUNNER_TEMP/Gemfile.lock" Gemfile.lock
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add Gemfile.lock
