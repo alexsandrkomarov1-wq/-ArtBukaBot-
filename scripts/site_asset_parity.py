@@ -13,6 +13,7 @@ from urllib.parse import quote
 
 MANIFEST = "site-assets.sha256.json"
 EXCLUDED = {MANIFEST, "release.json"}
+INCLUDED_SUFFIXES = {".html", ".css", ".js", ".mjs", ".png", ".jpg", ".jpeg", ".webp", ".avif", ".gif", ".svg", ".ico"}
 
 def digest(path: Path) -> str:
     h = hashlib.sha256()
@@ -27,7 +28,7 @@ def build(root: Path) -> dict[str, str]:
     files = {}
     for path in sorted(p for p in root.rglob("*") if p.is_file()):
         rel = path.relative_to(root).as_posix()
-        if rel in EXCLUDED:
+        if rel in EXCLUDED or path.suffix.lower() not in INCLUDED_SUFFIXES:
             continue
         files[rel] = digest(path)
     if not files:
