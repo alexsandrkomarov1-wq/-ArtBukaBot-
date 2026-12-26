@@ -147,7 +147,7 @@ assert "site_asset_parity.py --site-root ./_site --write" in WORKER_BUILD
 assert "npx --yes wrangler@4 deploy --config cloudflare/worker/wrangler.toml" in (ROOT / "cloudflare/worker/deploy-from-workers-builds.sh").read_text(encoding="utf-8")
 assert "Rebuild Worker-owned static site independently and compare with Pages artifact" in DEPLOY_VERIFY
 assert 'pages != worker' in DEPLOY_VERIFY and 'site-assets.sha256.json' in DEPLOY_VERIFY
-assert "bundle-cache: true" in (ROOT / ".github/workflows/pages-build.yml").read_text(encoding="utf-8")
+assert "bundler-cache: true" in (ROOT / ".github/workflows/pages-build.yml").read_text(encoding="utf-8")
 assert "bundle exec jekyll build --source ./ --destination ./_site" in (ROOT / ".github/workflows/pages-build.yml").read_text(encoding="utf-8")
 assert "python-version-file: .python-version" in (ROOT / ".github/workflows/pages-build.yml").read_text(encoding="utf-8")
 
