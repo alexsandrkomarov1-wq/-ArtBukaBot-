@@ -158,12 +158,25 @@ try {
     JSON.stringify([{ role: "assistant", content: "ADULT_HISTORY_SENTINEL" }])));
   await iraFrame.locator("#ira-child-mode").check();
   await iraFrame.locator("#ira-child-mode").waitFor({ state: "visible", timeout: 15000 });
+  await iraFrame.locator("body").evaluate(() => window.__IRA_DIALOGUE_RESTORED__ === true);
+  await iraFrame.locator("body").evaluate(() => new Promise(resolve => {
+    const started = Date.now();
+    const check = () => window.__IRA_DIALOGUE_RESTORED__ === true ? resolve(true) :
+      Date.now() - started > 10000 ? resolve(false) : setTimeout(check, 50);
+    check();
+  }));
   assert.equal(await iraFrame.locator("#ira-child-mode").isChecked(), true,
     "child mode preference must persist after assistant reload");
   assert.doesNotMatch(await iraFrame.locator("#assistant-answer").innerText(), /ADULT_HISTORY_SENTINEL/,
     "child mode must not render the adult-profile dialogue history");
   await iraFrame.locator("#ira-child-mode").uncheck();
   await iraFrame.locator("#ira-child-mode").waitFor({ state: "visible", timeout: 15000 });
+  await iraFrame.locator("body").evaluate(() => new Promise(resolve => {
+    const started = Date.now();
+    const check = () => window.__IRA_DIALOGUE_RESTORED__ === true ? resolve(true) :
+      Date.now() - started > 10000 ? resolve(false) : setTimeout(check, 50);
+    check();
+  }));
   assert.match(await iraFrame.locator("#assistant-answer").innerText(), /ADULT_HISTORY_SENTINEL/,
     "adult dialogue history must remain available only after leaving child mode");
   assert.match(iraSettingsText, /Мои устройства/);
