@@ -128,6 +128,7 @@ permalink: /sky-atlas/
 </section>
 <script src="{{ '/assets/js/vendor/astronomy.browser.min.js' | relative_url }}?v=2.1.19" defer></script>
 <script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261225-astronomy-1" defer></script>
+<script src="{{ '/assets/js/kc-astrology-dictionary.js' | relative_url }}?v=20261226-1" defer></script>
 <script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261226-irochka-route-1" defer></script>
 <script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-3" defer></script>
