@@ -20,6 +20,8 @@ checks={
 "web sources are linked in final response":"Прочитанные источники:" in page and "addAssistantLink(source.url" in page,
 "web research timeout covers five sequential pages":"120000" in page and "первых пяти результатов" in page,
 "astrology keywords force Google research without leaking birth profile data":"wantsAstrologyResearch(prompt)" in page and "forcedAstrologySearch" in page and "webQueryForPrompt(prompt)" in page and "эфемериды расчёт положений планет" in page and "if(internetModeEnabled||forcedAstrologySearch)" in page,
+ "astrology search failure fails closed":"Для астрологического запроса не буду подменять проверенные данные догадками." in page and "if(forcedAstrologySearch){status.textContent=" in page,
+ "three roles have astrology anti-hallucination rules":"ОБЯЗАТЕЛЬНЫЕ ПРАВИЛА АСТРОЛОГИЧЕСКОГО ЗАПРОСА" in page and "Не называй общий текст персональным прогнозом" in page,
  "astrology keyword does not use a local fabricated horoscope":"if(wantsHoroscope)return false" in page and "астроразбор|астропоиск|гороскоп" in page,
  "failed web research does not fabricate sources":"Продолжаю локально, без выдуманных интернет-источников." in page,
 "local-first routing endpoints are explicit":'http://127.0.0.1:8080/v1/chat/completions' in page and 'http://127.0.0.1:8080/v1/models' in page,
