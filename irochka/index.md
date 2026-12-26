@@ -110,7 +110,21 @@ mic.addEventListener("click",()=>{if(!bridge||typeof bridge.startListening!=="fu
 $("power").addEventListener("click",()=>{if(!bridge||typeof bridge.toggleModel!=="function"){status.textContent="Управление локальным runtime недоступно.";return;}if(bridge.stopSpeaking)bridge.stopSpeaking();$("power").disabled=true;status.textContent="Проверяю локальный runtime…";bridge.toggleModel();});
 $("close").addEventListener("click",()=>{if(bridge&&bridge.closeApp)bridge.closeApp();});
 const portrait=$("portrait");
-fetch(portrait.dataset.source,{cache:"force-cache",credentials:"omit"}).then(response=>{if(!response.ok)throw new Error("HTTP "+response.status);return response.text();}).then(encoded=>{const binary=atob(encoded.trim()),bytes=new Uint8Array(binary.length);for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);const url=URL.createObjectURL(new Blob([bytes],{type:"image/webp"}));portrait.onload=()=>URL.revokeObjectURL(url);portrait.src=url;}).catch(error=>{status.textContent="Не удалось открыть фотографию: "+error.message;addMessage("assistant","Фотография не загрузилась из пакета приложения.",true);});
+portrait.hidden=true;
+portrait.addEventListener("load",()=>{portrait.hidden=false;status.textContent="Фотография Ирочки загружена";});
+portrait.addEventListener("error",()=>{portrait.hidden=true;status.textContent="Фотография Ирочки не прошла проверку изображения";addMessage("assistant","Не удалось декодировать фотографию из локального пакета.",true);},{once:true});
+(async()=>{
+ try{
+  const response=await fetch(portrait.dataset.source,{cache:"no-store",credentials:"omit"});
+  if(!response.ok)throw new Error("HTTP "+response.status+" при загрузке локального файла");
+  const encoded=(await response.text()).replace(/\\s/g,"");
+  if(!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw new Error("Файл фотографии повреждён или содержит не Base64");
+  const binary=atob(encoded),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  if(bytes.length<16||String.fromCharCode(...bytes.slice(0,4))!=="RIFF"||String.fromCharCode(...bytes.slice(8,12))!=="WEBP")throw new Error("Файл не является изображением WebP");
+  portrait.src="data:image/webp;base64,"+encoded;
+ }catch(error){portrait.hidden=true;status.textContent="Не удалось открыть фотографию: "+error.message;addMessage("assistant","Фотография не загрузилась из локального пакета приложения.",true);}
+})();
 if(bridge&&typeof bridge.checkConnection==="function"){
  bridge.checkConnection("startup-"+Date.now());
 }else if(!bridge)status.textContent="Открой Ирочку из отдельного Android-приложения";
