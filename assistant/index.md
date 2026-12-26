@@ -25,7 +25,7 @@ html.kc-ira-embedded .assistant-quick{gap:5px;margin:.35rem 0}html.kc-ira-embedd
 html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls button{padding:.55rem .65rem}
  html.kc-ira-embedded .assistant-figure{aspect-ratio:2/3}.assistant-fullbody[hidden],.ira-eye-overlay[hidden]{display:none!important}
 .assistant-mini-menu{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.5rem;margin:.75rem 0}.assistant-mini-menu a{display:grid;grid-template-columns:auto 1fr;align-items:center;column-gap:.55rem;padding:.65rem .7rem;border:1px solid #e4dce9;border-radius:12px;background:#fff;color:#51465f;text-decoration:none;min-width:0}.assistant-mini-menu a>span{grid-row:span 2;color:#8c789f;font-size:1.15rem}.assistant-mini-menu strong{font-size:.76rem}.assistant-mini-menu small{font-size:.64rem;color:#81768a;line-height:1.25}.assistant-integration-note{margin:.35rem 0 .7rem;padding:.55rem .7rem;border-left:3px solid #c59b3c;background:#faf8fc;border-radius:0 8px 8px 0}@media(max-width:520px){.assistant-mini-menu{grid-template-columns:1fr}.assistant-mini-menu a{grid-template-columns:28px 1fr}.assistant-mini-menu a>span{grid-row:span 2}}</style>
-<link rel="stylesheet" href="{{ '/assets/css/ira-companion-workspace.css' | relative_url }}?v=20261225-ira-workspace-1">
+<link rel="stylesheet" href="{{ '/assets/css/ira-companion-workspace.css' | relative_url }}?v=20261226-ira-split-panel-1">
 <link rel="stylesheet" href="{{ '/assets/css/ira-memory-cards.css' | relative_url }}?v=20261225-memory-cards-1">
 <script>if(new URLSearchParams(location.search).has('embed'))document.documentElement.classList.add('kc-ira-embedded');</script>
 <section class="assistant">
@@ -64,7 +64,7 @@ html.kc-ira-embedded .assistant-chip,html.kc-ira-embedded .assistant-controls bu
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261224-firn-android-1" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261223-category-catalog-3" defer></script>
-<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261225-universal-local-model-1" defer></script>
+<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261226-ira-connect-retry-1" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
 
 <script src="{{ '/assets/js/ira-memory-cards.js' | relative_url }}?v=20261225-memory-cards-1" defer></script>
