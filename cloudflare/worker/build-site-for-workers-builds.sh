@@ -39,7 +39,7 @@ if not (root / "index.html").is_file():
     "project_uid": "KCORE-7F3A6B2E-2026-0001",
     "commit_sha": sys.argv[1],
     "artifact": "cloudflare-worker-independent-site"
-}, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 PY
 python3 scripts/site_asset_parity.py --site-root ./_site --write
 mkdir -p cloudflare/worker/src
