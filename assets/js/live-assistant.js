@@ -189,6 +189,7 @@ function restoreDialogueHistory(){
    appendChatMessage(item.role,content);
   });
  }catch(_){}
+ window.__IRA_DIALOGUE_RESTORED__=true;
 }
 let dialogueBusy=false;
 let pocketPalSequence=0;
