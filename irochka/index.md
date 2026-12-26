@@ -3,7 +3,7 @@ layout: null
 permalink: /irochka/
 ---
 <!doctype html>
-<html lang="ru"><head>
+<html lang="ru" data-baseurl="{{ site.baseurl }}"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#faf7f2"><title>Ирочка</title>
 <style>
