@@ -56,7 +56,7 @@ checks = {
     "photo canvas visibly animates and resumes after page restoration": "pageshow" in avatar and "Math.sin(now * .0009) * .022" in avatar and "Math.sin(now * .009) * .012" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261226-ira-core-dpapi-1" in page and "20261224-firn-android-1" in page and "20261223-category-catalog-3" in page,
+    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261226-ira-core-dpapi-1" in page and "20261224-firn-android-1" in page and "20261226-command-guide-1" in page,
     "cloud config failure is reported separately and does not mislabel local AI as unavailable": "Облачный резерв недоступен" in ai_mode and 'selectedMode==="local"||selectedMode==="pocketpal"' in ai_mode,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
@@ -143,6 +143,15 @@ checks.update({
     "Ira Core never routes local prompts to the public Worker": '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge and 'cloud=$false' in ai_bridge,
 })
 catalog = read("assets/js/ira-page-context.js")
+ira_core = read("desktop/ira-core.cjs")
+ai_bridge = read("tools/local-ai-bridge.ps1")
+checks.update({
+    "Ira exposes a versioned command guide with conversation, creative, navigation and voice examples": "const assistantGuide = {" in catalog and "Истории и сказки" in catalog and "Голосовой диалог" in catalog and "window.KCIraCommandGuide = assistantGuide" in catalog,
+    "Ira help request returns the real command guide without requiring a model": "function commandHelpText()" in runtime and "isCommandHelpRequest(prompt)" in runtime and "saveDialogueHistory()" in runtime,
+    "Ira treats creative requests as conversation and navigates only on explicit open or go-to intent": "if(!navigationIntent)return null;" in runtime and "navigationIntent=" in runtime,
+    "PocketPal and Firn receive the command guide and must fulfil story and follow-up requests": "COMMAND GUIDE:" in runtime and "СПРАВОЧНИК КОМАНД:" in runtime and "Не отвечай общим приветствием вместо выполнения конкретной просьбы" in runtime,
+    "Windows Ira Core and PowerShell bridge include creative-dialogue instructions and command guide": "Выполняй просьбы рассказать историю" in ira_core and "context.assistantGuide" in ira_core and "Выполняй просьбы рассказать историю" in ai_bridge and "inputData.context.assistantGuide" in ai_bridge,
+})
 checks.update({
     "Ira page context exposes all ten catalogue categories with natural-language aliases": catalog.count("keywords:[") == 10 and "window.KCIraCatalog = categoryCatalog" in catalog,
     "Ira dialogue resolves category requests from the multilingual page-context catalogue": "categoryIntent" in runtime and "category" in runtime and "section" in runtime and "open" in runtime and "window.KCIraCatalog" in runtime and "firstTool" in runtime and "our memories" in page_context,
@@ -175,7 +184,7 @@ checks.update({
     "Ira settings do not claim a production cross-device registry": "Общий реестр устройств ещё не развёрнут" in read("assets/js/ira-assistant-settings.js"),
     "Ira settings clear only assistant/search history and Ira-specific cache": "kc-ira-(dialogue|draft|search|search-history)" in read("assets/js/ira-assistant-settings.js") and "ira-assistant|ira-search" in read("assets/js/ira-assistant-settings.js") and "kc-ira-memory" not in read("assets/js/ira-assistant-settings.js"),
     "Ira wake phrase is explicit opt-in and uses Russian speech recognition": 'id="ira-wake-word"' in page and "SpeechRecognition" in read("assets/js/ira-assistant-settings.js") and 'lang = "ru-RU"' in read("assets/js/ira-assistant-settings.js"),
-    "Ira settings script is cached for offline use": '"/assets/js/ira-assistant-settings.js"' in read("service-worker.js") and "komarova-core-offline-v107" in read("service-worker.js"),
+    "Ira settings script is cached for offline use": '"/assets/js/ira-assistant-settings.js"' in read("service-worker.js") and "komarova-core-offline-v108" in read("service-worker.js"),
     "normal click on Ira floating launcher opens chat without requesting microphone": 'if (panel.hidden) openPanel();' in read("assets/js/assistant-floating-panel.js") and 'kc-ira-start-listening' not in read("assets/js/assistant-floating-panel.js").split('launcher.addEventListener("click", () => {', 1)[1].split('// Long press', 1)[0],
     "wake phrase pauses when the embedded assistant panel is closed": "wakeAllowed" in read("assets/js/ira-assistant-settings.js") and "kc-ira-panel-visibility" in read("assets/js/assistant-floating-panel.js"),
     "wake phrase matching supports Russian Unicode letters": "ирочк[аеиу]?" in read("assets/js/ira-assistant-settings.js") and "\\p{L}" in read("assets/js/ira-assistant-settings.js"),
