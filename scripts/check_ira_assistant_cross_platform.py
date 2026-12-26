@@ -21,6 +21,8 @@ manifest = read("mobile/native-android/app/src/main/AndroidManifest.xml")
 desktop = read("desktop/main.cjs")
 pwa_install = read("assets/js/pwa-install.js")
 desktop_package = read("desktop/package.json")
+ira_core = read("desktop/ira-core.cjs")
+ira_core_test = read("desktop/scripts/test_ira_core.mjs")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
 firn_client = read("mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt")
 checks = {
@@ -76,6 +78,12 @@ checks = {
     "PWA caches the dedicated AI page, mode controller and browser bridge": '"/ai/"' in read("service-worker.js") and "/assets/js/ira-ai-mode.js" in read("service-worker.js") and "/assets/js/ira-page-context.js" in read("service-worker.js") and "/assets/js/local-ai-chat.js" in read("service-worker.js") and "/tools/local-ai-bridge.ps1" in read("service-worker.js"),
     "browser local AI bridge binds only to loopback and forwards to a discovered local model": '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge and '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and 'Find-LocalModelApi' in ai_bridge and '/v1/chat/completions' in ai_bridge and "Access-Control-Allow-Private-Network" in ai_bridge,
     "Windows bridge scans active APIs first, then uses only installed runtime and model files": "Find-LocalModelApi" in ai_bridge and "Find-InstalledLlamaServer" in ai_bridge and "Find-InstalledGgufModel" in ai_bridge and "Start-Process" in ai_bridge and "DownloadFile" not in ai_bridge and "Invoke-WebRequest" not in ai_bridge,
+    "Windows desktop packages the first-party Ira Core module": '"ira-core.cjs"' in desktop_package and 'require("./ira-core.cjs")' in desktop,
+    "Windows desktop routes local assistant requests through Ira Core": "return await iraCore.chat(input)" in desktop and "createIraCore({ app, safeStorage, requestLocalModel, discoverLocalModelServer })" in desktop,
+    "Ira Core uses OS encryption and local user profile storage": "safeStorage.isEncryptionAvailable()" in ira_core and "safeStorage.encryptString" in ira_core and "safeStorage.decryptString" in ira_core and 'path.join(app.getPath("userData"), "ira-core", "dialogue.enc")' in ira_core,
+    "Ira Core is local-only and reports cloud disabled": 'const ENGINE_ID = "KOMAROVA_IRA_CORE"' in ira_core and 'inference: "local-loopback"' in ira_core and "cloud: false" in ira_core,
+    "Ira Core fails closed when no local model is present": "if (!discovered)" in ira_core and "return { ok: false" in ira_core and "test without a local model" not in ira_core_test,
+    "Ira Core has automated privacy, encrypted-memory and offline tests": "node:test" in ira_core_test and "persists encrypted local history" in ira_core_test and "never calls a remote provider" in ira_core_test,
     "Windows bridge reports missing installed runtime or models without downloads or process termination": "Не найден установленный llama-server*.exe" in ai_bridge and "Не найдена доступная локальная GGUF-модель" in ai_bridge and "Ничего не скачано, не заменено и не остановлено" in ai_bridge and "8766" in ai_bridge,
     "new Ira bridge is isolated from the existing 8765 process": "127.0.0.1:8765" not in runtime and "127.0.0.1:8765" not in ai_runtime and '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge,
     "browser bridge accepts the deployed Pages and Worker origins but stays on loopback": '"https://alexsandrkomarov1-wq.github.io"' in ai_bridge and '"https://artbukabot.alexsandr-komarov1.workers.dev"' in ai_bridge and '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge,
