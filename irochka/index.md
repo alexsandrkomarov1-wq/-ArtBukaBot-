@@ -117,7 +117,7 @@ portrait.addEventListener("error",()=>{portrait.hidden=true;status.textContent="
  try{
   const response=await fetch(portrait.dataset.source,{cache:"no-store",credentials:"omit"});
   if(!response.ok)throw new Error("HTTP "+response.status+" при загрузке локального файла");
-  const encoded=(await response.text()).replace(/\\s/g,"");
+  const encoded=(await response.text()).replace(/\s/g,"");
   if(!/^[A-Za-z0-9+/]+={0,2}$/.test(encoded))throw new Error("Файл фотографии повреждён или содержит не Base64");
   const binary=atob(encoded),bytes=new Uint8Array(binary.length);
   for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
