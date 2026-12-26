@@ -50,6 +50,43 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="format-detection" content="telephone=no">
 {% seo %}
+{% if page.url == '/' %}
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebSite",
+      "@id": "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/#website",
+      "url": "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/",
+      "name": "KOMAROVA_CORE — семейная цифровая платформа",
+      "inLanguage": "ru",
+      "description": "Официальный сайт самостоятельной некоммерческой семейной программной платформы KOMAROVA_CORE."
+    },
+    {
+      "@type": "SoftwareApplication",
+      "@id": "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/#software",
+      "name": "KOMAROVA_CORE",
+      "description": "Самостоятельная некоммерческая семейная программная платформа для Windows, Android, Linux, macOS и браузера. Объединяет семейный архив, медиатеку, книги, документы, календарь, путешествия и творчество. Ирочка — интеллектуальный интерфейс и помощник внутри платформы.",
+      "applicationCategory": "ProductivityApplication",
+      "applicationSubCategory": "Семейная цифровая среда",
+      "operatingSystem": "Windows, Android, Linux, macOS, Web browser",
+      "isAccessibleForFree": true,
+      "url": "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/",
+      "sameAs": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-",
+      "featureList": [
+        "Семейный архив и медиатека",
+        "Книги и документы",
+        "Календарь и задачи",
+        "Путешествия и творчество",
+        "Интерфейс помощника Ирочка",
+        "Локальная работа и контроль семейных данных"
+      ]
+    }
+  ]
+}
+</script>
+{% endif %}
 <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}?v=20261128-year-folders-player-1">
 <link rel="stylesheet" href="{{ '/assets/css/experience-shell.css' | relative_url }}?v=20261130-shell-1">
 {% if page.url == '/family-board/' %}
