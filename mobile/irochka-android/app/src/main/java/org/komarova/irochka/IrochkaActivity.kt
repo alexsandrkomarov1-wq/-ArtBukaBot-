@@ -296,7 +296,7 @@ class IrochkaActivity : ComponentActivity() {
   val results=mutableListOf<Pair<String,String>>()
   for(match in anchorPattern.findAll(html)){
    val attrs=match.groupValues[1]
-   if(!Regex("(?i)class\\s*=\\s*[\"'][^\"']*result-link").containsMatchIn(attrs))continue
+   if(!Regex("(?i)class\\s*=\\s*[\"'][^\"']*result-link|result__a").containsMatchIn(attrs))continue
    val href=hrefPattern.find(attrs)?.groupValues?.get(1)?:continue
    val title=android.text.Html.fromHtml(match.groupValues[2],android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()
    val resolved=runCatching{
