@@ -33,16 +33,21 @@ jobs:
       - name: Set up Python for branded PWA icons
         uses: actions/setup-python@v7
         with:
-          python-version: "3.12"
+          python-version-file: .python-version
       - name: Render Android and browser launcher icons
         run: |
-          python -m pip install Pillow
+          python -m pip install Pillow==13.0.0
           python scripts/generate_pwa_icons.py
-      - name: Build Jekyll site
-        uses: actions/jekyll-build-pages@v1
+      - name: Set up the pinned GitHub Pages Jekyll toolchain
+        uses: ruby/setup-ruby@v1
         with:
-          source: ./
-          destination: ./_site
+          ruby-version: .ruby-version
+          bundler-cache: true
+      - name: Build Jekyll site from the committed dependency lock
+        env:
+          JEKYLL_ENV: production
+          JEKYLL_GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: bundle exec jekyll build --source ./ --destination ./_site
       - name: Validate public SEO artifacts, sitemap allowlist and canonical tags
         run: python3 scripts/check_public_seo.py ./_site
       - name: Reject malformed project-owner URLs in source and published site
