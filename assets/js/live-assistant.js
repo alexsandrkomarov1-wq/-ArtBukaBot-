@@ -277,9 +277,9 @@ async function askLocalModel(prompt){
   const categories=(window.KCIraCatalog||[]).filter(category=>[category.name,...(category.keywords||[])].some(term=>q.includes(String(term).toLocaleLowerCase("ru-RU"))));
   const lines=[];
   if(categories.length)lines.push("Подходящие категории приложения:",...categories.map(category=>"• "+category.name+" — "+category.description));
-  if(pages.length)lines.push("Найденные страницы KOMAROVA_CORE:",...pages.map((item,index)=>(index+1)+". "+item.title+"\\n"+(item.description||item.excerpt||"")+"\\n"+item.url));
+  if(pages.length)lines.push("Найденные страницы KOMAROVA_CORE:",...pages.map((item,index)=>(index+1)+". "+item.title+"\n"+(item.description||item.excerpt||"")+"\n"+item.url));
   if(!lines.length)throw new Error("Поиск по каталогу и страницам не нашёл совпадений. Попробуйте уточнить запрос.");
-  return {ok:true,mode:"search",model:"Поисковый индекс KOMAROVA_CORE",text:lines.join("\\n\\n")};
+  return {ok:true,mode:"search",model:"Поисковый индекс KOMAROVA_CORE",text:lines.join("\n\n")};
  }
  const context=await currentPageContext(prompt),wiki=await fetchWikipediaReference(prompt);
  const locale=window.KC_LOCALE?.code||"ru";
