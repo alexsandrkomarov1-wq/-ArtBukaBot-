@@ -57,7 +57,7 @@ class IrochkaActivity : ComponentActivity() {
  private var recognitionResultDelivered=false
  private var recognitionFallbackTried=false
  private var recognitionUsingOnDevice=false
- private val recognitionFallback=Runnable{finishRecognition(partialRecognitionText)}
+ private val recognitionFallback=Runnable{if(partialRecognitionText.isNotBlank())finishRecognition(partialRecognitionText)else if(recognitionUsingOnDevice&&!recognitionFallbackTried){recognitionFallbackTried=true;notifyJs("onListening","Офлайн-распознаватель не вернул текст. Пробую системное распознавание русской речи…");startRecognition(retry=true,forceSystem=true)}}
  private val recognitionTimeout=Runnable{
   mainHandler.removeCallbacks(recognitionFallback)
   if(partialRecognitionText.isNotBlank())finishRecognition(partialRecognitionText)
@@ -332,21 +332,8 @@ class IrochkaActivity : ComponentActivity() {
   val ru=Regex("^(\\d{1,2})[./](\\d{1,2})[./](20\\d{2})").find(v)?:return "0000-00-00"
   return ru.groupValues[3]+"-"+ru.groupValues[2].padStart(2,'0')+"-"+ru.groupValues[1].padStart(2,'0')
  }
- private fun performWebResearch(query:String):JSONObject{
-  val directUrl=Regex("https://[^\\s<>\\\"']+").find(query)?.value?.trimEnd('.',',',';',')',']')
-  if(!directUrl.isNullOrBlank()){
-   val (_,page)=getPublicPage(directUrl)
-   val text=htmlText(page).take(3600)
-   if(text.isBlank())throw IOException("Не удалось извлечь текст из указанной страницы.")
-   val title=Regex("(?is)<title[^>]*>(.*?)</title>").find(page)?.groupValues?.get(1)?.let{android.text.Html.fromHtml(it,android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()}?.take(180).orEmpty().ifBlank{directUrl}
-   val date=extractPublicationDate(page)
-   return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","direct-https").put("results",JSONArray().put(JSONObject().put("title",title).put("url",directUrl).put("text",text).put("publishedAt",date).put("dateStatus",if(date.isBlank())"Дата публикации не подтверждена" else "Дата публикации: $date")))
-  }
-  val searchUrl="https://www.google.com/search?q="+java.net.URLEncoder.encode(query.take(300),"UTF-8")+"&num=5&filter=0"
-  val (_,html)=getPublicPage(searchUrl,1_500_000)
-  if(Regex("(?is)(unusual traffic|our systems have detected|sorry/index)").containsMatchIn(html))throw IOException("Google ограничил автоматический запрос или потребовал подтверждение. Попробуй повторить поиск позже.")
+ private fun parseGoogleCandidates(html:String,searchUrl:String):List<Triple<String,String,String>>{
   val resultPattern=Regex("(?is)<a\\b([^>]*)href\\s*=\\s*[\"']([^\"']+)[\"']([^>]*)>\\s*<h3\\b[^>]*>(.*?)</h3>")
-  val hrefPattern=Regex("(?i)href\\s*=\\s*[\"']([^\"']+)[\"']")
   val candidates=mutableListOf<Triple<String,String,String>>()
   for(match in resultPattern.findAll(html)){
    val rawHref=match.groupValues[2]
@@ -362,7 +349,57 @@ class IrochkaActivity : ComponentActivity() {
    candidates.add(Triple(title.take(180),resolved,excerpt))
    if(candidates.size>=5)break
   }
-  if(candidates.isEmpty())throw IOException("Google не вернул доступных результатов. Возможно, поисковая выдача изменилась или требуется подтверждение.")
+  return candidates
+ }
+ private fun parseYandexCandidates(html:String,searchUrl:String):List<Triple<String,String,String>>{
+  val anchorPattern=Regex("(?is)<a\\b[^>]*href\\s*=\\s*[\"']([^\"']+)[\"'][^>]*>(.*?)</a>")
+  val candidates=mutableListOf<Triple<String,String,String>>()
+  for(match in anchorPattern.findAll(html)){
+   val title=android.text.Html.fromHtml(Regex("(?is)<svg\\b.*?</svg>").replace(match.groupValues[2]," "),android.text.Html.FROM_HTML_MODE_COMPACT).toString().replace(Regex("\\s+")," ").trim()
+   if(title.length<5||title.length>180||title.lowercase() in setOf("картинки","видео","карты","переводчик","маркет","картинки и видео"))continue
+   val resolved=runCatching{
+    val candidate=URL(URL(searchUrl),match.groupValues[1])
+    val queryParts=candidate.query.orEmpty()
+    val redirected=Regex("(?:^|&)(?:url|target|to)=([^&]+)").find(queryParts)?.groupValues?.get(1)?.let{java.net.URLDecoder.decode(it,"UTF-8")}?:candidate.toString()
+    val safe=validatePublicHttps(redirected)
+    if(safe.host.contains("yandex.")||safe.host.contains("google."))throw IOException("Ссылка ведёт обратно в поисковик.")
+    safe.toString()
+   }.getOrNull()?:continue
+   if(candidates.any{it.second==resolved})continue
+   val from=maxOf(0,match.range.first-900);val to=minOf(html.length,match.range.last+1400)
+   val excerpt=android.text.Html.fromHtml(html.substring(from,to),android.text.Html.FROM_HTML_MODE_COMPACT).toString().replace(Regex("\\s+")," ").trim().take(700)
+   candidates.add(Triple(title,resolved,excerpt))
+   if(candidates.size>=5)break
+  }
+  return candidates
+ }
+ private fun performWebResearch(query:String):JSONObject{
+  val directUrl=Regex("https://[^\\s<>\\\"']+").find(query)?.value?.trimEnd('.',',',';',')',']')
+  if(!directUrl.isNullOrBlank()){
+   val (_,page)=getPublicPage(directUrl)
+   val text=htmlText(page).take(3600)
+   if(text.isBlank())throw IOException("Не удалось извлечь текст из указанной страницы.")
+   val title=Regex("(?is)<title[^>]*>(.*?)</title>").find(page)?.groupValues?.get(1)?.let{android.text.Html.fromHtml(it,android.text.Html.FROM_HTML_MODE_COMPACT).toString().trim()}?.take(180).orEmpty().ifBlank{directUrl}
+   val date=extractPublicationDate(page)
+   return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","direct-https").put("results",JSONArray().put(JSONObject().put("title",title).put("url",directUrl).put("text",text).put("publishedAt",date).put("dateStatus",if(date.isBlank())"Дата публикации не подтверждена" else "Дата публикации: $date")))
+  }
+  var engine="Google Search"
+  var searchUrl="https://www.google.com/search?q="+java.net.URLEncoder.encode(query.take(300),"UTF-8")+"&num=5&filter=0"
+  var candidates=runCatching{
+   val html=getPublicPage(searchUrl,1_500_000).second
+   if(Regex("(?is)(unusual traffic|our systems have detected|sorry/index)").containsMatchIn(html))throw IOException("Google ограничил автоматический запрос или потребовал подтверждение.")
+   parseGoogleCandidates(html,searchUrl)
+  }.getOrElse{emptyList()}
+  if(candidates.isEmpty()){
+   engine="Yandex Search"
+   searchUrl="https://yandex.com/search/?text="+java.net.URLEncoder.encode(query.take(300),"UTF-8")+"&numdoc=5"
+   candidates=runCatching{
+    val html=getPublicPage(searchUrl,1_500_000).second
+    if(Regex("(?is)(captcha|showcaptcha|робот|подтвердите, что вы не робот)").containsMatchIn(html))throw IOException("Яндекс запросил подтверждение, что запрос выполняет человек.")
+    parseYandexCandidates(html,searchUrl)
+   }.getOrElse{throw IOException("Google не вернул доступные результаты; резервный поиск Яндекса тоже не удался: "+(it.message?:"ошибка запроса"))}
+  }
+  if(candidates.isEmpty())throw IOException("Google и Яндекс не вернули доступных ссылок. Возможно, поисковая выдача изменилась или требуется подтверждение.")
   val collected=mutableListOf<JSONObject>()
   for((title,url,excerpt) in candidates.take(5)){
    val page=runCatching{getPublicPage(url).second}.getOrElse{""}
@@ -375,7 +412,7 @@ class IrochkaActivity : ComponentActivity() {
   if(collected.isEmpty())throw IOException("Google показал результаты, но не удалось получить текст ни одной из пяти страниц.")
   val sorted=collected.sortedWith(compareByDescending<JSONObject>{publicationDateSortKey(it.optString("publishedAt"))})
   val output=JSONArray();sorted.forEach{output.put(it)}
-  return JSONObject().put("ok",true).put("query",query.take(300)).put("engine","Google Search").put("requestedResults",5).put("analyzedResults",output.length()).put("dateOrder","publication-date-descending; unknown dates last").put("results",output)
+  return JSONObject().put("ok",true).put("query",query.take(300)).put("engine",engine).put("requestedResults",5).put("analyzedResults",output.length()).put("dateOrder","publication-date-descending; unknown dates last").put("results",output)
  }
  private fun packageInstalled(name:String):Boolean=runCatching{packageManager.getPackageInfo(name,0)}.isSuccess
 
