@@ -5,7 +5,8 @@
   window.__KCAssistantFloatReady = true;
 
   const base = (document.documentElement.dataset.baseurl || "").replace(/\/$/, "");
-  const assistantUrl = new URL(base + "/assistant/?embed=1", window.location.origin).href;
+  const assistantUrl = new URL(base + "/assistant/?embed=1", window.location.origin);
+  assistantUrl.searchParams.set("parentOrigin", window.location.origin !== "null" ? window.location.origin : "*");
   const launcher = document.createElement("button");
   launcher.type = "button";
   launcher.className = "kc-ira-launcher";
@@ -80,7 +81,8 @@
   const frame = panel.querySelector("iframe");
   const allowedAssistantRoutes = new Set(["/","/media/","/travel/","/books/","/ira-art/","/art-gallery/","/music/","/health/","/tasks/","/settings/","/events/","/family-board/","/generations/","/workspace/","/documents/","/journalism/","/projects/","/cartography/","/walk/","/walks-module/","/museums/","/observatory/","/media-player/","/movement/","/telegram/","/account/","/install/","/legal/","/sky-atlas/","/real-map/"]);
   window.addEventListener("message", event => {
-    if (event.origin !== window.location.origin || event.source !== frame.contentWindow) return;
+    // Trust only this exact iframe window; its final origin may differ after Worker routing.
+    if (event.source !== frame.contentWindow) return;
     const data = event.data;
     if (data?.type === "kc-ira-state" && ["idle", "listening", "speaking", "thinking"].includes(data.state)) {
       launcher.dataset.state = data.state;
@@ -99,10 +101,10 @@
   let assistantFrameReady = false;
   frame.addEventListener("load", () => {
     assistantFrameReady = true;
-    if (!panel.hidden) frame.contentWindow.postMessage({ type: "kc-ira-panel-visibility", visible: true }, window.location.origin);
+    if (!panel.hidden) frame.contentWindow.postMessage({ type: "kc-ira-panel-visibility", visible: true }, "*");
     if (pendingLongPressListen) {
       pendingLongPressListen = false;
-      frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }, window.location.origin);
+      frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }, "*");
     }
   });
   const openPanel = () => {
@@ -110,8 +112,8 @@
     panel.dataset.mode = "dialog";
     backdrop.hidden = false;
     launcher.setAttribute("aria-expanded", "true");
-    if (!frame.src) frame.src = assistantUrl;
-    else if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-panel-visibility", visible: true }, window.location.origin);
+    if (!frame.src) frame.src = assistantUrl.href;
+    else if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-panel-visibility", visible: true }, "*");
   };
   const setFocusMode = enabled => {
     panel.dataset.mode = enabled ? "focus" : "dialog";
@@ -123,7 +125,7 @@
     button.title = enabled ? "Вернуться к странице" : "Развернуть";
     button.setAttribute("aria-label", enabled ? "Вернуться к странице" : "Полноэкранный режим");
   };
-  const close = () => { if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-panel-visibility", visible: false }, window.location.origin); panel.hidden = true; backdrop.hidden = true; panel.dataset.mode = "dialog"; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
+  const close = () => { if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-panel-visibility", visible: false }, "*"); panel.hidden = true; backdrop.hidden = true; panel.dataset.mode = "dialog"; launcher.setAttribute("aria-expanded", "false"); launcher.focus(); };
   // A normal click opens the chat only. Voice activation is reserved for an explicit long press,
   // so a shortcut tap cannot unexpectedly request microphone access.
   launcher.addEventListener("click", () => {
@@ -147,7 +149,7 @@
       if (!longPressStart || launcherDrag?.moved) return;
       pendingLongPressListen = !assistantFrameReady;
       openPanel();
-      if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }, window.location.origin);
+      if (assistantFrameReady) frame.contentWindow.postMessage({ type: "kc-ira-start-listening" }, "*");
       else {
         const hint = panel.querySelector(".kc-ira-panel__hint");
         if (hint) hint.textContent = "Чат открывается. Нажмите микрофон, когда он загрузится.";
