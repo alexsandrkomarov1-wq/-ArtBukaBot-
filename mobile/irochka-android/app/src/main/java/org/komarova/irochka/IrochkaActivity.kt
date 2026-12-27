@@ -51,6 +51,7 @@ class IrochkaActivity : ComponentActivity() {
  private val pendingChatLock=Any()
  private val pendingPermissionChats=mutableListOf<Pair<String,String>>()
  @Volatile private var termuxPermissionRequestActive=false
+ @Volatile private var pendingLocalStartAfterPermission=false
  @Volatile private var modelStartedByIra=false
  @Volatile private var activeServerUrl:String?=null
  @Volatile private var activeRequests=0
@@ -72,20 +73,15 @@ class IrochkaActivity : ComponentActivity() {
   termuxPermissionRequestActive=false
   if(granted){
    notifyJs("onStatusMessage","Разрешение Termux выдано. Локальный запуск теперь доступен.")
-   if(!pendingLocalStartAfterPermission)openIrochkaAppSettings()
    if(pendingLocalStartAfterPermission){
     pendingLocalStartAfterPermission=false
-    worker.execute{
-     val result=runCatching{ensureLocalServer();val id=loadedModelId()?:throw IOException("Termux запустился, но локальная модель не появилась в /v1/models.");id to modelStartedByIra}
-     if(result.isSuccess){
-      val (id,owned)=result.getOrThrow()
-      runOnUiThread{notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через Termux: $id" else "Подключена уже работающая внешняя модель: $id.")}
-     }else runOnUiThread{notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
-    }
-   }
+    startLocalRuntimeAndResumeChats()
+   }else openIrochkaAppSettings()
   }else{
    pendingLocalStartAfterPermission=false
-   notifyJs("onError","Android не выдал разрешение Termux. Открываю страницу разрешений приложения, чтобы его можно было включить вручную.")
+   val message="Android не выдал разрешение Termux. Разреши «Run commands in Termux environment» в настройках приложения Ирочка."
+   completePendingPermissionChats(message)
+   notifyJs("onError",message)
    openIrochkaAppSettings()
   }
  }
@@ -94,7 +90,18 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
    if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
    if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-    deliverChat(callbackId,JSONObject().put("ok",false).put("error","Для выбранной локальной модели нужно разрешение Termux. Нажми «Разрешения» в верхней части приложения. Интернет-поиск и остальные функции от этого разрешения не зависят."))
+    if(!packageInstalled(TERMUX_PACKAGE)){
+     deliverChat(callbackId,JSONObject().put("ok",false).put("error","Termux не найден. Установи Termux и повтори запуск локального ИИ."))
+     return
+    }
+    val queued=synchronized(pendingChatLock){
+     if(pendingPermissionChats.size>=8)false else{pendingPermissionChats.add(payloadJson to callbackId);true}
+    }
+    if(!queued){
+     deliverChat(callbackId,JSONObject().put("ok",false).put("error","Ожидает слишком много сообщений. Дождись запроса разрешения Termux и повтори."))
+     return
+    }
+    runOnUiThread{requestLocalRuntimePermission()}
     return
    }
    worker.execute{
@@ -149,8 +156,7 @@ class IrochkaActivity : ComponentActivity() {
    runOnUiThread{
     
     if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-     pendingLocalStartAfterPermission=true
-     if(!termuxPermissionRequestActive){termuxPermissionRequestActive=true;requestTermuxPermission.launch(TERMUX_PERMISSION)}
+     requestLocalRuntimePermission()
      return@runOnUiThread
     }
     worker.execute{
@@ -218,7 +224,44 @@ class IrochkaActivity : ComponentActivity() {
   webView=view;setContentView(view);view.loadUrl("https://appassets.androidplatform.net/irochka/index.html")
  }
 
- private fun openIrochkaAppSettings(){
+private fun requestLocalRuntimePermission(){
+  if(checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED){
+   pendingLocalStartAfterPermission=false
+   startLocalRuntimeAndResumeChats()
+   return
+  }
+  pendingLocalStartAfterPermission=true
+  if(termuxPermissionRequestActive)return
+  termuxPermissionRequestActive=true
+  runCatching{requestTermuxPermission.launch(TERMUX_PERMISSION)}.onFailure{
+   termuxPermissionRequestActive=false
+   pendingLocalStartAfterPermission=false
+   val message="Не удалось запросить разрешение Termux: ${it.message?:it.javaClass.simpleName}"
+   completePendingPermissionChats(message)
+   notifyJs("onError",message)
+  }
+ }
+
+ private fun startLocalRuntimeAndResumeChats(){
+  worker.execute{
+   val result=runCatching{
+    ensureLocalServer()
+    val id=loadedModelId()?:throw IOException("Termux запустился, но локальная модель не появилась в /v1/models.")
+    id to modelStartedByIra
+   }
+   if(result.isSuccess){
+    val (id,owned)=result.getOrThrow()
+    runOnUiThread{notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через Termux: $id" else "Подключена уже работающая внешняя модель: $id.")}
+    completePendingPermissionChats(null)
+   }else{
+    val message=result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель."
+    completePendingPermissionChats(message)
+    runOnUiThread{notifyJs("onError",message)}
+   }
+  }
+ }
+
+  private fun openIrochkaAppSettings(){
   val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName"))
   runCatching{startActivity(intent)}.onFailure{notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
  }

@@ -11,12 +11,14 @@ try {
   for (const target of targets) {
     const context = await browser.newContext({ serviceWorkers: "allow" });
     await context.addInitScript(() => {
-      if (!window.SpeechRecognition && !window.webkitSpeechRecognition) {
-        window.webkitSpeechRecognition = class {
-          start() { if (typeof this.onstart === "function") this.onstart(); }
-          stop() {}
-        };
-      }
+      // Force the deterministic test recognizer in every frame. Headless Chromium
+      // may expose a partial native SpeechRecognition constructor that cannot start.
+      const TestSpeechRecognition = class {
+        start() { if (typeof this.onstart === "function") this.onstart(); }
+        stop() { if (typeof this.onend === "function") this.onend(); }
+      };
+      Object.defineProperty(window, "SpeechRecognition", { configurable: true, value: TestSpeechRecognition });
+      Object.defineProperty(window, "webkitSpeechRecognition", { configurable: true, value: TestSpeechRecognition });
       window.__kcSpeechCalls = 0;
       Object.defineProperty(window, "komarovaDesktop", {
         configurable: true,
@@ -172,11 +174,10 @@ try {
     const appearanceAfter = await standaloneCanvas.getAttribute("data-appearance");
     assert.notEqual(appearanceAfter, appearanceBefore, target.name + " standalone assistant must switch its visual appearance preset");
     assert.deepEqual(standaloneErrors, [], target.name + " standalone assistant raised uncaught JavaScript errors");
-    await page.waitForFunction(() => {
-      const frame = document.querySelector(".kc-ira-panel__frame");
-      const mic = frame?.contentDocument?.querySelector("#assistant-mic");
-      return Boolean(mic && mic.getClientRects().length > 0 && !mic.disabled);
-    }, null, { timeout: 30000 });
+    const embeddedMic = assistantFrame.locator("#assistant-mic");
+    await embeddedMic.waitFor({ state: "visible", timeout: 30000 });
+    assert.equal(await embeddedMic.isEnabled(), true,
+      target.name + " embedded assistant microphone must be enabled after deterministic speech initialization");
     console.log("Verified " + target.name + ": embedded assistant microphone is visible and enabled.");
     // Public Pages/Worker have no guaranteed local LLM runtime. Keep this test focused
     // on browser UI parity and deterministic in-page navigation; the local model bridge
