@@ -256,9 +256,9 @@
     "note": "Latest dedicated two-platform Irochka release; newer Irochka 0.2.11 is bundled inside platform-run2575 ZIP."
   },
   "pending_build": {
-    "platform_installer_run": 52125871297,
-    "platform_installer_run_number": 2596,
-    "source_commit": "2c24f7bc891f0452fcc25a348d3904bd63f90709",
+    "platform_installer_run": 52126048190,
+    "platform_installer_run_number": 2597,
+    "source_commit": "47e34d01692ed6cef2adab6c9d8fdb1baceba00a",
     "android_version": "1.2.25",
     "desktop_version": "1.2.25",
     "status": "in_progress",
