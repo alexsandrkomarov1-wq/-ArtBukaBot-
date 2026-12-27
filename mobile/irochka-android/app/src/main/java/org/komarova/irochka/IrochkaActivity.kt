@@ -180,8 +180,10 @@ class IrochkaActivity : ComponentActivity() {
 
  override fun onCreate(savedInstanceState:Bundle?){
   super.onCreate(savedInstanceState)
-  WindowCompat.setDecorFitsSystemWindows(window,false)
-  WindowInsetsControllerCompat(window,window.decorView).apply{hide(WindowInsetsCompat.Type.systemBars());systemBarsBehavior=WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE}
+  WindowCompat.setDecorFitsSystemWindows(window,true)
+  window.statusBarColor=android.graphics.Color.rgb(250,247,242)
+  window.navigationBarColor=android.graphics.Color.rgb(250,247,242)
+  WindowInsetsControllerCompat(window,window.decorView).apply{isAppearanceLightStatusBars=true;isAppearanceLightNavigationBars=true}
   textToSpeech=TextToSpeech(this){result->
    ttsReady=result==TextToSpeech.SUCCESS
    if(ttsReady){
