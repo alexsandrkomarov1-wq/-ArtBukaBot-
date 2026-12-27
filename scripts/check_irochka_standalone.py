@@ -54,6 +54,13 @@ checks={
 "standalone portrait validates WebP payload and uses an inline decoded image":"bytes.length<16" in page and "RIFF" in page and "WEBP" in page and "data:image/webp;base64," in page and "portrait.naturalWidth" not in page,
 "standalone portrait strips actual whitespace from Base64 payload":".replace(/\\s/g,\"\")" in page,
 "large portrait stage":".stage{" in page and ".figure{" in page and "height:min(62vh,610px)" in page,
+
+"Android has its own persistent bottom navigation, separate from desktop":"android-dock" in page and 'id="androidSectionsOpen"' in page and "id=\"androidSections\" " not in page and "href=\"{{ '/music/' | relative_url }}\"" in page,
+"Android section sheet contains all four family categories":"Память и медиа" in page and "Прогулки и звук" in page and "Досуг и творчество" in page and "Дела и система" in page,
+"Android category navigation links to existing family routes":"'/family-board/'" in page and "'/travel/'" in page and "'/books/'" in page and "'/tasks/'" in page and "'/settings/'" in page,
+"Android section sheet supports close, back and Escape":"androidSectionsClose" in page and "androidSectionsBack" in page and 'event.key==="Escape"' in page,
+"Android layout reserves space for the bottom dock and safe area":".app{padding-bottom:calc(78px + env(safe-area-inset-bottom))}" in page and "env(safe-area-inset-right)" in page,
+
 "standalone power control is a start-stop toggle":'id="power" type="button">Запустить ИИ' in page and 'bridge.toggleModel()' in page,
 "standalone assistant has no hard-coded model brand":'Qwen' not in page and 'qwen2.5' not in page,
 "transparent living portrait overlay":"opacity:.94" in page and "mix-blend-mode:normal" in page and "@keyframes ira-idle" in page,
@@ -61,7 +68,7 @@ checks={
 "idle/listening/speaking motion":"@keyframes ira-idle" in page and "@keyframes ira-listening" in page and "@keyframes ira-speaking" in page,
 "native Russian speech recognition":"SpeechRecognizer.createSpeechRecognizer" in activity and '"ru-RU"' in activity,
 "partial voice transcript is returned to the visible input":'onPartialResults(partialResults:Bundle?)' in activity and 'notifyJs("onPartialResult",text)' in activity and 'onPartialResult(text)' in page,
-"recognition has an explicit timeout and offline preference":'recognitionTimeout=Runnable' in activity and 'EXTRA_PREFER_OFFLINE,true' in activity and 'EXTRA_PARTIAL_RESULTS,true' in activity,
+"recognition has an explicit timeout and offline preference":'recognitionTimeout=Runnable' in activity and 'EXTRA_PREFER_OFFLINE,!forceSystem' in activity and 'EXTRA_PARTIAL_RESULTS,true' in activity,
 "partial transcript survives Android recognizer disconnect 11":'ERROR_SERVER_DISCONNECTED' in activity and 'finishRecognition(partialRecognitionText)' in activity and 'onError(error:Int)' in activity,
 "system fallback does not force offline mode and exposes Russian speech settings":'EXTRA_PREFER_OFFLINE,!forceSystem' in activity and 'openSpeechSettings()' in activity and 'openSpeechRecognitionSettings()' in activity and 'android.settings.VOICE_INPUT_SETTINGS' in activity,
 "recognition language-unavailable errors trigger system fallback and actionable settings":'ERROR_LANGUAGE_NOT_SUPPORTED' in activity and 'ERROR_LANGUAGE_UNAVAILABLE' in activity and 'Настройки русского распознавания' in page,
