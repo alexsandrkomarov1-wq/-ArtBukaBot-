@@ -1,0 +1,176 @@
+name: Cleanup old GitHub Actions storage
+on:
+  schedule:
+    - cron: "23 * * * *"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/cleanup-old-actions.yml"
+  workflow_dispatch:
+    inputs:
+      force_cleanup:
+        description: "Усиленная ручная очистка: удалить временные артефакты старше 6 часов, сохранив последний 1 завершённый запуск каждого workflow"
+        required: false
+        type: boolean
+        default: false
+      resume_cleanup:
+        description: "Снять автоматическую блокировку после проверки причин паузы"
+        required: false
+        type: boolean
+        default: false
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: komarova-core-storage-cleanup
+  cancel-in-progress: false
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Analyze and safely remove old Actions artifacts
+        uses: actions/github-script@v9
+        with:
+          script: |
+            const {owner,repo}=context.repo;
+            const force=context.eventName==="workflow_dispatch" && (context.payload.inputs?.force_cleanup==="true" || context.payload.inputs?.force_cleanup===true);
+            const resume=context.eventName==="workflow_dispatch" && (context.payload.inputs?.resume_cleanup==="true" || context.payload.inputs?.resume_cleanup===true);
+            const variableName="KCORE_STORAGE_CLEANUP_PAUSED";
+            let paused=false;
+            try {
+              const variable=await github.rest.actions.getRepoVariable({owner,repo,name:variableName});
+              paused=String(variable.data.value).toLowerCase()==="true";
+            } catch(error) {
+              if (error.status!==404) throw error;
+            }
+            if (resume) {
+              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"false"});
+              paused=false;
+              core.notice("Ручная разблокировка принята. Автоочистка снова разрешена.");
+            }
+            if (paused) {
+              core.notice("АВТООЧИСТКА ПРИОСТАНОВЛЕНА защитным выключателем. Удалений не будет. Сначала проверьте предыдущий отчёт; для снятия паузы запустите workflow с resume_cleanup=true.");
+              await core.summary.addHeading("KOMAROVA_CORE · очистка приостановлена")
+                .addQuote("Защитная блокировка активна. Никакие артефакты не удалялись. Для возобновления требуется отдельный ручной запуск с resume_cleanup=true после проверки.").write();
+              return;
+            }
+            const minAgeHours=force ? 6 : 24;
+            const keepRuns=1;
+            const cutoff=Date.now()-minAgeHours*60*60*1000;
+            const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,per_page:100});
+            const groups=new Map();
+            const runById=new Map();
+            for (const run of runs) {
+              runById.set(run.id,run);
+              if (run.status!=="completed") continue;
+              const group=groups.get(run.workflow_id)||[];
+              group.push(run);
+              groups.set(run.workflow_id,group);
+            }
+            const protectedRunIds=new Set();
+            for (const group of groups.values()) {
+              group.sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at));
+              for (const run of group.slice(0,keepRuns)) protectedRunIds.add(run.id);
+            }
+            const artifacts=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
+            const beforeBytes=artifacts.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
+            let deletedCount=0,deletedBytes=0,keptRecent=0,keptLatest=0,keptActive=0,keptRecovery=0,deletedPublished=0,unmatched=0;
+            const mib=n=>(n/1024/1024).toFixed(1)+" MiB";
+            const isRecoveryArtifact=a=>/recovery[-_ ]checkpoint/i.test(String(a.name||""));
+            const candidates=artifacts.filter(a=>!a.expired);
+            const releases=await github.paginate(github.rest.repos.listReleases,{owner,repo,per_page:100});
+            const releaseByTag=new Map(releases.map(release=>[release.tag_name,new Set((release.assets||[]).map(asset=>asset.name))]));
+            const hasPermanentRelease=run=>{
+              if (!run || run.name!=="KOMAROVA_CORE platform installers" || run.conclusion!=="success") return false;
+              const assets=releaseByTag.get("platform-run"+run.run_number);
+              return Boolean(assets && assets.has("KOMAROVA_CORE-All-Platform-Installers.zip") &&
+                assets.has("KOMAROVA_CORE-Recovery-Checkpoint.zip") && assets.has("SHA256SUMS.txt"));
+            };
+
+            const unmatchedCandidates=candidates.filter(a=>!runById.has(a.workflow_run?.id));
+            if (unmatchedCandidates.length>0) {
+              core.warning(`Сохранено ${unmatchedCandidates.length} артефактов без метаданных запуска. Они исключены из удаления; очистка продолжает работу только с артефактами, сопоставленными с завершёнными запусками.`);
+            }
+            const eligible=candidates.filter(a=>{
+              const run=runById.get(a.workflow_run?.id);
+              const created=Date.parse(a.created_at||"");
+              return run && run.status==="completed" && Number.isFinite(created) && (hasPermanentRelease(run) || (!protectedRunIds.has(run.id) && !isRecoveryArtifact(a) && created<cutoff));
+            });
+            eligible.sort((a,b)=>Date.parse(a.created_at||"")-Date.parse(b.created_at||""));
+            const deletionPlan=[];
+            let plannedBytes=0;
+            for (const artifact of eligible) {
+              const size=artifact.size_in_bytes||0;
+              if (deletionPlan.length>=100) break;
+              if (plannedBytes+size>5*1024*1024*1024) continue;
+              deletionPlan.push(artifact);
+              plannedBytes+=size;
+            }
+            if (eligible.length>0 && deletionPlan.length===0) {
+              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
+              core.setFailed("АВТОМАТИЧЕСКАЯ ПАУЗА: ни один безопасный артефакт не помещается в защитный лимит пакета. Ничего не удалено.");
+              return;
+            }
+            const deletionIds=new Set(deletionPlan.map(a=>a.id));
+            let deferredByBatch=0;
+            for (const artifact of candidates) {
+              const created=Date.parse(artifact.created_at||"");
+              const runId=artifact.workflow_run?.id;
+              const run=runById.get(runId);
+              if (!run) { unmatched++; continue; }
+              if (run.status!=="completed") { keptActive++; continue; }
+              const permanentRelease=hasPermanentRelease(run);
+              if (!permanentRelease) {
+                if (isRecoveryArtifact(artifact)) { keptRecovery++; continue; }
+                if (protectedRunIds.has(runId)) { keptLatest++; continue; }
+                if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+              }
+              if (!deletionIds.has(artifact.id)) { deferredByBatch++; continue; }
+              if (permanentRelease) deletedPublished++;
+              try {
+                await github.rest.actions.deleteArtifact({owner,repo,artifact_id:artifact.id});
+              } catch(error) {
+                await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
+                core.setFailed(`АВТОМАТИЧЕСКАЯ ПАУЗА: удаление прервано на артефакте ${artifact.id}. Следующие запуски заблокированы; проверьте частичный результат. Причина: ${error.message}`);
+                throw error;
+              }
+              deletedCount++;
+              deletedBytes+=artifact.size_in_bytes||0;
+              core.info(`Deleted artifact ${artifact.id} "${artifact.name}" (${((artifact.size_in_bytes||0)/1024/1024).toFixed(1)} MiB), run ${runId}, created ${artifact.created_at}`);
+            }
+            const remaining=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
+            const remainingBytes=remaining.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
+            const warning=350*1024*1024,hardLimit=450*1024*1024;
+            core.info(`Mode: ${force?"FORCED MANUAL":"scheduled/standard"}; age threshold: ${minAgeHours} hours; retained newest runs/workflow: ${keepRuns}.`);
+            core.info(`Artifacts before: ${artifacts.length} / ${mib(beforeBytes)}; deleted: ${deletedCount} / ${mib(deletedBytes)}; remaining: ${remaining.length} / ${mib(remainingBytes)}.`);
+            await core.summary.addHeading("KOMAROVA_CORE · статистика и очистка хранилища")
+              .addTable([
+                [{data:"Показатель",header:true},{data:"Результат",header:true}],
+                ["Режим",force?"Принудительная ручная очистка":"Плановая очистка"],
+                ["Порог возраста",force?"6 часов":"24 часа"],
+                ["Защищено последних запусков на workflow",String(keepRuns)],
+                ["Артефактов до очистки",String(artifacts.length)],
+                ["Объём до очистки",mib(beforeBytes)],
+                ["Удалено временных артефактов",String(deletedCount)],
+                ["Удалено после подтверждённой копии в GitHub Release",String(deletedPublished)],
+                ["Отложено до следующего пакета",String(deferredByBatch)],
+                ["Освобождено",mib(deletedBytes)],
+                ["Осталось артефактов",String(remaining.length)],
+                ["Остаточный объём",mib(remainingBytes)],
+                ["Защищено архивов восстановления",String(keptRecovery)],
+                ["Сохранено в последних запусках",String(keptLatest)],
+                ["Сохранено активных запусков",String(keptActive)],
+                ["Сохранено по возрасту",String(keptRecent)],
+                ["Не сопоставлено с запуском",String(unmatched)]
+              ]).write();
+            core.summary.addQuote("Удаляются только отдельные GitHub Actions artifacts старше порога. Активные workflow runs и их артефакты, исходный код, Pages, опубликованные GitHub Releases и семейные данные не удаляются.").write();
+            if (remainingBytes>=hardLimit && deferredByBatch>0) {
+              core.warning(`КРИТИЧЕСКИЙ УРОВЕНЬ: осталось ${mib(remainingBytes)}, но ещё ${deferredByBatch} безопасных артефактов ожидают следующего пакета. Очистка продолжится по расписанию; блокировка не включается.`);
+            } else if (remainingBytes>=hardLimit) {
+              await github.rest.actions.createOrUpdateRepoVariable({owner,repo,name:variableName,value:"true"});
+              core.setFailed(`КРИТИЧЕСКИЙ УРОВЕНЬ: после исчерпания безопасных кандидатов Actions artifacts осталось ${mib(remainingBytes)} (порог 450 МиБ при ориентире квоты 500 МБ). Автоматическая очистка приостановлена; архивы восстановления и свежие артефакты не удаляются.`);
+            } else if (remainingBytes>=warning) {
+              core.warning(`Предупреждение: осталось ${mib(remainingBytes)} Actions artifacts (порог 350 МиБ при ориентире квоты 500 МБ). Очистка продолжает работать по безопасным правилам.`);
+            } else {
+              core.info(`Норма: остаточный объём ${mib(remainingBytes)} ниже 350 МиБ.`);
+            }

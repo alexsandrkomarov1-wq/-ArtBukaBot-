@@ -1,0 +1,95 @@
+(() => {
+"use strict";
+const gallery=document.querySelector(".archive-gallery");
+if(!gallery)return;
+const controls=gallery.parentElement;
+const photos=(gallery.dataset.galleryPhotos||"").split("|").filter(Boolean);
+const frames=[...gallery.querySelectorAll("[data-archive-frame]")];
+const book=gallery.querySelector(".archive-book-spread");
+const caption=gallery.querySelector("[data-archive-book-caption]");
+const status=gallery.querySelector("[data-archive-gallery-status]");
+const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const isLite=()=>window.KomCoreDeviceProfile?.get?.().tier==="lite";
+const stage=gallery.querySelector(".archive-gallery-stage");
+let position=0,timer=null;
+const paint=(step=0)=>{
+if(!photos.length||frames.length!==3)return;
+position=(position+step+photos.length)%photos.length;
+const indexes=[position,(position+1)%photos.length,(position+2)%photos.length];
+const update=()=>{
+frames.forEach((img,i)=>{img.src=photos[indexes[i]];img.alt=["Семейный портрет","Семейная история","Память поколений"][i];});
+if(caption)caption.textContent="Страница "+String(indexes[2]+1).padStart(2,"0")+" · семейная коллекция";
+if(status)status.textContent="Кадры "+(indexes[0]+1)+"–"+(indexes[2]+1)+" из "+photos.length;
+};
+if(book&&!reduce&&!isLite()&&step!==0){book.classList.add("is-turning");window.setTimeout(()=>{update();book.classList.remove("is-turning");},360);}else update();
+};
+const toggle=controls.querySelector("[data-archive-gallery-toggle]");
+const stop=()=>{if(timer!==null)window.clearInterval(timer);timer=null;if(toggle){toggle.textContent="▶ Слайдшоу";toggle.setAttribute("aria-pressed","false");}};
+const start=()=>{if(reduce||isLite()||timer!==null)return;if(toggle){toggle.textContent="Ⅱ Пауза";toggle.setAttribute("aria-pressed","true");}timer=window.setInterval(()=>paint(1),6500);};
+controls.querySelectorAll("[data-archive-gallery-prev]").forEach(button=>button.addEventListener("click",()=>paint(-1)));
+controls.querySelectorAll("[data-archive-gallery-next]").forEach(button=>button.addEventListener("click",()=>paint(1)));
+if(toggle)toggle.addEventListener("click",()=>timer===null?start():stop());
+if(stage&&!reduce&&!isLite()){
+stage.setAttribute("data-kc-media-engine","2.5d");
+let startX=0,startY=0;
+stage.addEventListener("pointermove",event=>{if(isLite()||event.pointerType!=="mouse")return;const rect=stage.getBoundingClientRect();const x=(event.clientX-rect.left)/Math.max(1,rect.width)-.5;const y=(event.clientY-rect.top)/Math.max(1,rect.height)-.5;stage.style.setProperty("--kc-media-tilt-x",(y*-2.5).toFixed(2)+"deg");stage.style.setProperty("--kc-media-tilt-y",(x*3.2).toFixed(2)+"deg");});
+stage.addEventListener("pointerleave",()=>{stage.style.setProperty("--kc-media-tilt-x","0deg");stage.style.setProperty("--kc-media-tilt-y","0deg");});
+stage.addEventListener("pointerdown",event=>{if(event.pointerType==="touch"){startX=event.clientX;startY=event.clientY;}});
+stage.addEventListener("pointerup",event=>{if(event.pointerType!=="touch")return;const dx=event.clientX-startX,dy=event.clientY-startY;if(Math.abs(dx)>42&&Math.abs(dx)>Math.abs(dy)*1.2)paint(dx<0?1:-1);});
+}
+const lightbox=document.createElement("dialog");
+lightbox.className="archive-photo-lightbox";
+lightbox.setAttribute("aria-label","Полноэкранный семейный фотоальбом");
+const lightboxBar=document.createElement("div");
+lightboxBar.className="archive-photo-lightbox__bar";
+const lightboxCaption=document.createElement("span");
+const lightboxClose=document.createElement("button");
+lightboxClose.type="button";lightboxClose.textContent="Закрыть ✕";lightboxClose.setAttribute("aria-label","Закрыть просмотр");
+const lightboxImage=document.createElement("img");
+lightboxImage.alt="Фотография семейного альбома";lightboxImage.draggable=false;lightboxImage.decoding="async";
+const lightboxControls=document.createElement("div");
+lightboxControls.className="archive-photo-lightbox__controls";
+const lightboxPrev=document.createElement("button"),lightboxNext=document.createElement("button"),lightboxZoomOut=document.createElement("button"),lightboxZoomIn=document.createElement("button"),lightboxZoomReset=document.createElement("button");
+lightboxPrev.type=lightboxNext.type=lightboxZoomOut.type=lightboxZoomIn.type=lightboxZoomReset.type="button";
+lightboxPrev.textContent="‹ Назад";lightboxNext.textContent="Вперёд ›";lightboxZoomOut.textContent="−";lightboxZoomIn.textContent="＋";lightboxZoomReset.textContent="100%";
+lightboxBar.append(lightboxCaption,lightboxClose);
+lightboxControls.append(lightboxPrev,lightboxZoomOut,lightboxZoomReset,lightboxZoomIn,lightboxNext);
+lightbox.append(lightboxBar,lightboxImage,lightboxControls);
+document.body.append(lightbox);
+let lightboxIndex=0,lightboxZoom=1,lightboxStartX=0;
+const paintLightbox=()=>{
+lightboxIndex=(lightboxIndex+photos.length)%photos.length;
+lightboxImage.src=photos[lightboxIndex];
+lightboxCaption.textContent="Фотография "+(lightboxIndex+1)+" из "+photos.length+" · семейная коллекция";
+lightboxZoom=1;lightboxImage.style.transform="scale(1)";lightboxZoomReset.textContent="100%";
+};
+lightboxImage.addEventListener("dragstart",event=>event.preventDefault());
+const openLightbox=idx=>{
+if(!photos.length)return;
+stop();lightboxIndex=idx;paintLightbox();
+if(!lightbox.open)lightbox.showModal();
+};
+frames.forEach((frame,i)=>{
+frame.tabIndex=0;frame.setAttribute("role","button");frame.setAttribute("aria-label","Открыть фотографию "+(i+1)+" в полном размере");
+frame.style.cursor="zoom-in";
+frame.addEventListener("click",()=>openLightbox(position+i));
+frame.addEventListener("keydown",event=>{if(event.key==="Enter"||event.key===" "){event.preventDefault();openLightbox(position+i);}});
+});
+lightboxClose.addEventListener("click",()=>lightbox.close());
+lightboxPrev.addEventListener("click",()=>{lightboxIndex--;paintLightbox();});
+lightboxNext.addEventListener("click",()=>{lightboxIndex++;paintLightbox();});
+lightboxZoomIn.addEventListener("click",()=>{lightboxZoom=Math.min(4,lightboxZoom+.25);lightboxImage.style.transform="scale("+lightboxZoom+")";lightboxZoomReset.textContent=Math.round(lightboxZoom*100)+"%";});
+lightboxZoomOut.addEventListener("click",()=>{lightboxZoom=Math.max(1,lightboxZoom-.25);lightboxImage.style.transform="scale("+lightboxZoom+")";lightboxZoomReset.textContent=Math.round(lightboxZoom*100)+"%";});
+lightboxZoomReset.addEventListener("click",()=>{lightboxZoom=1;lightboxImage.style.transform="scale(1)";lightboxZoomReset.textContent="100%";});
+lightbox.addEventListener("click",event=>{if(event.target===lightbox)lightbox.close();});
+lightbox.addEventListener("pointerdown",event=>{lightboxStartX=event.clientX;});
+lightbox.addEventListener("pointerup",event=>{const dx=event.clientX-lightboxStartX;if(Math.abs(dx)>55){if(dx<0)lightboxIndex++;else lightboxIndex--;paintLightbox();}});
+document.addEventListener("keydown",event=>{if(!lightbox.open)return;if(event.key==="ArrowLeft"){lightboxIndex--;paintLightbox();}if(event.key==="ArrowRight"){lightboxIndex++;paintLightbox();}});
+const viewer=controls.querySelector("[data-archive-open-viewer]");
+if(viewer)viewer.addEventListener("click",()=>{const base=document.documentElement.dataset.baseurl||"";location.assign(base+"/media-player/#local-media-workspace");});
+window.addEventListener("kcore:device-profile-change",()=>{if(isLite())stop();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)stop();else if(!reduce&&!isLite())start();});
+window.addEventListener("pagehide",stop);
+paint(0);
+if(!reduce)start();
+})();

@@ -1,0 +1,16 @@
+name: Internal prerelease
+on:
+  push:
+    tags:
+      - 'v*'
+permissions:
+  contents: write
+jobs:
+  draft-prerelease:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Create private draft prerelease
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ github.ref_name }}
+        run: gh release create "$RELEASE_TAG" --draft --prerelease --title "KOMAROVA_CORE $RELEASE_TAG" --notes "Тестовая сборка для внутренней проверки"

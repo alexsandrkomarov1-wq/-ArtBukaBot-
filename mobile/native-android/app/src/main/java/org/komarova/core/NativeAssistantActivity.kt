@@ -1,0 +1,396 @@
+package org.komarova.core
+
+import android.Manifest
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.net.Uri
+import android.os.Bundle
+import android.speech.RecognitionListener
+import android.speech.RecognizerIntent
+import android.speech.SpeechRecognizer
+import android.speech.tts.TextToSpeech
+import android.speech.tts.UtteranceProgressListener
+import android.webkit.JavascriptInterface
+import android.webkit.MimeTypeMap
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
+import android.webkit.WebResourceRequest
+import android.webkit.WebResourceResponse
+import android.webkit.WebView
+import android.webkit.WebViewClient
+import androidx.activity.ComponentActivity
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.core.content.ContextCompat
+import androidx.webkit.WebViewAssetLoader
+import androidx.webkit.WebViewClientCompat
+import org.json.JSONObject
+import java.io.IOException
+import java.util.Collections
+import java.util.Locale
+
+class NativeAssistantActivity : ComponentActivity() {
+    private var pendingWebPermission: PermissionRequest? = null
+    private var waitingForNativeMic = false
+    @Volatile private var recognitionStopRequested = false
+    private var assistantWebView: WebView? = null
+    private var speechRecognizer: SpeechRecognizer? = null
+    private var textToSpeech: TextToSpeech? = null
+    private var ttsReady = false
+    private var pendingSpeech: String? = null
+
+    private val requestAudioPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        val webRequest = pendingWebPermission
+        pendingWebPermission = null
+        if (webRequest != null) {
+            if (granted) webRequest.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else webRequest.deny()
+        } else if (waitingForNativeMic) {
+            waitingForNativeMic = false
+            if (granted) startNativeRecognition() else notifyJsError("Разрешение на микрофон не выдано")
+        }
+    }
+
+    inner class NativeVoiceBridge {
+        @JavascriptInterface
+        fun chat(payloadJson: String, serverUrl: String, apiKey: String, callbackId: String) {
+            Thread {
+                val result = runCatching {
+                    requestPocketPalChat(payloadJson, serverUrl, apiKey)
+                }.getOrElse { error ->
+                    JSONObject().put("ok", false).put("error", error.message ?: "Не удалось подключиться к PocketPal")
+                }
+                val callback = "window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat&&window.KCNativeVoice.resolvePocketPalChat(${JSONObject.quote(callbackId)},$result)"
+                assistantWebView?.post { assistantWebView?.evaluateJavascript(callback, null) }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun startListening() {
+            runOnUiThread {
+                if (ContextCompat.checkSelfPermission(this@NativeAssistantActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                    startNativeRecognition()
+                } else {
+                    waitingForNativeMic = true
+                    requestAudioPermission.launch(Manifest.permission.RECORD_AUDIO)
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun speak(text: String) {
+            runOnUiThread {
+                val message = text.take(1800)
+                if (ttsReady) speakNative(message)
+                else {
+                    pendingSpeech = message
+                    assistantWebView?.post {
+                        assistantWebView?.evaluateJavascript("window.KCNativeVoice&&window.KCNativeVoice.onTtsQueued&&window.KCNativeVoice.onTtsQueued()", null)
+                    }
+                }
+            }
+        }
+
+        @JavascriptInterface
+        fun stopListening() {
+            runOnUiThread {
+                stopNativeRecognition()
+                evaluateVoiceCallback("onListeningStopped", "")
+            }
+        }
+
+        @JavascriptInterface
+        fun stopSpeaking() {
+            runOnUiThread {
+                pendingSpeech = null
+                textToSpeech?.stop()
+            }
+        }
+    }
+
+    inner class NativeFirnBridge {
+        @JavascriptInterface
+        fun chatAuto(payloadJson: String, callbackId: String) {
+            if (callbackId.isBlank() || callbackId.length > 80) return
+            Thread {
+                val result = runCatching {
+                    FirnClient.chatPaired(this@NativeAssistantActivity, payloadJson)
+                }.getOrElse { error ->
+                    JSONObject().put("ok", false).put("error", error.message ?: "Не удалось подключиться к сохранённому Firn")
+                }
+                val script = "window.KCNativeVoice&&window.KCNativeVoice.resolveFirnChat&&window.KCNativeVoice.resolveFirnChat(${JSONObject.quote(callbackId)},$result)"
+                assistantWebView?.post { assistantWebView?.evaluateJavascript(script, null) }
+            }.start()
+        }
+
+        @JavascriptInterface
+        fun chat(payloadJson: String, serverUrl: String, pin: String, fingerprint: String, callbackId: String) {
+            if (callbackId.isBlank() || callbackId.length > 80) return
+            Thread {
+                val result = runCatching {
+                    FirnClient.chat(this@NativeAssistantActivity, payloadJson, serverUrl, pin, fingerprint)
+                }.getOrElse { error ->
+                    JSONObject().put("ok", false).put("error", error.message ?: "Не удалось подключиться к Firn")
+                }
+                val script = "window.KCNativeVoice&&window.KCNativeVoice.resolveFirnChat&&window.KCNativeVoice.resolveFirnChat(${JSONObject.quote(callbackId)},$result)"
+                assistantWebView?.post { assistantWebView?.evaluateJavascript(script, null) }
+            }.start()
+        }
+    }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        textToSpeech = TextToSpeech(this) { status ->
+            ttsReady = status == TextToSpeech.SUCCESS
+            if (ttsReady) {
+                val language = textToSpeech?.setLanguage(Locale("ru", "RU"))
+                if (language == TextToSpeech.LANG_MISSING_DATA || language == TextToSpeech.LANG_NOT_SUPPORTED) {
+                    ttsReady = false
+                    notifyJsError("На устройстве не установлен русский голос TTS")
+                }
+                textToSpeech?.setOnUtteranceProgressListener(object : UtteranceProgressListener() {
+                    override fun onStart(utteranceId: String?) {
+                        if (utteranceId == "ira-assistant") evaluateVoiceCallback("onSpeechStart", "")
+                    }
+                    override fun onDone(utteranceId: String?) {
+                        if (utteranceId == "ira-assistant") evaluateVoiceCallback("onSpeechDone", "")
+                    }
+                    override fun onError(utteranceId: String?) {
+                        evaluateVoiceCallback("onError", "Не удалось воспроизвести голосовой ответ")
+                    }
+                })
+                if (ttsReady) {
+                    evaluateVoiceCallback("onTtsReady", "")
+                    pendingSpeech?.let { message ->
+                        pendingSpeech = null
+                        speakNative(message)
+                    }
+                }
+            } else {
+                notifyJsError("Не удалось запустить системный синтез речи Android")
+            }
+        }
+
+        val webView = WebView(this)
+        webView.settings.javaScriptEnabled = true
+        webView.settings.domStorageEnabled = true
+        webView.settings.databaseEnabled = true
+        webView.settings.allowFileAccess = false
+        webView.settings.allowContentAccess = false
+        webView.settings.mixedContentMode = android.webkit.WebSettings.MIXED_CONTENT_NEVER_ALLOW
+        webView.settings.mediaPlaybackRequiresUserGesture = true
+        webView.settings.safeBrowsingEnabled = true
+        webView.addJavascriptInterface(NativeVoiceBridge(), "KCNativeVoiceBridge")
+        webView.addJavascriptInterface(NativeFirnBridge(), "KCFirnBridge")
+
+        val loader = WebViewAssetLoader.Builder()
+            .setDomain("localhost")
+            .addPathHandler("/", SiteAssetsHandler())
+            .build()
+
+        webView.webViewClient = object : WebViewClientCompat() {
+            override fun shouldInterceptRequest(view: WebView, request: WebResourceRequest): WebResourceResponse? {
+                val response = loader.shouldInterceptRequest(request.url)
+                return response ?: super.shouldInterceptRequest(view, request)
+            }
+
+            override fun shouldOverrideUrlLoading(view: WebView, request: WebResourceRequest): Boolean {
+                val uri = request.url
+                if (uri.scheme == "https" && uri.host == "localhost") return false
+                runCatching { startActivity(Intent(Intent.ACTION_VIEW, uri)) }
+                return true
+            }
+        }
+
+        webView.webChromeClient = object : WebChromeClient() {
+            override fun onPermissionRequest(request: PermissionRequest) {
+                runOnUiThread {
+                    val trustedOrigin = request.origin.scheme == "https" && request.origin.host == "localhost"
+                    val wantsAudio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
+                    if (!trustedOrigin || !wantsAudio) request.deny()
+                    else if (ContextCompat.checkSelfPermission(this@NativeAssistantActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
+                        request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                    } else {
+                        pendingWebPermission = request
+                        requestAudioPermission.launch(Manifest.permission.RECORD_AUDIO)
+                    }
+                }
+            }
+        }
+
+        assistantWebView = webView
+        setContentView(webView)
+        webView.loadUrl("https://localhost/assistant/?native=1")
+    }
+
+    private inner class SiteAssetsHandler : WebViewAssetLoader.PathHandler {
+        override fun handle(rawPath: String): WebResourceResponse {
+            return try {
+                var path = Uri.decode(rawPath).replace('\\', '/')
+                while (path.startsWith("/")) path = path.substring(1)
+                if (path.isEmpty() || path.endsWith("/")) path += "index.html"
+                if (path.contains("../") || path == "..") return errorResponse(403, "Forbidden")
+                val stream = assets.open(path)
+                val extension = path.substringAfterLast('.', "").lowercase(Locale.ROOT)
+                var mime = MimeTypeMap.getSingleton().getMimeTypeFromExtension(extension)
+                if (mime == null) mime = when (extension) {
+                    "svg" -> "image/svg+xml"
+                    "webmanifest" -> "application/manifest+json"
+                    "js" -> "text/javascript"
+                    "css" -> "text/css"
+                    "html" -> "text/html"
+                    "json" -> "application/json"
+                    else -> "application/octet-stream"
+                }
+                val encoding = if (mime.startsWith("text/") || mime.contains("javascript") || mime.contains("json") || mime == "image/svg+xml") "UTF-8" else null
+                WebResourceResponse(mime, encoding, 200, "OK", Collections.emptyMap(), stream)
+            } catch (_: IOException) {
+                errorResponse(404, "Not Found")
+            }
+        }
+    }
+
+    private fun errorResponse(status: Int, reason: String) =
+        WebResourceResponse("text/plain", "UTF-8", status, reason, Collections.emptyMap(), null)
+
+    private fun requestPocketPalChat(payloadJson: String, serverUrl: String, apiKey: String): JSONObject {
+        val baseUri = Uri.parse(serverUrl.trim().trimEnd('/'))
+        val host = baseUri.host?.lowercase(Locale.ROOT)
+        if (baseUri.scheme != "http" || host !in setOf("127.0.0.1", "localhost") || baseUri.port !in 1024..65535) {
+            throw IllegalArgumentException("PocketPal должен быть запущен на этом устройстве. Укажите его локальный Server URL с портом, например http://127.0.0.1:1234.")
+        }
+        val base = serverUrl.trim().trimEnd('/')
+        val auth = apiKey.trim()
+        val modelsJson = requestPocketPalHttp("$base/v1/models", "GET", null, auth)
+        val modelData = JSONObject(modelsJson).optJSONArray("data")
+        val model = modelData?.optJSONObject(0)?.optString("id").orEmpty()
+        if (model.isBlank()) throw IOException("PocketPal не сообщает загруженную модель. Загрузите модель и включите Local API server.")
+        val request = JSONObject(payloadJson).put("model", model)
+        val responseJson = requestPocketPalHttp("$base/v1/chat/completions", "POST", request.toString(), auth)
+        val response = JSONObject(responseJson)
+        val choices = response.optJSONArray("choices")
+        val message = choices?.optJSONObject(0)?.optJSONObject("message")
+            ?: throw IOException("PocketPal вернул ответ без message.")
+        val raw = message.opt("content")
+        val answer = when (raw) {
+            is String -> raw
+            is org.json.JSONArray -> buildString {
+                for (index in 0 until raw.length()) {
+                    val part = raw.optJSONObject(index)
+                    append(part?.optString("text").orEmpty())
+                }
+            }
+            else -> ""
+        }.trim()
+        if (answer.isBlank()) throw IOException("PocketPal вернул пустой текст. Проверьте модель и лимит генерации.")
+        return JSONObject().put("ok", true).put("model", response.optString("model", model)).put("text", answer).put("mode", "pocketpal")
+    }
+
+    private fun requestPocketPalHttp(url: String, method: String, body: String?, apiKey: String): String {
+        val connection = java.net.URL(url).openConnection() as java.net.HttpURLConnection
+        try {
+            connection.requestMethod = method
+            connection.connectTimeout = 6000
+            connection.readTimeout = 180000
+            connection.setRequestProperty("Accept", "application/json")
+            if (apiKey.isNotBlank()) connection.setRequestProperty("Authorization", "Bearer $apiKey")
+            if (body != null) {
+                connection.doOutput = true
+                connection.setRequestProperty("Content-Type", "application/json; charset=utf-8")
+                connection.outputStream.use { it.write(body.toByteArray(Charsets.UTF_8)) }
+            }
+            val code = connection.responseCode
+            val stream = if (code in 200..299) connection.inputStream else connection.errorStream
+            val text = stream?.bufferedReader(Charsets.UTF_8)?.use { it.readText() }.orEmpty()
+            if (code !in 200..299) throw IOException("PocketPal HTTP $code: ${text.take(400)}")
+            return text
+        } finally {
+            connection.disconnect()
+        }
+    }
+
+    private fun stopNativeRecognition() {
+        recognitionStopRequested = true
+        runCatching { speechRecognizer?.cancel() }
+        runCatching { speechRecognizer?.destroy() }
+        speechRecognizer = null
+    }
+
+    private fun startNativeRecognition() {
+        recognitionStopRequested = false
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            notifyJsError("Системное распознавание речи недоступно. Проверьте голосовые службы Android.")
+            return
+        }
+        runCatching {
+            stopNativeRecognition()
+            speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).also { recognizer ->
+                recognizer.setRecognitionListener(object : RecognitionListener {
+                    override fun onReadyForSpeech(params: Bundle?) { notifyJsListening() }
+                    override fun onBeginningOfSpeech() { notifyJsListening() }
+                    override fun onRmsChanged(rmsdB: Float) {}
+                    override fun onBufferReceived(buffer: ByteArray?) {}
+                    override fun onEndOfSpeech() {}
+                    override fun onError(error: Int) {
+                        val message = when (error) {
+                            SpeechRecognizer.ERROR_AUDIO -> "Не удалось получить звук с микрофона."
+                            SpeechRecognizer.ERROR_CLIENT -> "Служба распознавания остановила запрос. Нажмите микрофон и повторите."
+                            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Android не передал разрешение микрофона службе распознавания."
+                            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
+                            SpeechRecognizer.ERROR_SERVER, SpeechRecognizer.ERROR_SERVER_DISCONNECTED ->
+                                "Служба распознавания речи недоступна. Проверьте системную службу Google/Samsung и языковой пакет русского языка."
+                            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                                "Речь не распознана. Говорите после сигнала и попробуйте ещё раз."
+                            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Служба распознавания уже занята. Повторите через секунду."
+                            SpeechRecognizer.ERROR_TOO_MANY_REQUESTS -> "Слишком много запросов к распознаванию. Подождите немного."
+                            else -> "Ошибка распознавания речи: $error"
+                        }
+                        if (!recognitionStopRequested) notifyJsError(message)
+                    }
+                    override fun onResults(results: Bundle?) {
+                        if (recognitionStopRequested) return
+                        val transcript = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
+                        if (transcript.isBlank()) notifyJsError("Речь не распознана") else notifyJsResult(transcript)
+                    }
+                    override fun onPartialResults(partialResults: Bundle?) {}
+                    override fun onEvent(eventType: Int, params: Bundle?) {}
+                })
+                val intent = Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM)
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE, "ru-RU")
+                    putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, "ru-RU")
+                    putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1)
+                }
+                recognizer.startListening(intent)
+            }
+        }.onFailure { notifyJsError(it.message ?: "Не удалось запустить распознавание речи") }
+    }
+
+    private fun speakNative(message: String) {
+        val result = textToSpeech?.speak(message, TextToSpeech.QUEUE_FLUSH, null, "ira-assistant")
+        if (result == TextToSpeech.ERROR) {
+            evaluateVoiceCallback("onError", "Android не смог запустить системный голос")
+        }
+    }
+
+    private fun evaluateVoiceCallback(function: String, value: String) {
+        val quoted = JSONObject.quote(value)
+        assistantWebView?.post { assistantWebView?.evaluateJavascript("window.KCNativeVoice&&window.KCNativeVoice.$function($quoted)", null) }
+    }
+    private fun notifyJsResult(value: String) = evaluateVoiceCallback("onResult", value)
+    private fun notifyJsError(value: String) = evaluateVoiceCallback("onError", value)
+    private fun notifyJsListening() {
+        assistantWebView?.post { assistantWebView?.evaluateJavascript("window.KCNativeVoice&&window.KCNativeVoice.onListening&&window.KCNativeVoice.onListening()", null) }
+    }
+
+    override fun onDestroy() {
+        pendingWebPermission?.deny()
+        pendingWebPermission = null
+        pendingSpeech = null
+        stopNativeRecognition()
+        textToSpeech?.stop()
+        textToSpeech?.shutdown()
+        textToSpeech = null
+        assistantWebView?.let { view -> view.stopLoading(); view.removeJavascriptInterface("KCNativeVoiceBridge"); view.destroy() }
+        assistantWebView = null
+        super.onDestroy()
+    }
+}

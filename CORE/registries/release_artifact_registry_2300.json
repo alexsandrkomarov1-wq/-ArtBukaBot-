@@ -1,0 +1,114 @@
+{
+  "schema_version": 1,
+  "project": "KOMAROVA_CORE",
+  "record_type": "immutable_published_release_record",
+  "release_tag": "platform-run2300",
+  "observed_at": "2026-12-26T00:35:13Z",
+  "source": {
+    "branch": "main",
+    "commit_sha": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
+    "workflow_run_id": 51870964146,
+    "workflow_run_number": 2300,
+    "conclusion": "success",
+    "successful_jobs": [
+      "build-site",
+      "build-android",
+      "build-windows",
+      "build-linux",
+      "build-macos",
+      "bundle-download",
+      "Publish unified Android, Windows, Linux and macOS release",
+      "Remove temporary artifacts after permanent release verification"
+    ]
+  },
+  "versions": {
+    "android": {
+      "version_name": "1.2.21",
+      "version_code": 102300,
+      "application_id": "org.komarova.core"
+    },
+    "standalone_irochka_android": {
+      "version_name": "0.2.1",
+      "application_id": "org.komarova.irochka",
+      "delivery": "inside platform bundle, not separate release asset"
+    },
+    "desktop": {
+      "version": "1.2.21",
+      "windows": "1.2.21",
+      "linux": "1.2.21",
+      "macos_arm64": "1.2.21"
+    }
+  },
+  "android_signing": {
+    "status": "verified_in_build_workflow",
+    "certificate_sha256": "6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925",
+    "physical_update_installation": "not_verified"
+  },
+  "platform_signing": {
+    "windows_authenticode": "unsigned",
+    "linux_appimage": "unsigned",
+    "macos_arm64_dmg": "unsigned_not_notarized"
+  },
+  "assets": {
+    "Ira-Komarova-Android-Release.apk": {
+      "size_bytes": 70795908,
+      "sha256": "d3e66870dfeb2c5c15daec338be6d2ccd2acf30dec266027044ebee37ce23e23"
+    },
+    "Ira-Komorova-Setup.exe": {
+      "size_bytes": 96630560,
+      "sha256": "76da171c7846023acd6ed7e6b1d774369ac6d4d051e818aa5c27636d261c90f4"
+    },
+    "Ira-Komorova-Setup.exe.blockmap": {
+      "size_bytes": 102662,
+      "sha256": "0e41b5fba39cc048e3c0a2b2708d22a92c0d7c8b8f0f2a226db0d76fbd9e6be5"
+    },
+    "ira-komarova-linux-x86_64.AppImage": {
+      "size_bytes": 119028573,
+      "sha256": "2fda4a233e6a94631d30c72e0fd9581102bdba616d2eb7157aecb67ff5362518"
+    },
+    "Ira-Komorova-macOS-arm64.dmg": {
+      "size_bytes": 113655677,
+      "sha256": "0ef26a325dc35974fcd261859477dc9f7b1c8e356be163c4bff9b07aa90c1195"
+    },
+    "KOMAROVA_CORE-All-Platform-Installers.zip": {
+      "size_bytes": 380736495,
+      "sha256": "11866be81016de8cdbfcebdb01b5672d796364a20bb02be9e3dfe9802fe9f5ca"
+    },
+    "KOMAROVA_CORE-Recovery-Checkpoint.zip": {
+      "size_bytes": 6280023,
+      "sha256": "7ae1783dd79751ed99dad2f4d251c837f6c6a8f62ef86a5bc5852e36bc7cc224"
+    },
+    "latest.yml": {
+      "size_bytes": 341,
+      "sha256": "1f9090e5006972d16eedee028cc09938e0ef395178ee2cdb757f8a8ef63a315c"
+    },
+    "SHA256SUMS.txt": {
+      "size_bytes": 771,
+      "sha256": "358be74ae0bc44936a4cb26168c0b64326f57168431b343034632012ff9d98e4"
+    }
+  },
+  "verification": {
+    "release_assets_uploaded": true,
+    "release_is_draft": false,
+    "all_native_build_jobs": "success",
+    "bundle_checksum_validation": "success",
+    "recovery_checkpoint": "published_and_verified",
+    "pages_live_publication": "success",
+    "worker_release_identity": "success_same_source_sha_runtime_assets_health",
+    "android_apksigner_verified": true,
+    "android_certificate_matches_expected": true,
+    "windows_authenticode_verified": false,
+    "macos_notarization_verified": false,
+    "physical_installation_on_android": false,
+    "physical_installation_on_windows": false,
+    "end_to_end_cloud_sync": false
+  },
+  "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2300",
+  "notes": [
+    "This record documents the actual immutable Release platform-run2300 assets and build evidence.",
+    "Android main APK and standalone Irochka APK were signed and verified during CI; the standalone Irochka APK is included in the all-platform ZIP, not separately attached to the Release.",
+    "Windows EXE is unsigned; verifyUpdateCodeSignature=false is an updater preference, not a digital signature.",
+    "Linux AppImage is unsigned. macOS arm64 DMG is unsigned and not notarized.",
+    "Successful CI publication does not prove physical installation, update continuity, runtime parity or cloud synchronization."
+  ]
+}

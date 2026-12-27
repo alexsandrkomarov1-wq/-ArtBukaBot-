@@ -1,0 +1,1 @@
+(() => {"use strict";const node=document.querySelector("[data-wm-external-status]"),bus=window.WalksSyncBus?.register("social-feed");if(node)node.textContent="Лента Telegram/VK отключена: белый список пуст. Локальные события и напоминания доступны без передачи данных.";bus?.publish("social-feed:ready",{enabled:false});window.WMSocial={enabled:false,allowlist:[]};})();

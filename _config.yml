@@ -1,0 +1,65 @@
+title: "KOMAROVA_CORE — семейная цифровая платформа"
+description: "KOMAROVA_CORE — самостоятельная некоммерческая семейная программная платформа для Windows, Android, Linux, macOS и браузера. Объединяет семейный архив, медиатеку, книги, документы, календарь, путешествия и творчество. Ирочка — интеллектуальный интерфейс и помощник внутри платформы."
+lang: ru
+url: "https://alexsandrkomarov1-wq.github.io"
+baseurl: "/-ArtBukaBot-"
+markdown: kramdown
+theme: minima
+plugins:
+  - jekyll-feed
+  - jekyll-seo-tag
+header_pages:
+  - about.md
+  - documentation.md
+  - downloads.md
+  - support.md
+  - privacy.md
+  - code-signing-policy.md
+minima:
+  skin: classic
+exclude:
+  - Gemfile
+  - Gemfile.lock
+  - node_modules
+  - vendor
+  - README.md
+  - desktop
+  - mobile
+  - docs
+  - backend
+  - scripts
+  - ops
+  - config
+  - neon
+  - cloudflare
+  - tests
+  - .devcontainer
+  - netlify.toml
+  - CONTRIBUTING.md
+  - ai-control.md
+  - changes.md
+  - china-mainland.md
+  - tv.md
+  - .github
+  - .git
+  - .bundle
+  - .jekyll-cache
+  - .sass-cache
+  - .pytest_cache
+  - __pycache__
+  - .venv
+  - venv
+  - tmp
+  - temp
+  - coverage
+  - "*.pyc"
+  - "*.pyo"
+  - "*.log"
+  - "*.tmp"
+  - "*.bak"
+  - "*.orig"
+  - "*.rej"
+  - "*.swp"
+  - "*.swo"
+  - "*.merge-conflict"
+  - "*.conflict"

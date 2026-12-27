@@ -1,0 +1,12 @@
+.kc-route-control{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:1rem;margin:1.1rem 0 1.8rem;padding:1rem 1.15rem;border:1px solid rgba(75,88,108,.2);border-radius:18px;background:rgba(255,255,255,.88);box-shadow:0 10px 28px rgba(40,45,60,.07);color:#263344}
+.kc-route-control__copy{min-width:0}
+.kc-route-control__eyebrow{margin:0 0 .25rem;color:#6b7280;font-size:.7rem;font-weight:850;letter-spacing:.12em;text-transform:uppercase}
+.kc-route-control h2{margin:0 0 .25rem;font-size:1.05rem}
+.kc-route-control p{margin:.25rem 0 0;color:#626d7b;font-size:.85rem;line-height:1.45}
+.kc-route-control__status{font-weight:750;color:#285d48!important}
+.kc-route-control__actions{display:flex;flex-wrap:wrap;justify-content:flex-end;gap:.5rem}
+.kc-route-control__actions button{min-height:42px;padding:.65rem .9rem;border:1px solid #b8c2ce;border-radius:11px;background:#fff;color:#2c4054;font:inherit;font-size:.82rem;font-weight:750;cursor:pointer}
+.kc-route-control__actions button[aria-pressed=true]{border-color:#315b78;background:#eaf1f7;color:#203e56}
+.kc-route-control__actions button:focus-visible{outline:3px solid #d5b66d;outline-offset:3px}
+.kc-route-control__actions button:disabled{opacity:.55;cursor:not-allowed}
+@media(max-width:680px){.kc-route-control{grid-template-columns:1fr}.kc-route-control__actions{display:grid;grid-template-columns:1fr}.kc-route-control__actions button{width:100%}}

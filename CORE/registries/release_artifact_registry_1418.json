@@ -1,0 +1,64 @@
+{
+  "schema_version": 1,
+  "project": "KOMAROVA_CORE",
+  "record_type": "immutable_published_release_record",
+  "release_tag": "platform-run1418",
+  "observed_at": "2026-12-20T11:03:10Z",
+  "source": {
+    "branch": "main",
+    "commit_sha": "984ac49820e2bf7815db9497397ef4f137015c0a",
+    "workflow_run_id": 50615927224,
+    "workflow_run_number": 1418,
+    "conclusion": "success",
+    "successful_jobs": ["build-site", "build-linux", "build-macos", "build-windows", "build-android", "bundle-download", "Publish unified Windows, macOS, Linux and Android release"]
+  },
+  "versions": {
+    "android": {"version_name": "1.2.5", "version_code": 101418, "application_id": "org.komarova.core"},
+    "desktop": {"version": "1.2.5", "windows": "1.2.5", "linux": "1.2.5", "macos_arm64": "1.2.5"}
+  },
+  "android_signing": {
+    "status": "verified_in_build_workflow",
+    "scheme_v2": true,
+    "scheme_v3": false,
+    "certificate_sha256": "6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925",
+    "certificate_dn": "CN=KOMAROVA_CORE Android, OU=Release, O=KOMAROVA_CORE",
+    "key_algorithm": "RSA",
+    "key_size_bits": 3072,
+    "physical_update_installation": "not_verified"
+  },
+  "platform_signing": {
+    "windows_authenticode": "unsigned_not_configured",
+    "linux_appimage": "unsigned",
+    "macos_arm64_dmg": "unsigned_not_notarized"
+  },
+  "assets": {
+    "Ira-Komarova-Android-Release.apk": {"size_bytes": 68638714, "sha256": "6597dbc66e94d494b48ce5d673f618d11b47a063455e4c22f39feaae79aa5e2f"},
+    "ira-komarova-linux-x86_64.AppImage": {"size_bytes": 116953087, "sha256": "a831ca05452d6e99f76100a7fa0b064d4d2d9a92dfa4a0f4d57dd81d454b560d"},
+    "Ira-Komorova-macOS-arm64.dmg": {"size_bytes": 111579512, "sha256": "10ff2c84b2b6ff2f09edad768af4e2cb0edaf93fed26516189c5412ad3283744"},
+    "Ira-Komorova-Setup.exe": {"size_bytes": 95481461, "sha256": "b9caa27a9ac5b5e2717fbe6884c0baadd6f78a192115f9604674b63a2c788270"},
+    "Ira-Komorova-Setup.exe.blockmap": {"size_bytes": 101842, "sha256": "d5a35c9d83ebd0adfb9f42f60f7a01d181fce8762814cbed7952d2f49af4fe7d"},
+    "Ira-Komorova-Windows-x64-Setup.exe": {"size_bytes": 95481461, "sha256": "b9caa27a9ac5b5e2717fbe6884c0baadd6f78a192115f9604674b63a2c788270"},
+    "KOMAROVA_CORE-All-Platform-Installers.zip": {"size_bytes": 363373191, "sha256": "f89c7197a6738b5ed7b810dc690f832115f446d9eefad840598437b85329d407"},
+    "latest.yml": {"size_bytes": 340, "sha256": "b16ed6718ba3bf760cd2dfdc87a1d64994a1453f6405efb29f364a1e082b065f"},
+    "SHA256SUMS.txt": {"size_bytes": 768, "sha256": "f0286f0575932e63b68b14ea46d418e61a5d4feb499122c94bb94140e173bad7"}
+  },
+  "verification": {
+    "release_assets_uploaded": true,
+    "release_is_draft": false,
+    "android_apksigner_verified": true,
+    "android_certificate_matches_expected": true,
+    "windows_authenticode_verified": false,
+    "macos_notarization_verified": false,
+    "physical_installation_on_android": false,
+    "physical_installation_on_windows": false,
+    "end_to_end_cloud_sync": false,
+    "local_E_drive_recovery_copy": "not_verified"
+  },
+  "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1418",
+  "notes": [
+    "This record documents the actual immutable Release 1418 assets and build evidence.",
+    "The Android release certificate is unchanged from the previously verified owner certificate.",
+    "Windows updater verifyUpdateCodeSignature remains false by owner instruction; this does not sign the installer.",
+    "A successful CI build does not prove physical installation, update continuity, page navigation or cloud synchronization."
+  ]
+}

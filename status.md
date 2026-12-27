@@ -1,0 +1,96 @@
+---
+layout: default
+title: Состояние KOMAROVA_CORE
+permalink: /status/
+description: Живой статус GitHub main, GitHub Pages, Cloudflare Worker, Actions и плана работ KOMAROVA_CORE.
+---
+<section class="page-heading">
+<p class="eyebrow">ЕДИНЫЙ КОНТУР СОСТОЯНИЯ</p>
+<h1>Состояние <span>системы.</span></h1>
+<p class="lead">Страница отдельно проверяет GitHub main, GitHub Pages, Cloudflare Worker, GitHub Actions и опубликованный Android APK. Pages и Worker собираются независимо; после завершения обоих процессов проверяется идентичность исходного commit и release SHA.</p>
+<p><strong>Источник:</strong> <code>main</code> · <strong>Последняя проверка:</strong> <time data-status-updated>получение данных…</time></p>
+<p><a href="{{ '/assistant/' | relative_url }}">Открыть живую диагностику и голосового помощника ↗</a></p>
+</section>
+<section class="status-summary" aria-live="polite">
+<div class="status-card">
+<div class="status-card-heading"><span class="status-pill status-yellow" data-overall-state>ПРОВЕРКА</span></div>
+<h2 data-overall-title>Получаем состояние проекта</h2>
+<p data-overall-detail>Каждая платформа проверяется отдельно. Разное время завершения сборок допустимо; опубликованные артефакты одного main commit должны иметь одинаковый release SHA.</p>
+<button type="button" data-status-refresh>Обновить отчёт</button>
+</div>
+</section>
+<section class="status-list" aria-label="Единый статус платформ">
+<article class="status-card" data-status-card="source">
+<div class="status-card-heading"><span class="status-pill status-yellow" data-state-label>ПРОВЕРКА</span><span class="status-index">01</span></div>
+<h2>GitHub main</h2><p data-detail>Получение актуального commit SHA…</p>
+</article>
+<article class="status-card" data-status-card="pages">
+<div class="status-card-heading"><span class="status-pill status-yellow" data-state-label>ПРОВЕРКА</span><span class="status-index">02</span></div>
+<h2>GitHub Pages</h2><p data-detail>Получение опубликованного release identity…</p>
+</article>
+<article class="status-card" data-status-card="worker">
+<div class="status-card-heading"><span class="status-pill status-yellow" data-state-label>ПРОВЕРКА</span><span class="status-index">03</span></div>
+<h2>Cloudflare Worker</h2><p data-detail>Получение release.json…</p>
+</article>
+<article class="status-card" data-status-card="sync">
+<div class="status-card-heading"><span class="status-pill status-yellow" data-state-label>ПРОВЕРКА</span><span class="status-index">04</span></div>
+<h2>Ручная связка платформ</h2><p data-detail>Автоматическая сверка отключена. Ручное включение не выполнялось.</p>
+</article>
+<article class="status-card" data-status-card="actions">
+<div class="status-card-heading"><span class="status-pill status-yellow" data-state-label>ПРОВЕРКА</span><span class="status-index">05</span></div>
+<h2>GitHub Actions</h2><p data-detail>Загрузка последних запусков…</p>
+<div data-actions-list></div>
+</article>
+<article class="status-card" data-status-card="android">
+<div class="status-card-heading"><span class="status-pill status-yellow" data-state-label>ПРОВЕРКА</span><span class="status-index">06</span></div>
+<h2>Android APK</h2><p data-detail>Проверка последнего опубликованного APK…</p>
+<p><a data-apk-link href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases">Открыть GitHub Releases</a></p>
+</article>
+</section>
+<section class="status-summary" id="live-diagnostics" aria-live="polite">
+<h2>Последняя ошибка сборки и короткий обходной путь</h2>
+<p><strong data-diagnostic-state data-state="pending">ПОЛУЧЕНИЕ ДАННЫХ</strong></p>
+<p><strong>Ошибка / шаг:</strong> <span data-diagnostic-error>Загружаем последние проверки main…</span></p>
+<p><strong>Что делать сейчас:</strong> <span data-diagnostic-workaround>Ожидаем данные GitHub Actions.</span></p>
+<p><a data-diagnostic-log-link href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions" target="_blank" rel="noopener noreferrer" hidden>Открыть полный лог GitHub Actions</a></p>
+<p><small>Проверка обновляется автоматически каждые 30 секунд, пока страница открыта. При закрытии приложения опрос прекращается; при следующем открытии проверка запускается снова. Полный текст консоли остаётся в журнале соответствующего запуска GitHub Actions.</small></p>
+</section>
+<section class="status-summary" aria-label="План работ">
+<h2>План работ по фактическому состоянию</h2>
+<ol>
+<li><strong>Независимая сборка и проверка Cloudflare Worker.</strong> Worker собирается отдельно от Pages, но его asset/runtime release SHA должны совпасть с SHA Pages для одного и того же main commit. Устаревшие события Pages пропускаются, а не трактуются как ошибка новой публикации. <span data-plan-worker data-state="pending">ОЖИДАЕТ · получение результата Actions…</span></li>
+<li><strong>Независимый браузерный тест обновления.</strong> Playwright проверяет локальную кнопку обновления без сверки версий Pages и Worker. Android получает версию APK непосредственно из GitHub Releases. <span data-plan-browser data-state="pending">ОЖИДАЕТ · получение результата Actions…</span></li>
+<li><strong>Совместимость медиаплеера.</strong> Проверить браузерные и Android-источники воспроизведения; при недоступности конкретного API использовать локальный HTML5 audio/video и нативный Android Media3/ExoPlayer как отдельные адаптеры, без платных SDK и без ломки Core.</li>
+<li><strong>Работа без интернета.</strong> Проверить локальный каталог, открытие уже сохранённых фото/документов/медиа и очередь отложенной синхронизации. Облачная копия не должна быть единственным источником пользовательских данных.</li>
+<li><strong>Проверка устройств.</strong> После автоматических проверок подтвердить установку поверх предыдущей версии и кнопку обновления на физическом Samsung; эмулятор и CI не заменяют эту проверку.</li>
+</ol>
+<p>Пункты 3–5 остаются планом, пока не появятся отдельные проверяемые результаты. Успешная сборка не считается подтверждением их работоспособности.</p>
+</section>
+<section class="status-summary">
+<h2>Правило подтверждения</h2>
+<p>«Выполнено» означает, что источник действительно ответил и проверка прошла. «Ожидает» означает, что результат ещё не получен. «Сбой» означает подтверждённую ошибку. GitHub Pages и Worker имеют независимые процессы сборки и сетевые пути. Время их завершения может различаться, но release SHA опубликованных артефактов одного main commit должны совпадать. HTTP 200 без совпадения release identity не является подтверждением синхронизации. Android-уведомление об обновлении берёт версию из постоянного GitHub Release APK. Сборка, публикация и физическая проверка устройства учитываются отдельно.</p>
+<p><a href="{{ '/updates/' | relative_url }}">Центр обновлений</a> · <a href="{{ '/install/' | relative_url }}">Установка приложения</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
+</section>
+<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261220-live-diagnostics-4" defer></script>
+
+
+<section class="status-summary" id="platform-readiness">
+<h2>Готовность платформ и незавершённые работы</h2>
+<p>Платформы KOMAROVA_CORE должны помогать друг другу через общий Core и проверенные адаптеры. Если основной исполнитель недоступен, допускается только заранее зарегистрированный и проверенный резерв. Если резерва нет, операция остаётся в локальной очереди. Исходные данные не удаляются и не перезаписываются автоматически.</p>
+<p><strong>Доверие не переносится между платформами:</strong> Android signing, Windows Authenticode, Linux provenance, Apple Developer ID и Apple notarization проверяются раздельно. Общий паспорт доверия показывает commit, SHA-256, подпись, нотариализацию и тест запуска независимо. Отсутствие подписи отображается как отсутствие подписи.</p>
+<h3>Краткий список незавершённого</h3>
+<ul>
+<li><strong>Android:</strong> установка актуального APK на Samsung M55 поверх предыдущей версии; проверка сохранности данных, офлайн-режима, всех разделов и end-to-end синхронизации.</li>
+<li><strong>Windows:</strong> Authenticode для установщика и EXE; реальная установка/обновление; реализация и проверка сетевой синхронизации.</li>
+<li><strong>Linux:</strong> запуск AppImage на реальных дистрибутивах; подтверждение происхождения/подписи; файловые права и синхронизация.</li>
+<li><strong>macOS:</strong> Developer ID, notarization, проверка Gatekeeper на Mac; доступ к Files и синхронизация.</li>
+<li><strong>iOS/iPadOS:</strong> нативная сборка ещё не подтверждена; нужны Files, background URLSession, подпись и device tests.</li>
+<li><strong>Web/PWA:</strong> независимые браузерные тесты обновления, офлайн-кэш, durable outbox, OAuth и приватность медиа.</li>
+<li><strong>Cloudflare Worker:</strong> сохранить независимый build/deploy, запускать его на каждом push в <code>main</code> через Build watch paths <code>*</code> без исключений; проверять <code>health.ok === true</code> и совпадение commit/runtime/asset SHA. HTTP 200 не подтверждает синхронизацию. <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/cloudflare-workers-build-trigger-policy.md">Правило триггеров Workers Builds и разбор трёх запусков →</a></li>
+<li><strong>Общий Core:</strong> реализовать capability registry/executor, резервирование, единый outbox, конфликт-менеджер, read-back/SHA-256 и паспорт доверия.</li>
+</ul>
+<p><strong>Текущий статус:</strong> последний постоянный платформенный Release — <code>platform-run1460</code>: Android 1.2.7 / versionCode 101460 и Desktop 1.2.7, source commit <code>5d559aa445d6393199bd1312d294bb3852af8dc0</code>. Platform installer run 1460, Main stability audit run 1509, backend tests run 3470, agent self-test run 2583 и registry validation run 101 завершились success. GitHub Pages run 3370 и Cloudflare Worker identity run 1702 также завершились success на одном release source commit. После этого внесены только метаданные выпуска и документация; новая синхронизация Pages/Worker для текущего main выполняется отдельно. Физическая установка APK на Samsung M55, перелистывание всех экранов, плавность рабочего стола и сохранность данных ещё не подтверждены.</p>
+<p><a href="{{ '/platform-readiness/' | relative_url }}">Полный отчёт: готовность и незавершённые работы по каждой платформе →</a></p>
+</section>
+
+<p><strong>Версия отчёта:</strong> KCORE-PLATFORM-READINESS-2026-12-19 · Правило триггеров Cloudflare: <code>docs/cloudflare-workers-build-trigger-policy.md</code> · Реестр возможностей: <code>CORE/registries/platform_capability_registry.json</code> (декларативный контракт, не runtime-диспетчер). Последняя ревизия исходников отчёта: 4881fac4cce21ed0e14d3c219087b744a96eb14a.</p>

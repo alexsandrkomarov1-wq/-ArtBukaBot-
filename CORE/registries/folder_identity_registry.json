@@ -1,0 +1,226 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "KCORE-FOLDER-REGISTRY-0001",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "identity_policy": {
+    "stable_id_survives_move_or_rename": true,
+    "path_is_locator_not_identity": true,
+    "content_hash_is_integrity_signal_not_identity": true,
+    "never_auto_move_or_overwrite": true,
+    "identity_file": "folder.identity.json",
+    "legacy_folders_must_be_mapped_before_migration": true
+  },
+  "folders": [
+    {
+      "path": "CORE",
+      "folder_id": "KCORE-FOLDER-0001",
+      "purpose": "Project schemas, contracts and registries",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "LOCAL",
+      "folder_id": "KCORE-FOLDER-0002",
+      "purpose": "Local runtime and local services",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "ONLINE",
+      "folder_id": "KCORE-FOLDER-0003",
+      "purpose": "Network-facing runtime and remote services",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "DATA",
+      "folder_id": "KCORE-FOLDER-0004",
+      "purpose": "Structured project data; private records excluded from public Git",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "MEDIA",
+      "folder_id": "KCORE-FOLDER-0005",
+      "purpose": "Media originals and derived copies; private",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "DOCUMENTS",
+      "folder_id": "KCORE-FOLDER-0006",
+      "purpose": "Documents and scans; private unless explicitly public",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "REGISTRY",
+      "folder_id": "KCORE-FOLDER-0007",
+      "purpose": "Identity, component, storage and access registries",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "CONNECTIVITY",
+      "folder_id": "KCORE-FOLDER-0008",
+      "purpose": "Provider adapters and connection state",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "AI_MAINTENANCE",
+      "folder_id": "KCORE-FOLDER-0009",
+      "purpose": "AI maintenance and worker orchestration",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "RUNTIME",
+      "folder_id": "KCORE-FOLDER-0010",
+      "purpose": "Managed runtime and dependencies",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "BACKUPS",
+      "folder_id": "KCORE-FOLDER-0011",
+      "purpose": "Versioned backup sets and restore metadata",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "EXPORTS",
+      "folder_id": "KCORE-FOLDER-0012",
+      "purpose": "Owner-approved portable exports",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "LOGS",
+      "folder_id": "KCORE-FOLDER-0013",
+      "purpose": "Redacted operational logs",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "DOCS",
+      "folder_id": "KCORE-FOLDER-0014",
+      "purpose": "Project documentation",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "PROTOCOLS",
+      "folder_id": "KCORE-FOLDER-0015",
+      "purpose": "Operational and security protocols",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "TESTS",
+      "folder_id": "KCORE-FOLDER-0016",
+      "purpose": "Automated and manual tests",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "CONFIG",
+      "folder_id": "KCORE-FOLDER-0017",
+      "purpose": "Non-secret configuration templates",
+      "record_state": "TARGET",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "desktop/windows",
+      "folder_id": "KCORE-FOLDER-0018",
+      "purpose": "Windows launcher source files",
+      "record_state": "EXISTING_REPOSITORY_PATH",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "LOCAL/server-8080",
+      "folder_id": "KCORE-COMPONENT-8080-0001",
+      "purpose": "Legacy local server entrypoint server.py; expected port 8080",
+      "record_state": "EXISTING_LOCAL_COMPONENT",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "TESTS/server-8081",
+      "folder_id": "KCORE-COMPONENT-8081-0001",
+      "purpose": "Test server entrypoint server.py.new; expected port 8081",
+      "record_state": "EXISTING_LOCAL_COMPONENT",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    },
+    {
+      "path": "KOMAROVA_CORE_LAUNCHER",
+      "folder_id": "KCORE-COMPONENT-LAUNCHER-0001",
+      "purpose": "Portable launcher stored outside project root",
+      "record_state": "EXISTING_EXTERNAL_COMPONENT",
+      "parent_folder_id": "KCORE-7F3A6B2E-2026-0001",
+      "identity_file": "folder.identity.json",
+      "actual_local_presence": "NOT_VERIFIED",
+      "last_seen": null
+    }
+  ],
+  "note": "These IDs are reserved canonical identities. They are not yet written into the user's local directories. Existing folder names and paths must be inventoried and mapped before any migration."
+}

@@ -1,0 +1,19 @@
+User-agent: *
+Allow: /
+
+# Private workspaces and account-specific areas are not search landing pages.
+Disallow: /-ArtBukaBot-/account/
+Disallow: /-ArtBukaBot-/documents/
+Disallow: /-ArtBukaBot-/health/
+Disallow: /-ArtBukaBot-/settings/
+Disallow: /-ArtBukaBot-/workspace/
+Disallow: /-ArtBukaBot-/tasks/
+Disallow: /-ArtBukaBot-/projects/
+Disallow: /-ArtBukaBot-/family-board/
+Disallow: /-ArtBukaBot-/assistant/
+Disallow: /-ArtBukaBot-/server-control/
+Disallow: /-ArtBukaBot-/status/
+Disallow: /-ArtBukaBot-/updates/
+Disallow: /-ArtBukaBot-/platform-readiness/
+
+Sitemap: https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/sitemap.xml
