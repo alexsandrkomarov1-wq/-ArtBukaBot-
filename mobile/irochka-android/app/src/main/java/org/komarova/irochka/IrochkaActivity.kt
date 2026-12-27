@@ -210,7 +210,7 @@ class IrochkaActivity : ComponentActivity() {
    override fun shouldInterceptRequest(view:WebView,request:WebResourceRequest):WebResourceResponse?=loader.shouldInterceptRequest(request.url)?:super.shouldInterceptRequest(view,request)
    override fun shouldOverrideUrlLoading(view:WebView,request:WebResourceRequest):Boolean{
     val uri=request.url
-    if(uri.scheme=="https"&&uri.host=="appassets.androidplatform.net")return false
+    if(uri.scheme=="https"&&(uri.host=="appassets.androidplatform.net"||(uri.host=="alexsandrkomarov1-wq.github.io"&&uri.path.startsWith("/-ArtBukaBot-/"))))return false
     if(uri.scheme=="https")runCatching{startActivity(Intent(Intent.ACTION_VIEW,uri))}
     return true
    }
