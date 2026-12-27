@@ -261,7 +261,7 @@
     "source_commit": "b9673e07387a4b72e84527bbd7ab1370f16617df",
     "android_version": "1.2.25",
     "desktop_version": "1.2.25",
-    "status": "in_progress",
+    "status": "android_signed_build_ready_unified_bundle_waiting_for_macos",
     "changes": [
       "Android hands-free voice conversation restarts listening after each spoken reply until the user presses Stop",
       "Android Auto and Local modes reuse a saved Firn pairing first, then try the local PocketPal API",
@@ -271,6 +271,24 @@
       "Suppresses expected Android SpeechRecognizer cancellation callbacks when the user presses Stop"
     ],
     "physical_device_validation": "pending_on_samsung_galaxy_m55",
-    "release_gate": "publish-platform marker present; signed release and checksum validation will run after all build artifacts pass"
+    "release_gate": "publish-platform marker present; signed release and checksum validation will run after all build artifacts pass",
+    "android_build": "success",
+    "browser_smoke_test": "success",
+    "macos_build": "queued",
+    "release_published": false,
+    "android_artifact": {
+      "workflow_run": 52127070559,
+      "workflow_run_number": 2600,
+      "artifact_id": 17983316116,
+      "artifact_name": "Ira-Komarova-Android-Release",
+      "file_name": "Ira-Komarova-Android-Release.apk",
+      "package": "org.komarova.core",
+      "version_name": "1.2.25",
+      "version_code": 102600,
+      "size_bytes": 70845281,
+      "sha256": "f0a89ec9c0a799ff1013f35f9cede3517c05020240a0b50f6902e14f699e389d",
+      "signing_certificate_sha256": "6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925",
+      "signing_verified": true
+    }
   }
 }
