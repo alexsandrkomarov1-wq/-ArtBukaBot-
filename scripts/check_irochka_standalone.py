@@ -60,6 +60,7 @@ checks={
 "Android category navigation links to existing family routes":"'/family-board/'" in page and "'/travel/'" in page and "'/books/'" in page and "'/tasks/'" in page and "'/settings/'" in page,
 "Android section sheet supports close, back and Escape":"androidSectionsClose" in page and "androidSectionsBack" in page and 'event.key==="Escape"' in page,
 "Android layout reserves space for the bottom dock and safe area":".app{padding-bottom:calc(78px + env(safe-area-inset-bottom))}" in page and "env(safe-area-inset-right)" in page,
+"Android WebView keeps status and navigation bars visible":"WindowCompat.setDecorFitsSystemWindows(window,true)" in activity and "isAppearanceLightStatusBars=true" in activity and "isAppearanceLightNavigationBars=true" in activity,
 
 "standalone power control is a start-stop toggle":'id="power" type="button">Запустить ИИ' in page and 'bridge.toggleModel()' in page,
 "standalone assistant has no hard-coded model brand":'Qwen' not in page and 'qwen2.5' not in page,
