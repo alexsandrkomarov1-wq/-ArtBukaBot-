@@ -60,7 +60,7 @@ function horoscopeReply(prompt){const date=requestedDate(prompt),sign=zodiacFrom
 function addAssistantLink(url,label){const node=document.createElement("a");node.href=url;node.target="_blank";node.rel="noopener noreferrer";node.className="msg bot";node.textContent=label||"Открыть Небесную карту";messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
 let siteSearchContext=null;
 function handleBrowserCommand(prompt){
- const match=String(prompt||"").match(/(?:открой|запусти|подключись\s+к|перейди\s+в|открой\s+мне)\s+(?:гугл|google)\s*(?:хром|chrome)/i);
+ const match=String(prompt||"").match(/(?:открой|запусти|подключись\s+к|перейди\s+в|открой\s+мне)\s+(?:гугл|гугол|google)\s*(?:хром|chrome)/i);
  if(!match)return false;
  const url="https://www.google.com/";
  if(!bridge||typeof bridge.openChrome!=="function"){
