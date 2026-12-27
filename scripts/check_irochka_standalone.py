@@ -91,7 +91,7 @@ checks={
 "owned runtime stops on app destruction":"if(modelStartedByIra)runCatching{stopOwnedModel()}" in activity and "worker.shutdownNow()" in activity,
 "no WakeLock or forced third-party runtime dependency":"WakeLock" not in activity and "com.termux" in activity,
 "Termux permission":"com.termux.permission.RUN_COMMAND" in manifest,
-"Termux permission is requested only for the explicit local-runtime start, not ordinary chat or web search":"pendingLocalStartAfterPermission=true" in activity and "fun researchWeb(query:String" in activity and "Для выбранной локальной модели нужно разрешение Termux" in activity and "com.termux.permission.RUN_COMMAND" in manifest,
+"Termux permission recovery opens Android app settings and resumes queued chat on return":"pendingLocalStartAfterPermission=true" in activity and "override fun onResume()" in activity and "startLocalRuntimeAndResumeChats()" in activity and "openIrochkaAppSettings()" in activity and "fun researchWeb(query:String" in activity and "com.termux.permission.RUN_COMMAND" in manifest,
 "Termux permission recovery is visible in the app and opens Android app settings":"fun openPermissionSettings()" in activity and "openIrochkaAppSettings()" in activity and "Settings.ACTION_APPLICATION_DETAILS_SETTINGS" in activity and 'id="permissions"' in page and "Открыть разрешения Ирочки" in page,
 "signed APK build verifies the merged Termux permission manifest":'aapt" dump permissions "$APK"' in pipeline and "com.termux.permission.RUN_COMMAND" in pipeline,
 "permission errors do not leave the start button disabled":'$("power").disabled=false;' in page and "onError(message)" in page,
