@@ -194,7 +194,9 @@ async function sendText(value){
  if(quickLocalRequest){
   triadState=null;directRequestId="direct-"+Date.now()+"-"+(++callbackCounter);setMode("thinking",simpleGreeting?"Отправляю приветствие локальной модели…":"Короткий вопрос · один запрос к локальной модели");status.textContent="Один запрос к локальной модели · без лишних этапов";
   if(chatTimeout)clearTimeout(chatTimeout);const requestId=directRequestId;chatTimeout=setTimeout(()=>{if(directRequestId===requestId){directRequestId=null;setBusy(false);setMode("idle");reportRuntimeError("Локальная модель не ответила за 55 секунд. Проверь, что сервер завершил загрузку и не занят другим запросом.");}},55000);
-  bridge.chat(JSON.stringify({messages:[history[0],...history.slice(-6)],temperature:0.45,max_tokens:192,stream:false}),requestId);return;
+  const quickMessages=[history[0],...history.slice(-6)];
+  if(siteSearchContext?.relatedPages?.length){const last=quickMessages[quickMessages.length-1];last.content+="\n\nКраткий справочный контекст KOMAROVA_CORE:\n"+siteSearchContext.relatedPages.map(p=>"- "+p.title+" | "+p.url+" | "+(p.description||"")+" | "+(p.excerpt||"").slice(0,500)).join("\n").slice(0,2200);}
+  bridge.chat(JSON.stringify({messages:quickMessages,temperature:0.45,max_tokens:192,stream:false}),requestId);return;
  }
  directRequestId=null;setMode("thinking","Три товарища обсуждают запрос…");status.textContent="Аналитик → проверяющий → общий ответ";
  const priorContext=history.slice(1,-1).slice(-6).map(item=>(item.role==="user"?"Пользователь: ":"Ирочка: ")+item.content).join("\n");
