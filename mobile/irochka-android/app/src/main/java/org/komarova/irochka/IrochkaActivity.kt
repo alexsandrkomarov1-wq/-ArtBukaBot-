@@ -133,6 +133,7 @@ class IrochkaActivity : ComponentActivity() {
    }
   }
   @JavascriptInterface fun openPermissionSettings(){runOnUiThread{openIrochkaAppSettings()}}
+  @JavascriptInterface fun openSpeechSettings(){runOnUiThread{openSpeechRecognitionSettings()}}
   @JavascriptInterface fun copyText(value:String){runOnUiThread{val text=value.take(12000);if(text.isNotBlank()){val clipboard=getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager;clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Команды диагностики Ирочки",text));notifyJs("onStatusMessage","Команды диагностики скопированы. Вставь их в Termux вручную.")}}}
   @JavascriptInterface fun toggleModel(){
    runOnUiThread{
@@ -247,7 +248,21 @@ private fun requestLocalRuntimePermission(){
   }
  }
 
-  private fun openIrochkaAppSettings(){
+  private fun openSpeechRecognitionSettings(){
+  val intents=listOf(
+   Intent("android.settings.VOICE_INPUT_SETTINGS"),
+   Intent("android.settings.SPEECH_SETTINGS"),
+   Intent(Settings.ACTION_SETTINGS)
+  )
+  for(intent in intents){
+   if(runCatching{startActivity(intent)}.isSuccess){
+    notifyJs("onStatusMessage","Открой раздел «Голосовой ввод» или «Распознавание речи» и проверь, что для русского языка установлен пакет распознавания. Затем вернись в Ирочку.")
+    return
+   }
+  }
+  notifyJs("onError","Не удалось открыть настройки голосового ввода Android.")
+ }
+ private fun openIrochkaAppSettings(){
   val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName"))
   runCatching{startActivity(intent)}.onFailure{termuxPermissionRequestActive=false;notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
  }
@@ -489,16 +504,16 @@ private fun requestLocalRuntimePermission(){
       if(partialRecognitionText.isNotBlank()&&(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED||error==SpeechRecognizer.ERROR_NO_MATCH)){
        finishRecognition(partialRecognitionText);return
       }
-      if(recognitionUsingOnDevice&&!recognitionFallbackTried&&(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED||error==SpeechRecognizer.ERROR_NO_MATCH)){
+      if(recognitionUsingOnDevice&&!recognitionFallbackTried&&(error==SpeechRecognizer.ERROR_SERVER_DISCONNECTED||error==SpeechRecognizer.ERROR_NO_MATCH||error==SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED||error==SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE)){
        recognitionFallbackTried=true
        notifyJs("onListening","Офлайн-распознаватель не справился. Пробую системную службу Android…")
        mainHandler.postDelayed({startRecognition(retry=true,forceSystem=true)},650L)
        return
       }
       val message=when(error){
-       SpeechRecognizer.ERROR_NO_MATCH->"Обе службы распознавания не разобрали фразу. Проверь русский языковой пакет и попробуй говорить ближе к микрофону."
+       SpeechRecognizer.ERROR_NO_MATCH->"Распознаватель не разобрал русскую речь. Проверь микрофон и русский языковой пакет; открой настройки голосового ввода ниже."
        SpeechRecognizer.ERROR_SERVER_DISCONNECTED->"Офлайн- и системная службы распознавания Android отключились. Проверь службу распознавания речи в настройках телефона."
-       SpeechRecognizer.ERROR_NETWORK,SpeechRecognizer.ERROR_NETWORK_TIMEOUT->"Системная служба распознавания недоступна по сети. Проверь её офлайн-пакет русского языка и повтори."
+       SpeechRecognizer.ERROR_NETWORK,SpeechRecognizer.ERROR_NETWORK_TIMEOUT->"Системной службе распознавания нужна сеть или загруженный офлайн-пакет русского языка. Проверь подключение и пакет распознавания."\n       SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE->"Служба распознавания не поддерживает русский язык или русский пакет не установлен. Открой настройки голосового ввода."
        else->"Ошибка распознавания речи Android: $error"
       }
       notifyJs("onError",message)
@@ -516,7 +531,7 @@ private fun requestLocalRuntimePermission(){
      override fun onEvent(eventType:Int,params:Bundle?){}
     })
     val intent=Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply{
-     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);putExtra(RecognizerIntent.EXTRA_LANGUAGE,"ru-RU");putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE,"ru-RU");putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1);putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS,true);putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,true)
+     putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL,RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);putExtra(RecognizerIntent.EXTRA_LANGUAGE,"ru-RU");putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE,"ru-RU");putExtra(RecognizerIntent.EXTRA_MAX_RESULTS,1);putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS,true);putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE,!forceSystem)
     }
     mainHandler.removeCallbacks(recognitionTimeout);mainHandler.postDelayed(recognitionTimeout,20_000L)
     r.startListening(intent)
