@@ -84,7 +84,7 @@ class IrochkaActivity : ComponentActivity() {
      deliverChat(callbackId,JSONObject().put("ok",false).put("error","Ожидает слишком много сообщений. Дождись запроса разрешения Termux и повтори."))
      return
     }
-    notifyJs("onStatusMessage","Для выбранной локальной модели нужно разрешение Termux. Запрашиваю доступ Android…")
+    notifyJs("onStatusMessage","Для запуска локальной модели нужно разрешение Termux. Открываю настройки доступа…")
     runOnUiThread{requestLocalRuntimePermission()}
     return
    }
@@ -238,7 +238,7 @@ private fun requestLocalRuntimePermission(){
 
   private fun openIrochkaAppSettings(){
   val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName"))
-  runCatching{startActivity(intent)}.onFailure{notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
+  runCatching{startActivity(intent)}.onFailure{termuxPermissionRequestActive=false;notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
  }
 
  private fun completePendingPermissionChats(error:String?){
