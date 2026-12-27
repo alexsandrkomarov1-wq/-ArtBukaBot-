@@ -31,6 +31,7 @@ import java.util.Locale
 class NativeAssistantActivity : ComponentActivity() {
     private var pendingWebPermission: PermissionRequest? = null
     private var waitingForNativeMic = false
+    @Volatile private var recognitionStopRequested = false
     private var assistantWebView: WebView? = null
     private var speechRecognizer: SpeechRecognizer? = null
     private var textToSpeech: TextToSpeech? = null
@@ -307,12 +308,14 @@ class NativeAssistantActivity : ComponentActivity() {
     }
 
     private fun stopNativeRecognition() {
+        recognitionStopRequested = true
         runCatching { speechRecognizer?.cancel() }
         runCatching { speechRecognizer?.destroy() }
         speechRecognizer = null
     }
 
     private fun startNativeRecognition() {
+        recognitionStopRequested = false
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             notifyJsError("Системное распознавание речи недоступно. Проверьте голосовые службы Android.")
             return
@@ -340,9 +343,10 @@ class NativeAssistantActivity : ComponentActivity() {
                             SpeechRecognizer.ERROR_TOO_MANY_REQUESTS -> "Слишком много запросов к распознаванию. Подождите немного."
                             else -> "Ошибка распознавания речи: $error"
                         }
-                        notifyJsError(message)
+                        if (!recognitionStopRequested) notifyJsError(message)
                     }
                     override fun onResults(results: Bundle?) {
+                        if (recognitionStopRequested) return
                         val transcript = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                         if (transcript.isBlank()) notifyJsError("Речь не распознана") else notifyJsResult(transcript)
                     }
