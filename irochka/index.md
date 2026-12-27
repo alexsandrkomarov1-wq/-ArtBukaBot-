@@ -189,10 +189,12 @@ async function sendText(value){
  }
  if(!bridge||typeof bridge.chat!=="function"){setBusy(false);addMessage("assistant","Нативное подключение к Termux не найдено.",true);setMode("idle");return;}
  const simpleGreeting=/^(привет|здравствуй|здравствуйте|доброе утро|добрый день|добрый вечер|как дела|ты здесь|ирочка[,! ]*)/i.test(prompt)&&prompt.split(/\s+/).length<=8;
- if(simpleGreeting){
-  triadState=null;directRequestId="direct-"+Date.now()+"-"+(++callbackCounter);setMode("thinking","Отправляю приветствие локальной модели…");status.textContent="Запрос отправлен в локальный терминал";
-  if(chatTimeout)clearTimeout(chatTimeout);const requestId=directRequestId;chatTimeout=setTimeout(()=>{if(directRequestId===requestId){directRequestId=null;setBusy(false);setMode("idle");reportRuntimeError("Ответ не пришёл за 75 секунд. Проверь запуск локальной модели в Termux.");}},75000);
-  bridge.chat(JSON.stringify({messages:[history[0],{role:"user",content:prompt}],temperature:0.45,max_tokens:128,stream:false}),requestId);return;
+ const needsDeepReview=prompt.length>240||/(подробно|сравни|сравнение|проанализируй|анализ|план|пошаг|инструкц|доклад|реферат|эссе|разработай|исследован|источник|доказательств)/i.test(prompt);
+ const quickLocalRequest=!webSources.length&&!needsDeepReview;
+ if(quickLocalRequest){
+  triadState=null;directRequestId="direct-"+Date.now()+"-"+(++callbackCounter);setMode("thinking",simpleGreeting?"Отправляю приветствие локальной модели…":"Короткий вопрос · один запрос к локальной модели");status.textContent="Один запрос к локальной модели · без лишних этапов";
+  if(chatTimeout)clearTimeout(chatTimeout);const requestId=directRequestId;chatTimeout=setTimeout(()=>{if(directRequestId===requestId){directRequestId=null;setBusy(false);setMode("idle");reportRuntimeError("Локальная модель не ответила за 55 секунд. Проверь, что сервер завершил загрузку и не занят другим запросом.");}},55000);
+  bridge.chat(JSON.stringify({messages:[history[0],...history.slice(-6)],temperature:0.45,max_tokens:192,stream:false}),requestId);return;
  }
  directRequestId=null;setMode("thinking","Три товарища обсуждают запрос…");status.textContent="Аналитик → проверяющий → общий ответ";
  const priorContext=history.slice(1,-1).slice(-6).map(item=>(item.role==="user"?"Пользователь: ":"Ирочка: ")+item.content).join("\n");
