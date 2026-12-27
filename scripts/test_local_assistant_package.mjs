@@ -62,7 +62,16 @@ try {
     window.__wikiRequests = 0;
     window.__speechTest = { starts: 0, stops: 0 };
     class TestSpeechRecognition {
-      start() { window.__speechTest.starts += 1; this.onstart?.(); }
+      start() {
+        window.__speechTest.starts += 1;
+        this.onstart?.();
+        const transcript = window.__speechTest.nextTranscript;
+        if (transcript) {
+          window.__speechTest.nextTranscript = "";
+          this.onresult?.({ results: [[{ transcript }]] });
+          this.onend?.();
+        }
+      }
       stop() { window.__speechTest.stops += 1; this.onend?.(); }
       abort() { this.stop(); }
     }
@@ -86,7 +95,7 @@ try {
       configurable: true,
       value: {
         cancel() { window.__ttsTest.cancelled += 1; },
-        speak(utterance) { window.__ttsTest.spoken += 1; window.__ttsTest.lastText = utterance.text; utterance.onstart?.(); },
+        speak(utterance) { window.__ttsTest.spoken += 1; window.__ttsTest.lastText = utterance.text; utterance.onstart?.(); utterance.onend?.(); },
         getVoices() { return [{ lang: "ru-RU", name: "Test Russian" }]; }
       }
     });
@@ -311,6 +320,16 @@ try {
   assert.ok(stoppedSpeech.spoken > 0, "Ira must be able to start speaking in the local package");
   assert.ok(stoppedSpeech.cancelled > 0, "stop button must cancel the active speech synthesis queue");
   assert.match(stoppedSpeech.note, /Рассказ остановлен/, "stop action must report that speaking has stopped");
+
+  // One microphone tap starts a hands-free exchange; TTS completion must restart recognition until Stop.
+  await page.evaluate(() => { window.__speechTest.nextTranscript = "Привет голосом"; });
+  await page.locator("#assistant-mic").click();
+  await page.waitForFunction(() => window.__chatTest.calls.length === 2 && window.__ttsTest.spoken >= 2, null, { timeout: 10000 });
+  await page.waitForFunction(() => window.__speechTest.starts >= 2, null, { timeout: 5000 });
+  await page.locator("#assistant-stop").click();
+  const handsFree = await page.evaluate(() => ({ starts: window.__speechTest.starts, stops: window.__speechTest.stops }));
+  assert.ok(handsFree.starts >= 2, "voice conversation must automatically restart recognition after a spoken reply");
+  assert.ok(handsFree.stops > 0, "Stop must terminate the hands-free recognition loop");
   assert.deepEqual(errors, [], "local package must not throw uncaught JavaScript errors");
 
 
