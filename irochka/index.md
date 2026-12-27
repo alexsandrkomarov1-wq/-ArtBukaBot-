@@ -59,6 +59,18 @@ function zodiacForDate(iso){const d=new Date(iso+"T12:00:00"),m=d.getMonth()+1,d
 function horoscopeReply(prompt){const date=requestedDate(prompt),sign=zodiacFromPrompt(prompt),pretty=new Date(date+"T12:00:00").toLocaleDateString("ru-RU");const profile=sign?"Запрошен знак: "+sign+". ":"";return {text:"Не буду придумывать прогноз из случайных фраз.\n"+profile+"Дата запроса: "+pretty+".\n\nЛокальный модуль пока не рассчитывает транзиты на эту дату и не содержит проверенного ежедневного прогноза. Для персонального толкования нужны данные выбранного профиля и рассчитанные положения планет. Если включить интернет-поиск, я смогу проверить первые пять найденных материалов, даты публикации и дату самого прогноза, затем отделить источники от интерпретации.\n\nАстрология здесь рассматривается как символическая традиция, а не научное предсказание.",url:SKY_ATLAS_URL+"?tab=horoscope&date="+encodeURIComponent(date)+(sign?"&sign="+encodeURIComponent(sign):"")};}
 function addAssistantLink(url,label){const node=document.createElement("a");node.href=url;node.target="_blank";node.rel="noopener noreferrer";node.className="msg bot";node.textContent=label||"Открыть Небесную карту";messages.appendChild(node);messages.scrollTop=messages.scrollHeight;}
 let siteSearchContext=null;
+function handleBrowserCommand(prompt){
+ const match=String(prompt||"").match(/(?:открой|запусти|подключись\s+к|перейди\s+в|открой\s+мне)\s+(?:гугл|google)\s*(?:хром|chrome)/i);
+ if(!match)return false;
+ const url="https://www.google.com/";
+ if(!bridge||typeof bridge.openChrome!=="function"){
+  addMessage("assistant","Открытие Google Chrome доступно только в установленном Android-приложении.",true);
+  status.textContent="Команда браузера недоступна";setBusy(false);setMode("idle");return true;
+ }
+ try{bridge.openChrome(url);addMessage("assistant","Открываю Google Chrome. Интернет и браузер работают независимо от локального Termux.");status.textContent="Google Chrome открыт";setBusy(false);setMode("idle");}
+ catch(error){addMessage("assistant","Не удалось открыть Google Chrome: "+(error?.message||String(error)),true);setBusy(false);setMode("idle");}
+ return true;
+}
 function wantsSiteSearch(prompt){return /на сайте komarova_core|в komarova_core|в нашем приложении|на нашем сайте|внутренн[а-яё]* поиск|раздел сайта|каталог сайта/i.test(prompt);}
 function wantsAstrologyResearch(prompt){return /астроразбор|астропоиск|гороскоп|транзит[а-яё]*|астрологическ[а-яё]* прогноз/i.test(String(prompt||""));}
 function webQueryForPrompt(prompt){if(!wantsAstrologyResearch(prompt))return prompt;const sign=zodiacFromPrompt(prompt),topic=[];if(/любов|отношен|партн[её]р/i.test(prompt))topic.push("отношения");if(/работ|карьер|професс/i.test(prompt))topic.push("работа карьера");if(/деньг|финанс|ресурс/i.test(prompt))topic.push("финансы");if(/семь|домашн/i.test(prompt))topic.push("семья");if(/уч[её]б|обуч|экзамен/i.test(prompt))topic.push("обучение");return ["астрологический прогноз и транзиты",topic.join(" "), "на "+requestedDate(prompt),sign?"знак "+sign:"","эфемериды расчёт положений планет традиционные толкования источники"].filter(Boolean).join(" ");}
@@ -115,6 +127,7 @@ async function sendText(value){
   status.textContent="Поиск по общему индексу сайта завершён";
   setBusy(false);setMode("idle");return;
  }
+ if(handleBrowserCommand(prompt))return;
  if(handleSkyCommand(prompt))return;
  let webSources=[];
  const forcedAstrologySearch=wantsAstrologyResearch(prompt);
@@ -166,7 +179,16 @@ function runTriadPhase(){
  const id="triad-"+Date.now()+"-"+(++callbackCounter);t.requestId=id;
  bridge.chat(JSON.stringify({messages:[{role:"system",content:role.system},{role:"user",content:role.user}],temperature:0.35,max_tokens:role.max,stream:false}),id);
 }
-function finishTriadError(message){triadState=null;setBusy(false);setMode("idle");reportRuntimeError("Локальная проверка не завершена: "+message);}
+function finishTriadError(message){
+ const failed=triadState;triadState=null;setBusy(false);setMode("idle");
+ if(failed?.sources?.length){
+  const summary=failed.sources.slice(0,5).map((source,index)=>(index+1)+". "+(source.title||"Источник без заголовка")+"\n"+(source.publishedAt?"Дата публикации: "+source.publishedAt+"\n":"Дата публикации: не подтверждена\n")+(source.text||"").replace(/\\s+/g," ").slice(0,650)).join("\n\n");
+  addMessage("assistant","Интернет-поиск выполнен, но локальный ИИ сейчас недоступен ("+message+"). Чтобы не выдавать автоматическую выжимку за ответ ИИ, показываю проверенные фрагменты найденных страниц.\n\n"+summary,true);
+  for(const source of failed.sources.slice(0,5))if(source.url)addAssistantLink(source.url,source.title||"Открыть источник");
+  status.textContent="Источники получены · локальный ИИ недоступен";return;
+ }
+ reportRuntimeError("Локальная проверка не завершена: "+message);
+}
 window.IraApp={
  pendingWebResearch:null,
  resolveWebResearch(id,result){const pending=this.pendingWebResearch;if(!pending||pending.id!==id)return;this.pendingWebResearch=null;if(webResearchTimeout){clearTimeout(webResearchTimeout);webResearchTimeout=null;}if(result&&result.ok)pending.resolve(result);else pending.reject(new Error(result?.error||"Интернет-поиск завершился ошибкой."));},
