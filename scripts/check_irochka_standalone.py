@@ -86,7 +86,7 @@ checks={
 "recognized text is delivered exactly once":'recognitionResultDelivered' in activity and 'private fun finishRecognition(value:String)' in activity and 'if(recognitionResultDelivered)return' in activity,
 "recognition session resets old state and destroys old recognizer":'partialRecognitionText=""' in activity and 'speechRecognizer?.cancel()' in activity and 'speechRecognizer?.destroy()' in activity,
 "standalone app supports Android 14 through 16":'minSdk=34' in gradle and 'compileSdk=36' in gradle and 'targetSdk=36' in gradle,
-"simple spoken greetings use one local request instead of the three-role pipeline":'simpleGreeting' in page and 'directRequestId' in page and 'max_tokens:128' in page,
+"short conversational and voice requests use one local request with a bounded timeout":'quickLocalRequest' in page and 'needsDeepReview' in page and 'history.slice(-6)' in page and 'max_tokens:192' in page and '55000' in page,
 "direct local reply is rendered and spoken":'if(directRequestId===id)' in page and 'addMessage("assistant",answer)' in page and 'speak(answer)' in page,
 "native Android TTS":"TextToSpeech(this)" in activity and "speakNative" in activity,
 "web speech fallback and explicit runtime error diagnostics":"speechSynthesis" in page and "reportRuntimeError" in page and "diagnosticCommands" in page,
