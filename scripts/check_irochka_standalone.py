@@ -130,6 +130,13 @@ if packaged_html_path.is_file():
     checks["packaged standalone HTML contains the mobile section navigation"]="android-dock" in packaged_html and "Память и медиа" in packaged_html and "Прогулки и звук" in packaged_html and "Досуг и творчество" in packaged_html and "Дела и система" in packaged_html
 else:
     print("SKIP · APK package checks run after standalone assets are assembled in build-android.")
+live_assistant=read("assets/js/live-assistant.js")
+system_prompt=read("docs/IRA_KOMAROVA_SYSTEM_PROMPT.md")
+checks["canonical Ira system prompt documents privacy, honesty, memory and independent modules"]="## Приватность и маршрутизация" in system_prompt and "## Честность и надёжность" in system_prompt and "## Независимость модулей" in system_prompt and "CHAT:" in system_prompt and "MEM:" in system_prompt and "MDL:" in system_prompt and "SRV:" in system_prompt
+checks["standalone Android local model uses the privacy-first Ira system prompt"]="const IRA_SYSTEM_PROMPT=[" in page and "НЕЗАВИСИМЫЕ ПОДКЛЮЧЕНИЯ" in page and "const history=[{role:"system",content:IRA_SYSTEM_PROMPT}]" in page
+checks["all three standalone analysis roles inherit the same base system prompt"]='role.system=IRA_SYSTEM_PROMPT+' in page and "РОЛЬ ЭТАПА" in page
+checks["web local bridge receives the same system prompt in prompt metadata and messages"]="function iraBaseSystemPrompt(" in live_assistant and "systemPrompt,messages:" in live_assistant and "history:[{role:\"system\",content:systemPrompt}" in live_assistant
+checks["PocketPal and Firn use the same privacy-first system prompt"]="iraBaseSystemPrompt(languageNames[locale]||\"Russian\")" in live_assistant and 'iraBaseSystemPrompt("русском языке")' in live_assistant
 failed=[name for name,ok in checks.items() if not ok]
 for name,ok in checks.items(): print(("PASS " if ok else "FAIL ")+name)
 desktop_main=read("desktop/main.cjs")
