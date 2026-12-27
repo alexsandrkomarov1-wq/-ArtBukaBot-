@@ -69,23 +69,6 @@ class IrochkaActivity : ComponentActivity() {
   else{speechRecognizer?.cancel();notifyJs("onError","Служба распознавания Android не вернула текст за 20 секунд. Проверь выбранную службу распознавания и русский языковой пакет.")}
  }
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
- private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
-  termuxPermissionRequestActive=false
-  if(granted){
-   notifyJs("onStatusMessage","Разрешение Termux выдано. Локальный запуск теперь доступен.")
-   if(pendingLocalStartAfterPermission){
-    pendingLocalStartAfterPermission=false
-    startLocalRuntimeAndResumeChats()
-   }else openIrochkaAppSettings()
-  }else{
-   pendingLocalStartAfterPermission=false
-   val message="Android не выдал разрешение Termux. Разреши «Run commands in Termux environment» в настройках приложения Ирочка."
-   completePendingPermissionChats(message)
-   notifyJs("onError",message)
-   openIrochkaAppSettings()
-  }
- }
-
  inner class IraBridge {
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
    if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
@@ -138,20 +121,7 @@ class IrochkaActivity : ComponentActivity() {
   }}
   @JavascriptInterface fun speak(text:String){runOnUiThread{val msg=text.take(1800);if(ttsReady)speakNative(msg)else pendingSpeech=msg}}
   @JavascriptInterface fun stopSpeaking(){runOnUiThread{pendingSpeech=null;textToSpeech?.stop()}}
-  @JavascriptInterface fun openPermissionSettings(){runOnUiThread{
-   if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-    if(!termuxPermissionRequestActive){
-     termuxPermissionRequestActive=true
-     runCatching{requestTermuxPermission.launch(TERMUX_PERMISSION)}.onFailure{
-      termuxPermissionRequestActive=false
-      notifyJs("onError","Android не смог показать запрос разрешения Termux: ${it.message?:it.javaClass.simpleName}")
-     }
-    }
-   }else{
-    val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName"))
-    runCatching{startActivity(intent)}.onFailure{notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
-   }
-  }}
+  @JavascriptInterface fun openPermissionSettings(){runOnUiThread{openIrochkaAppSettings()}}
   @JavascriptInterface fun copyText(value:String){runOnUiThread{val text=value.take(12000);if(text.isNotBlank()){val clipboard=getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager;clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Команды диагностики Ирочки",text));notifyJs("onStatusMessage","Команды диагностики скопированы. Вставь их в Termux вручную.")}}}
   @JavascriptInterface fun toggleModel(){
    runOnUiThread{
@@ -185,6 +155,15 @@ class IrochkaActivity : ComponentActivity() {
    }}
   }}
   @JavascriptInterface fun closeApp(){runOnUiThread{finish()}}
+ }
+
+ override fun onResume(){
+  super.onResume()
+  termuxPermissionRequestActive=false
+  if(checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED&&pendingLocalStartAfterPermission){
+   pendingLocalStartAfterPermission=false
+   startLocalRuntimeAndResumeChats()
+  }
  }
 
  override fun onCreate(savedInstanceState:Bundle?){
@@ -234,13 +213,8 @@ private fun requestLocalRuntimePermission(){
   pendingLocalStartAfterPermission=true
   if(termuxPermissionRequestActive)return
   termuxPermissionRequestActive=true
-  runCatching{requestTermuxPermission.launch(TERMUX_PERMISSION)}.onFailure{
-   termuxPermissionRequestActive=false
-   pendingLocalStartAfterPermission=false
-   val message="Не удалось запросить разрешение Termux: ${it.message?:it.javaClass.simpleName}"
-   completePendingPermissionChats(message)
-   notifyJs("onError",message)
-  }
+  notifyJs("onStatusMessage","Разреши «Run commands in Termux environment» в настройках Ирочки. После возврата я продолжу ожидающее сообщение.")
+  openIrochkaAppSettings()
  }
 
  private fun startLocalRuntimeAndResumeChats(){
