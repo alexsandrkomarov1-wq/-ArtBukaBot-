@@ -9,7 +9,8 @@ const browser = await chromium.launch({ headless: true });
 const paritySnapshots = [];
 try {
   for (const target of targets) {
-    const context = await browser.newContext({ serviceWorkers: "allow" });
+    // Keep this browser-parity test isolated from Service Worker cache activation/reload; SW lifecycle is checked separately.
+    const context = await browser.newContext({ serviceWorkers: "block" });
     await context.addInitScript(() => {
       // Force the deterministic test recognizer in every frame. Headless Chromium
       // may expose a partial native SpeechRecognition constructor that cannot start.
