@@ -121,6 +121,17 @@ class IrochkaActivity : ComponentActivity() {
   }}
   @JavascriptInterface fun speak(text:String){runOnUiThread{val msg=text.take(1800);if(ttsReady)speakNative(msg)else pendingSpeech=msg}}
   @JavascriptInterface fun stopSpeaking(){runOnUiThread{pendingSpeech=null;textToSpeech?.stop()}}
+  @JavascriptInterface fun openChrome(url:String){
+   val target=runCatching{android.net.Uri.parse(url)}.getOrElse{return}
+   if(target.scheme!="https"||target.host !in setOf("www.google.com","google.com"))return
+   runOnUiThread{
+    val intent=Intent(Intent.ACTION_VIEW,target).apply{setPackage("com.android.chrome")}
+    try{startActivity(intent)}catch(_:Exception){
+     runCatching{startActivity(Intent(Intent.ACTION_VIEW,target))}
+      .onFailure{notifyJs("onStatusMessage","Google Chrome не найден и Android не смог открыть ссылку другим браузером.")}
+    }
+   }
+  }
   @JavascriptInterface fun openPermissionSettings(){runOnUiThread{openIrochkaAppSettings()}}
   @JavascriptInterface fun copyText(value:String){runOnUiThread{val text=value.take(12000);if(text.isNotBlank()){val clipboard=getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager;clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Команды диагностики Ирочки",text));notifyJs("onStatusMessage","Команды диагностики скопированы. Вставь их в Termux вручную.")}}}
   @JavascriptInterface fun toggleModel(){
