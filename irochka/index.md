@@ -55,9 +55,9 @@ body.android-sheet-open{overflow:hidden}
 </div>
 
 <nav class="android-dock" aria-label="Навигация Android">
- <a href="{{ '/' | relative_url }}" aria-label="Главный экран"><span class="dock-icon" aria-hidden="true">⌂</span><span>Главная</span></a>
+ <a href="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/" aria-label="Главный экран"><span class="dock-icon" aria-hidden="true">⌂</span><span>Главная</span></a>
  <button id="androidSectionsOpen" type="button" aria-label="Открыть разделы" aria-controls="androidSections" aria-expanded="false"><span class="dock-icon" aria-hidden="true">☷</span><span>Разделы</span></button>
- <a href="{{ '/music/' | relative_url }}" aria-label="Музыка"><span class="dock-icon" aria-hidden="true">♫</span><span>Музыка</span></a>
+ <a href="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/music/" aria-label="Музыка"><span class="dock-icon" aria-hidden="true">♫</span><span>Музыка</span></a>
 </nav>
 <div class="android-sections" id="androidSections" hidden aria-hidden="true">
  <section class="android-sections__sheet" role="dialog" aria-modal="true" aria-labelledby="androidSectionsTitle">
@@ -293,7 +293,7 @@ window.IraApp.resolveConnection=function(result){
 <script>
 (() => {
  "use strict";
- const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,"");
+ const base="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-";
  const groups=[
   {icon:"♡",name:"Память и медиа",links:[["Наша память","/family-board/"],["Семейный альбом","/media/"],["Семейные даты","/events/"],["История поколений","/generations/"],["Фото и видео","/media/"],["Облачный архив","/media/#archive-storage"]]},
   {icon:"⌖",name:"Прогулки и звук",links:[["Путешествия","/travel/"],["Маршруты и аудиогиды","/walks-module/"],["Музыка","/music/"],["Аудиокниги","/books/"],["Самочувствие","/health/"],["Движение","/movement/"]]},
