@@ -256,9 +256,9 @@
     "note": "Latest dedicated two-platform Irochka release; newer Irochka 0.2.11 is bundled inside platform-run2575 ZIP."
   },
   "pending_build": {
-    "platform_installer_run": 52126048190,
-    "platform_installer_run_number": 2597,
-    "source_commit": "47e34d01692ed6cef2adab6c9d8fdb1baceba00a",
+    "platform_installer_run": 52126253549,
+    "platform_installer_run_number": 2598,
+    "source_commit": "71764899b0a68bcedf957007c8e77f623af134cb",
     "android_version": "1.2.25",
     "desktop_version": "1.2.25",
     "status": "in_progress",
@@ -266,7 +266,8 @@
       "Android hands-free voice conversation restarts listening after each spoken reply until the user presses Stop",
       "Android Auto and Local modes reuse a saved Firn pairing first, then try the local PocketPal API",
       "Cloud fallback remains disabled unless the user grants per-message consent",
-      "Service Worker cache bumped to v110"
+      "Service Worker cache bumped to v110",
+      "Added a browser regression test proving recognition restarts after TTS and stops on command"
     ],
     "physical_device_validation": "pending_on_samsung_galaxy_m55"
   }
