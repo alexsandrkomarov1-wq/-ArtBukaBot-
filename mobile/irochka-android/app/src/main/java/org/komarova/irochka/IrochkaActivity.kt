@@ -69,6 +69,11 @@ class IrochkaActivity : ComponentActivity() {
   else{speechRecognizer?.cancel();notifyJs("onError","Служба распознавания Android не вернула текст за 20 секунд. Проверь выбранную службу распознавания и русский языковой пакет.")}
  }
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
+ private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+  termuxPermissionRequestActive=false
+  if(granted){pendingLocalStartAfterPermission=false;startLocalRuntimeAndResumeChats()}
+  else{pendingLocalStartAfterPermission=false;completePendingPermissionChats("Не выдано разрешение на запуск локального ИИ. Разреши «Run commands in Termux environment» для Ирочки в дополнительных разрешениях Android.");notifyJs("onError","Android не выдал Ирочке доступ к Termux. Повтори запуск и подтверди системный запрос разрешения.")}
+ }
  inner class IraBridge {
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
    if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
@@ -227,8 +232,8 @@ private fun requestLocalRuntimePermission(){
   pendingLocalStartAfterPermission=true
   if(termuxPermissionRequestActive)return
   termuxPermissionRequestActive=true
-  notifyJs("onStatusMessage","Разреши «Run commands in Termux environment» в настройках Ирочки. После возврата я продолжу ожидающее сообщение.")
-  openIrochkaAppSettings()
+  notifyJs("onStatusMessage","Android запросит доступ к Termux. Подтверди разрешение, чтобы Ирочка могла запускать локальную модель.")
+  requestTermuxPermission.launch(TERMUX_PERMISSION)
  }
 
  private fun startLocalRuntimeAndResumeChats(){
