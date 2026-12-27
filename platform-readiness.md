@@ -11,7 +11,45 @@ description: Подтверждённое состояние и незаверш
 **Канонический источник:** `main`  
 **Правило:** сборка CI, публикация релиза, проверка подписи, установка на устройстве и сквозная синхронизация — разные этапы. Один этап не подтверждает следующий.
 
-## Актуальный аудит · 28 декабря 2026
+
+## Текущая регрессия CI · 28 декабря 2026
+
+**Проверенный main HEAD:** `f205250b485ff7475e97bc33b070367d092d1f4b`. Данные ниже заменяют текущий статус старых CI-номеров в последующих исторических разделах.
+
+| Контур | Последний результат на этом SHA | Вывод |
+|---|---|---|
+| Backend tests #4894 / `52174411586` | success | Проверки backend прошли |
+| Main stability audit #2933 / `52174411583` | success | Аудит прошёл |
+| Agent self-test #4007 / `52174411577` | success | Self-test прошёл |
+| Platform installers #2667 / `52174411543` | success | Workflow завершился успешно; физическая установка этим не доказана |
+| Pages build/deploy #4810 / `52174411556` | **failure** | Шаг проверки внутренних ссылок нашёл неразрешённый абсолютный URL Pages `/release.json`; deploy и live verification пропущены |
+| Worker verification #3141 / `52174424410`, #3142 / `52174472486` | **skipped** | Нет подтверждения live identity Worker на текущем SHA |
+
+Последний найденный Pages success — #4807 / `52171779146` на SHA `441c61eccbe087b698247451e56c789ebc64978e`. Запуски #4808 и #4809 были cancelled, а #4810 завершился реальной ошибкой. Последний Worker verification success #3140 / `52172057992` относится к предыдущему SHA `c5853ed56a00cabcc87e8ac3b046906c56c7f880`; его нельзя переносить на текущий commit.
+
+**Точная причина Pages failure:** job `161336892360`, step 21, `Check all in-app navigation and link destinations`: `status/index.html unresolved a.href https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/release.json`. В отчётном HTML ссылка заменена на Jekyll `relative_url`. Новый прогон и live verification обязательны, прежде чем считать регрессию устранённой.
+
+### Что ухудшилось и что осталось прежним
+
+- Ухудшилось: текущий Pages SHA не прошёл навигационный link check, поэтому публикация этого commit не подтверждена.
+- Ухудшилась доказательная полнота Worker: два verification run пропущены; последняя успешная проверка относится к предыдущему commit.
+- Не ухудшилось по последним CI: backend, stability, self-test и platform installers на текущем SHA зелёные.
+- Не закрыто: посещаемость, постоянное хранилище событий, отчёты по аудитории и read-only интерфейс аналитики Ирочки; физический тест Samsung M55; подпись Windows/Linux/macOS.
+
+### Исторический архив выпусков 20 декабря 2026
+
+Архивные выпуски ниже сохранены как исторические доказательства. Они не являются текущей версией приложения и не заменяют более поздний platform-run2366 / Android 1.2.22.
+
+- **platform-run1499:** [постоянный GitHub Release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1499). Workflow #1499, run ID `50651217748`, success на SHA `164f363cdba7356709c41301613e493f3e82ab9a`. Android 1.2.8, versionCode 101499, package `org.komarova.core`; APK SHA-256 `dc500355a51c1f6f408160f5c4483b786bdca17a4eb005c01979cb6617f0cdbf`. APK Signature Scheme v2 verified; certificate SHA-256 `6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925`. Windows installer unsigned; Linux AppImage unsigned; macOS arm64 DMG unsigned/not notarized. Физическая установка на Samsung M55 не подтверждена.
+- **platform-run1516:** [постоянный GitHub Release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run1516). Workflow #1516, run ID `50654307702`, success на SHA `86c4e0c071f3de9c0ceecd68b1c613c406a7ac3d`. Android 1.2.9, versionCode 101516, package `org.komarova.core`; APK SHA-256 `402c403c3c852bc468a15127161c637ce83c619784ad145414e6d54dbca99933`. Подпись v2 verified; certificate SHA-256 тот же `6ce4a3ebfde784bf2e0f78129ecf426023487afe506894d28528e933528ef925`. Windows x64 Setup.exe SHA-256 `677f04f06013b1ca61d771c9734db6995ee1a6950eb35767268ba86728acc77b`, без Authenticode; Linux AppImage unsigned; macOS arm64 DMG unsigned/not notarized. Service worker `komarova-core-offline-v59`; CI сборки платформ, backend, stability и Pages прошли success согласно историческому отчёту. Физическая установка на Samsung M55 и реальный запуск Windows Setup не подтверждены.
+- В обоих Android релизах сохранён один и тот же сертификат подписи. Пользовательский отчёт указывает, что keystore, alias и сертификат не менялись.
+- Переданная строка `648e73da7b8bf4ac9382004a5cf5e7caa2b601f43c1cd75991a52c2717ff13a6` сохранена как **неатрибутированный SHA-256**. Объект/файл, которому он принадлежит, не указан; не использовать его как checksum APK или release artifact до идентификации.
+- Навигационные пункты из переданного снимка: «Мой мир», «Медиатека», «Путешествия», «Музеи и искусство», «Городской гид», «Книжный мир». Наличие этих пунктов в архивном снимке записано; фактическое наличие на live Pages/Worker отдельно не подтверждено этим архивом.
+
+Полный отчёт и источники: [docs/SITE_ANALYTICS_AND_RELEASE_AUDIT_2026-12-28.md](docs/SITE_ANALYTICS_AND_RELEASE_AUDIT_2026-12-28.md).
+
+
+## Предыдущий аудит · 28 декабря 2026
 
 **Этот срез имеет приоритет над более старыми версиями и номерами запусков в исторической матрице ниже.** Старые записи сохранены для истории, но не должны использоваться как текущий статус.
 

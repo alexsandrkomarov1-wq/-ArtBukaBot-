@@ -11,6 +11,22 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p><strong>Источник:</strong> <code>main</code> · <strong>Последняя проверка:</strong> <time data-status-updated>получение данных…</time></p>
 <p><a href="{{ '/assistant/' | relative_url }}">Открыть живую диагностику и голосового помощника ↗</a></p>
 </section>
+
+<section class="status-summary" id="latest-regression-audit">
+<h2>Последняя проверка и ухудшения · 28 декабря 2026</h2>
+<p><strong>Проверенный main SHA:</strong> <code>f205250b485ff7475e97bc33b070367d092d1f4b</code>. Этот срез новее аудита ниже и имеет приоритет над его CI-номерами.</p>
+<ul>
+<li><strong>Pages build/deploy #4810</strong> · run <code>52174411556</code> · <span class="status-pill status-red">СБОЙ</span>. Jekyll build и предыдущие проверки прошли, но шаг «Check all in-app navigation and link destinations» завершился ошибкой: <code>status/index.html</code> содержит неразрешённую абсолютную ссылку на <code>https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/release.json</code>. Из-за этого deploy и live-publication verification были пропущены.</li>
+<li><strong>Cloudflare Worker verification #3141 и #3142</strong> · runs <code>52174424410</code> и <code>52174472486</code> · <span class="status-pill status-yellow">SKIPPED</span>. Для текущего SHA нет подтверждения live identity Worker. Последний найденный success #3140 относится к предыдущему SHA <code>c5853ed56a00cabcc87e8ac3b046906c56c7f880</code>.</li>
+<li><strong>Успешные проверки на том же SHA:</strong> Backend tests #4894 / <code>52174411586</code>, Main stability audit #2933 / <code>52174411583</code>, agent self-test #4007 / <code>52174411577</code> и platform installers #2667 / <code>52174411543</code>.</li>
+<li><strong>История Pages:</strong> последний найденный success #4807 / <code>52171779146</code> был на более раннем SHA <code>441c61eccbe087b698247451e56c789ebc64978e</code>. Pages #4808 и #4809 были cancelled на следующих SHA; #4810 уже не отменён, а завершился failure.</li>
+</ul>
+<p><strong>Что стало хуже:</strong> по сравнению с последним успешным Pages deployment теперь есть подтверждённая ошибка проверки внутренних ссылок, и публикация на текущем main SHA не подтверждена. По Worker нет нового success: два запуска проверки пропущены. Это не означает, что сам Worker выключен; это означает, что актуальная identity не доказана.</p>
+<p><strong>Исправление в этом обновлении отчёта:</strong> ссылка Pages <code>release.json</code> переведена на Jekyll <code>relative_url</code>, чтобы link checker видел опубликованный путь внутри проекта. Исправление считается завершённым только после нового Pages run и live verification.</p>
+<p><strong>Постоянные пробелы, которые не стали лучше:</strong> аналитика посещаемости/событий и её read-only связь с Ирочкой по-прежнему не реализованы; физическая установка и проверка данных на Samsung M55 не подтверждены. Windows Authenticode, подпись Linux AppImage и Apple Developer ID/notarization остаются незакрытыми по сохранённому отчёту.</p>
+<p><a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52174411556">Открыть упавший Pages run #4810 →</a> · <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52174472486">Открыть Worker verification #3142 →</a> · <a href="{{ '/site-analytics-audit/' | relative_url }}">Полный отчёт аудита →</a></p>
+</section>
+
 <section class="status-summary" id="site-analytics-audit">
 <h2>Аудит сайта и аналитики ИИ · 28 декабря 2026</h2>
 <p><strong>Проверенный исходный commit:</strong> <code>0970ece77655b7699d4063dc8b354e5a53553d02</code>. Этот блок отделяет реально работающие проверки от функций, которые пока описаны только в архитектуре.</p>
@@ -53,7 +69,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <ol>
 <li><strong>Обновить данные.</strong> На этой странице нажмите кнопку <strong>«Обновить отчёт»</strong>. Дождитесь окончания обновления. Не закрывайте страницу, пока карточки не перестанут обновляться.</li>
 <li><strong>Проверить GitHub main.</strong> В карточке «GitHub main» должен появиться актуальный SHA. Если вместо него ошибка или «не получен», нажмите ссылку GitHub Actions ниже и проверьте доступность GitHub.</li>
-<li><strong>Проверить Pages.</strong> В карточке «GitHub Pages» статус «ВЫПОЛНЕНО» означает, что опубликованный <code>release.json</code> получен и содержит идентификатор проекта и commit SHA. Дополнительно откройте <a href="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/release.json" target="_blank" rel="noopener noreferrer">release.json Pages</a>; должен открыться JSON с полями <code>project_uid</code> и <code>commit_sha</code>.</li>
+<li><strong>Проверить Pages.</strong> В карточке «GitHub Pages» статус «ВЫПОЛНЕНО» означает, что опубликованный <code>release.json</code> получен и содержит идентификатор проекта и commit SHA. Дополнительно откройте <a href="{{ '/release.json' | relative_url }}" target="_blank" rel="noopener noreferrer">release.json Pages</a>; должен открыться JSON с полями <code>project_uid</code> и <code>commit_sha</code>.</li>
 <li><strong>Проверить Worker отдельно.</strong> В карточке «Cloudflare Worker» дождитесь «ВЫПОЛНЕНО». Если она остаётся «ОЖИДАЕТ», откройте <a href="https://artbukabot.alexsandr-komarov1.workers.dev/-ArtBukaBot-/health" target="_blank" rel="noopener noreferrer">Worker /health</a> и <a href="https://artbukabot.alexsandr-komarov1.workers.dev/-ArtBukaBot-/release.json" target="_blank" rel="noopener noreferrer">Worker release.json</a>. Вернитесь на отчёт и снова нажмите <strong>«Обновить отчёт»</strong>. Успешный HTTP-ответ и корректный release identity проверяются отдельно; совпадение SHA не нужно подтверждать переключателем.</li>
 <li><strong>Проверить GitHub Actions.</strong> В карточке «GitHub Actions» нажмите <strong>«Открыть запуск»</strong> у строки со статусом «ОЖИДАЕТ» или «СБОЙ». В GitHub откройте нужный запуск и посмотрите, какой job ещё выполняется или завершился ошибкой. Ничего не перезапускайте и не нажимайте Re-run без отдельного решения по найденной ошибке.</li>
 <li><strong>Подтвердить APK на телефоне.</strong> В карточке «Android APK» нажмите <strong>«Открыть GitHub Releases»</strong>. Если опубликован новый APK, установите обновление поверх текущей версии, не удаляя приложение и его данные. Затем откройте «Ирочку» и проверьте запуск, ответ и озвучивание. Только эта проверка на Samsung подтверждает работу на физическом устройстве; зелёная сборка CI сама по себе этого не доказывает.</li>
@@ -113,7 +129,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p>«Выполнено» означает, что источник действительно ответил и проверка прошла. «Ожидает» означает, что результат ещё не получен. «Сбой» означает подтверждённую ошибку. GitHub Pages и Worker имеют независимые процессы сборки и сетевые пути. Время их завершения может различаться, но release SHA опубликованных артефактов одного main commit должны совпадать. HTTP 200 без совпадения release identity не является подтверждением синхронизации. Android-уведомление об обновлении берёт версию из постоянного GitHub Release APK. Сборка, публикация и физическая проверка устройства учитываются отдельно.</p>
 <p><a href="{{ '/updates/' | relative_url }}">Центр обновлений</a> · <a href="{{ '/install/' | relative_url }}">Установка приложения</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
 </section>
-<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261220-live-diagnostics-4" defer></script>
+<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261228-live-diagnostics-5" defer></script>
 
 
 <section class="status-summary" id="platform-readiness">
