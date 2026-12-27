@@ -101,6 +101,7 @@ class IrochkaActivity : ComponentActivity() {
      deliverChat(callbackId,JSONObject().put("ok",false).put("error","Ожидает слишком много сообщений. Дождись запроса разрешения Termux и повтори."))
      return
     }
+    notifyJs("onStatusMessage","Для выбранной локальной модели нужно разрешение Termux. Запрашиваю доступ Android…")
     runOnUiThread{requestLocalRuntimePermission()}
     return
    }
