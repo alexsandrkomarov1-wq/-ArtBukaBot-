@@ -49,7 +49,7 @@ body.android-sheet-open{overflow:hidden}
 
 </style></head>
 <body><div class="app">
-<header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="permissions" type="button">Разрешения</button><button id="power" type="button">Запустить ИИ</button><button id="close" type="button">Выйти</button></div></header>
+<header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="power" type="button">Запустить ИИ</button><button id="close" type="button">Выйти</button></div></header>
 <main class="stage" id="stage" aria-label="Полнофигурный образ Ирочки"><div class="halo" aria-hidden="true"></div><figure class="figure"><img id="portrait" alt="Полнофигурная фотография Ирочки" data-source="{{ '/assets/images/ira-fullbody.webp.b64' | relative_url }}" loading="eager" decoding="async"></figure><div class="state-chip" id="state">Ожидаю разговора</div></main>
 <section class="chat" aria-label="Разговор с Ирочкой"><div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Спроси о выбранной категории или продолжи разговор…" aria-label="Сообщение Ирочке"></textarea><button id="webmode" type="button" aria-label="Включить интернет-поиск" aria-pressed="false" title="Интернет-поиск выключен">🌐</button><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная модель · интернет-поиск по отдельному переключателю · источники показываются в чате</div></section>
 </div>
@@ -144,8 +144,8 @@ function reportRuntimeError(message,announce=true){
  const permissionBlocked=/RUN_COMMAND|доступ к Termux|разрешени[ея].*Termux|Termux.*разрешени/i.test(detail);
  addMessage("assistant",permissionBlocked?detail+"\n\nОткрой настройки приложения «Ирочка» → Разрешения → Дополнительные разрешения → Run commands in Termux environment и разреши доступ.":detail+"\n\nПроверка локального движка: открой Termux и выполни команды ниже. Они только читают список моделей, расположение движка и журнал.",true);
  if(permissionBlocked){
-  if(bridge&&typeof bridge.openPermissionSettings==="function"){const settings=document.createElement("button");settings.type="button";settings.textContent="Открыть разрешения Ирочки";settings.addEventListener("click",()=>bridge.openPermissionSettings());messages.appendChild(settings);}
-  status.textContent="Нужно разрешение Android · нажми «Открыть настройки разрешений Ирочки»";
+  addMessage("assistant",detail+"\n\nДля локального запуска нужен доступ «Run commands in Termux environment» в дополнительных разрешениях Android. Нажми «Запустить ИИ», чтобы открыть системную страницу разрешений.",true);
+  status.textContent="Нужно разрешение Termux · нажми «Запустить ИИ»";
  }else{
   const pre=document.createElement("pre");pre.className="msg bot";pre.textContent=diagnosticCommands();pre.style.maxWidth="100%";pre.style.fontSize="11px";pre.style.whiteSpace="pre-wrap";messages.appendChild(pre);
   if(bridge&&typeof bridge.copyText==="function"){const copy=document.createElement("button");copy.type="button";copy.textContent="Скопировать команды для Termux";copy.addEventListener("click",()=>bridge.copyText(diagnosticCommands()));messages.appendChild(copy);}
@@ -260,8 +260,7 @@ onPartialResult(text){input.value=String(text||"");status.textContent="Расп�
 webmode.addEventListener("click",()=>{internetModeEnabled=!internetModeEnabled;webmode.setAttribute("aria-pressed",String(internetModeEnabled));webmode.setAttribute("aria-label",internetModeEnabled?"Выключить интернет-поиск":"Включить интернет-поиск");webmode.title=internetModeEnabled?"Google: общий поиск, первые пять результатов и даты публикации":"Общий поиск Google выключен";status.textContent=internetModeEnabled?"Google: общий поиск по ключевым словам. Анализирую первые пять результатов и даты публикации.":"Интернет-поиск выключен. Работает локальная модель.";});
 send.addEventListener("click",()=>sendText(input.value));input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendText(input.value);}});
 mic.addEventListener("click",()=>{if(!bridge||typeof bridge.startListening!=="function"){addMessage("assistant","Голосовой мост Android недоступен.",true);return;}bridge.startListening();});
-$("permissions").addEventListener("click",()=>{if(bridge&&typeof bridge.openPermissionSettings==="function"){bridge.openPermissionSettings();status.textContent="Открываю разрешения Ирочки…";}else status.textContent="Настройки разрешений доступны в установленном Android-приложении.";});
- $("power").addEventListener("click",()=>{if(!bridge||typeof bridge.toggleModel!=="function"){status.textContent="Управление локальным runtime недоступно.";return;}if(bridge.stopSpeaking)bridge.stopSpeaking();$("power").disabled=true;status.textContent="Проверяю локальный runtime…";bridge.toggleModel();});
+$("power").addEventListener("click",()=>{if(!bridge||typeof bridge.toggleModel!=="function"){status.textContent="Управление локальным runtime недоступно.";return;}if(bridge.stopSpeaking)bridge.stopSpeaking();$("power").disabled=true;status.textContent="Проверяю локальный runtime…";bridge.toggleModel();});
 $("close").addEventListener("click",()=>{if(bridge&&bridge.closeApp)bridge.closeApp();});
 const portrait=$("portrait");
 portrait.hidden=true;
