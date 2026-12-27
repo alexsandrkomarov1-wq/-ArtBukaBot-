@@ -224,6 +224,8 @@ jobs:
           printf "%s\n" "$BADGING" | grep -Fq "package: name='org.komarova.irochka'"
           printf "%s\n" "$BADGING" | grep -Fq "sdkVersion:'34'"
           printf "%s\n" "$BADGING" | grep -Fq "targetSdkVersion:'36'"
+          APK_PERMISSIONS="$("$ANDROID_HOME/build-tools/36.0.0/aapt" dump permissions "$APK")"
+          printf "%s\n" "$APK_PERMISSIONS" | grep -Fq "com.termux.permission.RUN_COMMAND"
           mkdir -p mobile/irochka-android/dist
           cp "$APK" mobile/irochka-android/dist/Irochka-Standalone-Android.apk
           sha256sum mobile/irochka-android/dist/Irochka-Standalone-Android.apk > mobile/irochka-android/dist/SHA256SUMS.txt
