@@ -72,6 +72,7 @@ class IrochkaActivity : ComponentActivity() {
   termuxPermissionRequestActive=false
   if(granted){
    notifyJs("onStatusMessage","Разрешение Termux выдано. Локальный запуск теперь доступен.")
+   if(!pendingLocalStartAfterPermission)openIrochkaAppSettings()
    if(pendingLocalStartAfterPermission){
     pendingLocalStartAfterPermission=false
     worker.execute{
@@ -84,7 +85,8 @@ class IrochkaActivity : ComponentActivity() {
    }
   }else{
    pendingLocalStartAfterPermission=false
-   notifyJs("onError","Android не выдал разрешение запуска команд Termux. Открой настройки приложения и проверь раздел разрешений.")
+   notifyJs("onError","Android не выдал разрешение Termux. Открываю страницу разрешений приложения, чтобы его можно было включить вручную.")
+   openIrochkaAppSettings()
   }
  }
 
@@ -214,6 +216,11 @@ class IrochkaActivity : ComponentActivity() {
    }
   }
   webView=view;setContentView(view);view.loadUrl("https://appassets.androidplatform.net/irochka/index.html")
+ }
+
+ private fun openIrochkaAppSettings(){
+  val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName"))
+  runCatching{startActivity(intent)}.onFailure{notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
  }
 
  private fun completePendingPermissionChats(error:String?){
