@@ -108,7 +108,7 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261224-firn-android-1" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261226-command-guide-1" defer></script>
-<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261226-ira-dialogue-command-guide-1" defer></script>
+<script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261227-handsfree-firn-auto-1" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
 
 <script src="{{ '/assets/js/ira-memory-cards.js' | relative_url }}?v=20261225-memory-cards-1" defer></script>
