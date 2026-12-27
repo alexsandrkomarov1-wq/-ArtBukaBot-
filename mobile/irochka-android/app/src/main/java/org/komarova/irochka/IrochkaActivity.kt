@@ -515,7 +515,8 @@ private fun requestLocalRuntimePermission(){
       val message=when(error){
        SpeechRecognizer.ERROR_NO_MATCH->"Распознаватель не разобрал русскую речь. Проверь микрофон и русский языковой пакет; открой настройки голосового ввода ниже."
        SpeechRecognizer.ERROR_SERVER_DISCONNECTED->"Офлайн- и системная службы распознавания Android отключились. Проверь службу распознавания речи в настройках телефона."
-       SpeechRecognizer.ERROR_NETWORK,SpeechRecognizer.ERROR_NETWORK_TIMEOUT->"Системной службе распознавания нужна сеть или загруженный офлайн-пакет русского языка. Проверь подключение и пакет распознавания."\n       SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE->"Служба распознавания не поддерживает русский язык или русский пакет не установлен. Открой настройки голосового ввода."
+       SpeechRecognizer.ERROR_NETWORK,SpeechRecognizer.ERROR_NETWORK_TIMEOUT->"Системной службе распознавания нужна сеть или загруженный офлайн-пакет русского языка. Проверь подключение и пакет распознавания."
+        SpeechRecognizer.ERROR_LANGUAGE_NOT_SUPPORTED,SpeechRecognizer.ERROR_LANGUAGE_UNAVAILABLE->"Служба распознавания не поддерживает русский язык или русский пакет не установлен. Открой настройки голосового ввода."
        else->"Ошибка распознавания речи Android: $error"
       }
       notifyJs("onError",message)
