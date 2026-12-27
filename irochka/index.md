@@ -23,11 +23,50 @@ button,textarea{font:inherit}button{border:1px solid #d9cfe0;border-radius:14px;
 .controls{display:grid;grid-template-columns:44px minmax(0,1fr) 44px 48px;gap:7px;align-items:stretch}#webmode{font-size:17px;padding:6px;background:#fff}#webmode[aria-pressed=true]{background:#e8f4ee;border-color:#9fcab4;color:#28684a}#mic{font-size:19px;padding:8px;background:#fff}#mic[data-listening=true]{background:#d85c5c;color:#fff;border-color:#d85c5c}#input{width:100%;min-width:0;resize:none;min-height:48px;max-height:86px;border:1px solid #d9cfe0;border-radius:14px;padding:12px;background:#fff;color:var(--ink);outline:none}#send{background:var(--lav);border-color:var(--lav);color:#fff;font-size:18px;padding:6px}.footer-note{text-align:center;color:#8b8290;font-size:10px;padding-bottom:2px}
 @keyframes ira-idle{0%,100%{transform:translateY(0) rotate(-.45deg) scale(1)}50%{transform:translateY(-7px) rotate(.55deg) scale(1.012)}}@keyframes ira-speaking{0%,100%{transform:translateY(0) rotate(-.35deg) scale(1)}50%{transform:translateY(-5px) rotate(.8deg) scale(1.018)}}@keyframes ira-listening{0%,100%{transform:translateY(0) rotate(-.25deg)}50%{transform:translateY(-4px) rotate(.45deg)}}@keyframes voice-ring{0%{transform:scale(.94);opacity:.6}100%{transform:scale(1.08);opacity:0}}
 @media(max-height:700px){.top{padding:0}.brand h1{font-size:21px}.figure{height:min(55vh,460px)}.messages{max-height:19vh}.app{gap:5px}}@media(prefers-reduced-motion:reduce){.figure,.stage:after{animation:none!important}}
+
+/* Android-only navigation: deliberately independent from the desktop shell. */
+.app{padding-bottom:calc(78px + env(safe-area-inset-bottom))}
+.android-dock{position:fixed;z-index:40;left:0;right:0;bottom:0;display:grid;grid-template-columns:1fr 1fr 1fr;align-items:center;min-height:68px;padding:7px max(16px,env(safe-area-inset-right)) calc(7px + env(safe-area-inset-bottom)) max(16px,env(safe-area-inset-left));background:rgba(255,253,250,.96);border-top:1px solid #e8dfed;box-shadow:0 -6px 22px rgba(49,38,61,.10);backdrop-filter:blur(16px)}
+.android-dock a,.android-dock button{justify-self:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;width:58px;height:54px;min-height:54px;padding:4px;border:0;border-radius:16px;background:transparent;color:#59476c;text-decoration:none;font-size:10px;font-weight:650}
+.android-dock .dock-icon{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:#f0eaf5;font-size:19px}
+.android-dock button:focus-visible,.android-dock a:focus-visible,.android-sections a:focus-visible,.android-sections button:focus-visible{outline:3px solid #a68bb7;outline-offset:3px}
+.android-sections[hidden],.android-sections [hidden]{display:none!important}
+.android-sections{position:fixed;z-index:50;inset:0;display:flex;align-items:flex-end;justify-content:center;background:rgba(37,29,46,.38);backdrop-filter:blur(4px)}
+.android-sections__sheet{width:100%;max-height:78dvh;overflow:auto;overscroll-behavior:contain;padding:13px 16px calc(22px + env(safe-area-inset-bottom));border-radius:24px 24px 0 0;background:linear-gradient(160deg,#fffdfb,#f7f1f8 65%,#f8f3ec);box-shadow:0 -15px 48px rgba(37,29,46,.22)}
+.android-sections__head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+.android-sections__head h2{margin:0;color:#51415f;font:500 22px Georgia,serif}
+.android-sections__close,.android-sections__back{width:42px;height:42px;min-height:42px;padding:0;border:1px solid #e5d9ec;border-radius:50%;background:#fff;color:#5a486b;font-size:22px}
+.android-sections__back{width:auto;padding:0 14px;border-radius:999px;font:600 12px system-ui,sans-serif}
+.android-sections__grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.android-sections__category{display:flex;align-items:center;gap:12px;min-height:64px;padding:10px;border:1px solid #e8dfed;border-radius:16px;background:rgba(255,255,255,.82);color:#51415f;text-align:left;font:650 12px/1.3 system-ui,sans-serif}
+.android-sections__icon{display:grid;place-items:center;flex:0 0 42px;width:42px;height:42px;border:1px solid #e4d8ec;border-radius:50%;background:linear-gradient(145deg,#fff,#eee6f5);font-size:21px;color:#806a99}
+.android-sections__links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+.android-sections__link{display:flex;align-items:center;min-height:52px;padding:10px 12px;border:1px solid #e8dfed;border-radius:14px;background:rgba(255,255,255,.88);color:#4d405a;text-decoration:none;font:600 12px/1.35 system-ui,sans-serif}
+.android-sections__hint{margin:12px 2px 0;color:#82768a;font-size:11px;line-height:1.45}
+body.android-sheet-open{overflow:hidden}
+@media(max-width:360px){.android-sections__grid{grid-template-columns:1fr}.android-sections__links{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){.android-sections{scroll-behavior:auto}}
+
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="permissions" type="button">Разрешения</button><button id="power" type="button">Запустить ИИ</button><button id="close" type="button">Выйти</button></div></header>
 <main class="stage" id="stage" aria-label="Полнофигурный образ Ирочки"><div class="halo" aria-hidden="true"></div><figure class="figure"><img id="portrait" alt="Полнофигурная фотография Ирочки" data-source="{{ '/assets/images/ira-fullbody.webp.b64' | relative_url }}" loading="eager" decoding="async"></figure><div class="state-chip" id="state">Ожидаю разговора</div></main>
 <section class="chat" aria-label="Разговор с Ирочкой"><div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Спроси о выбранной категории или продолжи разговор…" aria-label="Сообщение Ирочке"></textarea><button id="webmode" type="button" aria-label="Включить интернет-поиск" aria-pressed="false" title="Интернет-поиск выключен">🌐</button><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная модель · интернет-поиск по отдельному переключателю · источники показываются в чате</div></section>
+</div>
+
+<nav class="android-dock" aria-label="Навигация Android">
+ <a href="{{ '/' | relative_url }}" aria-label="Главный экран"><span class="dock-icon" aria-hidden="true">⌂</span><span>Главная</span></a>
+ <button id="androidSectionsOpen" type="button" aria-label="Открыть разделы" aria-controls="androidSections" aria-expanded="false"><span class="dock-icon" aria-hidden="true">☷</span><span>Разделы</span></button>
+ <a href="{{ '/music/' | relative_url }}" aria-label="Музыка"><span class="dock-icon" aria-hidden="true">♫</span><span>Музыка</span></a>
+</nav>
+<div class="android-sections" id="androidSections" hidden aria-hidden="true">
+ <section class="android-sections__sheet" role="dialog" aria-modal="true" aria-labelledby="androidSectionsTitle">
+  <header class="android-sections__head"><h2 id="androidSectionsTitle">Разделы KOMAROVA_CORE</h2><button class="android-sections__close" id="androidSectionsClose" type="button" aria-label="Закрыть разделы">×</button></header>
+  <button class="android-sections__back" id="androidSectionsBack" type="button" hidden>← Все категории</button>
+  <div class="android-sections__grid" id="androidSectionsGrid"></div>
+  <div class="android-sections__links" id="androidSectionsLinks" hidden></div>
+  <p class="android-sections__hint" id="androidSectionsHint">Выберите направление. Внутри собраны связанные семейные разделы.</p>
+ </section>
 </div>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261226-site-search-1"></script>
 <script>
@@ -250,4 +289,27 @@ window.IraApp.resolveConnection=function(result){
  }else{status.textContent="Локальная модель запустится через Termux при нажатии «Запустить ИИ» или первом сообщении";setMode("idle","Локальный режим · без облачных расходов");$("power").textContent="Запустить ИИ";$("power").disabled=false;}
 };
 })();
-</script></body></html>
+</script>
+<script>
+(() => {
+ "use strict";
+ const base=(document.documentElement.dataset.baseurl||"").replace(/\/$/,"");
+ const groups=[
+  {icon:"♡",name:"Память и медиа",links:[["Наша память","/family-board/"],["Семейный альбом","/media/"],["Семейные даты","/events/"],["История поколений","/generations/"],["Фото и видео","/media/"],["Облачный архив","/media/#archive-storage"]]},
+  {icon:"⌖",name:"Прогулки и звук",links:[["Путешествия","/travel/"],["Маршруты и аудиогиды","/walks-module/"],["Музыка","/music/"],["Аудиокниги","/books/"],["Самочувствие","/health/"],["Движение","/movement/"]]},
+  {icon:"✧",name:"Досуг и творчество",links:[["Книжный клуб","/books/"],["Истории и записи","/journalism/"],["Творческая мастерская","/ira-art/"],["Художественная галерея","/art-gallery/"],["Проекты","/projects/"]]},
+  {icon:"⌘",name:"Дела и система",links:[["Мои задачи","/tasks/"],["Заметки и тексты","/journalism/"],["Рабочее пространство","/workspace/"],["Настройки","/settings/"],["Приватность","/legal/#privacy"]]}
+ ];
+ const sheet=document.getElementById("androidSections"),open=document.getElementById("androidSectionsOpen"),close=document.getElementById("androidSectionsClose"),back=document.getElementById("androidSectionsBack"),title=document.getElementById("androidSectionsTitle"),grid=document.getElementById("androidSectionsGrid"),links=document.getElementById("androidSectionsLinks"),hint=document.getElementById("androidSectionsHint");
+ if(!sheet||!open)return;
+ function categories(){title.textContent="Разделы KOMAROVA_CORE";grid.hidden=false;links.hidden=true;back.hidden=true;hint.hidden=false;}
+ function closeSheet(){sheet.hidden=true;sheet.setAttribute("aria-hidden","true");document.body.classList.remove("android-sheet-open");open.setAttribute("aria-expanded","false");open.focus();}
+ function showGroup(group){title.textContent=group.name;grid.hidden=true;hint.hidden=true;links.replaceChildren();group.links.forEach(([label,path])=>{const a=document.createElement("a");a.className="android-sections__link";a.href=base+path;a.textContent=label;a.addEventListener("click",closeSheet);links.append(a);});links.hidden=false;back.hidden=false;}
+ groups.forEach(group=>{const b=document.createElement("button");b.type="button";b.className="android-sections__category";const icon=document.createElement("span");icon.className="android-sections__icon";icon.textContent=group.icon;const label=document.createElement("span");label.textContent=group.name;b.append(icon,label);b.addEventListener("click",()=>showGroup(group));grid.append(b);});
+ open.addEventListener("click",()=>{sheet.hidden=false;sheet.setAttribute("aria-hidden","false");document.body.classList.add("android-sheet-open");open.setAttribute("aria-expanded","true");categories();close.focus();});
+ close.addEventListener("click",closeSheet);back.addEventListener("click",categories);
+ sheet.addEventListener("click",event=>{if(event.target===sheet)closeSheet();});
+ document.addEventListener("keydown",event=>{if(sheet.hidden)return;if(event.key==="Escape")closeSheet();});
+})();
+</script>
+</body></html>
