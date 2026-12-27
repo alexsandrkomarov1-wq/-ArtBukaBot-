@@ -246,7 +246,7 @@ function runTriadPhase(){
   const rule="\n\nОБЯЗАТЕЛЬНЫЕ ПРАВИЛА АСТРОЛОГИЧЕСКОГО ЗАПРОСА: не выдумывай положения планет, транзиты, аспекты, даты, знаки или значения. Используй только переданные расчётные данные и прочитанные источники. Если расчёт транзитов отсутствует, прямо сообщи, что персональный транзитный расчёт не выполнен. Отличай дату публикации страницы от даты, на которую рассчитан прогноз. Не называй общий текст персональным прогнозом. Не делай выводов о здоровье, смерти, беременности, деньгах или неизбежных событиях. Если доказательств недостаточно, скажи, что данных недостаточно.";
   roles.analyst.system+=rule;roles.reviewer.system+=rule;roles.synthesis.system+=rule;
  }
- const role=roles[t.phase];status.textContent=role.label;setMode("thinking",role.label);
+ const role=roles[t.phase];role.system=IRA_SYSTEM_PROMPT+"\\n\\nРОЛЬ ЭТАПА:\\n"+role.system;status.textContent=role.label;setMode("thinking",role.label);
  const id="triad-"+Date.now()+"-"+(++callbackCounter);t.requestId=id;
  bridge.chat(JSON.stringify({messages:[{role:"system",content:role.system},{role:"user",content:role.user}],temperature:0.35,max_tokens:role.max,stream:false}),id);
 }
