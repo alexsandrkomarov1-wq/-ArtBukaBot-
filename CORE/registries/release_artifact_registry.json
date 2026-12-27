@@ -143,5 +143,26 @@
     "The complete platform bundle and the separate recovery checkpoint were created and their embedded SHA-256 entries were verified.",
     "The live Worker release identity gate passed; a later browser navigation smoke test was interrupted by Service Worker cache reload and is being rerun with Service Workers blocked in the test context.",
     "Publication does not prove physical installation, runtime feature parity, or end-to-end cloud synchronization."
-  ]
+  ],
+  "last_dedicated_irochka_release": {
+    "tag": "irochka-v0.2.10-android14plus-windows-v1.2.22-run2564",
+    "release_id": 499541390,
+    "workflow_run_id": 52109597354,
+    "published_at": "2026-12-27T12:43:31Z",
+    "android": {
+      "package_id": "org.komarova.irochka",
+      "version": "0.2.10",
+      "version_code": 302564,
+      "asset": "Irochka-Standalone-Android.apk",
+      "size_bytes": 5585436,
+      "sha256": "c96e60553f87959a04755dc46ab93405c64c949c026ae9de6edf5375eeab2647"
+    },
+    "windows": {
+      "version": "1.2.22",
+      "asset": "Ira-Komorova-Setup.exe",
+      "size_bytes": 96658782,
+      "sha256": "58446064a84438c8df7bc93dff68c4f6e551b42a7eef814b587e666b6c30c2de"
+    },
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/irochka-v0.2.10-android14plus-windows-v1.2.22-run2564"
+  }
 }

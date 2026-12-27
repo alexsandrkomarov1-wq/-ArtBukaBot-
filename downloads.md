@@ -22,24 +22,24 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 
 > Важно: успешная CI-сборка и публикация не равны подтверждённой установке на каждом физическом устройстве. Статусы ниже разделяют сборку, подпись, публикацию и реальное испытание.
 
-## Последний постоянный релиз отдельного приложения «Ирочка»
+## Последний отдельный двухплатформенный релиз «Ирочка»
 
 <badge>Опубликован · постоянный GitHub Release · immutable</badge>
 
-**Ирочка Android 0.2.9 + Windows 1.2.22 · сборка 2520**  
-[Открыть постоянный GitHub Release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520) · [Журнал CI](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/51989507121)
+**Ирочка Android 0.2.10 + Windows 1.2.22 · сборка 2564**  
+[Открыть постоянный GitHub Release](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/irochka-v0.2.10-android14plus-windows-v1.2.22-run2564) · [Журнал CI](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52109597354)
 
 - Исходная ветка: `main`
 - Исходный commit: `9c46817a0c6ee9319f334a90ba124dcbe6c569ad`
-- Workflow run: **2520**, сборки Android, Windows, Linux и macOS завершились успешно; отдельный двухплатформенный Release опубликован.
-- Android: отдельное приложение `org.komarova.irochka`, версия **0.2.9**, Android 14–16.
+- Workflow run: **2564**, сборки Android, Windows, Linux и macOS завершились успешно; отдельный двухплатформенный Release опубликован.
+- Android: отдельное приложение `org.komarova.irochka`, версия **0.2.10**, Android 14–16.
 - Windows: установщик KOMAROVA_CORE x64, версия **1.2.22**.
-- Android APK: **5 580 880 байт**; Windows EXE: **96 659 434 байта**.
-- Файлы: [Android APK](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520/Irochka-Standalone-Android.apk) · [Windows EXE](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520/Ira-Komorova-Setup.exe) · [latest.yml](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520/latest.yml) · [SHA256SUMS](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.9-android14plus-windows-v1.2.22-run2520/SHA256SUMS.txt).
+- Android APK: **5 585 436 байт**; Windows EXE: **96 658 782 байта**.
+- Файлы: [Android APK](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.10-android14plus-windows-v1.2.22-run2564/Irochka-Standalone-Android.apk) · [Windows EXE](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.10-android14plus-windows-v1.2.22-run2564/Ira-Komorova-Setup.exe) · [latest.yml](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.10-android14plus-windows-v1.2.22-run2564/latest.yml) · [SHA256SUMS](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/irochka-v0.2.10-android14plus-windows-v1.2.22-run2564/SHA256SUMS.txt).
 
 Контрольные суммы релиза:
-- APK: `33a6e527df2bcc7f5fc5b985e36522a6ea5ad666778a4e93502be3e59c3a9dbe`
-- Windows EXE: `cb1c5ef19d5615ac4cb76f374e8fe423ccc29a8406f3a197251e4649b2264fb8`
+- APK: `c96e60553f87959a04755dc46ab93405c64c949c026ae9de6edf5375eeab2647`
+- Windows EXE: `58446064a84438c8df7bc93dff68c4f6e551b42a7eef814b587e666b6c30c2de`
 
 ### Интернет-исследование в Ирочке
 
