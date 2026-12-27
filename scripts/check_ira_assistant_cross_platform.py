@@ -124,7 +124,7 @@ checks.update({
 checks.update({
     "Ira exposes six independent AI and search channels": all(f'value="{name}"' in page for name in ("browser", "terminal", "local", "pocketpal", "firn", "search")),
     "browser AI remains a consent-gated cloud route": 'mode==="browser"||mode==="internet"' in ai_mode and 'if(!consent?.checked)' in ai_mode,
-    "terminal engine bypasses the built-in desktop core and uses loopback health plus chat": 'const terminalRequest=async()=>' in runtime and '127.0.0.1:8766/health' in runtime and 'bridge+"/chat"' not in runtime,
+    "terminal engine bypasses the built-in desktop core and uses loopback health plus chat": 'const terminalRequest=async()=>' in runtime and 'const bridge="http://127.0.0.1:8766"' in runtime and 'bridge+"/health"' in runtime and 'bridge+"/chat"' in runtime,
     "built-in local AI uses the independent Windows Desktop IPC route": 'const localCoreRequest=async()=>' in runtime and 'desktop.chat(payload)' in runtime and 'mode==="local"&&typeof localCoreRequest' in ai_mode,
     "application search uses the page index and category catalogue without calling a model provider": 'requestedMode==="search"' in runtime and 'currentPageContext(prompt)' in runtime and 'window.KCIraCatalog' in runtime and 'mode:"search"' in runtime,
     "PocketPal and Firn explicit local providers remain available": 'value="pocketpal"' in page and 'value="firn"' in page and 'const pocketpalRequest=async()=>' in runtime and 'const firnRequest=async' in runtime,
