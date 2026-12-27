@@ -115,7 +115,7 @@ checks={
 "no root or broad personal-data permissions are requested":"android.permission.RECORD_AUDIO" in manifest and "READ_SMS" not in manifest and "READ_CONTACTS" not in manifest and "MANAGE_EXTERNAL_STORAGE" not in manifest,
 "loopback-only cleartext":"127.0.0.1" in security and 'cleartextTrafficPermitted="false"' in security,
 }
-checks["standalone APK packages the exact page-context JavaScript at its resolved Jekyll URL"]="ira-page-context.js" in packaged_html and "iraPageContext" in packaged_context and "data-baseurl" in packaged_html
+checks["standalone APK packages the exact page-context JavaScript at its resolved Jekyll URL"]="ira-page-context.js" in packaged_html and "categoryCatalog" in packaged_context and "assistantGuide" in packaged_context and "data-baseurl" in packaged_html
 checks["standalone APK packages the exact portrait at its resolved Jekyll URL"]="ira-fullbody.webp.b64" in packaged_html and packaged_portrait.strip().startswith("UklGR") and len(packaged_portrait.strip())>1000
 checks["packaged standalone HTML contains the mobile section navigation"]="android-dock" in packaged_html and "Память и медиа" in packaged_html and "Прогулки и звук" in packaged_html and "Досуг и творчество" in packaged_html and "Дела и система" in packaged_html
 failed=[name for name,ok in checks.items() if not ok]
