@@ -143,9 +143,11 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun speak(text:String){runOnUiThread{val msg=text.take(1800);if(ttsReady)speakNative(msg)else pendingSpeech=msg}}
   @JavascriptInterface fun stopSpeaking(){runOnUiThread{pendingSpeech=null;textToSpeech?.stop()}}
   @JavascriptInterface fun openTermuxPermissionSettings(){runOnUiThread{
-   val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)\n   runCatching{startActivity(intent)}.onFailure{notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
+   val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+   runCatching{startActivity(intent)}.onFailure{notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
   }}
-  @JavascriptInterface fun copyText(value:String){runOnUiThread{val text=value.take(12000);if(text.isNotBlank()){val clipboard=getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager;clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Команды диагностики Ирочки",text));notifyJs("onStatusMessage","Команды диагностики скопированы. Вставь их в Termux вручную.")}}}\n  @JavascriptInterface fun toggleModel(){
+  @JavascriptInterface fun copyText(value:String){runOnUiThread{val text=value.take(12000);if(text.isNotBlank()){val clipboard=getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager;clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Команды диагностики Ирочки",text));notifyJs("onStatusMessage","Команды диагностики скопированы. Вставь их в Termux вручную.")}}}
+  @JavascriptInterface fun toggleModel(){
    runOnUiThread{
     
     if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
