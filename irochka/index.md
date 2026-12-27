@@ -90,10 +90,17 @@ function diagnosticCommands(){
 }
 function reportRuntimeError(message,announce=true){
  const detail=String(message||"Локальный ИИ не ответил.");
- addMessage("assistant",detail+"\n\nПроверка локального движка: открой Termux и выполни команды ниже. Они только читают список моделей, расположение движка и журнал.",true);
- const pre=document.createElement("pre");pre.className="msg bot";pre.textContent=diagnosticCommands();pre.style.maxWidth="100%";pre.style.fontSize="11px";pre.style.whiteSpace="pre-wrap";messages.appendChild(pre);
- if(bridge&&typeof bridge.copyText==="function"){const copy=document.createElement("button");copy.type="button";copy.textContent="Скопировать команды для Termux";copy.addEventListener("click",()=>bridge.copyText(diagnosticCommands()));messages.appendChild(copy);}
- messages.scrollTop=messages.scrollHeight;status.textContent="Ошибка локального ИИ · показана диагностика";
+ const permissionBlocked=/RUN_COMMAND|доступ к Termux|разрешени[ея].*Termux|Termux.*разрешени/i.test(detail);
+ addMessage("assistant",permissionBlocked?detail+"\\n\\nОткрой настройки приложения «Ирочка» → Разрешения → Дополнительные разрешения → Run commands in Termux environment и разреши доступ.":detail+"\\n\\nПроверка локального движка: открой Termux и выполни команды ниже. Они только читают список моделей, расположение движка и журнал.",true);
+ if(permissionBlocked){
+  if(bridge&&typeof bridge.openTermuxPermissionSettings==="function"){const settings=document.createElement("button");settings.type="button";settings.textContent="Открыть настройки разрешений Ирочки";settings.addEventListener("click",()=>bridge.openTermuxPermissionSettings());messages.appendChild(settings);}
+  status.textContent="Нужно разрешение Android · нажми «Открыть настройки разрешений Ирочки»";
+ }else{
+  const pre=document.createElement("pre");pre.className="msg bot";pre.textContent=diagnosticCommands();pre.style.maxWidth="100%";pre.style.fontSize="11px";pre.style.whiteSpace="pre-wrap";messages.appendChild(pre);
+  if(bridge&&typeof bridge.copyText==="function"){const copy=document.createElement("button");copy.type="button";copy.textContent="Скопировать команды для Termux";copy.addEventListener("click",()=>bridge.copyText(diagnosticCommands()));messages.appendChild(copy);}
+  status.textContent="Ошибка локального ИИ · показана диагностика";
+ }
+ messages.scrollTop=messages.scrollHeight;
  if(announce)speak(detail);
 }
 async function sendText(value){
@@ -183,7 +190,7 @@ onPartialResult(text){input.value=String(text||"");status.textContent="Расп�
  onResult(text){mic.dataset.listening="false";input.value=String(text||"");status.textContent="Речь распознана, отправляю в локальную модель…";setMode("thinking","Речь распознана");sendText(text);},
  onSpeechStart(){setMode("speaking");status.textContent="Ирочка говорит…";},
  onSpeechDone(){setMode("idle");status.textContent="Готова продолжить";},
- onError(message){mic.dataset.listening="false";setMode("idle");const detail=String(message||"Голосовая функция недоступна");if(/Termux|локальн|модель|runtime|сервер/i.test(detail))reportRuntimeError(detail);else{status.textContent=detail;if(message)addMessage("assistant",detail,true);}setBusy(false);},
+ onError(message){mic.dataset.listening="false";$("power").disabled=false;setMode("idle");const detail=String(message||"Голосовая функция недоступна");if(/Termux|локальн|модель|runtime|сервер/i.test(detail))reportRuntimeError(detail);else{status.textContent=detail;if(message)addMessage("assistant",detail,true);}setBusy(false);},
  onModelStarted(message){status.textContent=String(message||"Локальная модель запущена");setMode("idle","Локальная модель готова");$("power").textContent="Выключить ИИ";$("power").disabled=false;},
  onExternalModel(message){status.textContent=String(message||"Внешняя локальная модель подключена");setMode("idle","Внешний runtime · управление в исходном приложении");$("power").textContent="Внешний ИИ подключён";$("power").disabled=true;},
  onModelStopped(message){status.textContent=String(message||"Локальная модель выключена");setMode("idle","Локальная модель выключена");$("power").textContent="Запустить ИИ";$("power").disabled=false;},
