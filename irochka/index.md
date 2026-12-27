@@ -96,7 +96,7 @@ const IRA_SYSTEM_PROMPT=[
 "ГОЛОС: распознавание речи и синтез являются отдельными компонентами устройства. Не называй себя аудиомоделью, если ответ создаёт текстовая LLM.",
 "БЕЗОПАСНОСТЬ: соблюдай ограничения активного детского профиля. Не раскрывай взрослую историю, документы и секреты. Не предоставляй опасные инструкции.",
 "Не обвиняй пользователя и не требуй повторять уже известные сведения. Не отвечай общим приветствием вместо конкретной просьбы."
-].join("\\n\\n");
+].join("\n\n");
 const history=[{role:"system",content:IRA_SYSTEM_PROMPT}];
 let busy=false,callbackCounter=0,directRequestId=null,chatTimeout=null,internetModeEnabled=false,webResearchTimeout=null,lastWebSearchKind="",lastWebSearchAt=0;
 function setMode(mode,label){stage.classList.toggle("is-speaking",mode==="speaking");stage.classList.toggle("is-listening",mode==="listening");state.textContent=label||({idle:"Ожидаю разговора",listening:"Слушаю тебя",thinking:"Думаю…",speaking:"Говорю"}[mode]||"Готова");}
@@ -246,7 +246,7 @@ function runTriadPhase(){
   const rule="\n\nОБЯЗАТЕЛЬНЫЕ ПРАВИЛА АСТРОЛОГИЧЕСКОГО ЗАПРОСА: не выдумывай положения планет, транзиты, аспекты, даты, знаки или значения. Используй только переданные расчётные данные и прочитанные источники. Если расчёт транзитов отсутствует, прямо сообщи, что персональный транзитный расчёт не выполнен. Отличай дату публикации страницы от даты, на которую рассчитан прогноз. Не называй общий текст персональным прогнозом. Не делай выводов о здоровье, смерти, беременности, деньгах или неизбежных событиях. Если доказательств недостаточно, скажи, что данных недостаточно.";
   roles.analyst.system+=rule;roles.reviewer.system+=rule;roles.synthesis.system+=rule;
  }
- const role=roles[t.phase];role.system=IRA_SYSTEM_PROMPT+"\\n\\nРОЛЬ ЭТАПА:\\n"+role.system;status.textContent=role.label;setMode("thinking",role.label);
+ const role=roles[t.phase];role.system=IRA_SYSTEM_PROMPT+"\n\nРОЛЬ ЭТАПА:\n"+role.system;status.textContent=role.label;setMode("thinking",role.label);
  const id="triad-"+Date.now()+"-"+(++callbackCounter);t.requestId=id;
  bridge.chat(JSON.stringify({messages:[{role:"system",content:role.system},{role:"user",content:role.user}],temperature:0.35,max_tokens:role.max,stream:false}),id);
 }
