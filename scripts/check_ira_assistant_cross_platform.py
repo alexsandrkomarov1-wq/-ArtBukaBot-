@@ -77,7 +77,7 @@ checks = {
     "AI mode controller supports local, internet and auto": 'mode==="local"' in ai_mode and 'mode==="internet"' in ai_mode and 'value="auto"' in ai_page,
     "cloud fallback requires one-time explicit consent and does not send history": 'if(!$("ira-ai-cloud-consent")?.checked)' in ai_mode and "consent.checked=false" in ai_mode and 'body:JSON.stringify({prompt})' in ai_mode and "Автопереход запрещён без согласия" in ai_mode,
     "Google ID token remains in memory and AI provider secret never appears in browser code": 'let config=null,idToken="",gisLoading=null' in ai_mode and "AI_API_KEY" not in ai_mode and "localStorage" not in ai_mode and "sessionStorage" not in ai_mode,
-    "main assistant delegates local, PocketPal and cloud routing to the AI mode controller": "window.KCIraAI.ask(localizedPrompt,localRequest,pocketpalRequest)" in runtime and "ira-ai-mode.js" in page,
+    "main assistant delegates local, PocketPal and cloud routing to the AI mode controller": "window.KCIraAI.ask(localizedPrompt,localRequest,pocketpalRequest,terminalRequest,localCoreRequest)" in runtime and "ira-ai-mode.js" in page,
     "dedicated AI page delegates local, PocketPal and cloud dialogue to the shared AI mode controller": "window.KCIraAI.ask(prompt, localRequest, pocketpalRequest)" in ai_runtime and "ira-ai-mode.js" in ai_page,
     "PWA caches the dedicated AI page, mode controller and browser bridge": '"/ai/"' in read("service-worker.js") and "/assets/js/ira-ai-mode.js" in read("service-worker.js") and "/assets/js/ira-page-context.js" in read("service-worker.js") and "/assets/js/local-ai-chat.js" in read("service-worker.js") and "/tools/local-ai-bridge.ps1" in read("service-worker.js"),
     "browser local AI bridge binds only to loopback and forwards to a discovered local model": '$ListenPrefix = "http://127.0.0.1:8766/"' in ai_bridge and '$ModelBase = "http://127.0.0.1:8080"' in ai_bridge and 'Find-LocalModelApi' in ai_bridge and '/v1/chat/completions' in ai_bridge and "Access-Control-Allow-Private-Network" in ai_bridge,
@@ -120,6 +120,14 @@ checks.update({
     "assistant exposes a visible stop-speaking button": 'id="assistant-stop"' in page and "Остановить голос" in page,
     "stop button cancels browser speech and Android native TTS": 'stopButton.addEventListener("click"' in runtime and "speechSynthesis.cancel()" in runtime and "nativeVoice.stopSpeaking()" in runtime,
     "assistant dialogue calls the local model instead of random filler": "const desktop=window.komarovaDesktop" in runtime and "typeof desktop.chat" in runtime and "http://127.0.0.1:8766" in runtime and 'bridge+"/chat"' in runtime and 'bridge+"/health"' in runtime and "function randomChatter()" not in runtime,
+})
+checks.update({
+    "Ira exposes six independent AI and search channels": all(f'value="{name}"' in page for name in ("browser", "terminal", "local", "pocketpal", "firn", "search")),
+    "browser AI remains a consent-gated cloud route": 'mode==="browser"||mode==="internet"' in ai_mode and 'if(!consent?.checked)' in ai_mode,
+    "terminal engine bypasses the built-in desktop core and uses loopback health plus chat": 'const terminalRequest=async()=>' in runtime and '127.0.0.1:8766/health' in runtime and 'bridge+"/chat"' not in runtime,
+    "built-in local AI uses the independent Windows Desktop IPC route": 'const localCoreRequest=async()=>' in runtime and 'desktop.chat(payload)' in runtime and 'mode==="local"&&typeof localCoreRequest' in ai_mode,
+    "application search uses the page index and category catalogue without calling a model provider": 'requestedMode==="search"' in runtime and 'currentPageContext(prompt)' in runtime and 'window.KCIraCatalog' in runtime and 'mode:"search"' in runtime,
+    "PocketPal and Firn explicit local providers remain available": 'value="pocketpal"' in page and 'value="firn"' in page and 'const pocketpalRequest=async()=>' in runtime and 'const firnRequest=async' in runtime,
 })
 checks["floating Ira launcher portrait has a visible idle motion"] = "kc-ira-launcher-float" in panel and "translateY(-3px)" in panel
 checks.update({
