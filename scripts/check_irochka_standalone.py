@@ -63,6 +63,8 @@ checks={
 "partial voice transcript is returned to the visible input":'onPartialResults(partialResults:Bundle?)' in activity and 'notifyJs("onPartialResult",text)' in activity and 'onPartialResult(text)' in page,
 "recognition has an explicit timeout and offline preference":'recognitionTimeout=Runnable' in activity and 'EXTRA_PREFER_OFFLINE,true' in activity and 'EXTRA_PARTIAL_RESULTS,true' in activity,
 "partial transcript survives Android recognizer disconnect 11":'ERROR_SERVER_DISCONNECTED' in activity and 'finishRecognition(partialRecognitionText)' in activity and 'onError(error:Int)' in activity,
+"system fallback does not force offline mode and exposes Russian speech settings":'EXTRA_PREFER_OFFLINE,!forceSystem' in activity and 'openSpeechSettings()' in activity and 'openSpeechRecognitionSettings()' in activity and 'android.settings.VOICE_INPUT_SETTINGS' in activity,
+"recognition language-unavailable errors trigger system fallback and actionable settings":'ERROR_LANGUAGE_NOT_SUPPORTED' in activity and 'ERROR_LANGUAGE_UNAVAILABLE' in activity and 'Настройки русского распознавания' in page,
 "on-device recognition falls back to system recognizer on errors 7 and 11":'recognitionUsingOnDevice' in activity and 'recognitionFallbackTried' in activity and 'forceSystem=true' in activity and 'ERROR_NO_MATCH' in activity and 'ERROR_SERVER_DISCONNECTED' in activity,
 "on-device recognizer timeout falls back once to system recognizer":'recognitionTimeout=Runnable' in activity and 'recognitionUsingOnDevice&&!recognitionFallbackTried' in activity and 'startRecognition(retry=true,forceSystem=true)' in activity,
 "speech end has a delayed partial-result fallback":'postDelayed(recognitionFallback,1800L)' in activity and 'onEndOfSpeech()' in activity,
