@@ -1,19 +1,19 @@
 {
   "schema_version": 1,
   "project": "KOMAROVA_CORE",
-  "status": "platform_run2575_published_device_validation_pending",
+  "status": "platform_run2575_published_1.2.25_voice_upgrade_ci_pending",
   "updated_at": "2026-12-27",
-  "canonical_target_version": "1.2.24",
+  "canonical_target_version": "1.2.25",
   "version_alignment": {
     "android": {
-      "source_version": "1.2.24",
+      "source_version": "1.2.25",
       "verified_artifact_version": "1.2.24",
       "version_code": 102575,
       "verified_artifact_source_commit": "1f5742d05a748c97141dcec87b15fc1a9e6c4581",
       "required_action": "physical_install_update_and_data_continuity_validation_on_samsung_m55"
     },
     "windows_macos_linux": {
-      "source_version": "1.2.24",
+      "source_version": "1.2.25",
       "last_verified_artifact_version": "1.2.24",
       "verified_artifact_source_commit": "1f5742d05a748c97141dcec87b15fc1a9e6c4581",
       "required_action": "physical_platform_install_validation_and_signing_status_review"
@@ -106,6 +106,12 @@
       "commit": "79667d952996027b3e1e46a18bc9b1b7bfaf7512",
       "path": "scripts/test_live_update_button.mjs",
       "change": "block Service Workers in browser parity smoke test so cache activation/reload cannot interrupt canvas interactions"
+    },
+    {
+      "commit": "2c24f7bc891f0452fcc25a348d3904bd63f90709",
+      "path": "mobile/native-android/app/src/main/java/org/komarova/core/NativeAssistantActivity.kt; assets/js/live-assistant.js; mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt",
+      "change": "Added hands-free voice loop and automatic saved-Firn then PocketPal routing on Android; source version 1.2.25",
+      "verification": "Pending Android build and device validation; CI run 2596 started"
     }
   ],
   "blocking_gates": {
@@ -248,5 +254,20 @@
     "windows_version": "1.2.22",
     "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/irochka-v0.2.10-android14plus-windows-v1.2.22-run2564",
     "note": "Latest dedicated two-platform Irochka release; newer Irochka 0.2.11 is bundled inside platform-run2575 ZIP."
+  },
+  "pending_build": {
+    "platform_installer_run": 52125871297,
+    "platform_installer_run_number": 2596,
+    "source_commit": "2c24f7bc891f0452fcc25a348d3904bd63f90709",
+    "android_version": "1.2.25",
+    "desktop_version": "1.2.25",
+    "status": "in_progress",
+    "changes": [
+      "Android hands-free voice conversation restarts listening after each spoken reply until the user presses Stop",
+      "Android Auto and Local modes reuse a saved Firn pairing first, then try the local PocketPal API",
+      "Cloud fallback remains disabled unless the user grants per-message consent",
+      "Service Worker cache bumped to v110"
+    ],
+    "physical_device_validation": "pending_on_samsung_galaxy_m55"
   }
 }
