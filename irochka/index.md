@@ -91,7 +91,7 @@ function diagnosticCommands(){
 function reportRuntimeError(message,announce=true){
  const detail=String(message||"Локальный ИИ не ответил.");
  const permissionBlocked=/RUN_COMMAND|доступ к Termux|разрешени[ея].*Termux|Termux.*разрешени/i.test(detail);
- addMessage("assistant",permissionBlocked?detail+"\\n\\nОткрой настройки приложения «Ирочка» → Разрешения → Дополнительные разрешения → Run commands in Termux environment и разреши доступ.":detail+"\\n\\nПроверка локального движка: открой Termux и выполни команды ниже. Они только читают список моделей, расположение движка и журнал.",true);
+ addMessage("assistant",permissionBlocked?detail+"\n\nОткрой настройки приложения «Ирочка» → Разрешения → Дополнительные разрешения → Run commands in Termux environment и разреши доступ.":detail+"\n\nПроверка локального движка: открой Termux и выполни команды ниже. Они только читают список моделей, расположение движка и журнал.",true);
  if(permissionBlocked){
   if(bridge&&typeof bridge.openTermuxPermissionSettings==="function"){const settings=document.createElement("button");settings.type="button";settings.textContent="Открыть настройки разрешений Ирочки";settings.addEventListener("click",()=>bridge.openTermuxPermissionSettings());messages.appendChild(settings);}
   status.textContent="Нужно разрешение Android · нажми «Открыть настройки разрешений Ирочки»";
