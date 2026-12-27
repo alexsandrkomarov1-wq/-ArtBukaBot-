@@ -7,15 +7,15 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 
 # KOMAROVA_CORE · загрузки и состояние платформ
 
-**Последний подтверждённый общий CI-релиз:** [platform-run2572](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2572)
+**Последний подтверждённый общий CI-релиз:** [platform-run2575](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2575)
 
 - Исходная ветка: `main`
-- Исходный commit: `29a1c0d1028e34cfb75661844b79b7cf90da082c`
-- Workflow run: [52115131236](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52115131236)
-- KOMAROVA_CORE Android: **1.2.23**, versionCode **102572**
-- KOMAROVA_CORE Desktop: **1.2.23**
-- Windows x64: [скачать установщик 1.2.23](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2572/Ira-Komorova-Setup.exe), SHA-256 `ed79112a1f7c400b960900b2441ffe5f331e406662d74b3f1deb68d24c77bc0d` (unsigned).
-- Дата публикации: **27 декабря 2026, 13:29 UTC**
+- Исходный commit: `1f5742d05a748c97141dcec87b15fc1a9e6c4581`
+- Workflow run: [52116794922](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52116794922)
+- KOMAROVA_CORE Android: **1.2.24**, versionCode **102575**
+- KOMAROVA_CORE Desktop: **1.2.24**
+- Windows x64: [скачать установщик 1.2.24](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2575/Ira-Komorova-Setup.exe), SHA-256 `298fbf1a87275e85965b715d410702eea580ca30c3344c58b2f738789995a6e1` (unsigned).
+- Дата публикации: **27 декабря 2026, 13:42 UTC**
 - Публикация общего релиза: **успешна**
 - Проверка Pages + Worker (runtime, assets и health) для исходного SHA: **успешна**
 - Проверка полного ZIP, recovery checkpoint и SHA256SUMS: **успешна**.
@@ -53,24 +53,24 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 
 Внешнему поиску передаётся только текущий поисковый запрос. История переписки и личные данные в поисковик не отправляются. Содержимое страниц анализирует локальная модель. При ограничении Google или недоступности сайта Ирочка сообщает об ошибке и продолжает локально, не придумывая источники.
 
-**Граница подтверждения:** CI подтвердил сборку сайта, браузерный smoke-тест, компиляцию Android, сборку APK и публикацию постоянного Release. Реальный поисковый запрос и чтение внешних страниц на физическом Samsung M55 после установки 0.2.10 ещё требуют отдельной проверки. Публикация APK сама по себе не доказывает, что сеть телефона и выдача Google работают в конкретной пользовательской среде.
+**Граница подтверждения:** CI подтвердил сборку сайта, браузерный smoke-тест, компиляцию Android, сборку APK и публикацию постоянного Release. Реальный поисковый запрос и чтение внешних страниц на физическом Samsung M55 после установки 0.2.11 ещё требуют отдельной проверки. Публикация APK сама по себе не доказывает, что сеть телефона и выдача Google работают в конкретной пользовательской среде.
 
 ## Загрузить опубликованный релиз
 
 Все файлы и актуальные SHA-256 находятся в одном постоянном релизе:
 
-**[Открыть platform-run2572 и все файлы](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2572)**
+**[Открыть platform-run2575 и все файлы](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2575)**
 
-Прямые загрузки: [Android APK](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2572/Ira-Komarova-Android-Release.apk) · [Windows EXE](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2572/Ira-Komorova-Setup.exe) · [Linux AppImage](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2572/ira-komarova-linux-x86_64.AppImage) · [macOS arm64 DMG](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2572/Ira-Komorova-macOS-arm64.dmg) · [Полный ZIP](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2572/KOMAROVA_CORE-All-Platform-Installers.zip) · [Архив восстановления](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2572/KOMAROVA_CORE-Recovery-Checkpoint.zip) · [SHA256SUMS](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2572/SHA256SUMS.txt) · [latest.yml](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2572/latest.yml)
+Прямые загрузки: [Android APK](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2575/Ira-Komarova-Android-Release.apk) · [Windows EXE](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2575/Ira-Komorova-Setup.exe) · [Linux AppImage](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2575/ira-komarova-linux-x86_64.AppImage) · [macOS arm64 DMG](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2575/Ira-Komorova-macOS-arm64.dmg) · [Полный ZIP](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2575/KOMAROVA_CORE-All-Platform-Installers.zip) · [Архив восстановления](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2575/KOMAROVA_CORE-Recovery-Checkpoint.zip) · [SHA256SUMS](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2575/SHA256SUMS.txt) · [latest.yml](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/download/platform-run2575/latest.yml)
 
 | Платформа | Пакет | Версия | Статус |
 |---|---|---:|---|
-| Android | `Ira-Komarova-Android-Release.apk` | 1.2.23 | APK подписан; apksigner и сертификат владельца проверены в CI; versionCode 102572 |
+| Android | `Ira-Komarova-Android-Release.apk` | 1.2.23 | APK подписан; apksigner и сертификат владельца проверены в CI; versionCode 102575 |
 | Windows x64 | `Ira-Komorova-Setup.exe` | 1.2.23 | Сборка опубликована; Authenticode не настроен, установщик unsigned |
 | Linux x86_64 | `ira-komarova-linux-x86_64.AppImage` | 1.2.23 | Сборка опубликована; без подписи |
 | macOS arm64 | `Ira-Komorova-macOS-arm64.dmg` | 1.2.23 | Сборка опубликована; подпись и notarization не выполнялись |
 | Web / PWA | GitHub Pages | текущий `main` | Публикация Pages прошла проверку SHA |
-| Android · отдельная Ирочка | `Irochka-Standalone-Android.apk` внутри полного ZIP | 0.2.10 | APK собран и подписан; versionCode 302572; отдельным asset не загружался |
+| Android · отдельная Ирочка | `Irochka-Standalone-Android.apk` внутри полного ZIP | 0.2.10 | APK собран и подписан; versionCode 302575; отдельным asset не загружался |
 | iPhone / iPad | Safari PWA | — | Доступна веб-версия; нативная IPA в этом релизе не собиралась |
 
 Дополнительные файлы релиза:
@@ -83,9 +83,9 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 ## Что именно подтверждено
 
 1. Все пять основных CI jobs: сайт, Windows, macOS, Linux и Android — завершились успешно.
-2. Объединённый релиз опубликован как `platform-run2572`.
+2. Объединённый релиз опубликован как `platform-run2575`.
 3. Workflow проверил наличие платформенного ZIP, recovery checkpoint и SHA256SUMS в постоянном релизе.
-4. Release gate подтвердил совпадение commit SHA для GitHub Pages, Worker runtime, Worker assets и health: `29a1c0d1028e34cfb75661844b79b7cf90da082c`.
+4. Release gate подтвердил совпадение commit SHA для GitHub Pages, Worker runtime, Worker assets и health: `1f5742d05a748c97141dcec87b15fc1a9e6c4581`.
 5. Публикация не подтверждает физическую установку, сохранность пользовательских данных после обновления, функциональный паритет или сквозную облачную синхронизацию. Эти испытания остаются отдельными задачами.
 
 ## Статусы подписи и безопасности
@@ -98,7 +98,7 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 
 ## Установка и проверка
 
-1. Откройте [platform-run2572](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2572).
+1. Откройте [platform-run2575](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2575).
 2. Выберите пакет своей платформы.
 3. При необходимости скачайте `SHA256SUMS.txt` из того же релиза и проверьте файл локально.
 4. Сверьте статус подписи выше.
@@ -129,3 +129,6 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 ---
 
 **Правило достоверности:** версия, commit, workflow и файлы указываются как текущие только после проверки конкретного GitHub Release и его CI-журнала. Исторические записи не переписываются под новые релизы. Если актуальность не подтверждена, статус должен быть «не проверено», а не предположение.
+
+
+**Дополнительная проверка Worker:** браузерный тест навигации был прерван обновлением Service Worker во время проверки canvas. Изоляция тестового контекста от Service Worker внесена коммитом `79667d952996027b3e1e46a18bc9b1b7bfaf7512`; повторная проверка ожидает завершения CI.

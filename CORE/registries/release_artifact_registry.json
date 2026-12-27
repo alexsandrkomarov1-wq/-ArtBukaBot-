@@ -6,31 +6,31 @@
   "observed_at": "2026-12-27",
   "source": {
     "branch": "main",
-    "commit_sha": "29a1c0d1028e34cfb75661844b79b7cf90da082c",
+    "commit_sha": "1f5742d05a748c97141dcec87b15fc1a9e6c4581",
     "platform_installer_workflow": {
-      "run_id": 52115131236,
-      "run_number": 2572,
+      "run_id": 52116794922,
+      "run_number": 2575,
       "conclusion": "success",
-      "artifact_bundle_id": 952401610,
+      "artifact_bundle_id": 952459685,
       "artifact_bundle_name": "KOMAROVA_CORE-All-Platform-Installers.zip",
-      "artifact_bundle_sha256": "97fc8a50d076de6f46ba03895a5eed84ec1172b6919efe23b80c1b806f2e125d",
-      "artifact_bundle_size_bytes": 381036256,
+      "artifact_bundle_sha256": "e871640892951117e02e801ae0131ff40534d77e33d17ab266ca784d8ae31a3c",
+      "artifact_bundle_size_bytes": 381053553,
       "expires_at": null,
-      "release_tag": "platform-run2572",
-      "release_id": 499583093,
-      "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2572",
-      "published_at": "2026-12-27T13:29:38Z"
+      "release_tag": "platform-run2575",
+      "release_id": 499595669,
+      "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2575",
+      "published_at": "2026-12-27T13:42:55Z"
     },
     "pages_workflow": {
-      "run_id": 52115131161,
-      "run_number": 4702,
+      "run_id": 52116794845,
+      "run_number": 4705,
       "conclusion": "success",
-      "published_commit_sha": "29a1c0d1028e34cfb75661844b79b7cf90da082c",
+      "published_commit_sha": "1f5742d05a748c97141dcec87b15fc1a9e6c4581",
       "url": "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/"
     },
     "worker_release_gate": {
       "status": "passed",
-      "verified_commit_sha": "29a1c0d1028e34cfb75661844b79b7cf90da082c",
+      "verified_commit_sha": "1f5742d05a748c97141dcec87b15fc1a9e6c4581",
       "checks": "Pages, Worker runtime, Worker assets and health"
     }
   },
@@ -39,10 +39,10 @@
       "platform": "Windows 10/11 x64",
       "format": "NSIS EXE",
       "name": "Ira-Komorova-Setup.exe",
-      "artifact_id": 952401542,
+      "artifact_id": 952459571,
       "artifact_name": "Ira-Komorova-Setup.exe",
-      "size_bytes": 96658907,
-      "sha256": "ed79112a1f7c400b960900b2441ffe5f331e406662d74b3f1deb68d24c77bc0d",
+      "size_bytes": 96656256,
+      "sha256": "298fbf1a87275e85965b715d410702eea580ca30c3344c58b2f738789995a6e1",
       "status": "published_unsigned_ci_release",
       "code_signing": "not_configured"
     },
@@ -51,10 +51,10 @@
       "architecture": "arm64",
       "format": "DMG",
       "name": "Ira-Komorova-macOS-arm64.dmg",
-      "artifact_id": 952401606,
+      "artifact_id": 952459628,
       "artifact_name": "Ira-Komorova-macOS-arm64.dmg",
-      "size_bytes": 113677540,
-      "sha256": "467d7a7a6913116a1483d2bbabca6e6137ccc5a648c96bc50f79e887debd2f5b",
+      "size_bytes": 113681569,
+      "sha256": "511743428da42d2b4c7a3efdac0b12fa8b9a9b43c0d2ea84ee3c76b2a7301476",
       "status": "published_unsigned_ci_release",
       "notarization": "not_performed",
       "intel_x64": "not_built"
@@ -64,24 +64,24 @@
       "architecture": "x86_64",
       "format": "AppImage",
       "name": "ira-komarova-linux-x86_64.AppImage",
-      "artifact_id": 952401548,
+      "artifact_id": 952459565,
       "artifact_name": "ira-komarova-linux-x86_64.AppImage",
-      "size_bytes": 119090094,
-      "sha256": "38620324a6a40fdb52dffcd7787fa4f6c022ebe29de873c93b8b12024934fe96",
+      "size_bytes": 119098266,
+      "sha256": "9f0aeb53415294920c50da01b212c16b400737819640849be4c30262d1e1fca3",
       "status": "published_unsigned_ci_release"
     },
     "android": {
       "platform": "Android",
       "format": "APK",
       "name": "Ira-Komarova-Android-Release.apk",
-      "artifact_id": 952401549,
+      "artifact_id": 952459570,
       "artifact_name": "Ira-Komarova-Android-Release.apk",
-      "size_bytes": 70841729,
-      "sha256": "0ee4a5f1186bf9a7bc5b5615e6062d4e5a3938ef4eb0636852b4c8d1446f5a95",
+      "size_bytes": 70842629,
+      "sha256": "bd99a35a3e4862e46b54bad3bb94a2ee8122d946a10b4f4c7274e8a740e5da84",
       "status": "published_signed_ci_release",
       "package_id": "org.komarova.core",
-      "version_code": 102572,
-      "version_name": "1.2.23",
+      "version_code": 102575,
+      "version_name": "1.2.24",
       "signing_certificate_sha256": "6CE4A3EBFDE784BF2E0F78129ECF426023487AFE506894D28528E933528EF925",
       "apksigner": "verified"
     },
@@ -91,16 +91,16 @@
       "name": "Irochka-Standalone-Android.apk",
       "status": "built_signed_and_checksum_verified_inside_platform_bundle",
       "package_id": "org.komarova.irochka",
-      "version_code": 302572,
-      "version_name": "0.2.10",
+      "version_code": 302575,
+      "version_name": "0.2.11",
       "separate_release_asset": false
     },
     "web": {
       "platform": "Web/PWA",
       "format": "GitHub Pages",
       "status": "published_and_live_verified",
-      "workflow_run_id": 52115131161,
-      "commit_sha": "29a1c0d1028e34cfb75661844b79b7cf90da082c"
+      "workflow_run_id": 52116794845,
+      "commit_sha": "1f5742d05a748c97141dcec87b15fc1a9e6c4581"
     },
     "apple_ios_ipados": {
       "platform": "iOS/iPadOS",
@@ -116,13 +116,14 @@
     "bundle_archive_checksum_verification": "passed",
     "recovery_checkpoint_created": true,
     "recovery_checkpoint_checksum_verification": "passed",
-    "same_source_commit_for_platform_artifacts": "29a1c0d1028e34cfb75661844b79b7cf90da082c",
+    "same_source_commit_for_platform_artifacts": "1f5742d05a748c97141dcec87b15fc1a9e6c4581",
     "pages_worker_release_gate": "passed_same_source_sha_runtime_assets_and_health",
+    "worker_browser_navigation_smoke_test": "rerun_pending_after_test_context_serviceWorkers_block_change_79667d952996027b3e1e46a18bc9b1b7bfaf7512",
     "physical_installation_on_target_devices": "not_verified",
     "runtime_functional_parity_across_platforms": "not_verified"
   },
   "release_gates": {
-    "single_canonical_product_version_across_platforms": "satisfied_1.2.23",
+    "single_canonical_product_version_across_platforms": "satisfied_1.2.24",
     "windows_macos_linux_code_signing": "not_satisfied",
     "macos_notarization": "not_satisfied",
     "linux_distribution_matrix_runtime_tests": "not_satisfied",
@@ -135,11 +136,12 @@
   "sync_status_source": "CORE/registries/platform_client_manifest.json",
   "sync_status": "not_implemented_or_not_verified_end_to_end; online mode remains disabled until private backend and provider authorization are deployed and verified",
   "notes": [
-    "platform-run2572 is an immutable published GitHub Release from main commit 29a1c0d1028e34cfb75661844b79b7cf90da082c.",
+    "platform-run2575 is an immutable published GitHub Release from main commit 1f5742d05a748c97141dcec87b15fc1a9e6c4581.",
     "Windows, Linux and macOS packages are unsigned; macOS notarization was not performed.",
     "The Android core APK is signed with the owner certificate and apksigner verification passed.",
-    "The separate Irochka Android 0.2.10 APK is included inside the complete platform ZIP, not as a separate release asset.",
+    "The separate Irochka Android 0.2.11 APK is included inside the complete platform ZIP, not as a separate release asset.",
     "The complete platform bundle and the separate recovery checkpoint were created and their embedded SHA-256 entries were verified.",
+    "The live Worker release identity gate passed; a later browser navigation smoke test was interrupted by Service Worker cache reload and is being rerun with Service Workers blocked in the test context.",
     "Publication does not prove physical installation, runtime feature parity, or end-to-end cloud synchronization."
   ]
 }
