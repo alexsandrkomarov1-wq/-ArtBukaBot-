@@ -72,25 +72,18 @@ class IrochkaActivity : ComponentActivity() {
  inner class IraBridge {
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
    if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
-   if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-    if(!packageInstalled(TERMUX_PACKAGE)){
-     deliverChat(callbackId,JSONObject().put("ok",false).put("error","Termux не найден. Установи Termux и повтори запуск локального ИИ."))
-     return
-    }
-    val queued=synchronized(pendingChatLock){
-     if(pendingPermissionChats.size>=8)false else{pendingPermissionChats.add(payloadJson to callbackId);true}
-    }
-    if(!queued){
-     deliverChat(callbackId,JSONObject().put("ok",false).put("error","Ожидает слишком много сообщений. Дождись запроса разрешения Termux и повтори."))
-     return
-    }
-    notifyJs("onStatusMessage","Для запуска локальной модели нужно разрешение Termux. Открываю настройки доступа…")
-    runOnUiThread{requestLocalRuntimePermission()}
-    return
-   }
    worker.execute{
     activeRequests++
-    val result=runCatching{ensureLocalServer();requestLocalChat(payloadJson)}.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Не удалось обратиться к локальной модели.")}
+    val result=runCatching{
+     // Reuse an already-running local API (including PocketPal/llama.cpp) without requiring Termux control permission.
+     if(discoverModelServer()==null){
+      if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
+       throw SecurityException("Локальный сервер не найден. Чат открыт, но для автоматического запуска модели нужно разрешение Termux «Run commands in Termux environment».")
+      }
+      ensureLocalServer()
+     }
+     requestLocalChat(payloadJson)
+    }.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Не удалось обратиться к локальной модели.")}
     activeRequests--
     deliverChat(callbackId,result)
    }
@@ -137,13 +130,11 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun toggleModel(){
    runOnUiThread{
     
-    if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-     requestLocalRuntimePermission()
-     return@runOnUiThread
-    }
     worker.execute{
      val active=loadedModelId()
-     if(active.isNullOrBlank()){
+     if(active.isNullOrBlank()&&checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
+      runOnUiThread{notifyJs("onStatusMessage","Интерфейс Ирочки доступен. Для автоматического запуска локальной модели нужно разрешение Termux; уже работающий локальный сервер можно использовать без него.")}
+     }else if(active.isNullOrBlank()){
       val result=runCatching{ensureLocalServer();val id=loadedModelId()?:throw IOException("Runtime запущен, но модель не появилась в /v1/models.");id to modelStartedByIra}
       runOnUiThread{if(result.isSuccess){val (id,owned)=result.getOrThrow();notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через Termux: $id" else "Подключена уже работающая внешняя модель: $id.")}else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
      }else if(!modelStartedByIra){
