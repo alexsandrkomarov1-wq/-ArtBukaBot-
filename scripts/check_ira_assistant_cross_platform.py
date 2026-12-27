@@ -102,7 +102,7 @@ checks = {
 # Validate the portrait-only assistant and the explicit speech-stop control before reporting success.
 checks.update({
     "shared page-context reader captures the host page and searches the site index": "window.parent.document" in page_context and "main.page-content" in page_context and 'querySelectorAll("a[href]")' in page_context and "search-index.json" in page_context and "relatedPages" in page_context,
-    "Ira dialogue sends page context only to local engines": "context=await currentPageContext(prompt)" in runtime and "inputData.context" in ai_bridge and "window.KCIraAI.ask(localizedPrompt,localRequest,pocketpalRequest)" in runtime,
+    "Ira dialogue sends page context only to local engines": "context=await currentPageContext(prompt)" in runtime and "inputData.context" in ai_bridge and "window.KCIraAI.ask(localizedPrompt,localRequest,pocketpalRequest,terminalRequest,localCoreRequest)" in runtime,
     "dedicated AI page also supplies its current page context": "ira-page-context.js" in ai_page and "window.KCIraPageContext?.capture?.(prompt)" in ai_runtime,
     "dedicated AI page exposes the same PocketPal mode and local endpoint controls as the main assistant": 'value="pocketpal"' in ai_page and 'id="ira-pocketpal-url"' in ai_page and 'id="ira-pocketpal-key"' in ai_page and 'id="ira-pocketpal-settings"' in ai_page,
     "dedicated AI page sends current page context and recent history to PocketPal locally": "async function pocketPalRequest(prompt)" in ai_runtime and "captureContext(prompt)" in ai_runtime and "/v1/chat/completions" in ai_runtime and "history.slice(-4)" in ai_runtime and 'mode: "pocketpal"' in ai_runtime,
