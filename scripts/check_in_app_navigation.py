@@ -46,6 +46,10 @@ for page in html_files:
         path = unquote(u.path)
         if not path:
             continue
+        # release.json is generated later by the Pages workflow, after this navigation audit.
+        # Defer only this known generated artifact; every other local path is still checked.
+        if path.lstrip("/") == "release.json" and "release.json" not in files:
+            continue
         if path.startswith("/") and baseurl and (path == baseurl or path.startswith(baseurl + "/")):
             path = path[len(baseurl):].lstrip("/")
         elif path.startswith("/"):

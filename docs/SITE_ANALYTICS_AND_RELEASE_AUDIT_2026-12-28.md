@@ -8,7 +8,7 @@
 
 ### GitHub Pages
 
-- Run #4810 / ID `52174411556` на текущем SHA завершился **failure**.
+- Run #4810 / ID `52174411556` завершился **failure**. Повторный run #4811 / ID `52175055153` также завершился **failure**; лог показал три unresolved ссылки, включая `release.json`, который генерируется после link checker.
 - Jekyll build и шаги 1–20 прошли, в том числе проверка меню и shell.
 - Шаг 21 `Check all in-app navigation and link destinations` завершился ошибкой:
   `status/index.html unresolved a.href https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/release.json`.
@@ -30,9 +30,9 @@
 
 Итог: регрессия локализована в проверке ссылок Pages; backend и общие тесты на том же SHA зелёные. Успешная сборка установщиков не доказывает live публикацию Pages/Worker и не заменяет тест на Samsung M55.
 
-## 2. Исправление, внесённое в отчёт
+## 2. Исправление проверки и повторная регрессия
 
-Абсолютная ссылка на Pages `release.json` в `status.md` заменена на Jekyll `relative_url`. Это устраняет выявленную причину на уровне исходной ссылки. Исправление будет подтверждено только новым Pages build/deploy run, успешным live-publication verification и отдельной проверкой Worker identity.
+Ссылка на Pages `release.json` переведена на Jekyll `relative_url`, однако повторный Pages run #4811 / ID `52175055153` снова завершился failure. Лог выявил ещё две битые ссылки: на несуществующую страницу аудита и на файл в исключённом Jekyll каталоге `docs/`. Ссылки на отчёт заменены GitHub blob URL. Для `release.json` валидатор пропускает только этот конкретный известный артефакт, если его ещё нет в `_site`, поскольку workflow создаёт его позже шагом `Write immutable release identity`. Все остальные внутренние ссылки по-прежнему проверяются. Исправление будет подтверждено только новым Pages build/deploy run, успешным live-publication verification и отдельной проверкой Worker identity.
 
 ## 3. Реальная аналитика сайта
 
@@ -105,7 +105,8 @@ Still not confirmed:
 
 ## 7. Evidence links
 
-- [Pages run #4810 failure](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52174411556)
+- [Pages run #4811 failure](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52175055153)
+- [Предыдущий Pages run #4810 failure](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52174411556)
 - [Worker verification #3142 skipped](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52174472486)
 - [Backend tests #4894](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52174411586)
 - [Main stability #2933](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/actions/runs/52174411583)

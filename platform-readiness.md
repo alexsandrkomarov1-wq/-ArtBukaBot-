@@ -27,7 +27,7 @@ description: Подтверждённое состояние и незаверш
 
 Последний найденный Pages success — #4807 / `52171779146` на SHA `441c61eccbe087b698247451e56c789ebc64978e`. Запуски #4808 и #4809 были cancelled, а #4810 завершился реальной ошибкой. Последний Worker verification success #3140 / `52172057992` относится к предыдущему SHA `c5853ed56a00cabcc87e8ac3b046906c56c7f880`; его нельзя переносить на текущий commit.
 
-**Точная причина Pages failure:** job `161336892360`, step 21, `Check all in-app navigation and link destinations`: `status/index.html unresolved a.href https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/release.json`. В отчётном HTML ссылка заменена на Jekyll `relative_url`. Новый прогон и live verification обязательны, прежде чем считать регрессию устранённой.
+**Точная причина Pages failure:** job `161336892360`, step 21, `Check all in-app navigation and link destinations`: `status/index.html unresolved a.href https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/release.json`. Повторный run #4811 / `52175055153` показал, что Jekyll `relative_url` формирует правильный baseurl, но `release.json` создаётся более поздним шагом `Write immutable release identity`; link checker выполняется до его появления. Валидатор обновлён так, чтобы учитывать только этот известный генерируемый позже артефакт. Остальные ссылки продолжают проверяться. Новый прогон и live verification обязательны, прежде чем считать регрессию устранённой.
 
 ### Что ухудшилось и что осталось прежним
 
@@ -46,7 +46,7 @@ description: Подтверждённое состояние и незаверш
 - Переданная строка `648e73da7b8bf4ac9382004a5cf5e7caa2b601f43c1cd75991a52c2717ff13a6` сохранена как **неатрибутированный SHA-256**. Объект/файл, которому он принадлежит, не указан; не использовать его как checksum APK или release artifact до идентификации.
 - Навигационные пункты из переданного снимка: «Мой мир», «Медиатека», «Путешествия», «Музеи и искусство», «Городской гид», «Книжный мир». Наличие этих пунктов в архивном снимке записано; фактическое наличие на live Pages/Worker отдельно не подтверждено этим архивом.
 
-Полный отчёт и источники: [docs/SITE_ANALYTICS_AND_RELEASE_AUDIT_2026-12-28.md](docs/SITE_ANALYTICS_AND_RELEASE_AUDIT_2026-12-28.md).
+Полный отчёт и источники: [полный отчёт в GitHub](https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/SITE_ANALYTICS_AND_RELEASE_AUDIT_2026-12-28.md).
 
 
 ## Предыдущий аудит · 28 декабря 2026
