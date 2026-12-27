@@ -44,7 +44,7 @@ checks={
 "OpenAI and Anthropic helpers remain disabled without paid API":'https://api.openai.com/v1/responses' in page and 'https://api.anthropic.com/v1/messages' in page and 'paidApiAllowed:false' in page and 'enabled:false' in page,
 "external routing forbids history and secrets":'sendConversationHistory:false' in page and 'sendSecrets:false' in page and 'externalFallback:false' in page,
 "three-role local answer pipeline":'Первый товарищ · аналитик' in page and 'Второй товарищ · проверяющий' in page and 'Третий товарищ · синтезатор' in page and 'runTriadPhase();' in page,
-"triad output is bounded and user-facing tone avoids blame":"max:192" in page and "max:160" in page and "max:256" in page and "не говори, что он должен был разобраться за минуту" in page,
+"triad output is bounded and every role uses respectful tone":"max:192" in page and "max:160" in page and "max:256" in page and "const respectfulTone" in page and "roles.analyst.system+=respectfulTone" in page and "не говори, что он должен был разобраться за минуту" in page,
 "triad hides private reasoning and shows synthesized answer":'не раскрывай внутреннюю цепочку рассуждений' in page and 'Три проверки завершены' in page,
 "creative text skills and video/photo guidance":'создавай оригинальные' in page and 'раскадровку' in page and 'инструкции по улучшению фотографии' in page,
 "native local connection reuses actual OpenAI-compatible model IDs":'fun checkConnection(callbackId:String)' in activity and 'loadedModelId()' in activity and '/v1/models' in activity and 'mode","local-only"' in activity,
