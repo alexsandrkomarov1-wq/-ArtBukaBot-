@@ -195,7 +195,7 @@ try {
       });
     });
     await chatInput.fill("Открой раздел здоровья");
-    await chatInput.press("Enter");
+    await chatInput.press("Enter", { noWaitAfter: true });
     await page.waitForFunction(() => window.__iraNavigationRequests?.includes("/health/"), null, { timeout: 10000 });
     await page.waitForURL(url => url.pathname === expectedHealthPath, { timeout: 15000 });
     await page.locator("main h1, main h2").first().waitFor({ state: "visible", timeout: 10000 });
