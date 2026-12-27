@@ -449,7 +449,7 @@ $("assistant-input").addEventListener("input",()=>{
 });
 $("assistant-send").addEventListener("click",()=>submit($("assistant-input").value));
 const stopButton=$("assistant-stop");
-if(stopButton){stopButton.addEventListener("click",()=>{stopVoiceConversation();stopSpeaking();$("assistant-voice-note").textContent="Голосовой разговор завершён. Ирочка больше не слушает.";stopButton.textContent="Остановлено";});}
+if(stopButton){stopButton.addEventListener("click",()=>{stopVoiceConversation();stopSpeaking();$("assistant-voice-note").textContent="Рассказ остановлен. Голосовой разговор завершён, Ирочка больше не слушает.";stopButton.textContent="Остановлено";});}
 $("assistant-input").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();submit($("assistant-input").value);}});
 document.querySelectorAll("[data-assistant-prompt]").forEach(button=>button.addEventListener("click",()=>submit(button.dataset.assistantPrompt)));
 const diagnosticRefreshButton=$("assistant-refresh");if(diagnosticRefreshButton){diagnosticRefreshButton.addEventListener("click",refresh);refresh();window.setInterval(refresh,300000);}
