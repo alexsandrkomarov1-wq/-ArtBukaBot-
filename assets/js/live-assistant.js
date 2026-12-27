@@ -359,7 +359,7 @@ async function askLocalModel(prompt){
   if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d{2,5})?$/i.test(endpoint))throw new Error("Укажите локальный Server URL из PocketPal, например http://127.0.0.1:8080 на Android.");
   const contextText=context?JSON.stringify(context):"Контекст страницы не получен.";
   const childSystem=isIraChildMode()?" CHILD-SAFETY: the user is a child. Use age-appropriate language. Refuse sexual/adult content, graphic violence, dangerous challenges, weapon/drug instructions and self-harm instructions. Never disclose adult chat history, private documents, account data or credentials. Encourage a trusted adult for unsafe topics. Do not infer age from voice.":"";
-  const messages=[{role:"system",content:iraBaseSystemPrompt(languageNames[locale]||"Russian")+"\\n\\nCOMMAND GUIDE:\\n"+JSON.stringify(context?.assistantGuide||window.KCIraCommandGuide||{})+"\\n\\nCURRENT PAGE CONTEXT:\\n"+contextText}
+  const messages=[{role:"system",content:iraBaseSystemPrompt(languageNames[locale]||"Russian")+"\n\nCOMMAND GUIDE:\n"+JSON.stringify(context?.assistantGuide||window.KCIraCommandGuide||{})+"\n\nCURRENT PAGE CONTEXT:\n"+contextText}
   for(const item of dialogueHistory.slice(-4))messages.push({role:item.role,content:String(item.content||"").slice(0,400)});
   messages.push({role:"user",content:localizedPrompt});
   const request={messages,max_tokens:384,chat_template_kwargs:{enable_thinking:false}};
