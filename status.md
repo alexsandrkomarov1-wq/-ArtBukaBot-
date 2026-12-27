@@ -11,6 +11,34 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p><strong>Источник:</strong> <code>main</code> · <strong>Последняя проверка:</strong> <time data-status-updated>получение данных…</time></p>
 <p><a href="{{ '/assistant/' | relative_url }}">Открыть живую диагностику и голосового помощника ↗</a></p>
 </section>
+<section class="status-summary" id="site-analytics-audit">
+<h2>Аудит сайта и аналитики ИИ · 28 декабря 2026</h2>
+<p><strong>Проверенный исходный commit:</strong> <code>0970ece77655b7699d4063dc8b354e5a53553d02</code>. Этот блок отделяет реально работающие проверки от функций, которые пока описаны только в архитектуре.</p>
+<h3>Что действительно работает по исходникам и CI</h3>
+<ul>
+<li><strong>Технический мониторинг:</strong> страница состояния запрашивает main SHA, Pages/Worker release identity, Worker /health, GitHub Actions и постоянные Releases. Автообновление отчёта выполняется при открытой странице.</li>
+<li><strong>Проверка устойчивости сети:</strong> отдельный модуль проверяет уже загруженный сайт, Worker /health и наличие конфигурации Google Drive. Это не проверка фактического входа или чтения файлов.</li>
+<li><strong>Паритет релизов:</strong> отдельная панель сравнивает release.json Pages и Worker. Ручная связка платформ в текущей панели статуса отключена.</li>
+<li><strong>CI на commit 0970ece:</strong> agent self-test #4001, Main stability audit #2927, Pages build/deploy #4804, Backend tests #4888 и platform installers #2663 завершились success. В platform installers успешно завершилась отдельная публикация комплекта Ирочки Windows + Android.</li>
+</ul>
+<h3>Что аудит не обнаружил как реализованное</h3>
+<ul>
+<li><strong>Посещаемость:</strong> не найден подтверждённый analytics endpoint, хранилище событий или подключённый счётчик, который собирает просмотры страниц и источники переходов.</li>
+<li><strong>Аудитория:</strong> сбор браузеров, устройств, источников переходов и пользовательских событий как постоянная аналитическая база не подтверждён.</li>
+<li><strong>Связь с ИИ:</strong> в проверенных скриптах помощника не найден рабочий интерфейс чтения аналитических событий или отчётов. Документированная роль Ирочки как главного аналитика пока является архитектурным требованием, а не подтверждённой функцией.</li>
+</ul>
+<p><strong>Вывод:</strong> сейчас в приложении есть техническая диагностика сайта и релизов, но нет полноценной аналитики посещаемости, подключённой к ИИ. Документ <code>docs/long-term-preservation.md</code> также отмечает «Analytics and reports» как Not implemented.</p>
+<h3>Правильное разделение компонентов</h3>
+<ol>
+<li><strong>Site Health Monitor:</strong> доступность Pages/Worker, HTTP-ошибки, версии и SHA артефактов. Работает независимо от ИИ.</li>
+<li><strong>Analytics Collector + Store:</strong> только разрешённые события, минимизация данных, настройки согласия, срок хранения и экспорт/удаление.</li>
+<li><strong>Ira Analytics Interface:</strong> read-only запросы к агрегированным данным, анализ тенденций и объяснение ошибок. ИИ не получает прямой доступ к секретам, личной истории или сырым данным посетителей.</li>
+</ol>
+<p>Модуль аналитики остаётся отдельным от трёх мостов и шести независимых подключений. SRV передаёт разрешённые события и запросы к endpoint, LLM выполняет локальный анализ, OS/MEM хранит только разрешённые локальные отчёты. Отказ ИИ не останавливает сбор технических событий.</p>
+<p><strong>Ограничение проверки:</strong> live Pages и Worker endpoints из среды аудита открыть не удалось. Поэтому текущая live-доступность Worker и совпадение его release SHA с main здесь не заявляются; их показывает динамическая проверка страницы состояния при открытии у пользователя.</p>
+<p><strong>Последние подтверждённые версии:</strong> общий платформенный выпуск <code>platform-run2366</code> · Android/Desktop <code>1.2.22</code> · Android versionCode <code>102366</code>; отдельная сборка Ирочки <code>0.2.20</code> включена в успешный platform installers run #2663. Установка на физическом Samsung M55 этим CI не подтверждается.</p>
+<p><a href="{{ '/platform-readiness/' | relative_url }}">Открыть обновлённый отчёт готовности платформ →</a></p>
+</section>
 <section class="status-summary" aria-live="polite">
 <div class="status-card">
 <div class="status-card-heading"><span class="status-pill status-yellow" data-overall-state>ПРОВЕРКА</span></div>
@@ -89,8 +117,8 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <li><strong>Cloudflare Worker:</strong> сохранить независимый build/deploy, запускать его на каждом push в <code>main</code> через Build watch paths <code>*</code> без исключений; проверять <code>health.ok === true</code> и совпадение commit/runtime/asset SHA. HTTP 200 не подтверждает синхронизацию. <a href="https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/blob/main/docs/cloudflare-workers-build-trigger-policy.md">Правило триггеров Workers Builds и разбор трёх запусков →</a></li>
 <li><strong>Общий Core:</strong> реализовать capability registry/executor, резервирование, единый outbox, конфликт-менеджер, read-back/SHA-256 и паспорт доверия.</li>
 </ul>
-<p><strong>Текущий статус:</strong> последний постоянный платформенный Release — <code>platform-run1460</code>: Android 1.2.7 / versionCode 101460 и Desktop 1.2.7, source commit <code>5d559aa445d6393199bd1312d294bb3852af8dc0</code>. Platform installer run 1460, Main stability audit run 1509, backend tests run 3470, agent self-test run 2583 и registry validation run 101 завершились success. GitHub Pages run 3370 и Cloudflare Worker identity run 1702 также завершились success на одном release source commit. После этого внесены только метаданные выпуска и документация; новая синхронизация Pages/Worker для текущего main выполняется отдельно. Физическая установка APK на Samsung M55, перелистывание всех экранов, плавность рабочего стола и сохранность данных ещё не подтверждены.</p>
+<p><strong>Актуальный срез:</strong> общий платформенный выпуск <code>platform-run2366</code> · Android/Desktop <code>1.2.22</code> · Android versionCode <code>102366</code>. Последний проверенный main commit <code>0970ece77655b7699d4063dc8b354e5a53553d02</code>: Pages build/deploy #4804, backend tests #4888, Main stability audit #2927, agent self-test #4001 и platform installers #2663 завершились success. Отдельная публикация Ирочки Windows + Android прошла в run #2663; физическая установка на Samsung M55 не подтверждена. Аналитика посещаемости и её подключение к ИИ не реализованы; подробности приведены в аудите выше.</p>
 <p><a href="{{ '/platform-readiness/' | relative_url }}">Полный отчёт: готовность и незавершённые работы по каждой платформе →</a></p>
 </section>
 
-<p><strong>Версия отчёта:</strong> KCORE-PLATFORM-READINESS-2026-12-19 · Правило триггеров Cloudflare: <code>docs/cloudflare-workers-build-trigger-policy.md</code> · Реестр возможностей: <code>CORE/registries/platform_capability_registry.json</code> (декларативный контракт, не runtime-диспетчер). Последняя ревизия исходников отчёта: 4881fac4cce21ed0e14d3c219087b744a96eb14a.</p>
+<p><strong>Версия отчёта:</strong> KCORE-PLATFORM-READINESS-2026-12-28 · Правило триггеров Cloudflare: <code>docs/cloudflare-workers-build-trigger-policy.md</code> · Реестр возможностей: <code>CORE/registries/platform_capability_registry.json</code> (декларативный контракт, не runtime-диспетчер). Последняя ревизия исходников отчёта: 4881fac4cce21ed0e14d3c219087b744a96eb14a.</p>
