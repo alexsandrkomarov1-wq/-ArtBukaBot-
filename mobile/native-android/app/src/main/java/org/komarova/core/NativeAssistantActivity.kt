@@ -89,6 +89,14 @@ class NativeAssistantActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
+        fun stopListening() {
+            runOnUiThread {
+                stopNativeRecognition()
+                evaluateVoiceCallback("onListeningStopped", "")
+            }
+        }
+
+        @JavascriptInterface
         fun stopSpeaking() {
             runOnUiThread {
                 pendingSpeech = null
@@ -98,6 +106,20 @@ class NativeAssistantActivity : ComponentActivity() {
     }
 
     inner class NativeFirnBridge {
+        @JavascriptInterface
+        fun chatAuto(payloadJson: String, callbackId: String) {
+            if (callbackId.isBlank() || callbackId.length > 80) return
+            Thread {
+                val result = runCatching {
+                    FirnClient.chatPaired(this@NativeAssistantActivity, payloadJson)
+                }.getOrElse { error ->
+                    JSONObject().put("ok", false).put("error", error.message ?: "Не удалось подключиться к сохранённому Firn")
+                }
+                val script = "window.KCNativeVoice&&window.KCNativeVoice.resolveFirnChat&&window.KCNativeVoice.resolveFirnChat(${JSONObject.quote(callbackId)},$result)"
+                assistantWebView?.post { assistantWebView?.evaluateJavascript(script, null) }
+            }.start()
+        }
+
         @JavascriptInterface
         fun chat(payloadJson: String, serverUrl: String, pin: String, fingerprint: String, callbackId: String) {
             if (callbackId.isBlank() || callbackId.length > 80) return
@@ -284,13 +306,19 @@ class NativeAssistantActivity : ComponentActivity() {
         }
     }
 
+    private fun stopNativeRecognition() {
+        runCatching { speechRecognizer?.cancel() }
+        runCatching { speechRecognizer?.destroy() }
+        speechRecognizer = null
+    }
+
     private fun startNativeRecognition() {
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             notifyJsError("Системное распознавание речи недоступно. Проверьте голосовые службы Android.")
             return
         }
         runCatching {
-            speechRecognizer?.destroy()
+            stopNativeRecognition()
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).also { recognizer ->
                 recognizer.setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) { notifyJsListening() }
@@ -298,7 +326,22 @@ class NativeAssistantActivity : ComponentActivity() {
                     override fun onRmsChanged(rmsdB: Float) {}
                     override fun onBufferReceived(buffer: ByteArray?) {}
                     override fun onEndOfSpeech() {}
-                    override fun onError(error: Int) { notifyJsError("Ошибка распознавания речи: $error") }
+                    override fun onError(error: Int) {
+                        val message = when (error) {
+                            SpeechRecognizer.ERROR_AUDIO -> "Не удалось получить звук с микрофона."
+                            SpeechRecognizer.ERROR_CLIENT -> "Служба распознавания остановила запрос. Нажмите микрофон и повторите."
+                            SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS -> "Android не передал разрешение микрофона службе распознавания."
+                            SpeechRecognizer.ERROR_NETWORK, SpeechRecognizer.ERROR_NETWORK_TIMEOUT,
+                            SpeechRecognizer.ERROR_SERVER, SpeechRecognizer.ERROR_SERVER_DISCONNECTED ->
+                                "Служба распознавания речи недоступна. Проверьте системную службу Google/Samsung и языковой пакет русского языка."
+                            SpeechRecognizer.ERROR_NO_MATCH, SpeechRecognizer.ERROR_SPEECH_TIMEOUT ->
+                                "Речь не распознана. Говорите после сигнала и попробуйте ещё раз."
+                            SpeechRecognizer.ERROR_RECOGNIZER_BUSY -> "Служба распознавания уже занята. Повторите через секунду."
+                            SpeechRecognizer.ERROR_TOO_MANY_REQUESTS -> "Слишком много запросов к распознаванию. Подождите немного."
+                            else -> "Ошибка распознавания речи: $error"
+                        }
+                        notifyJsError(message)
+                    }
                     override fun onResults(results: Bundle?) {
                         val transcript = results?.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION)?.firstOrNull().orEmpty()
                         if (transcript.isBlank()) notifyJsError("Речь не распознана") else notifyJsResult(transcript)
@@ -338,9 +381,7 @@ class NativeAssistantActivity : ComponentActivity() {
         pendingWebPermission?.deny()
         pendingWebPermission = null
         pendingSpeech = null
-        speechRecognizer?.cancel()
-        speechRecognizer?.destroy()
-        speechRecognizer = null
+        stopNativeRecognition()
         textToSpeech?.stop()
         textToSpeech?.shutdown()
         textToSpeech = null
