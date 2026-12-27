@@ -182,7 +182,7 @@ function runTriadPhase(){
 function finishTriadError(message){
  const failed=triadState;triadState=null;setBusy(false);setMode("idle");
  if(failed?.sources?.length){
-  const summary=failed.sources.slice(0,5).map((source,index)=>(index+1)+". "+(source.title||"Источник без заголовка")+"\n"+(source.publishedAt?"Дата публикации: "+source.publishedAt+"\n":"Дата публикации: не подтверждена\n")+(source.text||"").replace(/\\s+/g," ").slice(0,650)).join("\n\n");
+  const summary=failed.sources.slice(0,5).map((source,index)=>(index+1)+". "+(source.title||"Источник без заголовка")+"\n"+(source.publishedAt?"Дата публикации: "+source.publishedAt+"\n":"Дата публикации: не подтверждена\n")+(source.text||"").replace(/\s+/g," ").slice(0,650)).join("\n\n");
   addMessage("assistant","Интернет-поиск выполнен, но локальный ИИ сейчас недоступен ("+message+"). Чтобы не выдавать автоматическую выжимку за ответ ИИ, показываю проверенные фрагменты найденных страниц.\n\n"+summary,true);
   for(const source of failed.sources.slice(0,5))if(source.url)addAssistantLink(source.url,source.title||"Открыть источник");
   status.textContent="Источники получены · локальный ИИ недоступен";return;
