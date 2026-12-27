@@ -47,6 +47,20 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <button type="button" data-status-refresh>Обновить отчёт</button>
 </div>
 </section>
+<section class="status-summary" id="user-confirmation-guide">
+<h2>Что нужно подтвердить вручную · пошагово</h2>
+<p><strong>Важно:</strong> основная проверка выполняется автоматически. Пользователю не нужно включать ручную связку Pages и Worker: она отключена намеренно и не управляет доступностью сайта или обновлением APK.</p>
+<ol>
+<li><strong>Обновить данные.</strong> На этой странице нажмите кнопку <strong>«Обновить отчёт»</strong>. Дождитесь окончания обновления. Не закрывайте страницу, пока карточки не перестанут обновляться.</li>
+<li><strong>Проверить GitHub main.</strong> В карточке «GitHub main» должен появиться актуальный SHA. Если вместо него ошибка или «не получен», нажмите ссылку GitHub Actions ниже и проверьте доступность GitHub.</li>
+<li><strong>Проверить Pages.</strong> В карточке «GitHub Pages» статус «ВЫПОЛНЕНО» означает, что опубликованный <code>release.json</code> получен и содержит идентификатор проекта и commit SHA. Дополнительно откройте <a href="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/release.json" target="_blank" rel="noopener noreferrer">release.json Pages</a>; должен открыться JSON с полями <code>project_uid</code> и <code>commit_sha</code>.</li>
+<li><strong>Проверить Worker отдельно.</strong> В карточке «Cloudflare Worker» дождитесь «ВЫПОЛНЕНО». Если она остаётся «ОЖИДАЕТ», откройте <a href="https://artbukabot.alexsandr-komarov1.workers.dev/-ArtBukaBot-/health" target="_blank" rel="noopener noreferrer">Worker /health</a> и <a href="https://artbukabot.alexsandr-komarov1.workers.dev/-ArtBukaBot-/release.json" target="_blank" rel="noopener noreferrer">Worker release.json</a>. Вернитесь на отчёт и снова нажмите <strong>«Обновить отчёт»</strong>. Успешный HTTP-ответ и корректный release identity проверяются отдельно; совпадение SHA не нужно подтверждать переключателем.</li>
+<li><strong>Проверить GitHub Actions.</strong> В карточке «GitHub Actions» нажмите <strong>«Открыть запуск»</strong> у строки со статусом «ОЖИДАЕТ» или «СБОЙ». В GitHub откройте нужный запуск и посмотрите, какой job ещё выполняется или завершился ошибкой. Ничего не перезапускайте и не нажимайте Re-run без отдельного решения по найденной ошибке.</li>
+<li><strong>Подтвердить APK на телефоне.</strong> В карточке «Android APK» нажмите <strong>«Открыть GitHub Releases»</strong>. Если опубликован новый APK, установите обновление поверх текущей версии, не удаляя приложение и его данные. Затем откройте «Ирочку» и проверьте запуск, ответ и озвучивание. Только эта проверка на Samsung подтверждает работу на физическом устройстве; зелёная сборка CI сама по себе этого не доказывает.</li>
+</ol>
+<p><strong>Что не нажимать:</strong> не включайте «Ручную связку платформ», не ищите кнопку синхронизации Pages/Worker и не меняйте настройки ради снятия статуса «ОЖИДАЕТ». Такой кнопки для подтверждения не требуется. Если все автоматические карточки зелёные, а APK установлен и проверен на телефоне, ручная часть подтверждена.</p>
+<p><strong>Текущий источник отчёта:</strong> <code>main</code> · <code>c5853ed56a00cabcc87e8ac3b046906c56c7f880</code>. Pages и Worker продолжают проверяться независимо.</p>
+</section>
 <section class="status-list" aria-label="Единый статус платформ">
 <article class="status-card" data-status-card="source">
 <div class="status-card-heading"><span class="status-pill status-yellow" data-state-label>ПРОВЕРКА</span><span class="status-index">01</span></div>
