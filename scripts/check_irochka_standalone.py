@@ -16,7 +16,7 @@ checks={
 "web research reads five result pages and extracts publication dates":"collected.sortedWith" in activity and "extractPublicationDate(page)" in activity and "publicationDateSortKey" in activity and "publishedAt" in activity and "dateStatus" in activity,
 "web research can open a user-provided HTTPS URL directly":"val directUrl=Regex" in activity and '"engine","direct-https"' in activity,
 "web mode is explicitly opt-in and defaults off":"internetModeEnabled=false" in page and 'aria-pressed="false"' in page and "webmode.addEventListener" in page,
-"Google Chrome voice/text command opens the browser without local Termux chat":"handleBrowserCommand(prompt)" in page and "bridge.openChrome(url)" in page and "Открываю Google Chrome" in page,
+"Google Chrome voice/text command opens the browser without local Termux chat and accepts common Russian spelling":"handleBrowserCommand(prompt)" in page and "bridge.openChrome(url)" in page and "Открываю Google Chrome" in page and "гугол" in page,
 "Android opens Chrome through an HTTPS-only explicit browser intent":"fun openChrome(url:String)" in activity and 'setPackage("com.android.chrome")' in activity and 'target.scheme!="https"' in activity,
 "web research remains visible when local model permission or runtime fails":"failed?.sources?.length" in page and "локальный ИИ сейчас недоступен" in page and "addAssistantLink(source.url" in page,
 "web sources with publication dates are supplied to all three local triad roles":"ПРОЧИТАННЫЕ ВЕБ-ИСТОЧНИКИ" in page and "sources:webSources" in page and "Источник " in page and "Дата публикации:" in page and "сопоставь даты публикации" in page,
