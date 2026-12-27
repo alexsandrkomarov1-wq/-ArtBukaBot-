@@ -65,12 +65,12 @@ description: Официальные сборки KOMAROVA_CORE, происхож
 
 | Платформа | Пакет | Версия | Статус |
 |---|---|---:|---|
-| Android | `Ira-Komarova-Android-Release.apk` | 1.2.23 | APK подписан; apksigner и сертификат владельца проверены в CI; versionCode 102575 |
-| Windows x64 | `Ira-Komorova-Setup.exe` | 1.2.23 | Сборка опубликована; Authenticode не настроен, установщик unsigned |
-| Linux x86_64 | `ira-komarova-linux-x86_64.AppImage` | 1.2.23 | Сборка опубликована; без подписи |
-| macOS arm64 | `Ira-Komorova-macOS-arm64.dmg` | 1.2.23 | Сборка опубликована; подпись и notarization не выполнялись |
+| Android | `Ira-Komarova-Android-Release.apk` | 1.2.24 | APK подписан; apksigner и сертификат владельца проверены в CI; versionCode 102575 |
+| Windows x64 | `Ira-Komorova-Setup.exe` | 1.2.24 | Сборка опубликована; Authenticode не настроен, установщик unsigned |
+| Linux x86_64 | `ira-komarova-linux-x86_64.AppImage` | 1.2.24 | Сборка опубликована; без подписи |
+| macOS arm64 | `Ira-Komorova-macOS-arm64.dmg` | 1.2.24 | Сборка опубликована; подпись и notarization не выполнялись |
 | Web / PWA | GitHub Pages | текущий `main` | Публикация Pages прошла проверку SHA |
-| Android · отдельная Ирочка | `Irochka-Standalone-Android.apk` внутри полного ZIP | 0.2.10 | APK собран и подписан; versionCode 302575; отдельным asset не загружался |
+| Android · отдельная Ирочка | `Irochka-Standalone-Android.apk` внутри полного ZIP | 0.2.11 | APK собран и подписан; versionCode 302575; отдельным asset не загружался |
 | iPhone / iPad | Safari PWA | — | Доступна веб-версия; нативная IPA в этом релизе не собиралась |
 
 Дополнительные файлы релиза:
