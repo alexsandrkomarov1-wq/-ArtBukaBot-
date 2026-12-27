@@ -5,6 +5,9 @@ page=read("irochka/index.md")
 activity=read("mobile/irochka-android/app/src/main/java/org/komarova/irochka/IrochkaActivity.kt")
 manifest=read("mobile/irochka-android/app/src/main/AndroidManifest.xml")
 runtime=read("mobile/irochka-android/app/src/main/assets/termux/irochka-llama-control.sh")
+packaged_html=read("mobile/irochka-android/app/src/main/assets/irochka/index.html")
+packaged_context=read("mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/js/ira-page-context.js")
+packaged_portrait=read("mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/images/ira-fullbody.webp.b64")
 gradle=read("mobile/irochka-android/app/build.gradle.kts")
 security=read("mobile/irochka-android/app/src/main/res/xml/network_security_config.xml")
 pipeline=read(".github/workflows/platform-installers.yml")
@@ -112,6 +115,9 @@ checks={
 "no root or broad personal-data permissions are requested":"android.permission.RECORD_AUDIO" in manifest and "READ_SMS" not in manifest and "READ_CONTACTS" not in manifest and "MANAGE_EXTERNAL_STORAGE" not in manifest,
 "loopback-only cleartext":"127.0.0.1" in security and 'cleartextTrafficPermitted="false"' in security,
 }
+checks["standalone APK packages the exact page-context JavaScript at its resolved Jekyll URL"]="ira-page-context.js" in packaged_html and "iraPageContext" in packaged_context and "data-baseurl" in packaged_html
+checks["standalone APK packages the exact portrait at its resolved Jekyll URL"]="ira-fullbody.webp.b64" in packaged_html and packaged_portrait.strip().startswith("UklGR") and len(packaged_portrait.strip())>1000
+checks["packaged standalone HTML contains the mobile section navigation"]="android-dock" in packaged_html and "Память и медиа" in packaged_html and "Прогулки и звук" in packaged_html and "Досуг и творчество" in packaged_html and "Дела и система" in packaged_html
 failed=[name for name,ok in checks.items() if not ok]
 for name,ok in checks.items(): print(("PASS " if ok else "FAIL ")+name)
 desktop_main=read("desktop/main.cjs")
