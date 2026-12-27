@@ -1,37 +1,45 @@
 {
   "schema_version": 1,
   "project": "KOMAROVA_CORE",
-  "status": "platform_run2300_published_device_validation_pending",
-  "updated_at": "2026-12-26",
-  "canonical_target_version": "1.2.21",
+  "status": "platform_run2572_published_device_validation_pending",
+  "updated_at": "2026-12-27",
+  "canonical_target_version": "1.2.23",
   "version_alignment": {
     "android": {
-      "source_version": "1.2.21",
-      "verified_artifact_version": "1.2.21",
-      "version_code": 102300,
-      "verified_artifact_source_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
+      "source_version": "1.2.23",
+      "verified_artifact_version": "1.2.23",
+      "version_code": 102572,
+      "verified_artifact_source_commit": "29a1c0d1028e34cfb75661844b79b7cf90da082c",
       "required_action": "physical_install_update_and_data_continuity_validation_on_samsung_m55"
     },
     "windows_macos_linux": {
-      "source_version": "1.2.21",
-      "last_verified_artifact_version": "1.2.21",
-      "verified_artifact_source_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
+      "source_version": "1.2.23",
+      "last_verified_artifact_version": "1.2.23",
+      "verified_artifact_source_commit": "29a1c0d1028e34cfb75661844b79b7cf90da082c",
       "required_action": "physical_platform_install_validation_and_signing_status_review"
+    },
+    "standalone_irochka_android": {
+      "source_version": "0.2.10",
+      "verified_artifact_version": "0.2.10",
+      "version_code": 302572,
+      "package_id": "org.komarova.irochka",
+      "delivery": "inside_platform_run2572_complete_zip_not_separate_release_asset",
+      "required_action": "install_and_validate_termux_permission_queue_on_samsung_m55"
     }
   },
   "verified_builds": {
-    "platform_installer_run": 51870964146,
-    "platform_installer_run_number": 2300,
-    "source_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
+    "platform_installer_run": 52115131236,
+    "platform_installer_run_number": 2572,
+    "source_commit": "29a1c0d1028e34cfb75661844b79b7cf90da082c",
     "all_native_build_jobs": "success",
     "pages_job": "success",
     "release_publication": "success",
-    "release_tag": "platform-run2300",
-    "release_id": 497874647,
-    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2300",
-    "android_version": "1.2.21",
-    "android_version_code": 102300,
-    "desktop_version": "1.2.21",
+    "release_tag": "platform-run2572",
+    "release_id": 499583093,
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2572",
+    "android_version": "1.2.23",
+    "android_version_code": 102572,
+    "desktop_version": "1.2.23",
     "android_signing": "verified_during_ci_with_configured_owner_keystore",
     "windows_authenticode": "unsigned",
     "linux_signing": "unsigned",
@@ -57,6 +65,26 @@
       "commit": "d5171e243b71bce95371380f0a43bae8ecbfe8b1",
       "path": "desktop/package.json",
       "change": "aligned desktop package source version to 1.2.0"
+    },
+    {
+      "commit": "815e96ad813891268936908695e4f6fe97aa17fe",
+      "path": "mobile/irochka-android/app/src/main/java/org/komarova/irochka/IrochkaActivity.kt",
+      "change": "queue first local chat while requesting Termux RUN_COMMAND permission; start owned local runtime and resume queued chats after grant"
+    },
+    {
+      "commit": "69101284445fe42fd09c89424d689d1fc85ed7c8",
+      "path": "mobile/native-android/app/build.gradle.kts",
+      "change": "align native Android package versionName to desktop 1.2.23; CI assigns monotonic versionCode 102572"
+    },
+    {
+      "commit": "29a1c0d1028e34cfb75661844b79b7cf90da082c",
+      "path": "desktop/scripts/test_packaged_updater_runtime.mjs",
+      "change": "align updater smoke-test expectation with actual no-newer-Windows-release message"
+    },
+    {
+      "commit": "dc00f12df29cf2d914d191cd732f8ad4bb886878",
+      "path": "scripts/test_live_update_button.mjs",
+      "change": "prevent Playwright press from auto-waiting on the intended cross-page navigation"
     }
   ],
   "blocking_gates": {
@@ -75,74 +103,75 @@
     "project_ref_in_repository": "rwxpuskxjwkzvgymfvdf",
     "live_backend_state": "not_inspected_through_connected_supabase_project"
   },
-  "distribution_policy": "Do not label the project complete or claim full cross-device synchronization until platform-specific blocking gates and physical-device tests pass. platform-run2300 CI publication and Pages/Worker SHA agreement are confirmed for source commit e6532f8fea07c78ac295906cd7cbdcbc7bdf6230.",
-  "last_code_change_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
+  "distribution_policy": "platform-run2572 is a published CI release from source commit 29a1c0d1028e34cfb75661844b79b7cf90da082c. Windows 1.2.23 is available; Authenticode is unsigned. Physical installation, update/data continuity on Samsung M55, and end-to-end cloud synchronization remain unverified.",
+  "last_code_change_commit": "dc00f12df29cf2d914d191cd732f8ad4bb886878",
   "latest_published_release": {
-    "tag": "platform-run2300",
-    "release_id": 497874647,
-    "workflow_run_id": 51870964146,
-    "workflow_run_number": 2300,
-    "source_commit": "e6532f8fea07c78ac295906cd7cbdcbc7bdf6230",
-    "published_at": "2026-12-26T00:35:13Z",
+    "tag": "platform-run2572",
+    "release_id": 499583093,
+    "workflow_run_id": 52115131236,
+    "workflow_run_number": 2572,
+    "source_commit": "29a1c0d1028e34cfb75661844b79b7cf90da082c",
+    "published_at": "2026-12-27T13:29:38Z",
     "android": {
-      "version": "1.2.21",
-      "version_code": 102300,
+      "version": "1.2.23",
+      "version_code": 102572,
       "package_id": "org.komarova.core",
       "asset": "Ira-Komarova-Android-Release.apk",
       "signing": "verified_during_ci_with_configured_owner_keystore"
     },
     "standalone_irochka_android": {
-      "version": "0.2.1",
+      "version": "0.2.10",
+      "version_code": 302572,
       "package_id": "org.komarova.irochka",
       "asset": "Irochka-Standalone-Android.apk",
       "delivery": "included_inside_KOMAROVA_CORE-All-Platform-Installers.zip; not a separate release asset",
       "signing": "verified_during_ci"
     },
     "desktop": {
-      "version": "1.2.21",
+      "version": "1.2.23",
       "windows_authenticode": "unsigned",
       "linux_appimage": "unsigned",
       "macos_arm64_dmg": "unsigned_not_notarized"
     },
     "assets": {
       "Ira-Komarova-Android-Release.apk": {
-        "size_bytes": 70795908,
-        "sha256": "d3e66870dfeb2c5c15daec338be6d2ccd2acf30dec266027044ebee37ce23e23"
+        "size_bytes": 70841729,
+        "sha256": "0ee4a5f1186bf9a7bc5b5615e6062d4e5a3938ef4eb0636852b4c8d1446f5a95"
       },
       "Ira-Komorova-Setup.exe": {
-        "size_bytes": 96630560,
-        "sha256": "76da171c7846023acd6ed7e6b1d774369ac6d4d051e818aa5c27636d261c90f4"
+        "size_bytes": 96658907,
+        "sha256": "ed79112a1f7c400b960900b2441ffe5f331e406662d74b3f1deb68d24c77bc0d"
       },
       "Ira-Komorova-Setup.exe.blockmap": {
-        "size_bytes": 102662,
-        "sha256": "0e41b5fba39cc048e3c0a2b2708d22a92c0d7c8b8f0f2a226db0d76fbd9e6be5"
+        "size_bytes": 103086,
+        "sha256": "2d3ec36a167ca543bcfffc8675f4eaffbd767f25b404a25a3390b03dbc6e46cf"
       },
       "ira-komarova-linux-x86_64.AppImage": {
-        "size_bytes": 119028573,
-        "sha256": "2fda4a233e6a94631d30c72e0fd9581102bdba616d2eb7157aecb67ff5362518"
+        "size_bytes": 119090094,
+        "sha256": "38620324a6a40fdb52dffcd7787fa4f6c022ebe29de873c93b8b12024934fe96"
       },
       "Ira-Komorova-macOS-arm64.dmg": {
-        "size_bytes": 113655677,
-        "sha256": "0ef26a325dc35974fcd261859477dc9f7b1c8e356be163c4bff9b07aa90c1195"
+        "size_bytes": 113677540,
+        "sha256": "467d7a7a6913116a1483d2bbabca6e6137ccc5a648c96bc50f79e887debd2f5b"
       },
       "KOMAROVA_CORE-All-Platform-Installers.zip": {
-        "size_bytes": 380736495,
-        "sha256": "11866be81016de8cdbfcebdb01b5672d796364a20bb02be9e3dfe9802fe9f5ca"
+        "size_bytes": 381036256,
+        "sha256": "97fc8a50d076de6f46ba03895a5eed84ec1172b6919efe23b80c1b806f2e125d"
       },
       "KOMAROVA_CORE-Recovery-Checkpoint.zip": {
-        "size_bytes": 6280023,
-        "sha256": "7ae1783dd79751ed99dad2f4d251c837f6c6a8f62ef86a5bc5852e36bc7cc224"
+        "size_bytes": 6366392,
+        "sha256": "d782937d521925655531601dd75a62a124f39d0a66dc50b3420b4d082e64a75d"
       },
       "latest.yml": {
         "size_bytes": 341,
-        "sha256": "1f9090e5006972d16eedee028cc09938e0ef395178ee2cdb757f8a8ef63a315c"
+        "sha256": "418cb0ad3a116cba1a04b3cd70d08c15f0a8af4083f75d9c0eb48e69b6b90115"
       },
       "SHA256SUMS.txt": {
         "size_bytes": 771,
-        "sha256": "358be74ae0bc44936a4cb26168c0b64326f57168431b343034632012ff9d98e4"
+        "sha256": "5dc5fd04871f7d31cd26cd82474b0e9500772126e8707bc73272416943fa6663"
       }
     },
-    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2300",
+    "release_url": "https://github.com/alexsandrkomarov1-wq/-ArtBukaBot-/releases/tag/platform-run2572",
     "pages_worker_release_gate": "passed_same_commit_sha_runtime_assets_and_health",
     "physical_device_validation": "pending",
     "cloud_sync": "not_verified_end_to_end"
