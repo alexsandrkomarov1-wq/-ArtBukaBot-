@@ -52,7 +52,6 @@ class IrochkaActivity : ComponentActivity() {
  private val pendingPermissionChats=mutableListOf<Pair<String,String>>()
  @Volatile private var termuxPermissionRequestActive=false
  @Volatile private var pendingLocalStartAfterPermission=false
- @Volatile private var awaitingTermuxPermissionSettings=false
  @Volatile private var modelStartedByIra=false
  @Volatile private var activeServerUrl:String?=null
  @Volatile private var activeRequests=0
@@ -174,7 +173,6 @@ class IrochkaActivity : ComponentActivity() {
   termuxPermissionRequestActive=false
   if(pendingLocalStartAfterPermission){
    pendingLocalStartAfterPermission=false
-   awaitingTermuxPermissionSettings=false
    if(checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED){
     startLocalRuntimeAndResumeChats()
    }else{
@@ -227,7 +225,6 @@ class IrochkaActivity : ComponentActivity() {
 private fun requestLocalRuntimePermission(){
   if(checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED){
    pendingLocalStartAfterPermission=false
-   awaitingTermuxPermissionSettings=false
    startLocalRuntimeAndResumeChats()
    return
   }
@@ -239,7 +236,6 @@ private fun requestLocalRuntimePermission(){
   pendingLocalStartAfterPermission=true
   if(termuxPermissionRequestActive)return
   termuxPermissionRequestActive=true
-  awaitingTermuxPermissionSettings=true
   notifyJs("onStatusMessage","Открываю системные разрешения Ирочки. Включи «Run commands in Termux environment» и вернись в приложение.")
   val permissionIntent=Intent("android.intent.action.MANAGE_APP_PERMISSIONS")
    .putExtra("android.intent.extra.PACKAGE_NAME",packageName)
@@ -249,7 +245,6 @@ private fun requestLocalRuntimePermission(){
    val fallbackOpened=runCatching{startActivity(fallback);true}.getOrDefault(false)
    if(!fallbackOpened){
     termuxPermissionRequestActive=false
-    awaitingTermuxPermissionSettings=false
     pendingLocalStartAfterPermission=false
     completePendingPermissionChats("Не удалось открыть системные разрешения Ирочки.")
     notifyJs("onError","Android не смог открыть разрешения приложения Ирочка.")
