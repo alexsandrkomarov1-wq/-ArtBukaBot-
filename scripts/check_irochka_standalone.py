@@ -57,7 +57,7 @@ checks={
 
 "Android has its own persistent bottom navigation, separate from desktop":"android-dock" in page and 'id="androidSectionsOpen"' in page and "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/music/" in page,
 "Android section sheet contains all four family categories":"Память и медиа" in page and "Прогулки и звук" in page and "Досуг и творчество" in page and "Дела и система" in page,
-"Android category navigation links to existing family routes":"'/family-board/'" in page and "'/travel/'" in page and "'/books/'" in page and "'/tasks/'" in page and "'/settings/'" in page,
+"Android category navigation links to existing family routes":'"/family-board/"' in page and '"/travel/"' in page and '"/books/"' in page and '"/tasks/"' in page and '"/settings/"' in page,
 "Android section sheet supports close, back and Escape":"androidSectionsClose" in page and "androidSectionsBack" in page and 'event.key==="Escape"' in page,
 "Android layout reserves space for the bottom dock and safe area":".app{padding-bottom:calc(78px + env(safe-area-inset-bottom))}" in page and "env(safe-area-inset-right)" in page,
 "Android WebView keeps status and navigation bars visible":"WindowCompat.setDecorFitsSystemWindows(window,true)" in activity and "isAppearanceLightStatusBars=true" in activity and "isAppearanceLightNavigationBars=true" in activity,
