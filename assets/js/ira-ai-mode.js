@@ -38,8 +38,10 @@ async function cloud(prompt){
  if(!response.ok||!result.ok)throw new Error(result.error||"AI Worker вернул HTTP "+response.status);
  return result;
 }
-async function ask(prompt,localRequest,pocketpalRequest){
+async function ask(prompt,localRequest,pocketpalRequest,terminalRequest,localCoreRequest){
  const mode=$("ira-ai-mode")?.value||"auto";
+ if(mode==="terminal"){if(typeof terminalRequest!=="function")throw new Error("Терминальный движок доступен только в основном помощнике.");status("Терминальный движок: проверяю 127.0.0.1:8766…");return terminalRequest();}
+ if(mode==="local"&&typeof localCoreRequest==="function"){status("Встроенный локальный ИИ: проверяю движок…");return localCoreRequest();}
  if(mode==="pocketpal"){
   if(typeof pocketpalRequest!=="function")throw new Error("Подключение PocketPal доступно только на странице Ирочки.");
   status("PocketPal: проверяю локальный API на этом устройстве…");
@@ -48,7 +50,7 @@ async function ask(prompt,localRequest,pocketpalRequest){
   return result;
  }
  if(mode==="local"){status("Локальный режим. Облачная отправка отключена.","success");return localRequest();}
- if(mode==="internet"){status("Интернет-режим: "+(config?.provider||"серверный провайдер")+" · отправляется только текущее сообщение.");return cloud(prompt).then(result=>{status("Интернет: "+result.provider+" / "+result.model+" · ответ получен.","success");return result;});}
+ if(mode==="browser"||mode==="internet"){status("Браузерный ИИ: "+(config?.provider||"серверный провайдер")+" · отправляется только текущее сообщение.");return cloud(prompt).then(result=>{status("Интернет: "+result.provider+" / "+result.model+" · ответ получен.","success");return result;});}
  try{status("Авто: проверяю локальную модель…");const result=await localRequest();status("Ответ получен локально. Ничего не отправлялось в интернет.","success");return result;}
  catch(localError){
   if(!$("ira-ai-cloud-consent")?.checked){status("Локальная модель недоступна. Автопереход запрещён без согласия.","warning");throw new Error((localError?.message||"Локальная модель недоступна.")+" Облачный резерв не использован: согласие не дано.");}
