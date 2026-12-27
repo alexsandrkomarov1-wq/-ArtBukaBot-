@@ -269,6 +269,18 @@ function nativePocketPal(payload,endpoint,apiKey){
  });
 }
 async function askLocalModel(prompt){
+ const requestedMode=$("ira-ai-mode")?.value||"auto";
+ if(requestedMode==="search"){
+  const searchContext=await currentPageContext(prompt);
+  const pages=(searchContext?.relatedPages||[]).slice(0,5);
+  const q=String(prompt||"").toLocaleLowerCase("ru-RU");
+  const categories=(window.KCIraCatalog||[]).filter(category=>[category.name,...(category.keywords||[])].some(term=>q.includes(String(term).toLocaleLowerCase("ru-RU"))));
+  const lines=[];
+  if(categories.length)lines.push("Подходящие категории приложения:",...categories.map(category=>"• "+category.name+" — "+category.description));
+  if(pages.length)lines.push("Найденные страницы KOMAROVA_CORE:",...pages.map((item,index)=>(index+1)+". "+item.title+"\\n"+(item.description||item.excerpt||"")+"\\n"+item.url));
+  if(!lines.length)throw new Error("Поиск по каталогу и страницам не нашёл совпадений. Попробуйте уточнить запрос.");
+  return {ok:true,mode:"search",model:"Поисковый индекс KOMAROVA_CORE",text:lines.join("\\n\\n")};
+ }
  const context=await currentPageContext(prompt),wiki=await fetchWikipediaReference(prompt);
  const locale=window.KC_LOCALE?.code||"ru";
  const languageNames={ru:"Russian",en:"English",zh:"Simplified Chinese",it:"Italian"};
@@ -313,7 +325,24 @@ async function askLocalModel(prompt){
   if(!response.ok||!result.ok)throw new Error(result.message||result.error||"Локальная модель не ответила (HTTP "+response.status+").");
   return result;
  };
- const pocketpalRequest=async()=>{
+ const terminalRequest=async()=>{
+  const bridge="http://127.0.0.1:8766";
+  let healthResponse,health;
+  try{healthResponse=await fetch(bridge+"/health",{method:"GET",cache:"no-store",credentials:"omit"});health=await healthResponse.json().catch(()=>({}));}
+  catch(error){throw new Error("Терминальный движок недоступен на 127.0.0.1:8766: "+(error?.message||String(error)));}
+  if(!healthResponse.ok||health.ok!==true||health.bridge!==true||typeof health.model!=="string"||!health.model.trim())throw new Error(health?.error||"Терминальный движок не подтвердил готовность.");
+  const response=await fetch(bridge+"/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload),cache:"no-store",credentials:"omit"});
+  const result=await response.json().catch(()=>({}));
+  if(!response.ok||!result.ok)throw new Error(result.message||result.error||"Терминальный движок вернул HTTP "+response.status);
+  return {...result,mode:"terminal"};
+ };
+ const localCoreRequest=async()=>{
+  const desktop=window.komarovaDesktop;
+  if(!desktop||typeof desktop.chat!=="function")throw new Error("Встроенный локальный ИИ доступен только в приложении KOMAROVA_CORE для Windows. Терминальный движок, PocketPal и Firn остаются независимыми.");
+  const result=await desktop.chat(payload);
+  return {...result,mode:"local"};
+ };
+  const pocketpalRequest=async()=>{
   const endpoint=String($("ira-pocketpal-url")?.value||"").trim().replace(/\/$/,"")||(pocketPalBridge?"http://127.0.0.1:8080":"");
   const apiKey=String($("ira-pocketpal-key")?.value||"").trim();
   if(!/^http:\/\/(127\.0\.0\.1|localhost)(:\d{2,5})?$/i.test(endpoint))throw new Error("Укажите локальный Server URL из PocketPal, например http://127.0.0.1:8080 на Android.");
@@ -365,7 +394,7 @@ async function askLocalModel(prompt){
  try{
   let result;
   if(($("ira-ai-mode")?.value||"auto")==="firn")result=await firnRequest();
-  else if(window.KCIraAI&&typeof window.KCIraAI.ask==="function")result=await window.KCIraAI.ask(localizedPrompt,localRequest,pocketpalRequest);
+  else if(window.KCIraAI&&typeof window.KCIraAI.ask==="function")result=await window.KCIraAI.ask(localizedPrompt,localRequest,pocketpalRequest,terminalRequest,localCoreRequest);
   else result=await localRequest();
   if(result&&wiki)result.wikipedia=wiki;
   return result;
