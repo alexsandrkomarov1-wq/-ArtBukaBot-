@@ -168,19 +168,17 @@ jobs:
           test -s _site_shared/assets/images/ira-fullbody.webp.b64
           mkdir -p mobile/irochka-android/app/src/main/assets/irochka
           mkdir -p mobile/irochka-android/app/src/main/assets/assets/images
-          mkdir -p mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/js
-          mkdir -p mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/images
+          mkdir -p mobile/irochka-android/app/src/main/assets/assets/js
           cp _site_shared/irochka/index.html mobile/irochka-android/app/src/main/assets/irochka/index.html
           cp _site_shared/assets/images/ira-fullbody.webp.b64 mobile/irochka-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
-          cp _site_shared/assets/js/ira-page-context.js mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/js/ira-page-context.js
-          cp _site_shared/assets/images/ira-fullbody.webp.b64 mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/images/ira-fullbody.webp.b64
+          cp _site_shared/assets/js/ira-page-context.js mobile/irochka-android/app/src/main/assets/assets/js/ira-page-context.js
           test -s mobile/irochka-android/app/src/main/assets/irochka/index.html
-          test -s mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/js/ira-page-context.js
-          test -s mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/images/ira-fullbody.webp.b64
-          grep -q '/-ArtBukaBot-/assets/js/ira-page-context.js' mobile/irochka-android/app/src/main/assets/irochka/index.html
-          grep -q '/-ArtBukaBot-/assets/images/ira-fullbody.webp.b64' mobile/irochka-android/app/src/main/assets/irochka/index.html
-          cmp _site_shared/assets/js/ira-page-context.js mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/js/ira-page-context.js
-          cmp _site_shared/assets/images/ira-fullbody.webp.b64 mobile/irochka-android/app/src/main/assets/-ArtBukaBot-/assets/images/ira-fullbody.webp.b64
+          test -s mobile/irochka-android/app/src/main/assets/assets/js/ira-page-context.js
+          test -s mobile/irochka-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
+          grep -q '/assets/js/ira-page-context.js' mobile/irochka-android/app/src/main/assets/irochka/index.html
+          grep -q '/assets/images/ira-fullbody.webp.b64' mobile/irochka-android/app/src/main/assets/irochka/index.html
+          cmp _site_shared/assets/js/ira-page-context.js mobile/irochka-android/app/src/main/assets/assets/js/ira-page-context.js
+          cmp _site_shared/assets/images/ira-fullbody.webp.b64 mobile/irochka-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
           python scripts/check_irochka_standalone.py
       - name: Validate unified Android navigation contract
         run: python scripts/check_android_java_shell.py

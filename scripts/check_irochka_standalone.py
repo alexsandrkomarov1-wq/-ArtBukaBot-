@@ -8,9 +8,9 @@ runtime=read("mobile/irochka-android/app/src/main/assets/termux/irochka-llama-co
 packaged_root=ROOT/"mobile/irochka-android/app/src/main/assets"
 packaged_html_path=packaged_root/"irochka/index.html"
 packaged_html=packaged_html_path.read_text(encoding="utf-8") if packaged_html_path.is_file() else ""
-packaged_context_path=packaged_root/"-ArtBukaBot-/assets/js/ira-page-context.js"
+packaged_context_path=packaged_root/"assets/js/ira-page-context.js"
 packaged_context=packaged_context_path.read_text(encoding="utf-8") if packaged_context_path.is_file() else ""
-packaged_portrait_path=packaged_root/"-ArtBukaBot-/assets/images/ira-fullbody.webp.b64"
+packaged_portrait_path=packaged_root/"assets/images/ira-fullbody.webp.b64"
 packaged_portrait=packaged_portrait_path.read_text(encoding="utf-8") if packaged_portrait_path.is_file() else ""
 gradle=read("mobile/irochka-android/app/build.gradle.kts")
 security=read("mobile/irochka-android/app/src/main/res/xml/network_security_config.xml")
