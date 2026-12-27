@@ -8,6 +8,7 @@ const $=id=>document.getElementById(id);
 const avatarPanel=document.querySelector(".assistant-avatar");
 const nativeVoice=window.KCNativeVoiceBridge||null;
 const pocketPalBridge=window.KCPocketPalBridge||nativeVoice||null;
+// One explicit microphone tap starts a hands-free session; each completed reply resumes listening until Stop.
 let voiceConversationActive=false;
 let voiceRestartTimer=null;
 let browserRecognition=null;
