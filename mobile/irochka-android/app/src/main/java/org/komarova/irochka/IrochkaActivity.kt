@@ -71,22 +71,20 @@ class IrochkaActivity : ComponentActivity() {
  private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
   termuxPermissionRequestActive=false
   if(granted){
-   worker.execute{
-    val result=runCatching{ensureLocalServer();val id=loadedModelId()?:throw IOException("Termux запустился, но локальная модель не появилась в /v1/models.");id to modelStartedByIra}
-    if(result.isSuccess){
-     val (id,owned)=result.getOrThrow()
-     runOnUiThread{notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через терминальный посредник: $id" else "Подключена уже работающая внешняя модель: $id. Её процесс остаётся под управлением исходного приложения.")}
-     completePendingPermissionChats(null)
-    }else{
-     val message=result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель."
-     runOnUiThread{notifyJs("onError",message)}
-     completePendingPermissionChats(message)
+   notifyJs("onStatusMessage","Разрешение Termux выдано. Локальный запуск теперь доступен.")
+   if(pendingLocalStartAfterPermission){
+    pendingLocalStartAfterPermission=false
+    worker.execute{
+     val result=runCatching{ensureLocalServer();val id=loadedModelId()?:throw IOException("Termux запустился, но локальная модель не появилась в /v1/models.");id to modelStartedByIra}
+     if(result.isSuccess){
+      val (id,owned)=result.getOrThrow()
+      runOnUiThread{notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через Termux: $id" else "Подключена уже работающая внешняя модель: $id.")}
+     }else runOnUiThread{notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
     }
    }
   }else{
-   val message="Android не предоставил Ирочке разрешение com.termux.permission.RUN_COMMAND. Без него приложение не может передать команду терминальному посреднику."
-   notifyJs("onError",message)
-   completePendingPermissionChats(message)
+   pendingLocalStartAfterPermission=false
+   notifyJs("onError","Android не выдал разрешение запуска команд Termux. Открой настройки приложения и проверь раздел разрешений.")
   }
  }
 
@@ -94,19 +92,7 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
    if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
    if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-    synchronized(pendingChatLock){pendingPermissionChats.add(payloadJson to callbackId)}
-    runOnUiThread{
-     if(!termuxPermissionRequestActive){
-      termuxPermissionRequestActive=true
-      notifyJs("onStatusMessage","Запрашиваю доступ к терминальному посреднику, чтобы запустить локальный ИИ…")
-      runCatching{requestTermuxPermission.launch(TERMUX_PERMISSION)}.onFailure{
-       termuxPermissionRequestActive=false
-       val message="Не удалось запросить разрешение Termux: ${it.message?:it.javaClass.simpleName}"
-       notifyJs("onError",message)
-       completePendingPermissionChats(message)
-      }
-     }
-    }
+    deliverChat(callbackId,JSONObject().put("ok",false).put("error","Для выбранной локальной модели нужно разрешение Termux. Нажми «Разрешения» в верхней части приложения. Интернет-поиск и остальные функции от этого разрешения не зависят."))
     return
    }
    worker.execute{
@@ -142,15 +128,26 @@ class IrochkaActivity : ComponentActivity() {
   }}
   @JavascriptInterface fun speak(text:String){runOnUiThread{val msg=text.take(1800);if(ttsReady)speakNative(msg)else pendingSpeech=msg}}
   @JavascriptInterface fun stopSpeaking(){runOnUiThread{pendingSpeech=null;textToSpeech?.stop()}}
-  @JavascriptInterface fun openTermuxPermissionSettings(){runOnUiThread{
-   val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName")).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-   runCatching{startActivity(intent)}.onFailure{notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
+  @JavascriptInterface fun openPermissionSettings(){runOnUiThread{
+   if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
+    if(!termuxPermissionRequestActive){
+     termuxPermissionRequestActive=true
+     runCatching{requestTermuxPermission.launch(TERMUX_PERMISSION)}.onFailure{
+      termuxPermissionRequestActive=false
+      notifyJs("onError","Android не смог показать запрос разрешения Termux: ${it.message?:it.javaClass.simpleName}")
+     }
+    }
+   }else{
+    val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,android.net.Uri.parse("package:$packageName"))
+    runCatching{startActivity(intent)}.onFailure{notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message?:it.javaClass.simpleName}")}
+   }
   }}
   @JavascriptInterface fun copyText(value:String){runOnUiThread{val text=value.take(12000);if(text.isNotBlank()){val clipboard=getSystemService(CLIPBOARD_SERVICE) as android.content.ClipboardManager;clipboard.setPrimaryClip(android.content.ClipData.newPlainText("Команды диагностики Ирочки",text));notifyJs("onStatusMessage","Команды диагностики скопированы. Вставь их в Termux вручную.")}}}
   @JavascriptInterface fun toggleModel(){
    runOnUiThread{
     
     if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
+     pendingLocalStartAfterPermission=true
      if(!termuxPermissionRequestActive){termuxPermissionRequestActive=true;requestTermuxPermission.launch(TERMUX_PERMISSION)}
      return@runOnUiThread
     }
