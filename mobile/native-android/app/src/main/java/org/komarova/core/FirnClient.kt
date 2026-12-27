@@ -28,6 +28,16 @@ object FirnClient {
     private const val CONNECT_TIMEOUT_MS = 8_000
     private const val READ_TIMEOUT_MS = 180_000
 
+    /** Reuse the already paired endpoint and Keystore identity for Auto mode. */
+    fun chatPaired(context: Context, payloadJson: String): JSONObject {
+        val prefs = context.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
+        val endpoint = prefs.getString("endpoint", null)
+            ?: throw IllegalStateException("Firn ещё не сопряжён с Ирочкой. Выполните одноразовое сопряжение в режиме Firn.")
+        val fingerprint = prefs.getString("fingerprint", null)
+            ?: throw IllegalStateException("В сохранённом сопряжении Firn отсутствует отпечаток сертификата. Повторите сопряжение по QR.")
+        return chat(context, payloadJson, endpoint, "", fingerprint)
+    }
+
     fun chat(context: Context, payloadJson: String, serverUrl: String, pin: String, fingerprint: String): JSONObject {
         val base = validateEndpoint(serverUrl)
         val normalizedFingerprint = normalizeFingerprint(fingerprint)
