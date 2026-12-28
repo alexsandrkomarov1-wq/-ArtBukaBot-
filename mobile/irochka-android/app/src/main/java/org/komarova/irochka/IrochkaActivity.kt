@@ -67,6 +67,24 @@ class IrochkaActivity : ComponentActivity() {
   else{speechRecognizer?.cancel();notifyJs("onError","Служба распознавания Android не вернула текст за 20 секунд. Проверь выбранную службу распознавания и русский языковой пакет.")}
  }
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
+ private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+  if(granted){
+   notifyJs("onStatusMessage","Samsung выдал Ирочке разрешение Termux. Запускаю собственный локальный runtime…")
+   worker.execute{
+    val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Termux запустился, но модель не появилась в /v1/models.")}
+    runOnUiThread{
+     if(result.isSuccess)notifyJs("onModelStarted","Разрешение получено. Локальная модель Ирочки запущена: ${result.getOrThrow()}")
+     else notifyJs("onError",result.exceptionOrNull()?.message?:"Разрешение получено, но локальный runtime не запустился.")
+    }
+   }
+  }else{
+   val permanentlyDenied=!shouldShowRequestPermissionRationale(TERMUX_PERMISSION)
+   val message=if(permanentlyDenied)
+    "Samsung не выдал разрешение Termux. Открой Настройки → Приложения → Ирочка → Разрешения → Дополнительные разрешения и включи Run commands in Termux environment."
+   else "Разрешение Termux не выдано. Без него Ирочка сможет подключаться к уже работающей локальной модели, но не сможет сама запускать или останавливать Termux."
+   notifyJs("onError",message)
+  }
+ }
  inner class IraBridge {
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
    if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
@@ -218,23 +236,28 @@ class IrochkaActivity : ComponentActivity() {
   }
   val info=runCatching{packageManager.getPermissionInfo(TERMUX_PERMISSION,0)}.getOrNull()
   if(info==null||info.packageName!=TERMUX_PACKAGE){
-   notifyJs("onError","Android не видит разрешение RUN_COMMAND в установленной сборке Termux. Поэтому в разрешениях Ирочки отображается только микрофон. Сборка Termux не объявляет нужное разрешение; сначала нужно проверить версию Termux, не переустанавливая Ирочку и не трогая модель.")
+   notifyJs("onError","Установленная сборка Termux не объявляет разрешение RUN_COMMAND. Samsung не может показать запрос, пока Termux не предоставляет это разрешение. Ирочка и локальная модель не изменены.")
    return
   }
   if((info.protectionLevel and PermissionInfo.PROTECTION_DANGEROUS)==0){
-   notifyJs("onError","Termux объявил RUN_COMMAND, но Android не распознаёт его как пользовательское разрешение. Автоматический запуск остановлен для безопасности.")
+   notifyJs("onError","Termux объявил RUN_COMMAND, но Android не классифицирует его как пользовательское runtime-разрешение. Запуск остановлен для безопасности.")
    return
   }
-  val details=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply{
-   data=Uri.fromParts("package",packageName,null)
+  if(checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED){
+   notifyJs("onStatusMessage","Разрешение Termux уже выдано. Запускаю локальный runtime…")
+   worker.execute{
+    val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Модель не появилась в /v1/models.")}
+    runOnUiThread{if(result.isSuccess)notifyJs("onModelStarted","Локальная модель запущена: ${result.getOrThrow()}")else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
+   }
+   return
   }
-  runCatching{startActivity(details)}.onSuccess{
-   notifyJs("onStatusMessage","Открыл карточку Ирочки. Если Android показывает только микрофон, вернись сюда: проверка уже подтвердила, что Termux объявляет RUN_COMMAND, и тогда проверим установленную версию APK и состояние разрешения.")
-  }.onFailure{
-   notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message}")
+  if(shouldShowRequestPermissionRationale(TERMUX_PERMISSION)){
+   notifyJs("onStatusMessage","Для запуска и остановки собственного Termux-runtime нужно разрешение Run commands in Termux environment. Сейчас появится системный запрос Samsung.")
+  }else{
+   notifyJs("onStatusMessage","Запрашиваю у Samsung разрешение Run commands in Termux environment для управления собственным runtime Ирочки.")
   }
+  requestTermuxPermission.launch(TERMUX_PERMISSION)
  }
-
  private fun ensureLocalServer(){
   if(!loadedModelId().isNullOrBlank())return
   if(!packageInstalled(TERMUX_PACKAGE))throw IOException("Termux не найден на устройстве.")
