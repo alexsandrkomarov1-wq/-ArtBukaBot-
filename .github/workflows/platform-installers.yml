@@ -177,10 +177,14 @@ jobs:
           cp _site_shared/irochka/index.html mobile/irochka-android/app/src/main/assets/irochka/index.html
           cp _site_shared/assets/images/ira-fullbody.webp.b64 mobile/irochka-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
           cp _site_shared/assets/js/ira-page-context.js mobile/irochka-android/app/src/main/assets/assets/js/ira-page-context.js
+          cp _site_shared/assets/js/irochka-travel-vlog.js mobile/irochka-android/app/src/main/assets/assets/js/irochka-travel-vlog.js
           test -s mobile/irochka-android/app/src/main/assets/irochka/index.html
           test -s mobile/irochka-android/app/src/main/assets/assets/js/ira-page-context.js
+          test -s mobile/irochka-android/app/src/main/assets/assets/js/irochka-travel-vlog.js
           test -s mobile/irochka-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
           grep -q '/assets/js/ira-page-context.js' mobile/irochka-android/app/src/main/assets/irochka/index.html
+          grep -q '/assets/js/irochka-travel-vlog.js' mobile/irochka-android/app/src/main/assets/irochka/index.html
+          cmp _site_shared/assets/js/irochka-travel-vlog.js mobile/irochka-android/app/src/main/assets/assets/js/irochka-travel-vlog.js
           grep -q '/assets/images/ira-fullbody.webp.b64' mobile/irochka-android/app/src/main/assets/irochka/index.html
           cmp _site_shared/assets/js/ira-page-context.js mobile/irochka-android/app/src/main/assets/assets/js/ira-page-context.js
           cmp _site_shared/assets/images/ira-fullbody.webp.b64 mobile/irochka-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
