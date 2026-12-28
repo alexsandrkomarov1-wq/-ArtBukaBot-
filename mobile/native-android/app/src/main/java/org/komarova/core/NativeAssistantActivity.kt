@@ -62,12 +62,24 @@ class NativeAssistantActivity : ComponentActivity() {
     private var ttsReady = false
     private var pendingSpeech: String? = null
 
-    private val requestAudioPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+    private val requestMediaPermissions = registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { results ->
         val webRequest = pendingWebPermission
         pendingWebPermission = null
         if (webRequest != null) {
-            if (granted) webRequest.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE)) else webRequest.deny()
-        } else if (waitingForNativeMic) {
+            val audioGranted = !webRequest.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE) ||
+                results[Manifest.permission.RECORD_AUDIO] == true ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED
+            val videoGranted = !webRequest.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE) ||
+                results[Manifest.permission.CAMERA] == true ||
+                ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED
+            if (audioGranted && videoGranted) webRequest.grant(webRequest.resources.filter {
+                it == PermissionRequest.RESOURCE_AUDIO_CAPTURE || it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+            }.toTypedArray()) else webRequest.deny()
+        }
+    }
+
+    private val requestAudioPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (waitingForNativeMic) {
             waitingForNativeMic = false
             if (granted) startNativeRecognition() else notifyJsError("Разрешение на микрофон не выдано")
         }
@@ -282,12 +294,23 @@ class NativeAssistantActivity : ComponentActivity() {
                 runOnUiThread {
                     val trustedOrigin = request.origin.scheme == "https" && request.origin.host == "localhost"
                     val wantsAudio = request.resources.contains(PermissionRequest.RESOURCE_AUDIO_CAPTURE)
-                    if (!trustedOrigin || !wantsAudio) request.deny()
-                    else if (ContextCompat.checkSelfPermission(this@NativeAssistantActivity, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) {
-                        request.grant(arrayOf(PermissionRequest.RESOURCE_AUDIO_CAPTURE))
+                    val wantsVideo = request.resources.contains(PermissionRequest.RESOURCE_VIDEO_CAPTURE)
+                    val supportedOnly = request.resources.all {
+                        it == PermissionRequest.RESOURCE_AUDIO_CAPTURE || it == PermissionRequest.RESOURCE_VIDEO_CAPTURE
+                    }
+                    if (!trustedOrigin || !supportedOnly || (!wantsAudio && !wantsVideo)) {
+                        request.deny()
+                        return@runOnUiThread
+                    }
+                    val missing = buildList {
+                        if (wantsAudio && ContextCompat.checkSelfPermission(this@NativeAssistantActivity, Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) add(Manifest.permission.RECORD_AUDIO)
+                        if (wantsVideo && ContextCompat.checkSelfPermission(this@NativeAssistantActivity, Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) add(Manifest.permission.CAMERA)
+                    }
+                    if (missing.isEmpty()) {
+                        request.grant(request.resources)
                     } else {
                         pendingWebPermission = request
-                        requestAudioPermission.launch(Manifest.permission.RECORD_AUDIO)
+                        requestMediaPermissions.launch(missing.toTypedArray())
                     }
                 }
             }
