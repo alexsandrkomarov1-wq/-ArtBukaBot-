@@ -2,6 +2,8 @@ package org.komarova.irochka
 
 import android.Manifest
 import android.content.Intent
+import android.net.Uri
+import android.content.pm.PermissionInfo
 import android.content.pm.PackageManager
 import android.os.Build
 import android.os.Bundle
@@ -129,7 +131,7 @@ class IrochkaActivity : ComponentActivity() {
     worker.execute{
      val active=loadedModelId()
      if(active.isNullOrBlank()&&checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-      runOnUiThread{notifyJs("onStatusMessage","Интерфейс Ирочки доступен. Для автоматического запуска локальной модели нужно разрешение Termux; уже работающий локальный сервер можно использовать без него.")}
+      runOnUiThread{requestTermuxPermissionHelp()}
      }else if(active.isNullOrBlank()){
       val result=runCatching{ensureLocalServer();val id=loadedModelId()?:throw IOException("Runtime запущен, но модель не появилась в /v1/models.");id to modelStartedByIra}
       runOnUiThread{if(result.isSuccess){val (id,owned)=result.getOrThrow();notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через Termux: $id" else "Подключена уже работающая внешняя модель: $id.")}else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
@@ -209,6 +211,30 @@ class IrochkaActivity : ComponentActivity() {
   }
   notifyJs("onError","Не удалось открыть настройки голосового ввода Android.")
  }
+ private fun requestTermuxPermissionHelp(){
+  if(!packageInstalled(TERMUX_PACKAGE)){
+   notifyJs("onError","Termux не найден. Установи и открой Termux один раз; остальные функции Ирочки останутся доступны.")
+   return
+  }
+  val info=runCatching{packageManager.getPermissionInfo(TERMUX_PERMISSION,0)}.getOrNull()
+  if(info==null||info.packageName!=TERMUX_PACKAGE){
+   notifyJs("onError","Android не видит разрешение RUN_COMMAND в установленной сборке Termux. Поэтому в разрешениях Ирочки отображается только микрофон. Сборка Termux не объявляет нужное разрешение; сначала нужно проверить версию Termux, не переустанавливая Ирочку и не трогая модель.")
+   return
+  }
+  if((info.protectionLevel and PermissionInfo.PROTECTION_DANGEROUS)==0){
+   notifyJs("onError","Termux объявил RUN_COMMAND, но Android не распознаёт его как пользовательское разрешение. Автоматический запуск остановлен для безопасности.")
+   return
+  }
+  val details=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply{
+   data=Uri.fromParts("package",packageName,null)
+  }
+  runCatching{startActivity(details)}.onSuccess{
+   notifyJs("onStatusMessage","Открыл карточку Ирочки. Если Android показывает только микрофон, вернись сюда: проверка уже подтвердила, что Termux объявляет RUN_COMMAND, и тогда проверим установленную версию APK и состояние разрешения.")
+  }.onFailure{
+   notifyJs("onError","Не удалось открыть настройки разрешений Ирочки: ${it.message}")
+  }
+ }
+
  private fun ensureLocalServer(){
   if(!loadedModelId().isNullOrBlank())return
   if(!packageInstalled(TERMUX_PACKAGE))throw IOException("Termux не найден на устройстве.")
