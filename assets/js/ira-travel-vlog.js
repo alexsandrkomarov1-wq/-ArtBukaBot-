@@ -1,0 +1,194 @@
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const panel = $("ira-travel-vlog");
+  if (!panel) return;
+
+  const preview = $("ira-travel-preview");
+  const status = $("ira-travel-status");
+  const cameraButton = $("ira-travel-camera");
+  const switchButton = $("ira-travel-switch");
+  const recordButton = $("ira-travel-record");
+  const pauseButton = $("ira-travel-pause");
+  const stopButton = $("ira-travel-stop");
+  const review = $("ira-travel-review");
+  const reviewPlayer = $("ira-travel-review-player");
+  const caption = $("ira-travel-caption");
+  const publishButton = $("ira-travel-publish");
+  const discardButton = $("ira-travel-discard");
+  const chat = $("assistant-answer");
+
+  let stream = null;
+  let recorder = null;
+  let chunks = [];
+  let facingMode = "environment";
+  let finishedBlob = null;
+  let finishedUrl = null;
+  let published = false;
+
+  const setStatus = (message) => { status.textContent = message; };
+  const stopTracks = () => {
+    if (stream) stream.getTracks().forEach((track) => track.stop());
+    stream = null;
+    preview.srcObject = null;
+    preview.hidden = true;
+  };
+  const setCameraState = (active) => {
+    cameraButton.disabled = active;
+    switchButton.disabled = !active || Boolean(recorder && recorder.state !== "inactive");
+    recordButton.disabled = !active || !window.MediaRecorder;
+    stopButton.disabled = !active && !(recorder && recorder.state !== "inactive");
+  };
+  const clearReview = () => {
+    if (finishedUrl) URL.revokeObjectURL(finishedUrl);
+    finishedUrl = null;
+    finishedBlob = null;
+    reviewPlayer.removeAttribute("src");
+    reviewPlayer.load();
+    review.hidden = true;
+    published = false;
+  };
+
+  async function startCamera() {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      setStatus("Камера недоступна. Открой приложение в защищённом контексте HTTPS.");
+      return;
+    }
+    cameraButton.disabled = true;
+    setStatus("Запрашиваю доступ к камере и микрофону…");
+    try {
+      stream = await navigator.mediaDevices.getUserMedia({
+        video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
+        audio: { echoCancellation: true, noiseSuppression: true }
+      });
+      preview.srcObject = stream;
+      preview.hidden = false;
+      await preview.play();
+      setCameraState(true);
+      setStatus("Камера и микрофон включены. Можно начинать съёмку.");
+    } catch (error) {
+      stopTracks();
+      cameraButton.disabled = false;
+      const message = error && error.name === "NotAllowedError"
+        ? "Нет разрешения на камеру или микрофон. Разреши оба доступа в настройках приложения."
+        : error && error.name === "NotFoundError"
+          ? "Камера или микрофон не найдены."
+          : "Не удалось включить камеру: " + (error && error.message ? error.message : "ошибка устройства");
+      setStatus(message);
+    }
+  }
+
+  cameraButton.addEventListener("click", startCamera);
+
+  switchButton.addEventListener("click", async () => {
+    if (!stream || (recorder && recorder.state !== "inactive")) return;
+    facingMode = facingMode === "environment" ? "user" : "environment";
+    stopTracks();
+    await startCamera();
+  });
+
+  recordButton.addEventListener("click", () => {
+    if (!stream || !window.MediaRecorder) return;
+    clearReview();
+    const mimeType = [
+      "video/webm;codecs=vp9,opus",
+      "video/webm;codecs=vp8,opus",
+      "video/webm"
+    ].find((type) => MediaRecorder.isTypeSupported(type));
+    try {
+      recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
+      chunks = [];
+      recorder.addEventListener("dataavailable", (event) => {
+        if (event.data && event.data.size) chunks.push(event.data);
+      });
+      recorder.addEventListener("stop", () => {
+        finishedBlob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
+        chunks = [];
+        finishedUrl = URL.createObjectURL(finishedBlob);
+        reviewPlayer.src = finishedUrl;
+        review.hidden = false;
+        recordButton.disabled = true;
+        pauseButton.disabled = true;
+        stopButton.disabled = true;
+        switchButton.disabled = true;
+        stopTracks();
+        cameraButton.disabled = false;
+        setStatus("Запись готова. Просмотри ролик и опубликуй его в чате.");
+      });
+      recorder.start(1000);
+      recordButton.disabled = true;
+      pauseButton.disabled = false;
+      stopButton.disabled = false;
+      switchButton.disabled = true;
+      setStatus("Идёт запись видео со звуком. Нажми «Пауза» или «Завершить».");
+    } catch (error) {
+      setStatus("Не удалось начать запись: " + (error.message || String(error)));
+    }
+  });
+
+  pauseButton.addEventListener("click", () => {
+    if (!recorder) return;
+    if (recorder.state === "recording") {
+      recorder.pause();
+      pauseButton.textContent = "Продолжить";
+      setStatus("Запись приостановлена.");
+    } else if (recorder.state === "paused") {
+      recorder.resume();
+      pauseButton.textContent = "Пауза";
+      setStatus("Запись продолжается.");
+    }
+  });
+
+  stopButton.addEventListener("click", () => {
+    if (recorder && recorder.state !== "inactive") {
+      recorder.stop();
+      setStatus("Собираю видеоролик…");
+    } else {
+      stopTracks();
+      setCameraState(false);
+      cameraButton.disabled = false;
+      setStatus("Камера выключена.");
+    }
+  });
+
+  publishButton.addEventListener("click", () => {
+    if (!finishedBlob || !finishedUrl || published || !chat) return;
+    const message = document.createElement("article");
+    message.className = "assistant-message user ira-travel-vlog__message";
+    const text = document.createElement("p");
+    text.textContent = caption.value.trim() || "Путешествие Ирочки";
+    const player = document.createElement("video");
+    player.controls = true;
+    player.playsInline = true;
+    player.preload = "metadata";
+    player.src = finishedUrl;
+    player.style.display = "block";
+    player.style.width = "min(100%, 560px)";
+    player.style.maxHeight = "60vh";
+    player.style.borderRadius = "12px";
+    const download = document.createElement("a");
+    download.href = finishedUrl;
+    download.download = "irochka-travel-" + new Date().toISOString().replace(/[:.]/g, "-") + ".webm";
+    download.textContent = "Скачать видео";
+    download.style.display = "inline-block";
+    download.style.marginTop = ".5rem";
+    message.append(text, player, download);
+    chat.appendChild(message);
+    chat.scrollTop = chat.scrollHeight;
+    published = true;
+    publishButton.disabled = true;
+    setStatus("Видео добавлено в переписку на этом устройстве.");
+  });
+
+  discardButton.addEventListener("click", () => {
+    clearReview();
+    cameraButton.disabled = false;
+    setStatus("Черновик видео удалён.");
+  });
+
+  window.addEventListener("pagehide", () => {
+    if (recorder && recorder.state !== "inactive") recorder.stop();
+    stopTracks();
+    if (finishedUrl) URL.revokeObjectURL(finishedUrl);
+  });
+})();
