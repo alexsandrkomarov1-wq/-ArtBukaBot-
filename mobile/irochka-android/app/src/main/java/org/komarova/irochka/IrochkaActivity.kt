@@ -113,13 +113,13 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun speak(text:String){runOnUiThread{val msg=text.take(1800);if(ttsReady)speakNative(msg)else pendingSpeech=msg}}
   @JavascriptInterface fun stopSpeaking(){runOnUiThread{pendingSpeech=null;textToSpeech?.stop()}}
   @JavascriptInterface fun openChrome(url:String){
-   val target=runCatching{android.net.Uri.parse(url)}.getOrElse{return}
-   if(target.scheme!="https"||target.host !in setOf("www.google.com","google.com"))return
+   val target=runCatching{android.net.Uri.parse(url.trim())}.getOrElse{return}
+   if(target.scheme!="https"||target.host.isNullOrBlank()||!target.userInfo.isNullOrBlank())return
    runOnUiThread{
-    val intent=Intent(Intent.ACTION_VIEW,target).apply{setPackage("com.android.chrome")}
-    try{startActivity(intent)}catch(_:Exception){
+    val chromeIntent=Intent(Intent.ACTION_VIEW,target).apply{setPackage("com.android.chrome")}
+    try{startActivity(chromeIntent)}catch(_:Exception){
      runCatching{startActivity(Intent(Intent.ACTION_VIEW,target))}
-      .onFailure{notifyJs("onStatusMessage","Google Chrome не найден и Android не смог открыть ссылку другим браузером.")}
+      .onFailure{notifyJs("onStatusMessage","Google Chrome недоступен, и Android не смог открыть HTTPS-ссылку другим браузером.")}
     }
    }
   }
