@@ -18,6 +18,7 @@ ai_mode = read("assets/js/ira-ai-mode.js")
 ai_bridge = read("tools/local-ai-bridge.ps1")
 page_context = read("assets/js/ira-page-context.js")
 android = read("mobile/native-android/app/src/main/java/org/komarova/core/NativeAssistantActivity.kt")
+android_runtime = read("mobile/native-android/app/src/main/assets/termux/komarova-core-llama-control.sh")
 manifest = read("mobile/native-android/app/src/main/AndroidManifest.xml")
 desktop = read("desktop/main.cjs")
 pwa_install = read("assets/js/pwa-install.js")
@@ -50,6 +51,8 @@ checks = {
     "Android local-runtime ownership prevents stopping external model processes": "modelStartedByCore" in android and "onExternalModel" in android and "чужой процесс" in android and "komarova-core-llama-control.sh" in android,
     "Android assistant displays a native local-model start/stop control": 'assistant-local-model-toggle' in runtime and 'nativeVoice.toggleModel()' in runtime and 'onModelStarted:' in runtime and 'onModelStopped:' in runtime,
     "Android package visibility explicitly includes Termux": '<package android:name="com.termux" />' in manifest,
+    "Termux controller starts only loopback llama-server with Snapdragon linker libraries": 'LD_LIBRARY_PATH="$PREFIX/lib:$PREFIX/lib/node_modules/@mmmbuto/llama-cpp-termux-snapdragon/libexec' in android_runtime and '--host 127.0.0.1 --port 8080' in android_runtime,
+    "Termux controller never kills an unverified process": 'process_matches "$PID" "$MODEL" "$SERVER"' in android_runtime and "чужие процессы не трогаю" in android_runtime,
     "Android bridge exposes startListening and speak": "fun startListening()" in android and "fun speak(text: String)" in android,
     "Android supports a hands-free voice conversation that resumes listening after spoken replies": "fun stopListening()" in android and "private fun stopNativeRecognition()" in android and "restartVoiceConversation()" in runtime and "onSpeechDone" in runtime and "«Стоп»" in runtime,
     "Android Auto mode reuses a saved Firn pairing before trying local PocketPal": "fun chatAuto(" in android and "FirnClient.chatPaired" in android and "firnRequest(true)" in runtime and "return await pocketpalRequest()" in runtime,
@@ -63,7 +66,7 @@ checks = {
     "photo canvas visibly animates and resumes after page restoration": "pageshow" in avatar and "Math.sin(now * .0009) * .022" in avatar and "Math.sin(now * .009) * .012" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261227-handsfree-firn-auto-1" in page and "20261224-firn-android-1" in page and "20261226-command-guide-1" in page,
+    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261228-android-termux-runtime-toggle-1" in page and "20261224-firn-android-1" in page and "20261226-command-guide-1" in page,
     "cloud config failure is reported separately and does not mislabel local AI as unavailable": "Облачный резерв недоступен" in ai_mode and 'selectedMode==="local"||selectedMode==="pocketpal"' in ai_mode,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
@@ -193,7 +196,7 @@ checks.update({
     "Ira state is reported to the floating launcher": 'kc-ira-state' in read("assets/js/live-assistant.js") and 'launcher.dataset.state = data.state' in read("assets/js/assistant-floating-panel.js"),
     "embedded Ira panel retains the chat and microphone card": 'html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:block!important}' in page,
     "Ira chat history and draft are restored from local storage": 'kc-ira-dialogue-v1' in read("assets/js/live-assistant.js") and 'kc-ira-draft-v1' in read("assets/js/live-assistant.js") and 'restoreDialogueHistory()' in read("assets/js/live-assistant.js"),
-    "Updated Ira voice and navigation assets have cache-busting versions": '20261226-ira-overlay-three-mode-1' in read("_layouts/default.html") and '20261227-handsfree-firn-auto-1' in read("assistant/index.md"),
+    "Updated Ira voice and navigation assets have cache-busting versions": '20261226-ira-overlay-three-mode-1' in read("_layouts/default.html") and '20261228-android-termux-runtime-toggle-1' in read("assistant/index.md"),
 })
 checks.update({
     "desktop assistant exposes top-right settings panel with requested sections": 'id="ira-settings-toggle"' in page and 'id="ira-settings-panel"' in page and "Мои устройства" in page and "Утренний эфир" in page and "РБК Новости" in page and "Автоматический режим" in page,
