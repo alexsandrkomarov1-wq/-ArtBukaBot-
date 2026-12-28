@@ -70,6 +70,7 @@ checks = {
     "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261228-android-termux-runtime-toggle-1" in page and "20261224-firn-android-1" in page and "20261226-command-guide-1" in page,
     "cloud config failure is reported separately and does not mislabel local AI as unavailable": "Облачный резерв недоступен" in ai_mode and 'selectedMode==="local"||selectedMode==="pocketpal"' in ai_mode,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
+    "Android assistant WebView grants camera and microphone only after their native runtime permissions": "RESOURCE_VIDEO_CAPTURE" in android and "RESOURCE_AUDIO_CAPTURE" in android and "requestMediaPermissions" in android and "Manifest.permission.CAMERA" in android and "Manifest.permission.RECORD_AUDIO" in android and "android.permission.CAMERA" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
     "Windows grants audio and video capture only to its local first-party origin": "setPermissionRequestHandler" in desktop and "supportedMedia" in desktop and 'type === "audio" || type === "video"' in desktop and "127.0.0.1:43871" in desktop,
     "Windows desktop exposes GPU and local model diagnostics over trusted loopback IPC": 'ipcMain.handle("assistant:diagnostics"' in desktop and 'app.getGPUInfo("basic")' in desktop and 'inferenceOffload: "not-reported"' in desktop,
