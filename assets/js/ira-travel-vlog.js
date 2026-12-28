@@ -25,6 +25,7 @@
   let finishedBlob = null;
   let finishedUrl = null;
   let published = false;
+  const retainedUrls = [];
 
   const setStatus = (message) => { status.textContent = message; };
   const stopTracks = () => {
@@ -40,13 +41,14 @@
     stopButton.disabled = !active && !(recorder && recorder.state !== "inactive");
   };
   const clearReview = () => {
-    if (finishedUrl) URL.revokeObjectURL(finishedUrl);
     finishedUrl = null;
     finishedBlob = null;
     reviewPlayer.removeAttribute("src");
     reviewPlayer.load();
     review.hidden = true;
     published = false;
+    publishButton.disabled = false;
+    pauseButton.textContent = "Пауза";
   };
 
   async function startCamera() {
@@ -105,6 +107,7 @@
         finishedBlob = new Blob(chunks, { type: recorder.mimeType || "video/webm" });
         chunks = [];
         finishedUrl = URL.createObjectURL(finishedBlob);
+        retainedUrls.push(finishedUrl);
         reviewPlayer.src = finishedUrl;
         review.hidden = false;
         recordButton.disabled = true;
@@ -189,6 +192,6 @@
   window.addEventListener("pagehide", () => {
     if (recorder && recorder.state !== "inactive") recorder.stop();
     stopTracks();
-    if (finishedUrl) URL.revokeObjectURL(finishedUrl);
+    retainedUrls.forEach((url) => URL.revokeObjectURL(url));
   });
 })();
