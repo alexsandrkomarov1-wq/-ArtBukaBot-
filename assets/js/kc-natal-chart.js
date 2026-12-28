@@ -154,7 +154,7 @@ function render(data){
  const save=node("button","kc-natal-save","Сохранить карту на этом устройстве");save.type="button";save.addEventListener("click",()=>saveProfile(data));output.append(save);
 }
 function saveProfile(data){
- try{const a=JSON.parse(localStorage.getItem(KEY)||"[]"),name=(profileName.value||"").trim()||data.place||"Натальная карта";a.unshift({id:"natal-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name:name.slice(0,60),savedAt:new Date().toISOString(),data:data});localStorage.setItem(KEY,JSON.stringify(a.slice(0,30)));status.textContent="Профиль «"+name+"» сохранён локально на этом устройстве.";loadHistory();}
+ try{const a=JSON.parse(localStorage.getItem(KEY)||"[]"),name=(profileName.value||"").trim()||data.place||"Натальная карта";a.unshift({id:"natal-"+Date.now()+"-"+Math.random().toString(36).slice(2,7),name:name.slice(0,60),savedAt:new Date().toISOString(),data:data});localStorage.setItem(KEY,JSON.stringify(a));status.textContent="Профиль «"+name+"» сохранён локально на этом устройстве.";loadHistory();}
  catch(e){status.textContent="Локальное хранилище недоступно. Расчёт при этом выполнен.";}
 }
 function loadHistory(){
