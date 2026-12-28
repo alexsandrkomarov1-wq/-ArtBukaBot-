@@ -41,6 +41,20 @@ function restartVoiceConversation(){
  },550);
 }
 if(pocketPalBridge){const localBridgeLink=$("assistant-local-bridge");if(localBridgeLink)localBridgeLink.hidden=true;}
+if(nativeVoice&&typeof nativeVoice.toggleModel==="function"){
+ const controls=$("assistant-mic")?.parentElement;
+ if(controls&&!$("assistant-local-model-toggle")){
+  const toggle=document.createElement("button");
+  toggle.type="button";toggle.id="assistant-local-model-toggle";toggle.className="assistant-chip";
+  toggle.textContent="Запустить локальный ИИ";
+  toggle.addEventListener("click",()=>{toggle.disabled=true;toggle.textContent="Проверяю локальный ИИ…";nativeVoice.toggleModel();});
+  controls.appendChild(toggle);
+ }
+}
+function updateNativeModelButton(label,disabled=false){
+ const button=$("assistant-local-model-toggle");if(!button)return;
+ button.textContent=label;button.disabled=disabled;
+}
 function avatarState(state){
   if(avatarPanel){
     avatarPanel.classList.toggle("is-speaking",state==="speaking");
