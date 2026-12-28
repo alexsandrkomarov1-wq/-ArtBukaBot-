@@ -50,7 +50,7 @@ class NativeAssistantActivity : ComponentActivity() {
             runtimeWorker.execute { startOwnedLocalRuntime() }
         } else if (!granted) {
             startAfterTermuxPermission = false
-            notifyJsError("Разрешение Run commands in Termux environment не выдано. Локальный сервер не запускался.")
+            notifyModelCallback("onModelError", "Разрешение Run commands in Termux environment не выдано. Локальный сервер не запускался.")
         }
     }
     private var pendingWebPermission: PermissionRequest? = null
@@ -127,7 +127,7 @@ class NativeAssistantActivity : ComponentActivity() {
                         runtimePrefs.edit().putBoolean("termux_owned", false).apply()
                         notifyModelCallback("onModelStopped", "Собственный локальный сервер KOMAROVA_CORE остановлен.")
                     } else {
-                        notifyJsError("Termux не подтвердил остановку собственного сервера. Чужие процессы не затрагивались.")
+                        notifyModelCallback("onModelError", "Termux не подтвердил остановку собственного сервера. Чужие процессы не затрагивались.")
                     }
                     return@execute
                 }
@@ -300,16 +300,16 @@ class NativeAssistantActivity : ComponentActivity() {
 
     private fun requestTermuxAccessAndStart() {
         if (runCatching { packageManager.getPackageInfo(termuxPackage, 0) }.isFailure) {
-            notifyJsError("Termux не найден. Установите и один раз откройте Termux; остальные функции Ирочки останутся доступны.")
+            notifyModelCallback("onModelError", "Termux не найден. Установите и один раз откройте Termux; остальные функции Ирочки останутся доступны.")
             return
         }
         val permissionInfo = runCatching { packageManager.getPermissionInfo(termuxPermission, 0) }.getOrNull()
         if (permissionInfo == null || permissionInfo.packageName != termuxPackage) {
-            notifyJsError("Установленная сборка Termux не объявляет RUN_COMMAND. Android не может выдать это разрешение для запуска команд.")
+            notifyModelCallback("onModelError", "Установленная сборка Termux не объявляет RUN_COMMAND. Android не может выдать это разрешение для запуска команд.")
             return
         }
         if ((permissionInfo.protectionLevel and PermissionInfo.PROTECTION_DANGEROUS) == 0) {
-            notifyJsError("Termux объявил RUN_COMMAND, но Android не классифицирует его как пользовательское runtime-разрешение. Запуск остановлен.")
+            notifyModelCallback("onModelError", "Termux объявил RUN_COMMAND, но Android не классифицирует его как пользовательское runtime-разрешение. Запуск остановлен.")
             return
         }
         if (ContextCompat.checkSelfPermission(this, termuxPermission) == PackageManager.PERMISSION_GRANTED) {
@@ -349,7 +349,7 @@ class NativeAssistantActivity : ComponentActivity() {
                 modelStartedByCore = false
                 runtimePrefs.edit().putBoolean("termux_owned", false).apply()
             }
-            notifyJsError(error.message ?: "Не удалось запустить локальный ИИ через Termux.")
+            notifyModelCallback("onModelError", error.message ?: "Не удалось запустить локальный ИИ через Termux.")
         }
     }
 
