@@ -127,7 +127,7 @@ permalink: /sky-atlas/
   <p class="kc-sky-note">Астрономические координаты — вычисляемые физические данные. Знаки, дома, аспекты, Таро и гороскоп — отдельный символический слой без доказанной предсказательной силы. Интернет-справки и погода являются дополнительными источниками; отсутствие сети не блокирует локальные расчёты и сохранённые данные.</p>
 </section>
 <script src="{{ '/assets/js/vendor/astronomy.browser.min.js' | relative_url }}?v=2.1.19" defer></script>
-<script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261229-natal-time-2" defer></script>
+<script src="{{ '/assets/js/kc-natal-engine.js' | relative_url }}?v=20261229-natal-time-3" defer></script>
 <script src="{{ '/assets/js/kc-astrology-dictionary.js' | relative_url }}?v=20261226-1" defer></script>
 <script src="{{ '/assets/js/kc-natal-chart.js' | relative_url }}?v=20261229-natal-preserve-1" defer></script>
 <script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
