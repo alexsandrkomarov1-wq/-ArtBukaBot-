@@ -90,7 +90,7 @@
   function wallTimeToUtc(dateText,timeText,zone){
     if(!zone)throw new Error("Укажи часовой пояс места рождения.");
     const d=String(dateText||"").split("-").map(Number),t=String(timeText||"").split(":").map(Number);
-    if(d.length!==3||t.length!==2||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateText)||!/^\\d{2}:\\d{2}$/.test(timeText))throw new Error("Проверь дату и время рождения.");
+    if(d.length!==3||t.length!==2||!/^\d{4}-\d{2}-\d{2}$/.test(dateText)||!/^\d{2}:\d{2}$/.test(timeText))throw new Error("Проверь дату и время рождения.");
     const [year,month,day]=d,[hour,minute]=t;
     const wall=Date.UTC(year,month-1,day,hour,minute,0);
     const normalized=new Date(wall);
