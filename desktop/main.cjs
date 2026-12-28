@@ -38,11 +38,13 @@ function configureVoicePermissions() {
   session.defaultSession.setPermissionRequestHandler((webContents, permission, callback, details) => {
     let origin = "";
     try { origin = new URL(webContents.getURL()).origin; } catch (_) {}
-    const audioOnly = permission === "media" && Array.isArray(details?.mediaTypes) && details.mediaTypes.includes("audio") && !details.mediaTypes.includes("video");
-    callback(origin === "http://127.0.0.1:43871" && audioOnly);
+    const requested = Array.isArray(details?.mediaTypes) ? details.mediaTypes : [];
+    const supportedMedia = requested.length > 0 && requested.every(type => type === "audio" || type === "video");
+    callback(origin === "http://127.0.0.1:43871" && permission === "media" && supportedMedia);
   });
   session.defaultSession.setPermissionCheckHandler((_webContents, permission, origin, details) => {
-    return permission === "media" && origin === "http://127.0.0.1:43871" && details?.mediaType === "audio";
+    return permission === "media" && origin === "http://127.0.0.1:43871" &&
+      (details?.mediaType === "audio" || details?.mediaType === "video");
   });
 }
 
