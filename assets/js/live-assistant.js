@@ -49,6 +49,7 @@ if(nativeVoice&&typeof nativeVoice.toggleModel==="function"){
   toggle.textContent="Запустить локальный ИИ";
   toggle.addEventListener("click",()=>{toggle.disabled=true;toggle.textContent="Проверяю локальный ИИ…";nativeVoice.toggleModel();});
   controls.appendChild(toggle);
+  nativeVoice.refreshModelStatus?.();
  }
 }
 function updateNativeModelButton(label,disabled=false){
