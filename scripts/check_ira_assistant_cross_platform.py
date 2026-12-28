@@ -198,7 +198,7 @@ checks.update({
     "Ira state is reported to the floating launcher": 'kc-ira-state' in read("assets/js/live-assistant.js") and 'launcher.dataset.state = data.state' in read("assets/js/assistant-floating-panel.js"),
     "embedded Ira panel retains the chat and microphone card": 'html.kc-ira-embedded .assistant-grid>.assistant-card:nth-child(2){display:block!important}' in page,
     "Ira chat history and draft are restored from local storage": 'kc-ira-dialogue-v1' in read("assets/js/live-assistant.js") and 'kc-ira-draft-v1' in read("assets/js/live-assistant.js") and 'restoreDialogueHistory()' in read("assets/js/live-assistant.js"),
-    "Updated Ira voice and navigation assets have cache-busting versions": '20261226-ira-overlay-three-mode-1' in read("_layouts/default.html") and '20261228-android-termux-runtime-toggle-1' in read("assistant/index.md"),
+    "Updated Ira voice and navigation assets have cache-busting versions": '20261229-ira-desktop-panel-2' in read("_layouts/default.html") and '20261228-android-termux-runtime-toggle-1' in read("assistant/index.md"),
 })
 checks.update({
     "desktop assistant exposes top-right settings panel with requested sections": 'id="ira-settings-toggle"' in page and 'id="ira-settings-panel"' in page and "Мои устройства" in page and "Утренний эфир" in page and "РБК Новости" in page and "Автоматический режим" in page,
@@ -206,7 +206,7 @@ checks.update({
     "Ira settings do not claim a production cross-device registry": "Общий реестр устройств ещё не развёрнут" in read("assets/js/ira-assistant-settings.js"),
     "Ira settings clear only assistant/search history and Ira-specific cache": "kc-ira-(dialogue|draft|search|search-history)" in read("assets/js/ira-assistant-settings.js") and "ira-assistant|ira-search" in read("assets/js/ira-assistant-settings.js") and "kc-ira-memory" not in read("assets/js/ira-assistant-settings.js"),
     "Ira wake phrase is explicit opt-in and uses Russian speech recognition": 'id="ira-wake-word"' in page and "SpeechRecognition" in read("assets/js/ira-assistant-settings.js") and 'lang = "ru-RU"' in read("assets/js/ira-assistant-settings.js"),
-    "Ira settings script is cached for offline use": '"/assets/js/ira-assistant-settings.js"' in read("service-worker.js") and "komarova-core-offline-v110" in read("service-worker.js"),
+    "Ira settings script is cached for offline use": '"/assets/js/ira-assistant-settings.js"' in read("service-worker.js") and "komarova-core-offline-v111" in read("service-worker.js"),
     "normal click on Ira floating launcher opens chat without requesting microphone": 'if (panel.hidden) openPanel();' in read("assets/js/assistant-floating-panel.js") and 'kc-ira-start-listening' not in read("assets/js/assistant-floating-panel.js").split('launcher.addEventListener("click", () => {', 1)[1].split('// Long press', 1)[0],
     "wake phrase pauses when the embedded assistant panel is closed": "wakeAllowed" in read("assets/js/ira-assistant-settings.js") and "kc-ira-panel-visibility" in read("assets/js/assistant-floating-panel.js"),
     "wake phrase matching supports Russian Unicode letters": "ирочк[аеиу]?" in read("assets/js/ira-assistant-settings.js") and "\\p{L}" in read("assets/js/ira-assistant-settings.js"),
