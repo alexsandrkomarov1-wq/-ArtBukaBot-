@@ -74,6 +74,37 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
   </section>
  </div>
 </section>
+<section class="ira-travel-vlog" id="ira-travel-vlog" aria-labelledby="ira-travel-title">
+ <div class="ira-travel-vlog__heading"><div><h2 id="ira-travel-title">Путешествие Ирочки</h2><p>Снимай прогулку, добавь подпись и опубликуй ролик сообщением в этом чате.</p></div><span class="ira-travel-vlog__live" id="ira-travel-status" role="status">Камера выключена</span></div>
+ <video id="ira-travel-preview" class="ira-travel-vlog__preview" autoplay muted playsinline hidden aria-label="Предпросмотр камеры"></video>
+ <div class="ira-travel-vlog__controls">
+  <button type="button" class="assistant-chip" id="ira-travel-camera">Включить камеру</button>
+  <button type="button" class="assistant-chip" id="ira-travel-switch" disabled>Сменить камеру</button>
+  <button type="button" class="assistant-chip" id="ira-travel-record" disabled>Начать запись</button>
+  <button type="button" class="assistant-chip" id="ira-travel-pause" disabled>Пауза</button>
+  <button type="button" class="assistant-chip" id="ira-travel-stop" disabled>Завершить</button>
+ </div>
+ <div id="ira-travel-review" class="ira-travel-vlog__review" hidden>
+  <video id="ira-travel-review-player" controls playsinline></video>
+  <label for="ira-travel-caption">Подпись к путешествию</label>
+  <textarea id="ira-travel-caption" maxlength="500" rows="2" placeholder="Например: Сегодня гуляем по городу…"></textarea>
+  <div class="ira-travel-vlog__controls"><button type="button" class="assistant-chip" id="ira-travel-publish">Опубликовать в чате</button><button type="button" class="assistant-chip" id="ira-travel-discard">Удалить запись</button></div>
+  <p class="assistant-note">Перед публикацией можно просмотреть ролик. Сейчас публикация добавляет видео в эту переписку на данном устройстве; общий сетевой чат и передача другим участникам ещё не подключены.</p>
+ </div>
+</section>
+<style>
+.ira-travel-vlog{margin:1rem 0;padding:1rem;border:1px solid #d8cde2;border-radius:16px;background:#faf8fc}
+.ira-travel-vlog__heading{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap}
+.ira-travel-vlog__heading h2{margin:0 0 .25rem;font-size:1.1rem}.ira-travel-vlog__heading p{margin:0;color:#71647d;font-size:.86rem}
+.ira-travel-vlog__live{font-size:.8rem;color:#51465f;padding:.35rem .6rem;border-radius:20px;background:#eee7f5}
+.ira-travel-vlog__preview,.ira-travel-vlog__review video{display:block;width:100%;max-height:58vh;object-fit:contain;background:#17131b;border-radius:12px;margin:.8rem 0}
+.ira-travel-vlog__controls{display:flex;gap:.5rem;flex-wrap:wrap;margin-top:.7rem}
+.ira-travel-vlog button:disabled{opacity:.45;cursor:not-allowed}
+.ira-travel-vlog__review label{display:block;font-weight:600;margin:.6rem 0 .3rem}
+.ira-travel-vlog__review textarea{box-sizing:border-box;width:100%;border:1px solid #d8cde2;border-radius:10px;padding:.7rem;font:inherit}
+.ira-travel-vlog__review[hidden],.ira-travel-vlog__preview[hidden]{display:none}
+@media(max-width:600px){.ira-travel-vlog{padding:.75rem}.ira-travel-vlog__controls button{flex:1 1 42%}}
+</style>
 <div class="assistant-grid">
 <section class="assistant-card"><div class="assistant-avatar" data-avatar-source="{{ '/assets/images/ira-fullbody.webp.b64' | relative_url }}"><div class="assistant-figure"><canvas data-ira-3d width="320" height="480" hidden aria-label="Полнофигурный образ Ирочки в интерактивной сцене с эффектом глубины" tabindex="0"></canvas><img class="assistant-fullbody" alt="Ирочка" width="192" height="288" loading="eager" decoding="async"><svg class="ira-eye-overlay" viewBox="0 0 192 288" aria-hidden="true"><defs><linearGradient id="ira-lid-tone" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e7b6a2"/><stop offset="1" stop-color="#d49a88"/></linearGradient></defs><g class="ira-blink-lids"><path d="M88.5 18.9 Q92.7 15.8 97 18.9 Q92.7 20.1 88.5 18.9Z" fill="url(#ira-lid-tone)"/><path d="M99.1 18.9 Q103.3 15.8 107.5 18.9 Q103.3 20.1 107.5 18.9Z" fill="url(#ira-lid-tone)"/></g></svg></div><button type="button" class="ira-appearance-button" id="ira-appearance" data-ira-appearance>Образ: Естественный</button></div></section><section class="assistant-card assistant-chat-card"><button type="button" class="assistant-chip" data-assistant-prompt="Покажи справочник команд" aria-label="Показать справочник команд Ирочки">❔ Справочник команд</button><div class="assistant-answer" id="assistant-answer" role="log" aria-live="polite" aria-relevant="additions text"><div class="assistant-message assistant" data-i18n="assistant.greeting">Привет! Я здесь. Напиши мне сообщение, и мы продолжим разговор прямо здесь.</div></div><div class="assistant-controls"><textarea id="assistant-input" maxlength="2000" rows="3" placeholder="Напиши Ирочке сообщение…" data-i18n-placeholder="assistant.input.placeholder" autocomplete="off" aria-label="Сообщение Ирочке" data-i18n-aria="assistant.input.aria"></textarea><button id="assistant-mic" class="assistant-mic" type="button" data-i18n="assistant.mic">🎤 Голос</button><button id="assistant-send" class="primary" type="button" data-i18n="assistant.send">Ответить</button><button id="assistant-stop" class="assistant-stop" type="button" aria-label="Остановить голос Ирочки" data-i18n-aria="assistant.stop.aria" data-i18n="assistant.stop">■ Стоп</button></div>
 <div class="assistant-local-launcher" style="margin:.65rem 0 1rem;padding:.75rem;border:1px solid #d8cde2;border-radius:12px;background:#faf8fc">
@@ -109,6 +140,7 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261224-firn-android-1" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261226-command-guide-1" defer></script>
 <script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261228-android-termux-runtime-toggle-1" defer></script>
+<script src="{{ '/assets/js/ira-travel-vlog.js' | relative_url }}?v=20261229-travel-vlog-1" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
 
 <script src="{{ '/assets/js/ira-memory-cards.js' | relative_url }}?v=20261225-memory-cards-1" defer></script>
