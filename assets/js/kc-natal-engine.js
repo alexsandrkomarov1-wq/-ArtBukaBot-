@@ -89,14 +89,30 @@
   }
   function wallTimeToUtc(dateText,timeText,zone){
     if(!zone)throw new Error("Укажи часовой пояс места рождения.");
-    const d=dateText.split("-").map(Number),t=timeText.split(":").map(Number);
-    if(d.length!==3||t.length<2||!d[0]||!d[1]||!d[2])throw new Error("Проверь дату и время рождения.");
-    const wall=Date.UTC(d[0],d[1]-1,d[2],t[0],t[1],0);let guess=wall;
-    for(let i=0;i<5;i++)guess=wall-zoneOffset(new Date(guess),zone)*60000;
-    const parts=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date(guess));
-    const check={};parts.forEach(x=>{if(x.type!=="literal")check[x.type]=Number(x.value);});
-    if(check.year!==d[0]||check.month!==d[1]||check.day!==d[2]||check.hour!==t[0]||check.minute!==t[1])throw new Error("Такого местного времени не существует из-за перехода на летнее или зимнее время. Проверь время рождения.");
-    return new Date(guess);
+    const d=String(dateText||"").split("-").map(Number),t=String(timeText||"").split(":").map(Number);
+    if(d.length!==3||t.length!==2||!/^\\d{4}-\\d{2}-\\d{2}$/.test(dateText)||!/^\\d{2}:\\d{2}$/.test(timeText))throw new Error("Проверь дату и время рождения.");
+    const [year,month,day]=d,[hour,minute]=t;
+    const wall=Date.UTC(year,month-1,day,hour,minute,0);
+    const normalized=new Date(wall);
+    if(normalized.getUTCFullYear()!==year||normalized.getUTCMonth()+1!==month||normalized.getUTCDate()!==day||hour>23||minute>59)throw new Error("Дата или местное время рождения указаны некорректно.");
+    let formatter;
+    try{formatter=new Intl.DateTimeFormat("en-GB",{timeZone:zone,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"});}
+    catch(e){throw new Error("Неизвестный часовой пояс IANA: "+zone+". Проверь написание, например Europe/Amsterdam.");}
+    const matches=[];
+    const offsets=new Set();
+    for(let delta=-36;delta<=36;delta+=6){
+      const probe=new Date(wall+delta*3600000);
+      offsets.add(zoneOffset(probe,zone));
+    }
+    offsets.forEach(offset=>{
+      const candidate=new Date(wall-offset*60000),parts=formatter.formatToParts(candidate),check={};
+      parts.forEach(x=>{if(x.type!=="literal")check[x.type]=Number(x.value);});
+      if(check.year===year&&check.month===month&&check.day===day&&check.hour===hour&&check.minute===minute)matches.push(candidate);
+    });
+    const unique=[...new Set(matches.map(x=>x.getTime()))].sort((a,b)=>a-b);
+    if(!unique.length)throw new Error("Такого местного времени не существует из-за перехода на летнее или зимнее время. Проверь время рождения.");
+    if(unique.length>1)throw new Error("Это местное время повторяется при переходе с летнего времени на зимнее. Уточни, было ли время до или после перевода часов; без этого точный UTC-момент определить нельзя.");
+    return new Date(unique[0]);
   }
   function rawPosition(body,date){
     if(body===Astronomy.Body.Sun){const p=Astronomy.SunPosition(date);return {longitude:norm(p.elon),latitude:p.elat,distance:p.vec.Length()};}
