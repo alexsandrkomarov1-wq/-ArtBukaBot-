@@ -1,5 +1,6 @@
 (() => {
 "use strict";
+// Never let an older commit’s failed CI or APK release contaminate the current main status.
 const REPO="https://api.github.com/repos/alexsandrkomarov1-wq/-ArtBukaBot-";
 const PAGES="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-";
 const WORKER="https://artbukabot.alexsandr-komarov1.workers.dev";
