@@ -21,6 +21,7 @@ import android.webkit.GeolocationPermissions;
 import android.webkit.MimeTypeMap;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.webkit.PermissionRequest;
 import android.provider.MediaStore;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -66,6 +67,9 @@ public final class MainActivity extends ComponentActivity {
     private String geoOrigin;
     private ActivityResultLauncher<Intent> filePicker;
     private ActivityResultLauncher<String> cameraPermissionRequest;
+    private ActivityResultLauncher<String[]> webMediaPermissionRequest;
+    private PermissionRequest pendingWebPermission;
+    private String[] pendingWebResources;
     private ActivityResultLauncher<Uri> cameraPicker;
     private Uri testPhotoUri;
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -93,6 +97,20 @@ public final class MainActivity extends ComponentActivity {
                 getContentResolver().delete(photo, null, null);
                 Toast.makeText(this, "Съёмка отменена, временный файл удалён", Toast.LENGTH_SHORT).show();
             }
+        });
+        webMediaPermissionRequest = registerForActivityResult(new ActivityResultContracts.RequestMultiplePermissions(), results -> {
+            PermissionRequest request = pendingWebPermission;
+            String[] resources = pendingWebResources;
+            pendingWebPermission = null;
+            pendingWebResources = null;
+            if (request == null || resources == null) return;
+            boolean allowed = true;
+            for (String resource : resources) {
+                String permission = PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource) ? Manifest.permission.RECORD_AUDIO : Manifest.permission.CAMERA;
+                if (ContextCompat.checkSelfPermission(this, permission) != PackageManager.PERMISSION_GRANTED) allowed = false;
+            }
+            if (allowed) request.grant(resources);
+            else request.deny();
         });
         cameraPermissionRequest = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
             if (granted) launchTestCameraCapture();
@@ -756,6 +774,33 @@ public final class MainActivity extends ComponentActivity {
             }
         });
         webView.setWebChromeClient(new WebChromeClient() {
+            @Override public void onPermissionRequest(PermissionRequest request) {
+                runOnUiThread(() -> {
+                    if (!APP_ORIGIN.equals(request.getOrigin().toString())) { request.deny(); return; }
+                    List<String> allowedResources = new java.util.ArrayList<>();
+                    List<String> missingPermissions = new java.util.ArrayList<>();
+                    for (String resource : request.getResources()) {
+                        String permission;
+                        if (PermissionRequest.RESOURCE_AUDIO_CAPTURE.equals(resource)) permission = Manifest.permission.RECORD_AUDIO;
+                        else if (PermissionRequest.RESOURCE_VIDEO_CAPTURE.equals(resource)) permission = Manifest.permission.CAMERA;
+                        else { request.deny(); return; }
+                        allowedResources.add(resource);
+                        if (ContextCompat.checkSelfPermission(MainActivity.this, permission) != PackageManager.PERMISSION_GRANTED && !missingPermissions.contains(permission)) missingPermissions.add(permission);
+                    }
+                    if (allowedResources.isEmpty()) { request.deny(); return; }
+                    if (missingPermissions.isEmpty()) {
+                        request.grant(allowedResources.toArray(new String[0]));
+                        return;
+                    }
+                    if (pendingWebPermission != null) pendingWebPermission.deny();
+                    pendingWebPermission = request;
+                    pendingWebResources = allowedResources.toArray(new String[0]);
+                    webMediaPermissionRequest.launch(missingPermissions.toArray(new String[0]));
+                });
+            }
+            @Override public void onPermissionRequestCanceled(PermissionRequest request) {
+                if (pendingWebPermission == request) { pendingWebPermission = null; pendingWebResources = null; }
+            }
             @Override public boolean onShowFileChooser(WebView view, ValueCallback<Uri[]> callback, FileChooserParams params) {
                 if (fileCallback != null) fileCallback.onReceiveValue(null);
                 fileCallback = callback;
