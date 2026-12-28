@@ -162,6 +162,9 @@ jobs:
           test -s mobile/native-android/app/src/main/assets/assets/js/ira-page-context.js
           test -s mobile/native-android/app/src/main/assets/search-index.json
           test -s mobile/native-android/app/src/main/assets/assets/images/ira-fullbody.webp.b64
+          test -s mobile/native-android/app/src/main/assets/termux/komarova-core-llama-control.sh
+          grep -q 'com.termux.app.RunCommandService' mobile/native-android/app/src/main/java/org/komarova/core/NativeAssistantActivity.kt
+          grep -q 'com.termux.permission.RUN_COMMAND' mobile/native-android/app/src/main/AndroidManifest.xml
       - name: Package standalone Irochka assets
         run: |
           test -s _site_shared/irochka/index.html
