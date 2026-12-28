@@ -153,3 +153,8 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 </section>
 
 <p><strong>Версия отчёта:</strong> KCORE-PLATFORM-READINESS-2026-12-28 · Правило триггеров Cloudflare: <code>docs/cloudflare-workers-build-trigger-policy.md</code> · Реестр возможностей: <code>CORE/registries/platform_capability_registry.json</code> (декларативный контракт, не runtime-диспетчер). Последняя ревизия исходников отчёта: 4881fac4cce21ed0e14d3c219087b744a96eb14a.</p>
+
+
+## Android KOMAROVA_CORE 1.2.25 release request · 2026-12-28
+
+The Android package identity remains `org.komarova.core`. The current main source declares Android `versionName = "1.2.25"`; the prior published Android package was 1.2.24 (platform-run2575). The Windows 1.2.25 installer and standalone Irochka 0.2.19 are separate products and are not substitutes for the Android KOMAROVA_CORE APK. This commit requests the signed Android-only publication pipeline using the existing owner signing certificate check. Publication is not considered complete until GitHub Actions succeeds and a permanent Android APK release asset is verified. Physical installation on Samsung M55 remains a separate device-side check.
