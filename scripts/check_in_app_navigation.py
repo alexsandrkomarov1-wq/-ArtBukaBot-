@@ -47,8 +47,12 @@ for page in html_files:
         if not path:
             continue
         # release.json is generated later by the Pages workflow, after this navigation audit.
+        # Compare after removing the configured baseurl so both relative and absolute site URLs work.
+        release_candidate = path.lstrip("/")
+        if baseurl and (release_candidate == baseurl.lstrip("/") or release_candidate.startswith(baseurl.lstrip("/") + "/")):
+            release_candidate = release_candidate[len(baseurl.lstrip("/")):].lstrip("/")
         # Defer only this known generated artifact; every other local path is still checked.
-        if path.lstrip("/") == "release.json" and "release.json" not in files:
+        if release_candidate == "release.json" and "release.json" not in files:
             continue
         if path.startswith("/") and baseurl and (path == baseurl or path.startswith(baseurl + "/")):
             path = path[len(baseurl):].lstrip("/")
