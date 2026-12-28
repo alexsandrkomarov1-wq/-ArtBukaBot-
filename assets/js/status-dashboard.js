@@ -57,15 +57,18 @@ async function refresh(){
   if(sha)paint("source","success","main HEAD: "+sha);
   else paint("source",unavailableState(commitRes.reason),"GitHub main не получен: "+commitRes.reason.message);
   const pages=pagesRes.status==="fulfilled"?pagesRes.value:null,worker=workerRes.status==="fulfilled"?workerRes.value:null,health=healthRes.status==="fulfilled"?healthRes.value:null;
-  if(pages)paint("pages",pages.project_uid===UID&&/^[0-9a-f]{40}$/.test(pages.commit_sha||"")?"success":"failure","Независимая публикация · "+String(pages.commit_sha||"SHA отсутствует")+" · "+(pages.project_uid||"UID отсутствует"));
+  const pagesExact=Boolean(sha&&pages&&pages.project_uid===UID&&pages.commit_sha===sha);
+  if(pages)paint("pages",pagesExact?"success":"failure","Независимая публикация · "+String(pages.commit_sha||"SHA отсутствует")+" · "+(pages.project_uid||"UID отсутствует")+(pagesExact?" · SHA совпадает с main":" · SHA не совпадает с main"));
   else paint("pages",unavailableState(pagesRes.reason),"GitHub Pages не получен: "+pagesRes.reason.message);
   if(worker){
-   const identityOk=worker.project_uid===UID&&/^[0-9a-f]{40}$/.test(worker.commit_sha||"");
    const healthOk=healthRes.status==="fulfilled"&&health&&health.ok===true;
-   paint("worker",identityOk&&healthOk?"success":identityOk&&healthRes.status!=="fulfilled"?"pending":"failure",
-    "Независимая публикация · "+String(worker.commit_sha||"SHA отсутствует")+" · Worker /health: "+(healthRes.status==="fulfilled"?String(health.ok):"не получен"));
+   const identityOk=Boolean(sha&&worker.project_uid===UID&&worker.commit_sha===sha&&worker.runtime_sha===sha&&worker.asset_sha===sha);
+   paint("worker",identityOk&&healthOk?"success":!healthOk&&healthRes.status!=="fulfilled"?"pending":"failure",
+    "Независимая публикация · commit "+String(worker.commit_sha||"SHA отсутствует")+" · runtime "+String(worker.runtime_sha||"нет SHA")+" · assets "+String(worker.asset_sha||"нет SHA")+" · /health: "+(healthRes.status==="fulfilled"?String(health.ok):"не получен")+(identityOk?" · SHA совпадает с main":" · SHA не совпадает с main"));
   }else paint("worker",unavailableState(workerRes.reason),"Cloudflare Worker не получен из этой сети: "+workerRes.reason.message);
-  paint("sync","pending","Ручная связка Pages и Worker сейчас отключена. Различие версий не является ошибкой. Сверка выполняется отдельно только при ручном включении.");
+  const workerExact=Boolean(sha&&worker&&worker.project_uid===UID&&worker.commit_sha===sha&&worker.runtime_sha===sha&&worker.asset_sha===sha&&healthRes.status==="fulfilled"&&health?.ok===true);
+  const syncState=pagesExact&&workerExact?"success":!sha||!pages||!worker||healthRes.status!=="fulfilled"?"pending":"failure";
+  paint("sync",syncState,"Автоматическая сверка публикаций с main: Pages "+(pagesExact?"совпадает":"не совпадает/не получен")+" · Worker "+(workerExact?"совпадает":"не совпадает/не получен")+". Ручное переключение не требуется.");
   const list=$("[data-actions-list]");let rows=[];
   if(actionsRes.status==="fulfilled"){
    const runs=actionsRes.value.workflow_runs||[],latest=new Map();
@@ -97,7 +100,7 @@ async function refresh(){
    }
    planBrowser.textContent=labels[s]+note;planBrowser.dataset.state=s;
   }
-  const states=["source","pages","worker","actions","android"].map(k=>$('[data-status-card="'+k+'"]').dataset.state);
+  const states=["source","pages","worker","sync","actions","android"].map(k=>$('[data-status-card="'+k+'"]').dataset.state);
   const overallState=states.includes("failure")?"failure":states.includes("pending")?"pending":"success";
   if(overall){overall.textContent=labels[overallState];overall.className="status-pill "+(overallState==="success"?"status-green":overallState==="failure"?"status-red":"status-yellow");}
   if(title)title.textContent=overallState==="success"?"Независимые контуры проверены":overallState==="failure"?"Обнаружена ошибка компонента":"Есть неподтверждённые проверки";
