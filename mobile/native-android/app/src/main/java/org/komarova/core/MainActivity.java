@@ -3,6 +3,7 @@ import android.Manifest;
 import android.app.AlertDialog;
 import android.app.DownloadManager;
 import android.content.Context;
+import android.content.ContentValues;
 import android.content.res.ColorStateList;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -11,6 +12,7 @@ import android.graphics.BitmapFactory;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
+import android.os.Build;
 import android.os.Environment;
 import android.view.Gravity;
 import android.view.View;
@@ -19,6 +21,7 @@ import android.webkit.GeolocationPermissions;
 import android.webkit.MimeTypeMap;
 import android.webkit.ValueCallback;
 import android.webkit.WebChromeClient;
+import android.provider.MediaStore;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.JavascriptInterface;
@@ -34,12 +37,14 @@ import androidx.activity.result.ActivityResultLauncher;
 import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.core.app.ActivityCompat;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.FileProvider;
 import androidx.core.view.WindowCompat;
 import androidx.webkit.WebViewAssetLoader;
 import androidx.webkit.WebViewClientCompat;
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
+import java.io.File;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashMap;
@@ -60,6 +65,9 @@ public final class MainActivity extends ComponentActivity {
     private GeolocationPermissions.Callback geoCallback;
     private String geoOrigin;
     private ActivityResultLauncher<Intent> filePicker;
+    private ActivityResultLauncher<String> cameraPermissionRequest;
+    private ActivityResultLauncher<Uri> cameraPicker;
+    private Uri testPhotoUri;
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         filePicker = registerForActivityResult(new ActivityResultContracts.StartActivityForResult(), result -> {
@@ -67,6 +75,28 @@ public final class MainActivity extends ComponentActivity {
             Uri[] selected = WebChromeClient.FileChooserParams.parseResult(result.getResultCode(), result.getData());
             fileCallback.onReceiveValue(selected);
             fileCallback = null;
+        });
+        cameraPicker = registerForActivityResult(new ActivityResultContracts.TakePicture(), saved -> {
+            Uri photo = testPhotoUri;
+            testPhotoUri = null;
+            if (photo == null) return;
+            if (saved) {
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                    ContentValues ready = new ContentValues();
+                    ready.put(MediaStore.Images.Media.IS_PENDING, 0);
+                    getContentResolver().update(photo, ready, null, null);
+                    Toast.makeText(this, "Тестовый снимок сохранён: Галерея → KOMAROVA_CORE/Test", Toast.LENGTH_LONG).show();
+                } else {
+                    Toast.makeText(this, "Тестовый снимок сохранён в папке приложения Pictures/Test", Toast.LENGTH_LONG).show();
+                }
+            } else {
+                getContentResolver().delete(photo, null, null);
+                Toast.makeText(this, "Съёмка отменена, временный файл удалён", Toast.LENGTH_SHORT).show();
+            }
+        });
+        cameraPermissionRequest = registerForActivityResult(new ActivityResultContracts.RequestPermission(), granted -> {
+            if (granted) launchTestCameraCapture();
+            else Toast.makeText(this, "Разрешение камеры не выдано. Снимок не создавался.", Toast.LENGTH_LONG).show();
         });
         buildShell();
         if (savedInstanceState != null) {
@@ -365,6 +395,40 @@ public final class MainActivity extends ComponentActivity {
         return card;
     }
 
+    private void requestTestCamera() {
+        if (ContextCompat.checkSelfPermission(this, Manifest.permission.CAMERA) == PackageManager.PERMISSION_GRANTED) {
+            launchTestCameraCapture();
+        } else {
+            cameraPermissionRequest.launch(Manifest.permission.CAMERA);
+        }
+    }
+
+    private void launchTestCameraCapture() {
+        try {
+            Uri output;
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+                ContentValues values = new ContentValues();
+                values.put(MediaStore.Images.Media.DISPLAY_NAME, "KOMAROVA_CORE_TEST_" + System.currentTimeMillis() + ".jpg");
+                values.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+                values.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/KOMAROVA_CORE/Test");
+                values.put(MediaStore.Images.Media.IS_PENDING, 1);
+                output = getContentResolver().insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, values);
+                if (output == null) throw new IOException("Android не создал место для тестового снимка.");
+            } else {
+                File directory = new File(getExternalFilesDir(Environment.DIRECTORY_PICTURES), "Test");
+                if (!directory.exists() && !directory.mkdirs()) throw new IOException("Не удалось создать папку Pictures/Test.");
+                File photo = new File(directory, "KOMAROVA_CORE_TEST_" + System.currentTimeMillis() + ".jpg");
+                output = FileProvider.getUriForFile(this, getPackageName() + ".files", photo);
+            }
+            testPhotoUri = output;
+            cameraPicker.launch(output);
+        } catch (Exception error) {
+            if (testPhotoUri != null) getContentResolver().delete(testPhotoUri, null, null);
+            testPhotoUri = null;
+            Toast.makeText(this, "Не удалось открыть камеру: " + (error.getMessage() == null ? "ошибка Android" : error.getMessage()), Toast.LENGTH_LONG).show();
+        }
+    }
+
     private View buildNativeHome() {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
@@ -392,6 +456,16 @@ public final class MainActivity extends ComponentActivity {
         content.addView(intro);
         addHomeSection(content, "ГОЛОСОВОЙ ПОМОЩНИК");
         content.addView(buildAssistantEntry(), new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        addHomeSection(content, "КАМЕРА И ПРОВЕРКА");
+        Button cameraTest = homeButton("Сделать тестовый снимок", null);
+        cameraTest.setOnClickListener(v -> requestTestCamera());
+        content.addView(cameraTest, new LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        TextView cameraHint = new TextView(this);
+        cameraHint.setText("Снимок сохраняется в Галерею в альбом KOMAROVA_CORE/Test. Камера запускается только после нажатия этой кнопки.");
+        cameraHint.setTextSize(12);
+        cameraHint.setTextColor(Color.rgb(110, 101, 113));
+        cameraHint.setPadding(0, dp(4), 0, dp(10));
+        content.addView(cameraHint);
         addHomeSection(content, "СЕМЬЯ И ПАМЯТЬ");
         addHomeRow(content, "Семейный фотоальбом", "/media/", "Семейная история", "/family-board/");
         addHomeRow(content, "Календарь событий", "/events/", "Документы", "/documents/");
