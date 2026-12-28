@@ -313,10 +313,10 @@ class NativeAssistantActivity : ComponentActivity() {
             runTermuxCommand("start")
             modelStartedByCore = true
             var model: Pair<String, String>? = null
-            repeat(90) {
+            for (attempt in 0 until 90) {
                 Thread.sleep(1000L)
                 model = discoverLocalModel()
-                if (model != null) return@repeat
+                if (model != null) break
             }
             val ready = model ?: throw IOException("Termux не поднял локальный сервер за 90 секунд. Проверьте allow-external-apps=true и журнал ~/.komarova-core-runtime/llama-server.log.")
             notifyModelCallback("onModelStarted", "Собственный локальный ИИ запущен через Termux: ${ready.second}.")
@@ -340,7 +340,7 @@ class NativeAssistantActivity : ComponentActivity() {
                     val json = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
                     val entries = json.optJSONArray("data") ?: json.optJSONArray("models")
                     val first = entries?.optJSONObject(0)
-                    val id = first?.optString("id", first.optString("name", "")).orEmpty().trim()
+                    val id = first?.let { it.optString("id", it.optString("name", "")) }.orEmpty().trim()
                     if (id.isBlank()) null else id
                 } finally {
                     connection.disconnect()
