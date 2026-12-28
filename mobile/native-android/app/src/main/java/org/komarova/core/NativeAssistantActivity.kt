@@ -3,6 +3,7 @@ package org.komarova.core
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.content.pm.PermissionInfo
 import android.net.Uri
 import android.os.Bundle
 import android.speech.RecognitionListener
@@ -25,10 +26,32 @@ import androidx.webkit.WebViewAssetLoader
 import androidx.webkit.WebViewClientCompat
 import org.json.JSONObject
 import java.io.IOException
+import java.net.HttpURLConnection
+import java.net.URL
 import java.util.Collections
 import java.util.Locale
 
 class NativeAssistantActivity : ComponentActivity() {
+    private val termuxPackage = "com.termux"
+    private val termuxPermission = "com.termux.permission.RUN_COMMAND"
+    private val termuxService = "com.termux.app.RunCommandService"
+    private val termuxAction = "com.termux.RUN_COMMAND"
+    private val termuxBash = "/data/data/com.termux/files/usr/bin/bash"
+    private val termuxHome = "/data/data/com.termux/files/home"
+    private val runtimeWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
+    @Volatile private var modelStartedByCore = false
+    @Volatile private var activeLocalServer: String? = null
+    private var startAfterTermuxPermission = false
+
+    private val requestTermuxPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
+        if (granted && startAfterTermuxPermission) {
+            startAfterTermuxPermission = false
+            runtimeWorker.execute { startOwnedLocalRuntime() }
+        } else if (!granted) {
+            startAfterTermuxPermission = false
+            notifyJsError("Разрешение Run commands in Termux environment не выдано. Локальный сервер не запускался.")
+        }
+    }
     private var pendingWebPermission: PermissionRequest? = null
     private var waitingForNativeMic = false
     @Volatile private var recognitionStopRequested = false
@@ -61,6 +84,39 @@ class NativeAssistantActivity : ComponentActivity() {
                 val callback = "window.KCNativeVoice&&window.KCNativeVoice.resolvePocketPalChat&&window.KCNativeVoice.resolvePocketPalChat(${JSONObject.quote(callbackId)},$result)"
                 assistantWebView?.post { assistantWebView?.evaluateJavascript(callback, null) }
             }.start()
+        }
+
+        @JavascriptInterface
+        fun toggleModel() {
+            runtimeWorker.execute {
+                val active = discoverLocalModel()
+                if (active != null && !modelStartedByCore) {
+                    notifyModelCallback("onExternalModel", "Найдена уже работающая локальная модель: ${active.second}. Подключаю чат, но не останавливаю чужой процесс.")
+                    return@execute
+                }
+                if (modelStartedByCore) {
+                    val result = runCatching {
+                        runTermuxCommand("stop")
+                        repeat(15) {
+                            Thread.sleep(1000L)
+                            if (discoverLocalModel() == null) return@runCatching true
+                        }
+                        false
+                    }
+                    if (result.isSuccess && result.getOrNull() == true) {
+                        modelStartedByCore = false
+                        notifyModelCallback("onModelStopped", "Собственный локальный сервер KOMAROVA_CORE остановлен.")
+                    } else {
+                        notifyJsError("Termux не подтвердил остановку собственного сервера. Чужие процессы не затрагивались.")
+                    }
+                    return@execute
+                }
+                if (active != null) {
+                    notifyModelCallback("onExternalModel", "Обнаружена внешняя локальная модель: ${active.second}. Её процесс принадлежит другому приложению.")
+                    return@execute
+                }
+                runOnUiThread { requestTermuxAccessAndStart() }
+            }
         }
 
         @JavascriptInterface
@@ -219,6 +275,110 @@ class NativeAssistantActivity : ComponentActivity() {
         assistantWebView = webView
         setContentView(webView)
         webView.loadUrl("https://localhost/assistant/?native=1")
+    }
+
+    private fun requestTermuxAccessAndStart() {
+        if (runCatching { packageManager.getPackageInfo(termuxPackage, 0) }.isFailure) {
+            notifyJsError("Termux не найден. Установите и один раз откройте Termux; остальные функции Ирочки останутся доступны.")
+            return
+        }
+        val permissionInfo = runCatching { packageManager.getPermissionInfo(termuxPermission, 0) }.getOrNull()
+        if (permissionInfo == null || permissionInfo.packageName != termuxPackage) {
+            notifyJsError("Установленная сборка Termux не объявляет RUN_COMMAND. Android не может выдать это разрешение для запуска команд.")
+            return
+        }
+        if ((permissionInfo.protectionLevel and PermissionInfo.PROTECTION_DANGEROUS) == 0) {
+            notifyJsError("Termux объявил RUN_COMMAND, но Android не классифицирует его как пользовательское runtime-разрешение. Запуск остановлен.")
+            return
+        }
+        if (ContextCompat.checkSelfPermission(this, termuxPermission) == PackageManager.PERMISSION_GRANTED) {
+            runtimeWorker.execute { startOwnedLocalRuntime() }
+            return
+        }
+        startAfterTermuxPermission = true
+        notifyModelCallback("onStatusMessage", "Запрашиваю разрешение Samsung «Run commands in Termux environment» для запуска собственного локального ИИ.")
+        requestTermuxPermission.launch(termuxPermission)
+    }
+
+    private fun startOwnedLocalRuntime() {
+        try {
+            val existing = discoverLocalModel()
+            if (existing != null) {
+                notifyModelCallback("onExternalModel", "Локальная модель уже работает: ${existing.second}. Не запускаю и не останавливаю чужой процесс.")
+                return
+            }
+            if (ContextCompat.checkSelfPermission(this, termuxPermission) != PackageManager.PERMISSION_GRANTED) {
+                throw SecurityException("Нет разрешения Android Run commands in Termux environment.")
+            }
+            runTermuxCommand("start")
+            modelStartedByCore = true
+            var model: Pair<String, String>? = null
+            repeat(90) {
+                Thread.sleep(1000L)
+                model = discoverLocalModel()
+                if (model != null) return@repeat
+            }
+            val ready = model ?: throw IOException("Termux не поднял локальный сервер за 90 секунд. Проверьте allow-external-apps=true и журнал ~/.komarova-core-runtime/llama-server.log.")
+            notifyModelCallback("onModelStarted", "Собственный локальный ИИ запущен через Termux: ${ready.second}.")
+        } catch (error: Exception) {
+            modelStartedByCore = false
+            notifyJsError(error.message ?: "Не удалось запустить локальный ИИ через Termux.")
+        }
+    }
+
+    private fun discoverLocalModel(): Pair<String, String>? {
+        val ports = listOf(8080, 11434, 1234, 12345, 8000, 8081, 8082)
+        val candidates = (listOfNotNull(activeLocalServer) + ports.map { "http://127.0.0.1:$it" }).distinct()
+        for (base in candidates) {
+            val models = runCatching {
+                val connection = URL("$base/v1/models").openConnection() as HttpURLConnection
+                try {
+                    connection.connectTimeout = 700
+                    connection.readTimeout = 1200
+                    connection.setRequestProperty("Accept", "application/json")
+                    if (connection.responseCode !in 200..299) return@runCatching null
+                    val json = JSONObject(connection.inputStream.bufferedReader(Charsets.UTF_8).use { it.readText() })
+                    val entries = json.optJSONArray("data") ?: json.optJSONArray("models")
+                    val first = entries?.optJSONObject(0)
+                    val id = first?.optString("id", first.optString("name", "")).orEmpty().trim()
+                    if (id.isBlank()) null else id
+                } finally {
+                    connection.disconnect()
+                }
+            }.getOrNull()
+            if (!models.isNullOrBlank()) {
+                activeLocalServer = base
+                return base to models
+            }
+        }
+        return null
+    }
+
+    private fun runTermuxCommand(action: String) {
+        if (ContextCompat.checkSelfPermission(this, termuxPermission) != PackageManager.PERMISSION_GRANTED) {
+            throw SecurityException("Нет разрешения Android на запуск команд Termux.")
+        }
+        val script = assets.open("termux/komarova-core-llama-control.sh").bufferedReader(Charsets.UTF_8).use { it.readText() }
+        val intent = Intent(termuxAction).apply {
+            setClassName(termuxPackage, termuxService)
+            putExtra("com.termux.RUN_COMMAND_PATH", termuxBash)
+            putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-s", "--", action))
+            putExtra("com.termux.RUN_COMMAND_STDIN", script)
+            putExtra("com.termux.RUN_COMMAND_WORKDIR", termuxHome)
+            putExtra("com.termux.RUN_COMMAND_RUNNER", "app-shell")
+            putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
+            putExtra("com.termux.RUN_COMMAND_COMMAND_LABEL", if (action == "start") "KOMAROVA_CORE: запуск локального ИИ" else "KOMAROVA_CORE: остановка собственного ИИ")
+            putExtra("com.termux.RUN_COMMAND_COMMAND_DESCRIPTION", "Управление собственным llama-server KOMAROVA_CORE. Сервер слушает только 127.0.0.1:8080; процессы других приложений не останавливаются.")
+            putExtra("com.termux.RUN_COMMAND_COMMAND_HELP", "Требуется allow-external-apps=true в ~/.termux/termux.properties и разрешение Run commands in Termux environment.")
+        }
+        if (startService(intent) == null) throw IOException("Android не смог передать команду сервису com.termux.app.RunCommandService.")
+    }
+
+    private fun notifyModelCallback(function: String, message: String) {
+        val quoted = JSONObject.quote(message)
+        assistantWebView?.post {
+            assistantWebView?.evaluateJavascript("window.KCNativeVoice&&window.KCNativeVoice.$function&&window.KCNativeVoice.$function($quoted)", null)
+        }
     }
 
     private inner class SiteAssetsHandler : WebViewAssetLoader.PathHandler {
@@ -391,6 +551,7 @@ class NativeAssistantActivity : ComponentActivity() {
         textToSpeech = null
         assistantWebView?.let { view -> view.stopLoading(); view.removeJavascriptInterface("KCNativeVoiceBridge"); view.destroy() }
         assistantWebView = null
+        runtimeWorker.shutdown()
         super.onDestroy()
     }
 }
