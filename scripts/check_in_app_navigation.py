@@ -7,6 +7,16 @@ import sys
 root = Path(sys.argv[1] if len(sys.argv) > 1 else "_site")
 files = {p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file()}
 html_files = sorted(p for p in files if p.endswith((".html", ".htm")))
+# Some generated status pages do not carry data-baseurl on their html element.
+# Fall back to the repository's Jekyll configuration so absolute project URLs
+# are normalized consistently during the pre-release navigation audit.
+configured_baseurl = ""
+config_path = Path("_config.yml")
+if config_path.is_file():
+    for line in config_path.read_text(encoding="utf-8", errors="replace").splitlines():
+        if line.strip().startswith("baseurl:"):
+            configured_baseurl = line.split(":", 1)[1].strip().strip("\\\"'").rstrip("/")
+            break
 class LinkParser(HTMLParser):
     def __init__(self):
         super().__init__()
@@ -26,7 +36,7 @@ for page in html_files:
     source = (root / page).read_text(encoding="utf-8", errors="replace")
     parser = LinkParser()
     parser.feed(source)
-    baseurl = parser.baseurl.rstrip("/")
+    baseurl = parser.baseurl.rstrip("/") or configured_baseurl
     has_router = "kc-link-routing.js" in source
     for tag, key, raw, target in parser.links:
         raw = raw.strip()
