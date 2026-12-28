@@ -78,15 +78,15 @@ async function refresh(){
   paint("sync",syncState,"Автоматическая сверка публикаций с main: Pages "+(pagesExact?"совпадает":"не совпадает/не получен")+" · Worker "+(workerExact?"совпадает":"не совпадает/не получен")+". Ручное переключение не требуется.");
   const list=$("[data-actions-list]");let rows=[];
   if(actionsRes.status==="fulfilled"){
-   const runs=actionsRes.value.workflow_runs||[],latest=new Map();
-   for(const r of runs){if(r.event!=="push"&&r.event!=="workflow_run")continue;const k=r.name||String(r.workflow_id);if(!latest.has(k))latest.set(k,r);}
+   const runs=(actionsRes.value.workflow_runs||[]).filter(r=>(r.event==="push"||r.event==="workflow_run")&&r.head_sha===sha),latest=new Map();
+   for(const r of runs){const k=r.name||String(r.workflow_id);if(!latest.has(k))latest.set(k,r);}
    rows=[...latest.values()].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,12);
    if(list){list.replaceChildren();for(const r of rows){const state=runState(r),item=document.createElement("p"),link=document.createElement("a");link.href=r.html_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=r.name+" · "+labels[state]+" · "+String(r.head_sha||"").slice(0,8);item.append(link);list.append(item);}}
    paint("actions",!rows.length?"pending":rows.some(r=>runState(r)==="failure")?"failure":rows.some(r=>runState(r)==="pending")?"pending":"success",rows.length?"Последние "+rows.length+" workflow для текущего SHA "+sha.slice(0,8)+". Ожидающие задачи не считаются выполненными.":"Для текущего SHA ещё нет запусков Actions.");
   }else paint("actions",unavailableState(actionsRes.reason),"GitHub Actions API недоступен: "+actionsRes.reason.message);
   if(releasesRes.status==="fulfilled"){
    const apk=releasesRes.value.find(x=>!x.draft&&!x.prerelease&&x.assets?.some(a=>a.name==="Ira-Komarova-Android-Release.apk"));
-   if(apk){const asset=apk.assets.find(a=>a.name==="Ira-Komarova-Android-Release.apk"),link=$("[data-apk-link]");if(link)link.href=asset.browser_download_url;paint("android","success",apk.name+" · "+asset.name+" · "+asset.size+" bytes. Источник версии APK: GitHub Release.");}
+   if(apk){const asset=apk.assets.find(a=>a.name==="Ira-Komarova-Android-Release.apk"),link=$("[data-apk-link]");if(link)link.href=asset.browser_download_url;const releaseMatches=Boolean(sha&&String(apk.body||"").includes(sha));paint("android",releaseMatches?"success":"pending",apk.name+" · "+asset.name+" · "+asset.size+" bytes. "+(releaseMatches?"Release подтверждён для текущего main SHA.":"APK опубликован, но Release не подтверждён для текущего main SHA "+String(sha||"").slice(0,8)+". Старый APK не выдаётся за текущую сборку."));}
    else paint("android","pending","Опубликованный Android APK в последних релизах не найден.");
   }else paint("android",unavailableState(releasesRes.reason),"GitHub Releases API недоступен: "+releasesRes.reason.message);
   await updateDiagnostics(actionsRes.status==="fulfilled"?(actionsRes.value.workflow_runs||[]):[],sha);
