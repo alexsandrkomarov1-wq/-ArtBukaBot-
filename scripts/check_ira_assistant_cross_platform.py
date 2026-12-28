@@ -47,7 +47,7 @@ checks = {
     "Android loads the packaged assistant over the local HTTPS asset origin": "https://localhost/assistant/?native=1" in android and "WebViewAssetLoader.Builder()" in android,
     "Android implements native speech recognition and TTS": "SpeechRecognizer.createSpeechRecognizer" in android and "TextToSpeech(this)" in android,
     "Android native assistant exposes an independent Termux local-runtime toggle": "fun toggleModel()" in android and "com.termux.app.RunCommandService" in android and "com.termux.permission.RUN_COMMAND" in manifest and "startOwnedLocalRuntime()" in android,
-    "Android local-runtime ownership prevents stopping external model processes": "modelStartedByCore" in android and "onExternalModel" in android and "Чужой процесс" in android and "komarova-core-llama-control.sh" in android,
+    "Android local-runtime ownership prevents stopping external model processes": "modelStartedByCore" in android and "onExternalModel" in android and "чужой процесс" in android and "komarova-core-llama-control.sh" in android,
     "Android assistant displays a native local-model start/stop control": 'assistant-local-model-toggle' in runtime and 'nativeVoice.toggleModel()' in runtime and 'onModelStarted:' in runtime and 'onModelStopped:' in runtime,
     "Android package visibility explicitly includes Termux": '<package android:name="com.termux" />' in manifest,
     "Android bridge exposes startListening and speak": "fun startListening()" in android and "fun speak(text: String)" in android,
