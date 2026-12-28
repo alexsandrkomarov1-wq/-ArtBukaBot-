@@ -16,6 +16,8 @@ import android.speech.SpeechRecognizer
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.webkit.JavascriptInterface
+import android.webkit.PermissionRequest
+import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
@@ -46,6 +48,20 @@ class IrochkaActivity : ComponentActivity() {
   private const val SERVER_URL="http://127.0.0.1:8080"
  }
  private var webView:WebView?=null
+ private var pendingMediaPermission:PermissionRequest?=null
+ private var pendingMediaResources:Array<String>?=null
+ private val requestWebMediaPermissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ _ ->
+  val request=pendingMediaPermission
+  val resources=pendingMediaResources
+  pendingMediaPermission=null;pendingMediaResources=null
+  if(request!=null&&resources!=null){
+   val granted=resources.all{resource->
+    val permission=when(resource){PermissionRequest.RESOURCE_AUDIO_CAPTURE->Manifest.permission.RECORD_AUDIO;PermissionRequest.RESOURCE_VIDEO_CAPTURE->Manifest.permission.CAMERA;else->null}
+    permission!=null&&ContextCompat.checkSelfPermission(this,permission)==PackageManager.PERMISSION_GRANTED
+   }
+   if(granted)request.grant(resources)else request.deny()
+  }
+ }
  private var speechRecognizer:SpeechRecognizer?=null
  private var textToSpeech:TextToSpeech?=null
  private var ttsReady=false
@@ -214,6 +230,30 @@ class IrochkaActivity : ComponentActivity() {
     if(uri.scheme=="https"&&(uri.host=="appassets.androidplatform.net"||(uri.host=="alexsandrkomarov1-wq.github.io"&&uri.path?.startsWith("/-ArtBukaBot-/")==true)))return false
     if(uri.scheme=="https")runCatching{startActivity(Intent(Intent.ACTION_VIEW,uri))}
     return true
+   }
+  }
+  view.webChromeClient=object:WebChromeClient(){
+   override fun onPermissionRequest(request:PermissionRequest){
+    runOnUiThread{
+     val origin=request.origin
+     if(origin.scheme!="https"||origin.host!="appassets.androidplatform.net"){request.deny();return@runOnUiThread}
+     val approved=mutableListOf<String>()
+     val missing=mutableListOf<String>()
+     for(resource in request.resources){
+      val permission=when(resource){PermissionRequest.RESOURCE_AUDIO_CAPTURE->Manifest.permission.RECORD_AUDIO;PermissionRequest.RESOURCE_VIDEO_CAPTURE->Manifest.permission.CAMERA;else->{request.deny();return@runOnUiThread}}
+      approved.add(resource)
+      if(ContextCompat.checkSelfPermission(this@IrochkaActivity,permission)!=PackageManager.PERMISSION_GRANTED&&!missing.contains(permission))missing.add(permission)
+     }
+     if(approved.isEmpty()){request.deny();return@runOnUiThread}
+     if(missing.isEmpty()){request.grant(approved.toTypedArray());return@runOnUiThread}
+     pendingMediaPermission?.deny()
+     pendingMediaPermission=request
+     pendingMediaResources=approved.toTypedArray()
+     requestWebMediaPermissions.launch(missing.toTypedArray())
+    }
+   }
+   override fun onPermissionRequestCanceled(request:PermissionRequest){
+    if(pendingMediaPermission===request){pendingMediaPermission=null;pendingMediaResources=null}
    }
   }
   webView=view;setContentView(view);view.loadUrl("https://appassets.androidplatform.net/irochka/index.html")
