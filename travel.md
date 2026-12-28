@@ -122,18 +122,12 @@ description: Интерактивный глобус, шесть городов 
 <section class="travel-places ta-family-flight" id="china-flight-20261210" aria-labelledby="china-flight-title">
 <div class="travel-places-head"><div><p class="eyebrow">СЕМЕЙНЫЙ МАРШРУТ · KCORE-TRAVEL-CN-FLIGHT-20261210-01</p><h2 id="china-flight-title">Полёт в Китай</h2></div><p>Два момента из окна самолёта</p></div>
 <div class="ta-flight-gallery" aria-label="Два семейных фотокадра из полёта в Китай">
-<figure class="ta-flight-frame" data-flight-frame>
-<a href="{{ '/assets/media/photos/travel/china-flight/01_zasnezhennye-hrebty.jpg' | relative_url }}" target="_blank" rel="noopener" aria-label="Открыть кадр 01 в полном размере">
-<img src="{{ '/assets/media/photos/travel/china-flight/01_zasnezhennye-hrebty.jpg' | relative_url }}" alt="Заснеженные горные хребты и синие долины, снятые из окна самолёта на фоне золотистой полосы заката" loading="lazy" decoding="async">
-</a>
-<div class="ta-flight-missing" role="status"><strong>Кадр 01 · Заснеженные хребты</strong><span>Фотография подготовлена в архиве проекта. Файл ещё не опубликован на сайте.</span></div>
+<figure class="ta-flight-frame is-missing" data-flight-frame>
+<div class="ta-flight-missing" role="group" aria-label="Кадр 01 · Заснеженные хребты"><strong>Кадр 01 · Заснеженные хребты</strong><span>Подготовленная фотография найдена в библиотеке проекта, но её веб-файл ещё не добавлен в репозиторий.</span><a href="https://t.me/irina_wecanship/s/537" target="_blank" rel="noopener">Открыть исходную Telegram Story ↗</a></div>
 <figcaption><small>Кадр 01 · заснеженные хребты</small><strong>Горы под золотой полосой заката</strong><span>Под облаками раскрываются белые горные гребни и глубокие синие долины. На горизонте небо подсвечено тонкой золотистой полосой.</span></figcaption>
 </figure>
-<figure class="ta-flight-frame" data-flight-frame>
-<a href="{{ '/assets/media/photos/travel/china-flight/02_krylo-nad-gorami.jpg' | relative_url }}" target="_blank" rel="noopener" aria-label="Открыть кадр 02 в полном размере">
-<img src="{{ '/assets/media/photos/travel/china-flight/02_krylo-nad-gorami.jpg' | relative_url }}" alt="Крыло самолёта над заснеженными горами и извилистыми долинами под розово-голубым небом" loading="lazy" decoding="async">
-</a>
-<div class="ta-flight-missing" role="status"><strong>Кадр 02 · Крыло над горами</strong><span>Фотография подготовлена в архиве проекта. Файл ещё не опубликован на сайте.</span></div>
+<figure class="ta-flight-frame is-missing" data-flight-frame>
+<div class="ta-flight-missing" role="group" aria-label="Кадр 02 · Крыло над горами"><strong>Кадр 02 · Крыло над горами</strong><span>Подготовленная фотография найдена в библиотеке проекта, но её веб-файл ещё не добавлен в репозиторий.</span><a href="https://t.me/irina_wecanship/s/537" target="_blank" rel="noopener">Открыть исходную Telegram Story ↗</a></div>
 <figcaption><small>Кадр 02 · крыло над горами</small><strong>Крыло навстречу новому маршруту</strong><span>На фоне розово-голубого неба крыло самолёта проходит над заснеженными склонами и извилистыми долинами.</span></figcaption>
 </figure>
 </div>
