@@ -452,7 +452,7 @@ async function submit(value){
   return;
  }
  const route=routeForQuestion(prompt);
- if(route){appendChatMessage("user",prompt);appendChatMessage("assistant","Открываю нужный раздел…");const message={type:"kc-ira-navigate",path:route.path};const requestedParentOrigin=new URLSearchParams(window.location.search).get("parentOrigin");const parentOrigin=requestedParentOrigin&&(requestedParentOrigin.startsWith("https://")||requestedParentOrigin.startsWith("http://"))?requestedParentOrigin:(window.location.origin!=="null"?window.location.origin:"*");if(window.parent!==window)window.parent.postMessage(message,parentOrigin);else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}
+ if(route){appendChatMessage("user",prompt);appendChatMessage("assistant","Открываю нужный раздел…");const message={type:"kc-ira-navigate",path:route.path};if(window.parent!==window)window.parent.postMessage(message,"*");else window.location.assign(new URL((document.documentElement.dataset.baseurl||"")+route.path,window.location.origin).href);return;}
  $("assistant-input").value="";
  try{localStorage.removeItem(DRAFT_STORAGE_KEY);}catch(_){}
  appendChatMessage("user",prompt);
