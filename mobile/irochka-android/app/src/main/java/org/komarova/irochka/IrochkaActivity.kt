@@ -50,6 +50,7 @@ class IrochkaActivity : ComponentActivity() {
  private var textToSpeech:TextToSpeech?=null
  private var ttsReady=false
  private var pendingSpeech:String?=null
+ private var startRuntimeAfterTermuxGrant=false
  @Volatile private var modelStartedByIra=false
  @Volatile private var activeServerUrl:String?=null
  @Volatile private var activeRequests=0
@@ -69,14 +70,17 @@ class IrochkaActivity : ComponentActivity() {
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
  private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
   if(granted){
-   notifyJs("onStatusMessage","Samsung выдал Ирочке разрешение Termux. Запускаю собственный локальный runtime…")
-   worker.execute{
-    val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Termux запустился, но модель не появилась в /v1/models.")}
-    runOnUiThread{
-     if(result.isSuccess)notifyJs("onModelStarted","Разрешение получено. Локальная модель Ирочки запущена: ${result.getOrThrow()}")
-     else notifyJs("onError",result.exceptionOrNull()?.message?:"Разрешение получено, но локальный runtime не запустился.")
+   if(startRuntimeAfterTermuxGrant){
+    startRuntimeAfterTermuxGrant=false
+    notifyJs("onStatusMessage","Samsung выдал Ирочке разрешение Termux. Запускаю собственный локальный runtime…")
+    worker.execute{
+     val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Termux запустился, но модель не появилась в /v1/models.")}
+     runOnUiThread{
+      if(result.isSuccess)notifyJs("onModelStarted","Разрешение получено. Локальная модель Ирочки запущена: ${result.getOrThrow()}")
+      else notifyJs("onError",result.exceptionOrNull()?.message?:"Разрешение получено, но локальный runtime не запустился.")
+     }
     }
-   }
+   }else notifyJs("onStatusMessage","Samsung выдал Ирочке разрешение Termux. Теперь можно запускать локальную модель кнопкой «Запустить ИИ».")
   }else{
    val permanentlyDenied=!shouldShowRequestPermissionRationale(TERMUX_PERMISSION)
    val message=if(permanentlyDenied)
@@ -149,7 +153,7 @@ class IrochkaActivity : ComponentActivity() {
     worker.execute{
      val active=loadedModelId()
      if(active.isNullOrBlank()&&checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-      runOnUiThread{requestTermuxPermissionHelp()}
+      runOnUiThread{startRuntimeAfterTermuxGrant=true;requestTermuxPermissionHelp()}
      }else if(active.isNullOrBlank()){
       val result=runCatching{ensureLocalServer();val id=loadedModelId()?:throw IOException("Runtime запущен, но модель не появилась в /v1/models.");id to modelStartedByIra}
       runOnUiThread{if(result.isSuccess){val (id,owned)=result.getOrThrow();notifyJs(if(owned)"onModelStarted" else "onExternalModel",if(owned)"Собственный runtime Ирочки запущен через Termux: $id" else "Подключена уже работающая внешняя модель: $id.")}else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
@@ -213,6 +217,7 @@ class IrochkaActivity : ComponentActivity() {
    }
   }
   webView=view;setContentView(view);view.loadUrl("https://appassets.androidplatform.net/irochka/index.html")
+  requestTermuxPermissionOnFirstLaunch()
  }
 
   private fun openSpeechRecognitionSettings(){
@@ -228,6 +233,18 @@ class IrochkaActivity : ComponentActivity() {
    }
   }
   notifyJs("onError","Не удалось открыть настройки голосового ввода Android.")
+ }
+ private fun requestTermuxPermissionOnFirstLaunch(){
+  worker.execute{
+   val prefs=getSharedPreferences("irochka_permissions",MODE_PRIVATE)
+   if(prefs.getBoolean("termux_run_command_prompted",false))return@execute
+   if(!packageInstalled(TERMUX_PACKAGE)||checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED)return@execute
+   if(discoverModelServer()!=null)return@execute
+   val info=runCatching{packageManager.getPermissionInfo(TERMUX_PERMISSION,0)}.getOrNull()
+   if(info==null||info.packageName!=TERMUX_PACKAGE||(info.protectionLevel and PermissionInfo.PROTECTION_DANGEROUS)==0)return@execute
+   prefs.edit().putBoolean("termux_run_command_prompted",true).apply()
+   runOnUiThread{requestTermuxPermissionHelp()}
+  }
  }
  private fun requestTermuxPermissionHelp(){
   if(!packageInstalled(TERMUX_PACKAGE)){
