@@ -888,6 +888,9 @@ public final class MainActivity extends ComponentActivity {
     }
     @Override protected void onDestroy() {
         if (fileCallback != null) fileCallback.onReceiveValue(null);
+        if (pendingWebPermission != null) pendingWebPermission.deny();
+        pendingWebPermission = null;
+        pendingWebResources = null;
         if (webView != null) {
             webView.stopLoading();
             webView.setWebChromeClient(null);
