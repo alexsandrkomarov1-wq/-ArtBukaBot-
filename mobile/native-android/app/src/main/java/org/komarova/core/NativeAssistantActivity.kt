@@ -41,6 +41,7 @@ class NativeAssistantActivity : ComponentActivity() {
     private val runtimeWorker = java.util.concurrent.Executors.newSingleThreadExecutor()
     @Volatile private var modelStartedByCore = false
     @Volatile private var activeLocalServer: String? = null
+    private val runtimePrefs by lazy { getSharedPreferences("core_local_runtime", MODE_PRIVATE) }
     private var startAfterTermuxPermission = false
 
     private val requestTermuxPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
@@ -87,9 +88,27 @@ class NativeAssistantActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
-        fun toggleModel() {
+        fun refreshModelStatus() {
             runtimeWorker.execute {
                 val active = discoverLocalModel()
+                if (active == null && modelStartedByCore) {
+                    modelStartedByCore = false
+                    runtimePrefs.edit().putBoolean("termux_owned", false).apply()
+                }
+                if (active == null) notifyModelCallback("onModelStopped", "Локальный ИИ выключен.")
+                else if (modelStartedByCore) notifyModelCallback("onModelStarted", "Собственный локальный ИИ уже работает: ${active.second}.")
+                else notifyModelCallback("onExternalModel", "Обнаружена внешняя локальная модель: ${active.second}. Её процесс управляется другим приложением.")
+            }
+        }
+
+        @JavascriptInterface
+        fun toggleModel() {
+            runtimeWorker.execute {
+                var active = discoverLocalModel()
+                if (modelStartedByCore && active == null) {
+                    modelStartedByCore = false
+                    runtimePrefs.edit().putBoolean("termux_owned", false).apply()
+                }
                 if (active != null && !modelStartedByCore) {
                     notifyModelCallback("onExternalModel", "Найдена уже работающая локальная модель: ${active.second}. Подключаю чат, но не останавливаю чужой процесс.")
                     return@execute
@@ -105,6 +124,7 @@ class NativeAssistantActivity : ComponentActivity() {
                     }
                     if (result.isSuccess && result.getOrNull() == true) {
                         modelStartedByCore = false
+                        runtimePrefs.edit().putBoolean("termux_owned", false).apply()
                         notifyModelCallback("onModelStopped", "Собственный локальный сервер KOMAROVA_CORE остановлен.")
                     } else {
                         notifyJsError("Termux не подтвердил остановку собственного сервера. Чужие процессы не затрагивались.")
@@ -194,6 +214,7 @@ class NativeAssistantActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        modelStartedByCore = runtimePrefs.getBoolean("termux_owned", false)
         textToSpeech = TextToSpeech(this) { status ->
             ttsReady = status == TextToSpeech.SUCCESS
             if (ttsReady) {
@@ -301,6 +322,7 @@ class NativeAssistantActivity : ComponentActivity() {
     }
 
     private fun startOwnedLocalRuntime() {
+        var commandStarted = false
         try {
             val existing = discoverLocalModel()
             if (existing != null) {
@@ -311,7 +333,9 @@ class NativeAssistantActivity : ComponentActivity() {
                 throw SecurityException("Нет разрешения Android Run commands in Termux environment.")
             }
             runTermuxCommand("start")
+            commandStarted = true
             modelStartedByCore = true
+            runtimePrefs.edit().putBoolean("termux_owned", true).apply()
             var model: Pair<String, String>? = null
             for (attempt in 0 until 90) {
                 Thread.sleep(1000L)
@@ -321,7 +345,10 @@ class NativeAssistantActivity : ComponentActivity() {
             val ready = model ?: throw IOException("Termux не поднял локальный сервер за 90 секунд. Проверьте allow-external-apps=true и журнал ~/.komarova-core-runtime/llama-server.log.")
             notifyModelCallback("onModelStarted", "Собственный локальный ИИ запущен через Termux: ${ready.second}.")
         } catch (error: Exception) {
-            modelStartedByCore = false
+            if (!commandStarted) {
+                modelStartedByCore = false
+                runtimePrefs.edit().putBoolean("termux_owned", false).apply()
+            }
             notifyJsError(error.message ?: "Не удалось запустить локальный ИИ через Termux.")
         }
     }
