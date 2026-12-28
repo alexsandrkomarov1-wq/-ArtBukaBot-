@@ -139,7 +139,7 @@ else:
 desktop_main=read("desktop/main.cjs")
 float_panel=read("assets/js/assistant-floating-panel.js")
 travel_runtime=read("assets/js/irochka-travel-vlog.js")
-checks["Standalone Irochka has a visible travel-vlog entry and recording panel"] = 'id="travel-open"' in page and 'id="irochka-travel"' in page and 'id="travel-publish"' in page and "irochka-travel-vlog.js" in page
+checks["Standalone Irochka travel-vlog entry and recording panel are included in the release build"] = 'id="travel-open"' in page and 'id="irochka-travel"' in page and 'id="travel-publish"' in page and "irochka-travel-vlog.js" in page
 checks["Travel vlog records camera and microphone with pause, resume, playback and chat message"] = "getUserMedia" in travel_runtime and "new MediaRecorder" in travel_runtime and "recorder.pause()" in travel_runtime and "recorder.resume()" in travel_runtime and "controls=true" in travel_runtime and 'messages.appendChild(message)' in travel_runtime
 checks["Android standalone grants camera and microphone only to its trusted packaged WebView"] = "RESOURCE_VIDEO_CAPTURE" in activity and "RESOURCE_AUDIO_CAPTURE" in activity and "requestWebMediaPermissions" in activity and "Manifest.permission.CAMERA" in activity and "Manifest.permission.RECORD_AUDIO" in activity
 checks["Android standalone manifest declares camera and microphone permissions"] = "android.permission.CAMERA" in manifest and "android.permission.RECORD_AUDIO" in manifest
