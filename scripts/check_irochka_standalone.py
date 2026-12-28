@@ -133,11 +133,17 @@ if packaged_html_path.is_file():
     checks["packaged standalone HTML contains the mobile section navigation"]="android-dock" in packaged_html and "Память и медиа" in packaged_html and "Прогулки и звук" in packaged_html and "Досуг и творчество" in packaged_html and "Дела и система" in packaged_html
 else:
     print("SKIP · APK package checks run after standalone assets are assembled in build-android.")
-failed=[name for name,ok in checks.items() if not ok]
-for name,ok in checks.items(): print(("PASS " if ok else "FAIL ")+name)
 desktop_main=read("desktop/main.cjs")
 float_panel=read("assets/js/assistant-floating-panel.js")
+travel_runtime=read("assets/js/irochka-travel-vlog.js")
+checks["Standalone Irochka has a visible travel-vlog entry and recording panel"] = 'id="travel-open"' in page and 'id="irochka-travel"' in page and 'id="travel-publish"' in page and "irochka-travel-vlog.js" in page
+checks["Travel vlog records camera and microphone with pause, resume, playback and chat message"] = "getUserMedia" in travel_runtime and "new MediaRecorder" in travel_runtime and "recorder.pause()" in travel_runtime and "recorder.resume()" in travel_runtime and "controls=true" in travel_runtime and 'messages.appendChild(message)' in travel_runtime
+checks["Android standalone grants camera and microphone only to its trusted packaged WebView"] = "RESOURCE_VIDEO_CAPTURE" in activity and "RESOURCE_AUDIO_CAPTURE" in activity and "requestWebMediaPermissions" in activity and "Manifest.permission.CAMERA" in activity and "Manifest.permission.RECORD_AUDIO" in activity
+checks["Android standalone manifest declares camera and microphone permissions"] = "android.permission.CAMERA" in manifest and "android.permission.RECORD_AUDIO" in manifest
+checks["Windows Electron allows media capture only for the local first-party app origin"] = "http://127.0.0.1:43871" in desktop_main and 'type === "audio" || type === "video"' in desktop_main and 'details?.mediaType === "video"' in desktop_main
 checks["Windows app opens in a larger maximized window"] = "width: 1600, height: 1000" in desktop_main and "windowRef.maximize()" in desktop_main
 checks["Windows assistant mini-panel is larger and opens full assistant page"] = "width:min(560px" in float_panel and "fullAssistantUrl" in float_panel and "kc-ira-panel__expand" in float_panel
+failed=[name for name,ok in checks.items() if not ok]
+for name,ok in checks.items(): print(("PASS " if ok else "FAIL ")+name)
 if failed: raise SystemExit(f"{len(failed)} Irochka contract check(s) failed")
 print(f"All {len(checks)} Irochka standalone checks passed.")
