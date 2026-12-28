@@ -198,6 +198,10 @@ jobs:
           export ANDROID_VERSION_CODE="$((100000 + GITHUB_RUN_NUMBER))"
           echo "Building Android upgrade versionCode=$ANDROID_VERSION_CODE"
           gradle --no-daemon -p mobile/native-android assembleRelease
+          MAIN_APK="mobile/native-android/app/build/outputs/apk/release/app-release.apk"
+          test -s "$MAIN_APK"
+          MAIN_APK_PERMISSIONS="$("$ANDROID_HOME/build-tools/35.0.0/aapt" dump permissions "$MAIN_APK")"
+          printf "%s\\n" "$MAIN_APK_PERMISSIONS" | grep -Fq "com.termux.permission.RUN_COMMAND"
           mkdir -p mobile/native-android/dist
           test -s mobile/native-android/app/build/outputs/apk/release/app-release.apk
           "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --verbose --print-certs mobile/native-android/app/build/outputs/apk/release/app-release.apk
