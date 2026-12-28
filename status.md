@@ -30,7 +30,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 </section>
 
 <section class="status-summary" id="site-analytics-audit">
-<h2>Аудит сайта и аналитики ИИ · 28 декабря 2026</h2>
+<h2>Архивный аудит сайта и аналитики ИИ · 28 декабря 2026</h2>
 <p><strong>Проверенный исходный commit:</strong> <code>0970ece77655b7699d4063dc8b354e5a53553d02</code>. Этот блок отделяет реально работающие проверки от функций, которые пока описаны только в архитектуре.</p>
 <h3>Что действительно работает по исходникам и CI</h3>
 <ul>
@@ -131,7 +131,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p>«Выполнено» означает, что источник действительно ответил и проверка прошла. «Ожидает» означает, что результат ещё не получен. «Сбой» означает подтверждённую ошибку. GitHub Pages и Worker имеют независимые процессы сборки и сетевые пути. Время их завершения может различаться, но release SHA опубликованных артефактов одного main commit должны совпадать. HTTP 200 без совпадения release identity не является подтверждением синхронизации. Android-уведомление об обновлении берёт версию из постоянного GitHub Release APK. Сборка, публикация и физическая проверка устройства учитываются отдельно.</p>
 <p><a href="{{ '/updates/' | relative_url }}">Центр обновлений</a> · <a href="{{ '/install/' | relative_url }}">Установка приложения</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
 </section>
-<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261229-live-sha-parity-1" defer></script>
+<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261229-live-sha-parity-2" defer></script>
 
 
 <section class="status-summary" id="platform-readiness">
@@ -153,7 +153,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p><a href="{{ '/platform-readiness/' | relative_url }}">Полный отчёт: готовность и незавершённые работы по каждой платформе →</a></p>
 </section>
 
-<p><strong>Версия отчёта:</strong> KCORE-PLATFORM-READINESS-2026-12-28 · Правило триггеров Cloudflare: <code>docs/cloudflare-workers-build-trigger-policy.md</code> · Реестр возможностей: <code>CORE/registries/platform_capability_registry.json</code> (декларативный контракт, не runtime-диспетчер). Последняя ревизия исходников отчёта: 4881fac4cce21ed0e14d3c219087b744a96eb14a.</p>
+<p><strong>Версия отчёта:</strong> KCORE-PLATFORM-READINESS-2026-12-28 · Правило триггеров Cloudflare: <code>docs/cloudflare-workers-build-trigger-policy.md</code> · Реестр возможностей: <code>CORE/registries/platform_capability_registry.json</code> (декларативный контракт, не runtime-диспетчер). Историческая ревизия исходников отчёта: 4881fac4cce21ed0e14d3c219087b744a96eb14a. Текущие статусы и SHA берутся только из динамических карточек выше.</p>
 
 
 ## Android KOMAROVA_CORE 1.2.25 release request · 2026-12-28
