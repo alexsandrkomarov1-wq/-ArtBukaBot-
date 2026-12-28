@@ -71,7 +71,7 @@ checks = {
     "cloud config failure is reported separately and does not mislabel local AI as unavailable": "Облачный резерв недоступен" in ai_mode and 'selectedMode==="local"||selectedMode==="pocketpal"' in ai_mode,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android speech recognition and TTS services are visible on Android 11+": "android.speech.RecognitionService" in manifest and "android.intent.action.TTS_SERVICE" in manifest,
-    "Windows grants audio permission only to its local origin": "setPermissionRequestHandler" in desktop and "audioOnly" in desktop and "127.0.0.1:43871" in desktop,
+    "Windows grants audio and video capture only to its local first-party origin": "setPermissionRequestHandler" in desktop and "supportedMedia" in desktop and 'type === "audio" || type === "video"' in desktop and "127.0.0.1:43871" in desktop,
     "Windows desktop exposes GPU and local model diagnostics over trusted loopback IPC": 'ipcMain.handle("assistant:diagnostics"' in desktop and 'app.getGPUInfo("basic")' in desktop and 'inferenceOffload: "not-reported"' in desktop,
     "desktop preload exposes runtime diagnostics without Node access": 'diagnostics: () => ipcRenderer.invoke("assistant:diagnostics")' in read("desktop/preload.cjs"),
     "assistant UI reports GPU discovery separately from confirmed model offload in the technical section": 'id="assistant-local-runtime"' in read("updates.md") and 'Ускорение инференса GPU: не подтверждено сервером.' in runtime,
