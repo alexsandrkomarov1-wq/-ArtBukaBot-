@@ -13,7 +13,8 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 </section>
 
 <section class="status-summary" id="latest-regression-audit">
-<h2>Последняя проверка и ухудшения · 28 декабря 2026</h2>
+<h2>Исторический аудит · 28 декабря 2026</h2>
+<p><strong>Архивный срез.</strong> Приведённые ниже номера запусков и SHA описывают состояние на 28 декабря и не являются текущим статусом. Актуальные результаты отображаются в карточках выше и обновляются автоматически.</p>
 <p><strong>Проверенный main SHA:</strong> <code>f205250b485ff7475e97bc33b070367d092d1f4b</code>. Этот срез новее аудита ниже и имеет приоритет над его CI-номерами.</p>
 <ul>
 <li><strong>Pages build/deploy #4811</strong> · run <code>52175055153</code> · <span class="status-pill status-red">СБОЙ</span>. Повтор после первой правки ссылки показал, что <code>release.json</code> создаётся позже самого link checker.</li>
@@ -35,7 +36,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <ul>
 <li><strong>Технический мониторинг:</strong> страница состояния запрашивает main SHA, Pages/Worker release identity, Worker /health, GitHub Actions и постоянные Releases. Автообновление отчёта выполняется при открытой странице.</li>
 <li><strong>Проверка устойчивости сети:</strong> отдельный модуль проверяет уже загруженный сайт, Worker /health и наличие конфигурации Google Drive. Это не проверка фактического входа или чтения файлов.</li>
-<li><strong>Паритет релизов:</strong> отдельная панель сравнивает release.json Pages и Worker. Ручная связка платформ в текущей панели статуса отключена.</li>
+<li><strong>Паритет релизов:</strong> отдельная панель сравнивает release.json Pages и Worker. Автоматическая сверка SHA в текущей панели статуса отключена.</li>
 <li><strong>CI на commit 0970ece:</strong> agent self-test #4001, Main stability audit #2927, Pages build/deploy #4804, Backend tests #4888 и platform installers #2663 завершились success. В platform installers успешно завершилась отдельная публикация комплекта Ирочки Windows + Android.</li>
 </ul>
 <h3>Что аудит не обнаружил как реализованное</h3>
@@ -93,7 +94,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 </article>
 <article class="status-card" data-status-card="sync">
 <div class="status-card-heading"><span class="status-pill status-yellow" data-state-label>ПРОВЕРКА</span><span class="status-index">04</span></div>
-<h2>Ручная связка платформ</h2><p data-detail>Автоматическая сверка отключена. Ручное включение не выполнялось.</p>
+<h2>Ручная связка платформ</h2><p data-detail>Ручная связка не используется. Pages и Worker автоматически сверяются с текущим main SHA.</p>
 </article>
 <article class="status-card" data-status-card="actions">
 <div class="status-card-heading"><span class="status-pill status-yellow" data-state-label>ПРОВЕРКА</span><span class="status-index">05</span></div>
@@ -130,7 +131,7 @@ description: Живой статус GitHub main, GitHub Pages, Cloudflare Worke
 <p>«Выполнено» означает, что источник действительно ответил и проверка прошла. «Ожидает» означает, что результат ещё не получен. «Сбой» означает подтверждённую ошибку. GitHub Pages и Worker имеют независимые процессы сборки и сетевые пути. Время их завершения может различаться, но release SHA опубликованных артефактов одного main commit должны совпадать. HTTP 200 без совпадения release identity не является подтверждением синхронизации. Android-уведомление об обновлении берёт версию из постоянного GitHub Release APK. Сборка, публикация и физическая проверка устройства учитываются отдельно.</p>
 <p><a href="{{ '/updates/' | relative_url }}">Центр обновлений</a> · <a href="{{ '/install/' | relative_url }}">Установка приложения</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
 </section>
-<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261228-live-diagnostics-5" defer></script>
+<script src="{{ '/assets/js/status-dashboard.js' | relative_url }}?v=20261229-live-sha-parity-1" defer></script>
 
 
 <section class="status-summary" id="platform-readiness">
