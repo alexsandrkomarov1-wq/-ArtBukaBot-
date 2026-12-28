@@ -47,13 +47,32 @@ body.android-sheet-open{overflow:hidden}
 @media(max-width:360px){.android-sections__grid{grid-template-columns:1fr}.android-sections__links{grid-template-columns:1fr}}
 @media(prefers-reduced-motion:reduce){.android-sections{scroll-behavior:auto}}
 
+
+.travel-sheet[hidden],.travel-sheet [hidden]{display:none!important}
+.travel-sheet{position:fixed;z-index:100;inset:0;display:grid;place-items:center;padding:calc(12px + env(safe-area-inset-top)) 12px calc(84px + env(safe-area-inset-bottom));background:rgba(38,30,46,.52);backdrop-filter:blur(7px)}
+.travel-card{width:min(720px,100%);max-height:100%;overflow:auto;padding:16px;border:1px solid #e4d8ec;border-radius:22px;background:#fffdfb;box-shadow:0 18px 55px rgba(30,20,40,.28)}
+.travel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.travel-head h2{margin:0;color:#514064;font:500 22px Georgia,serif}.travel-head p{margin:4px 0;color:#756d7c;font-size:12px}
+.travel-head button{width:42px;min-width:42px;padding:0;border-radius:50%;font-size:22px}
+.travel-sheet video{display:block;width:100%;max-height:48vh;object-fit:contain;background:#17131b;border-radius:14px;margin:12px 0}
+.travel-buttons{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.travel-buttons button{flex:1 1 28%;font-size:12px}.travel-sheet button:disabled{opacity:.45}
+.travel-sheet label{display:block;margin:10px 0 5px;font-weight:650;font-size:13px}.travel-sheet textarea{width:100%;resize:vertical;border:1px solid #d9cfe0;border-radius:12px;padding:10px;font:inherit}
+.travel-note{font-size:11px;color:#756d7c;line-height:1.45}
+
 </style></head>
 <body><div class="app">
-<header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="power" type="button">Запустить ИИ</button><button id="close" type="button">Выйти</button></div></header>
+<header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="travel-open" type="button" aria-controls="irochka-travel" aria-expanded="false">Путешествие</button><button id="power" type="button">Запустить ИИ</button><button id="close" type="button">Выйти</button></div></header>
 <main class="stage" id="stage" aria-label="Полнофигурный образ Ирочки"><div class="halo" aria-hidden="true"></div><figure class="figure"><img id="portrait" alt="Полнофигурная фотография Ирочки" data-source="{{ '/assets/images/ira-fullbody.webp.b64' | relative_url }}" loading="eager" decoding="async"></figure><div class="state-chip" id="state">Ожидаю разговора</div></main>
 <section class="chat" aria-label="Разговор с Ирочкой"><div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Спроси о выбранной категории или продолжи разговор…" aria-label="Сообщение Ирочке"></textarea><button id="webmode" type="button" aria-label="Включить интернет-поиск" aria-pressed="false" title="Интернет-поиск выключен">🌐</button><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная модель · интернет-поиск по отдельному переключателю · источники показываются в чате</div></section>
 </div>
 
+<section class="travel-sheet" id="irochka-travel" role="dialog" aria-modal="true" aria-labelledby="irochka-travel-title" hidden>
+ <div class="travel-card">
+  <header class="travel-head"><div><h2 id="irochka-travel-title">Путешествие Ирочки</h2><p id="irochka-travel-status" role="status">Камера выключена</p></div><button id="travel-close" type="button" aria-label="Закрыть путешествие">×</button></header>
+  <video id="irochka-travel-preview" autoplay muted playsinline hidden></video>
+  <div class="travel-buttons"><button id="travel-camera" type="button">Включить камеру</button><button id="travel-switch" type="button" disabled>Сменить камеру</button><button id="travel-record" type="button" disabled>Начать запись</button><button id="travel-pause" type="button" disabled>Пауза</button><button id="travel-stop" type="button" disabled>Завершить</button></div>
+  <div id="travel-review" hidden><video id="travel-review-player" controls playsinline></video><label for="travel-caption">Подпись к видео</label><textarea id="travel-caption" maxlength="500" rows="2" placeholder="Расскажи, что происходит в путешествии…"></textarea><div class="travel-buttons"><button id="travel-publish" type="button">Опубликовать в чате</button><button id="travel-discard" type="button">Удалить запись</button></div><p class="travel-note">Видео появится в этой переписке на устройстве. Общая отправка другим участникам чата пока не подключена.</p></div>
+ </div>
+</section>
 <nav class="android-dock" aria-label="Навигация Android">
  <a href="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/" aria-label="Главный экран"><span class="dock-icon" aria-hidden="true">⌂</span><span>Главная</span></a>
  <button id="androidSectionsOpen" type="button" aria-label="Открыть разделы" aria-controls="androidSections" aria-expanded="false"><span class="dock-icon" aria-hidden="true">☷</span><span>Разделы</span></button>
@@ -329,4 +348,5 @@ window.IraApp.resolveConnection=function(result){
  document.addEventListener("keydown",event=>{if(sheet.hidden)return;if(event.key==="Escape")closeSheet();});
 })();
 </script>
+<script src="{{ '/assets/js/irochka-travel-vlog.js' | relative_url }}?v=20261229-travel-vlog-1" defer></script>
 </body></html>
