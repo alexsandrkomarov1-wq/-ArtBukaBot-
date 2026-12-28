@@ -353,7 +353,11 @@ async function askLocalModel(prompt){
  };
  const localCoreRequest=async()=>{
   const desktop=window.komarovaDesktop;
-  if(!desktop||typeof desktop.chat!=="function")throw new Error("Встроенный локальный ИИ доступен только в приложении KOMAROVA_CORE для Windows. Терминальный движок, PocketPal и Firn остаются независимыми.");
+  if(nativeVoice&&typeof nativeVoice.chat==="function"){
+   const result=await pocketpalRequest();
+   return {...result,mode:"local"};
+  }
+  if(!desktop||typeof desktop.chat!=="function")throw new Error("Встроенный локальный ИИ недоступен в этом окружении. Терминальный движок, PocketPal и Firn остаются независимыми.");
   const result=await desktop.chat(payload);
   return {...result,mode:"local"};
  };
