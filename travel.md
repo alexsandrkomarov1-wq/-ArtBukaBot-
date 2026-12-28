@@ -58,6 +58,18 @@ description: Интерактивный глобус, шесть городов 
 #kc-travel .travel-fallback{padding:14px 18px;border-radius:14px;background:rgba(255,255,255,.75);color:#292337}
 @media(max-width:600px){#kc-travel .travel-stage{height:420px;min-height:340px}#kc-travel .travel-toolbar{align-items:stretch}#kc-travel .travel-action{flex:1 1 auto}#kc-travel .travel-status{flex-basis:100%}}
 @media(prefers-reduced-motion:reduce){#kc-travel *{scroll-behavior:auto!important;transition:none!important}}
+#kc-travel .ta-flight-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:16px;margin:18px 0 12px}
+#kc-travel .ta-flight-frame{overflow:hidden;margin:0;border:1px solid rgba(115,96,132,.22);border-radius:18px;background:#fff;box-shadow:0 10px 28px rgba(45,38,58,.08)}
+#kc-travel .ta-flight-frame a{display:block;color:inherit;text-decoration:none}
+#kc-travel .ta-flight-frame img{display:block;width:100%;height:auto;max-height:620px;object-fit:cover;background:linear-gradient(145deg,#e9e5ee,#d7e4eb)}
+#kc-travel .ta-flight-frame figcaption{padding:14px 16px 16px}
+#kc-travel .ta-flight-frame figcaption small{display:block;margin-bottom:6px;color:#8a719f;font-size:.72rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+#kc-travel .ta-flight-frame figcaption strong{display:block;color:#30283b;font-size:1.04rem}
+#kc-travel .ta-flight-frame figcaption span{display:block;margin-top:6px;color:#625b6b;font-size:.9rem;line-height:1.5}
+#kc-travel .ta-flight-missing{display:none;padding:26px 18px;min-height:180px;align-content:center;justify-items:center;gap:8px;text-align:center;color:#625b6b;background:linear-gradient(145deg,#f3f0f6,#eaf1f3)}
+#kc-travel .ta-flight-frame.is-missing .ta-flight-missing{display:grid}
+#kc-travel .ta-flight-frame.is-missing img{display:none}
+#kc-travel .ta-flight-source{margin-top:14px}
 </style>
 <section id="kc-travel">
 <p class="eyebrow">KOMAROVA_CORE · ПУТЕШЕСТВИЯ И ГОРОДА</p>
@@ -109,15 +121,39 @@ description: Интерактивный глобус, шесть городов 
 </section>
 <section class="travel-places ta-family-flight" id="china-flight-20261210" aria-labelledby="china-flight-title">
 <div class="travel-places-head"><div><p class="eyebrow">СЕМЕЙНЫЙ МАРШРУТ · KCORE-TRAVEL-CN-FLIGHT-20261210-01</p><h2 id="china-flight-title">Полёт в Китай</h2></div><p>Два момента из окна самолёта</p></div>
-<div class="travel-place-grid">
-<article class="travel-place"><small>Кадр 01 · заснеженные хребты</small><h3>Горы под золотой полосой заката</h3><p>Под облаками раскрываются белые горные гребни и глубокие синие долины. На горизонте небо подсвечено тонкой золотистой полосой.</p></article>
-<article class="travel-place"><small>Кадр 02 · крыло над горами</small><h3>Крыло навстречу новому маршруту</h3><p>На фоне розово-голубого неба крыло самолёта проходит над заснеженными склонами и извилистыми долинами.</p></article>
+<div class="ta-flight-gallery" aria-label="Два семейных фотокадра из полёта в Китай">
+<figure class="ta-flight-frame" data-flight-frame>
+<a href="{{ '/assets/media/photos/travel/china-flight/01_zasnezhennye-hrebty.jpg' | relative_url }}" target="_blank" rel="noopener" aria-label="Открыть кадр 01 в полном размере">
+<img src="{{ '/assets/media/photos/travel/china-flight/01_zasnezhennye-hrebty.jpg' | relative_url }}" alt="Заснеженные горные хребты и синие долины, снятые из окна самолёта на фоне золотистой полосы заката" loading="lazy" decoding="async">
+</a>
+<div class="ta-flight-missing" role="status"><strong>Кадр 01 · Заснеженные хребты</strong><span>Фотография подготовлена в архиве проекта. Файл ещё не опубликован на сайте.</span></div>
+<figcaption><small>Кадр 01 · заснеженные хребты</small><strong>Горы под золотой полосой заката</strong><span>Под облаками раскрываются белые горные гребни и глубокие синие долины. На горизонте небо подсвечено тонкой золотистой полосой.</span></figcaption>
+</figure>
+<figure class="ta-flight-frame" data-flight-frame>
+<a href="{{ '/assets/media/photos/travel/china-flight/02_krylo-nad-gorami.jpg' | relative_url }}" target="_blank" rel="noopener" aria-label="Открыть кадр 02 в полном размере">
+<img src="{{ '/assets/media/photos/travel/china-flight/02_krylo-nad-gorami.jpg' | relative_url }}" alt="Крыло самолёта над заснеженными горами и извилистыми долинами под розово-голубым небом" loading="lazy" decoding="async">
+</a>
+<div class="ta-flight-missing" role="status"><strong>Кадр 02 · Крыло над горами</strong><span>Фотография подготовлена в архиве проекта. Файл ещё не опубликован на сайте.</span></div>
+<figcaption><small>Кадр 02 · крыло над горами</small><strong>Крыло навстречу новому маршруту</strong><span>На фоне розово-голубого неба крыло самолёта проходит над заснеженными склонами и извилистыми долинами.</span></figcaption>
+</figure>
 </div>
-<p class="travel-note">Два подготовленных кадра сохранены в проекте с идентификатором <strong>KCORE-TRAVEL-CN-FLIGHT-20261210-01</strong>. Для семейных материалов открой <a href="https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link" target="_blank" rel="noopener noreferrer">общую папку IRA KOMAROVA в Google Drive ↗</a>. Источник семейной истории: <a href="https://t.me/irina_wecanship/s/537" target="_blank" rel="noopener">открыть Telegram Story ↗</a>.</p>
+<p class="travel-note ta-flight-source">Обе фотографии — подготовленные кадры семейной истории <strong>KCORE-TRAVEL-CN-FLIGHT-20261210-01</strong>. Оригинальные файлы остаются в семейном архиве; на сайт выводятся отдельные веб-копии. Для семейных материалов открой <a href="https://drive.google.com/drive/folders/1iXA0hE5-mVWSON2MQFCCqT2az0uIsHDO?usp=drive_link" target="_blank" rel="noopener noreferrer">общую папку IRA KOMAROVA в Google Drive ↗</a>. Источник: <a href="https://t.me/irina_wecanship/s/537" target="_blank" rel="noopener">Telegram Story ↗</a>.</p>
 </section>
 <p class="travel-note">Выбери место, чтобы рассмотреть его ближе. Для прогулки по улицам открой городской гид.</p>
 <noscript><div class="travel-fallback">Интерактивный глобус требует JavaScript. Названия городов и их описания выше доступны без него.</div></noscript>
 </section>
+<script>
+(function(){
+const root=document.getElementById('kc-travel');
+if(!root)return;
+root.querySelectorAll('[data-flight-frame] img').forEach(img=>{
+ const frame=img.closest('[data-flight-frame]');
+ const markMissing=()=>{if(frame)frame.classList.add('is-missing');};
+ img.addEventListener('error',markMissing,{once:true});
+ if(img.complete&&img.naturalWidth===0)markMissing();
+});
+})();
+</script>
 <link rel="stylesheet" href="{{ '/assets/css/travel-atlas.css' | relative_url }}?v=20261225-atlas-1">
 <script src="{{ '/assets/js/travel-atlas.js' | relative_url }}?v=20261225-atlas-1" defer></script>
 <script>
