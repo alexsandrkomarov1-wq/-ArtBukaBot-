@@ -19,14 +19,21 @@ async function get(url){
 }
 function runState(r){if(r.status!=="completed")return "pending";return r.conclusion==="success"?"success":(["failure","timed_out","action_required"].includes(r.conclusion)?"failure":"pending");}
 function unavailableState(error){return error instanceof TypeError||/failed to fetch|network|load failed|timeout|timed out/i.test(String(error?.message||error))?"pending":"failure";}
-async function updateDiagnostics(runs){
+async function updateDiagnostics(runs,mainSha){
  const state=$("[data-diagnostic-state]"),error=$("[data-diagnostic-error]"),workaround=$("[data-diagnostic-workaround]"),link=$("[data-diagnostic-log-link]");
  if(!state||!error||!workaround)return;
- const relevant=(runs||[]).filter(r=>r.event==="push"||r.event==="workflow_run");
+ const byWorkflow=new Map();
+ for(const r of (runs||[]).filter(x=>(x.event==="push"||x.event==="workflow_run")&&x.head_sha===mainSha)){
+  const key=r.name||String(r.workflow_id);
+  const previous=byWorkflow.get(key);
+  if(!previous||Date.parse(r.created_at||0)>Date.parse(previous.created_at||0))byWorkflow.set(key,r);
+ }
+ const relevant=[...byWorkflow.values()].sort((a,b)=>Date.parse(b.created_at||0)-Date.parse(a.created_at||0));
+ if(!relevant.length){state.textContent="ОЖИДАЕМ ПРОВЕРКИ ТЕКУЩЕГО SHA";state.dataset.state="pending";error.textContent="Для текущего main SHA "+(mainSha||"неизвестен")+" ещё нет завершённого набора workflow.";workaround.textContent="Старые ошибки других коммитов не переносятся на текущую версию. Дождитесь запуска проверок именно для текущего SHA.";if(link)link.hidden=true;return;}
  const failed=relevant.find(r=>r.status==="completed"&&["failure","timed_out","action_required"].includes(r.conclusion));
  const active=relevant.find(r=>r.status!=="completed");
  const chosen=failed||active;
- if(!chosen){state.textContent="СБОЕВ В ПОСЛЕДНИХ ПРОВЕРКАХ НЕ ОБНАРУЖЕНО";state.dataset.state="success";error.textContent="Последние проверки main не содержат завершённых ошибок.";workaround.textContent="Если проблема видна только на устройстве, сохраните данные, запишите модель устройства и версию приложения. CI не заменяет проверку телефона.";if(link)link.hidden=true;return;}
+ if(!chosen){state.textContent="ПРОВЕРКИ ТЕКУЩЕГО SHA ЗАВЕРШЕНЫ";state.dataset.state="success";error.textContent="Последние workflow для текущего main SHA завершились без ошибок.";workaround.textContent="Физическая установка и проверка устройства остаются отдельным этапом; CI не заменяет их.";if(link)link.hidden=true;return;}
  if(link){link.href=chosen.html_url;link.hidden=false;link.textContent="Открыть полный лог GitHub Actions · run "+chosen.run_number;}
  state.textContent=failed?"ОБНАРУЖЕН СБОЙ":"ПРОВЕРКА ЕЩЁ ВЫПОЛНЯЕТСЯ";state.dataset.state=failed?"failure":"pending";
  if(!failed){error.textContent=chosen.name+" · run "+chosen.run_number+" · выполняется. Итоговый лог ещё не сформирован.";workaround.textContent="Не устанавливайте промежуточный пакет и не удаляйте локальные данные. Дождитесь завершения сборки; обновление этого блока выполняется автоматически.";return;}
@@ -75,14 +82,14 @@ async function refresh(){
    for(const r of runs){if(r.event!=="push"&&r.event!=="workflow_run")continue;const k=r.name||String(r.workflow_id);if(!latest.has(k))latest.set(k,r);}
    rows=[...latest.values()].sort((a,b)=>Date.parse(b.created_at)-Date.parse(a.created_at)).slice(0,12);
    if(list){list.replaceChildren();for(const r of rows){const state=runState(r),item=document.createElement("p"),link=document.createElement("a");link.href=r.html_url;link.target="_blank";link.rel="noopener noreferrer";link.textContent=r.name+" · "+labels[state]+" · "+String(r.head_sha||"").slice(0,8);item.append(link);list.append(item);}}
-   paint("actions",rows.some(r=>runState(r)==="failure")?"failure":rows.some(r=>runState(r)==="pending")?"pending":"success","Последние "+rows.length+" workflow main. Ожидающие задачи не считаются выполненными.");
+   paint("actions",!rows.length?"pending":rows.some(r=>runState(r)==="failure")?"failure":rows.some(r=>runState(r)==="pending")?"pending":"success",rows.length?"Последние "+rows.length+" workflow для текущего SHA "+sha.slice(0,8)+". Ожидающие задачи не считаются выполненными.":"Для текущего SHA ещё нет запусков Actions.");
   }else paint("actions",unavailableState(actionsRes.reason),"GitHub Actions API недоступен: "+actionsRes.reason.message);
   if(releasesRes.status==="fulfilled"){
    const apk=releasesRes.value.find(x=>!x.draft&&!x.prerelease&&x.assets?.some(a=>a.name==="Ira-Komarova-Android-Release.apk"));
    if(apk){const asset=apk.assets.find(a=>a.name==="Ira-Komarova-Android-Release.apk"),link=$("[data-apk-link]");if(link)link.href=asset.browser_download_url;paint("android","success",apk.name+" · "+asset.name+" · "+asset.size+" bytes. Источник версии APK: GitHub Release.");}
    else paint("android","pending","Опубликованный Android APK в последних релизах не найден.");
   }else paint("android",unavailableState(releasesRes.reason),"GitHub Releases API недоступен: "+releasesRes.reason.message);
-  await updateDiagnostics(actionsRes.status==="fulfilled"?(actionsRes.value.workflow_runs||[]):[]);
+  await updateDiagnostics(actionsRes.status==="fulfilled"?(actionsRes.value.workflow_runs||[]):[],sha);
   const workerRun=rows.find(r=>/Verify Cloudflare Workers Builds release/i.test(r.name||""));
   const planWorker=$("[data-plan-worker]"),planBrowser=$("[data-plan-browser]");
   if(planWorker){const s=workerRun?runState(workerRun):"pending";planWorker.textContent=labels[s]+(workerRun?" · "+String(workerRun.head_sha||"").slice(0,8):" · проверка не запускалась");planWorker.dataset.state=s;}
