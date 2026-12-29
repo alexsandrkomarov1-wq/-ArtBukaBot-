@@ -15,6 +15,7 @@
  function hidePanel(){panel.hidden=true;open.setAttribute("aria-expanded","false");if(recorder&&recorder.state!=="inactive")recorder.stop();else stopTracks();}
  function resetReview(){blob=null;url=null;if(share)share.disabled=true;reviewPlayer.removeAttribute("src");reviewPlayer.load();review.hidden=true;published=false;publish.disabled=false;pause.textContent="Пауза";}
  async function startCamera(){
+  if(window.KCIraMediaShare)await window.KCIraMediaShare.stopCamera();
   if(!navigator.mediaDevices?.getUserMedia){say("Камера недоступна. Открой приложение в защищённом контексте.");return;}
   camera.disabled=true;say("Запрашиваю доступ к камере и микрофону…");
   try{
