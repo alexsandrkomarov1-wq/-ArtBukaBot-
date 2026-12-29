@@ -115,7 +115,7 @@ const ROUTING=Object.freeze({
  policy:{localFirst:true,externalFallback:false,sendConversationHistory:false,sendSecrets:false,automaticCodeChanges:false}
 });
 const stage=$("stage"),status=$("status"),state=$("state"),messages=$("messages"),input=$("input"),mic=$("mic"),send=$("send"),webmode=$("webmode");
-if(!bridge||typeof bridge.researchWeb!=="function"){webmode.disabled=true;webmode.title="Общий поиск Google по ключевым словам; анализ первых пяти результатов и дат публикации";}
+webmode.title="Google → Яндекс при необходимости → чтение до пяти страниц → проверка дат публикации";
 const history=[{role:"system",content:"Ты Ирочка, доброжелательный семейный помощник. Отвечай по-русски, естественно, тепло и по делу. Не выдумывай факты. Если не знаешь, честно скажи. Никогда не обвиняй пользователя и не говори, что он должен был разобраться за минуту. Если вопрос непонятен, задай один спокойный уточняющий вопрос."}];
 let busy=false,callbackCounter=0,directRequestId=null,chatTimeout=null,internetModeEnabled=false,webResearchTimeout=null,lastWebSearchKind="",lastWebSearchAt=0;
 function setMode(mode,label){stage.classList.toggle("is-speaking",mode==="speaking");stage.classList.toggle("is-listening",mode==="listening");state.textContent=label||({idle:"Ожидаю разговора",listening:"Слушаю тебя",thinking:"Думаю…",speaking:"Говорю"}[mode]||"Готова");}
@@ -169,12 +169,28 @@ function wantsExplicitWebSearch(prompt){return wantsMusicSearch(prompt)||wantsNe
 function webQueryForPrompt(prompt,kind="general"){if(kind==="music"||wantsMusicSearch(prompt))return "музыка песня исполнитель альбом: "+String(prompt||"");if(kind==="news"||wantsNewsSearch(prompt))return "последние новости актуальные события дата публикации: "+String(prompt||"");if(!wantsAstrologyResearch(prompt))return prompt;const sign=zodiacFromPrompt(prompt),topic=[];if(/любов|отношен|партн[её]р/i.test(prompt))topic.push("отношения");if(/работ|карьер|професс/i.test(prompt))topic.push("работа карьера");if(/деньг|финанс|ресурс/i.test(prompt))topic.push("финансы");if(/семь|домашн/i.test(prompt))topic.push("семья");if(/уч[её]б|обуч|экзамен/i.test(prompt))topic.push("обучение");return ["астрологический прогноз и транзиты",topic.join(" "), "на "+requestedDate(prompt),sign?"знак "+sign:"","эфемериды расчёт положений планет традиционные толкования источники"].filter(Boolean).join(" ");}
 function requestWebResearch(prompt){
  return new Promise((resolve,reject)=>{
-  if(!bridge||typeof bridge.researchWeb!=="function"){reject(new Error("Интернет-модуль доступен только в отдельном Android-приложении."));return;}
   const id="web-"+Date.now()+"-"+(++callbackCounter);
   if(webResearchTimeout)clearTimeout(webResearchTimeout);
-  webResearchTimeout=setTimeout(()=>{webResearchTimeout=null;reject(new Error("Интернет-поиск или чтение пяти страниц заняло слишком много времени."));},120000);
-  window.IraApp.pendingWebResearch={id,resolve,reject};
-  bridge.researchWeb(prompt,id);
+  if(bridge&&typeof bridge.researchWeb==="function"){
+   webResearchTimeout=setTimeout(()=>{webResearchTimeout=null;reject(new Error("Интернет-поиск или чтение пяти страниц заняло слишком много времени."));},120000);
+   window.IraApp.pendingWebResearch={id,resolve,reject};
+   bridge.researchWeb(prompt,id);
+   return;
+  }
+  const controller=new AbortController();
+  webResearchTimeout=setTimeout(()=>{webResearchTimeout=null;controller.abort();reject(new Error("Браузерный поиск Google/Яндекс превысил 60 секунд."));},60000);
+  fetch("https://artbukabot.alexsandr-komarov1.workers.dev/api/research/web",{
+   method:"POST",mode:"cors",credentials:"omit",cache:"no-store",
+   headers:{"Content-Type":"application/json","Accept":"application/json"},
+   body:JSON.stringify({query:prompt.slice(0,300)}),signal:controller.signal
+  }).then(async response=>{
+   const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{};}catch(_){}
+   if(!response.ok)throw new Error(data.error||("Сервер интернет-поиска ответил HTTP "+response.status));
+   if(!data.ok||!Array.isArray(data.results))throw new Error(data.error||"Интернет-поиск не вернул страницы.");
+   return data;
+  }).then(resolve).catch(error=>reject(new Error(error.name==="AbortError"?"Браузерный поиск был прерван по тайм-ауту.":String(error.message||error)))).finally(()=>{
+   if(webResearchTimeout){clearTimeout(webResearchTimeout);webResearchTimeout=null;}
+  });
  });
 }
 async function searchHomepageIndex(prompt){try{const result=await window.KCIraPageContext?.capture?.(prompt);siteSearchContext=result?{title:result.title,url:result.url,relatedPages:(result.relatedPages||[]).slice(0,3)}:null;return siteSearchContext;}catch(_){siteSearchContext=null;return null;}}
