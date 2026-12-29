@@ -21,6 +21,7 @@
  };
  async function shareFile(file){
   try{
+   if(window.IraAppBridge&&typeof window.IraAppBridge.shareMedia==="function"&&file.size>26_000_000){alert("Файл больше 26 МБ. Для отправки через приложение сократи видео или выбери файл меньшего размера.");return;}
    if(window.IraAppBridge&&typeof window.IraAppBridge.shareMedia==="function"&&file.size<=26_000_000){
     const dataUrl=await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(String(reader.result||""));reader.onerror=()=>reject(reader.error||new Error("Не удалось прочитать файл"));reader.readAsDataURL(file);});
     const base64=dataUrl.slice(dataUrl.indexOf(",")+1);
@@ -72,5 +73,8 @@
   shareFile(file);
  }
  async function stopCamera(){for(const root of [...active]){const video=root.querySelector("[data-chat-selfie-preview]");if(video){video.srcObject?.getTracks?.().forEach(track=>track.stop());video.srcObject=null;video.hidden=true;root.querySelector("[data-chat-selfie-toggle]").textContent="Включить камеру";root.querySelector("[data-chat-selfie-snap]").disabled=true;}active.delete(root);}}
+ document.getElementById("ira-travel-close")?.addEventListener("click",stopCamera);
+ document.getElementById("travel-close")?.addEventListener("click",stopCamera);
+ document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCamera();});
  window.KCIraMediaShare={shareFile,stopCamera};
 })();
