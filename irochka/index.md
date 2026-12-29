@@ -58,11 +58,26 @@ body.android-sheet-open{overflow:hidden}
 .travel-sheet label{display:block;margin:10px 0 5px;font-weight:650;font-size:13px}.travel-sheet textarea{width:100%;resize:vertical;border:1px solid #d9cfe0;border-radius:12px;padding:10px;font:inherit}
 .travel-note{font-size:11px;color:#756d7c;line-height:1.45}
 
+
+.ira-chat-media{position:relative;margin:.5rem 0 .7rem}.ira-chat-media__tools{display:flex;gap:.45rem;flex-wrap:wrap}.ira-chat-media__tools button{font-size:.78rem}
+.ira-chat-media__bubble{position:fixed;right:14px;bottom:110px;z-index:50;width:116px;height:116px;border:3px solid #fff;border-radius:50%;overflow:hidden;background:#241d2c;box-shadow:0 4px 20px #0005}
+.ira-chat-media__bubble video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.ira-chat-media__bubble button{position:absolute;right:3px;top:3px;width:25px;height:25px;border:0;border-radius:50%;background:#0009;color:#fff;font-size:18px}
+.ira-chat-media__bubble:has(video[hidden]){display:none}
+.ira-chat-media [disabled]{opacity:.45}
+.ira-chat-media .assistant-note{margin:.35rem 0;font-size:.7rem}
+@media(min-width:800px){.ira-chat-media__bubble{right:28px;bottom:28px;width:140px;height:140px}}
+
 </style></head>
 <body><div class="app">
 <header class="top"><div class="brand"><h1>Ирочка</h1><p id="status">Готова поговорить</p></div><div class="actions"><button id="permissions-open" type="button" aria-label="Разрешения телефона" title="Разрешения телефона" aria-controls="permissions-sheet" aria-expanded="false">⚙</button><button id="travel-open" type="button" aria-controls="irochka-travel" aria-expanded="false">Путешествие</button><button id="power" type="button">Запустить ИИ</button><button id="close" type="button">Выйти</button></div></header>
 <main class="stage" id="stage" aria-label="Полнофигурный образ Ирочки"><div class="halo" aria-hidden="true"></div><figure class="figure"><img id="portrait" alt="Полнофигурная фотография Ирочки" data-source="{{ '/assets/images/ira-fullbody.webp.b64' | relative_url }}" loading="eager" decoding="async"></figure><div class="state-chip" id="state">Ожидаю разговора</div></main>
-<section class="chat" aria-label="Разговор с Ирочкой"><div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Спроси о выбранной категории или продолжи разговор…" aria-label="Сообщение Ирочке"></textarea><button id="webmode" type="button" aria-label="Включить интернет-поиск" aria-pressed="false" title="Интернет-поиск выключен">🌐</button><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная модель · интернет-поиск по отдельному переключателю · источники показываются в чате</div></section>
+<section class="chat" aria-label="Разговор с Ирочкой"><div class="ira-chat-media" data-chat-media>
+ <div class="ira-chat-media__tools"><button type="button" class="assistant-chip" data-chat-selfie-toggle>Включить фронтальную камеру</button><button type="button" class="assistant-chip" data-chat-selfie-snap disabled>Сделать фото</button><button type="button" class="assistant-chip" data-chat-media-picker>Фото или видео</button><input data-chat-media-upload type="file" accept="image/*,video/*" multiple hidden></div>
+ <div class="ira-chat-media__bubble"><video data-chat-selfie-preview autoplay muted playsinline hidden aria-label="Ваше изображение с фронтальной камеры"></video><button type="button" data-chat-media-close aria-label="Выключить камеру">×</button></div>
+ <p class="assistant-note">Камера включается только по нажатию. Фото и видео можно отправить через системное меню Android в доступные приложения.</p>
+</div>
+<div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Спроси о выбранной категории или продолжи разговор…" aria-label="Сообщение Ирочке"></textarea><button id="webmode" type="button" aria-label="Включить интернет-поиск" aria-pressed="false" title="Интернет-поиск выключен">🌐</button><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная модель · интернет-поиск по отдельному переключателю · источники показываются в чате</div></section>
 </div>
 
 <section class="permissions-sheet" id="permissions-sheet" role="dialog" aria-modal="true" aria-labelledby="permissions-title" hidden>
@@ -417,4 +432,5 @@ window.IraApp.resolveConnection=function(result){
 })();
 </script>
 <script src="{{ '/assets/js/irochka-travel-vlog.js' | relative_url }}?v=20261229-travel-vlog-1" defer></script>
+<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261229-chat-media-1" defer></script>
 </body></html>
