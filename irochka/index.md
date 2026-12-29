@@ -54,7 +54,7 @@ body.android-sheet-open{overflow:hidden}
 .travel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px}.travel-head h2{margin:0;color:#514064;font:500 22px Georgia,serif}.travel-head p{margin:4px 0;color:#756d7c;font-size:12px}
 .travel-head button{width:42px;min-width:42px;padding:0;border-radius:50%;font-size:22px}
 .travel-sheet video{display:block;width:100%;max-height:48vh;object-fit:contain;background:#17131b;border-radius:14px;margin:12px 0}
-.travel-buttons{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.travel-buttons button{flex:1 1 28%;font-size:12px}.travel-sheet button:disabled{opacity:.45}
+.travel-zoom{display:flex;align-items:center;gap:8px;flex:1 1 100%;font-size:12px}.travel-zoom input{flex:1;min-width:100px}.travel-share-action{background:#66517d!important;color:#fff!important;font-weight:700}.travel-buttons{display:flex;gap:7px;flex-wrap:wrap;margin:10px 0}.travel-buttons button{flex:1 1 28%;font-size:12px}.travel-sheet button:disabled{opacity:.45}
 .travel-sheet label{display:block;margin:10px 0 5px;font-weight:650;font-size:13px}.travel-sheet textarea{width:100%;resize:vertical;border:1px solid #d9cfe0;border-radius:12px;padding:10px;font:inherit}
 .travel-note{font-size:11px;color:#756d7c;line-height:1.45}
 
@@ -98,8 +98,8 @@ body.android-sheet-open{overflow:hidden}
  <div class="travel-card">
   <header class="travel-head"><div><h2 id="irochka-travel-title">Путешествие Ирочки</h2><p id="irochka-travel-status" role="status">Камера выключена</p></div><button id="travel-close" type="button" aria-label="Закрыть путешествие">×</button></header>
   <video id="irochka-travel-preview" autoplay muted playsinline hidden></video>
-  <div class="travel-buttons"><button id="travel-camera" type="button">Включить камеру</button><button id="travel-switch" type="button" disabled>Сменить камеру</button><button id="travel-photo" type="button" disabled>Сделать фото</button><button id="travel-record" type="button" disabled>Начать запись</button><button id="travel-pause" type="button" disabled>Пауза</button><button id="travel-stop" type="button" disabled>Завершить</button></div>
-  <div id="travel-review" hidden><video id="travel-review-player" controls playsinline></video><label for="travel-caption">Подпись к видео</label><textarea id="travel-caption" maxlength="500" rows="2" placeholder="Расскажи, что происходит в путешествии…"></textarea><div class="travel-buttons"><button id="travel-publish" type="button">Опубликовать в чате</button><button id="travel-share" disabled type="button">Поделиться в соцсети…</button><button id="travel-discard" type="button">Удалить запись</button></div><p class="travel-note">Видео появится в этой переписке на устройстве. Общая отправка другим участникам чата пока не подключена.</p></div>
+  <div class="travel-buttons"><button id="travel-camera" type="button">Включить камеру</button><button id="travel-front" type="button" disabled>Передняя камера</button><button id="travel-rear" type="button" disabled>Задняя камера</button><button id="travel-switch" type="button" disabled>Сменить камеру</button><label class="travel-zoom">Зум <input id="travel-zoom" type="range" min="1" max="1" step=".1" value="1" disabled><output id="travel-zoom-value">Недоступен</output></label><button id="travel-photo" type="button" disabled>Сделать фото</button><button id="travel-record" type="button" disabled>Начать запись</button><button id="travel-pause" type="button" disabled>Пауза</button><button id="travel-stop" type="button" disabled>Завершить</button></div>
+  <div id="travel-review" hidden><video id="travel-review-player" controls playsinline></video><label for="travel-caption">Подпись к видео</label><textarea id="travel-caption" maxlength="500" rows="2" placeholder="Расскажи, что происходит в путешествии…"></textarea><div class="travel-buttons"><button id="travel-publish" type="button">Опубликовать в чате</button><button id="travel-share" class="travel-share-action" disabled type="button">Отправить видео в приложение / соцсеть</button><button id="travel-discard" type="button">Удалить запись</button></div><p class="travel-note">Видео появится в этой переписке на устройстве. Общая отправка другим участникам чата пока не подключена.</p></div>
  </div>
 </section>
 <nav class="android-dock" aria-label="Навигация Android">
@@ -431,6 +431,6 @@ window.IraApp.resolveConnection=function(result){
  document.addEventListener("keydown",event=>{if(sheet.hidden)return;if(event.key==="Escape")closeSheet();});
 })();
 </script>
-<script src="{{ '/assets/js/irochka-travel-vlog.js' | relative_url }}?v=20261229-travel-share-3" defer></script>
+<script src="{{ '/assets/js/irochka-travel-vlog.js' | relative_url }}?v=20261230-camera-zoom-4" defer></script>
 <script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261229-chat-media-3" defer></script>
 </body></html>
