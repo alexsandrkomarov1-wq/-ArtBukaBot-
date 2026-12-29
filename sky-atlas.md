@@ -83,10 +83,10 @@ permalink: /sky-atlas/
   <section class="kc-sky-panel" data-sky-panel="horoscope" hidden>
     <section class="kc-personal-symbolic" data-horoscope-tool>
       <h2>Гороскоп</h2>
-      <p>Выбери знак и дату, чтобы получить ежедневную символическую заметку. Она формируется локально и не требует интернета.</p>
-      <div class="kc-symbolic-controls"><label for="horoscope-sign">Знак зодиака</label><select id="horoscope-sign" data-horoscope-sign></select><label for="horoscope-date">Дата</label><input id="horoscope-date" type="date" data-horoscope-date><button type="button" data-horoscope-show>Показать гороскоп</button></div>
+      <p>Ежедневный персональный гороскоп рассчитывается локально по сохранённой натальной карте и транзитным положениям планет. Данные рождения не отправляются в интернет.</p>
+      <div class="kc-symbolic-controls"><label for="horoscope-profile">Профиль рождения</label><select id="horoscope-profile" data-horoscope-profile></select><label for="horoscope-date">Дата</label><input id="horoscope-date" type="date" data-horoscope-date><button type="button" data-horoscope-show>Рассчитать гороскоп</button></div>
       <div class="kc-symbolic-result" data-horoscope-result aria-live="polite"></div>
-      <p class="kc-symbolic-note">Развлекательная символическая заметка, не расчёт эфемерид или транзитов и не достоверное предсказание.</p>
+      <p class="kc-symbolic-note">Это символическая интерпретация рассчитанных транзитов, а не научно подтверждённое предсказание. Для ежедневного результата профиль должен быть сохранён в разделе «Натальная карта».</p>
     </section>
   </section>
   <section class="kc-sky-panel" data-sky-panel="dreams" hidden>
@@ -133,5 +133,5 @@ permalink: /sky-atlas/
 <script src="{{ '/assets/js/kc-transit-calendar.js' | relative_url }}?v=20261218-1" defer></script>
 <script src="{{ '/assets/js/kc-tarot.js' | relative_url }}?v=20261218-3" defer></script>
 <script src="{{ '/assets/js/kc-knowledge-weather.js' | relative_url }}?v=20261218-4" defer></script>
-<script src="{{ '/assets/js/kc-horoscope.js' | relative_url }}?v=20261226-irochka-route-1" defer></script>
+<script src="{{ '/assets/js/kc-horoscope.js' | relative_url }}?v=20261229-daily-natal-transits-1" defer></script>
 <script src="{{ '/assets/js/kc-dream-interpreter.js' | relative_url }}?v=20261218-1" defer></script>
