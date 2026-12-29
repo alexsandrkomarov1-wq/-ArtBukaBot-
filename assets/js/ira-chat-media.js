@@ -76,5 +76,5 @@
  document.getElementById("ira-travel-close")?.addEventListener("click",stopCamera);
  document.getElementById("travel-close")?.addEventListener("click",stopCamera);
  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCamera();});
- window.KCIraMediaShare={shareFile,stopCamera};
+ window.KCIraMediaShare={shareFile,stopCamera,addToChat};
 })();
