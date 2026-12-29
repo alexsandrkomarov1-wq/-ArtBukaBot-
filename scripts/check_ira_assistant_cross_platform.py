@@ -68,7 +68,7 @@ checks = {
     "photo canvas visibly animates and resumes after page restoration": "pageshow" in avatar and "Math.sin(now * .0009) * .022" in avatar and "Math.sin(now * .009) * .012" in avatar,
     "Assistant full-body portrait includes an animated eyelid blink overlay": "ira-eye-overlay" in page and "ira-blink-lids" in page and "@keyframes ira-blink" in page,
     "Assistant page and runtime load the bundled full-body WebP without external image services": "assistant-fullbody" in page and "data-avatar-source" in page and "fetch(source" in runtime and "image/webp" in runtime,
-    "Assistant page cache-busts the local dialogue runtime and shared context reader": "20261229-parent-navigation-bridge-1" in page and "20261224-firn-android-1" in page and "20261226-command-guide-1" in page,
+    "Assistant page cache-busts the local dialogue runtime and shared context reader": all(name in page and "?v=" in page[page.find(name):page.find(name) + 200] for name in ("live-assistant.js", "ira-page-context.js", "ira-ai-mode.js")),
     "cloud config failure is reported separately and does not mislabel local AI as unavailable": "Облачный резерв недоступен" in ai_mode and 'selectedMode==="local"||selectedMode==="pocketpal"' in ai_mode,
     "Android microphone permission is declared": "android.permission.RECORD_AUDIO" in manifest,
     "Android assistant WebView grants camera and microphone only after their native runtime permissions": "RESOURCE_VIDEO_CAPTURE" in android and "RESOURCE_AUDIO_CAPTURE" in android and "requestMediaPermissions" in android and "Manifest.permission.CAMERA" in android and "Manifest.permission.RECORD_AUDIO" in android and "android.permission.CAMERA" in manifest,
