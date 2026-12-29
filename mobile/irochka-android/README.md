@@ -36,7 +36,7 @@ Termux:API и Termux:Widget не нужны: микрофон и TTS работ�
 
 ## Сборка и публикация
 
-Отдельный APK собирается внутри защищённого workflow .github/workflows/platform-installers.yml, чтобы использовать тот же существующий Android keystore и сертификат. Публикация отдельного GitHub Release выполняется при сообщении коммита с меткой [publish-irochka] или при ручном запуске workflow с approve_release=true.
+Отдельный APK собирается внутри защищённого workflow .github/workflows/platform-installers.yml, чтобы использовать тот же существующий Android keystore и сертификат. Публикация отдельного GitHub Release выполняется при сообщении коммита с меткой [publish-irochka] или при ручном запуске workflow с approve_release=true. Для версии 0.2.27 коммит исправления Termux RUN_COMMAND использует эту метку, чтобы собрать и опубликовать подписанный APK вместе с SHA256SUMS.
 
 ## Состав платформенного релиза
 
