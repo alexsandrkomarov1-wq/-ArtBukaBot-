@@ -33,7 +33,7 @@ checks={
 "web sources are linked in final response":"Прочитанные источники:" in page and "addAssistantLink(source.url" in page,
 "native and browser web research have bounded timeouts and a five-page limit":"120000" in page and "60000" in page and "до пяти страниц" in page and "results||[]).filter(item=>item.url&&item.text).slice(0,5)" in page,
 "astrology keywords force web research without leaking birth profile data":"wantsAstrologyResearch(prompt)" in page and "forcedAstrologySearch" in page and "webQueryForPrompt(prompt" in page and "эфемериды расчёт положений планет" in page and "||forcedAstrologySearch" in page,
- "astrology search failure fails closed":"Для астрологического запроса не буду подменять проверенные данные догадками." in page and "if(forcedAstrologySearch){status.textContent=" in page,
+ "astrology search failure fails closed":"Для астрологического запроса не буду подменять проверенные данные догадками." in page and "if(forcedAstrologySearch||forcedDomainResearch){status.textContent=" in page,
  "three roles have astrology anti-hallucination rules":"ОБЯЗАТЕЛЬНЫЕ ПРАВИЛА АСТРОЛОГИЧЕСКОГО ЗАПРОСА" in page and "Не называй общий текст персональным прогнозом" in page,
  "astrology keyword does not use a local fabricated horoscope":"if(wantsHoroscope)return false" in page and "астроразбор|астропоиск|гороскоп" in page,
  "failed web research does not fabricate sources":"webSources=[];" in page and "не буду подменять проверенные данные догадками." in page and 'if(forcedAstrologySearch||forcedDomainResearch){status.textContent="Поиск источников недоступен' in page,
