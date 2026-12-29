@@ -23,7 +23,7 @@ android {
         // Offline cache v110 includes the full-body portrait and shared cross-page Ira context reader.
         // Stability and PWA audits now assert the same cache contract.
         // Release pipeline explicitly requested by repository owner on 2026-12-22.
-        versionName = "1.2.25"
+        versionName = "1.2.26"
     }
     signingConfigs {
         if (ownerReleaseSigningReady) {
