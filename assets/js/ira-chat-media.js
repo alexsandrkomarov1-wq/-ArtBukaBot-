@@ -72,6 +72,7 @@
   const file=new File([blob],"irochka-walk-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+ext,{type:blob.type||"application/octet-stream"});
   shareFile(file);
  }
+ function addToChat(file,caption){addMessage(file,caption);}
  async function stopCamera(){for(const root of [...active]){const video=root.querySelector("[data-chat-selfie-preview]");if(video){video.srcObject?.getTracks?.().forEach(track=>track.stop());video.srcObject=null;video.hidden=true;root.querySelector("[data-chat-selfie-toggle]").textContent="Включить камеру";root.querySelector("[data-chat-selfie-snap]").disabled=true;}active.delete(root);}}
  document.getElementById("ira-travel-close")?.addEventListener("click",stopCamera);
  document.getElementById("travel-close")?.addEventListener("click",stopCamera);
