@@ -10,7 +10,7 @@ modules=manifest["modules"]
 assert modules["book-world"]["primary_engine"] == "book-engine.js"
 assert modules["book-world"]["status"] == "web_local_reader_implemented_ci_pending"
 assert "EPUB_external_reader_share_or_download" in modules["book-world"]["fallbacks"]
-assert modules["natal-and-symbolic-tools"]["status"] == "astronomy_engine_2_1_19_integrated_ci_and_cross_platform_validation_pending"
+assert modules["natal-and-symbolic-tools"]["status"] == "daily_personal_transit_horoscope_added_ci_and_cross_platform_validation_pending"
 assert "Astronomy Engine 2.1.19" in modules["natal-and-symbolic-tools"]["primary_engine"]
 assert "approximate orbital elements" not in modules["natal-and-symbolic-tools"]["engines"]["natal_chart"]
 assert modules["city-architecture"]["status"] == "existing_map_foundations_isolation_incomplete"
