@@ -65,7 +65,7 @@
     },
     "natal-and-symbolic-tools": {
       "title": "Натальные карты, гороскопы и Таро",
-      "status": "astronomy_engine_2_1_19_integrated_ci_and_cross_platform_validation_pending",
+      "status": "daily_personal_transit_horoscope_added_ci_and_cross_platform_validation_pending",
       "primary_engine": "locally bundled Astronomy Engine 2.1.19 (MIT, VSOP87/NOVAS-based planetary positions) plus separate local astrology interpretation, Tarot, date-and-zodiac horoscope and dream-symbol modules; independent regression and cross-platform validation pending",
       "fallbacks": [
         "static_2d_chart_and_tables",
@@ -96,7 +96,7 @@
         "natal_chart": "geocentric ecliptic positions from Astronomy Engine; tropical zodiac; equal houses from Ascendant; GAST and IAU 2006 mean obliquity for angles; CI and cross-platform validation pending",
         "astrology": "versioned local symbolic dictionary assets/js/kc-astrology-dictionary.js v1.0.0, sourced to William Lilly Christian Astrology (1647); missing entries fail closed; CI and device validation pending",
         "tarot": "local 78-card deck and reproducible local reading archive; implemented, CI and device validation pending",
-        "horoscope": "codeword-triggered Google Search of up to five HTTPS pages, publication-date analysis and three-role chat synthesis; no synthetic local daily horoscope; transit calculation remains local and must be independently validated",
+        "horoscope": "daily personal horoscope now calculates local transits against a saved natal profile and versioned symbolic dictionary; independent ephemeris validation pending; sourced multi-page internet research and statistical synthesis are specified for Ira but not yet verified as an integrated search pipeline",
         "dream_interpreter": "local keyword-based symbol dictionary and device-local journal; not AI or clinical diagnosis",
         "encyclopedia": "offline local glossary with optional in-app Russian Wikipedia summary lookup",
         "weather": "optional Open-Meteo current-weather adapter with last-result local cache; never used in astrology calculations"
@@ -121,7 +121,7 @@
         "natal engine timezone, coordinate, planet and house smoke tests",
         "offline glossary and cached weather fallback tests",
         "astrology dictionary entries carry source IDs and missing entries do not generate text",
-        "astrology codewords force Google Search and publish a sourced three-role answer in Irochka chat",
+        "astrology research requests use up to five dated independent HTTPS sources and publish a sourced answer only when a real search adapter is connected; offline mode must disclose that no web search occurred",
         "Google search queries never include private birth date, time, place, profile name or stored personal data",
         "publication date is distinguished from the forecast target date",
         "saved local natal profile and local transit result are connected to Irochka chat without sending birth data to Google"
