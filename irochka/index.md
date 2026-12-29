@@ -101,7 +101,7 @@ body.android-sheet-open{overflow:hidden}
   <p class="android-sections__hint" id="androidSectionsHint">Выберите направление. Внутри собраны связанные семейные разделы.</p>
  </section>
 </div>
-<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261229-ira-analytics-training-1"></script>
+<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261229-family-dialogue-1"></script>
 <script>
 (() => {
 "use strict";
