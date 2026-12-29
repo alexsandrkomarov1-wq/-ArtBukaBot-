@@ -219,7 +219,7 @@ checks.update({
     "Standalone Irochka requests camera permission through the trusted WebView origin": "override fun onPermissionRequest" in irochka_android and "Manifest.permission.CAMERA" in irochka_android and 'android:name="android.permission.CAMERA"' in irochka_manifest,
     "Standalone Irochka supports photo and video selection from Android storage": "override fun onShowFileChooser" in irochka_android and "ACTION_OPEN_DOCUMENT" in irochka_android and 'data-chat-media-upload' in read("irochka/index.md"),
     "Standalone Irochka shares media through Android's native chooser and a private FileProvider": "fun shareMedia(" in irochka_android and "FileProvider.getUriForFile" in irochka_android and "androidx.core.content.FileProvider" in irochka_manifest,
-    "Ira chat includes an opt-in circular front-camera preview and photo capture": "getUserMedia" in chat_media and "facingMode:{ideal:"user"}" in chat_media and "data-chat-selfie-snap" in page and "data-chat-selfie-snap" in read("irochka/index.md"),
+    "Ira chat includes an opt-in circular front-camera preview and photo capture": "getUserMedia" in chat_media and 'facingMode:{ideal:"user"}' in chat_media and "data-chat-selfie-snap" in page and "data-chat-selfie-snap" in read("irochka/index.md"),
     "Walking video can be reviewed and shared to installed apps": "MediaRecorder" in walk_media and "KCIraMediaShare.shareFile" in walk_media and "travel-share" in read("irochka/index.md"),
     "PWA caches the new chat camera and walking media assets": '"/assets/js/ira-chat-media.js"' in read("service-worker.js") and '"/assets/js/irochka-travel-vlog.js"' in read("service-worker.js") and "komarova-core-offline-v116" in read("service-worker.js"),
 })
