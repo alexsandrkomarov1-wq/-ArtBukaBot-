@@ -148,7 +148,7 @@ try {
     await standaloneCanvas.waitFor({ state: "visible", timeout: 30000 });
     const appearance = standaloneAssistant.locator("#ira-appearance");
     await appearance.waitFor({ state: "visible", timeout: 15000 });
-    const assistantParity = await standaloneAssistant.evaluate(() => {
+    const assistantParity = await standaloneAssistant.evaluate(async () => {
       const canvas = document.querySelector('canvas[data-ira-3d][data-rendered="true"]');
       const portrait = document.querySelector(".assistant-fullbody");
       const css = node => {
