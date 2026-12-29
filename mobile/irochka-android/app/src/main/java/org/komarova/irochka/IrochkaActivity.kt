@@ -215,6 +215,11 @@ class IrochkaActivity : ComponentActivity() {
   @JavascriptInterface fun closeApp(){runOnUiThread{finish()}}
  }
 
+ override fun onResume(){
+  super.onResume()
+  if(webView!=null)notifyJs("onPermissionsChanged",permissionSnapshot().toString())
+ }
+
  override fun onCreate(savedInstanceState:Bundle?){
   super.onCreate(savedInstanceState)
   WindowCompat.setDecorFitsSystemWindows(window,true)
