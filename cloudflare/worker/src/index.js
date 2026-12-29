@@ -402,7 +402,7 @@ function researchSafePublicUrl(value) {
     const url = new URL(value);
     if (url.protocol !== "https:" || url.username || url.password || url.port && url.port !== "443") return null;
     const host = url.hostname.toLowerCase();
-    if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+    if (!host || !host.includes(".") || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
         host.endsWith(".internal") || host.endsWith(".test") || /^[0-9.]+$/.test(host) ||
         host.includes(":") || host === "metadata.google.internal") return null;
     if (["google.com", "www.google.com", "google.co.uk", "yandex.com", "www.yandex.com"].includes(host)) return null;
@@ -445,8 +445,14 @@ async function researchReadLimited(response, maxBytes = 1500000) {
     while (true) {
       const part = await reader.read();
       if (part.done) break;
+      const remaining = maxBytes - size;
+      if (part.value.byteLength > remaining) {
+        if (remaining > 0) chunks.push(part.value.slice(0, remaining));
+        size = maxBytes;
+        await reader.cancel();
+        break;
+      }
       size += part.value.byteLength;
-      if (size > maxBytes) { await reader.cancel(); break; }
       chunks.push(part.value);
     }
   } finally { reader.releaseLock(); }
@@ -472,13 +478,22 @@ async function researchFetchPage(address) {
   const safe = researchSafePublicUrl(address);
   if (!safe) return null;
   try {
-    const response = await fetch(safe.href, {
-      headers: { "User-Agent": "Mozilla/5.0 (compatible; KOMAROVA_CORE/1.0; +https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/)", "Accept": "text/html,application/xhtml+xml" },
-      redirect: "follow",
-      signal: AbortSignal.timeout(9000)
-    });
-    const finalUrl = researchSafePublicUrl(response.url || safe.href);
-    if (!finalUrl) return null;
+    let current = safe;
+    let response = null;
+    for (let hop = 0; hop < 4; hop++) {
+      response = await fetch(current.href, {
+        headers: { "User-Agent": "Mozilla/5.0 (compatible; KOMAROVA_CORE/1.0; +https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/)", "Accept": "text/html,application/xhtml+xml" },
+        redirect: "manual",
+        signal: AbortSignal.timeout(9000)
+      });
+      if (response.status < 300 || response.status >= 400) break;
+      const location = response.headers.get("Location");
+      if (!location) return null;
+      current = researchSafePublicUrl(new URL(location, current.href).href);
+      if (!current) return null;
+    }
+    if (!response || response.status >= 300 || response.status < 200) return null;
+    const finalUrl = current;
     const html = await researchReadLimited(response);
     if (!html) return null;
     const title = researchText(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] || "").slice(0, 180);
