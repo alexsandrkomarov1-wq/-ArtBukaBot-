@@ -99,6 +99,15 @@
       save_data: Boolean(info && info.saveData)
     };
   };
+  const prepareUploadFile = async file => {
+    if (!String(file.type || "").startsWith("image/")) return file;
+    const compressor = window.KCMediaStorage;
+    if (!compressor || typeof compressor.prepareImage !== "function") throw new Error("Модуль сжатия фото не загрузился. Файл не отправлен; обновите страницу и повторите выбор.");
+    const prepared = await compressor.prepareImage(file);
+    const percent = file.size ? Math.max(0, Math.round((1 - prepared.size / file.size) * 100)) : 0;
+    setStatus("Фото подготовлено: " + file.name + " · " + Math.round(file.size / 1024) + " КБ → " + Math.round(prepared.size / 1024) + " КБ · уменьшение " + percent + "%. Оригинал на устройстве не изменён.");
+    return prepared;
+  };
   const transferKey = file => "kcore-drive-upload:" + encodeURIComponent(file.name) + ":" + file.size + ":" + file.lastModified;
   const fileFingerprint = async file => {
     if (!window.KCDriveFingerprint || typeof window.KCDriveFingerprint.fingerprint !== "function") {
@@ -532,14 +541,23 @@
   [byId("media-file-input"), byId("media-folder-input")].forEach(input => {
     if (!input) return;
     input.addEventListener("change", () => {
-      session.pendingFiles = Array.from(input.files || []);
-      listArtQueue().then(queued => {
+      const selected = Array.from(input.files || []);
+      session.pendingFiles = [];
+      ui.uploadButton.disabled = true;
+      (async () => {
+        const prepared = [];
+        for (const file of selected) {
+          try { prepared.push(await prepareUploadFile(file)); }
+          catch (error) { setStatus("Не удалось подготовить «" + file.name + "»: " + error.message, true); return; }
+        }
+        session.pendingFiles = prepared;
+        const queued = await listArtQueue();
         ui.uploadButton.disabled = !session.folderId || !(session.pendingFiles.length || queued.length);
-        if (session.pendingFiles.length || queued.length) setStatus("Выбрано файлов: " + session.pendingFiles.length + ". Очередь IRA ART SPACE: " + queued.length + ". Передача будет идти частями; общий предел 10 МБ снят.");
-      });
+        if (session.pendingFiles.length || queued.length) setStatus("Подготовлено файлов: " + session.pendingFiles.length + ". Фото сжаты до целевого размера 380 КБ (максимум 400 КБ); видео и документы передаются без перекодирования. Оригиналы на устройстве не изменяются. Очередь IRA ART SPACE: " + queued.length + ".");
+      })();
     });
   });
-  [byId("kc-telegram-import-files"),byId("kc-mega-import-files")].forEach(input=>{if(!input)return;input.addEventListener("change",()=>{const picked=Array.from(input.files||[]);if(!picked.length)return;session.pendingFiles=picked;listArtQueue().then(queued=>{ui.uploadButton.disabled=!session.folderId||!(session.pendingFiles.length||queued.length);setStatus("Выбрано "+picked.length+" файлов из "+(input.id==="kc-telegram-import-files"?"Telegram Web":"MEGA")+". Это ручной импорт выбранных копий; исходные сообщения и облачные файлы не изменяются.");});});});
+  [byId("kc-telegram-import-files"),byId("kc-mega-import-files")].forEach(input=>{if(!input)return;input.addEventListener("change",()=>{const picked=Array.from(input.files||[]);if(!picked.length)return;session.pendingFiles=[];ui.uploadButton.disabled=true;(async()=>{const prepared=[];for(const file of picked){try{prepared.push(await prepareUploadFile(file));}catch(error){setStatus("Не удалось подготовить «"+file.name+"»: "+error.message,true);return;}}session.pendingFiles=prepared;const queued=await listArtQueue();ui.uploadButton.disabled=!session.folderId||!(session.pendingFiles.length||queued.length);setStatus("Подготовлено файлов из "+(input.id==="kc-telegram-import-files"?"Telegram Web":"MEGA")+": "+prepared.length+". Фото сжаты; видео и документы оставлены без изменений. Оригиналы источника не изменяются.");})();});});
   window.addEventListener("offline", () => {
     setConnected("Нет соединения · локальные файлы доступны");
     setStatus("Соединение потеряно. Локальный просмотр и сохранённые альбомы продолжают работать. Передача в Google Drive не считается завершённой; после восстановления сети проверьте очередь и статус загрузки.", true);
