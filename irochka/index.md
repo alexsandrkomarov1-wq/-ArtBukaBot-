@@ -261,7 +261,7 @@ async function sendText(value){
   }catch(error){
    addMessage("assistant","Интернет-поиск не удался: "+String(error.message||error)+(forcedAstrologySearch?". Для астрологического запроса не буду подменять проверенные данные догадками.":" Отвечаю без внешних источников."),true);
    siteSearchContext=null;webSources=[];
-   if(forcedAstrologySearch){status.textContent="Астрологический поиск недоступен · ответ не генерировался";setBusy(false);setMode("idle");return;}
+   if(forcedAstrologySearch||forcedDomainResearch){status.textContent="Поиск источников недоступен · ответ не генерировался";setBusy(false);setMode("idle");return;}
   }
  }else if(isConversationalTurn(prompt)){
   siteSearchContext=null;
@@ -299,6 +299,14 @@ function runTriadPhase(){
  roles.analyst.system+=respectfulTone;roles.reviewer.system+=respectfulTone;roles.synthesis.system+=respectfulTone;
  if(wantsAstrologyResearch(t.prompt)||wantsTarotResearch(t.prompt)||wantsMapResearch(t.prompt)){
   const rule="\n\nОБЯЗАТЕЛЬНЫЕ ПРАВИЛА АСТРОЛОГИЧЕСКОГО ЗАПРОСА: не выдумывай положения планет, транзиты, аспекты, даты, знаки или значения. Используй только переданные расчётные данные и прочитанные источники. Если расчёт транзитов отсутствует, прямо сообщи, что персональный транзитный расчёт не выполнен. Отличай дату публикации страницы от даты, на которую рассчитан прогноз. Не называй общий текст персональным прогнозом. Не делай выводов о здоровье, смерти, беременности, деньгах или неизбежных событиях. Если доказательств недостаточно, скажи, что данных недостаточно.";
+  roles.analyst.system+=rule;roles.reviewer.system+=rule;roles.synthesis.system+=rule;
+ }
+ if(wantsTarotResearch(t.prompt)){
+  const rule="\n\nПРАВИЛА АНАЛИЗА ТАРО: разделяй исторические источники и традиционные значения карт от личной символической трактовки. Не представляй частоту выпадения карт, единичные истории или совпадения как статистическое доказательство предсказаний. Если исследование не обнаруживает качественных эмпирических данных о предсказательной силе, прямо скажи об этом. Не давай медицинских, юридических или финансовых указаний по раскладу.";
+  roles.analyst.system+=rule;roles.reviewer.system+=rule;roles.synthesis.system+=rule;
+ }
+ if(wantsMapResearch(t.prompt)){
+  const rule="\n\nПРАВИЛА АНАЛИЗА КАРТ И ГЕОДАННЫХ: различай географические координаты, реальные карты, маршруты, погоду и транспортную статистику от астрокартографии. Указывай провайдера, время обновления, единицы, методику и географический охват. Не называй статичную карту текущей дорожной обстановкой; не делай вывод о будущем месте или событии по астрокартографии как по доказанному факту.";
   roles.analyst.system+=rule;roles.reviewer.system+=rule;roles.synthesis.system+=rule;
  }
  const role=roles[t.phase];status.textContent=role.label;setMode("thinking",role.label);
