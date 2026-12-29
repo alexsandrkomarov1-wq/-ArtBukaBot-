@@ -113,7 +113,7 @@ test("expanded family dialogue policy is present in the local system prompt", as
     "не выдавай себя за дочь, сына",
     "без отдельного явного согласия",
     "не создавай исключительную привязанность",
-    "аналитики"
+    "аналитика KOMAROVA_CORE"
   ]) assert.ok(system.toLowerCase().includes(phrase.toLowerCase()), `missing policy phrase: ${phrase}`);
   assert.equal(f.core.version, "1.1.0");
 });
