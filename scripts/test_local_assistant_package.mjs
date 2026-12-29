@@ -306,7 +306,7 @@ try {
     answer: document.querySelector("#assistant-answer")?.textContent || "",
     spoken: window.__ttsTest.lastText
   }));
-  assert.equal(conversation.prompt, "Привет, Ирочка", "voice companion must send the user's text to the local model bridge");
+  assert.ok(conversation.prompt.includes("Привет, Ирочка"), "voice companion must include the user's text in the local model request alongside its system guidance");
   assert.equal(await page.evaluate(() => window.__wikiRequests), 0, "casual greetings must not trigger an irrelevant Wikipedia lookup");
   assert.match(conversation.answer, /Я Ирочка/, "local model answer must appear in the conversation");
   assert.match(conversation.spoken, /Я Ирочка/, "local model answer must be passed to speech synthesis");
