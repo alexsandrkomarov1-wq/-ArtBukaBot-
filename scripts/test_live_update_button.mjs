@@ -85,7 +85,7 @@ try {
         stylesheets: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => path(node.href)).sort(),
         heroStyle: style(".kc-home-hero"),
         bodyStyle: style("body"),
-        images: Array.from(document.querySelectorAll("main img")).map(node => ({
+        images: Array.from(document.querySelectorAll("main img")).filter(node => !node.matches("[data-kc-wallpaper-image]") && !node.closest("[data-kc-desktop-wallpaper]")).map(node => ({
           src: path(node.currentSrc || node.src), alt: node.alt || ""
         })).sort((a,b) => a.src.localeCompare(b.src))
       };
