@@ -16,6 +16,7 @@
   const caption = $("ira-travel-caption");
   const publishButton = $("ira-travel-publish");
   const discardButton = $("ira-travel-discard");
+  const shareButton = $("ira-travel-share");
   const chat = $("assistant-answer");
 
   let stream = null;
@@ -46,6 +47,7 @@
     reviewPlayer.removeAttribute("src");
     reviewPlayer.load();
     review.hidden = true;
+    if (shareButton) shareButton.disabled = true;
     published = false;
     publishButton.disabled = false;
     pauseButton.textContent = "Пауза";
@@ -110,6 +112,7 @@
         retainedUrls.push(finishedUrl);
         reviewPlayer.src = finishedUrl;
         review.hidden = false;
+        if (shareButton) shareButton.disabled = false;
         recordButton.disabled = true;
         pauseButton.disabled = true;
         stopButton.disabled = true;
@@ -181,6 +184,14 @@
     published = true;
     publishButton.disabled = true;
     setStatus("Видео добавлено в переписку на этом устройстве.");
+  });
+
+  if (shareButton) shareButton.addEventListener("click", async () => {
+    if (!finishedBlob) return;
+    const ext = finishedBlob.type.includes("mp4") ? "mp4" : "webm";
+    const file = new File([finishedBlob], "ira-walk-" + new Date().toISOString().replace(/[:.]/g, "-") + "." + ext, { type: finishedBlob.type || "video/webm" });
+    if (window.KCIraMediaShare) await window.KCIraMediaShare.shareFile(file);
+    else setStatus("Системная отправка пока недоступна. Сначала сохрани видео.");
   });
 
   discardButton.addEventListener("click", () => {
