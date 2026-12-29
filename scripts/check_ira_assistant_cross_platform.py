@@ -26,6 +26,10 @@ desktop_package = read("desktop/package.json")
 ira_core = read("desktop/ira-core.cjs")
 ira_core_test = read("desktop/scripts/test_ira_core.mjs")
 android_home = read("mobile/native-android/app/src/main/java/org/komarova/core/MainActivity.java")
+irochka_android = read("mobile/irochka-android/app/src/main/java/org/komarova/irochka/IrochkaActivity.kt")
+irochka_manifest = read("mobile/irochka-android/app/src/main/AndroidManifest.xml")
+chat_media = read("assets/js/ira-chat-media.js")
+walk_media = read("assets/js/irochka-travel-vlog.js")
 firn_client = read("mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt")
 checks = {
     "Windows local bridge accepts any model advertised by the local OpenAI-compatible runtime": "Get-LoadedModels" in ai_bridge and "/v1/models" in ai_bridge and "127.0.0.1:8766" in ai_bridge and "Qwen3" not in ai_bridge,
@@ -212,6 +216,12 @@ checks.update({
     "wake phrase pauses when the embedded assistant panel is closed": "wakeAllowed" in read("assets/js/ira-assistant-settings.js") and "kc-ira-panel-visibility" in read("assets/js/assistant-floating-panel.js"),
     "wake phrase matching supports Russian Unicode letters": "ирочк[аеиу]?" in read("assets/js/ira-assistant-settings.js") and "\\p{L}" in read("assets/js/ira-assistant-settings.js"),
     "wake phrase explains browser-side audio processing and possible Internet use": "обработка аудио зависит от браузера и может требовать интернет" in page,
+    "Standalone Irochka requests camera permission through the trusted WebView origin": "override fun onPermissionRequest" in irochka_android and "Manifest.permission.CAMERA" in irochka_android and 'android:name="android.permission.CAMERA"' in irochka_manifest,
+    "Standalone Irochka supports photo and video selection from Android storage": "override fun onShowFileChooser" in irochka_android and "ACTION_OPEN_DOCUMENT" in irochka_android and 'data-chat-media-upload' in read("irochka/index.md"),
+    "Standalone Irochka shares media through Android's native chooser and a private FileProvider": "fun shareMedia(" in irochka_android and "FileProvider.getUriForFile" in irochka_android and "androidx.core.content.FileProvider" in irochka_manifest,
+    "Ira chat includes an opt-in circular front-camera preview and photo capture": "getUserMedia" in chat_media and "facingMode:{ideal:"user"}" in chat_media and "data-chat-selfie-snap" in page and "data-chat-selfie-snap" in read("irochka/index.md"),
+    "Walking video can be reviewed and shared to installed apps": "MediaRecorder" in walk_media and "KCIraMediaShare.shareFile" in walk_media and "travel-share" in read("irochka/index.md"),
+    "PWA caches the new chat camera and walking media assets": '"/assets/js/ira-chat-media.js"' in read("service-worker.js") and '"/assets/js/irochka-travel-vlog.js"' in read("service-worker.js") and "komarova-core-offline-v116" in read("service-worker.js"),
 })
 # Keep Russian interface words in Cyrillic; product names remain separate words.
 def mixed_script_hyphenated_words(source):
