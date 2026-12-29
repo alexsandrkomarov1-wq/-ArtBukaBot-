@@ -41,6 +41,10 @@
     preview.srcObject = null;
     preview.hidden = true;
     if (photoButton) photoButton.disabled = true;
+    if (frontButton) frontButton.disabled = true;
+    if (rearButton) rearButton.disabled = true;
+    if (zoomControl) zoomControl.disabled = true;
+    zoomCaps = null;
   };
   const setCameraState = (active) => {
     cameraButton.disabled = active;
