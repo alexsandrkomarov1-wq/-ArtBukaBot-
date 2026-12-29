@@ -23,6 +23,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // Explicit release authorization applies to this exact main revision and all platform artifacts.
 // The updates dashboard no longer hardcodes a stale platform release.
 // Windows updater metadata test uses the same dynamic release filter as production.
+// Irochka Termux permission recovery and browser five-page research release identity checkpoint.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
