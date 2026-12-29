@@ -259,7 +259,7 @@ async function sendText(value){
    siteSearchContext={relatedPages:webSources.map(item=>({title:item.title,url:item.url,description:"",excerpt:item.text.slice(0,1000)}))};
    addMessage("assistant",(research.engine||"Интернет-поиск")+": прочитано "+webSources.length+" источников. Проверяю даты публикации и готовлю ответ.");
   }catch(error){
-   addMessage("assistant","Интернет-поиск не удался: "+String(error.message||error)+(forcedAstrologySearch?". Для астрологического запроса не буду подменять проверенные данные догадками.":" Отвечаю без внешних источников."),true);
+   addMessage("assistant","Интернет-поиск не удался: "+String(error.message||error)+(forcedAstrologySearch?". Для астрологического запроса не буду подменять проверенные данные догадками.":forcedDomainResearch?". Для запроса по Таро или географическим данным не буду подменять проверенные источники догадками.":" Отвечаю без внешних источников."),true);
    siteSearchContext=null;webSources=[];
    if(forcedAstrologySearch||forcedDomainResearch){status.textContent="Поиск источников недоступен · ответ не генерировался";setBusy(false);setMode("idle");return;}
   }
