@@ -381,6 +381,158 @@ async function handleAiChat(request, identity, env) {
   }
 }
 
+
+function researchDecodeHtml(value) {
+  return String(value || "")
+    .replace(/&nbsp;|&#160;/gi, " ")
+    .replace(/&amp;/gi, "&").replace(/&quot;/gi, '"')
+    .replace(/&#39;|&apos;/gi, "'").replace(/&lt;/gi, "<").replace(/&gt;/gi, ">")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(Math.min(0x10ffff, Number(n))))
+    .replace(/&#x([0-9a-f]+);/gi, (_, n) => String.fromCodePoint(Math.min(0x10ffff, parseInt(n, 16))));
+}
+function researchText(html) {
+  return researchDecodeHtml(String(html || "")
+    .replace(/<(script|style|noscript|svg|header|footer|nav|form|aside)\b[^>]*>[\s\S]*?<\/\1>/gi, " ")
+    .replace(/<!--[\s\S]*?-->/g, " ")
+    .replace(/<[^>]+>/g, " "))
+    .replace(/\s+/g, " ").trim();
+}
+function researchSafePublicUrl(value) {
+  try {
+    const url = new URL(value);
+    if (url.protocol !== "https:" || url.username || url.password || url.port && url.port !== "443") return null;
+    const host = url.hostname.toLowerCase();
+    if (!host || host === "localhost" || host.endsWith(".localhost") || host.endsWith(".local") ||
+        host.endsWith(".internal") || host.endsWith(".test") || /^[0-9.]+$/.test(host) ||
+        host.includes(":") || host === "metadata.google.internal") return null;
+    if (["google.com", "www.google.com", "google.co.uk", "yandex.com", "www.yandex.com"].includes(host)) return null;
+    return url;
+  } catch { return null; }
+}
+function parseResearchCandidates(html, engine) {
+  const found = [];
+  const seen = new Set();
+  const anchors = /<a\b([^>]*)href=(["'])(.*?)\2([^>]*)>([\s\S]*?)<\/a>/gi;
+  let match;
+  while ((match = anchors.exec(String(html || ""))) !== null && found.length < 15) {
+    const href = researchDecodeHtml(match[3]);
+    const inner = match[5];
+    const titleMatch = /<h3\b[^>]*>([\s\S]*?)<\/h3>/i.exec(inner);
+    const title = researchText(titleMatch ? titleMatch[1] : inner);
+    if (!title || title.length < 8) continue;
+    let target = "";
+    try {
+      const parsed = new URL(href, engine === "Google Search" ? "https://www.google.com" : "https://yandex.com");
+      if (parsed.pathname === "/url") target = parsed.searchParams.get("q") || parsed.searchParams.get("url") || "";
+      else target = parsed.href;
+    } catch { continue; }
+    const safe = researchSafePublicUrl(target);
+    if (!safe || seen.has(safe.href)) continue;
+    seen.add(safe.href);
+    found.push({ title: title.slice(0, 180), url: safe.href });
+  }
+  return found.slice(0, 5);
+}
+async function researchReadLimited(response, maxBytes = 1500000) {
+  if (!response.ok) throw new Error("HTTP " + response.status);
+  const declared = Number(response.headers.get("Content-Length") || 0);
+  if (declared > maxBytes) throw new Error("Page is too large");
+  if (!response.body) return "";
+  const reader = response.body.getReader();
+  const chunks = [];
+  let size = 0;
+  try {
+    while (true) {
+      const part = await reader.read();
+      if (part.done) break;
+      size += part.value.byteLength;
+      if (size > maxBytes) { await reader.cancel(); break; }
+      chunks.push(part.value);
+    }
+  } finally { reader.releaseLock(); }
+  const bytes = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) { bytes.set(chunk, offset); offset += chunk.byteLength; }
+  return new TextDecoder("utf-8", { fatal: false }).decode(bytes);
+}
+function researchPublicationDate(html) {
+  const patterns = [
+    /<meta[^>]+(?:property|name)=["']article:published_time["'][^>]+content=["']([^"']+)/i,
+    /<meta[^>]+(?:name|property)=["']datePublished["'][^>]+content=["']([^"']+)/i,
+    /"datePublished"\s*:\s*"([^"]+)"/i,
+    /<time[^>]+datetime=["']([^"']+)/i
+  ];
+  for (const pattern of patterns) {
+    const value = pattern.exec(String(html || ""))?.[1] || "";
+    if (value && !Number.isNaN(Date.parse(value))) return new Date(value).toISOString().slice(0, 10);
+  }
+  return "";
+}
+async function researchFetchPage(address) {
+  const safe = researchSafePublicUrl(address);
+  if (!safe) return null;
+  try {
+    const response = await fetch(safe.href, {
+      headers: { "User-Agent": "Mozilla/5.0 (compatible; KOMAROVA_CORE/1.0; +https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/)", "Accept": "text/html,application/xhtml+xml" },
+      redirect: "follow",
+      signal: AbortSignal.timeout(9000)
+    });
+    const finalUrl = researchSafePublicUrl(response.url || safe.href);
+    if (!finalUrl) return null;
+    const html = await researchReadLimited(response);
+    if (!html) return null;
+    const title = researchText(/<title[^>]*>([\s\S]*?)<\/title>/i.exec(html)?.[1] || "").slice(0, 180);
+    const text = researchText(html).slice(0, 3600);
+    if (!text) return null;
+    return { title: title || safe.hostname, url: finalUrl.href, text, publishedAt: researchPublicationDate(html) };
+  } catch { return null; }
+}
+async function consumeResearchQuota(request) {
+  const ip = request.headers.get("CF-Connecting-IP") || "";
+  if (!ip || !globalThis.caches?.default) return false;
+  const key = new Request("https://research-rate-limit.invalid/" + await sha256Hex(ip));
+  const cache = globalThis.caches.default;
+  if (await cache.match(key)) return false;
+  await cache.put(key, new Response("limited", { headers: { "Cache-Control": "public, max-age=12" } }));
+  return true;
+}
+async function handleBrowserWebResearch(request) {
+  if (!await consumeResearchQuota(request)) throw new Error("Слишком частые запросы. Подожди 12 секунд и повтори поиск.");
+  const length = Number(request.headers.get("Content-Length") || 0);
+  if (length > 12000) throw new Error("Поисковый запрос слишком большой.");
+  const body = await request.json();
+  const query = typeof body.query === "string" ? body.query.trim() : "";
+  if (!query || query.length > 300) throw new Error("Поисковый запрос должен содержать от 1 до 300 символов.");
+  const headers = { "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/131 Safari/537.36", "Accept": "text/html,application/xhtml+xml" };
+  let engine = "Google Search";
+  let candidates = [];
+  try {
+    const url = "https://www.google.com/search?q=" + encodeURIComponent(query) + "&num=5&filter=0";
+    const response = await fetch(url, { headers, redirect: "follow", signal: AbortSignal.timeout(9000) });
+    const html = await researchReadLimited(response);
+    if (/unusual traffic|our systems have detected|sorry\/index/i.test(html)) throw new Error("Google ограничил автоматический запрос.");
+    candidates = parseResearchCandidates(html, engine);
+  } catch { candidates = []; }
+  if (!candidates.length) {
+    engine = "Yandex Search";
+    const url = "https://yandex.com/search/?text=" + encodeURIComponent(query) + "&numdoc=5";
+    try {
+      const response = await fetch(url, { headers, redirect: "follow", signal: AbortSignal.timeout(9000) });
+      const html = await researchReadLimited(response);
+      if (/captcha|showcaptcha|подтвердите, что вы не робот/i.test(html)) throw new Error("Яндекс запросил подтверждение.");
+      candidates = parseResearchCandidates(html, engine);
+    } catch { candidates = []; }
+  }
+  if (!candidates.length) throw new Error("Google и Яндекс не вернули доступные результаты поиска.");
+  const pages = (await Promise.all(candidates.slice(0, 5).map(item => researchFetchPage(item.url))))
+    .filter(Boolean)
+    .sort((a, b) => (Date.parse(b.publishedAt || "1900-01-01") || 0) - (Date.parse(a.publishedAt || "1900-01-01") || 0));
+  if (!pages.length) throw new Error("Поиск найден, но прочитать содержимое страниц не удалось.");
+  return { ok: true, query, engine, requestedResults: 5, analyzedResults: pages.length,
+    dateOrder: "publication-date-descending; unknown dates last",
+    results: pages.map(page => ({ ...page, dateStatus: page.publishedAt ? "Дата публикации: " + page.publishedAt : "Дата публикации не подтверждена" })) };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
@@ -486,6 +638,9 @@ export default {
       }
       if (request.method !== "POST" && !(request.method === "GET" && ["/api/drive/files","/api/drive/download"].includes(url.pathname)) && !(request.method === "PUT" && url.pathname === "/api/drive/upload/chunk")) {
         return json({ error: "Not found" }, 404, headers);
+      }
+      if (request.method === "POST" && url.pathname === "/api/research/web") {
+        return json(await handleBrowserWebResearch(request), 200, headers);
       }
       const identity = await requireIdentity(request, env);
       if (request.method === "POST" && url.pathname === "/api/ai/chat") {
