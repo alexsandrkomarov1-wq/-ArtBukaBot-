@@ -2,6 +2,7 @@ package org.komarova.irochka
 
 import android.Manifest
 import android.content.Intent
+import android.content.ClipData
 import android.content.ComponentName
 import android.net.Uri
 import android.content.pm.PermissionInfo
@@ -25,6 +26,7 @@ import android.webkit.WebView
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.FileProvider
 import androidx.core.view.WindowCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.WindowInsetsControllerCompat
@@ -33,6 +35,9 @@ import androidx.webkit.WebViewClientCompat
 import org.json.JSONArray
 import org.json.JSONObject
 import java.io.IOException
+import java.io.File
+import java.io.FileOutputStream
+import android.util.Base64
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.InetAddress
@@ -117,6 +122,28 @@ class IrochkaActivity : ComponentActivity() {
  }
  private fun launchApplicationSettings(){val intent=Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS,Uri.fromParts("package",packageName,null));runCatching{startActivity(intent)}.onFailure{notifyJs("onStatusMessage","Не удалось открыть системные настройки Ирочки.")}}
  inner class IraBridge {
+  @JavascriptInterface fun shareMedia(base64:String,mimeType:String,fileName:String):Boolean{
+   if(base64.isBlank()||base64.length>36_000_000)return false
+   val mime=mimeType.lowercase()
+   if(!mime.startsWith("image/")&&!mime.startsWith("video/"))return false
+   return runCatching{
+    val bytes=Base64.decode(base64,Base64.DEFAULT)
+    if(bytes.isEmpty()||bytes.size>26_000_000)throw IOException("Файл слишком большой для безопасной передачи из WebView.")
+    val safeName=fileName.substringAfterLast('/').substringAfterLast('\\\\').replace(Regex("[^A-Za-z0-9._-]"),"_").take(100).ifBlank{"irochka-media"}
+    val dir=File(cacheDir,"shared-media").apply{mkdirs()}
+    val file=File(dir,safeName)
+    FileOutputStream(file).use{it.write(bytes)}
+    val uri=FileProvider.getUriForFile(this@IrochkaActivity,"$packageName.fileprovider",file)
+    val send=Intent(Intent.ACTION_SEND).apply{
+     type=mime
+     putExtra(Intent.EXTRA_STREAM,uri)
+     clipData=ClipData.newUri(contentResolver,safeName,uri)
+     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
+    }
+    runOnUiThread{startActivity(Intent.createChooser(send,"Поделиться фото или видео"))}
+    true
+   }.getOrElse{error->notifyJs("onStatusMessage","Не удалось подготовить файл к отправке: "+(error.message?:"ошибка"));false}
+  }
   @JavascriptInterface fun getPermissionStatus():String=permissionSnapshot().toString()
   @JavascriptInterface fun requestDevicePermissions(){runOnUiThread{this@IrochkaActivity.launchDevicePermissionRequest()}}
   @JavascriptInterface fun requestTermuxAccess(){runOnUiThread{this@IrochkaActivity.requestTermuxPermissionHelp()}}
