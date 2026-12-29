@@ -116,7 +116,7 @@ body.android-sheet-open{overflow:hidden}
   <p class="android-sections__hint" id="androidSectionsHint">Выберите направление. Внутри собраны связанные семейные разделы.</p>
  </section>
 </div>
-<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261229-family-dialogue-1"></script>
+<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261230-irochka-0.2.28"></script>
 <script>
 (() => {
 "use strict";
@@ -431,6 +431,6 @@ window.IraApp.resolveConnection=function(result){
  document.addEventListener("keydown",event=>{if(sheet.hidden)return;if(event.key==="Escape")closeSheet();});
 })();
 </script>
-<script src="{{ '/assets/js/irochka-travel-vlog.js' | relative_url }}?v=20261230-camera-zoom-4" defer></script>
-<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261230-chat-media-4" defer></script>
+<script src="{{ '/assets/js/irochka-travel-vlog.js' | relative_url }}?v=20261230-camera-zoom-0.2.28" defer></script>
+<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261230-chat-media-0.2.28" defer></script>
 </body></html>
