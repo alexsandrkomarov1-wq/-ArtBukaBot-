@@ -431,6 +431,6 @@ window.IraApp.resolveConnection=function(result){
  document.addEventListener("keydown",event=>{if(sheet.hidden)return;if(event.key==="Escape")closeSheet();});
 })();
 </script>
-<script src="{{ '/assets/js/irochka-travel-vlog.js' | relative_url }}?v=20261229-travel-share-2" defer></script>
-<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261229-chat-media-2" defer></script>
+<script src="{{ '/assets/js/irochka-travel-vlog.js' | relative_url }}?v=20261229-travel-share-3" defer></script>
+<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261229-chat-media-3" defer></script>
 </body></html>
