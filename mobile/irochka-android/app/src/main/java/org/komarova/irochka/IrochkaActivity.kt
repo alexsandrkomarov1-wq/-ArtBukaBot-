@@ -306,37 +306,15 @@ class IrochkaActivity : ComponentActivity() {
    if(prefs.getBoolean("termux_run_command_prompted",false))return@execute
    if(!packageInstalled(TERMUX_PACKAGE)||checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED)return@execute
    if(discoverModelServer()!=null)return@execute
-   val info=runCatching{packageManager.getPermissionInfo(TERMUX_PERMISSION,0)}.getOrNull()
-   if(info==null||info.packageName!=TERMUX_PACKAGE||(info.protectionLevel and PermissionInfo.PROTECTION_DANGEROUS)==0)return@execute
    prefs.edit().putBoolean("termux_run_command_prompted",true).apply()
+   // Do not preflight Termux metadata here. A failed metadata lookup must never suppress
+   // the Android permission request that the user needs to grant this app.
    runOnUiThread{requestTermuxPermissionHelp()}
   }
  }
  private fun requestTermuxPermissionHelp(){
   if(!packageInstalled(TERMUX_PACKAGE)){
    notifyJs("onError","Termux не найден (пакет com.termux). Установи и открой Termux один раз. Файлы модели Ирочки не затрагиваются.")
-   return
-  }
-  val infoResult=runCatching{packageManager.getPermissionInfo(TERMUX_PERMISSION,0)}
-  val info=infoResult.getOrElse{error->
-   notifyJs("onError","Android не смог прочитать объявление разрешения Termux RUN_COMMAND: ${error.javaClass.simpleName}: ${error.message?: "без подробностей"}. Проверь, что установлен Termux из совместимой сборки. Ничего не переустанавливай и не удаляй.")
-   return
-  }
-  if(info.packageName!=TERMUX_PACKAGE){
-   notifyJs("onError","Разрешение RUN_COMMAND найдено, но его владелец — ${info.packageName}, а ожидался com.termux. Запрос остановлен; модель и файлы не изменены.")
-   return
-  }
-  if((info.protectionLevel and PermissionInfo.PROTECTION_DANGEROUS)==0){
-   notifyJs("onError","Termux объявил RUN_COMMAND, но Android сообщает protectionLevel=${info.protectionLevel}, без DANGEROUS. Системный runtime-запрос для такого разрешения невозможен.")
-   return
-  }
-  val serviceResult=runCatching{packageManager.getServiceInfo(ComponentName(TERMUX_PACKAGE,TERMUX_SERVICE),0)}
-  val service=serviceResult.getOrElse{error->
-   notifyJs("onError","Разрешение Termux найдено, но Android не видит RunCommandService: ${error.javaClass.simpleName}: ${error.message?: "без подробностей"}. Проверь установленный пакет Termux.")
-   return
-  }
-  if(!service.exported||service.permission!=TERMUX_PERMISSION){
-   notifyJs("onError","RunCommandService найден, но его настройки не совпадают с контрактом Termux (exported=${service.exported}, permission=${service.permission}). Команда не отправлена.")
    return
   }
   if(checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED){
@@ -347,9 +325,9 @@ class IrochkaActivity : ComponentActivity() {
    }
    return
   }
-  notifyJs("onStatusMessage","Termux и RunCommandService обнаружены. Запрашиваю у Android разрешение Run commands in Termux environment.")
+  notifyJs("onStatusMessage","Ирочка запрашивает у Android разрешение Run commands in Termux environment.")
   runCatching{requestTermuxPermission.launch(TERMUX_PERMISSION)}.onFailure{error->
-   notifyJs("onError","Android не смог открыть системный запрос RUN_COMMAND: ${error.javaClass.simpleName}: ${error.message?: "без подробностей"}. Открой карточку Ирочки → Разрешения → Дополнительные разрешения.")
+   notifyJs("onError","Ирочка не смогла вызвать системный запрос RUN_COMMAND: ${error.javaClass.simpleName}: ${error.message?: "без подробностей"}. Запрос не был заблокирован проверкой Termux.")
   }
  }
  private fun ensureLocalServer(){
