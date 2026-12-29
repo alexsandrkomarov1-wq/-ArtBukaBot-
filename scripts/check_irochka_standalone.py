@@ -166,7 +166,7 @@ checks.update({
  "Tarot and map research fail closed when sources cannot be retrieved":"forcedDomainResearch=wantsTarotResearch(prompt)||wantsMapResearch(prompt)" in page and "if(forcedAstrologySearch||forcedDomainResearch)" in page and "не буду подменять проверенные источники догадками" in page,
  "Astrology web query does not include the user's raw birth date, time or place":"эфемериды расчёт положений планет традиционные толкования источники" in page and '"на "+requestedDate(prompt)' not in page and 'sign?"знак "+sign' not in page,
  "Daily horoscope uses saved private natal profiles and locally calculated transits":"kcore.natal.profiles.v1" in read("assets/js/kc-horoscope.js") and "KCNatalEngine.calculate" in read("assets/js/kc-horoscope.js") and "KCAstrologyDictionary" in read("assets/js/kc-horoscope.js") and "kcore.horoscope.daily.v1" in read("assets/js/kc-horoscope.js"),
- "Daily horoscope excludes natal Moon when birth time is unknown":"natal.timeAccuracy===\\"unknown\\"" in read("assets/js/kc-horoscope.js") and 'p.name!=="Луна"' in read("assets/js/kc-horoscope.js"),
+ "Daily horoscope excludes natal Moon when birth time is unknown":'natal.timeAccuracy==="unknown"' in read("assets/js/kc-horoscope.js") and 'p.name!=="Луна"' in read("assets/js/kc-horoscope.js"),
 })
 failed=[name for name,ok in checks.items() if not ok]
 for name,ok in checks.items(): print(("PASS " if ok else "FAIL ")+name)
