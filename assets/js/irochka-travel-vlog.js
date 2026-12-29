@@ -15,14 +15,15 @@
  function hidePanel(){panel.hidden=true;open.setAttribute("aria-expanded","false");if(recorder&&recorder.state!=="inactive")recorder.stop();else stopTracks();}
  function resetReview(){blob=null;url=null;if(share)share.disabled=true;reviewPlayer.removeAttribute("src");reviewPlayer.load();review.hidden=true;published=false;publish.disabled=false;pause.textContent="Пауза";}
  async function startCamera(){
-  if(window.KCIraMediaShare)await window.KCIraMediaShare.stopCamera();
   if(!navigator.mediaDevices?.getUserMedia){say("Камера недоступна. Открой приложение в защищённом контексте.");return;}
   camera.disabled=true;say("Запрашиваю доступ к камере и микрофону…");
   try{
-   stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});
+   let selfieStopped=false;
+   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});}
+   catch(cameraError){if(!["NotReadableError","AbortError"].includes(cameraError?.name)||!window.KCIraMediaShare)throw cameraError;await window.KCIraMediaShare.stopCamera();selfieStopped=true;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});}
    preview.srcObject=stream;preview.hidden=false;await preview.play();
    camera.disabled=true;switchCamera.disabled=false;record.disabled=!window.MediaRecorder;stop.disabled=false;
-   say("Камера и микрофон включены. Можно начинать съёмку.");
+   say(selfieStopped?"Телефон не поддержал одновременную работу камер. Фронтальное окно выключено, задняя камера готова к прогулке.":"Камера и микрофон включены. Можно начинать съёмку.");
   }catch(error){stopTracks();camera.disabled=false;say(error?.name==="NotAllowedError"?"Нужно разрешить камеру и микрофон в настройках приложения.":"Не удалось включить камеру: "+(error?.message||"ошибка устройства"));}
  }
  open.addEventListener("click",showPanel);
