@@ -68,6 +68,7 @@ class IrochkaActivity : ComponentActivity() {
  private var ttsReady=false
  private var pendingSpeech:String?=null
  private var startRuntimeAfterTermuxGrant=false
+ private var termuxPermissionSettingsOpened=false
  @Volatile private var modelStartedByIra=false
  @Volatile private var activeServerUrl:String?=null
  @Volatile private var activeRequests=0
@@ -87,23 +88,16 @@ class IrochkaActivity : ComponentActivity() {
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
  private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
   if(granted){
-   if(startRuntimeAfterTermuxGrant){
-    startRuntimeAfterTermuxGrant=false
-    notifyJs("onStatusMessage","Samsung выдал Ирочке разрешение Termux. Запускаю собственный локальный runtime…")
-    worker.execute{
-     val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Termux запустился, но модель не появилась в /v1/models.")}
-     runOnUiThread{
-      if(result.isSuccess)notifyJs("onModelStarted","Разрешение получено. Локальная модель Ирочки запущена: ${result.getOrThrow()}")
-      else notifyJs("onError",result.exceptionOrNull()?.message?:"Разрешение получено, но локальный runtime не запустился.")
-     }
-    }
-   }else notifyJs("onStatusMessage","Samsung выдал Ирочке разрешение Termux. Теперь можно запускать локальную модель кнопкой «Запустить ИИ».")
+   termuxPermissionSettingsOpened=false
+   if(startRuntimeAfterTermuxGrant)startOwnedRuntimeAfterPermission()
+   else notifyJs("onStatusMessage","Разрешение Termux выдано. Теперь Ирочка может самостоятельно запускать и останавливать собственный локальный сервер.")
   }else{
-   val permanentlyDenied=!shouldShowRequestPermissionRationale(TERMUX_PERMISSION)
-   val message=if(permanentlyDenied)
-    "Samsung не выдал разрешение Termux. Открой Настройки → Приложения → Ирочка → Разрешения → Дополнительные разрешения и включи Run commands in Termux environment."
-   else "Разрешение Termux не выдано. Без него Ирочка сможет подключаться к уже работающей локальной модели, но не сможет сама запускать или останавливать Termux."
-   notifyJs("onError",message)
+   // RUN_COMMAND is a Termux-defined dangerous permission. On some Android builds
+   // the runtime prompt reports denial while the actual grant is exposed in App Info.
+   // Do not infer permanent denial from shouldShowRequestPermissionRationale().
+   termuxPermissionSettingsOpened=true
+   notifyJs("onError","Android не выдал разрешение Termux. Открываю системные настройки Ирочки: включи «Run commands in Termux environment» в разделе дополнительных разрешений.")
+   launchApplicationSettings()
   }
  }
  private val requestAppPermissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ _ -> notifyJs("onPermissionsChanged",permissionSnapshot().toString()) }
@@ -218,7 +212,18 @@ class IrochkaActivity : ComponentActivity() {
 
  override fun onResume(){
   super.onResume()
-  if(webView!=null)notifyJs("onPermissionsChanged",permissionSnapshot().toString())
+  if(webView!=null){
+   notifyJs("onPermissionsChanged",permissionSnapshot().toString())
+   if(termuxPermissionSettingsOpened){
+    termuxPermissionSettingsOpened=false
+    if(permissionGranted(TERMUX_PERMISSION)){
+     if(startRuntimeAfterTermuxGrant)startOwnedRuntimeAfterPermission()
+     else notifyJs("onStatusMessage","Разрешение Termux подтверждено в настройках Android.")
+    }else{
+     notifyJs("onStatusMessage","Разрешение Termux пока выключено. Включи «Run commands in Termux environment» в дополнительных разрешениях приложения Ирочка.")
+    }
+   }
+  }
  }
 
  override fun onCreate(savedInstanceState:Bundle?){
@@ -327,7 +332,20 @@ class IrochkaActivity : ComponentActivity() {
   }
   notifyJs("onStatusMessage","Ирочка запрашивает у Android разрешение Run commands in Termux environment.")
   runCatching{requestTermuxPermission.launch(TERMUX_PERMISSION)}.onFailure{error->
-   notifyJs("onError","Ирочка не смогла вызвать системный запрос RUN_COMMAND: ${error.javaClass.simpleName}: ${error.message?: "без подробностей"}. Запрос не был заблокирован проверкой Termux.")
+   termuxPermissionSettingsOpened=true
+   notifyJs("onError","Системный запрос RUN_COMMAND не открылся: ${error.javaClass.simpleName}: ${error.message?: "без подробностей"}. Открываю настройки разрешений Ирочки.")
+   launchApplicationSettings()
+  }
+ }
+ private fun startOwnedRuntimeAfterPermission(){
+  startRuntimeAfterTermuxGrant=false
+  notifyJs("onStatusMessage","Разрешение Termux подтверждено. Запускаю собственный локальный runtime…")
+  worker.execute{
+   val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Termux запустился, но модель не появилась в /v1/models.")}
+   runOnUiThread{
+    if(result.isSuccess)notifyJs("onModelStarted","Собственный локальный runtime Ирочки запущен: ${result.getOrThrow()}")
+    else notifyJs("onError",result.exceptionOrNull()?.message?:"Разрешение получено, но локальный runtime не запустился.")
+   }
   }
  }
  private fun ensureLocalServer(){
