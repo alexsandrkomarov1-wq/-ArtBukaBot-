@@ -54,7 +54,6 @@
   };
 
   async function startCamera() {
-    if (window.KCIraMediaShare) await window.KCIraMediaShare.stopCamera();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setStatus("Камера недоступна. Открой приложение в защищённом контексте HTTPS.");
       return;
@@ -62,15 +61,20 @@
     cameraButton.disabled = true;
     setStatus("Запрашиваю доступ к камере и микрофону…");
     try {
-      stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } },
-        audio: { echoCancellation: true, noiseSuppression: true }
-      });
+      let selfieStopped = false;
+      try {
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+      } catch (cameraError) {
+        if (!["NotReadableError", "AbortError"].includes(cameraError && cameraError.name) || !window.KCIraMediaShare) throw cameraError;
+        await window.KCIraMediaShare.stopCamera();
+        selfieStopped = true;
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+      }
       preview.srcObject = stream;
       preview.hidden = false;
       await preview.play();
       setCameraState(true);
-      setStatus("Камера и микрофон включены. Можно начинать съёмку.");
+      setStatus(selfieStopped ? "Телефон не поддержал одновременную работу камер. Фронтальное окно выключено, задняя камера готова к прогулке." : "Камера и микрофон включены. Можно начинать съёмку.");
     } catch (error) {
       stopTracks();
       cameraButton.disabled = false;
