@@ -90,7 +90,7 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
  <video id="ira-travel-preview" class="ira-travel-vlog__preview" autoplay muted playsinline hidden aria-label="Предпросмотр камеры"></video>
  <div class="ira-travel-vlog__controls">
   <button type="button" class="assistant-chip" id="ira-travel-camera">Включить камеру</button>
-  <button type="button" class="assistant-chip" id="ira-travel-switch" disabled>Сменить камеру</button>
+  <button type="button" class="assistant-chip" id="ira-travel-front" disabled>Передняя камера</button><button type="button" class="assistant-chip" id="ira-travel-rear" disabled>Задняя камера</button><button type="button" class="assistant-chip" id="ira-travel-switch" disabled>Сменить камеру</button><label class="ira-zoom-control">Зум <input id="ira-travel-zoom" type="range" min="1" max="1" step=".1" value="1" disabled><output id="ira-travel-zoom-value">Недоступен</output></label>
   <button type="button" class="assistant-chip" id="ira-travel-photo" disabled>Сделать фото</button><button type="button" class="assistant-chip" id="ira-travel-record" disabled>Начать запись</button>
   <button type="button" class="assistant-chip" id="ira-travel-pause" disabled>Пауза</button>
   <button type="button" class="assistant-chip" id="ira-travel-stop" disabled>Завершить</button>
@@ -99,13 +99,13 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
   <video id="ira-travel-review-player" controls playsinline></video>
   <label for="ira-travel-caption">Подпись к путешествию</label>
   <textarea id="ira-travel-caption" maxlength="500" rows="2" placeholder="Например: Сегодня гуляем по городу…"></textarea>
-  <div class="ira-travel-vlog__controls"><button type="button" class="assistant-chip" id="ira-travel-publish">Опубликовать в чате</button><button type="button" class="assistant-chip" id="ira-travel-share" disabled disabled>Поделиться в соцсети…</button><button type="button" class="assistant-chip" id="ira-travel-discard">Удалить запись</button></div>
+  <div class="ira-travel-vlog__controls"><button type="button" class="assistant-chip" id="ira-travel-publish">Опубликовать в чате</button><button type="button" class="assistant-chip" id="ira-travel-share" disabled>Отправить видео в приложение / соцсеть</button><button type="button" class="assistant-chip" id="ira-travel-discard">Удалить запись</button></div>
   <p class="assistant-note">Перед публикацией можно просмотреть ролик. Сейчас публикация добавляет видео в эту переписку на данном устройстве; общий сетевой чат и передача другим участникам ещё не подключены.</p>
  </div>
 </section>
 <style>
 .ira-travel-vlog{margin:1rem 0;padding:1rem;border:1px solid #d8cde2;border-radius:16px;background:#faf8fc}
-.ira-travel-vlog__heading{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap}
+.ira-zoom-control{display:flex;align-items:center;gap:.45rem;flex:1 1 100%;font-size:.8rem}.ira-zoom-control input{flex:1;min-width:100px}.ira-travel-vlog__controls #ira-travel-share{background:#66517d;color:#fff;border-color:#66517d;font-weight:700}.ira-travel-vlog__heading{display:flex;justify-content:space-between;align-items:flex-start;gap:.8rem;flex-wrap:wrap}
 .ira-travel-vlog__heading h2{margin:0 0 .25rem;font-size:1.1rem}.ira-travel-vlog__heading p{margin:0;color:#71647d;font-size:.86rem}
 .ira-travel-vlog__live{font-size:.8rem;color:#51465f;padding:.35rem .6rem;border-radius:20px;background:#eee7f5}
 .ira-travel-vlog__preview,.ira-travel-vlog__review video{display:block;width:100%;max-height:58vh;object-fit:contain;background:#17131b;border-radius:12px;margin:.8rem 0}
@@ -156,7 +156,7 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261224-firn-android-1" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261229-father-health-analysis-1" defer></script>
 <script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261229-astro-tarot-map-analysis-1" defer></script>
-<script src="{{ '/assets/js/ira-travel-vlog.js' | relative_url }}?v=20261229-travel-share-3" defer></script>
+<script src="{{ '/assets/js/ira-travel-vlog.js' | relative_url }}?v=20261230-camera-zoom-4" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
 
 <script src="{{ '/assets/js/ira-memory-cards.js' | relative_url }}?v=20261225-memory-cards-1" defer></script>
