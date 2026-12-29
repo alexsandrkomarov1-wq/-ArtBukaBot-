@@ -129,7 +129,7 @@ class IrochkaActivity : ComponentActivity() {
    return runCatching{
     val bytes=Base64.decode(base64,Base64.DEFAULT)
     if(bytes.isEmpty()||bytes.size>26_000_000)throw IOException("Файл слишком большой для безопасной передачи из WebView.")
-    val safeName=fileName.substringAfterLast('/').substringAfterLast('\\\\').replace(Regex("[^A-Za-z0-9._-]"),"_").take(100).ifBlank{"irochka-media"}
+    val safeName=fileName.substringAfterLast('/').replace(Regex("[^A-Za-z0-9._-]"),"_").take(100).ifBlank{"irochka-media"}
     val dir=File(cacheDir,"shared-media").apply{mkdirs()}
     val file=File(dir,safeName)
     FileOutputStream(file).use{it.write(bytes)}
