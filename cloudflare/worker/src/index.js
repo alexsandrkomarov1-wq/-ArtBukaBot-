@@ -25,6 +25,7 @@ import { WORKER_BUILD_SHA } from "./release-identity.generated.js";
 // Windows updater metadata test uses the same dynamic release filter as production.
 // Irochka Termux permission recovery and browser five-page research release identity checkpoint.
 // Browser parity tests ignore the user-selectable external wallpaper image, whose availability is network-dependent.
+// Assistant cache-busting contract accepts automated version refreshes without changing runtime behavior.
 /**
  * KOMAROVA_CORE — Cloudflare Worker bridge.
  * Google Drive is the approved file provider. R2 family archive routes are retired and are not exposed by this Worker.
