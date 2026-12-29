@@ -161,7 +161,9 @@ function handleBrowserCommand(prompt){
  return true;
 }
 function wantsSiteSearch(prompt){return /на сайте komarova_core|в komarova_core|в нашем приложении|на нашем сайте|внутренн[а-яё]* поиск|раздел сайта|каталог сайта/i.test(prompt);}
-function wantsAstrologyResearch(prompt){return /астроразбор|астропоиск|гороскоп|транзит[а-яё]*|астрологическ[а-яё]* прогноз/i.test(String(prompt||""));}\nfunction wantsTarotResearch(prompt){return /таро|расклад[а-яё]*/i.test(String(prompt||""))&&/(?:найди|найти|поищи|источник|статистик|исследован|интернет|сравни|традици|истори[яи])/i.test(String(prompt||""));}\nfunction wantsMapResearch(prompt){return /(?:карт[а-яё]*|маршрут[а-яё]*|географ[а-яё]*|местоположен[а-яё]*|координат[а-яё]*|астрокартограф[а-яё]*)/i.test(String(prompt||""))&&/(?:найди|найти|поищи|сейчас|сегодня|актуальн|статистик|исследован|сравни|интернет|трафик|дорог[а-яё]*|погода)/i.test(String(prompt||""));}
+function wantsAstrologyResearch(prompt){return /астроразбор|астропоиск|гороскоп|транзит[а-яё]*|астрологическ[а-яё]* прогноз/i.test(String(prompt||""));}
+function wantsTarotResearch(prompt){return /таро|расклад[а-яё]*/i.test(String(prompt||""))&&/(?:найди|найти|поищи|источник|статистик|исследован|интернет|сравни|традици|истори[яи])/i.test(String(prompt||""));}
+function wantsMapResearch(prompt){return /(?:карт[а-яё]*|маршрут[а-яё]*|географ[а-яё]*|местоположен[а-яё]*|координат[а-яё]*|астрокартограф[а-яё]*)/i.test(String(prompt||""))&&/(?:найди|найти|поищи|сейчас|сегодня|актуальн|статистик|исследован|сравни|интернет|трафик|дорог[а-яё]*|погода)/i.test(String(prompt||""));}
 function isConversationalTurn(prompt){const value=String(prompt||"").trim();return /^(?:(?:привет|здравствуй|здравствуйте|доброе утро|добрый день|добрый вечер)[,! ]*)?(?:(?:как дела|как ты|ты здесь)[?!. ]*)?$/i.test(value)||/^(?:спасибо|благодарю|пока|до свидания)[.!? ]*$/i.test(value);}
 function wantsMusicSearch(prompt){return /найди\s+(?:мне\s+)?музык|найти\s+(?:мне\s+)?музык|песн[яиюе]|трек[а-яё]*|альбом[а-яё]*|исполнител[ья]|группа\s*(?:кино|крови)/i.test(String(prompt||""));}
 function wantsNewsSearch(prompt){return /новост[ьи]|сводк[а-яё]*|что\s+происходит\s+сейчас|последн[а-яё]*\s+событи|актуальн[а-яё]*\s+(?:событи|информац)|сегодняшн[а-яё]*\s+(?:новост|событи)/i.test(String(prompt||""));}
@@ -239,7 +241,8 @@ async function sendText(value){
  if(handleBrowserCommand(prompt))return;
  if(handleSkyCommand(prompt))return;
  let webSources=[];
- const forcedAstrologySearch=wantsAstrologyResearch(prompt);\n const forcedDomainResearch=wantsTarotResearch(prompt)||wantsMapResearch(prompt);
+ const forcedAstrologySearch=wantsAstrologyResearch(prompt);
+ const forcedDomainResearch=wantsTarotResearch(prompt)||wantsMapResearch(prompt);
  const continuationSearch=!isConversationalTurn(prompt)&&lastWebSearchKind&&Date.now()-lastWebSearchAt<300000&&prompt.length<=120&&!wantsExplicitWebSearch(prompt);
  const searchKind=wantsMusicSearch(prompt)?"music":wantsNewsSearch(prompt)?"news":(continuationSearch?lastWebSearchKind:"general");
  const shouldSearchWeb=(internetModeEnabled&&!isConversationalTurn(prompt)&&(wantsExplicitWebSearch(prompt)||continuationSearch))||forcedAstrologySearch||forcedDomainResearch;
