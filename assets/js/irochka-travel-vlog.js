@@ -4,13 +4,13 @@
  const panel=$("irochka-travel");
  if(!panel)return;
  const open=$("travel-open"),close=$("travel-close"),preview=$("irochka-travel-preview"),status=$("irochka-travel-status");
- const camera=$("travel-camera"),switchCamera=$("travel-switch"),record=$("travel-record"),pause=$("travel-pause"),stop=$("travel-stop");
+ const camera=$("travel-camera"),switchCamera=$("travel-switch"),record=$("travel-record"),photo=$("travel-photo"),pause=$("travel-pause"),stop=$("travel-stop");
  const review=$("travel-review"),reviewPlayer=$("travel-review-player"),caption=$("travel-caption"),publish=$("travel-publish"),discard=$("travel-discard"),share=$("travel-share");
  const messages=$("messages");
  let stream=null,recorder=null,chunks=[],facing="environment",blob=null,url=null,published=false;
  const retained=[];
  const say=text=>{status.textContent=text;};
- function stopTracks(){if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;preview.srcObject=null;preview.hidden=true;}
+ function stopTracks(){if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;preview.srcObject=null;preview.hidden=true;if(photo)photo.disabled=true;}
  function showPanel(){panel.hidden=false;open.setAttribute("aria-expanded","true");}
  function hidePanel(){panel.hidden=true;open.setAttribute("aria-expanded","false");if(recorder&&recorder.state!=="inactive")recorder.stop();else stopTracks();}
  function resetReview(){blob=null;url=null;if(share)share.disabled=true;reviewPlayer.removeAttribute("src");reviewPlayer.load();review.hidden=true;published=false;publish.disabled=false;pause.textContent="Пауза";}
@@ -22,7 +22,7 @@
    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});}
    catch(cameraError){if(!["NotReadableError","AbortError"].includes(cameraError?.name)||!window.KCIraMediaShare)throw cameraError;await window.KCIraMediaShare.stopCamera();selfieStopped=true;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});}
    preview.srcObject=stream;preview.hidden=false;await preview.play();
-   camera.disabled=true;switchCamera.disabled=false;record.disabled=!window.MediaRecorder;stop.disabled=false;
+   camera.disabled=true;if(photo)photo.disabled=false;switchCamera.disabled=false;record.disabled=!window.MediaRecorder;stop.disabled=false;
    say(selfieStopped?"Телефон не поддержал одновременную работу камер. Фронтальное окно выключено, задняя камера готова к прогулке.":"Камера и микрофон включены. Можно начинать съёмку.");
   }catch(error){stopTracks();camera.disabled=false;say(error?.name==="NotAllowedError"?"Нужно разрешить камеру и микрофон в настройках приложения.":"Не удалось включить камеру: "+(error?.message||"ошибка устройства"));}
  }
@@ -31,6 +31,7 @@
  panel.addEventListener("click",event=>{if(event.target===panel)hidePanel();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)hidePanel();});
  camera.addEventListener("click",startCamera);
+ if(photo)photo.addEventListener("click",async()=>{if(!stream||!preview.videoWidth||!window.KCIraMediaShare)return;const canvas=document.createElement("canvas");canvas.width=preview.videoWidth;canvas.height=preview.videoHeight;canvas.getContext("2d").drawImage(preview,0,0);const imageBlob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.92));if(!imageBlob){say("Не удалось создать фотографию.");return;}const file=new File([imageBlob],"irochka-walk-photo-"+Date.now()+".jpg",{type:"image/jpeg"});window.KCIraMediaShare.addToChat(file,"Фото с прогулки");say("Фото добавлено в чат. Его можно отдельно отправить через меню «Поделиться».");});
  switchCamera.addEventListener("click",async()=>{if(!stream||recorder&&recorder.state!=="inactive")return;facing=facing==="environment"?"user":"environment";stopTracks();camera.disabled=false;await startCamera();});
  record.addEventListener("click",()=>{
   if(!stream||!window.MediaRecorder)return;resetReview();
