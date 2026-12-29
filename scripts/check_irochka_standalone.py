@@ -119,6 +119,7 @@ checks={
  "browser PWA internet mode remains enabled without the Android bridge and calls the Worker research route":"webmode.title=" in page and "webmode.disabled=true" not in page and "/api/research/web" in page and "mode:\"cors\"" in page,
  "Worker browser research uses Google then Yandex and reads up to five public pages":"handleBrowserWebResearch(request)" in worker and "www.google.com/search?q=" in worker and "https://yandex.com/search/?text=" in worker and "candidates.slice(0, 5)" in worker and "analyzedResults" in worker,
  "Worker browser research limits query size, page size, public URLs and request rate":"consumeResearchQuota(request)" in worker and "query.length > 300" in worker and "researchSafePublicUrl" in worker and "researchReadLimited(response)" in worker,
+ "Worker research follows only validated public redirects and enforces a strict response-byte cap":'redirect: "manual"' in worker and "researchSafePublicUrl(new URL(location, current.href).href)" in worker and "remaining = maxBytes - size" in worker,
 "context and thread limits":"--ctx-size 2048 --threads 4" in runtime,
 "owned process shutdown":"process_matches" in runtime and 'kill -TERM "$PID"' in runtime and "pkill" not in runtime,
 "runtime remains connected while app is open":"120_000L" not in activity and "idleStop" not in activity and "if(modelStartedByIra)runCatching{stopOwnedModel()}" in activity,
