@@ -56,6 +56,7 @@ checks = {
     "Termux controller never kills an unverified process": 'process_matches "$PID" "$MODEL" "$SERVER"' in android_runtime and "чужие процессы не трогаю" in android_runtime,
     "Android bridge exposes startListening and speak": "fun startListening()" in android and "fun speak(text: String)" in android,
     "Android supports a hands-free voice conversation that resumes listening after spoken replies": "fun stopListening()" in android and "private fun stopNativeRecognition()" in android and "restartVoiceConversation()" in runtime and "onSpeechDone" in runtime and "«Стоп»" in runtime,
+    "Android starts recognition after clearing the previous stop flag so transcripts are not discarded": "stopNativeRecognition()\n        recognitionStopRequested = false\n        if (!SpeechRecognizer.isRecognitionAvailable(this))" in android,
     "Android Auto mode reuses a saved Firn pairing before trying local PocketPal": "fun chatAuto(" in android and "FirnClient.chatPaired" in android and "firnRequest(true)" in runtime and "return await pocketpalRequest()" in runtime,
     "Firn Auto mode reuses the saved endpoint, certificate pin and Android Keystore identity": "fun chatPaired(context: Context" in firn_client and 'getString("endpoint", null)' in firn_client and 'getString("fingerprint", null)' in firn_client and "ensureKeyPair()" in firn_client,
     "Android queues speech until TTS initialization completes": "private var pendingSpeech: String? = null" in android and "pendingSpeech?.let" in android and "speakNative(message)" in android,
