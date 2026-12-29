@@ -138,7 +138,7 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
 <p class="assistant-note">Ирочка помогает найти нужный раздел, перейти на страницу и поговорить голосом. В режиме «Локально» браузер сначала проверяет мост 127.0.0.1:8766/health, затем отправляет сообщение на /chat. Микрофон включается только после нажатия кнопки.</p>
 </section>
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261224-firn-android-1" defer></script>
-<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261226-command-guide-1" defer></script>
+<script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261229-ira-analytics-training-1" defer></script>
 <script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261229-parent-navigation-bridge-1" defer></script>
 <script src="{{ '/assets/js/ira-travel-vlog.js' | relative_url }}?v=20261229-travel-vlog-1" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
