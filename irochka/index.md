@@ -432,5 +432,5 @@ window.IraApp.resolveConnection=function(result){
 })();
 </script>
 <script src="{{ '/assets/js/irochka-travel-vlog.js' | relative_url }}?v=20261230-camera-zoom-4" defer></script>
-<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261229-chat-media-3" defer></script>
+<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261230-chat-media-4" defer></script>
 </body></html>
