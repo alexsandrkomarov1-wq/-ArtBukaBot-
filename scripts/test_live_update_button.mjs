@@ -10,7 +10,7 @@ const paritySnapshots = [];
 try {
   for (const target of targets) {
     // Keep this browser-parity test isolated from Service Worker cache activation/reload; SW lifecycle is checked separately.
-    const context = await browser.newContext({ serviceWorkers: "block" });
+    const context = await browser.newContext({ serviceWorkers: "block", locale: "ru-RU" });
     await context.addInitScript(() => {
       // Force the deterministic test recognizer in every frame. Headless Chromium
       // may expose a partial native SpeechRecognition constructor that cannot start.
@@ -48,6 +48,7 @@ try {
       if (request.url().includes("ira-fullbody.webp.b64")) portraitRequestFailures.push(request.url() + " · " + (request.failure()?.errorText || "failed"));
     });
     await page.goto(target.url, { waitUntil: "domcontentloaded", timeout: 60000 });
+    await page.evaluate(async () => { if (window.KC_LOCALE_READY) await window.KC_LOCALE_READY; });
     const menuToggle = page.locator(".kc-menu-toggle");
     const menuLabel = (await menuToggle.textContent()) || "";
     assert.match(menuLabel, /ЗАНЯТИЯ|ACTIVITIES|活动|ATTIVITÀ/, target.name + " must expose the localized shared-activities menu label");
