@@ -10,7 +10,7 @@
  let stream=null,recorder=null,chunks=[],facing="environment",zoomCaps=null,blob=null,url=null,published=false;
  const retained=[];
  const say=text=>{status.textContent=text;};
- function stopTracks(){if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;preview.srcObject=null;preview.hidden=true;if(photo)photo.disabled=true;}
+ function stopTracks(){if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;preview.srcObject=null;preview.hidden=true;if(photo)photo.disabled=true;if(front)front.disabled=true;if(rear)rear.disabled=true;if(zoom)zoom.disabled=true;zoomCaps=null;}
  function showPanel(){panel.hidden=false;open.setAttribute("aria-expanded","true");}
  function hidePanel(){panel.hidden=true;open.setAttribute("aria-expanded","false");if(recorder&&recorder.state!=="inactive")recorder.stop();else stopTracks();}
  function resetReview(){blob=null;url=null;if(share)share.disabled=true;reviewPlayer.removeAttribute("src");reviewPlayer.load();review.hidden=true;published=false;publish.disabled=false;pause.textContent="Пауза";}
@@ -23,7 +23,7 @@
    catch(cameraError){if(!["NotReadableError","AbortError"].includes(cameraError?.name)||!window.KCIraMediaShare)throw cameraError;await window.KCIraMediaShare.stopCamera();selfieStopped=true;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});}
    preview.srcObject=stream;preview.hidden=false;await preview.play();
    const track=stream.getVideoTracks()[0];zoomCaps=track?.getCapabilities?.().zoom||null;if(zoom){zoom.disabled=!zoomCaps;if(zoomCaps){zoom.min=String(zoomCaps.min);zoom.max=String(zoomCaps.max);zoom.step=String(zoomCaps.step||.1);zoom.value=String(track.getSettings?.().zoom||zoomCaps.min);if(zoomValue)zoomValue.textContent=zoom.value+"×";}}
-   camera.disabled=true;if(photo)photo.disabled=false;switchCamera.disabled=false;record.disabled=!window.MediaRecorder;stop.disabled=false;
+   camera.disabled=true;if(photo)photo.disabled=false;switchCamera.disabled=false;if(front)front.disabled=false;if(rear)rear.disabled=false;record.disabled=!window.MediaRecorder;stop.disabled=false;
    say(selfieStopped?"Телефон не поддержал одновременную работу камер. Фронтальное окно выключено, задняя камера готова к прогулке.":"Камера и микрофон включены. Можно начинать съёмку.");
   }catch(error){stopTracks();camera.disabled=false;say(error?.name==="NotAllowedError"?"Нужно разрешить камеру и микрофон в настройках приложения.":"Не удалось включить камеру: "+(error?.message||"ошибка устройства"));}
  }
@@ -55,7 +55,7 @@
   }catch(error){say("Не удалось начать запись: "+(error?.message||String(error)));}
  });
  pause.addEventListener("click",()=>{if(!recorder)return;if(recorder.state==="recording"){recorder.pause();pause.textContent="Продолжить";say("Запись приостановлена.");}else if(recorder.state==="paused"){recorder.resume();pause.textContent="Пауза";say("Запись продолжается.");}});
- stop.addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive"){recorder.stop();say("Собираю видеоролик…");}else{stopTracks();camera.disabled=false;switchCamera.disabled=true;record.disabled=true;stop.disabled=true;say("Камера выключена.");}});
+ stop.addEventListener("click",()=>{if(recorder&&recorder.state!=="inactive"){recorder.stop();say("Собираю видеоролик…");}else{stopTracks();camera.disabled=false;switchCamera.disabled=true;if(front)front.disabled=true;if(rear)rear.disabled=true;record.disabled=true;stop.disabled=true;say("Камера выключена.");}});
  publish.addEventListener("click",()=>{
   if(!blob||!url||published||!messages)return;
   const message=document.createElement("article");message.className="msg user";
