@@ -5,7 +5,7 @@
  if(!panel)return;
  const open=$("travel-open"),close=$("travel-close"),preview=$("irochka-travel-preview"),status=$("irochka-travel-status");
  const camera=$("travel-camera"),switchCamera=$("travel-switch"),record=$("travel-record"),pause=$("travel-pause"),stop=$("travel-stop");
- const review=$("travel-review"),reviewPlayer=$("travel-review-player"),caption=$("travel-caption"),publish=$("travel-publish"),discard=$("travel-discard");
+ const review=$("travel-review"),reviewPlayer=$("travel-review-player"),caption=$("travel-caption"),publish=$("travel-publish"),discard=$("travel-discard"),share=$("travel-share");
  const messages=$("messages");
  let stream=null,recorder=null,chunks=[],facing="environment",blob=null,url=null,published=false;
  const retained=[];
@@ -13,7 +13,7 @@
  function stopTracks(){if(stream)stream.getTracks().forEach(track=>track.stop());stream=null;preview.srcObject=null;preview.hidden=true;}
  function showPanel(){panel.hidden=false;open.setAttribute("aria-expanded","true");}
  function hidePanel(){panel.hidden=true;open.setAttribute("aria-expanded","false");if(recorder&&recorder.state!=="inactive")recorder.stop();else stopTracks();}
- function resetReview(){blob=null;url=null;reviewPlayer.removeAttribute("src");reviewPlayer.load();review.hidden=true;published=false;publish.disabled=false;pause.textContent="Пауза";}
+ function resetReview(){blob=null;url=null;if(share)share.disabled=true;reviewPlayer.removeAttribute("src");reviewPlayer.load();review.hidden=true;published=false;publish.disabled=false;pause.textContent="Пауза";}
  async function startCamera(){
   if(!navigator.mediaDevices?.getUserMedia){say("Камера недоступна. Открой приложение в защищённом контексте.");return;}
   camera.disabled=true;say("Запрашиваю доступ к камере и микрофону…");
@@ -38,7 +38,7 @@
    recorder.addEventListener("dataavailable",event=>{if(event.data?.size)chunks.push(event.data);});
    recorder.addEventListener("stop",()=>{
     blob=new Blob(chunks,{type:recorder.mimeType||"video/webm"});chunks=[];
-    url=URL.createObjectURL(blob);retained.push(url);reviewPlayer.src=url;review.hidden=false;
+    url=URL.createObjectURL(blob);retained.push(url);reviewPlayer.src=url;review.hidden=false;if(share)share.disabled=false;
     stopTracks();camera.disabled=false;switchCamera.disabled=true;record.disabled=true;pause.disabled=true;stop.disabled=true;
     say("Запись готова. Просмотри видео и опубликуй его в чате.");
    });
@@ -56,6 +56,7 @@
   const download=document.createElement("a");download.href=url;download.download="irochka-travel-"+new Date().toISOString().replace(/[:.]/g,"-")+".webm";download.textContent="Скачать видео";download.style.display="inline-block";download.style.marginTop=".45rem";
   message.append(text,player,download);messages.appendChild(message);messages.scrollTop=messages.scrollHeight;published=true;publish.disabled=true;say("Видео опубликовано в этой переписке на устройстве.");
  });
+ if(share)share.addEventListener("click",async()=>{if(!blob)return;const ext=blob.type.includes("mp4")?"mp4":"webm";const file=new File([blob],"irochka-walk-"+new Date().toISOString().replace(/[:.]/g,"-")+"."+ext,{type:blob.type||"video/webm"});if(window.KCIraMediaShare)await window.KCIraMediaShare.shareFile(file);else say("Системная отправка пока недоступна.");});
  discard.addEventListener("click",()=>{resetReview();camera.disabled=false;say("Черновик видео удалён.");});
  window.addEventListener("pagehide",()=>{if(recorder&&recorder.state!=="inactive")recorder.stop();stopTracks();retained.forEach(value=>URL.revokeObjectURL(value));});
 })();
