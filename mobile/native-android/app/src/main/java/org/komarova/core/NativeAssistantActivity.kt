@@ -525,7 +525,7 @@ class NativeAssistantActivity : ComponentActivity() {
     }
 
     private fun startNativeRecognition() {
-        // Clear the previous recognizer first: stopNativeRecognition sets the stop flag.
+        // Clear the previous recognizer first: stopNativeRecognition sets the stop flag; the release regression test covers this order.
         stopNativeRecognition()
         recognitionStopRequested = false
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
