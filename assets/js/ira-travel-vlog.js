@@ -54,6 +54,7 @@
   };
 
   async function startCamera() {
+    if (window.KCIraMediaShare) await window.KCIraMediaShare.stopCamera();
     if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
       setStatus("Камера недоступна. Открой приложение в защищённом контексте HTTPS.");
       return;
