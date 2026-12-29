@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
+import { createHash } from "node:crypto";
 
 const targets = [
   { name: "GitHub Pages", url: "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/" },
@@ -148,6 +149,14 @@ try {
     await standaloneCanvas.waitFor({ state: "visible", timeout: 30000 });
     const appearance = standaloneAssistant.locator("#ira-appearance");
     await appearance.waitFor({ state: "visible", timeout: 15000 });
+    const standalonePortrait = standaloneAssistant.locator(".assistant-fullbody");
+    await standalonePortrait.waitFor({ state: "visible", timeout: 15000 });
+    await standalonePortrait.evaluate(img => new Promise((resolve, reject) => {
+      if (img.complete && img.naturalWidth > 0) return resolve();
+      const timer = setTimeout(() => reject(new Error("Standalone portrait did not load for visual parity.")), 15000);
+      img.addEventListener("load", () => { clearTimeout(timer); resolve(); }, { once: true });
+      img.addEventListener("error", () => { clearTimeout(timer); reject(new Error("Standalone portrait failed to load for visual parity.")); }, { once: true });
+    }));
     const assistantParity = await standaloneAssistant.evaluate(async () => {
       const canvas = document.querySelector('canvas[data-ira-3d][data-rendered="true"]');
       const portrait = document.querySelector(".assistant-fullbody");
@@ -165,19 +174,14 @@ try {
         heading: document.querySelector("h1")?.textContent?.trim() || "",
         avatar: { rendered: canvas?.dataset.rendered || "", source: canvas?.dataset.source || "",
           appearance: canvas?.dataset.appearance || "", style: css(canvas) },
-        portrait: { sha256: await (async () => {
-          if (!portrait || !portrait.complete || !portrait.naturalWidth) return "";
-          const response = await fetch(portrait.currentSrc || portrait.src, { cache: "no-store" });
-          if (!response.ok) throw new Error("Assistant portrait asset could not be fetched for parity verification.");
-          const bytes = await response.arrayBuffer();
-          const digest = await crypto.subtle.digest("SHA-256", bytes);
-          return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
-        })(), width: portrait?.naturalWidth || 0, height: portrait?.naturalHeight || 0,
+        portrait: { width: portrait?.naturalWidth || 0, height: portrait?.naturalHeight || 0,
           loaded: Boolean(portrait?.naturalWidth) },
         avatarPanel: css(document.querySelector(".assistant-avatar")),
         stylesheets: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => path(node.href)).sort()
       };
     });
+    const portraitShot = await standalonePortrait.screenshot({ animations: "disabled" });
+    assistantParity.portrait.screenshotSha256 = createHash("sha256").update(portraitShot).digest("hex");
     paritySnapshots.push({ name: target.name, home: homeParity, assistant: assistantParity });
     const appearanceBefore = await standaloneCanvas.getAttribute("data-appearance");
     await appearance.click();
