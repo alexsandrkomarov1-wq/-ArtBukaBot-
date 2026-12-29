@@ -110,10 +110,10 @@ class IrochkaActivity : ComponentActivity() {
  private fun mediaPermissionState(permission:String):String=when{permissionGranted(permission)->"full";Build.VERSION.SDK_INT>=34&&permissionGranted("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")->"selected";else->"denied"}
  private fun permissionSnapshot():JSONObject{
   val notifications=if(Build.VERSION.SDK_INT<33)"not_required" else if(permissionGranted("android.permission.POST_NOTIFICATIONS"))"granted" else "denied"
-  return JSONObject().put("camera",if(permissionGranted(Manifest.permission.CAMERA))"granted" else "denied").put("microphone",if(permissionGranted(Manifest.permission.RECORD_AUDIO))"granted" else "denied").put("photos",mediaPermissionState("android.permission.READ_MEDIA_IMAGES")).put("videos",mediaPermissionState("android.permission.READ_MEDIA_VIDEO")).put("notifications",notifications).put("localNetwork",if(permissionGranted(Manifest.permission.INTERNET))"available" else "denied").put("termux",if(permissionGranted(TERMUX_PERMISSION))"granted" else "denied")
+  return JSONObject().put("camera",if(permissionGranted(Manifest.permission.CAMERA))"granted" else "denied").put("microphone",if(permissionGranted(Manifest.permission.RECORD_AUDIO))"granted" else "denied").put("photos",mediaPermissionState("android.permission.READ_MEDIA_IMAGES")).put("videos",mediaPermissionState("android.permission.READ_MEDIA_VIDEO")).put("location",if(permissionGranted(Manifest.permission.ACCESS_FINE_LOCATION)||permissionGranted(Manifest.permission.ACCESS_COARSE_LOCATION))"granted" else "denied").put("notifications",notifications).put("localNetwork",if(permissionGranted(Manifest.permission.INTERNET))"available" else "denied").put("termux",if(permissionGranted(TERMUX_PERMISSION))"granted" else "denied")
  }
  private fun launchDevicePermissionRequest(){
-  val requested=mutableListOf(Manifest.permission.CAMERA,Manifest.permission.RECORD_AUDIO,"android.permission.READ_MEDIA_IMAGES","android.permission.READ_MEDIA_VIDEO")
+  val requested=mutableListOf(Manifest.permission.CAMERA,Manifest.permission.RECORD_AUDIO,Manifest.permission.ACCESS_COARSE_LOCATION,Manifest.permission.ACCESS_FINE_LOCATION,"android.permission.READ_MEDIA_IMAGES","android.permission.READ_MEDIA_VIDEO")
   if(Build.VERSION.SDK_INT>=34)requested.add("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")
   if(Build.VERSION.SDK_INT>=33)requested.add("android.permission.POST_NOTIFICATIONS")
   val missing=requested.distinct().filterNot(::permissionGranted)
@@ -124,6 +124,7 @@ class IrochkaActivity : ComponentActivity() {
  inner class IraBridge {
   @JavascriptInterface fun getPermissionStatus():String=permissionSnapshot().toString()
   @JavascriptInterface fun requestDevicePermissions(){runOnUiThread{this@IrochkaActivity.launchDevicePermissionRequest()}}
+  @JavascriptInterface fun requestTermuxAccess(){runOnUiThread{this@IrochkaActivity.requestTermuxPermissionHelp()}}
   @JavascriptInterface fun openApplicationSettings(){runOnUiThread{this@IrochkaActivity.launchApplicationSettings()}}
   @JavascriptInterface fun chat(payloadJson:String,callbackId:String){
    if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
