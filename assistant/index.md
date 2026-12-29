@@ -98,7 +98,7 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
   <video id="ira-travel-review-player" controls playsinline></video>
   <label for="ira-travel-caption">Подпись к путешествию</label>
   <textarea id="ira-travel-caption" maxlength="500" rows="2" placeholder="Например: Сегодня гуляем по городу…"></textarea>
-  <div class="ira-travel-vlog__controls"><button type="button" class="assistant-chip" id="ira-travel-publish">Опубликовать в чате</button><button type="button" class="assistant-chip" id="ira-travel-share">Поделиться в соцсети…</button><button type="button" class="assistant-chip" id="ira-travel-discard">Удалить запись</button></div>
+  <div class="ira-travel-vlog__controls"><button type="button" class="assistant-chip" id="ira-travel-publish">Опубликовать в чате</button><button type="button" class="assistant-chip" id="ira-travel-share" disabled>Поделиться в соцсети…</button><button type="button" class="assistant-chip" id="ira-travel-discard">Удалить запись</button></div>
   <p class="assistant-note">Перед публикацией можно просмотреть ролик. Сейчас публикация добавляет видео в эту переписку на данном устройстве; общий сетевой чат и передача другим участникам ещё не подключены.</p>
  </div>
 </section>
@@ -155,11 +155,11 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
 <script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20261224-firn-android-1" defer></script>
 <script src="{{ '/assets/js/ira-page-context.js' | relative_url }}?v=20261229-father-health-analysis-1" defer></script>
 <script src="{{ '/assets/js/live-assistant.js' | relative_url }}?v=20261229-astro-tarot-map-analysis-1" defer></script>
-<script src="{{ '/assets/js/ira-travel-vlog.js' | relative_url }}?v=20261229-travel-vlog-1" defer></script>
+<script src="{{ '/assets/js/ira-travel-vlog.js' | relative_url }}?v=20261229-travel-share-2" defer></script>
 <script src="{{ '/assets/js/ira-avatar-3d.js' | relative_url }}?v=20261223-ira-motion-2" defer></script>
 
 <script src="{{ '/assets/js/ira-memory-cards.js' | relative_url }}?v=20261225-memory-cards-1" defer></script>
 <script src="{{ '/assets/js/ira-companion-enhance.js' | relative_url }}?v=20261225-ira-workspace-1" defer></script>
 <script src="{{ '/assets/js/ira-assistant-settings.js' | relative_url }}?v=20261226-ira-settings-1" defer></script>
 <script src="{{ '/assets/js/ira-child-mode.js' | relative_url }}?v=20261226-child-mode-catalog-1" defer></script>
-<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261229-chat-media-1" defer></script>
+<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261229-chat-media-2" defer></script>
