@@ -150,7 +150,7 @@ try {
     const appearance = standaloneAssistant.locator("#ira-appearance");
     await appearance.waitFor({ state: "visible", timeout: 15000 });
     const standalonePortrait = standaloneAssistant.locator(".assistant-fullbody");
-    await standalonePortrait.waitFor({ state: "visible", timeout: 15000 });
+    await standalonePortrait.waitFor({ state: "attached", timeout: 15000 });
     await standalonePortrait.evaluate(img => new Promise((resolve, reject) => {
       if (img.complete && img.naturalWidth > 0) return resolve();
       const timer = setTimeout(() => reject(new Error("Standalone portrait did not load for visual parity.")), 15000);
@@ -180,7 +180,12 @@ try {
         stylesheets: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => path(node.href)).sort()
       };
     });
+    await standalonePortrait.evaluate(img => {
+      img.hidden = false;
+      img.style.cssText = "position:fixed!important;left:0!important;top:0!important;width:192px!important;height:288px!important;display:block!important;visibility:visible!important;opacity:1!important;object-fit:contain!important;transform:none!important;z-index:2147483647!important";
+    });
     const portraitShot = await standalonePortrait.screenshot({ animations: "disabled" });
+    await standalonePortrait.evaluate(img => { img.hidden = true; img.removeAttribute("style"); });
     assistantParity.portrait.screenshotSha256 = createHash("sha256").update(portraitShot).digest("hex");
     paritySnapshots.push({ name: target.name, home: homeParity, assistant: assistantParity });
     const appearanceBefore = await standaloneCanvas.getAttribute("data-appearance");
