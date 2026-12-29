@@ -1,14 +1,14 @@
 (()=>{"use strict";
 const root=document.querySelector("[data-horoscope-tool]");if(!root)return;
 const date=root.querySelector("[data-horoscope-date]"),sign=root.querySelector("[data-horoscope-sign]"),profileSelect=root.querySelector("[data-horoscope-profile]"),out=root.querySelector("[data-horoscope-result]"),button=root.querySelector("[data-horoscope-show]");
-if(!date||!sign||!out||!button)return;
+if(!date||!out||!button)return;
 const signs=["Овен","Телец","Близнецы","Рак","Лев","Дева","Весы","Скорпион","Стрелец","Козерог","Водолей","Рыбы"];
 const KEY="kcore.natal.profiles.v1",HISTORY="kcore.horoscope.daily.v1";
 const params=new URLSearchParams(location.search);
 const localDate=d=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const today=localDate(new Date()),requestedDate=params.get("date");
 date.value=requestedDate&&/^\d{4}-\d{2}-\d{2}$/.test(requestedDate)?requestedDate:today;
-const requestedSign=params.get("sign");if(requestedSign){const i=signs.findIndex(s=>s.toLocaleLowerCase("ru-RU")===requestedSign.toLocaleLowerCase("ru-RU"));if(i>=0)sign.value=String(i);}
+const requestedSign=params.get("sign");if(requestedSign&&sign){const i=signs.findIndex(s=>s.toLocaleLowerCase("ru-RU")===requestedSign.toLocaleLowerCase("ru-RU"));if(i>=0)sign.value=String(i);}
 function readProfiles(){try{const rows=JSON.parse(localStorage.getItem(KEY)||"[]");return Array.isArray(rows)?rows:[]}catch(_){return[]}}
 function refreshProfiles(){
  if(!profileSelect)return [];
@@ -77,6 +77,6 @@ function show(){
 }
 button.addEventListener("click",show);
 if(profileSelect)profileSelect.addEventListener("change",()=>out.replaceChildren());
-sign.addEventListener("change",()=>{out.replaceChildren();});
+if(sign)sign.addEventListener("change",()=>{out.replaceChildren();});
 const rows=refreshProfiles();if(rows.length&&profileSelect){profileSelect.value="0";show();}
 })();
