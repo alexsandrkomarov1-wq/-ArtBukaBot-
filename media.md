@@ -102,6 +102,7 @@ description: Семейный фото- и видеоархив KOMAROVA_CORE
 </details>
 
 <script>if(location.hash==="#local-media-workspace"||location.hash==="#media-local-vault")window.location.replace("{{ '/media-player/' | relative_url }}"+location.hash);</script>
+<script src="{{ '/assets/js/kc-media-compression.js' | relative_url }}?v=20261229-image-compression-wiring-1" defer></script>
 <script src="{{ '/assets/js/drive-fingerprint.js' | relative_url }}?v=20261217-content-fingerprint-progress-2" defer></script>
 <script src="{{ '/assets/js/media-google-drive.js' | relative_url }}?v=20261217-drive-lazy-init-1" defer></script>
 <script src="{{ '/assets/js/media-archive-gallery.js' | relative_url }}?v=20261220-full-viewer-1" defer></script>
