@@ -121,6 +121,23 @@ let busy=false,callbackCounter=0,directRequestId=null,chatTimeout=null,internetM
 function setMode(mode,label){stage.classList.toggle("is-speaking",mode==="speaking");stage.classList.toggle("is-listening",mode==="listening");state.textContent=label||({idle:"Ожидаю разговора",listening:"Слушаю тебя",thinking:"Думаю…",speaking:"Говорю"}[mode]||"Готова");}
 function addMessage(role,text,error=false){const node=document.createElement("div");node.className="msg "+(role==="user"?"user":"bot")+(error?" error":"");node.textContent=String(text||"");messages.appendChild(node);messages.scrollTop=messages.scrollHeight;return node;}
 function setBusy(value){busy=value;send.disabled=value;input.disabled=value;}
+async function dispatchChat(payload,id){
+ if(bridge&&typeof bridge.chat==="function"){bridge.chat(payload,id);return;}
+ const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),170000);
+ try{const response=await fetch(ROUTING.local.chat,{method:"POST",mode:"cors",credentials:"omit",headers:{"Content-Type":"application/json"},body:payload,signal:controller.signal,cache:"no-store"});
+ const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{};}catch(_){}
+ if(!response.ok)throw new Error("Локальный сервер ответил HTTP "+response.status+": "+String(data.error?.message||data.message||raw||response.statusText).slice(0,500));
+ const answer=String(data.choices?.[0]?.message?.content||data.choices?.[0]?.text||"").trim();if(!answer)throw new Error("Сервер доступен, но вернул пустой ответ. Проверь формат OpenAI API и журнал llama-server.");
+ window.IraApp.resolveChat(id,{ok:true,text:answer,model:data.model||"локальная модель"});
+ }catch(error){const detail=error.name==="AbortError"?"Истекло ожидание ответа локальной модели (170 секунд).":error instanceof TypeError?"Браузер не смог обратиться к 127.0.0.1:8080. Проверь запуск llama-server и CORS для GitHub Pages. Браузер не может сам запускать Termux.":String(error.message||error);window.IraApp.resolveChat(id,{ok:false,error:detail});}
+ finally{clearTimeout(timer);}
+}
+async function checkBrowserLocalRuntime(){
+ if(bridge&&typeof bridge.checkConnection==="function"){bridge.checkConnection("startup-"+Date.now());return;}
+ try{const response=await fetch(ROUTING.local.models,{method:"GET",mode:"cors",credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(4500)});if(!response.ok)throw new Error("HTTP "+response.status);
+ const data=await response.json(),model=data.data?.[0]?.id||"локальная модель";status.textContent="Локальный сервер доступен · "+model;setMode("idle","Локальная модель подключена");$("power").textContent="Локальный ИИ подключён";$("power").disabled=true;
+ }catch(error){status.textContent=error instanceof TypeError?"Браузер не видит 127.0.0.1:8080 · проверь сервер и CORS":"Локальный сервер пока не отвечает · "+String(error.message||error);setMode("idle","Ожидаю локальный сервер");$("power").textContent="Проверить локальный ИИ";$("power").disabled=false;}
+}
 const SKY_ATLAS_URL="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/sky-atlas/";
 const ZODIAC=[["Овен",3,21],["Телец",4,20],["Близнецы",5,21],["Рак",6,21],["Лев",7,23],["Дева",8,23],["Весы",9,23],["Скорпион",10,23],["Стрелец",11,22],["Козерог",12,22],["Водолей",1,20],["Рыбы",2,19]];
 // Daily horoscope is never synthesized from a random motivational phrase.
@@ -230,7 +247,7 @@ async function sendText(value){
  }else if(isConversationalTurn(prompt)){
   siteSearchContext=null;
  }
- if(!bridge||typeof bridge.chat!=="function"){setBusy(false);addMessage("assistant","Нативное подключение к Termux не найдено.",true);setMode("idle");return;}
+ 
  const simpleGreeting=isConversationalTurn(prompt)&&prompt.split(/\s+/).length<=8;
   const needsDeepReview=prompt.length>240||/(подробно|сравни|сравнение|проанализируй|анализ|план|пошаг|инструкц|доклад|реферат|эссе|разработай|исследован|источник|доказательств)/i.test(prompt);
  const quickLocalRequest=!webSources.length&&!needsDeepReview;
@@ -240,7 +257,7 @@ async function sendText(value){
   const quickMessages=[history[0],...history.slice(-6)];
   if(wantsMusicSearch(prompt)||(lastWebSearchKind==="music"&&Date.now()-lastWebSearchAt<300000))quickMessages.splice(1,0,{role:"system",content:"Музыкальный контекст: названия песен, альбомов и групп понимай как музыкальные сущности. «Группа крови» — известная песня группы «Кино». Не превращай музыкальный запрос в вопрос о медицинской группе крови. Учитывай предыдущие реплики и при нехватке данных задай один короткий уточняющий вопрос."});
   if(siteSearchContext?.relatedPages?.length){const last=quickMessages[quickMessages.length-1];last.content+="\n\nКраткий справочный контекст KOMAROVA_CORE:\n"+siteSearchContext.relatedPages.map(p=>"- "+p.title+" | "+p.url+" | "+(p.description||"")+" | "+(p.excerpt||"").slice(0,500)).join("\n").slice(0,2200);}
-  bridge.chat(JSON.stringify({messages:quickMessages,temperature:0.45,max_tokens:192,stream:false}),requestId);return;
+  dispatchChat(JSON.stringify({messages:quickMessages,temperature:0.45,max_tokens:192,stream:false}),requestId);return;
  }
  directRequestId=null;setMode("thinking","Три товарища обсуждают запрос…");status.textContent="Аналитик → проверяющий → общий ответ";
  const priorContext=history.slice(1,-1).slice(-6).map(item=>(item.role==="user"?"Пользователь: ":"Ирочка: ")+item.content).join("\n");
@@ -267,7 +284,7 @@ function runTriadPhase(){
  }
  const role=roles[t.phase];status.textContent=role.label;setMode("thinking",role.label);
  const id="triad-"+Date.now()+"-"+(++callbackCounter);t.requestId=id;
- bridge.chat(JSON.stringify({messages:[{role:"system",content:role.system},{role:"user",content:role.user}],temperature:0.35,max_tokens:role.max,stream:false}),id);
+ dispatchChat(JSON.stringify({messages:[{role:"system",content:role.system},{role:"user",content:role.user}],temperature:0.35,max_tokens:role.max,stream:false}),id);
 }
 function finishTriadError(message){
  const failed=triadState;triadState=null;setBusy(false);setMode("idle");
@@ -322,8 +339,8 @@ $("permissions-termux").addEventListener("click",()=>{if(bridge?.requestTermuxAc
 document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!permissionSheet.hidden)closePermissions();});refreshPermissionStates();
 webmode.addEventListener("click",()=>{internetModeEnabled=!internetModeEnabled;webmode.setAttribute("aria-pressed",String(internetModeEnabled));webmode.setAttribute("aria-label",internetModeEnabled?"Выключить интернет-поиск":"Включить интернет-поиск");webmode.title=internetModeEnabled?"Интернет-поиск разрешён для явных запросов; Google/Яндекс проверяют первые пять результатов; приветствия остаются локальными":"Интернет-поиск выключен";status.textContent=internetModeEnabled?"Интернет-поиск включён. Он запускается для новостей, музыки и явных запросов найти информацию; обычный разговор остаётся локальным.":"Интернет-поиск выключен. Работает локальная модель.";});
 send.addEventListener("click",()=>sendText(input.value));input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendText(input.value);}});
-mic.addEventListener("click",()=>{if(!bridge||typeof bridge.startListening!=="function"){addMessage("assistant","Голосовой мост Android недоступен.",true);return;}bridge.startListening();});
-$("power").addEventListener("click",()=>{if(!bridge||typeof bridge.toggleModel!=="function"){status.textContent="Управление локальным runtime недоступно.";return;}if(bridge.stopSpeaking)bridge.stopSpeaking();$("power").disabled=true;status.textContent="Проверяю локальный runtime…";bridge.toggleModel();});
+mic.addEventListener("click",()=>{if(bridge&&typeof bridge.startListening==="function"){bridge.startListening();return;}const Speech=window.SpeechRecognition||window.webkitSpeechRecognition;if(!Speech){addMessage("assistant","В этом браузере нет распознавания речи. Разреши микрофон для Ирочки или используй ввод текста.",true);return;}try{const recognition=new Speech();recognition.lang="ru-RU";recognition.interimResults=true;recognition.maxAlternatives=1;mic.dataset.listening="true";setMode("listening");status.textContent="Слушаю тебя…";recognition.onresult=event=>{let text="";for(let i=event.resultIndex;i<event.results.length;i++)text+=event.results[i][0].transcript;if(text)input.value=text;if(event.results[event.results.length-1]?.isFinal){mic.dataset.listening="false";sendText(text);}};recognition.onerror=event=>{mic.dataset.listening="false";setMode("idle");const message=event.error==="not-allowed"?"Браузеру запрещён доступ к микрофону. Разреши микрофон в настройках сайта.":"Ошибка распознавания речи: "+event.error;addMessage("assistant",message,true);status.textContent=message;};recognition.onend=()=>{mic.dataset.listening="false";if(state.textContent==="Слушаю тебя")setMode("idle");};recognition.start();}catch(error){mic.dataset.listening="false";setMode("idle");addMessage("assistant","Не удалось запустить микрофон: "+String(error.message||error),true);}});
+$("power").addEventListener("click",()=>{if(bridge&&typeof bridge.toggleModel==="function"){if(bridge.stopSpeaking)bridge.stopSpeaking();$("power").disabled=true;status.textContent="Проверяю локальный runtime…";bridge.toggleModel();return;}$("power").disabled=true;status.textContent="Проверяю доступность локальной модели…";checkBrowserLocalRuntime().finally(()=>{$("power").disabled=false;if(status.textContent.includes("не отвечает")||status.textContent.includes("не видит"))addMessage("assistant","Веб-версия подключается к уже запущенному llama-server на 127.0.0.1:8080, но не может самостоятельно запускать или останавливать Termux.",true);});});
 $("close").addEventListener("click",()=>{if(bridge&&bridge.closeApp)bridge.closeApp();});
 const portrait=$("portrait");
 portrait.hidden=true;
@@ -341,9 +358,7 @@ portrait.addEventListener("error",()=>{portrait.hidden=true;status.textContent="
   portrait.src="data:image/webp;base64,"+encoded;
  }catch(error){portrait.hidden=true;status.textContent="Не удалось открыть фотографию: "+error.message;addMessage("assistant","Фотография не загрузилась из локального пакета приложения.",true);}
 })();
-if(bridge&&typeof bridge.checkConnection==="function"){
- bridge.checkConnection("startup-"+Date.now());
-}else if(!bridge)status.textContent="Открой Ирочку из отдельного Android-приложения";
+checkBrowserLocalRuntime();
 window.IraApp.resolveConnection=function(result){
  if(result&&result.ok){
   if(result.ownedByIra){status.textContent="Собственный runtime Ирочки подключён · "+result.model;setMode("idle","Локальная модель Ирочки готова");$("power").textContent="Выключить ИИ";$("power").disabled=false;}
