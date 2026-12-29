@@ -63,7 +63,8 @@ function show(){
  let chart;
  try{chart=window.KCNatalEngine.calculate({date:chosen,time:"12:00",place:natal.place,latitude:natal.latitude,longitude:natal.longitude,timeZone:natal.timeZone});}
  catch(error){out.append(node("p","Не удалось рассчитать транзиты: "+(error.message||String(error))));return;}
- const natalPlanets=natal.timeAccuracy==="unknown"?natal.planets.filter(p=>p.name!=="Луна"):natal.planets;\n const events=getAspects(chart.planets,natalPlanets);
+ const natalPlanets=natal.timeAccuracy==="unknown"?natal.planets.filter(p=>p.name!=="Луна"):natal.planets;
+ const events=getAspects(chart.planets,natalPlanets);
  const intro=events.length?"На выбранную дату найдены следующие тесные основные транзитные аспекты. Сначала показаны аспекты с наименьшим орбисом.":"В выбранных орбисах основные тесные транзитные аспекты не найдены. Это не означает, что день будет пустым или благоприятным/неблагоприятным.";
  out.append(node("p",intro));
  const list=document.createElement("ol");
