@@ -98,7 +98,7 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
   <video id="ira-travel-review-player" controls playsinline></video>
   <label for="ira-travel-caption">Подпись к путешествию</label>
   <textarea id="ira-travel-caption" maxlength="500" rows="2" placeholder="Например: Сегодня гуляем по городу…"></textarea>
-  <div class="ira-travel-vlog__controls"><button type="button" class="assistant-chip" id="ira-travel-publish">Опубликовать в чате</button><button type="button" class="assistant-chip" id="ira-travel-share" disabled>Поделиться в соцсети…</button><button type="button" class="assistant-chip" id="ira-travel-discard">Удалить запись</button></div>
+  <div class="ira-travel-vlog__controls"><button type="button" class="assistant-chip" id="ira-travel-publish">Опубликовать в чате</button><button type="button" class="assistant-chip" id="ira-travel-share" disabled disabled>Поделиться в соцсети…</button><button type="button" class="assistant-chip" id="ira-travel-discard">Удалить запись</button></div>
   <p class="assistant-note">Перед публикацией можно просмотреть ролик. Сейчас публикация добавляет видео в эту переписку на данном устройстве; общий сетевой чат и передача другим участникам ещё не подключены.</p>
  </div>
 </section>
