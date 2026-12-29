@@ -304,7 +304,8 @@ onPartialResult(text){input.value=String(text||"");status.textContent="Расп�
  onModelStarted(message){status.textContent=String(message||"Локальная модель запущена");setMode("idle","Локальная модель готова");$("power").textContent="Выключить ИИ";$("power").disabled=false;},
  onExternalModel(message){status.textContent=String(message||"Внешняя локальная модель подключена");setMode("idle","Внешний runtime · управление в исходном приложении");$("power").textContent="Внешний ИИ подключён";$("power").disabled=true;},
  onModelStopped(message){status.textContent=String(message||"Локальная модель выключена");setMode("idle","Локальная модель выключена");$("power").textContent="Запустить ИИ";$("power").disabled=false;},
-  onStatusMessage(message){status.textContent=String(message||"Готова");}
+  onStatusMessage(message){status.textContent=String(message||"Готова");},
+  onPermissionsChanged(snapshot){renderPermissionStates(snapshot);}
 };
 const permissionSheet=$("permissions-sheet"),permissionOpen=$("permissions-open");
 const permissionLabels={granted:"Разрешено",full:"Полный доступ",selected:"Выбрано",denied:"Не разрешено",available:"Доступно",not_required:"Не требуется"};
