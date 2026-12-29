@@ -8,6 +8,10 @@
   const status = $("ira-travel-status");
   const cameraButton = $("ira-travel-camera");
   const switchButton = $("ira-travel-switch");
+  const frontButton = $("ira-travel-front");
+  const rearButton = $("ira-travel-rear");
+  const zoomControl = $("ira-travel-zoom");
+  const zoomValue = $("ira-travel-zoom-value");
   const recordButton = $("ira-travel-record");
   const photoButton = $("ira-travel-photo");
   const pauseButton = $("ira-travel-pause");
@@ -24,6 +28,7 @@
   let recorder = null;
   let chunks = [];
   let facingMode = "environment";
+  let zoomCaps = null;
   let finishedBlob = null;
   let finishedUrl = null;
   let published = false;
@@ -41,6 +46,9 @@
     cameraButton.disabled = active;
     if (photoButton) photoButton.disabled = !active;
     switchButton.disabled = !active || Boolean(recorder && recorder.state !== "inactive");
+    if(frontButton)frontButton.disabled=!active||Boolean(recorder&&recorder.state!=="inactive");
+    if(rearButton)rearButton.disabled=!active||Boolean(recorder&&recorder.state!=="inactive");
+    if(zoomControl)zoomControl.disabled=!active||!zoomCaps;
     recordButton.disabled = !active || !window.MediaRecorder;
     stopButton.disabled = !active && !(recorder && recorder.state !== "inactive");
   };
@@ -103,6 +111,9 @@
     setStatus("Фото добавлено в чат. Его можно отдельно отправить через меню «Поделиться».");
   });
 
+  async function chooseCamera(mode){if(!stream||recorder&&recorder.state!=="inactive")return;facingMode=mode;stopTracks();cameraButton.disabled=false;await startCamera();}\n  frontButton?.addEventListener("click",()=>chooseCamera("user"));
+  rearButton?.addEventListener("click",()=>chooseCamera("environment"));
+  zoomControl?.addEventListener("input",async()=>{const track=stream?.getVideoTracks?.()[0];if(!track||!zoomCaps)return;try{await track.applyConstraints({advanced:[{zoom:Number(zoomControl.value)}]});if(zoomValue)zoomValue.textContent=Number(zoomControl.value).toFixed(1)+"×";}catch(error){setStatus("Зум не поддерживается выбранной камерой.");}});
   switchButton.addEventListener("click", async () => {
     if (!stream || (recorder && recorder.state !== "inactive")) return;
     facingMode = facingMode === "environment" ? "user" : "environment";
@@ -138,7 +149,7 @@
         switchButton.disabled = true;
         stopTracks();
         cameraButton.disabled = false;
-        setStatus("Запись готова. Просмотри ролик и опубликуй его в чате.");
+        setStatus("Запись готова. Просмотри ролик, затем нажми «Отправить видео…» или добавь его в чат.");
       });
       recorder.start(1000);
       recordButton.disabled = true;
