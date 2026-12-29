@@ -2,6 +2,7 @@ from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def read(path): return (ROOT/path).read_text(encoding="utf-8")
 page=read("irochka/index.md")
+worker=read("cloudflare/worker/src/index.js")
 activity=read("mobile/irochka-android/app/src/main/java/org/komarova/irochka/IrochkaActivity.kt")
 manifest=read("mobile/irochka-android/app/src/main/AndroidManifest.xml")
 runtime=read("mobile/irochka-android/app/src/main/assets/termux/irochka-llama-control.sh")
@@ -115,6 +116,9 @@ checks={
 "external model status does not block text and voice chat":"Внешний локальный сервер · чат доступен" in page and "dispatchChat(JSON.stringify" in page and 'bridge.chat(payload,id)' in page,
 "browser PWA sends chat directly to loopback OpenAI-compatible API and routes the result through the same response callback":"ROUTING.local.chat" in page and "mode:\"cors\"" in page and "window.IraApp.resolveChat(id,{ok:true" in page and "window.IraApp.resolveChat(id,{ok:false" in page,
 "browser PWA checks local model availability and uses browser speech recognition fallback":"ROUTING.local.models" in page and "checkBrowserLocalRuntime()" in page and "window.SpeechRecognition||window.webkitSpeechRecognition" in page,
+ "browser PWA internet mode remains enabled without the Android bridge and calls the Worker research route":"webmode.title=" in page and "webmode.disabled=true" not in page and "/api/research/web" in page and "mode:\"cors\"" in page,
+ "Worker browser research uses Google then Yandex and reads up to five public pages":"handleBrowserWebResearch(request)" in worker and "www.google.com/search?q=" in worker and "https://yandex.com/search/?text=" in worker and "candidates.slice(0, 5)" in worker and "analyzedResults" in worker,
+ "Worker browser research limits query size, page size, public URLs and request rate":"consumeResearchQuota(request)" in worker and "query.length > 300" in worker and "researchSafePublicUrl" in worker and "researchReadLimited(response)" in worker,
 "context and thread limits":"--ctx-size 2048 --threads 4" in runtime,
 "owned process shutdown":"process_matches" in runtime and 'kill -TERM "$PID"' in runtime and "pkill" not in runtime,
 "runtime remains connected while app is open":"120_000L" not in activity and "idleStop" not in activity and "if(modelStartedByIra)runCatching{stopOwnedModel()}" in activity,
@@ -129,8 +133,8 @@ checks={
 "already-running local API is usable without Termux control permission":"if(discoverModelServer()==null)" in activity and "Локальный сервер не найден. Чат открыт" in activity and "com.termux.permission.RUN_COMMAND" in manifest,
 "missing Termux permission is requested directly through Android runtime permission UI without blocking metadata preflight":"fun requestTermuxPermissionHelp()" in activity and "requestTermuxPermission.launch(TERMUX_PERMISSION)" in activity and "packageManager.getPermissionInfo(TERMUX_PERMISSION,0)" not in activity and "PermissionInfo.PROTECTION_DANGEROUS" not in activity,
 "first Irochka launch requests Termux runtime permission once when no local API is available":"requestTermuxPermissionOnFirstLaunch()" in activity and "termux_run_command_prompted" in activity and "requestTermuxPermissionHelp()" in activity,
-"Termux permission grant callback starts the owned local runtime and denial is explained":"requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission())" in activity and "if(granted)" in activity and "ensureLocalServer()" in activity and "Разрешение Termux не выдано" in activity and "shouldShowRequestPermissionRationale(TERMUX_PERMISSION)" in activity,
-"Termux automation still uses its dedicated runtime permission prompt; app settings are opened only by the explicit permissions control":"requestTermuxPermission.launch(TERMUX_PERMISSION)" in activity and "@JavascriptInterface fun requestTermuxAccess()" in activity and "requestTermuxAccess()" in page and "Settings.ACTION_APPLICATION_DETAILS_SETTINGS" in activity and "@JavascriptInterface fun openApplicationSettings()" in activity and "permissions-settings" in page,
+"Termux permission grant callback starts the owned runtime and denial opens the actual App Info permission page":"requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission())" in activity and "startOwnedRuntimeAfterPermission()" in activity and "termuxPermissionSettingsOpened=true" in activity and "launchApplicationSettings()" in activity and "shouldShowRequestPermissionRationale(TERMUX_PERMISSION)" not in activity,
+"Termux permission state is rechecked after returning from Android settings and pending startup resumes":"requestTermuxPermission.launch(TERMUX_PERMISSION)" in activity and "@JavascriptInterface fun requestTermuxAccess()" in activity and "requestTermuxAccess()" in page and "termuxPermissionSettingsOpened" in activity and "permissionGranted(TERMUX_PERMISSION)" in activity and "override fun onResume()" in activity and "Settings.ACTION_APPLICATION_DETAILS_SETTINGS" in activity,
 "local runtime permission remains optional and does not affect microphone permission":"requestMicPermission.launch(Manifest.permission.RECORD_AUDIO)" in activity and "TERMUX_PERMISSION" in activity and "RECORD_AUDIO" in manifest,
 "signed APK build verifies the merged Termux permission manifest":'aapt" dump permissions "$APK"' in pipeline and "com.termux.permission.RUN_COMMAND" in pipeline,
 "permission errors do not leave the start button disabled":'$("power").disabled=false;' in page and "onError(message)" in page,
