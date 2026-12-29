@@ -160,6 +160,14 @@ checks["Android standalone manifest declares camera and microphone permissions"]
 checks["Windows Electron allows media capture only for the local first-party app origin"] = "http://127.0.0.1:43871" in desktop_main and 'type === "audio" || type === "video"' in desktop_main and 'details?.mediaType === "video"' in desktop_main
 checks["Windows app opens in a larger maximized window"] = "width: 1600, height: 1000" in desktop_main and "windowRef.maximize()" in desktop_main
 checks["Windows assistant mini-panel is larger and opens full assistant page"] = "width:min(560px" in float_panel and "fullAssistantUrl" in float_panel and "kc-ira-panel__expand" in float_panel
+checks.update({
+ "Tarot internet research is intent-gated and searches historical traditions without claiming predictive proof":"function wantsTarotResearch(prompt)" in page and "Таро исторические источники традиции символические значения" in page and "if(wantsTarotResearch(t.prompt))" in page,
+ "Map research distinguishes geographic data from astrology and can search current sources":"function wantsMapResearch(prompt)" in page and "географические карты геоданные координаты маршруты актуальная статистика" in page and "if(wantsMapResearch(t.prompt))" in page,
+ "Tarot and map research fail closed when sources cannot be retrieved":"forcedDomainResearch=wantsTarotResearch(prompt)||wantsMapResearch(prompt)" in page and "if(forcedAstrologySearch||forcedDomainResearch)" in page and "не буду подменять проверенные источники догадками" in page,
+ "Astrology web query does not include the user's raw birth date, time or place":"эфемериды расчёт положений планет традиционные толкования источники" in page and '"на "+requestedDate(prompt)' not in page and 'sign?"знак "+sign' not in page,
+ "Daily horoscope uses saved private natal profiles and locally calculated transits":"kcore.natal.profiles.v1" in read("assets/js/kc-horoscope.js") and "KCNatalEngine.calculate" in read("assets/js/kc-horoscope.js") and "KCAstrologyDictionary" in read("assets/js/kc-horoscope.js") and "kcore.horoscope.daily.v1" in read("assets/js/kc-horoscope.js"),
+ "Daily horoscope excludes natal Moon when birth time is unknown":"natal.timeAccuracy===\\"unknown\\"" in read("assets/js/kc-horoscope.js") and 'p.name!=="Луна"' in read("assets/js/kc-horoscope.js"),
+})
 failed=[name for name,ok in checks.items() if not ok]
 for name,ok in checks.items(): print(("PASS " if ok else "FAIL ")+name)
 if failed: raise SystemExit(f"{len(failed)} Irochka contract check(s) failed")
