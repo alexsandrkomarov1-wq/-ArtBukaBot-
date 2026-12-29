@@ -26,7 +26,7 @@
     const base64=dataUrl.slice(dataUrl.indexOf(",")+1);
     if(window.IraAppBridge.shareMedia(base64,file.type||"application/octet-stream",file.name||"irochka-media"))return;
    }
-   if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]})){
+   if(navigator.share&&(!navigator.canShare||navigator.canShare({files:[file]}))){
     await navigator.share({files:[file],title:"Фото и видео",text:"Медиа из KOMAROVA_CORE"});
    }else{
     const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name||"komarova-media";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);
