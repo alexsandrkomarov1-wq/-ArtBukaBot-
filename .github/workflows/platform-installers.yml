@@ -66,6 +66,7 @@ jobs:
           node --check assets/js/ira-assistant-settings.js
           node --check assets/js/assistant-floating-panel.js
           node --check assets/js/live-assistant.js
+          node --check assets/js/ira-chat-media.js
           node --check assets/js/ira-travel-vlog.js
           node --check assets/js/irochka-travel-vlog.js
           node --check assets/js/ira-page-context.js
