@@ -354,11 +354,18 @@ class IrochkaActivity : ComponentActivity() {
   val base=server.first
   val modelId=server.second.first()
   val request=JSONObject(payloadJson).put("model",modelId).put("stream",false)
+   // Qwen3 must return a user-facing answer, not spend the short-chat token budget on hidden reasoning.
+   request.put("chat_template_kwargs",JSONObject().put("enable_thinking",false))
   val response=JSONObject(httpRequest("$base/v1/chat/completions","POST",request.toString()))
   val message=response.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?:throw IOException("Локальный сервер вернул ответ без message.")
   val raw=message.opt("content")
   val answer=when(raw){is String->raw;is JSONArray->buildString{for(i in 0 until raw.length())append(raw.optJSONObject(i)?.optString("text").orEmpty())};else->""}.trim()
-  if(answer.isBlank())throw IOException("Локальная модель вернула пустой ответ.")
+  if(answer.isBlank()){
+    val reasoning=message.optString("reasoning_content","").trim()
+    val finishReason=response.optJSONArray("choices")?.optJSONObject(0)?.optString("finish_reason").orEmpty()
+    val detail=if(reasoning.isNotBlank()) "Модель вернула только канал рассуждений без итогового ответа (finish_reason=$finishReason). Проверьте поддержку chat_template_kwargs в установленном llama-server." else "Локальная модель вернула пустой ответ."
+    throw IOException(detail)
+   }
   return JSONObject().put("ok",true).put("model",response.optString("model",modelId)).put("text",answer).put("mode","local-only")
  }
  private fun httpRequest(address:String,method:String,body:String?,connectTimeout:Int=8000,readTimeout:Int=180000):String{
