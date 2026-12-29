@@ -23,6 +23,7 @@ import android.webkit.WebChromeClient
 import android.webkit.WebResourceRequest
 import android.webkit.WebResourceResponse
 import android.webkit.WebView
+import android.webkit.ValueCallback
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -56,6 +57,20 @@ class IrochkaActivity : ComponentActivity() {
  private var webView:WebView?=null
  private var pendingMediaPermission:PermissionRequest?=null
  private var pendingMediaResources:Array<String>?=null
+ private var pendingFileChooser:ValueCallback<Array<Uri>>?=null
+ private val requestMediaFiles=registerForActivityResult(ActivityResultContracts.StartActivityForResult()){result->
+  val callback=pendingFileChooser;pendingFileChooser=null
+  if(callback!=null){
+   val data=result.data
+   val uris=mutableListOf<Uri>()
+   if(result.resultCode==RESULT_OK&&data!=null){
+    val clips=data.clipData
+    if(clips!=null)for(i in 0 until clips.itemCount)uris.add(clips.getItemAt(i).uri)
+    else data.data?.let(uris::add)
+   }
+   callback.onReceiveValue(uris.distinct().toTypedArray())
+  }
+ }
  private val requestWebMediaPermissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ _ ->
   val request=pendingMediaPermission
   val resources=pendingMediaResources
@@ -312,6 +327,17 @@ class IrochkaActivity : ComponentActivity() {
    }
    override fun onPermissionRequestCanceled(request:PermissionRequest){
     if(pendingMediaPermission===request){pendingMediaPermission=null;pendingMediaResources=null}
+   }
+   override fun onShowFileChooser(view:WebView,callback:ValueCallback<Array<Uri>>,params:WebChromeClient.FileChooserParams):Boolean{
+    pendingFileChooser?.onReceiveValue(null)
+    pendingFileChooser=callback
+    val intent=Intent(Intent.ACTION_OPEN_DOCUMENT).apply{
+     addCategory(Intent.CATEGORY_OPENABLE)
+     type="*/*"
+     putExtra(Intent.EXTRA_MIME_TYPES,arrayOf("image/*","video/*"))
+     putExtra(Intent.EXTRA_ALLOW_MULTIPLE,true)
+    }
+    return runCatching{requestMediaFiles.launch(intent);true}.getOrElse{pendingFileChooser=null;callback.onReceiveValue(null);false}
    }
   }
   webView=view;setContentView(view);view.loadUrl("https://appassets.androidplatform.net/irochka/index.html")
