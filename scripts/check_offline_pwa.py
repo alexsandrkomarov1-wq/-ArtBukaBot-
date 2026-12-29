@@ -40,8 +40,14 @@ if not cache_version or int(cache_version.group(1)) < 73:
     raise SystemExit("offline worker cache version must be v73 or newer")
 if "CORE_PAGES.slice" in source or "CORE_ASSETS.slice" in source:
     raise SystemExit("offline worker must precache the complete declared app shell")
-if "[...CORE_PAGES, ...CORE_ASSETS].map(cacheOne)" not in source:
-    raise SystemExit("offline worker does not precache every declared core page and asset")
+if "const optionalPages = CORE_PAGES.filter(path =>" not in source or "Promise.allSettled([...optionalPages, ...CORE_ASSETS].map(cacheOne))" not in source:
+    raise SystemExit("offline worker does not precache every optional declared core page and asset")
+if "const cacheRequired = async path =>" not in source:
+    raise SystemExit("offline worker does not have a required offline-shell cache step")
+if 'await Promise.all([cacheRequired(scoped("/")), cacheRequired(scoped("/offline.html"))]);' not in source:
+    raise SystemExit("offline worker may activate without both required HTML fallback pages cached")
+if "Required offline shell page could not be cached" not in source:
+    raise SystemExit("offline worker does not reject incomplete required shell caching")
 if r"/\.(svg|png)$/i.test(url.pathname)" not in source:
     raise SystemExit("offline worker icon extension matcher is malformed")
 if '"/install/"' not in source:
