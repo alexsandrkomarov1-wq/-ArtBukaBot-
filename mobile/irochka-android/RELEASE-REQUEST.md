@@ -1,8 +1,14 @@
-# Ирочка — отдельная Android-сборка
+# Ирочка 0.2.24 — отдельная Android-сборка
 
-Публикация отдельного APK `org.komarova.irochka` из текущего `main` по существующему workflow `platform-installers.yml`.
+Публикация отдельного APK `org.komarova.irochka` через owner-approved job `publish-irochka-release` в `.github/workflows/platform-installers.yml`.
 
-- Использовать существующий полнофигурный образ Ирочки из `assets/images/ira-fullbody.webp.b64`.
-- Не менять приложение KOMAROVA_CORE и не затрагивать PocketPal.
-- Использовать уже установленную локальную модель Termux Qwen 2.5 1.5B Q4_K_M; модель не включать в APK и не скачивать повторно.
-- APK публиковать отдельным GitHub Release, не смешивать с релизами KOMAROVA_CORE.
+- Версия приложения: 0.2.24.
+- Использовать существующий полнофигурный образ Ирочки.
+- Не менять основное приложение KOMAROVA_CORE и не затрагивать PocketPal.
+- Использовать уже установленную совместимую GGUF-модель; модель не включать в APK и не скачивать повторно.
+- Сохранить Android 14+ (`minSdk=34`, `targetSdk=36`).
+- Сохранить существующий владельческий Android signing certificate.
+- Включить тайм-аут локального чата 170 секунд и параметр Qwen3 `chat_template_kwargs.enable_thinking=false`.
+- Проверить подпись, package id, SDK levels и SHA-256 до публикации.
+- Публиковать APK отдельно от основного APK KOMAROVA_CORE Android; вместе с APK публиковать SHA256SUMS.txt.
+- Тег релиза должен содержать версию Ирочки, Android-диапазон и номер сборки.
