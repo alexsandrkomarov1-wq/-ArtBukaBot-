@@ -525,13 +525,14 @@ class NativeAssistantActivity : ComponentActivity() {
     }
 
     private fun startNativeRecognition() {
+        // Clear the previous recognizer first: stopNativeRecognition sets the stop flag.
+        stopNativeRecognition()
         recognitionStopRequested = false
         if (!SpeechRecognizer.isRecognitionAvailable(this)) {
             notifyJsError("Системное распознавание речи недоступно. Проверьте голосовые службы Android.")
             return
         }
         runCatching {
-            stopNativeRecognition()
             speechRecognizer = SpeechRecognizer.createSpeechRecognizer(this).also { recognizer ->
                 recognizer.setRecognitionListener(object : RecognitionListener {
                     override fun onReadyForSpeech(params: Bundle?) { notifyJsListening() }
