@@ -9,6 +9,7 @@
   const cameraButton = $("ira-travel-camera");
   const switchButton = $("ira-travel-switch");
   const recordButton = $("ira-travel-record");
+  const photoButton = $("ira-travel-photo");
   const pauseButton = $("ira-travel-pause");
   const stopButton = $("ira-travel-stop");
   const review = $("ira-travel-review");
@@ -34,9 +35,11 @@
     stream = null;
     preview.srcObject = null;
     preview.hidden = true;
+    if (photoButton) photoButton.disabled = true;
   };
   const setCameraState = (active) => {
     cameraButton.disabled = active;
+    if (photoButton) photoButton.disabled = !active;
     switchButton.disabled = !active || Boolean(recorder && recorder.state !== "inactive");
     recordButton.disabled = !active || !window.MediaRecorder;
     stopButton.disabled = !active && !(recorder && recorder.state !== "inactive");
@@ -88,6 +91,17 @@
   }
 
   cameraButton.addEventListener("click", startCamera);
+  if (photoButton) photoButton.addEventListener("click", async () => {
+    if (!stream || !preview.videoWidth || !window.KCIraMediaShare) return;
+    const canvas = document.createElement("canvas");
+    canvas.width = preview.videoWidth; canvas.height = preview.videoHeight;
+    canvas.getContext("2d").drawImage(preview, 0, 0);
+    const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .92));
+    if (!blob) { setStatus("Не удалось создать фотографию."); return; }
+    const file = new File([blob], "ira-walk-photo-" + Date.now() + ".jpg", { type: "image/jpeg" });
+    window.KCIraMediaShare.addToChat(file, "Фото с прогулки");
+    setStatus("Фото добавлено в чат. Его можно отдельно отправить через меню «Поделиться».");
+  });
 
   switchButton.addEventListener("click", async () => {
     if (!stream || (recorder && recorder.state !== "inactive")) return;
