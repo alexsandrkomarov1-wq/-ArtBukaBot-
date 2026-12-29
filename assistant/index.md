@@ -91,7 +91,7 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
  <div class="ira-travel-vlog__controls">
   <button type="button" class="assistant-chip" id="ira-travel-camera">Включить камеру</button>
   <button type="button" class="assistant-chip" id="ira-travel-switch" disabled>Сменить камеру</button>
-  <button type="button" class="assistant-chip" id="ira-travel-record" disabled>Начать запись</button>
+  <button type="button" class="assistant-chip" id="ira-travel-photo" disabled>Сделать фото</button><button type="button" class="assistant-chip" id="ira-travel-record" disabled>Начать запись</button>
   <button type="button" class="assistant-chip" id="ira-travel-pause" disabled>Пауза</button>
   <button type="button" class="assistant-chip" id="ira-travel-stop" disabled>Завершить</button>
  </div>
