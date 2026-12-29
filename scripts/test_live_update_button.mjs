@@ -165,7 +165,15 @@ try {
         heading: document.querySelector("h1")?.textContent?.trim() || "",
         avatar: { rendered: canvas?.dataset.rendered || "", source: canvas?.dataset.source || "",
           appearance: canvas?.dataset.appearance || "", style: css(canvas) },
-        portrait: { src: path(portrait?.currentSrc || portrait?.src), loaded: Boolean(portrait?.naturalWidth) },
+        portrait: { sha256: await (async () => {
+          if (!portrait || !portrait.complete || !portrait.naturalWidth) return "";
+          const response = await fetch(portrait.currentSrc || portrait.src, { cache: "no-store" });
+          if (!response.ok) throw new Error("Assistant portrait asset could not be fetched for parity verification.");
+          const bytes = await response.arrayBuffer();
+          const digest = await crypto.subtle.digest("SHA-256", bytes);
+          return Array.from(new Uint8Array(digest), byte => byte.toString(16).padStart(2, "0")).join("");
+        })(), width: portrait?.naturalWidth || 0, height: portrait?.naturalHeight || 0,
+          loaded: Boolean(portrait?.naturalWidth) },
         avatarPanel: css(document.querySelector(".assistant-avatar")),
         stylesheets: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => path(node.href)).sort()
       };
@@ -244,7 +252,7 @@ try {
   assert.deepEqual(paritySnapshots[1].home, paritySnapshots[0].home,
     "GitHub Pages and Cloudflare Worker homepage markup, stylesheets, hero and images must match");
   assert.deepEqual(paritySnapshots[1].assistant, paritySnapshots[0].assistant,
-    "GitHub Pages and Cloudflare Worker assistant splash, avatar and stylesheets must match");
+    "GitHub Pages and Cloudflare Worker assistant splash, avatar bytes and stylesheets must match regardless of asset origin");
   console.log("Verified byte-level asset parity and browser-level homepage/assistant UI parity across both origins.");
 } finally {
   await browser.close();
