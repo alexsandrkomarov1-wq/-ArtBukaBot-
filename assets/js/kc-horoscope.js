@@ -63,7 +63,7 @@ function show(){
  let chart;
  try{chart=window.KCNatalEngine.calculate({date:chosen,time:"12:00",place:natal.place,latitude:natal.latitude,longitude:natal.longitude,timeZone:natal.timeZone});}
  catch(error){out.append(node("p","Не удалось рассчитать транзиты: "+(error.message||String(error))));return;}
- const events=getAspects(chart.planets,natal.planets);
+ const natalPlanets=natal.timeAccuracy==="unknown"?natal.planets.filter(p=>p.name!=="Луна"):natal.planets;\n const events=getAspects(chart.planets,natalPlanets);
  const intro=events.length?"На выбранную дату найдены следующие тесные основные транзитные аспекты. Сначала показаны аспекты с наименьшим орбисом.":"В выбранных орбисах основные тесные транзитные аспекты не найдены. Это не означает, что день будет пустым или благоприятным/неблагоприятным.";
  out.append(node("p",intro));
  const list=document.createElement("ol");
@@ -72,7 +72,7 @@ function show(){
  const summary=events.length?events.slice(0,3).map(x=>x.transit+" "+x.aspect.toLowerCase()+" к "+x.natal).join("; "):"Нет аспектов в заданных орбисах";
  out.append(node("p","Фокус для размышления: "+summary+". Используй трактовки как повод оценить планы, настроение и приоритеты, а не как обещание конкретного события."));
  out.append(node("p","Расчёт выполнен локально для выбранной даты по сохранённой карте. Движок: "+(window.KCNatalEngine.version||"версия не указана")+"."));
- out.append(node("p","Ограничение: астрология не имеет подтверждённой научной способности предсказывать личные события. Этот текст является символической интерпретацией расчётных положений, а не статистически доказанным прогнозом."));
+ out.append(node("p",(natal.timeAccuracy==="unknown"?"Время рождения в профиле неизвестно: Луна исключена из сравнения, а дома и Асцендент не используются. ":"")+(natal.timeAccuracy==="approximate"?"Время рождения указано приблизительно, поэтому быстрые объекты и связанные с ними выводы имеют повышенную неопределённость. ":"")+"Ограничение: астрология не имеет подтверждённой научной способности предсказывать личные события. Этот текст является символической интерпретацией расчётных положений, а не статистически доказанным прогнозом."));
  saveDaily(chosen,profile,events);
 }
 button.addEventListener("click",show);
