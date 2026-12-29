@@ -306,6 +306,16 @@ onPartialResult(text){input.value=String(text||"");status.textContent="Расп�
  onModelStopped(message){status.textContent=String(message||"Локальная модель выключена");setMode("idle","Локальная модель выключена");$("power").textContent="Запустить ИИ";$("power").disabled=false;},
   onStatusMessage(message){status.textContent=String(message||"Готова");}
 };
+const permissionSheet=$("permissions-sheet"),permissionOpen=$("permissions-open");
+const permissionLabels={granted:"Разрешено",full:"Полный доступ",selected:"Выбрано",denied:"Не разрешено",available:"Доступно",not_required:"Не требуется"};
+function renderPermissionStates(snapshot){if(typeof snapshot==="string"){try{snapshot=JSON.parse(snapshot);}catch(_){snapshot={};}}for(const key of ["localNetwork","photos","videos","camera","microphone","notifications"]){const node=$("permission-"+key);if(!node)continue;const value=snapshot?.[key]||"denied";node.textContent=permissionLabels[value]||"Неизвестно";node.dataset.state=value;}}
+function refreshPermissionStates(){if(!bridge||typeof bridge.getPermissionStatus!=="function"){renderPermissionStates({});return;}try{renderPermissionStates(bridge.getPermissionStatus());}catch(_){renderPermissionStates({});}}
+function closePermissions(){permissionSheet.hidden=true;permissionOpen.setAttribute("aria-expanded","false");permissionOpen.focus();}
+permissionOpen.addEventListener("click",()=>{permissionSheet.hidden=false;permissionOpen.setAttribute("aria-expanded","true");refreshPermissionStates();$("permissions-close").focus();});
+$("permissions-close").addEventListener("click",closePermissions);permissionSheet.addEventListener("click",event=>{if(event.target===permissionSheet)closePermissions();});
+$("permissions-request").addEventListener("click",()=>{if(bridge?.requestDevicePermissions)bridge.requestDevicePermissions();else status.textContent="Системные разрешения доступны только в отдельном приложении Android.";});
+$("permissions-settings").addEventListener("click",()=>{if(bridge?.openApplicationSettings)bridge.openApplicationSettings();});
+document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!permissionSheet.hidden)closePermissions();});refreshPermissionStates();
 webmode.addEventListener("click",()=>{internetModeEnabled=!internetModeEnabled;webmode.setAttribute("aria-pressed",String(internetModeEnabled));webmode.setAttribute("aria-label",internetModeEnabled?"Выключить интернет-поиск":"Включить интернет-поиск");webmode.title=internetModeEnabled?"Интернет-поиск разрешён для явных запросов; Google/Яндекс проверяют первые пять результатов; приветствия остаются локальными":"Интернет-поиск выключен";status.textContent=internetModeEnabled?"Интернет-поиск включён. Он запускается для новостей, музыки и явных запросов найти информацию; обычный разговор остаётся локальным.":"Интернет-поиск выключен. Работает локальная модель.";});
 send.addEventListener("click",()=>sendText(input.value));input.addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();sendText(input.value);}});
 mic.addEventListener("click",()=>{if(!bridge||typeof bridge.startListening!=="function"){addMessage("assistant","Голосовой мост Android недоступен.",true);return;}bridge.startListening();});
