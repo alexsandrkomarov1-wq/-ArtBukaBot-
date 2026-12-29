@@ -115,7 +115,8 @@
     setStatus("Фото добавлено в чат. Его можно отдельно отправить через меню «Поделиться».");
   });
 
-  async function chooseCamera(mode){if(!stream||recorder&&recorder.state!=="inactive")return;facingMode=mode;stopTracks();cameraButton.disabled=false;await startCamera();}\n  frontButton?.addEventListener("click",()=>chooseCamera("user"));
+  async function chooseCamera(mode){if(!stream||recorder&&recorder.state!=="inactive")return;facingMode=mode;stopTracks();cameraButton.disabled=false;await startCamera();}
+  frontButton?.addEventListener("click",()=>chooseCamera("user"));
   rearButton?.addEventListener("click",()=>chooseCamera("environment"));
   zoomControl?.addEventListener("input",async()=>{const track=stream?.getVideoTracks?.()[0];if(!track||!zoomCaps)return;try{await track.applyConstraints({advanced:[{zoom:Number(zoomControl.value)}]});if(zoomValue)zoomValue.textContent=Number(zoomControl.value).toFixed(1)+"×";}catch(error){setStatus("Зум не поддерживается выбранной камерой.");}});
   switchButton.addEventListener("click", async () => {
