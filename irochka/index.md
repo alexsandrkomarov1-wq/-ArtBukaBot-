@@ -310,7 +310,7 @@ onPartialResult(text){input.value=String(text||"");status.textContent="Расп�
   onPermissionsChanged(snapshot){renderPermissionStates(snapshot);}
 };
 const permissionSheet=$("permissions-sheet"),permissionOpen=$("permissions-open");
-const permissionLabels={granted:"Разрешено",full:"Полный доступ",selected:"Выбрано",denied:"Не разрешено",available:"Доступно",not_required:"Не требуется"};
+const permissionLabels={granted:"Разрешено",precise:"Точная геопозиция",approximate:"Приблизительная",full:"Полный доступ",selected:"Выбрано",denied:"Не разрешено",available:"Доступно",not_required:"Не требуется"};
 function renderPermissionStates(snapshot){if(typeof snapshot==="string"){try{snapshot=JSON.parse(snapshot);}catch(_){snapshot={};}}for(const key of ["localNetwork","photos","videos","camera","microphone","location","termux","notifications"]){const node=$("permission-"+key);if(!node)continue;const value=snapshot?.[key]||"denied";node.textContent=permissionLabels[value]||"Неизвестно";node.dataset.state=value;}}
 function refreshPermissionStates(){if(!bridge||typeof bridge.getPermissionStatus!=="function"){renderPermissionStates({});return;}try{renderPermissionStates(bridge.getPermissionStatus());}catch(_){renderPermissionStates({});}}
 function closePermissions(){permissionSheet.hidden=true;permissionOpen.setAttribute("aria-expanded","false");permissionOpen.focus();}
