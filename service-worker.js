@@ -1,7 +1,7 @@
 "use strict";
 const scopePath = new URL(self.registration.scope).pathname.replace(/\/$/, "");
 const scoped = path => scopePath + path;
-const CACHE_NAME = "komarova-core-offline-v117";
+const CACHE_NAME = "komarova-core-offline-v118";
 const CORE_PAGES = [
   "/", "/offline.html", "/legal/", "/media/", "/media-player/", "/workspace/", "/install/", "/projects/", "/tasks/", "/movement/", "/museums/",
   "/walk/", "/travel/", "/cartography/", "/generations/", "/artbuk/", "/observatory/", "/walks-module/", "/books/",
@@ -86,6 +86,18 @@ const navigationFallback = async request => {
     { status: 503, headers: { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" } }
   );
 };
+const cacheRequired = async path => {
+  const response = await timeoutFetch(path, 12000);
+  if (!response || !response.ok || response.type !== "basic" ||
+      !String(response.headers.get("content-type") || "").includes("text/html")) {
+    throw new Error("Required offline shell page could not be cached: " + path);
+  }
+  const responseUrl = response.url ? new URL(response.url) : new URL(path, self.location.origin);
+  if (responseUrl.origin !== self.location.origin) {
+    throw new Error("Offline shell page redirected outside the application origin.");
+  }
+  await (await caches.open(CACHE_NAME)).put(path, response);
+};
 const cacheOne = async path => {
   try {
     const response = await timeoutFetch(path, 3000);
@@ -101,7 +113,13 @@ const cacheOne = async path => {
 };
 self.addEventListener("install", event => {
   event.waitUntil((async () => {
-    await Promise.allSettled([...CORE_PAGES, ...CORE_ASSETS].map(cacheOne));
+    // Do not activate a new worker until both essential HTML fallbacks are safely cached.
+    // If either request fails, installation is rejected and the previous worker stays active.
+    await Promise.all([cacheRequired(scoped("/")), cacheRequired(scoped("/offline.html"))]);
+    const optionalPages = CORE_PAGES.filter(path =>
+      path !== scoped("/") && path !== scoped("/offline.html")
+    );
+    await Promise.allSettled([...optionalPages, ...CORE_ASSETS].map(cacheOne));
   })());
 });
 self.addEventListener("message", event => {
