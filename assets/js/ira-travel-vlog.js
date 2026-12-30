@@ -74,7 +74,7 @@
       return;
     }
     cameraButton.disabled = true;
-    setStatus("Запрашиваю доступ к камере и микрофону…");
+    setStatus("Запрашиваю доступ к камере…");
     try {
       let selfieStopped = false;
       try {
@@ -89,7 +89,7 @@
       preview.hidden = false;
       await preview.play();
       setCameraState(true);
-      setStatus(selfieStopped ? "Телефон не поддержал одновременную работу камер. Фронтальное окно выключено, задняя камера готова к прогулке." : "Камера и микрофон включены. Можно начинать съёмку.");
+      setStatus(selfieStopped ? "Телефон не поддержал одновременную работу камер. Фронтальное окно выключено, задняя камера готова к съёмке без звука." : "Камера включена. Съёмка видео будет без звука.");
     } catch (error) {
       stopTracks();
       cameraButton.disabled = false;
@@ -169,7 +169,7 @@
       pauseButton.disabled = false;
       stopButton.disabled = false;
       switchButton.disabled = true;
-      setStatus("Идёт запись видео со звуком. Нажми «Пауза» или «Завершить».");
+      setStatus("Идёт запись видео без звука. Нажми «Пауза» или «Завершить».");
     } catch (error) {
       setStatus("Не удалось начать запись: " + (error.message || String(error)));
     }
