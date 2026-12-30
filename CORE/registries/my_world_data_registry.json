@@ -1,0 +1,367 @@
+{
+  "schema_version": 1,
+  "registry_id": "KCORE-MY-WORLD-DATA-REGISTRY-0001",
+  "project_uid": "KCORE-7F3A6B2E-2026-0001",
+  "status": "CANONICAL_DATA_CONTRACT_NOT_A_DEPLOYED_DATABASE",
+  "updated_at": "2026-12-29",
+  "purpose": "Canonical structured-data contract for the My World area. Modules remain independent workflows and share stable entity references, provenance, permissions and backup rules.",
+  "authorship": {
+    "primary_human_author": {
+      "display_name": "Ира Комарова",
+      "identity_ref": "existing_PERSON_ID_registry",
+      "role": "author",
+      "identity_rule": "Resolve to the existing immutable PERSON-ID; never mint a second identity or infer an ID from the name."
+    },
+    "assistant": {
+      "agent_id": "ira-assistant",
+      "display_name": "Ирочка",
+      "role": "assistant",
+      "allowed_contribution_roles": [
+        "assistant",
+        "editor",
+        "researcher",
+        "transcriber",
+        "summarizer"
+      ],
+      "rule": "Record assistant contributions and model/tool provenance separately. Do not silently replace the human author, claim human approval, or publish on the author's behalf."
+    },
+    "attribution_fields": [
+      "authors[]",
+      "created_by_user_id",
+      "contributions[]",
+      "source_refs[]",
+      "created_at",
+      "updated_at"
+    ],
+    "approval_rule": "Human-authored or assistant-assisted content remains private until its owner explicitly approves a specific version for sharing or publication."
+  },
+  "common_envelope": {
+    "required_fields": [
+      "entity_id",
+      "entity_type",
+      "project_uid",
+      "schema_version",
+      "title",
+      "status",
+      "privacy",
+      "created_at",
+      "updated_at",
+      "created_by_user_id",
+      "authors",
+      "contributions",
+      "source_refs",
+      "revision"
+    ],
+    "id_rule": "Permanent type-prefixed random IDs; never derive from names, dates, filenames or storage paths; never recycle.",
+    "timestamps": "UTC ISO-8601",
+    "revision": "Monotonically increasing per entity; preserve prior revisions.",
+    "privacy_values": [
+      "private",
+      "shared_with_family",
+      "public_approved"
+    ],
+    "status_values": [
+      "draft",
+      "active",
+      "archived",
+      "deleted_tombstone"
+    ],
+    "deletion": "Soft-delete/tombstone with audit trail; destructive purge requires owner approval and verified backup.",
+    "integrity": "Binary originals are immutable and SHA-256 verified; previews and edited derivatives receive their own IDs and provenance."
+  },
+  "modules": [
+    {
+      "module_id": "family-album",
+      "label": "Семейный фотоальбом",
+      "route": "/media/",
+      "entity_types": [
+        "archive_item",
+        "photo",
+        "video",
+        "audio",
+        "media_derivative"
+      ],
+      "relationships": [
+        "person",
+        "event",
+        "place",
+        "journey",
+        "document"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "family-history",
+      "label": "Семейная история",
+      "route": "/family-board/",
+      "entity_types": [
+        "family_story",
+        "person",
+        "relationship",
+        "source_reference"
+      ],
+      "relationships": [
+        "person",
+        "archive_item",
+        "event",
+        "document"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "events",
+      "label": "Календарь событий",
+      "route": "/events/",
+      "entity_types": [
+        "event",
+        "reminder"
+      ],
+      "relationships": [
+        "person",
+        "place",
+        "journey",
+        "archive_item",
+        "task"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "documents",
+      "label": "Документы",
+      "route": "/documents/",
+      "entity_types": [
+        "document",
+        "document_revision"
+      ],
+      "relationships": [
+        "person",
+        "event",
+        "archive_item"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "notes-calendar-tasks",
+      "label": "Заметки · Календарь · Задачи",
+      "route": "/tools/",
+      "entity_types": [
+        "note",
+        "calendar_entry",
+        "task"
+      ],
+      "relationships": [
+        "person",
+        "event",
+        "journey",
+        "archive_item"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "health",
+      "label": "Здоровье и питание",
+      "route": "/health/",
+      "entity_types": [
+        "health_entry",
+        "nutrition_entry",
+        "measurement"
+      ],
+      "relationships": [
+        "person",
+        "event",
+        "document"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "movement",
+      "label": "Движение и йога",
+      "route": "/movement/",
+      "entity_types": [
+        "activity_session",
+        "exercise_plan"
+      ],
+      "relationships": [
+        "person",
+        "event",
+        "journey"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "horoscope-dreams",
+      "label": "Гороскоп · Сны и Таро",
+      "route": "/dreams/",
+      "entity_types": [
+        "personal_reflection",
+        "reading_record"
+      ],
+      "relationships": [
+        "person",
+        "event",
+        "note"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "ira-art-space",
+      "label": "IRA ART SPACE",
+      "route": "/ira-art/",
+      "entity_types": [
+        "artwork",
+        "artwork_revision",
+        "creative_project"
+      ],
+      "relationships": [
+        "author",
+        "archive_item",
+        "document"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "gallery",
+      "label": "Художественная галерея",
+      "route": "/art-gallery/",
+      "entity_types": [
+        "artwork_publication"
+      ],
+      "relationships": [
+        "artwork",
+        "author",
+        "publication_approval"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "books",
+      "label": "Книги и аудиокниги",
+      "route": "/books/",
+      "entity_types": [
+        "book_record",
+        "audiobook_record",
+        "reading_progress"
+      ],
+      "relationships": [
+        "author",
+        "archive_item",
+        "note"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "music",
+      "label": "Музыка",
+      "route": "/music/",
+      "entity_types": [
+        "music_item",
+        "playlist",
+        "playback_bookmark"
+      ],
+      "relationships": [
+        "author",
+        "archive_item"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "media-player",
+      "label": "Фото, видео и плеер",
+      "route": "/media-player/",
+      "entity_types": [
+        "media_collection",
+        "playback_bookmark"
+      ],
+      "relationships": [
+        "archive_item",
+        "journey",
+        "event"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "workspace",
+      "label": "Рабочее пространство",
+      "route": "/workspace/",
+      "entity_types": [
+        "workspace_item",
+        "project_note",
+        "task"
+      ],
+      "relationships": [
+        "author",
+        "document",
+        "archive_item"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "travel",
+      "label": "Путешествия",
+      "route": "/travel/",
+      "entity_types": [
+        "journey",
+        "journey_stop",
+        "place",
+        "route_segment"
+      ],
+      "relationships": [
+        "person",
+        "event",
+        "archive_item",
+        "note"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "walks",
+      "label": "Карты и прогулки",
+      "route": "/cartography/",
+      "entity_types": [
+        "walk",
+        "route_segment",
+        "place_visit"
+      ],
+      "relationships": [
+        "journey",
+        "place",
+        "archive_item"
+      ],
+      "privacy_default": "private"
+    },
+    {
+      "module_id": "assistant",
+      "label": "Ирочка",
+      "route": "/assistant/",
+      "entity_types": [
+        "assistant_conversation",
+        "assistant_message",
+        "assistant_action"
+      ],
+      "relationships": [
+        "person",
+        "note",
+        "event",
+        "archive_item",
+        "journey"
+      ],
+      "privacy_default": "private"
+    }
+  ],
+  "cross_module_rules": [
+    "A module owns its workflow and UI; shared IDs and APIs do not collapse modules into one screen.",
+    "A photo may link to multiple people, events, places and journeys; links carry role, confirmation status and provenance.",
+    "Assistant suggestions are marked suggested until a human confirms them.",
+    "Global search returns only entities the current user is authorized to read.",
+    "Local-only, queued, synced and sync-error states must be distinct; never display synced without server acknowledgement.",
+    "GitHub Pages is a presentation surface, not a private family-data database or binary archive."
+  ],
+  "implementation_gates": {
+    "database_schema": "NOT_IMPLEMENTED_BY_THIS_REGISTRY",
+    "authenticated_api": "PARTIAL_DEVELOPMENT_FOUNDATION",
+    "private_media_storage": "NOT_PRODUCTION_VERIFIED",
+    "cross_device_sync": "NOT_VERIFIED",
+    "export_restore_of_binary_media": "NOT_IMPLEMENTED",
+    "end_to_end_tests": "REQUIRED_BEFORE_LIVE_STATUS"
+  }
+}
