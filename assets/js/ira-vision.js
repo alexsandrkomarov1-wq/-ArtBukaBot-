@@ -91,12 +91,12 @@
    return false;
   }
  }
- function nativeAnalyze(bridge, body, base) {
+ function nativeAnalyze(nativeBridge, body, base) {
   return new Promise((resolve, reject) => {
    const id = "ira-vision-" + Date.now() + "-" + (++nativeSequence);
    const timer = setTimeout(() => { nativePending.delete(id); reject(new Error("Нативный мост не вернул результат визуального анализа за 3 минуты.")); }, 185000);
    nativePending.set(id, { resolve: value => { clearTimeout(timer); resolve(value); }, reject: error => { clearTimeout(timer); reject(error); } });
-   try { bridge.analyzeImage(JSON.stringify(body), base, id); }
+   try { nativeBridge.analyzeImage(JSON.stringify(body), base, id); }
    catch (error) { clearTimeout(timer); nativePending.delete(id); reject(error); }
   });
  }
