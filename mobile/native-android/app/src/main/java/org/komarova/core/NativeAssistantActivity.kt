@@ -100,6 +100,38 @@ class NativeAssistantActivity : ComponentActivity() {
         }
 
         @JavascriptInterface
+        fun analyzeImage(payloadJson: String, serverUrl: String, callbackId: String) {
+            if (callbackId.isBlank() || callbackId.length > 80 || payloadJson.length > 12_000_000) return
+            runtimeWorker.execute {
+                val result = runCatching {
+                    val baseUri = Uri.parse(serverUrl.trim().trimEnd('/'))
+                    val host = baseUri.host?.lowercase(Locale.ROOT)
+                    if (baseUri.scheme != "http" || host !in setOf("127.0.0.1", "localhost") || baseUri.port !in 1024..65535) {
+                        throw SecurityException("Зрение Ирочки разрешено подключать только к локальному серверу 127.0.0.1/localhost.")
+                    }
+                    val base = serverUrl.trim().trimEnd('/')
+                    val response = JSONObject(requestPocketPalHttp("$"+"{base}/v1/chat/completions", "POST", payloadJson, ""))
+                    val message = response.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")
+                        ?: throw IOException("Визуальная модель вернула ответ без message.")
+                    val raw = message.opt("content")
+                    val answer = when (raw) {
+                        is String -> raw
+                        is org.json.JSONArray -> buildString {
+                            for (index in 0 until raw.length()) append(raw.optJSONObject(index)?.optString("text").orEmpty())
+                        }
+                        else -> ""
+                    }.trim()
+                    if (answer.isBlank()) throw IOException("Визуальная модель вернула пустой результат.")
+                    JSONObject().put("ok", true).put("model", response.optString("model", "local-vision")).put("text", answer).put("mode", "local-vision")
+                }.getOrElse { error ->
+                    JSONObject().put("ok", false).put("error", error.message ?: "Не удалось выполнить локальный визуальный анализ.")
+                }
+                val callback = "window.KCIraVision&&window.KCIraVision.resolveNativeAnalysis(${JSONObject.quote(callbackId)},$result)"
+                assistantWebView?.post { assistantWebView?.evaluateJavascript(callback, null) }
+            }
+        }
+
+        @JavascriptInterface
         fun refreshModelStatus() {
             runtimeWorker.execute {
                 val active = discoverLocalModel()
