@@ -57,7 +57,7 @@ checks={
 "offline Russian TTS voice is preferred":'isNetworkConnectionRequired' in activity and 'locale.language=="ru"' in activity,
 "Termux action argument expands safely":'ACTION="${1:-start}"' in runtime and 'ACTION="\\${1:-start}"' not in runtime,
 "Termux start and stop actions are explicit":' start)' in runtime and ' stop)' in runtime,
-"Termux runtime discovers only already-installed GGUF models":'for root in "$HOME/models"' in runtime and 'find "$root"' in runtime and '*.gguf' in runtime and 'model.path' in runtime and 'qwen2.5-1.5b-instruct-q4_k_m.gguf' not in runtime,
+"Termux runtime prefers the existing on-device Qwen GGUF and never downloads models":'$HOME/models/qwen2.5-1.5b-instruct-q4_k_m.gguf' in runtime and 'for root in "$HOME/models"' in runtime and 'find "$root"' in runtime and '*.gguf' in runtime and 'model.path' in runtime and 'curl ' not in runtime and 'wget ' not in runtime,
 "Termux server binds only to loopback":'--host 127.0.0.1 --port 8080' in runtime,
 "separate Android package":'applicationId="org.komarova.irochka"' in gradle,
 "separate launcher label and icon":'android:label="Ирочка"' in manifest and "ira_launcher_icon" in manifest,
@@ -74,7 +74,7 @@ checks={
 "Android WebView keeps status and navigation bars visible":"WindowCompat.setDecorFitsSystemWindows(window,true)" in activity and "isAppearanceLightStatusBars=true" in activity and "isAppearanceLightNavigationBars=true" in activity,
 
 "standalone power control is a start-stop toggle":'id="power" type="button">Запустить ИИ' in page and 'bridge.toggleModel()' in page,
-"standalone assistant has no hard-coded model brand":'Qwen' not in page and 'qwen2.5' not in page,
+"standalone text chat is model-agnostic while the vision panel explains the text-only Qwen limitation":'id="model-name"' not in page and 'Qwen 2.5 1.5B Instruct текстовая и сама по себе фото не видит.' in page,
 "transparent living portrait overlay":"opacity:.94" in page and "mix-blend-mode:normal" in page and "@keyframes ira-idle" in page,
 "WebView uses supported Android asset HTTPS origin":"appassets.androidplatform.net" in activity and "https://appassets.androidplatform.net/irochka/index.html" in activity and "https://localhost/irochka/" not in activity,
 "idle/listening/speaking motion":"@keyframes ira-idle" in page and "@keyframes ira-listening" in page and "@keyframes ira-speaking" in page,

@@ -219,7 +219,7 @@ checks.update({
     "Standalone Irochka requests camera permission through the trusted WebView origin": "override fun onPermissionRequest" in irochka_android and "Manifest.permission.CAMERA" in irochka_android and 'android:name="android.permission.CAMERA"' in irochka_manifest,
     "Standalone Irochka supports photo and video selection from Android storage": "override fun onShowFileChooser" in irochka_android and "ACTION_OPEN_DOCUMENT" in irochka_android and 'data-chat-media-upload' in read("irochka/index.md"),
     "Standalone Irochka shares media through Android's native chooser and a private FileProvider": "fun shareMedia(" in irochka_android and "FileProvider.getUriForFile" in irochka_android and "androidx.core.content.FileProvider" in irochka_manifest,
-    "Ira chat includes an opt-in circular front-camera preview and photo capture": "getUserMedia" in chat_media and 'facingMode:{ideal:"user"}' in chat_media and "data-chat-selfie-snap" in page and "data-chat-selfie-snap" in read("irochka/index.md"),
+    "Ira chat includes an opt-in front/rear camera preview, native permission request and photo capture": "getUserMedia" in chat_media and 'facingMode:{ideal:facing==="user"?"user":"environment"}' in chat_media and "data-chat-selfie-snap" in page and "data-chat-selfie-snap" in read("irochka/index.md") and "requestCameraPermission" in irochka_android and "resolveCameraPermission" in chat_media,
     "Walking camera captures still photos and video and exposes sharing": "MediaRecorder" in walk_media and "KCIraMediaShare.shareFile" in walk_media and "travel-share" in read("irochka/index.md") and "travel-photo" in read("irochka/index.md") and "KCIraMediaShare.addToChat" in walk_media,
     "PWA caches the new chat camera and walking media assets": '"/assets/js/ira-chat-media.js"' in read("service-worker.js") and '"/assets/js/irochka-travel-vlog.js"' in read("service-worker.js") and 'const CACHE_NAME = "komarova-core-offline-v' in read("service-worker.js"),
 })
@@ -237,6 +237,23 @@ checks["Russian assistant interface has no words that mix Latin and Cyrillic let
 if any(mixed_ui_words.values()):
     print("Mixed-script assistant words:", mixed_ui_words)
 
+vision_runtime = read("assets/js/ira-vision.js")
+vision_media = read("assets/js/ira-chat-media.js")
+checks.update({
+    "Ira local vision adapter accepts compressed photos and limits the endpoint to loopback": "MAX_EDGE = 1280" in vision_runtime and "MAX_OUTPUT_BYTES" in vision_runtime and "127.0.0.1" in vision_runtime and "localhost" in vision_runtime and "credentials: \"omit\"" in vision_runtime,
+    "Ira vision adapter sends image content to an OpenAI-compatible multimodal model": 'type: "image_url"' in vision_runtime and '"/v1/chat/completions"' in vision_runtime and '"/v1/models"' in vision_runtime,
+    "Ira photo and front-camera capture are attached to the visual analysis queue": 'window.KCIraVision.attach(file)' in vision_media and "data-chat-selfie-snap" in vision_media,
+    "Ira main assistant analyses attached images before invoking the selected language channel": "window.KCIraVision?.hasPending()" in runtime and "window.KCIraVision.analyze(prompt)" in runtime and "РЕЗУЛЬТАТ ЛОКАЛЬНОГО ВИЗУАЛЬНОГО АНАЛИЗА" in runtime,
+    "Standalone Irochka also routes photo observations into its local dialogue": "window.KCIraVision?.hasPending()" in read("irochka/index.md") and "modelPrompt" in read("irochka/index.md") and "window.KCIraVision?.clear()" in read("irochka/index.md"),
+    "Both Ira interfaces load the vision adapter before the camera upload handler": page.index("ira-vision.js") < page.index("ira-chat-media.js") and read("irochka/index.md").index("ira-vision.js") < read("irochka/index.md").index("ira-chat-media.js"),
+    "Vision adapter is cached for offline use": '"/assets/js/ira-vision.js"' in read("service-worker.js"),
+    "Ira command guide documents image analysis, OCR and number-reading limits": "Зрение и анализ фотографий" in read("assets/js/ira-page-context.js") and "нечёткие номера" in read("assets/js/ira-page-context.js"),
+    "Standalone Android routes visual model requests through its native loopback bridge": "fun analyzeImage(payloadJson:String,serverUrl:String,callbackId:String)" in irochka_android and "resolveNativeAnalysis" in irochka_android and "127.0.0.1" in irochka_android,
+    "KOMAROVA_CORE Android routes visual model requests through its native loopback bridge": "fun analyzeImage(payloadJson: String, serverUrl: String, callbackId: String)" in android and "resolveNativeAnalysis" in android and "requestPocketPalHttp" in android,
+    "Both Android apps can start only an already-installed vision GGUF plus mmproj through Termux": "ensureVisionRuntime" in irochka_android and "runVisionTermuxCommand" in irochka_android and "ensureVisionRuntime" in android and "runTermuxVisionCommand" in android and "mmproj*.gguf" in read("mobile/irochka-android/app/src/main/assets/termux/irochka-vision-control.sh") and "Nothing" not in read("mobile/irochka-android/app/src/main/assets/termux/irochka-vision-control.sh"),
+    "Termux vision launcher preserves the existing LD_LIBRARY_PATH fix and refuses to stop unknown processes": 'LD_LIBRARY_PATH="$PREFIX/lib:$PREFIX/lib/node_modules/@mmmbuto/llama-cpp-termux-snapdragon/libexec' in read("mobile/irochka-android/app/src/main/assets/termux/irochka-vision-control.sh") and "process_matches" in read("mobile/irochka-android/app/src/main/assets/termux/irochka-vision-control.sh") and "Порт $PORT занят неизвестным процессом. Не останавливаю его." in read("mobile/irochka-android/app/src/main/assets/termux/irochka-vision-control.sh"),
+    "Vision adapter uses native Android bridges to avoid WebView CORS for local image requests": "nativeBridge.analyzeImage(JSON.stringify(body), base, id)" in vision_runtime and "resolveNativeAnalysis" in vision_runtime,
+})
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)

@@ -1,0 +1,57 @@
+name: Irochka Android PR validation
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "mobile/irochka-android/**"
+      - "scripts/check_irochka_standalone.py"
+      - ".github/workflows/irochka-android-pr-validation.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: irochka-android-pr-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  assemble-debug:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: "17"
+
+
+      - name: Install Android 36 SDK
+        run: |
+          SDKMANAGER="$(find "$ANDROID_HOME/cmdline-tools" -type f -name sdkmanager | sort | tail -n 1)"
+          test -x "$SDKMANAGER"
+          yes | "$SDKMANAGER" --licenses >/dev/null
+          "$SDKMANAGER" "platform-tools" "platforms;android-36" "build-tools;36.0.0"
+
+      - uses: gradle/actions/setup-gradle@v5
+        with:
+          gradle-version: "8.11.1"
+
+      - name: Run standalone Irochka regression checks
+        run: python3 scripts/check_irochka_standalone.py
+
+      - name: Build standalone Android debug APK
+        run: gradle --no-daemon -p mobile/irochka-android :app:assembleDebug
+
+      - name: Verify packaged Android permissions and application identity
+        run: |
+          APK="mobile/irochka-android/app/build/outputs/apk/debug/app-debug.apk"
+          test -s "$APK"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          BADGING="$("$AAPT" dump badging "$APK")"
+          printf '%s\n' "$BADGING" | grep -q "package: name='org.komarova.irochka.debug'"
+          PERMISSIONS="$("$AAPT" dump permissions "$APK")"
+          printf '%s\n' "$PERMISSIONS" | grep -q "android.permission.CAMERA"
+          printf '%s\n' "$PERMISSIONS" | grep -q "com.termux.permission.RUN_COMMAND"
+          printf '%s\n' "$PERMISSIONS" | grep -q "android.permission.INTERNET"

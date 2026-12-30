@@ -19,9 +19,17 @@ resolve_server() {
 }
 resolve_model() {
  local configured="" root="" candidate="" size=0 best_size=0 best=""
+ # Prefer the exact Qwen file already installed for this device. The model stays
+ # on Termux's local app storage; no download, copy, or network lookup is done.
  if [ -s "$MODEL_PATH_FILE" ]; then
   IFS= read -r configured < "$MODEL_PATH_FILE" || true
   if [ -n "$configured" ] && [ -s "$configured" ]; then printf '%s\n' "$configured";return 0;fi
+ fi
+ configured="$HOME/models/qwen2.5-1.5b-instruct-q4_k_m.gguf"
+ if [ -s "$configured" ]; then
+  printf '%s\n' "$configured" > "$MODEL_PATH_FILE"
+  printf '%s\n' "$configured"
+  return 0
  fi
  for root in "$HOME/models" "$HOME/storage/shared/Models" "$HOME/storage/shared/Download" "$HOME/storage/shared/Downloads"; do
   [ -d "$root" ] || continue
