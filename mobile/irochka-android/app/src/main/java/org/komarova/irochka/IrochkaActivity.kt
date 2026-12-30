@@ -189,7 +189,16 @@ class IrochkaActivity : ComponentActivity() {
      val host=uri.host?.lowercase(Locale.ROOT)
      if(uri.scheme!="http"||host !in setOf("127.0.0.1","localhost")||uri.port !in 1024..65535)throw SecurityException("Зрение Ирочки разрешено подключать только к локальному серверу 127.0.0.1/localhost.")
      val base=serverUrl.trim().trimEnd('/')
-     val response=JSONObject(httpRequest("$"+"{base}/v1/chat/completions","POST",payloadJson,8000,180000))
+     val request=JSONObject(payloadJson)
+     if(request.optString("model").isBlank()){
+      val models=JSONObject(httpRequest("${base}/v1/models","GET",null,6000,10000))
+      val entries=models.optJSONArray("data")?:models.optJSONArray("models")
+      val first=entries?.optJSONObject(0)
+      val model=first?.optString("id",first.optString("name","")).orEmpty()
+      if(model.isBlank())throw IOException("Локальный сервер зрения не сообщил ID модели в /v1/models.")
+      request.put("model",model)
+     }
+     val response=JSONObject(httpRequest("${base}/v1/chat/completions","POST",request.toString(),8000,180000))
      val message=response.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?:throw IOException("Визуальная модель вернула ответ без message.")
      val raw=message.opt("content")
      val text=when(raw){is String->raw;is JSONArray->buildString{for(index in 0 until raw.length())append(raw.optJSONObject(index)?.optString("text").orEmpty())};else->""}.trim()
