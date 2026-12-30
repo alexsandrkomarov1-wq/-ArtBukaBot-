@@ -6,6 +6,7 @@
  const messageRoot=document.querySelector("#assistant-answer")||document.querySelector("#messages");
  const addMessage=(file,caption)=>{
   if(!messageRoot)return;
+  if(file?.type?.startsWith("image/")&&window.KCIraVision){window.KCIraVision.attach(file);}
   const item=document.createElement("article");
   item.className=document.querySelector("#assistant-answer")?"assistant-message user":"msg user";
   const label=document.createElement("p");label.textContent=caption||file.name||"Медиафайл";
