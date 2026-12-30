@@ -21,6 +21,7 @@ on:
 permissions:
   actions: write
   contents: read
+  variables: write
 concurrency:
   group: komarova-core-storage-cleanup
   cancel-in-progress: false
