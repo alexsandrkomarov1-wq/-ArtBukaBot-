@@ -46,9 +46,10 @@ jobs:
         run: |
           APK="mobile/irochka-android/app/build/outputs/apk/debug/app-debug.apk"
           test -s "$APK"
-          BADGING="$(aapt dump badging "$APK")"
+          AAPT="$ANDROID_HOME/build-tools/36.0.0/aapt"
+          BADGING="$("$AAPT" dump badging "$APK")"
           printf '%s\n' "$BADGING" | grep -q "package: name='org.komarova.irochka.debug'"
-          PERMISSIONS="$(aapt dump permissions "$APK")"
+          PERMISSIONS="$("$AAPT" dump permissions "$APK")"
           printf '%s\n' "$PERMISSIONS" | grep -q "android.permission.CAMERA"
           printf '%s\n' "$PERMISSIONS" | grep -q "com.termux.permission.RUN_COMMAND"
           printf '%s\n' "$PERMISSIONS" | grep -q "android.permission.INTERNET"
