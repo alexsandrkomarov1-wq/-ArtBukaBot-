@@ -285,6 +285,11 @@ function nativePocketPal(payload,endpoint,apiKey){
 }
 async function askLocalModel(prompt){
  const requestedMode=$("ira-ai-mode")?.value||"auto";
+ if(window.KCIraVision?.hasPending()){
+  if(requestedMode==="search")throw new Error("Для анализа фотографии выберите локальный режим ИИ, а не только поиск по страницам приложения.");
+  const visual=await window.KCIraVision.analyze(prompt);
+  prompt=String(prompt)+"\n\nРЕЗУЛЬТАТ ЛОКАЛЬНОГО ВИЗУАЛЬНОГО АНАЛИЗА ("+visual.model+"):\n"+visual.text+"\nИспользуй это наблюдение как данные. Не выдумывай детали, которых визуальная модель не подтвердила.";
+ }
  if(requestedMode==="search"){
   const searchContext=await currentPageContext(prompt);
   const pages=(searchContext?.relatedPages||[]).slice(0,5);
@@ -510,6 +515,7 @@ async function submit(value){
   if(dialogueHistory.length>20)dialogueHistory.splice(0,dialogueHistory.length-20);
   saveDialogueHistory();
   updateChatMessage(replyNode,answer);
+  window.KCIraVision?.clear();
   say(answer);
   $("assistant-voice-note").textContent="Ответ подготовлен через "+(result.mode==="wikipedia"?"справку Wikipedia":result.mode==="internet"?"интернет-модель":result.mode==="firn"?"Firn":"локальную модель")+(result.wikipedia?" с источником Wikipedia":"")+" и передан голосу.";
  }catch(error){
