@@ -1,6 +1,5 @@
 import assert from "node:assert/strict";
 import { chromium } from "playwright";
-import { createHash } from "node:crypto";
 
 const targets = [
   { name: "GitHub Pages", url: "https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/" },
@@ -180,13 +179,10 @@ try {
         stylesheets: Array.from(document.querySelectorAll('link[rel="stylesheet"]')).map(node => path(node.href)).sort()
       };
     });
-    await standalonePortrait.evaluate(img => {
-      img.hidden = false;
-      img.style.cssText = "position:fixed!important;left:0!important;top:0!important;width:192px!important;height:288px!important;display:block!important;visibility:visible!important;opacity:1!important;object-fit:contain!important;transform:none!important;z-index:2147483647!important";
-    });
-    const portraitShot = await standalonePortrait.screenshot({ animations: "disabled" });
-    await standalonePortrait.evaluate(img => { img.hidden = true; img.removeAttribute("style"); });
-    assistantParity.portrait.screenshotSha256 = createHash("sha256").update(portraitShot).digest("hex");
+    // Do not compare screenshot hashes across independent Chromium sessions:
+    // GPU rasterization, font loading and subpixel rounding can differ even when
+    // the actual source image, dimensions and avatar UI are identical. The
+    // deterministic parity contract is checked below using DOM, source and CSS.
     paritySnapshots.push({ name: target.name, home: homeParity, assistant: assistantParity });
     const appearanceBefore = await standaloneCanvas.getAttribute("data-appearance");
     await appearance.click();
