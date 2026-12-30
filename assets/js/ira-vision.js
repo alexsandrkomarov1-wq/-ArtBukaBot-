@@ -115,16 +115,20 @@
   setStatus("Ирочка передала фотографию локальной модели зрения…", "pending");
   try {
    const base = endpoint();
-   const modelsResponse = await fetch(base + "/v1/models", { cache: "no-store", credentials: "omit" });
-   const models = await modelsResponse.json().catch(() => ({}));
-   if (!modelsResponse.ok) throw new Error("Список моделей недоступен: HTTP " + modelsResponse.status);
    const modelInput = $("ira-vision-model");
-   const model = String(modelInput?.value || models.data?.[0]?.id || "").trim();
-   if (!model) throw new Error("Локальный сервер не сообщил модель. Укажите её ID в настройках зрения.");
-   if (modelInput && !modelInput.value) modelInput.value = model;
+   const nativeBridge = window.IraAppBridge?.analyzeImage ? window.IraAppBridge : (window.KCNativeVoiceBridge?.analyzeImage ? window.KCNativeVoiceBridge : null);
+   let model = String(modelInput?.value || "").trim();
+   if (!model && !nativeBridge) {
+    const modelsResponse = await fetch(base + "/v1/models", { cache: "no-store", credentials: "omit" });
+    const models = await modelsResponse.json().catch(() => ({}));
+    if (!modelsResponse.ok) throw new Error("Список моделей недоступен: HTTP " + modelsResponse.status);
+    model = String(models.data?.[0]?.id || models.models?.[0]?.name || "").trim();
+   }
+   if (!model && !nativeBridge) throw new Error("Локальный сервер не сообщил модель. Укажите её ID в настройках зрения.");
+   if (modelInput && !modelInput.value && model) modelInput.value = model;
    const system = "Ты — визуальный инструмент KOMAROVA_CORE. Анализируй только пиксели приложенного изображения. Отвечай по-русски. Сначала кратко перечисли наблюдаемые объекты и детали. Затем отдельно перепиши все читаемые надписи, цифры, серийные и иные номера посимвольно, сохраняя порядок и дефисы. Для каждого сомнительного символа укажи варианты и низкую уверенность, никогда не угадывай. Отличай наблюдение от предположения. Не устанавливай личность человека по фотографии и не делай выводов о чувствительных характеристиках. Если изображение нечёткое или номер не читается, прямо сообщи об этом.";
    const body = {
-    model,
+    ...(model ? { model } : {}),
     messages: [
      { role: "system", content: system },
      { role: "user", content: [
@@ -137,7 +141,6 @@
     stream: false
    };
    let result;
-   const nativeBridge = window.IraAppBridge?.analyzeImage ? window.IraAppBridge : (window.KCNativeVoiceBridge?.analyzeImage ? window.KCNativeVoiceBridge : null);
    if (nativeBridge) {
     result = await nativeAnalyze(nativeBridge, body, base);
     if (!result?.ok) throw new Error(result?.error || "Нативный мост не смог выполнить визуальный запрос.");
