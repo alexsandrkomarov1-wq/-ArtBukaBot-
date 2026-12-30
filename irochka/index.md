@@ -248,7 +248,7 @@ async function sendText(value){
  setBusy(true);
  let modelPrompt=prompt;
  if(window.KCIraVision?.hasPending()){
-  try{const visual=await window.KCIraVision.analyze(prompt);modelPrompt=prompt+"\\n\\nРЕЗУЛЬТАТ ЛОКАЛЬНОГО ВИЗУАЛЬНОГО АНАЛИЗА ("+visual.model+"):\\n"+visual.text+"\\nИспользуй только подтверждённые наблюдения; не угадывай нечитаемые номера.";}catch(error){addMessage("assistant",error?.message||String(error),true);status.textContent="Визуальный анализ не выполнен · фотография сохранена для повтора";setBusy(false);setMode("idle");return;}
+  try{const visual=await window.KCIraVision.analyze(prompt);modelPrompt=prompt+"\n\nРЕЗУЛЬТАТ ЛОКАЛЬНОГО ВИЗУАЛЬНОГО АНАЛИЗА ("+visual.model+"):\n"+visual.text+"\nИспользуй только подтверждённые наблюдения; не угадывай нечитаемые номера.";}catch(error){addMessage("assistant",error?.message||String(error),true);status.textContent="Визуальный анализ не выполнен · фотография сохранена для повтора";setBusy(false);setMode("idle");return;}
  }
  siteSearchContext=null;
  if(wantsSiteSearch(prompt)){
