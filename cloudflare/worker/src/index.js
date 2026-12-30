@@ -355,7 +355,7 @@ function aiProviderConfig(env) {
     });
   }
 
-  const workersModel = String(env.AI_MODEL || "@cf/zai-org/glm-4.7-flash").trim();
+  const workersModel = String(env.WORKERS_AI_MODEL || (legacyProvider === "cloudflare-workers-ai" ? env.AI_MODEL : "") || "@cf/zai-org/glm-4.7-flash").trim();
   if (env.AI && workersModel) providers.push({
     provider: "cloudflare-workers-ai",
     model: workersModel,
@@ -731,7 +731,7 @@ export default {
       return json({ error: "Not found" }, 404, headers);
     } catch (error) {
       const message = error instanceof Error ? error.message : "Request failed";
-      const status = /quota|neuron|out of capacity|rate limit|workers ai|not configured|not connected|unavailable|не подключено|недоступен/i.test(message) ? 503 : /provider returned|provider timed out|empty answer/i.test(message) ? 502 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
+      const status = /quota|neuron|out of capacity|rate limit|workers ai|not configured|not connected|unavailable|не подключено|недоступен/i.test(message) ? 503 : /provider returned|provider timed out|empty answer|все разрешённые интернет-провайдеры недоступны/i.test(message) ? 502 : /sign-in|required|permission required|not authorized|invalid or expired|does not match/i.test(message) ? 401 : 400;
       return json({ error: message }, status, headers);
     }
   },
