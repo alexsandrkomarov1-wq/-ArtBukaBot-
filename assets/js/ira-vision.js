@@ -2,6 +2,8 @@
  "use strict";
  const $ = id => document.getElementById(id);
  const state = { pending: null, previewUrl: null };
+ const nativePending = new Map();
+ let nativeSequence = 0;
  const MAX_SOURCE_BYTES = 30 * 1024 * 1024;
  const MAX_EDGE = 1280;
  const MAX_OUTPUT_BYTES = 8 * 1024 * 1024;
@@ -89,6 +91,15 @@
    return false;
   }
  }
+ function nativeAnalyze(bridge, body, base) {
+  return new Promise((resolve, reject) => {
+   const id = "ira-vision-" + Date.now() + "-" + (++nativeSequence);
+   const timer = setTimeout(() => { nativePending.delete(id); reject(new Error("Нативный мост не вернул результат визуального анализа за 3 минуты.")); }, 185000);
+   nativePending.set(id, { resolve: value => { clearTimeout(timer); resolve(value); }, reject: error => { clearTimeout(timer); reject(error); } });
+   try { bridge.analyzeImage(JSON.stringify(body), base, id); }
+   catch (error) { clearTimeout(timer); nativePending.delete(id); reject(error); }
+  });
+ }
  function clear() {
   if (!state.pending && !state.previewUrl) return;
   state.pending = null;
@@ -125,16 +136,23 @@
     temperature: 0.1,
     stream: false
    };
-   const response = await fetch(base + "/v1/chat/completions", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(body),
-    cache: "no-store",
-    credentials: "omit"
-   });
-   const result = await response.json().catch(() => ({}));
-   if (!response.ok) throw new Error(result.error?.message || result.message || "Визуальная модель вернула HTTP " + response.status);
-   const raw = result.choices?.[0]?.message?.content;
+   let result;
+   const nativeBridge = window.IraAppBridge?.analyzeImage ? window.IraAppBridge : (window.KCNativeVoiceBridge?.analyzeImage ? window.KCNativeVoiceBridge : null);
+   if (nativeBridge) {
+    result = await nativeAnalyze(nativeBridge, body, base);
+    if (!result?.ok) throw new Error(result?.error || "Нативный мост не смог выполнить визуальный запрос.");
+   } else {
+    const response = await fetch(base + "/v1/chat/completions", {
+     method: "POST",
+     headers: { "Content-Type": "application/json" },
+     body: JSON.stringify(body),
+     cache: "no-store",
+     credentials: "omit"
+    });
+    result = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(result.error?.message || result.message || "Визуальная модель вернула HTTP " + response.status);
+   }
+   const raw = result.text || result.choices?.[0]?.message?.content;
    const text = Array.isArray(raw) ? raw.map(part => part.text || "").join("\n") : String(raw || "");
    if (!text.trim()) throw new Error("Визуальная модель вернула пустой результат.");
    const observation = { text: text.trim().slice(0, 5000), model: result.model || model };
@@ -150,6 +168,7 @@
  }
  $("ira-vision-clear")?.addEventListener("click", clear);
  window.KCIraVision = {
+  resolveNativeAnalysis(id, result) { const pending = nativePending.get(String(id)); if (!pending) return; nativePending.delete(String(id)); pending.resolve(result || { ok: false, error: "Нативный мост вернул пустой результат." }); },
   attach,
   hasPending: () => Boolean(state.pending),
   analyze,
