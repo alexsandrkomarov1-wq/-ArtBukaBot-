@@ -248,6 +248,9 @@ checks.update({
     "Both Ira interfaces load the vision adapter before the camera upload handler": page.index("ira-vision.js") < page.index("ira-chat-media.js") and read("irochka/index.md").index("ira-vision.js") < read("irochka/index.md").index("ira-chat-media.js"),
     "Vision adapter is cached for offline use": '"/assets/js/ira-vision.js"' in read("service-worker.js"),
     "Ira command guide documents image analysis, OCR and number-reading limits": "Зрение и анализ фотографий" in read("assets/js/ira-page-context.js") and "нечёткие номера" in read("assets/js/ira-page-context.js"),
+    "Standalone Android routes visual model requests through its native loopback bridge": "fun analyzeImage(payloadJson:String,serverUrl:String,callbackId:String)" in irochka_android and "resolveNativeAnalysis" in irochka_android and "127.0.0.1" in irochka_android,
+    "KOMAROVA_CORE Android routes visual model requests through its native loopback bridge": "fun analyzeImage(payloadJson: String, serverUrl: String, callbackId: String)" in android and "resolveNativeAnalysis" in android and "requestPocketPalHttp" in android,
+    "Vision adapter uses native Android bridges to avoid WebView CORS for local image requests": "nativeBridge.analyzeImage(JSON.stringify(body), base, id)" in vision_runtime and "resolveNativeAnalysis" in vision_runtime,
 })
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
