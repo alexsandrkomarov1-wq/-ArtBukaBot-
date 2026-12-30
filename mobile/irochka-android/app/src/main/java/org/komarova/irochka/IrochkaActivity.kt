@@ -112,12 +112,12 @@ class IrochkaActivity : ComponentActivity() {
    if(startRuntimeAfterTermuxGrant)startOwnedRuntimeAfterPermission()
    else notifyJs("onStatusMessage","Разрешение Termux выдано. Теперь Ирочка может самостоятельно запускать и останавливать собственный локальный сервер.")
   }else{
-   // RUN_COMMAND is a Termux-defined dangerous permission. On some Android builds
-   // the runtime prompt reports denial while the actual grant is exposed in App Info.
-   // Do not infer permanent denial from shouldShowRequestPermissionRationale().
-   termuxPermissionSettingsOpened=true
-   notifyJs("onError","Android не выдал разрешение Termux. Открываю системные настройки Ирочки: включи «Run commands in Termux environment» в разделе дополнительных разрешений.")
-   launchApplicationSettings()
+   // Keep the user on the Ira permission dashboard. Samsung App Info often lists
+   // only standard runtime permissions and does not expose Termux's custom permission.
+   // The dedicated dashboard button remains available for an explicit retry.
+   termuxPermissionSettingsOpened=false
+   startRuntimeAfterTermuxGrant=false
+   notifyJs("onError","Разрешение Termux не выдано. Оно отдельное и может не отображаться в обычном списке «Разрешения» Android. Вернись в настройки Ирочки → ⚙ и нажми «Разрешить управление Termux», чтобы повторить запрос.")
   }
  }
  private val requestAppPermissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ _ -> notifyJs("onPermissionsChanged",permissionSnapshot().toString()) }
