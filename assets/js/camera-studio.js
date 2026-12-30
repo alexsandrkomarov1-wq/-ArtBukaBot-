@@ -70,7 +70,7 @@
       const selectedFps = fpsSelect.value;
       const videoConstraints = { facingMode: { ideal: facing }, width: { ideal: 1280 }, height: { ideal: 720 } };
       if (selectedFps !== "auto") videoConstraints.frameRate = { ideal: Number(selectedFps), max: Number(selectedFps) };
-      stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: true });
+      stream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: false });
       video.srcObject = stream;
       await video.play();
       setActive(true);
@@ -81,7 +81,7 @@
         if (option.value !== "auto") option.disabled = !supported.includes(Number(option.value));
       });
       const actual = actualFps();
-      say("Камера включена (" + (facing === "environment" ? "основная" : "фронтальная") + "). Фактически: " + (actual || "частота не сообщается") + " кадров/с. Доступные режимы: " + (supported.join(", ") || "автоматический") + ".");
+      say("Камера включена без микрофона (" + (facing === "environment" ? "основная" : "фронтальная") + "). Фактически: " + (actual || "частота не сообщается") + " кадров/с. Доступные режимы: " + (supported.join(", ") || "автоматический") + ".");
     } catch (error) {
       stopTracks();
       setActive(false);
@@ -150,7 +150,7 @@
       });
       recorder.start(1000);
       recordButton.textContent = "Остановить запись";
-      say("Идёт запись. Частота съёмки зависит от камеры и браузера; итоговый файл можно скачать после остановки.");
+      say("Идёт запись видео без звука. Частота съёмки зависит от камеры и браузера; итоговый файл можно скачать после остановки.");
     } catch (error) {
       say("Браузер не смог начать запись: " + error.message);
     }
