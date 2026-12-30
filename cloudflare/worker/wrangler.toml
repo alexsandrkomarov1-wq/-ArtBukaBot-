@@ -7,17 +7,22 @@ workers_dev = true
 ALLOWED_ORIGINS = "https://alexsandrkomarov1-wq.github.io,https://artbukabot.alexsandr-komarov1.workers.dev,http://localhost:43871,https://localhost"
 AI_PROVIDER = "cloudflare-workers-ai"
 AI_MODEL = "@cf/zai-org/glm-4.7-flash"
-# Default remote provider is Cloudflare Workers AI (10,000 free Neurons/day; do not enable Paid billing).
+# Cloudflare Workers AI is the non-OpenAI cloud fallback; do not enable paid billing for it.
+# Cloud provider order in src/index.js: OpenAI (when OPENAI_API_KEY exists), DeepSeek (when configured), Workers AI.
+# ChatGPT API uses the OPENAI_API_KEY Worker secret and optional OPENAI_MODEL variable (default gpt-4.1-mini).
+# OpenAI API usage is billed separately from a ChatGPT subscription; never assume it is free.
 # Owner authorization uses AI_ALLOWED_EMAILS, or the existing TELEGRAM_ALLOWED_EMAILS allowlist.
 # GOOGLE_OAUTH_CLIENT_ID is required for short-lived Google ID-token sign-in.
-# Optional future adapter: set AI_PROVIDER = "openai-compatible", AI_BASE_URL, AI_MODEL and AI_API_KEY.
-# Any optional external API key remains a Worker secret and is never exposed to the browser.
+# Legacy OpenAI-compatible adapter only: AI_PROVIDER = "openai-compatible", HTTPS AI_BASE_URL, AI_MODEL and AI_API_KEY.
+# Never put provider credentials in this file, Git, browser code or APK assets.
 # Configure secrets in Cloudflare, never in this file:
+# OPENAI_API_KEY
+# DEEPSEEK_API_KEY (optional secondary provider)
 # GOOGLE_OAUTH_CLIENT_ID
-# AI_API_KEY (only for the optional external provider)
 # TELEGRAM_BOT_TOKEN
 # TELEGRAM_CHAT_ID (fixed destination chat ID)
 # TELEGRAM_ALLOWED_EMAILS (comma-separated owner Google account allowlist)
+# AI_ALLOWED_EMAILS (optional separate comma-separated owner allowlist)
 # Google Drive OAuth tokens are provided per authorized user request.
 # Cloudflare R2 family archive is retired and must not be bound.
 [ai]

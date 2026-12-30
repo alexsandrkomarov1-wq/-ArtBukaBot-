@@ -39,6 +39,9 @@ assert "crypto.subtle.verify" in WORKER and "claims.aud === env.GOOGLE_OAUTH_CLI
 assert 'url.pathname === "/api/ai/config"' in WORKER
 assert 'url.pathname === "/api/ai/chat"' in WORKER
 assert "AI_API_KEY" in WORKER and "AI_ALLOWED_EMAILS" in WORKER
+assert "OPENAI_API_KEY" in WORKER and "OPENAI_MODEL" in WORKER, "ChatGPT adapter must use its actual OpenAI secret and model variable"
+assert 'provider: "openai"' in WORKER and 'endpoint: "https://api.openai.com/v1/chat/completions"' in WORKER
+assert "gpt-4.1-mini" in WORKER
 assert "AI_BASE_URL" in WORKER and "AI_MODEL" in WORKER
 assert "aiOwnerAllowed(identity, env)" in WORKER
 assert "Deliberately do not accept or forward browser conversation history" in WORKER
