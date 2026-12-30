@@ -90,6 +90,7 @@
   }
  }
  function clear() {
+  if (!state.pending && !state.previewUrl) return;
   state.pending = null;
   if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
   state.previewUrl = null;
