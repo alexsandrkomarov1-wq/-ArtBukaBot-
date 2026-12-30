@@ -74,7 +74,7 @@ checks={
 "Android WebView keeps status and navigation bars visible":"WindowCompat.setDecorFitsSystemWindows(window,true)" in activity and "isAppearanceLightStatusBars=true" in activity and "isAppearanceLightNavigationBars=true" in activity,
 
 "standalone power control is a start-stop toggle":'id="power" type="button">Запустить ИИ' in page and 'bridge.toggleModel()' in page,
-"standalone assistant has no hard-coded model brand":'Qwen' not in page and 'qwen2.5' not in page,
+"standalone text chat is model-agnostic while the vision panel explains the text-only Qwen limitation":'id="model-name"' not in page and 'Qwen 2.5 1.5B Instruct текстовая и сама по себе фото не видит.' in page,
 "transparent living portrait overlay":"opacity:.94" in page and "mix-blend-mode:normal" in page and "@keyframes ira-idle" in page,
 "WebView uses supported Android asset HTTPS origin":"appassets.androidplatform.net" in activity and "https://appassets.androidplatform.net/irochka/index.html" in activity and "https://localhost/irochka/" not in activity,
 "idle/listening/speaking motion":"@keyframes ira-idle" in page and "@keyframes ira-listening" in page and "@keyframes ira-speaking" in page,
