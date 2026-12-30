@@ -46,7 +46,7 @@ test("Ira Core identifies its own engine and reports local-only inference", asyn
   const f = await fixture();
   t.after(() => fs.rm(f.root, { recursive: true, force: true }));
   assert.equal(ENGINE_ID, "KOMAROVA_IRA_CORE");
-  assert.equal(ENGINE_VERSION, "1.0.0");
+  assert.equal(ENGINE_VERSION, "1.1.0");
   const health = await f.core.health();
   assert.equal(health.engine, ENGINE_ID);
   assert.equal(health.cloud, false);
@@ -97,4 +97,23 @@ test("without a local model Ira Core fails closed and never calls a remote provi
   assert.equal(result.ok, false);
   assert.equal(result.cloud, false);
   assert.equal(f.calls.length, 0);
+});
+
+test("expanded family dialogue policy is present in the local system prompt", async t => {
+  const f = await fixture();
+  t.after(() => fs.rm(f.root, { recursive: true, force: true }));
+  await f.core.chat({ prompt: "Давай поговорим о семье" });
+  const system = f.calls[0].body.messages[0].content;
+  for (const phrase of [
+    "четыре взаимных сценария",
+    "СОБЕСЕДНИК СТАРШЕГО ВОЗРАСТА",
+    "книги, кино",
+    "фотография",
+    "наука, техника и искусственный интеллект",
+    "не выдавай себя за дочь, сына",
+    "без отдельного явного согласия",
+    "не создавай исключительную привязанность",
+    "аналитика KOMAROVA_CORE"
+  ]) assert.ok(system.toLowerCase().includes(phrase.toLowerCase()), `missing policy phrase: ${phrase}`);
+  assert.equal(f.core.version, "1.1.0");
 });
