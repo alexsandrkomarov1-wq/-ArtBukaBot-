@@ -110,7 +110,16 @@ class NativeAssistantActivity : ComponentActivity() {
                         throw SecurityException("Зрение Ирочки разрешено подключать только к локальному серверу 127.0.0.1/localhost.")
                     }
                     val base = serverUrl.trim().trimEnd('/')
-                    val response = JSONObject(requestPocketPalHttp("$"+"{base}/v1/chat/completions", "POST", payloadJson, ""))
+                    val request = JSONObject(payloadJson)
+                    if (request.optString("model").isBlank()) {
+                        val models = JSONObject(requestPocketPalHttp("${base}/v1/models", "GET", null, ""))
+                        val entries = models.optJSONArray("data") ?: models.optJSONArray("models")
+                        val first = entries?.optJSONObject(0)
+                        val model = first?.let { it.optString("id", it.optString("name", "")) }.orEmpty()
+                        if (model.isBlank()) throw IOException("Локальный сервер зрения не сообщил ID модели в /v1/models.")
+                        request.put("model", model)
+                    }
+                    val response = JSONObject(requestPocketPalHttp("${base}/v1/chat/completions", "POST", request.toString(), ""))
                     val message = response.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")
                         ?: throw IOException("Визуальная модель вернула ответ без message.")
                     val raw = message.opt("content")
