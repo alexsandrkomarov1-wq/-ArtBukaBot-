@@ -19,8 +19,8 @@
   camera.disabled=true;say("Запрашиваю доступ к камере и микрофону…");
   try{
    let selfieStopped=false;
-   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});}
-   catch(cameraError){if(!["NotReadableError","AbortError"].includes(cameraError?.name)||!window.KCIraMediaShare)throw cameraError;await window.KCIraMediaShare.stopCamera();selfieStopped=true;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:{echoCancellation:true,noiseSuppression:true}});}
+   try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:false});}
+   catch(cameraError){if(!["NotReadableError","AbortError"].includes(cameraError?.name)||!window.KCIraMediaShare)throw cameraError;await window.KCIraMediaShare.stopCamera();selfieStopped=true;stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:false});}
    preview.srcObject=stream;preview.hidden=false;await preview.play();
    const track=stream.getVideoTracks()[0];zoomCaps=track?.getCapabilities?.().zoom||null;if(zoom){zoom.disabled=!zoomCaps;if(zoomCaps){zoom.min=String(zoomCaps.min);zoom.max=String(zoomCaps.max);zoom.step=String(zoomCaps.step||.1);zoom.value=String(track.getSettings?.().zoom||zoomCaps.min);if(zoomValue)zoomValue.textContent=zoom.value+"×";}}
    camera.disabled=true;if(photo)photo.disabled=false;switchCamera.disabled=false;if(front)front.disabled=false;if(rear)rear.disabled=false;record.disabled=!window.MediaRecorder;stop.disabled=false;
@@ -32,7 +32,7 @@
  panel.addEventListener("click",event=>{if(event.target===panel)hidePanel();});
  document.addEventListener("keydown",event=>{if(event.key==="Escape"&&!panel.hidden)hidePanel();});
  camera.addEventListener("click",startCamera);
- if(photo)photo.addEventListener("click",async()=>{if(!stream||!preview.videoWidth||!window.KCIraMediaShare)return;const canvas=document.createElement("canvas");canvas.width=preview.videoWidth;canvas.height=preview.videoHeight;canvas.getContext("2d").drawImage(preview,0,0);const imageBlob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.92));if(!imageBlob){say("Не удалось создать фотографию.");return;}const file=new File([imageBlob],"irochka-walk-photo-"+Date.now()+".jpg",{type:"image/jpeg"});window.KCIraMediaShare.addToChat(file,"Фото с прогулки");say("Фото добавлено в чат. Его можно отдельно отправить через меню «Поделиться».");});
+ if(photo)photo.addEventListener("click",async()=>{if(!stream||!preview.videoWidth){say("Сначала включи камеру и дождись изображения.");return;}const canvas=document.createElement("canvas");canvas.width=preview.videoWidth;canvas.height=preview.videoHeight;canvas.getContext("2d").drawImage(preview,0,0);const imageBlob=await new Promise(resolve=>canvas.toBlob(resolve,"image/jpeg",.92));if(!imageBlob){say("Не удалось создать фотографию.");return;}const file=new File([imageBlob],"irochka-walk-photo-"+Date.now()+".jpg",{type:"image/jpeg"});if(window.KCIraMediaShare?.addToChat){window.KCIraMediaShare.addToChat(file,"Фото с прогулки");say("Фото добавлено в чат. Его можно отдельно отправить через меню «Поделиться».");}else{const objectUrl=URL.createObjectURL(imageBlob);const link=document.createElement("a");link.href=objectUrl;link.download=file.name;link.click();setTimeout(()=>URL.revokeObjectURL(objectUrl),30000);say("Фото создано и сохранено. Модуль публикации в чат недоступен.");}});
  async function chooseCamera(mode){if(!stream||recorder&&recorder.state!=="inactive")return;facing=mode;stopTracks();camera.disabled=false;await startCamera();}
  front?.addEventListener("click",()=>chooseCamera("user"));
  rear?.addEventListener("click",()=>chooseCamera("environment"));
