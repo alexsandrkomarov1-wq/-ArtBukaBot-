@@ -78,12 +78,12 @@
     try {
       let selfieStopped = false;
       try {
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       } catch (cameraError) {
         if (!["NotReadableError", "AbortError"].includes(cameraError && cameraError.name) || !window.KCIraMediaShare) throw cameraError;
         await window.KCIraMediaShare.stopCamera();
         selfieStopped = true;
-        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+        stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: facingMode }, width: { ideal: 1280 }, height: { ideal: 720 } }, audio: false });
       }
       preview.srcObject = stream;
       preview.hidden = false;
@@ -104,15 +104,23 @@
 
   cameraButton.addEventListener("click", startCamera);
   if (photoButton) photoButton.addEventListener("click", async () => {
-    if (!stream || !preview.videoWidth || !window.KCIraMediaShare) return;
+    if (!stream || !preview.videoWidth) { setStatus("Сначала включи камеру и дождись изображения."); return; }
     const canvas = document.createElement("canvas");
     canvas.width = preview.videoWidth; canvas.height = preview.videoHeight;
     canvas.getContext("2d").drawImage(preview, 0, 0);
     const blob = await new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", .92));
     if (!blob) { setStatus("Не удалось создать фотографию."); return; }
     const file = new File([blob], "ira-walk-photo-" + Date.now() + ".jpg", { type: "image/jpeg" });
-    window.KCIraMediaShare.addToChat(file, "Фото с прогулки");
-    setStatus("Фото добавлено в чат. Его можно отдельно отправить через меню «Поделиться».");
+    if (window.KCIraMediaShare?.addToChat) {
+      window.KCIraMediaShare.addToChat(file, "Фото с прогулки");
+      setStatus("Фото добавлено в чат. Его можно отдельно отправить через меню «Поделиться».");
+    } else {
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url; link.download = file.name; link.click();
+      setTimeout(() => URL.revokeObjectURL(url), 30000);
+      setStatus("Фото создано и сохранено. Модуль публикации в чат недоступен.");
+    }
   });
 
   async function chooseCamera(mode){if(!stream||recorder&&recorder.state!=="inactive")return;facingMode=mode;stopTracks();cameraButton.disabled=false;await startCamera();}
