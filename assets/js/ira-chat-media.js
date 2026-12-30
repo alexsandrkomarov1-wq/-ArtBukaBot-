@@ -113,6 +113,6 @@
  document.addEventListener("visibilitychange",()=>{if(document.hidden)stopCamera();});
  window.KCIraMediaShare={
   resolveCameraPermission(id,granted){const pending=cameraPermissionRequests.get(String(id));if(!pending)return;cameraPermissionRequests.delete(String(id));pending.resolve(Boolean(granted));},
-  shareFile,stopCamera,addToChat
+  shareFile,stopCamera,addToChat:addMessage
  };
 })();
