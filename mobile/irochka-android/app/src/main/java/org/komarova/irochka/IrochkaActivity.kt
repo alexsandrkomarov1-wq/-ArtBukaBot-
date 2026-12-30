@@ -189,6 +189,7 @@ class IrochkaActivity : ComponentActivity() {
      val host=uri.host?.lowercase(Locale.ROOT)
      if(uri.scheme!="http"||host !in setOf("127.0.0.1","localhost")||uri.port !in 1024..65535)throw SecurityException("Зрение Ирочки разрешено подключать только к локальному серверу 127.0.0.1/localhost.")
      val base=serverUrl.trim().trimEnd('/')
+     ensureVisionRuntime(base)
      val request=JSONObject(payloadJson)
      if(request.optString("model").isBlank()){
       val models=JSONObject(httpRequest("${base}/v1/models","GET",null,6000,10000))
@@ -660,6 +661,35 @@ class IrochkaActivity : ComponentActivity() {
   }
   val started=startService(intent)
   if(started==null)throw IOException("Android не смог передать команду сервису com.termux.app.RunCommandService.")
+ }
+ private fun ensureVisionRuntime(base:String){
+  fun ready():Boolean=runCatching{
+   val models=JSONObject(httpRequest("$"+"{base}/v1/models","GET",null,1000,1500))
+   val entries=models.optJSONArray("data")?:models.optJSONArray("models")
+   entries!=null&&entries.length()>0
+  }.getOrDefault(false)
+  if(ready())return
+  if(base !in setOf("http://127.0.0.1:8081","http://localhost:8081"))throw IOException("Визуальный сервер не отвечает на $base. Автозапуск Ирочки настроен на 127.0.0.1:8081.")
+  runVisionTermuxCommand("start")
+  repeat(30){Thread.sleep(1000);if(ready())return}
+  throw IOException("Ирочка не нашла готовую локальную vision-модель. Нужны GGUF-модель с поддержкой изображений и файл mmproj*.gguf в одной папке. Текстовая Qwen 2.5 Instruct не подходит; загрузка не выполнялась.")
+ }
+ private fun runVisionTermuxCommand(action:String){
+  if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED)throw SecurityException("Для автоматического запуска локального зрения нужно разрешение Termux «Run commands in Termux environment».")
+  val script=assets.open("termux/irochka-vision-control.sh").bufferedReader(Charsets.UTF_8).use{it.readText()}
+  val intent=Intent(TERMUX_ACTION).apply{
+   setClassName(TERMUX_PACKAGE,TERMUX_SERVICE)
+   putExtra("com.termux.RUN_COMMAND_PATH",TERMUX_BASH)
+   putExtra("com.termux.RUN_COMMAND_ARGUMENTS",arrayOf("-s","--",action))
+   putExtra("com.termux.RUN_COMMAND_STDIN",script)
+   putExtra("com.termux.RUN_COMMAND_WORKDIR",TERMUX_HOME)
+   putExtra("com.termux.RUN_COMMAND_RUNNER","app-shell")
+   putExtra("com.termux.RUN_COMMAND_BACKGROUND",true)
+   putExtra("com.termux.RUN_COMMAND_COMMAND_LABEL","Ирочка: запуск локального зрения")
+   putExtra("com.termux.RUN_COMMAND_COMMAND_DESCRIPTION","Запускает отдельную локальную мультимодальную модель на 127.0.0.1:8081. Не скачивает модели и не останавливает чужие процессы.")
+   putExtra("com.termux.RUN_COMMAND_COMMAND_HELP","Поместите совместимую GGUF vision-модель и mmproj*.gguf в одну папку ~/models. Требуется allow-external-apps=true и разрешение RUN_COMMAND.")
+  }
+  if(startService(intent)==null)throw IOException("Android не смог передать команду запуска локального зрения в Termux.")
  }
  private fun stopOwnedModel(force:Boolean=false){
   
