@@ -33,6 +33,7 @@
    else{const url=URL.createObjectURL(file),a=document.createElement("a");a.href=url;a.download=file.name||"komarova-media";a.click();setTimeout(()=>URL.revokeObjectURL(url),60000);alert("Системная отправка недоступна. Файл сохранён.");}
   }catch(error){if(error?.name!=="AbortError")alert("Не удалось открыть меню отправки: "+(error?.message||String(error)));}
  }
+ function addToChat(file,caption){ addMessage(file,caption); }
  function requestCameraPermission(){
   if(!window.IraAppBridge?.requestCameraPermission)return Promise.resolve(true);
   return new Promise((resolve,reject)=>{
