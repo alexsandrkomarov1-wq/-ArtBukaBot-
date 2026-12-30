@@ -64,7 +64,7 @@
    if(!navigator.mediaDevices?.getUserMedia)throw new Error("WebView не предоставляет getUserMedia. Проверь обновление Android System WebView.");
    const granted=await requestCameraPermission();
    if(!granted)throw new Error("Android не разрешил доступ к камере. Открой настройки Ирочки → Разрешения → Камера и разреши доступ.");
-   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}}});
+   stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:facing==="user"?"user":"environment"},width:{ideal:1280},height:{ideal:720}}});
    const track=stream.getVideoTracks()[0],caps=track?.getCapabilities?.()||{};
    zoomCapability=caps.zoom?{min:caps.zoom.min??1,max:caps.zoom.max??1,step:caps.zoom.step??0.1}:null;
    video.srcObject=stream;video.hidden=false;await video.play();
