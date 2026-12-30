@@ -186,3 +186,11 @@
 
 
 | CHG-0081 | 2026-12-31 | agent / silent local model startup | IROCHKA-SILENT-LOCAL-QWEN-STARTUP | CODE_COMMITTED_CI_PENDING | Уточнён запуск локального текстового движка отдельной «Ирочки»: Android уже передаёт встроенный shell-контроллер через Termux RunCommandService в фоновом режиме, без открытия интерактивного окна терминала; модель обслуживает локальный HTTP API на 127.0.0.1:8080, а ответ возвращается нативным bridge в чат. В контроллере добавлен приоритет точного существующего файла ~/models/qwen2.5-1.5b-instruct-q4_k_m.gguf, затем сохраняется ранее настроенный model.path и только после этого применяется поиск уже имеющихся GGUF в локальных каталогах. Скачивание, копирование и сетевой поиск модели не выполняются; исправлен регрессионный тест, чтобы проверять этот приоритет. | Files: mobile/irochka-android/app/src/main/assets/termux/irochka-llama-control.sh, scripts/check_irochka_standalone.py. Commits: 476631d7f5d38da83514eb5474af176517254af4, 1a03fae7ed62969e36ae0e539618dfd6e322852b. | Ожидается PR CI, Kotlin/Android APK build и regression suite. Это всё ещё фоновый Termux runtime, а не встроенная в APK библиотека llama.cpp; пользователь не должен открывать терминал вручную. Не считать runtime проверенным на Samsung M55 до установки APK, проверки RUN_COMMAND, наличия модели по точному пути, ответа /v1/models и реального тестового чата без сети. |
+
+
+## CHG-0082 — Consent-gated AI provider chain (2026-12-31)
+- Added server-side provider priority: OpenAI (ChatGPT API) → DeepSeek → Cloudflare Workers AI, using Cloudflare Worker secrets only.
+- Provider keys are never sent to the browser or packaged APK. Existing generic OpenAI-compatible configuration remains supported.
+- The browser still requires Google owner authentication and explicit per-message cloud consent; local Qwen/Firn/PocketPal paths remain separate and unchanged.
+- UI now warns when configured cloud providers may incur API charges. OpenAI/DeepSeek are not active until their secrets are explicitly configured in Cloudflare; ChatGPT Free subscription does not provide API credits.
+- Validation: GitHub Actions for the current PR head are running; no production deployment or device verification is claimed.
