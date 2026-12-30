@@ -106,6 +106,14 @@ class IrochkaActivity : ComponentActivity() {
   else{speechRecognizer?.cancel();notifyJs("onError","Служба распознавания Android не вернула текст за 20 секунд. Проверь выбранную службу распознавания и русский языковой пакет.")}
  }
  private val requestMicPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->if(granted)startRecognition()else notifyJs("onError","Разрешение на микрофон не выдано.")}
+ private var pendingCameraPermissionCallback=""
+ private val requestCameraHardwarePermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
+  val callback=pendingCameraPermissionCallback
+  pendingCameraPermissionCallback=""
+  if(callback.isNotBlank())runOnUiThread{
+   webView?.evaluateJavascript("window.KCIraMediaShare&&window.KCIraMediaShare.resolveCameraPermission(${JSONObject.quote(callback)},${granted})",null)
+  }
+ }
  private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
   if(granted){
    termuxPermissionSettingsOpened=false
@@ -160,6 +168,19 @@ class IrochkaActivity : ComponentActivity() {
    }.getOrElse{error->notifyJs("onStatusMessage","Не удалось подготовить файл к отправке: "+(error.message?:"ошибка"));false}
   }
   @JavascriptInterface fun getPermissionStatus():String=permissionSnapshot().toString()
+  @JavascriptInterface fun requestCameraPermission(callbackId:String){
+   if(callbackId.isBlank()||callbackId.length>80)return
+   runOnUiThread{
+    if(permissionGranted(Manifest.permission.CAMERA)){
+     webView?.evaluateJavascript("window.KCIraMediaShare&&window.KCIraMediaShare.resolveCameraPermission(${JSONObject.quote(callbackId)},true)",null)
+    }else if(pendingCameraPermissionCallback.isNotBlank()){
+     webView?.evaluateJavascript("window.KCIraMediaShare&&window.KCIraMediaShare.resolveCameraPermission(${JSONObject.quote(callbackId)},false)",null)
+    }else{
+     pendingCameraPermissionCallback=callbackId
+     requestCameraHardwarePermission.launch(Manifest.permission.CAMERA)
+    }
+   }
+  }
   @JavascriptInterface fun requestDevicePermissions(){runOnUiThread{this@IrochkaActivity.launchDevicePermissionRequest()}}
   @JavascriptInterface fun requestTermuxAccess(){runOnUiThread{this@IrochkaActivity.requestTermuxPermissionHelp()}}
   @JavascriptInterface fun openApplicationSettings(){runOnUiThread{this@IrochkaActivity.launchApplicationSettings()}}
@@ -772,6 +793,7 @@ class IrochkaActivity : ComponentActivity() {
  override fun onDestroy(){
   mainHandler.removeCallbacks(recognitionTimeout);mainHandler.removeCallbacks(recognitionFallback);speechRecognizer?.cancel();speechRecognizer?.destroy();speechRecognizer=null
   textToSpeech?.stop();textToSpeech?.shutdown();textToSpeech=null
+  pendingMediaPermission?.deny();pendingMediaPermission=null;pendingMediaResources=null;pendingCameraPermissionCallback=""
   if(modelStartedByIra)runCatching{stopOwnedModel()}
   worker.shutdownNow();webView?.let{it.stopLoading();it.removeJavascriptInterface("IraAppBridge");it.destroy()};webView=null
   super.onDestroy()
