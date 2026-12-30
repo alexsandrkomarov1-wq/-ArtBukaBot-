@@ -16,7 +16,7 @@
  function resetReview(){blob=null;url=null;if(share)share.disabled=true;reviewPlayer.removeAttribute("src");reviewPlayer.load();review.hidden=true;published=false;publish.disabled=false;pause.textContent="Пауза";}
  async function startCamera(){
   if(!navigator.mediaDevices?.getUserMedia){say("Камера недоступна. Открой приложение в защищённом контексте.");return;}
-  camera.disabled=true;say("Запрашиваю доступ к камере и микрофону…");
+  camera.disabled=true;say("Запрашиваю доступ к камере…");
   try{
    let selfieStopped=false;
    try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:{ideal:facing},width:{ideal:1280},height:{ideal:720}},audio:false});}
@@ -24,7 +24,7 @@
    preview.srcObject=stream;preview.hidden=false;await preview.play();
    const track=stream.getVideoTracks()[0];zoomCaps=track?.getCapabilities?.().zoom||null;if(zoom){zoom.disabled=!zoomCaps;if(zoomCaps){zoom.min=String(zoomCaps.min);zoom.max=String(zoomCaps.max);zoom.step=String(zoomCaps.step||.1);zoom.value=String(track.getSettings?.().zoom||zoomCaps.min);if(zoomValue)zoomValue.textContent=zoom.value+"×";}}
    camera.disabled=true;if(photo)photo.disabled=false;switchCamera.disabled=false;if(front)front.disabled=false;if(rear)rear.disabled=false;record.disabled=!window.MediaRecorder;stop.disabled=false;
-   say(selfieStopped?"Телефон не поддержал одновременную работу камер. Фронтальное окно выключено, задняя камера готова к прогулке.":"Камера и микрофон включены. Можно начинать съёмку.");
+   say(selfieStopped?"Телефон не поддержал одновременную работу камер. Фронтальное окно выключено, задняя камера готова к съёмке без звука.":"Камера включена. Съёмка видео будет без звука.");
   }catch(error){stopTracks();camera.disabled=false;say(error?.name==="NotAllowedError"?"Нужно разрешить камеру и микрофон в настройках приложения.":"Не удалось включить камеру: "+(error?.message||"ошибка устройства"));}
  }
  open.addEventListener("click",showPanel);
@@ -51,7 +51,7 @@
     say("Запись готова. Просмотри ролик, затем нажми «Отправить видео…» или добавь его в чат.");
    });
    recorder.start(1000);record.disabled=true;pause.disabled=false;stop.disabled=false;switchCamera.disabled=true;
-   say("Идёт запись видео со звуком.");
+   say("Идёт запись видео без звука.");
   }catch(error){say("Не удалось начать запись: "+(error?.message||String(error)));}
  });
  pause.addEventListener("click",()=>{if(!recorder)return;if(recorder.state==="recording"){recorder.pause();pause.textContent="Продолжить";say("Запись приостановлена.");}else if(recorder.state==="paused"){recorder.resume();pause.textContent="Пауза";say("Запись продолжается.");}});
