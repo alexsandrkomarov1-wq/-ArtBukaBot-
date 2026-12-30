@@ -310,14 +310,32 @@ function aiOwnerAllowed(identity, env) {
   return Boolean(identity?.email && aiAllowedEmails(env).includes(String(identity.email).toLowerCase()));
 }
 function aiProviderConfig(env) {
-  const provider = String(env.AI_PROVIDER || "cloudflare-workers-ai").trim().toLowerCase();
-  const model = String(env.AI_MODEL || "@cf/zai-org/glm-4.7-flash").trim();
   const ownerConfigured = aiAllowedEmails(env).length > 0;
   const googleConfigured = Boolean(env.GOOGLE_OAUTH_CLIENT_ID);
-  if (provider === "cloudflare-workers-ai") {
-    return { provider, model, configured: Boolean(env.AI && model && ownerConfigured && googleConfigured) };
-  }
-  if (provider === "openai-compatible") {
+  const providers = [];
+  const openAiKey = String(env.OPENAI_API_KEY || "").trim();
+  const deepSeekKey = String(env.DEEPSEEK_API_KEY || "").trim();
+  const legacyProvider = String(env.AI_PROVIDER || "").trim().toLowerCase();
+
+  // Paid providers are only reachable through the per-message cloud-consent gate in the client.
+  // Never place provider keys in browser code or APK assets.
+  if (openAiKey) providers.push({
+    provider: "openai",
+    model: String(env.OPENAI_MODEL || "gpt-4.1-mini").trim(),
+    endpoint: "https://api.openai.com/v1/chat/completions",
+    apiKey: openAiKey,
+    mayIncurCharges: true
+  });
+  if (deepSeekKey) providers.push({
+    provider: "deepseek",
+    model: String(env.DEEPSEEK_MODEL || "deepseek-chat").trim(),
+    endpoint: "https://api.deepseek.com/chat/completions",
+    apiKey: deepSeekKey,
+    mayIncurCharges: true
+  });
+
+  // Preserve the existing generic OpenAI-compatible configuration for deployments already using it.
+  if (!providers.length && legacyProvider === "openai-compatible") {
     const base = String(env.AI_BASE_URL || "").trim();
     let endpoint = "";
     try {
@@ -328,9 +346,29 @@ function aiProviderConfig(env) {
         endpoint = parsed.toString().replace(/\/+$/, "") + "/chat/completions";
       }
     } catch {}
-    return { provider, model, endpoint, configured: Boolean(endpoint && model && env.AI_API_KEY && ownerConfigured && googleConfigured) };
+    if (endpoint && env.AI_API_KEY) providers.push({
+      provider: "openai-compatible",
+      model: String(env.AI_MODEL || "").trim(),
+      endpoint,
+      apiKey: String(env.AI_API_KEY),
+      mayIncurCharges: true
+    });
   }
-  return { provider, model, configured: false };
+
+  const workersModel = String(env.AI_MODEL || "@cf/zai-org/glm-4.7-flash").trim();
+  if (env.AI && workersModel) providers.push({
+    provider: "cloudflare-workers-ai",
+    model: workersModel,
+    mayIncurCharges: false
+  });
+
+  return {
+    providers,
+    provider: providers.map(item => item.provider).join(" → "),
+    model: providers.map(item => item.model).join(" → "),
+    configured: Boolean(providers.length && ownerConfigured && googleConfigured),
+    mayIncurCharges: providers.some(item => item.mayIncurCharges)
+  };
 }
 async function handleAiChat(request, identity, env) {
   if (!aiOwnerAllowed(identity, env)) throw new Error("AI internet mode is not authorized for this Google account");
@@ -346,44 +384,51 @@ async function handleAiChat(request, identity, env) {
     { role: "system", content: "Ты Ирочка, русскоязычный помощник KOMAROVA_CORE. Отвечай естественно и доброжелательно, не выдумывай факты. Выполняй просьбы рассказать историю, сказку, сочинить стихотворение, объяснить тему и поддержать разговор прямо в чате. Не перенаправляй творческие запросы на страницы сайта и не отвечай общим приветствием вместо выполнения конкретной просьбы. Если запрос неясен, задай один короткий уточняющий вопрос. Пользователь может просить о свободном разговоре, вопросах и объяснениях, историях и сказках, творческих текстах, справочной информации и навигации по разделам KOMAROVA_CORE. Для перехода по сайту требуется явная команда открыть или перейти. История диалога, файлы и память браузера не передаются этому провайдеру. У тебя нет доступа к локальным файлам или устройствам пользователя." },
     { role: "user", content: prompt }
   ];
-  try {
-    let answer = "";
-    if (config.provider === "cloudflare-workers-ai") {
-      const result = await env.AI.run(config.model, {
-        messages,
-        max_completion_tokens: 700,
-        temperature: 0.65,
-        chat_template_kwargs: { enable_thinking: false }
-      });
-      answer = result?.response ?? result?.choices?.[0]?.message?.content ?? "";
-      if (Array.isArray(answer)) answer = answer.map(part => part?.text || "").join("");
-    } else if (config.provider === "openai-compatible") {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 30000);
-      try {
-        const upstream = await fetch(config.endpoint, {
-          method: "POST",
-          headers: { "Authorization": "Bearer " + env.AI_API_KEY, "Content-Type": "application/json", "Accept": "application/json" },
-          body: JSON.stringify({ model: config.model, messages, max_tokens: 700, temperature: 0.65 }),
-          redirect: "error",
-          signal: controller.signal,
+  const failures = [];
+  for (const provider of config.providers) {
+    try {
+      let answer = "";
+      if (provider.provider === "cloudflare-workers-ai") {
+        const result = await env.AI.run(provider.model, {
+          messages,
+          max_completion_tokens: 700,
+          temperature: 0.65,
+          chat_template_kwargs: { enable_thinking: false }
         });
-        if (!upstream.ok) throw new Error("Configured AI provider returned HTTP " + upstream.status);
-        const result = await upstream.json();
-        answer = result?.choices?.[0]?.message?.content ?? "";
-        if (Array.isArray(answer)) answer = answer.map(part => part?.text || "").join("");
-      } finally { clearTimeout(timeout); }
-    } else {
-      throw new Error("Unsupported AI provider");
+        answer = result?.response ?? result?.choices?.[0]?.message?.content ?? "";
+      } else {
+        const controller = new AbortController();
+        const timeout = setTimeout(() => controller.abort(), 30000);
+        try {
+          const upstream = await fetch(provider.endpoint, {
+            method: "POST",
+            headers: { "Authorization": "Bearer " + provider.apiKey, "Content-Type": "application/json", "Accept": "application/json" },
+            body: JSON.stringify({ model: provider.model, messages, max_tokens: 700, temperature: 0.65 }),
+            redirect: "error",
+            signal: controller.signal,
+          });
+          if (!upstream.ok) throw new Error("HTTP " + upstream.status);
+          const result = await upstream.json();
+          answer = result?.choices?.[0]?.message?.content ?? "";
+        } finally { clearTimeout(timeout); }
+      }
+      if (Array.isArray(answer)) answer = answer.map(part => part?.text || "").join("");
+      if (typeof answer !== "string" || !answer.trim()) throw new Error("empty answer");
+      return {
+        ok: true,
+        mode: "internet",
+        provider: provider.provider,
+        model: provider.model,
+        text: answer.slice(0, 8000),
+        fallbackUsed: failures.length > 0,
+        previousProviderErrors: failures
+      };
+    } catch (error) {
+      failures.push(provider.provider + ": " + (error?.name === "AbortError" ? "timeout" : String(error?.message || error).slice(0, 180)));
     }
-    if (typeof answer !== "string" || !answer.trim()) throw new Error("AI provider returned an empty answer");
-    return { ok: true, mode: "internet", provider: config.provider, model: config.model, text: answer.slice(0, 8000) };
-  } catch (error) {
-    if (error?.name === "AbortError") throw new Error("AI provider timed out");
-    throw error;
   }
+  throw new Error("Все разрешённые интернет-провайдеры недоступны: " + failures.join("; "));
 }
-
 
 function researchDecodeHtml(value) {
   return String(value || "")
@@ -580,6 +625,8 @@ export default {
         clientId: env.GOOGLE_OAUTH_CLIENT_ID || "",
         provider: config.provider,
         model: config.configured ? config.model : "",
+        providers: config.configured ? config.providers.map(item => ({ provider: item.provider, model: item.model })) : [],
+        mayIncurCharges: config.mayIncurCharges,
         privacy: "single_prompt_only_no_history",
       }, 200, headers);
     }
