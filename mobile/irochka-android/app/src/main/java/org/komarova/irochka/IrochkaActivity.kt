@@ -181,6 +181,25 @@ class IrochkaActivity : ComponentActivity() {
     deliverChat(callbackId,result)
    }
   }
+  @JavascriptInterface fun analyzeImage(payloadJson:String,serverUrl:String,callbackId:String){
+   if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>12000000)return
+   worker.execute{
+    val result=runCatching{
+     val uri=Uri.parse(serverUrl.trim().trimEnd('/'))
+     val host=uri.host?.lowercase(Locale.ROOT)
+     if(uri.scheme!="http"||host !in setOf("127.0.0.1","localhost")||uri.port !in 1024..65535)throw SecurityException("Зрение Ирочки разрешено подключать только к локальному серверу 127.0.0.1/localhost.")
+     val base=serverUrl.trim().trimEnd('/')
+     val response=JSONObject(httpRequest("$"+"{base}/v1/chat/completions","POST",payloadJson,8000,180000))
+     val message=response.optJSONArray("choices")?.optJSONObject(0)?.optJSONObject("message")?:throw IOException("Визуальная модель вернула ответ без message.")
+     val raw=message.opt("content")
+     val text=when(raw){is String->raw;is JSONArray->buildString{for(index in 0 until raw.length())append(raw.optJSONObject(index)?.optString("text").orEmpty())};else->""}.trim()
+     if(text.isBlank())throw IOException("Визуальная модель вернула пустой результат.")
+     JSONObject().put("ok",true).put("model",response.optString("model","local-vision")).put("text",text).put("mode","local-vision")
+    }.getOrElse{error->JSONObject().put("ok",false).put("error",error.message?:"Не удалось выполнить локальный визуальный анализ.")}
+    val js="window.KCIraVision&&window.KCIraVision.resolveNativeAnalysis(${JSONObject.quote(callbackId)},$result)"
+    runOnUiThread{webView?.evaluateJavascript(js,null)}
+   }
+  }
   @JavascriptInterface fun researchWeb(query:String,callbackId:String){
    if(callbackId.isBlank()||callbackId.length>80||query.isBlank()||query.length>400)return
    worker.execute{
