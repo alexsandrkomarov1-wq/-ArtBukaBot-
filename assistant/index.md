@@ -166,4 +166,4 @@ html.kc-ira-embedded .assistant-connect-wrap{display:none!important}
 <script src="{{ '/assets/js/ira-assistant-settings.js' | relative_url }}?v=20261226-ira-settings-1" defer></script>
 <script src="{{ '/assets/js/ira-child-mode.js' | relative_url }}?v=20261226-child-mode-catalog-1" defer></script>
 <script src="{{ '/assets/js/ira-vision.js' | relative_url }}?v=20261231-local-vision-1" defer></script>
-<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261231-vision-attach-1" defer></script>
+<script src="{{ '/assets/js/ira-chat-media.js' | relative_url }}?v=20261231-add-to-chat-fix-1" defer></script>
