@@ -42,6 +42,7 @@ import android.util.Base64
 import java.net.HttpURLConnection
 import java.net.URL
 import java.net.InetAddress
+import java.util.Locale
 import java.util.concurrent.Executors
 
 class IrochkaActivity : ComponentActivity() {
