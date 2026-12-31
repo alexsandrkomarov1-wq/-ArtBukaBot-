@@ -70,6 +70,12 @@ function init(){
  $("ira-ai-cloud-consent")?.addEventListener("change",e=>{if(e.target.checked)status("Согласие относится к облачной отправке текущего сообщения. История не отправляется.","warning");});
  loadConfig();
 }
-window.KCIraAI={ask,refreshConfig:loadConfig,signIn:startSignIn};
+async function browserChat(prompt){
+ if(!config)await loadConfig();
+ const freeOnly=Array.isArray(config?.providers)&&config.providers.length===1&&config.providers[0]?.provider==="cloudflare-workers-ai"&&!config.mayIncurCharges;
+ if(!config?.configured||!freeOnly)throw new Error("Бесплатный браузерный ИИ не настроен: требуется только Cloudflare Workers AI на бесплатной квоте. Платные провайдеры заблокированы.");
+ return cloud(String(prompt||"").trim());
+}
+window.KCIraAI={ask,browserChat,refreshConfig:loadConfig,signIn:startSignIn};
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",init);else init();
 })();
