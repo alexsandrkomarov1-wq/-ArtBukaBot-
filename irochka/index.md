@@ -138,22 +138,50 @@ let busy=false,callbackCounter=0,directRequestId=null,chatTimeout=null,internetM
 function setMode(mode,label){stage.classList.toggle("is-speaking",mode==="speaking");stage.classList.toggle("is-listening",mode==="listening");window.KCIraAvatarMotion?.setState(mode);state.textContent=label||({idle:"Ожидаю разговора",listening:"Слушаю тебя",thinking:"Думаю…",speaking:"Говорю"}[mode]||"Готова");}
 function addMessage(role,text,error=false){const node=document.createElement("div");node.className="msg "+(role==="user"?"user":"bot")+(error?" error":"");node.textContent=String(text||"");messages.appendChild(node);messages.scrollTop=messages.scrollHeight;return node;}
 function setBusy(value){busy=value;send.disabled=value;input.disabled=value;}
+async function dispatchBrowserBuiltInAI(payload,id){
+ let session=null;
+ try{
+  const api=window.LanguageModel||window.ai?.languageModel;
+  if(!api||typeof api.create!=="function")throw new Error("Встроенный ИИ Google Chrome (Prompt API) недоступен в этом браузере. Локальный Termux на сайте не запускается.");
+  const request=JSON.parse(payload),items=Array.isArray(request.messages)?request.messages:[];
+  const prompts=items.filter(item=>item&&["system","user","assistant"].includes(item.role)&&typeof item.content==="string");
+  const last=prompts.pop();
+  if(!last||last.role!=="user")throw new Error("Не удалось подготовить сообщение для встроенного ИИ браузера.");
+  session=await api.create({initialPrompts:prompts.map(item=>({role:item.role,content:item.content}))});
+  const answer=String(await session.prompt(last.content)||"").trim();
+  if(!answer)throw new Error("Встроенный ИИ браузера вернул пустой ответ.");
+  window.IraApp.resolveChat(id,{ok:true,text:answer,model:"встроенный ИИ Google Chrome"});
+ }catch(error){
+  window.IraApp.resolveChat(id,{ok:false,error:String(error?.message||error)});
+ }finally{try{session?.destroy?.();}catch(_){}}
+}
 async function dispatchChat(payload,id){
  if(bridge&&typeof bridge.chat==="function"){bridge.chat(payload,id);return;}
- const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),170000);
- try{const response=await fetch(ROUTING.local.chat,{method:"POST",mode:"cors",credentials:"omit",headers:{"Content-Type":"application/json"},body:payload,signal:controller.signal,cache:"no-store"});
- const raw=await response.text();let data={};try{data=raw?JSON.parse(raw):{};}catch(_){}
- if(!response.ok)throw new Error("Локальный сервер ответил HTTP "+response.status+": "+String(data.error?.message||data.message||raw||response.statusText).slice(0,500));
- const answer=String(data.choices?.[0]?.message?.content||data.choices?.[0]?.text||"").trim();if(!answer)throw new Error("Сервер доступен, но вернул пустой ответ. Проверь формат OpenAI API и журнал llama-server.");
- window.IraApp.resolveChat(id,{ok:true,text:answer,model:data.model||"локальная модель"});
- }catch(error){const detail=error.name==="AbortError"?"Истекло ожидание ответа локальной модели (170 секунд).":error instanceof TypeError?"Браузер не смог обратиться к 127.0.0.1:8080. Проверь запуск llama-server и CORS для GitHub Pages. Браузер не может сам запускать Termux.":String(error.message||error);window.IraApp.resolveChat(id,{ok:false,error:detail});}
- finally{clearTimeout(timer);}
+ await dispatchBrowserBuiltInAI(payload,id);
 }
 async function checkBrowserLocalRuntime(){
  if(bridge&&typeof bridge.checkConnection==="function"){bridge.checkConnection("startup-"+Date.now());return;}
- try{const response=await fetch(ROUTING.local.models,{method:"GET",mode:"cors",credentials:"omit",cache:"no-store",signal:AbortSignal.timeout(4500)});if(!response.ok)throw new Error("HTTP "+response.status);
- const data=await response.json(),model=data.data?.[0]?.id||"локальная модель";status.textContent="Локальный сервер доступен · "+model;setMode("idle","Локальная модель подключена");$("power").textContent="Локальный ИИ подключён";$("power").disabled=true;
- }catch(error){status.textContent=error instanceof TypeError?"Браузер не видит 127.0.0.1:8080 · проверь сервер и CORS":"Локальный сервер пока не отвечает · "+String(error.message||error);setMode("idle","Ожидаю локальный сервер");$("power").textContent="Проверить локальный ИИ";$("power").disabled=false;}
+ const api=window.LanguageModel||window.ai?.languageModel;
+ if(!api||typeof api.create!=="function"){
+  status.textContent="Встроенный ИИ Chrome не обнаружен · локальный Termux доступен только в Android-приложении";
+  setMode("idle","Ожидаю встроенный ИИ браузера");
+  $("power").textContent="Проверить ИИ браузера";$("power").disabled=false;return;
+ }
+ try{
+  const availability=typeof api.availability==="function"?await api.availability():"available";
+  if(availability==="unavailable"){
+   status.textContent="Встроенная модель Chrome недоступна на этом устройстве";
+   setMode("idle","Модель браузера недоступна");
+  }else{
+   status.textContent=availability==="available"?"Встроенный ИИ Chrome доступен":"Встроенный ИИ Chrome подготовится при первом сообщении";
+   setMode("idle",availability==="available"?"Встроенный ИИ браузера готов":"Ожидаю первое сообщение для подготовки модели");
+  }
+  $("power").textContent="ИИ браузера · "+availability;$("power").disabled=availability==="available";
+ }catch(error){
+  status.textContent="Не удалось проверить встроенный ИИ Chrome: "+String(error.message||error);
+  setMode("idle","Проверка ИИ браузера не завершена");
+  $("power").textContent="Повторить проверку ИИ";$("power").disabled=false;
+ }
 }
 const SKY_ATLAS_URL="https://alexsandrkomarov1-wq.github.io/-ArtBukaBot-/sky-atlas/";
 const ZODIAC=[["Овен",3,21],["Телец",4,20],["Близнецы",5,21],["Рак",6,21],["Лев",7,23],["Дева",8,23],["Весы",9,23],["Скорпион",10,23],["Стрелец",11,22],["Козерог",12,22],["Водолей",1,20],["Рыбы",2,19]];
