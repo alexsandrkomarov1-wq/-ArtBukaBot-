@@ -157,7 +157,7 @@ async function dispatchBrowserBuiltInAI(payload,id){
   const prompts=items.filter(item=>item&&["system","user","assistant"].includes(item.role)&&typeof item.content==="string");
   const last=prompts.pop();
   if(!last||last.role!=="user")throw new Error("Не удалось подготовить сообщение для встроенного ИИ браузера.");
-  session=await api.create({initialPrompts:prompts.map(item=>({role:item.role,content:item.content}))});
+  session=await api.create({expectedInputs:[{type:"text",languages:["ru"]}],expectedOutputs:[{type:"text",languages:["ru"]}],initialPrompts:prompts.map(item=>({role:item.role,content:item.content}))});
   const answer=String(await session.prompt(last.content)||"").trim();
   if(!answer)throw new Error("Встроенный ИИ браузера вернул пустой ответ.");
   window.IraApp.resolveChat(id,{ok:true,text:answer,model:"встроенный ИИ Google Chrome"});
@@ -178,7 +178,7 @@ async function checkBrowserLocalRuntime(){
   $("power").textContent="Проверить ИИ браузера";$("power").disabled=false;return;
  }
  try{
-  const availability=typeof api.availability==="function"?await api.availability():"available";
+  const availability=typeof api.availability==="function"?await api.availability({expectedInputs:[{type:"text",languages:["ru"]}],expectedOutputs:[{type:"text",languages:["ru"]}]}):"available";
   if(availability==="unavailable"){
    status.textContent="Встроенная модель Chrome недоступна на этом устройстве";
    setMode("idle","Модель браузера недоступна");
@@ -327,7 +327,7 @@ async function sendText(value){
  }
  let browserNativeReady=Boolean(window.LanguageModel||window.ai?.languageModel);
  if(!bridge&&browserNativeReady){
-  try{const api=window.LanguageModel||window.ai?.languageModel;if(typeof api.availability==="function")browserNativeReady=(await api.availability())!=="unavailable";}catch(_){browserNativeReady=false;}
+  try{const api=window.LanguageModel||window.ai?.languageModel;if(typeof api.availability==="function")browserNativeReady=(await api.availability({expectedInputs:[{type:"text",languages:["ru"]}],expectedOutputs:[{type:"text",languages:["ru"]}]}))!=="unavailable";}catch(_){browserNativeReady=false;}
  }
  if(!bridge&&!browserNativeReady){
   setMode("thinking","Подключаю бесплатный браузерный ИИ…");status.textContent="Отправляется только текущее текстовое сообщение после согласия.";
