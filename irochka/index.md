@@ -232,7 +232,7 @@ function reportRuntimeError(message,announce=true){
  const permissionBlocked=/RUN_COMMAND|доступ к Termux|разрешени[ея].*Termux|Termux.*разрешени/i.test(detail);
  if(!permissionBlocked)addMessage("assistant",detail+"\n\nПроверка локального движка: открой Termux и выполни команды ниже. Они только читают список моделей, расположение движка и журнал.",true);
  if(permissionBlocked){
-  addMessage("assistant",detail+"\n\nДля локального запуска нужен доступ «Run commands in Termux environment» в дополнительных разрешениях Android. Нажми «Запустить ИИ», чтобы открыть системную страницу разрешений.",true);
+  addMessage("assistant",detail+"\n\nAndroid должен запросить разрешение Termux автоматически. Если системное окно не появилось или доступ был отклонён, открой ⚙ → «Разрешить управление Termux» и включи «Run commands in Termux environment» в дополнительных разрешениях. После выдачи повтори сообщение.",true);
   status.textContent="Нужно разрешение Termux · нажми «Запустить ИИ»";
  }else{
   const pre=document.createElement("pre");pre.className="msg bot";pre.textContent=diagnosticCommands();pre.style.maxWidth="100%";pre.style.fontSize="11px";pre.style.whiteSpace="pre-wrap";messages.appendChild(pre);

@@ -93,6 +93,7 @@ class IrochkaActivity : ComponentActivity() {
  @Volatile private var modelStartedByIra=false
  @Volatile private var activeServerUrl:String?=null
  @Volatile private var activeRequests=0
+ @Volatile private var pendingTermuxChat:Pair<String,String>?=null
  private val worker=Executors.newSingleThreadExecutor()
  private val mainHandler=Handler(Looper.getMainLooper())
  private var partialRecognitionText=""
@@ -113,20 +114,6 @@ class IrochkaActivity : ComponentActivity() {
   pendingCameraPermissionCallback=""
   if(callback.isNotBlank())runOnUiThread{
    webView?.evaluateJavascript("window.KCIraMediaShare&&window.KCIraMediaShare.resolveCameraPermission(${JSONObject.quote(callback)},${granted})",null)
-  }
- }
- private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
-  if(granted){
-   termuxPermissionSettingsOpened=false
-   if(startRuntimeAfterTermuxGrant)startOwnedRuntimeAfterPermission()
-   else notifyJs("onStatusMessage","Разрешение Termux выдано. Теперь Ирочка может самостоятельно запускать и останавливать собственный локальный сервер.")
-  }else{
-   // Keep the user on the Ira permission dashboard. Samsung App Info often lists
-   // only standard runtime permissions and does not expose Termux's custom permission.
-   // The dedicated dashboard button remains available for an explicit retry.
-   termuxPermissionSettingsOpened=false
-   startRuntimeAfterTermuxGrant=false
-   notifyJs("onError","Разрешение Termux не выдано. Оно отдельное и может не отображаться в обычном списке «Разрешения» Android. Вернись в настройки Ирочки → ⚙ и нажми «Разрешить управление Termux», чтобы повторить запрос.")
   }
  }
  private val requestAppPermissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ _ -> notifyJs("onPermissionsChanged",permissionSnapshot().toString()) }
@@ -189,14 +176,19 @@ class IrochkaActivity : ComponentActivity() {
    if(callbackId.isBlank()||callbackId.length>80||payloadJson.length>24000)return
    worker.execute{
     activeRequests++
+    if(discoverModelServer()==null&&!permissionGranted(TERMUX_PERMISSION)){
+     runOnUiThread{
+      pendingTermuxChat=payloadJson to callbackId
+      startRuntimeAfterTermuxGrant=true
+      notifyJs("onStatusMessage","Для первого локального ответа Android запрашивает разрешение Termux. После подтверждения Ирочка запустит установленную Qwen и продолжит это сообщение.")
+      requestTermuxPermissionHelp()
+     }
+     activeRequests--
+     return@execute
+    }
     val result=runCatching{
      // Reuse an already-running local API (including PocketPal/llama.cpp) without requiring Termux control permission.
-     if(discoverModelServer()==null){
-      if(checkSelfPermission(TERMUX_PERMISSION)!=PackageManager.PERMISSION_GRANTED){
-       throw SecurityException("Локальный сервер не найден. Чат открыт, но для автоматического запуска модели нужно разрешение Termux «Run commands in Termux environment».")
-      }
-      ensureLocalServer()
-     }
+     if(discoverModelServer()==null)ensureLocalServer()
      requestLocalChat(payloadJson)
     }.getOrElse{e->JSONObject().put("ok",false).put("error",e.message?:"Не удалось обратиться к локальной модели.")}
     activeRequests--
@@ -423,32 +415,48 @@ class IrochkaActivity : ComponentActivity() {
  }
  private fun requestTermuxPermissionHelp(){
   if(!packageInstalled(TERMUX_PACKAGE)){
-   notifyJs("onError","Termux не найден (пакет com.termux). Установи и открой Termux один раз. Файлы модели Ирочки не затрагиваются.")
+   val message="Termux не найден (пакет com.termux). Установи и один раз открой Termux. Файлы модели Ирочки не затрагиваются."
+   if(!failPendingTermuxChat(message))notifyJs("onError",message)
    return
   }
-  if(checkSelfPermission(TERMUX_PERMISSION)==PackageManager.PERMISSION_GRANTED){
-   notifyJs("onStatusMessage","Разрешение Termux уже выдано. Проверяю и запускаю локальный runtime…")
-   worker.execute{
-    val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Команда Termux завершилась, но модель не появилась в /v1/models.")}
-    runOnUiThread{if(result.isSuccess)notifyJs("onModelStarted","Локальная модель запущена: ${result.getOrThrow()}")else notifyJs("onError",result.exceptionOrNull()?.message?:"Не удалось запустить локальную модель.")}
-   }
+  if(permissionGranted(TERMUX_PERMISSION)){
+   startOwnedRuntimeAfterPermission()
    return
   }
-  notifyJs("onStatusMessage","Ирочка запрашивает у Android разрешение Run commands in Termux environment.")
-  runCatching{requestTermuxPermission.launch(TERMUX_PERMISSION)}.onFailure{error->
-   termuxPermissionSettingsOpened=true
-   notifyJs("onError","Системный запрос RUN_COMMAND не открылся: ${error.javaClass.simpleName}: ${error.message?: "без подробностей"}. Открываю настройки разрешений Ирочки.")
-   launchApplicationSettings()
-  }
+  // Termux documents RUN_COMMAND as an app-info Additional permission, not a normal runtime prompt.
+  // Open Irochka App Info directly; onResume() rechecks the grant and resumes the queued chat.
+  termuxPermissionSettingsOpened=true
+  notifyJs("onStatusMessage","Открываю разрешения Ирочки. Включи «Run commands in Termux environment» в разделе «Дополнительные разрешения», затем вернись сюда.")
+  launchApplicationSettings()
+ }
+ private fun failPendingTermuxChat(message:String):Boolean{
+  val pending=pendingTermuxChat?:return false
+  pendingTermuxChat=null
+  deliverChat(pending.second,JSONObject().put("ok",false).put("error",message))
+  return true
  }
  private fun startOwnedRuntimeAfterPermission(){
   startRuntimeAfterTermuxGrant=false
+  val pending=pendingTermuxChat
+  pendingTermuxChat=null
   notifyJs("onStatusMessage","Разрешение Termux подтверждено. Запускаю собственный локальный runtime…")
   worker.execute{
-   val result=runCatching{ensureLocalServer();loadedModelId()?:throw IOException("Termux запустился, но модель не появилась в /v1/models.")}
+   val result=runCatching{
+    ensureLocalServer()
+    val model=loadedModelId()?:throw IOException("Termux запустился, но модель не появилась в /v1/models.")
+    val answer=pending?.let{requestLocalChat(it.first)}
+    model to answer
+   }
    runOnUiThread{
-    if(result.isSuccess)notifyJs("onModelStarted","Собственный локальный runtime Ирочки запущен: ${result.getOrThrow()}")
-    else notifyJs("onError",result.exceptionOrNull()?.message?:"Разрешение получено, но локальный runtime не запустился.")
+    if(result.isSuccess){
+     val (model,answer)=result.getOrThrow()
+     notifyJs("onModelStarted","Собственный локальный runtime Ирочки запущен: $model")
+     if(pending!=null&&answer!=null)deliverChat(pending.second,answer)
+    }else{
+     val message=result.exceptionOrNull()?.message?:"Разрешение получено, но локальный runtime не запустился."
+     notifyJs("onError",message)
+     if(pending!=null)deliverChat(pending.second,JSONObject().put("ok",false).put("error",message))
+    }
    }
   }
  }
