@@ -56,6 +56,18 @@ class IrochkaActivity : ComponentActivity() {
   private const val SERVER_URL="http://127.0.0.1:8080"
  }
  private var webView:WebView?=null
+ private val browserLauncher=registerForActivityResult(ActivityResultContracts.StartActivityForResult()){result->
+  if(result.resultCode==RESULT_OK){
+   val data=result.data?:return@registerForActivityResult
+   val title=data.getStringExtra(IrochkaBrowserActivity.EXTRA_TITLE).orEmpty()
+   val url=data.getStringExtra(IrochkaBrowserActivity.EXTRA_URL).orEmpty()
+   val text=data.getStringExtra(IrochkaBrowserActivity.EXTRA_TEXT).orEmpty()
+   if(text.isNotBlank()){
+    val js="window.IraApp&&window.IraApp.receiveBrowserContext&&window.IraApp.receiveBrowserContext(${JSONObject.quote(title)},${JSONObject.quote(url)},${JSONObject.quote(text)})"
+    webView?.evaluateJavascript(js,null)
+   }
+  }
+ }
  private var pendingMediaPermission:PermissionRequest?=null
  private var pendingMediaResources:Array<String>?=null
  private var pendingFileChooser:ValueCallback<Array<Uri>>?=null
@@ -250,6 +262,11 @@ class IrochkaActivity : ComponentActivity() {
   }}
   @JavascriptInterface fun speak(text:String){runOnUiThread{val msg=text.take(1800);if(ttsReady)speakNative(msg)else pendingSpeech=msg}}
   @JavascriptInterface fun stopSpeaking(){runOnUiThread{pendingSpeech=null;textToSpeech?.stop()}}
+  @JavascriptInterface fun openBrowser(url:String){
+   val target=runCatching{Uri.parse(url.trim())}.getOrNull()
+   val safe=if(target?.scheme=="https"&&!target.host.isNullOrBlank()&&target.userInfo.isNullOrBlank())target.toString() else "https://www.google.com/"
+   runOnUiThread{browserLauncher.launch(Intent(this@IrochkaActivity,IrochkaBrowserActivity::class.java).putExtra(IrochkaBrowserActivity.EXTRA_URL,safe))}
+  }
   @JavascriptInterface fun openChrome(url:String){
    val target=runCatching{android.net.Uri.parse(url.trim())}.getOrElse{return}
    if(target.scheme!="https"||target.host.isNullOrBlank()||!target.userInfo.isNullOrBlank())return
