@@ -325,7 +325,11 @@ async function sendText(value){
  }else if(isConversationalTurn(prompt)){
   siteSearchContext=null;
  }
- if(!bridge&&!(window.LanguageModel||window.ai?.languageModel)){
+ let browserNativeReady=Boolean(window.LanguageModel||window.ai?.languageModel);
+ if(!bridge&&browserNativeReady){
+  try{const api=window.LanguageModel||window.ai?.languageModel;if(typeof api.availability==="function")browserNativeReady=(await api.availability())!=="unavailable";}catch(_){browserNativeReady=false;}
+ }
+ if(!bridge&&!browserNativeReady){
   setMode("thinking","Подключаю бесплатный браузерный ИИ…");status.textContent="Отправляется только текущее текстовое сообщение после согласия.";
   try{const result=await window.KCIraAI.browserChat(prompt);addMessage("assistant",result.text||"");status.textContent="Браузерный ИИ · "+(result.provider||"Cloudflare Workers AI")+" / "+(result.model||"ответ получен");}
   catch(error){const detail=String(error?.message||error);addMessage("assistant",detail,true);status.textContent="Браузерный ИИ не подключён";}
