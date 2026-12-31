@@ -128,8 +128,7 @@ class IrochkaActivity : ComponentActivity() {
    termuxPermissionSettingsOpened=false
    startRuntimeAfterTermuxGrant=false
    val message="Android не выдал разрешение Termux. Открой ⚙ → «Разрешить управление Termux» и включи «Run commands in Termux environment» в дополнительных разрешениях."
-   failPendingTermuxChat(message)
-   notifyJs("onError",message)
+   if(!failPendingTermuxChat(message))notifyJs("onError",message)
   }
  }
  private val requestAppPermissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ _ -> notifyJs("onPermissionsChanged",permissionSnapshot().toString()) }
@@ -432,8 +431,7 @@ class IrochkaActivity : ComponentActivity() {
  private fun requestTermuxPermissionHelp(){
   if(!packageInstalled(TERMUX_PACKAGE)){
    val message="Termux не найден (пакет com.termux). Установи и один раз открой Termux. Файлы модели Ирочки не затрагиваются."
-   failPendingTermuxChat(message)
-   notifyJs("onError",message)
+   if(!failPendingTermuxChat(message))notifyJs("onError",message)
    return
   }
   if(permissionGranted(TERMUX_PERMISSION)){
@@ -447,10 +445,11 @@ class IrochkaActivity : ComponentActivity() {
    launchApplicationSettings()
   }
  }
- private fun failPendingTermuxChat(message:String){
-  val pending=pendingTermuxChat?:return
+ private fun failPendingTermuxChat(message:String):Boolean{
+  val pending=pendingTermuxChat?:return false
   pendingTermuxChat=null
   deliverChat(pending.second,JSONObject().put("ok",false).put("error",message))
+  return true
  }
  private fun startOwnedRuntimeAfterPermission(){
   startRuntimeAfterTermuxGrant=false
