@@ -48,7 +48,12 @@ def write_manifest(root: Path) -> dict[str, str]:
     return manifest
 
 def fetch_json(url: str) -> dict:
-    request = urllib.request.Request(url, headers={"Cache-Control": "no-cache", "Pragma": "no-cache"})
+    request = urllib.request.Request(url, headers={
+        "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        "Accept": "application/json",
+        "Cache-Control": "no-cache",
+        "Pragma": "no-cache",
+    })
     with urllib.request.urlopen(request, timeout=40) as response:
         if response.status != 200:
             raise SystemExit(f"HTTP {response.status}: {url}")
@@ -72,7 +77,11 @@ def verify_remote(root: Path, base_url: str, base_path: str) -> None:
         )
     for rel, expected in local.items():
         url = base_url.rstrip("/") + base_path.rstrip("/") + "/" + quote(rel, safe="/")
-        request = urllib.request.Request(url + "?verify=sha256", headers={"Cache-Control": "no-cache"})
+        request = urllib.request.Request(url + "?verify=sha256", headers={
+            "User-Agent": "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+            "Accept": "*/*",
+            "Cache-Control": "no-cache",
+        })
         try:
             with urllib.request.urlopen(request, timeout=40) as response:
                 actual = hashlib.sha256(response.read()).hexdigest()
