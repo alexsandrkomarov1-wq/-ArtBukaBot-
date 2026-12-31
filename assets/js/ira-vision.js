@@ -82,7 +82,7 @@
    const dataUrl = await fileToDataUrl(blob);
    if (state.previewUrl) URL.revokeObjectURL(state.previewUrl);
    state.previewUrl = URL.createObjectURL(blob);
-   state.pending = { dataUrl, name: String(file.name || "photo").slice(0, 120), analyzedPrompt: "", observation: null };
+   state.pending = { dataUrl, blob, name: String(file.name || "photo").slice(0, 120), analyzedPrompt: "", observation: null };
    renderPreview();
    setStatus("Фотография прикреплена. Напишите Ирочке, что нужно рассмотреть: объекты, надписи, цифры или детали.", "ready");
    return true;
@@ -108,12 +108,52 @@
   renderPreview();
   setStatus("Фотография удалена из очереди анализа. Исходный файл в галерее не изменён.", "info");
  }
+ async function analyzeInBrowser(blob, prompt) {
+  const LanguageModel = window.LanguageModel;
+  if (!LanguageModel || typeof LanguageModel.availability !== "function" || typeof LanguageModel.create !== "function") {
+   throw new Error("Встроенный визуальный ИИ браузера не поддерживается. На Android Chrome и Android WebView этот API пока недоступен.");
+  }
+  const options = {
+   expectedInputs: [{ type: "text" }, { type: "image" }],
+   expectedOutputs: [{ type: "text" }]
+  };
+  const availability = await LanguageModel.availability(options);
+  if (availability !== "available") {
+   if (availability === "downloadable" || availability === "downloading") {
+    throw new Error("Встроенная модель зрения Chrome ещё не готова. Автоматически скачивать большую модель без подтверждения не буду.");
+   }
+   throw new Error("Chrome не может запустить мультимодальную модель на этом устройстве.");
+  }
+  let session;
+  try {
+   session = await LanguageModel.create(options);
+   const text = await session.prompt([{
+    role: "user",
+    content: [
+     { type: "text", value: "Ты — визуальный помощник Ирочки. Ответь по-русски. " + prompt + " Опиши только то, что действительно видно на фотографии. Отделяй факты от предположений, не угадывай нечитаемые надписи." },
+     { type: "image", value: blob }
+    ]
+   }]);
+   if (!String(text || "").trim()) throw new Error("Встроенная модель браузера вернула пустой ответ.");
+   return { text: String(text).trim(), model: "Chrome Built-in AI" };
+  } finally {
+   try { session?.destroy?.(); } catch (_) {}
+  }
+ }
  async function analyze(question) {
   if (!state.pending) return null;
   const prompt = String(question || "Опиши изображение и прочитай видимые надписи и числа.").trim();
   if (state.pending.observation && state.pending.analyzedPrompt === prompt) return state.pending.observation;
   setStatus("Ирочка передала фотографию локальной модели зрения…", "pending");
   try {
+   const selectedMode = $("ira-ai-mode")?.value || "auto";
+   if (selectedMode === "browser" && !window.IraAppBridge?.analyzeImage && !window.KCNativeVoiceBridge?.analyzeImage) {
+    const observation = await analyzeInBrowser(state.pending.blob, prompt);
+    state.pending.observation = observation;
+    state.pending.analyzedPrompt = prompt;
+    setStatus("Фотография проанализирована встроенным ИИ браузера на этом устройстве · " + observation.model + ".", "success");
+    return observation;
+   }
    const base = endpoint();
    const modelInput = $("ira-vision-model");
    const nativeBridge = window.IraAppBridge?.analyzeImage ? window.IraAppBridge : (window.KCNativeVoiceBridge?.analyzeImage ? window.KCNativeVoiceBridge : null);
