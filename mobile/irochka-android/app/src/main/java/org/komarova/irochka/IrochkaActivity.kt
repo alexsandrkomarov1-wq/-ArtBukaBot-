@@ -116,21 +116,6 @@ class IrochkaActivity : ComponentActivity() {
    webView?.evaluateJavascript("window.KCIraMediaShare&&window.KCIraMediaShare.resolveCameraPermission(${JSONObject.quote(callback)},${granted})",null)
   }
  }
- private val requestTermuxPermission=registerForActivityResult(ActivityResultContracts.RequestPermission()){granted->
-  if(granted){
-   termuxPermissionSettingsOpened=false
-   if(startRuntimeAfterTermuxGrant)startOwnedRuntimeAfterPermission()
-   else notifyJs("onStatusMessage","Разрешение Termux выдано. Теперь Ирочка может самостоятельно запускать и останавливать собственный локальный сервер.")
-  }else{
-   // Keep the user on the Ira permission dashboard. Samsung App Info often lists
-   // only standard runtime permissions and does not expose Termux's custom permission.
-   // The dedicated dashboard button remains available for an explicit retry.
-   termuxPermissionSettingsOpened=false
-   startRuntimeAfterTermuxGrant=false
-   val message="Android не выдал разрешение Termux. Открой ⚙ → «Разрешить управление Termux» и включи «Run commands in Termux environment» в дополнительных разрешениях."
-   if(!failPendingTermuxChat(message))notifyJs("onError",message)
-  }
- }
  private val requestAppPermissions=registerForActivityResult(ActivityResultContracts.RequestMultiplePermissions()){ _ -> notifyJs("onPermissionsChanged",permissionSnapshot().toString()) }
  private fun permissionGranted(permission:String)=ContextCompat.checkSelfPermission(this,permission)==PackageManager.PERMISSION_GRANTED
  private fun mediaPermissionState(permission:String):String=when{permissionGranted(permission)->"full";Build.VERSION.SDK_INT>=34&&permissionGranted("android.permission.READ_MEDIA_VISUAL_USER_SELECTED")->"selected";else->"denied"}
