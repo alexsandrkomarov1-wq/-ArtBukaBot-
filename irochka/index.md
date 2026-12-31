@@ -404,7 +404,7 @@ window.IraApp={
   const consent=$("ira-ai-cloud-consent");
   if(consent?.checked&&typeof window.KCIraAI?.browserChat==="function"){
    if(busy){addMessage("assistant","Сначала дождись завершения текущего ответа.",true);return;}
-   addMessage("user","Разбор веб-страницы: "+safeTitle+"\\n"+safeUrl);
+   addMessage("user","Разбор веб-страницы: "+safeTitle+"\n"+safeUrl);
    setBusy(true);setMode("thinking","Бесплатный браузерный ИИ анализирует выбранную страницу…");
    status.textContent="Отправляется только выбранный текст страницы после твоего согласия. История чата и фотографии не отправляются.";
    window.KCIraAI.browserChat(prompt).then(result=>{
