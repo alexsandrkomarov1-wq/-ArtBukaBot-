@@ -1,6 +1,6 @@
 (() => {
   "use strict";
-  const stage = document.querySelector(".assistant-avatar");
+  const stage = document.querySelector(".assistant-avatar, .stage");
   const mouth = stage?.querySelector("[data-ira-mouth]");
   if (!stage || !mouth) return;
 
