@@ -71,7 +71,7 @@ function init(){
  loadConfig();
 }
 async function browserChat(prompt){
- if(!config)await loadConfig();
+ if(!config?.configured)await loadConfig();
  const freeOnly=Array.isArray(config?.providers)&&config.providers.length===1&&config.providers[0]?.provider==="cloudflare-workers-ai"&&!config.mayIncurCharges;
  if(!config?.configured||!freeOnly)throw new Error("Бесплатный браузерный ИИ не настроен: требуется только Cloudflare Workers AI на бесплатной квоте. Платные провайдеры заблокированы.");
  return cloud(String(prompt||"").trim());
