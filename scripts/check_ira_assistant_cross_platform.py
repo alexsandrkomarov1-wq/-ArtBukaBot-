@@ -264,6 +264,14 @@ checks.update({
     "Ira avatar articulation runtime is loaded locally and cached offline": "ira-avatar-speech-motion.js" in page and "ira-avatar-speech-motion.js" in read("service-worker.js"),
 })
 
+
+checks.update({
+    "Standalone Irochka includes locally layered eyelid and mouth animation": 'class="ira-face-overlay"' in read("irochka/index.md") and "data-ira-mouth" in read("irochka/index.md") and "ira-blink-lids" in read("irochka/index.md"),
+    "Standalone Irochka routes native speech states into the shared avatar motion runtime": "KCIraAvatarMotion?.setState(mode)" in read("irochka/index.md") and "onSpeechStart()" in read("irochka/index.md") and "onSpeechDone()" in read("irochka/index.md"),
+    "Standalone browser TTS boundaries drive approximate mouth visemes": "utterance.onboundary" in read("irochka/index.md") and "KCIraAvatarMotion?.onBoundary" in read("irochka/index.md"),
+    "Standalone Irochka loads the shared local articulation runtime and PWA caches it": "ira-avatar-speech-motion.js" in read("irochka/index.md") and "ira-avatar-speech-motion.js" in read("service-worker.js"),
+})
+
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
