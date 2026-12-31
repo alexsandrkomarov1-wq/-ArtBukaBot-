@@ -254,6 +254,16 @@ checks.update({
     "Termux vision launcher preserves the existing LD_LIBRARY_PATH fix and refuses to stop unknown processes": 'LD_LIBRARY_PATH="$PREFIX/lib:$PREFIX/lib/node_modules/@mmmbuto/llama-cpp-termux-snapdragon/libexec' in read("mobile/irochka-android/app/src/main/assets/termux/irochka-vision-control.sh") and "process_matches" in read("mobile/irochka-android/app/src/main/assets/termux/irochka-vision-control.sh") and "Порт $PORT занят неизвестным процессом. Не останавливаю его." in read("mobile/irochka-android/app/src/main/assets/termux/irochka-vision-control.sh"),
     "Vision adapter uses native Android bridges to avoid WebView CORS for local image requests": "nativeBridge.analyzeImage(JSON.stringify(body), base, id)" in vision_runtime and "resolveNativeAnalysis" in vision_runtime,
 })
+
+speech_motion = read("assets/js/ira-avatar-speech-motion.js")
+checks.update({
+    "Ira avatar has distinct closed, open, wide and rounded mouth visemes": "data-ira-mouth" in page and all('data-mouth-shape="' + shape + '"' in page for shape in ("closed", "open", "wide", "round")),
+    "Ira avatar speech motion uses the Web Animations API and reduced-motion preference": "mouth.animate" in speech_motion and "prefers-reduced-motion" in speech_motion,
+    "Browser speech boundaries drive approximate Russian vowel mouth shapes": "utterance.onboundary" in runtime and "KCIraAvatarMotion?.onBoundary" in runtime and "toLocaleLowerCase" in speech_motion,
+    "Native Android speech lifecycle starts and stops avatar articulation": "KCIraAvatarMotion?.setState(state)" in runtime and "onSpeechStart" in runtime and "onSpeechDone" in runtime,
+    "Ira avatar articulation runtime is loaded locally and cached offline": "ira-avatar-speech-motion.js" in page and "ira-avatar-speech-motion.js" in read("service-worker.js"),
+})
+
 failed = [name for name, ok in checks.items() if not ok]
 for name, ok in checks.items():
     print(("PASS" if ok else "FAIL") + " · " + name)
