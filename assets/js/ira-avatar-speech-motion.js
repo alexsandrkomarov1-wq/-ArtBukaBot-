@@ -25,7 +25,7 @@
     active = true;
     stage.dataset.speechMotion = "active";
     mouth.style.transformOrigin = "50% 50%";
-    if (typeof mouth.animate === "function") {
+    if (typeof mouth.animate === "function" && !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
       pulse = mouth.animate(
         [
           { transform: "scaleY(.62)" },
