@@ -4,7 +4,6 @@ import android.app.Activity
 import android.graphics.Color
 import android.os.Bundle
 import android.view.Gravity
-import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.webkit.WebResourceRequest
 import android.webkit.WebSettings
@@ -43,7 +42,7 @@ class IrochkaBrowserActivity : ComponentActivity() {
             gravity = Gravity.CENTER_VERTICAL
         }
         address = EditText(this).apply {
-            singleLine = true
+            setSingleLine(true)
             hint = "Адрес сайта или поисковый запрос"
             imeOptions = EditorInfo.IME_ACTION_GO
             setText(currentUrl)
