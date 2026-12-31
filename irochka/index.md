@@ -78,7 +78,17 @@ body.android-sheet-open{overflow:hidden}
  <p class="assistant-note">Камера включается только по нажатию. Фото автоматически прикрепляется к анализу Ирочки; видео можно отправить через системное меню Android.</p>
  <div class="ira-vision-panel" data-ira-vision><img id="ira-vision-preview" alt="Фотография для анализа Ирочкой" hidden style="max-width:100%;max-height:180px;object-fit:contain;border-radius:10px;margin:.5rem 0"><p id="ira-vision-status" class="assistant-note" role="status" aria-live="polite">Зрение Ирочки готово к подключению локальной модели.</p><button id="ira-vision-clear" type="button" class="assistant-chip" hidden>Убрать фотографию</button><details style="margin:.5rem 0"><summary>Настроить локальное зрение</summary><label style="display:block;font-size:.8rem;margin:.5rem 0">Адрес сервера зрения<input id="ira-vision-url" type="url" inputmode="url" value="http://127.0.0.1:8081" autocomplete="off" style="display:block;width:100%;padding:.55rem;border:1px solid #d8cde2;border-radius:8px"></label><label style="display:block;font-size:.8rem;margin:.5rem 0">ID визуальной модели<input id="ira-vision-model" type="text" placeholder="Автоматически из /v1/models" autocomplete="off" style="display:block;width:100%;padding:.55rem;border:1px solid #d8cde2;border-radius:8px"></label><p class="assistant-note">Нужна отдельная локальная мультимодальная GGUF-модель и файл mmproj*.gguf в одной папке. На Android Ирочка сама попробует запустить их через Termux на 127.0.0.1:8081, если файлы уже установлены. Qwen 2.5 1.5B Instruct текстовая и сама по себе фото не видит. Фотографии не отправляются в облако, модели не скачиваются автоматически.</p></details></div>
 </div>
-<div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Спроси о выбранной категории или продолжи разговор…" aria-label="Сообщение Ирочке"></textarea><button id="webmode" type="button" aria-label="Включить интернет-поиск" aria-pressed="false" title="Интернет-поиск выключен">🌐</button><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная модель · интернет-поиск по отдельному переключателю · источники показываются в чате</div></section>
+<div class="messages" id="messages" role="log" aria-live="polite"><div class="msg bot">Привет! Я Ирочка. Нажми на микрофон или напиши мне, и мы поговорим.</div></div><div class="controls"><button id="mic" type="button" aria-label="Говорить с Ирочкой">🎙</button><textarea id="input" rows="1" maxlength="1600" placeholder="Спроси о выбранной категории или продолжи разговор…" aria-label="Сообщение Ирочке"></textarea><button id="webmode" type="button" aria-label="Включить интернет-поиск" aria-pressed="false" title="Интернет-поиск выключен">🌐</button><button id="send" type="button" aria-label="Отправить">➤</button></div><div class="footer-note">Локальная модель · интернет-поиск по отдельному переключателю · источники показываются в чате</div>
+<details class="assistant-note" style="margin:.5rem 0;padding:.6rem;border:1px solid #d8cde2;border-radius:10px">
+ <summary>Бесплатный интернет-ИИ браузера</summary>
+ <p>На телефонах без встроенной модели Chrome доступен отдельный бесплатный серверный режим. Передача каждого сообщения требует отдельного согласия и входа через Google. История чата и фотографии не отправляются.</p>
+ <label style="display:block;margin:.5rem 0"><input id="ira-ai-cloud-consent" type="checkbox"> Разрешаю отправить только текущее текстовое сообщение в бесплатный Cloudflare Workers AI.</label>
+ <button id="ira-ai-google-signin" type="button" hidden>Подключить Google</button>
+ <div id="ira-ai-google-button" style="margin-top:.4rem"></div>
+ <p id="ira-ai-mode-status" role="status">Проверяю доступность бесплатного браузерного ИИ…</p>
+ <select id="ira-ai-mode" hidden><option value="internet" selected>Интернет</option></select>
+</details>
+</section>
 </div>
 
 <section class="permissions-sheet" id="permissions-sheet" role="dialog" aria-modal="true" aria-labelledby="permissions-title" hidden>
@@ -315,6 +325,12 @@ async function sendText(value){
  }else if(isConversationalTurn(prompt)){
   siteSearchContext=null;
  }
+ if(!bridge&&!(window.LanguageModel||window.ai?.languageModel)){
+  setMode("thinking","Подключаю бесплатный браузерный ИИ…");status.textContent="Отправляется только текущее текстовое сообщение после согласия.";
+  try{const result=await window.KCIraAI.browserChat(prompt);addMessage("assistant",result.text||"");status.textContent="Браузерный ИИ · "+(result.provider||"Cloudflare Workers AI")+" / "+(result.model||"ответ получен");}
+  catch(error){const detail=String(error?.message||error);addMessage("assistant",detail,true);status.textContent="Браузерный ИИ не подключён";}
+  setBusy(false);setMode("idle");return;
+ }
  
  const simpleGreeting=isConversationalTurn(prompt)&&prompt.split(/\s+/).length<=8;
   const needsDeepReview=prompt.length>240||/(подробно|сравни|сравнение|проанализируй|анализ|план|пошаг|инструкц|доклад|реферат|эссе|разработай|исследован|источник|доказательств)/i.test(prompt);
@@ -446,6 +462,7 @@ window.IraApp.resolveConnection=function(result){
 };
 })();
 </script>
+<script src="{{ '/assets/js/ira-ai-mode.js' | relative_url }}?v=20270101-browser-free-ai-1" defer></script>
 <script>
 (() => {
  "use strict";
