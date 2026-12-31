@@ -1,14 +1,14 @@
-# Ирочка 0.2.25 — отдельная Android-сборка
+# Ирочка 0.2.30 — отдельная Android-сборка
 
-Публикация отдельного APK `org.komarova.irochka` через owner-approved job `publish-irochka-release` в `.github/workflows/platform-installers.yml`.
+Владелец подтвердил срочную публикацию исправленной отдельной сборки Ирочки перед Новым годом. Запускать owner-approved job `publish-irochka-release` в `.github/workflows/platform-installers.yml` с commit message `[publish-irochka]`.
 
-- Версия приложения: 0.2.25.
-- Использовать существующий полнофигурный образ Ирочки.
-- Не менять основное приложение KOMAROVA_CORE и не затрагивать PocketPal.
-- Использовать уже установленную совместимую GGUF-модель; модель не включать в APK и не скачивать повторно.
-- Сохранить Android 14+ (`minSdk=34`, `targetSdk=36`).
+- Версия приложения: 0.2.30.
+- Исходный код: main, включая исправление автоматического запроса разрешения Termux и возобновления ожидающего сообщения после возврата из настроек Android.
+- Сохранить отдельный package id `org.komarova.irochka`, Android 14+ (`minSdk=34`, `targetSdk=36`).
 - Сохранить существующий владельческий Android signing certificate.
-- Включить тайм-аут локального чата 170 секунд и параметр Qwen3 `chat_template_kwargs.enable_thinking=false`.
-- Проверить подпись, package id, SDK levels и SHA-256 до публикации.
-- Публиковать APK отдельно от основного APK KOMAROVA_CORE Android; вместе с APK публиковать SHA256SUMS.txt.
-- Тег релиза должен содержать версию Ирочки, Android-диапазон и номер сборки.
+- Не менять основное приложение KOMAROVA_CORE и не затрагивать PocketPal.
+- Использовать уже установленную локальную GGUF-модель; модель не включать в APK, не удалять и не скачивать повторно.
+- Сохранить локальный llama-server на loopback `127.0.0.1:8080`, запуск через Termux RunCommandService и `LD_LIBRARY_PATH` для Snapdragon runtime.
+- Сохранить независимые подключения и бесплатную локальную работу; не добавлять платные API, подписки или R2.
+- Перед публикацией проверить сборку, подпись, package id, SDK levels и SHA-256.
+- Опубликовать отдельный APK Ирочки и контрольные суммы в постоянном GitHub Release. Не подменять им APK KOMAROVA_CORE.
