@@ -240,6 +240,8 @@ if any(mixed_ui_words.values()):
 vision_runtime = read("assets/js/ira-vision.js")
 vision_media = read("assets/js/ira-chat-media.js")
 checks.update({
+    "Browser AI mode can analyze attached images with Chrome built-in multimodal AI without uploading the photo": "analyzeInBrowser(state.pending.blob, prompt)" in vision_runtime and "expectedInputs: [{ type: \"text\" }, { type: \"image\" }]" in vision_runtime and "LanguageModel.availability(options)" in vision_runtime and "selectedMode === \"browser\"" in vision_runtime,
+    "Browser vision does not silently download a model and gives a clear unsupported-device status": "availability !== \"available\"" in vision_runtime and "Автоматически скачивать большую модель без подтверждения не буду" in vision_runtime and "session?.destroy?.()" in vision_runtime,
     "Ira local vision adapter accepts compressed photos and limits the endpoint to loopback": "MAX_EDGE = 1280" in vision_runtime and "MAX_OUTPUT_BYTES" in vision_runtime and "127.0.0.1" in vision_runtime and "localhost" in vision_runtime and "credentials: \"omit\"" in vision_runtime,
     "Ira vision adapter sends image content to an OpenAI-compatible multimodal model": 'type: "image_url"' in vision_runtime and '"/v1/chat/completions"' in vision_runtime and '"/v1/models"' in vision_runtime,
     "Ira photo and front-camera capture are attached to the visual analysis queue": 'window.KCIraVision.attach(file)' in vision_media and "data-chat-selfie-snap" in vision_media,
