@@ -4,6 +4,7 @@ def read(path): return (ROOT/path).read_text(encoding="utf-8")
 page=read("irochka/index.md")
 worker=read("cloudflare/worker/src/index.js")
 activity=read("mobile/irochka-android/app/src/main/java/org/komarova/irochka/IrochkaActivity.kt")
+browser_activity=read("mobile/irochka-android/app/src/main/java/org/komarova/irochka/IrochkaBrowserActivity.kt")
 manifest=read("mobile/irochka-android/app/src/main/AndroidManifest.xml")
 runtime=read("mobile/irochka-android/app/src/main/assets/termux/irochka-llama-control.sh")
 packaged_root=ROOT/"mobile/irochka-android/app/src/main/assets"
@@ -116,8 +117,11 @@ checks={
 "standalone app discovers OpenAI-compatible runtimes on common loopback ports":"discoverModelServer()" in activity and "1234" in activity and "11434" in activity and "v1/models" in activity,
 "Termux controller is embedded in the standalone APK, not the manual voice loop":"assets.open(\"termux/irochka-llama-control.sh\")" in activity and "irochka-voice.sh" not in activity,
 "external model status does not block text and voice chat":"Внешний локальный сервер · чат доступен" in page and "dispatchChat(JSON.stringify" in page and 'bridge.chat(payload,id)' in page,
-"browser PWA sends chat directly to loopback OpenAI-compatible API and routes the result through the same response callback":"ROUTING.local.chat" in page and "mode:\"cors\"" in page and "window.IraApp.resolveChat(id,{ok:true" in page and "window.IraApp.resolveChat(id,{ok:false" in page,
-"browser PWA checks local model availability and uses browser speech recognition fallback":"ROUTING.local.models" in page and "checkBrowserLocalRuntime()" in page and "window.SpeechRecognition||window.webkitSpeechRecognition" in page,
+"browser PWA routes Android chat through the native local bridge and desktop/web chat through Chrome Prompt API":"bridge.chat(payload,id)" in page and "await dispatchBrowserBuiltInAI(payload,id)" in page and "session.prompt(last.content)" in page and "window.IraApp.resolveChat(id,{ok:true" in page and "window.IraApp.resolveChat(id,{ok:false" in page,
+"browser PWA checks the native local model or Chrome Prompt API and uses browser speech recognition fallback":"bridge.checkConnection(\"startup-\"+Date.now())" in page and "window.LanguageModel||window.ai?.languageModel" in page and "checkBrowserLocalRuntime()" in page and "window.SpeechRecognition||window.webkitSpeechRecognition" in page,
+ "standalone Android includes a private integrated browser activity with explicit page handoff":"IrochkaBrowserActivity" in activity and 'android:name=".IrochkaBrowserActivity" android:exported="false"' in manifest and "openBrowser(url:String)" in activity and 'id="browser-open"' in page,
+ "integrated browser accepts only HTTPS, blocks local file/content access and mixed content":"safeHttps(raw:String?)" in browser_activity and 'uri.scheme != "https"' in browser_activity and "allowFileAccess = false" in browser_activity and "allowContentAccess = false" in browser_activity and "MIXED_CONTENT_NEVER_ALLOW" in browser_activity,
+ "integrated browser transfers page text only after explicit user action with a strict size cap":"Спросить Ирочку о странице" in browser_activity and "returnPageToAssistant()" in browser_activity and "text.take(10000)" in browser_activity and "receiveBrowserContext(title,url,pageText)" in page and "sendText(prompt)" in page,
  "browser PWA internet mode remains enabled without the Android bridge and calls the Worker research route":"webmode.title=" in page and "webmode.disabled=true" not in page and "/api/research/web" in page and "mode:\"cors\"" in page,
  "Worker browser research uses Google then Yandex and reads up to five public pages":"handleBrowserWebResearch(request)" in worker and "www.google.com/search?q=" in worker and "https://yandex.com/search/?text=" in worker and "candidates.slice(0, 5)" in worker and "analyzedResults" in worker,
  "Worker browser research limits query size, page size, public URLs and request rate":"consumeResearchQuota(request)" in worker and "query.length > 300" in worker and "researchSafePublicUrl" in worker and "researchReadLimited(response)" in worker,
