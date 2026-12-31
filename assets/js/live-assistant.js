@@ -61,6 +61,7 @@ function avatarState(state){
     avatarPanel.classList.toggle("is-speaking",state==="speaking");
     avatarPanel.classList.toggle("is-listening",state==="listening");
     avatarPanel.dataset.state=state;
+    window.KCIraAvatarMotion?.setState(state);
   }
   if(window.parent!==window){
     try{window.parent.postMessage({type:"kc-ira-state",state},window.location.origin);}catch(_){}
@@ -167,6 +168,7 @@ function say(text){
  const languagePrefix=utterance.lang.split("-")[0].toLowerCase();
  const selectDeviceVoice=()=>speechSynthesis.getVoices().find(v=>(v.lang||"").toLowerCase().startsWith(languagePrefix))||null;
  const deviceVoice=selectDeviceVoice();if(deviceVoice)utterance.voice=deviceVoice;
+ utterance.onboundary=event=>window.KCIraAvatarMotion?.onBoundary(message,event.charIndex);
  utterance.onstart=()=>{avatarState("speaking");$("assistant-voice-note").textContent=deviceVoice?"Системный голос: "+deviceVoice.name:"Используется голос устройства для "+utterance.lang+".";};
  utterance.onend=()=>{avatarState("idle");restartVoiceConversation();};
  utterance.onerror=event=>{avatarState("idle");$("assistant-voice-note").textContent="Системный голос не смог воспроизвести ответ"+(event.error?": "+event.error:".");};
