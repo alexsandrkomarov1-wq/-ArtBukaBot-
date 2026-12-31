@@ -73,5 +73,5 @@ description: Автоматическая проверка версии, пуб�
 <p class="release-note">Проверки выполняются при открытии страницы и по кнопке «Проверить сейчас». Дата и время последней проверки показываются отдельно. Эта панель не может подтвердить физическую установку на вашем устройстве без фактического теста на нём.</p>
 <p><a href="{{ '/status/' | relative_url }}">Подробный технический статус</a> · <a href="{{ '/install/' | relative_url }}">Установка приложения</a> · <a href="{{ '/' | relative_url }}">На главную</a></p>
 </section>
-<script src="{{ '/assets/js/release-dashboard.js' | relative_url }}?v=20261223-release-dashboard-3" defer></script>
+<script src="{{ '/assets/js/release-dashboard.js' | relative_url }}?v=20261223-release-dashboard-4" defer></script>
 <script src="{{ '/assets/js/desktop-runtime-diagnostics.js' | relative_url }}?v=20261225-local-runtime-diagnostics-1" defer></script>
