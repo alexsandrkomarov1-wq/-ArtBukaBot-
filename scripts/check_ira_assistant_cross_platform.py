@@ -32,6 +32,8 @@ chat_media = read("assets/js/ira-chat-media.js")
 walk_media = read("assets/js/irochka-travel-vlog.js")
 firn_client = read("mobile/native-android/app/src/main/java/org/komarova/core/FirnClient.kt")
 checks = {
+    "ordinary Ira dialogue skips page-index and Wikipedia lookups unless relevant": "pageContextIntent?currentPageContext(promptText):Promise.resolve(null)" in runtime and "researchIntent?fetchWikipediaReference(promptText):Promise.resolve(null)" in runtime and "Promise.all([" in runtime,
+    "health and astrology instruction blocks are added only for matching requests": "if(healthIntent)promptGuides.push(healthAnalysisGuide)" in runtime and "if(astroIntent)promptGuides.push(astroMapAnalysisGuide)" in runtime and "promptGuides.join" in runtime,
     "Windows local bridge accepts any model advertised by the local OpenAI-compatible runtime": "Get-LoadedModels" in ai_bridge and "/v1/models" in ai_bridge and "127.0.0.1:8766" in ai_bridge and "Qwen3" not in ai_bridge,
     "Windows desktop accepts any non-empty model ID returned by its discovered local runtime": "discoverLocalModelServer()" in desktop and "discovered.model" in desktop and "/v1/models" in desktop and "/Qwen3/i.test(model)" not in desktop,
     "Ira browser bridge accepts any model ID reported by the local bridge": 'typeof health.model!=="string"' in runtime and '/Qwen3/i.test' not in runtime,
