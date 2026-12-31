@@ -438,12 +438,11 @@ class IrochkaActivity : ComponentActivity() {
    startOwnedRuntimeAfterPermission()
    return
   }
-  notifyJs("onStatusMessage","Ирочка запрашивает у Android разрешение Run commands in Termux environment.")
-  runCatching{requestTermuxPermission.launch(TERMUX_PERMISSION)}.onFailure{error->
-   termuxPermissionSettingsOpened=true
-   notifyJs("onError","Системный запрос RUN_COMMAND не открылся: ${error.javaClass.simpleName}: ${error.message?: "без подробностей"}. Открываю настройки разрешений Ирочки.")
-   launchApplicationSettings()
-  }
+  // Termux documents RUN_COMMAND as an app-info Additional permission, not a normal runtime prompt.
+  // Open Irochka App Info directly; onResume() rechecks the grant and resumes the queued chat.
+  termuxPermissionSettingsOpened=true
+  notifyJs("onStatusMessage","Открываю разрешения Ирочки. Включи «Run commands in Termux environment» в разделе «Дополнительные разрешения», затем вернись сюда.")
+  launchApplicationSettings()
  }
  private fun failPendingTermuxChat(message:String):Boolean{
   val pending=pendingTermuxChat?:return false
