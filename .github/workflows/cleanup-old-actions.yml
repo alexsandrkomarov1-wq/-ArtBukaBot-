@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       force_cleanup:
-        description: "Усиленная ручная очистка: удалить временные артефакты старше 6 часов, сохранив последний 1 завершённый запуск каждого workflow"
+        description: "Усиленная ручная очистка: удалить временные артефакты старше 6 часов, сохранив последние 2 завершённых запуска каждого workflow"
         required: false
         type: boolean
         default: false
@@ -21,7 +21,6 @@ on:
 permissions:
   actions: write
   contents: read
-  variables: write
 concurrency:
   group: komarova-core-storage-cleanup
   cancel-in-progress: false
