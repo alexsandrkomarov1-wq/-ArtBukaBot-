@@ -1,4 +1,5 @@
 # Final 1.2.19 source identity: all platform installers use the canonical shared Pages artifact.
+# A [publish-irochka] main commit builds and publishes the signed standalone Irochka APK plus Windows installer.
 name: KOMAROVA_CORE platform installers
 on:
   workflow_dispatch:
