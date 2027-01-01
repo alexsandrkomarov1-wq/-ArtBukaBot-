@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       force_cleanup:
-        description: "Усиленная ручная очистка: удалить временные артефакты старше 6 часов, сохранив последний 1 завершённый запуск каждого workflow"
+        description: "Усиленная ручная очистка: удалить временные артефакты старше 6 часов, сохранив последние 2 завершённых запуска каждого workflow"
         required: false
         type: boolean
         default: false
@@ -21,7 +21,6 @@ on:
 permissions:
   actions: write
   contents: read
-  variables: write
 concurrency:
   group: komarova-core-storage-cleanup
   cancel-in-progress: false
@@ -56,7 +55,7 @@ jobs:
               return;
             }
             const minAgeHours=force ? 6 : 24;
-            const keepRuns=1;
+            const keepRuns=2;
             const cutoff=Date.now()-minAgeHours*60*60*1000;
             const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,per_page:100});
             const groups=new Map();
@@ -78,6 +77,12 @@ jobs:
             let deletedCount=0,deletedBytes=0,keptRecent=0,keptLatest=0,keptActive=0,keptRecovery=0,deletedPublished=0,unmatched=0;
             const mib=n=>(n/1024/1024).toFixed(1)+" MiB";
             const isRecoveryArtifact=a=>/recovery[-_ ]checkpoint/i.test(String(a.name||""));
+            // Keep exactly the two newest recovery checkpoints across the repository.
+            // Older checkpoints are eligible only after the normal age threshold or
+            // after a verified permanent Release copy exists.
+            const recoveryArtifacts=artifacts.filter(a=>!a.expired && isRecoveryArtifact(a))
+              .sort((a,b)=>Date.parse(b.created_at||"")-Date.parse(a.created_at||""));
+            const protectedRecoveryIds=new Set(recoveryArtifacts.slice(0,2).map(a=>a.id));
             const candidates=artifacts.filter(a=>!a.expired);
             const releases=await github.paginate(github.rest.repos.listReleases,{owner,repo,per_page:100});
             const releaseByTag=new Map(releases.map(release=>[release.tag_name,new Set((release.assets||[]).map(asset=>asset.name))]));
@@ -95,7 +100,12 @@ jobs:
             const eligible=candidates.filter(a=>{
               const run=runById.get(a.workflow_run?.id);
               const created=Date.parse(a.created_at||"");
-              return run && run.status==="completed" && Number.isFinite(created) && (hasPermanentRelease(run) || (!protectedRunIds.has(run.id) && !isRecoveryArtifact(a) && created<cutoff));
+              if (!run || run.status!=="completed" || !Number.isFinite(created)) return false;
+              if (isRecoveryArtifact(a)) {
+                if (protectedRecoveryIds.has(a.id)) return false;
+                return hasPermanentRelease(run) || created<cutoff;
+              }
+              return hasPermanentRelease(run) || (!protectedRunIds.has(run.id) && created<cutoff);
             });
             eligible.sort((a,b)=>Date.parse(a.created_at||"")-Date.parse(b.created_at||""));
             const deletionPlan=[];
@@ -121,10 +131,17 @@ jobs:
               if (!run) { unmatched++; continue; }
               if (run.status!=="completed") { keptActive++; continue; }
               const permanentRelease=hasPermanentRelease(run);
+              if (isRecoveryArtifact(artifact) && protectedRecoveryIds.has(artifact.id)) {
+                keptRecovery++;
+                continue;
+              }
               if (!permanentRelease) {
-                if (isRecoveryArtifact(artifact)) { keptRecovery++; continue; }
-                if (protectedRunIds.has(runId)) { keptLatest++; continue; }
-                if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+                if (isRecoveryArtifact(artifact)) {
+                  if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+                } else {
+                  if (protectedRunIds.has(runId)) { keptLatest++; continue; }
+                  if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+                }
               }
               if (!deletionIds.has(artifact.id)) { deferredByBatch++; continue; }
               if (permanentRelease) deletedPublished++;
@@ -150,6 +167,7 @@ jobs:
                 ["Режим",force?"Принудительная ручная очистка":"Плановая очистка"],
                 ["Порог возраста",force?"6 часов":"24 часа"],
                 ["Защищено последних запусков на workflow",String(keepRuns)],
+                ["Защищено точек восстановления",String(protectedRecoveryIds.size)],
                 ["Артефактов до очистки",String(artifacts.length)],
                 ["Объём до очистки",mib(beforeBytes)],
                 ["Удалено временных артефактов",String(deletedCount)],
@@ -164,6 +182,10 @@ jobs:
                 ["Сохранено по возрасту",String(keptRecent)],
                 ["Не сопоставлено с запуском",String(unmatched)]
               ]).write();
+            core.summary.addList([...protectedRecoveryIds].map(id=>{
+              const a=recoveryArtifacts.find(item=>item.id===id);
+              return `Защищённая точка восстановления: ${a.name} (artifact ${a.id}, ${a.created_at})`;
+            })).write();
             core.summary.addQuote("Удаляются только отдельные GitHub Actions artifacts старше порога. Активные workflow runs и их артефакты, исходный код, Pages, опубликованные GitHub Releases и семейные данные не удаляются.").write();
             if (remainingBytes>=hardLimit && deferredByBatch>0) {
               core.warning(`КРИТИЧЕСКИЙ УРОВЕНЬ: осталось ${mib(remainingBytes)}, но ещё ${deferredByBatch} безопасных артефактов ожидают следующего пакета. Очистка продолжится по расписанию; блокировка не включается.`);
