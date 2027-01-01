@@ -2,14 +2,13 @@ name: Cleanup old GitHub Actions storage
 on:
   schedule:
     - cron: "23 * * * *"
-  push:
-    branches: [main]
+  pull_request:
     paths:
       - ".github/workflows/cleanup-old-actions.yml"
   workflow_dispatch:
     inputs:
       force_cleanup:
-        description: "Усиленная ручная очистка: удалить временные артефакты старше 6 часов, сохранив последний 1 завершённый запуск каждого workflow"
+        description: "Усиленная ручная очистка: удалить временные артефакты старше 6 часов, сохранив последние 2 завершённых запуска каждого workflow"
         required: false
         type: boolean
         default: false
@@ -26,7 +25,16 @@ concurrency:
   group: komarova-core-storage-cleanup
   cancel-in-progress: false
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate workflow syntax and expressions
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/cleanup-old-actions.yml
   cleanup:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Analyze and safely remove old Actions artifacts
@@ -56,7 +64,7 @@ jobs:
               return;
             }
             const minAgeHours=force ? 6 : 24;
-            const keepRuns=1;
+            const keepRuns=2;
             const cutoff=Date.now()-minAgeHours*60*60*1000;
             const runs=await github.paginate(github.rest.actions.listWorkflowRunsForRepo,{owner,repo,per_page:100});
             const groups=new Map();
@@ -79,6 +87,15 @@ jobs:
             const mib=n=>(n/1024/1024).toFixed(1)+" MiB";
             const isRecoveryArtifact=a=>/recovery[-_ ]checkpoint/i.test(String(a.name||""));
             const candidates=artifacts.filter(a=>!a.expired);
+            // Keep the two newest recovery checkpoints globally, even when a
+            // permanent Release copy exists. Older checkpoints are removable only
+            // after the matching Release contains every required asset.
+            const protectedRecoveryIds=new Set(
+              candidates.filter(isRecoveryArtifact)
+                .sort((a,b)=>Date.parse(b.created_at||"")-Date.parse(a.created_at||""))
+                .slice(0,2)
+                .map(a=>a.id)
+            );
             const releases=await github.paginate(github.rest.repos.listReleases,{owner,repo,per_page:100});
             const releaseByTag=new Map(releases.map(release=>[release.tag_name,new Set((release.assets||[]).map(asset=>asset.name))]));
             const hasPermanentRelease=run=>{
@@ -95,7 +112,9 @@ jobs:
             const eligible=candidates.filter(a=>{
               const run=runById.get(a.workflow_run?.id);
               const created=Date.parse(a.created_at||"");
-              return run && run.status==="completed" && Number.isFinite(created) && (hasPermanentRelease(run) || (!protectedRunIds.has(run.id) && !isRecoveryArtifact(a) && created<cutoff));
+              return run && run.status==="completed" && Number.isFinite(created) &&
+                !protectedRecoveryIds.has(a.id) &&
+                (hasPermanentRelease(run) || (!protectedRunIds.has(run.id) && !isRecoveryArtifact(a) && created<cutoff));
             });
             eligible.sort((a,b)=>Date.parse(a.created_at||"")-Date.parse(b.created_at||""));
             const deletionPlan=[];
@@ -121,6 +140,10 @@ jobs:
               if (!run) { unmatched++; continue; }
               if (run.status!=="completed") { keptActive++; continue; }
               const permanentRelease=hasPermanentRelease(run);
+              if (isRecoveryArtifact(artifact) && protectedRecoveryIds.has(artifact.id)) {
+                keptRecovery++;
+                continue;
+              }
               if (!permanentRelease) {
                 if (isRecoveryArtifact(artifact)) { keptRecovery++; continue; }
                 if (protectedRunIds.has(runId)) { keptLatest++; continue; }
@@ -142,7 +165,7 @@ jobs:
             const remaining=await github.paginate(github.rest.actions.listArtifactsForRepo,{owner,repo,per_page:100});
             const remainingBytes=remaining.reduce((sum,a)=>sum+(a.size_in_bytes||0),0);
             const warning=350*1024*1024,hardLimit=450*1024*1024;
-            core.info(`Mode: ${force?"FORCED MANUAL":"scheduled/standard"}; age threshold: ${minAgeHours} hours; retained newest runs/workflow: ${keepRuns}.`);
+            core.info(`Mode: ${force?"FORCED MANUAL":"scheduled/standard"}; age threshold: ${minAgeHours} hours; retained newest runs/workflow: ${keepRuns}; protected recovery checkpoints: ${protectedRecoveryIds.size}.`);
             core.info(`Artifacts before: ${artifacts.length} / ${mib(beforeBytes)}; deleted: ${deletedCount} / ${mib(deletedBytes)}; remaining: ${remaining.length} / ${mib(remainingBytes)}.`);
             await core.summary.addHeading("KOMAROVA_CORE · статистика и очистка хранилища")
               .addTable([
@@ -150,6 +173,7 @@ jobs:
                 ["Режим",force?"Принудительная ручная очистка":"Плановая очистка"],
                 ["Порог возраста",force?"6 часов":"24 часа"],
                 ["Защищено последних запусков на workflow",String(keepRuns)],
+                ["Защищено последних архивов восстановления",String(protectedRecoveryIds.size)],
                 ["Артефактов до очистки",String(artifacts.length)],
                 ["Объём до очистки",mib(beforeBytes)],
                 ["Удалено временных артефактов",String(deletedCount)],
