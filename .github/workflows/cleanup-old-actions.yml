@@ -132,10 +132,17 @@ jobs:
               if (!run) { unmatched++; continue; }
               if (run.status!=="completed") { keptActive++; continue; }
               const permanentRelease=hasPermanentRelease(run);
+              if (isRecoveryArtifact(artifact) && protectedRecoveryIds.has(artifact.id)) {
+                keptRecovery++;
+                continue;
+              }
               if (!permanentRelease) {
-                if (isRecoveryArtifact(artifact)) { keptRecovery++; continue; }
-                if (protectedRunIds.has(runId)) { keptLatest++; continue; }
-                if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+                if (isRecoveryArtifact(artifact)) {
+                  if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+                } else {
+                  if (protectedRunIds.has(runId)) { keptLatest++; continue; }
+                  if (!Number.isFinite(created) || created>=cutoff) { keptRecent++; continue; }
+                }
               }
               if (!deletionIds.has(artifact.id)) { deferredByBatch++; continue; }
               if (permanentRelease) deletedPublished++;
