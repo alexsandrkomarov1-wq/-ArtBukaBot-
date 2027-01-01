@@ -13,6 +13,14 @@ packaged_context_path=packaged_root/"assets/js/ira-page-context.js"
 packaged_context=packaged_context_path.read_text(encoding="utf-8") if packaged_context_path.is_file() else ""
 packaged_travel_path=packaged_root/"assets/js/irochka-travel-vlog.js"
 packaged_travel=packaged_travel_path.read_text(encoding="utf-8") if packaged_travel_path.is_file() else ""
+packaged_vision_path=packaged_root/"assets/js/ira-vision.js"
+packaged_vision=packaged_vision_path.read_text(encoding="utf-8") if packaged_vision_path.is_file() else ""
+packaged_chat_media_path=packaged_root/"assets/js/ira-chat-media.js"
+packaged_chat_media=packaged_chat_media_path.read_text(encoding="utf-8") if packaged_chat_media_path.is_file() else ""
+packaged_ai_mode_path=packaged_root/"assets/js/ira-ai-mode.js"
+packaged_ai_mode=packaged_ai_mode_path.read_text(encoding="utf-8") if packaged_ai_mode_path.is_file() else ""
+packaged_avatar_motion_path=packaged_root/"assets/js/ira-avatar-speech-motion.js"
+packaged_avatar_motion=packaged_avatar_motion_path.read_text(encoding="utf-8") if packaged_avatar_motion_path.is_file() else ""
 packaged_portrait_path=packaged_root/"assets/images/ira-fullbody.webp.b64"
 packaged_portrait=packaged_portrait_path.read_text(encoding="utf-8") if packaged_portrait_path.is_file() else ""
 gradle=read("mobile/irochka-android/app/build.gradle.kts")
@@ -152,6 +160,10 @@ if packaged_html_path.is_file():
     checks["standalone APK packages the exact portrait at its resolved Jekyll URL"]="ira-fullbody.webp.b64" in packaged_html and packaged_portrait.strip().startswith("UklGR") and len(packaged_portrait.strip())>1000
     checks["packaged standalone HTML contains the mobile section navigation"]="android-dock" in packaged_html and "Память и медиа" in packaged_html and "Прогулки и звук" in packaged_html and "Досуг и творчество" in packaged_html and "Дела и система" in packaged_html
     checks["standalone APK packages the travel vlog runtime referenced by its page"]="irochka-travel-vlog.js" in packaged_html and "new MediaRecorder" in packaged_travel and "getUserMedia" in packaged_travel
+    checks["standalone APK packages the local photo vision runtime referenced by its page"]="ira-vision.js" in packaged_html and "window.KCIraVision" in packaged_vision and "analyzeInBrowser" in packaged_vision and "image_url" in packaged_vision
+    checks["standalone APK packages the camera/photo attachment runtime referenced by its page"]="ira-chat-media.js" in packaged_html and "KCIraVision.attach" in packaged_chat_media and "data-chat-selfie-snap" in packaged_chat_media
+    checks["standalone APK packages the browser AI mode runtime referenced by its page"]="ira-ai-mode.js" in packaged_html and "window.KCIraAI" in packaged_ai_mode
+    checks["standalone APK packages the portrait speech motion runtime referenced by its page"]="ira-avatar-speech-motion.js" in packaged_html and "KCIraAvatarMotion" in packaged_avatar_motion
 else:
     print("SKIP · APK package checks run after standalone assets are assembled in build-android.")
 desktop_main=read("desktop/main.cjs")
