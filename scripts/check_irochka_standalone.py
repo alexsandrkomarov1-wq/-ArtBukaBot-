@@ -13,6 +13,14 @@ packaged_context_path=packaged_root/"assets/js/ira-page-context.js"
 packaged_context=packaged_context_path.read_text(encoding="utf-8") if packaged_context_path.is_file() else ""
 packaged_travel_path=packaged_root/"assets/js/irochka-travel-vlog.js"
 packaged_travel=packaged_travel_path.read_text(encoding="utf-8") if packaged_travel_path.is_file() else ""
+packaged_vision_path=packaged_root/"assets/js/ira-vision.js"
+packaged_vision=packaged_vision_path.read_text(encoding="utf-8") if packaged_vision_path.is_file() else ""
+packaged_chat_media_path=packaged_root/"assets/js/ira-chat-media.js"
+packaged_chat_media=packaged_chat_media_path.read_text(encoding="utf-8") if packaged_chat_media_path.is_file() else ""
+packaged_ai_mode_path=packaged_root/"assets/js/ira-ai-mode.js"
+packaged_ai_mode=packaged_ai_mode_path.read_text(encoding="utf-8") if packaged_ai_mode_path.is_file() else ""
+packaged_avatar_motion_path=packaged_root/"assets/js/ira-avatar-speech-motion.js"
+packaged_avatar_motion=packaged_avatar_motion_path.read_text(encoding="utf-8") if packaged_avatar_motion_path.is_file() else ""
 packaged_portrait_path=packaged_root/"assets/images/ira-fullbody.webp.b64"
 packaged_portrait=packaged_portrait_path.read_text(encoding="utf-8") if packaged_portrait_path.is_file() else ""
 gradle=read("mobile/irochka-android/app/build.gradle.kts")
@@ -38,7 +46,7 @@ checks={
  "astrology keyword does not use a local fabricated horoscope":"if(wantsHoroscope)return false" in page and "астроразбор|астропоиск|гороскоп" in page,
  "failed web research does not fabricate sources":"webSources=[];" in page and "не буду подменять проверенные данные догадками." in page and 'if(forcedAstrologySearch||forcedDomainResearch){status.textContent="Поиск источников недоступен' in page,
 "local-first routing endpoints are explicit":'http://127.0.0.1:8080/v1/chat/completions' in page and 'http://127.0.0.1:8080/v1/models' in page,
-"browser chat uses Google Chrome built-in Prompt API and never routes public Pages to localhost":"dispatchBrowserBuiltInAI" in page and "window.LanguageModel||window.ai?.languageModel" in page and "api.create({initialPrompts" in page and "session.prompt(last.content)" in page and "await dispatchBrowserBuiltInAI(payload,id)" in page and "127.0.0.1:8080" not in page[page.index("async function dispatchChat"):page.index("const SKY_ATLAS_URL")],
+"browser chat uses Google Chrome built-in Prompt API and never routes public Pages to localhost":"dispatchBrowserBuiltInAI" in page and "window.LanguageModel||window.ai?.languageModel" in page and "api.create({expectedInputs" in page and "initialPrompts:prompts.map" in page and "session.prompt(last.content)" in page and "await dispatchBrowserBuiltInAI(payload,id)" in page and "127.0.0.1:8080" not in page[page.index("async function dispatchChat"):page.index("const SKY_ATLAS_URL")],
 "mobile browser can use only consent-gated free Workers AI when Chrome Prompt API is unavailable":"window.KCIraAI.browserChat(prompt)" in page and "ira-ai-cloud-consent" in page and "ira-ai-google-signin" in page and "assets/js/ira-ai-mode.js" in page and "const freeOnly=Array.isArray(config?.providers)" in read("assets/js/ira-ai-mode.js") and "config.providers.length===1" in read("assets/js/ira-ai-mode.js") and "cloudflare-workers-ai" in read("assets/js/ira-ai-mode.js"),
  "Irochka routes natal chart and horoscope requests before LLM calls":"handleSkyCommand(prompt)" in page and "SKY_ATLAS_URL" in page and "wantsNatal" in page and "wantsHoroscope" in page,
  "horoscope refuses fabricated local daily text and supports explicit dates and zodiac signs":"requestedDate(prompt)" in page and "zodiacFromPrompt(prompt)" in page and "localIsoDate" in page and "Не буду придумывать прогноз" in page and "HOROSCOPE_THEMES" not in page,
@@ -116,8 +124,8 @@ checks={
 "standalone app discovers OpenAI-compatible runtimes on common loopback ports":"discoverModelServer()" in activity and "1234" in activity and "11434" in activity and "v1/models" in activity,
 "Termux controller is embedded in the standalone APK, not the manual voice loop":"assets.open(\"termux/irochka-llama-control.sh\")" in activity and "irochka-voice.sh" not in activity,
 "external model status does not block text and voice chat":"Внешний локальный сервер · чат доступен" in page and "dispatchChat(JSON.stringify" in page and 'bridge.chat(payload,id)' in page,
-"browser PWA sends chat directly to loopback OpenAI-compatible API and routes the result through the same response callback":"ROUTING.local.chat" in page and "mode:\"cors\"" in page and "window.IraApp.resolveChat(id,{ok:true" in page and "window.IraApp.resolveChat(id,{ok:false" in page,
-"browser PWA checks local model availability and uses browser speech recognition fallback":"ROUTING.local.models" in page and "checkBrowserLocalRuntime()" in page and "window.SpeechRecognition||window.webkitSpeechRecognition" in page,
+"browser PWA routes chat through Chrome built-in Prompt API and preserves the response callback":"dispatchBrowserBuiltInAI" in page and "window.LanguageModel||window.ai?.languageModel" in page and "api.create(" in page and "session.prompt(last.content)" in page and "await dispatchBrowserBuiltInAI(payload,id)" in page and "window.IraApp.resolveChat(id,{ok:true" in page and "window.IraApp.resolveChat(id,{ok:false" in page and "127.0.0.1:8080" not in page[page.index("async function dispatchChat"):page.index("const SKY_ATLAS_URL")],
+"browser PWA checks Chrome built-in model availability and uses browser speech recognition fallback":"checkBrowserLocalRuntime()" in page and "window.LanguageModel||window.ai?.languageModel" in page and "api.availability" in page and "window.SpeechRecognition||window.webkitSpeechRecognition" in page,
  "browser PWA internet mode remains enabled without the Android bridge and calls the Worker research route":"webmode.title=" in page and "webmode.disabled=true" not in page and "/api/research/web" in page and "mode:\"cors\"" in page,
  "Worker browser research uses Google then Yandex and reads up to five public pages":"handleBrowserWebResearch(request)" in worker and "www.google.com/search?q=" in worker and "https://yandex.com/search/?text=" in worker and "candidates.slice(0, 5)" in worker and "analyzedResults" in worker,
  "Worker browser research limits query size, page size, public URLs and request rate":"consumeResearchQuota(request)" in worker and "query.length > 300" in worker and "researchSafePublicUrl" in worker and "researchReadLimited(response)" in worker,
@@ -152,6 +160,10 @@ if packaged_html_path.is_file():
     checks["standalone APK packages the exact portrait at its resolved Jekyll URL"]="ira-fullbody.webp.b64" in packaged_html and packaged_portrait.strip().startswith("UklGR") and len(packaged_portrait.strip())>1000
     checks["packaged standalone HTML contains the mobile section navigation"]="android-dock" in packaged_html and "Память и медиа" in packaged_html and "Прогулки и звук" in packaged_html and "Досуг и творчество" in packaged_html and "Дела и система" in packaged_html
     checks["standalone APK packages the travel vlog runtime referenced by its page"]="irochka-travel-vlog.js" in packaged_html and "new MediaRecorder" in packaged_travel and "getUserMedia" in packaged_travel
+    checks["standalone APK packages the local photo vision runtime referenced by its page"]="ira-vision.js" in packaged_html and "window.KCIraVision" in packaged_vision and "analyzeInBrowser" in packaged_vision and "image_url" in packaged_vision
+    checks["standalone APK packages the camera/photo attachment runtime referenced by its page"]="ira-chat-media.js" in packaged_html and "KCIraVision.attach" in packaged_chat_media and "data-chat-selfie-snap" in packaged_chat_media
+    checks["standalone APK packages the browser AI mode runtime referenced by its page"]="ira-ai-mode.js" in packaged_html and "window.KCIraAI" in packaged_ai_mode
+    checks["standalone APK packages the portrait speech motion runtime referenced by its page"]="ira-avatar-speech-motion.js" in packaged_html and "KCIraAvatarMotion" in packaged_avatar_motion
 else:
     print("SKIP · APK package checks run after standalone assets are assembled in build-android.")
 desktop_main=read("desktop/main.cjs")
