@@ -6,6 +6,9 @@ on:
     branches: [main]
     paths:
       - ".github/workflows/cleanup-old-actions.yml"
+  pull_request:
+    paths:
+      - ".github/workflows/cleanup-old-actions.yml"
   workflow_dispatch:
     inputs:
       force_cleanup:
@@ -26,7 +29,16 @@ concurrency:
   group: komarova-core-storage-cleanup
   cancel-in-progress: false
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+      - name: Validate workflow syntax and expressions
+        run: go run github.com/rhysd/actionlint/cmd/actionlint@v1.7.7 .github/workflows/cleanup-old-actions.yml
   cleanup:
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     steps:
       - name: Analyze and safely remove old Actions artifacts
